@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://7nr54gy6dv0u"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_efqsk"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tmn66"]
+bg_color = Color(0, 0, 0, 0.1882353)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tmn66"]
+
+[node name="Button" type="Button" unique_id=1949603393]
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_efqsk")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tmn66")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_tmn66")
+text = "Button"

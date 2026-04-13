@@ -1,0 +1,84 @@
+[gd_scene format=3 uid="uid://dp3cvpys0ka4f"]
+
+[ext_resource type="Script" uid="uid://xue82g3jiong" path="res://scripts/level/level_2_2.gd" id="1_huqhq"]
+[ext_resource type="PackedScene" uid="uid://dtnsspwk0r5l4" path="res://scenes/worlds/world_background_tile_set.tscn" id="2_13j01"]
+[ext_resource type="PackedScene" uid="uid://cmspr1u7f5efm" path="res://scenes/universally/tile_map_1.tscn" id="2_tepet"]
+[ext_resource type="PackedScene" uid="uid://bu7qqgf5swo4f" path="res://scenes/player/player.tscn" id="3_wvxb0"]
+[ext_resource type="PackedScene" uid="uid://bwnojeeplt0w" path="res://scenes/universally/ink_manager.tscn" id="4_txpjg"]
+[ext_resource type="PackedScene" uid="uid://cf1sqpkojrd06" path="res://scenes/quirks/world_1/pressure_plate.tscn" id="4_wvxb0"]
+[ext_resource type="PackedScene" uid="uid://cia251j3g8gny" path="res://scenes/universally/level_manager.tscn" id="5_2f8yv"]
+[ext_resource type="PackedScene" uid="uid://cnb2bcnldq6my" path="res://scenes/universally/exit_door.tscn" id="6_dgekj"]
+[ext_resource type="PackedScene" uid="uid://dw5tl3rrgebnc" path="res://scenes/ui/game_over_ui.tscn" id="7_e8fuw"]
+[ext_resource type="PackedScene" uid="uid://5adh3ijuogex" path="res://scenes/ui/hud.tscn" id="8_4s6w7"]
+[ext_resource type="PackedScene" uid="uid://c4epoy1xklej5" path="res://scenes/ui/level_end_ui.tscn" id="9_lmqmi"]
+[ext_resource type="PackedScene" uid="uid://diq06tujsjtyj" path="res://scenes/universally/bg.tscn" id="11_lslpp"]
+[ext_resource type="Texture2D" uid="uid://dd2s2l7ptnn1v" path="res://textures/bg/EgyptBackground.png" id="12_do7ux"]
+[ext_resource type="PackedScene" uid="uid://ci7ukakf8wg3t" path="res://scenes/quirks/world_2/spikes.tscn" id="13_wvxb0"]
+[ext_resource type="PackedScene" uid="uid://urkspjyvsrmm" path="res://scenes/quirks/world_1/ladder.tscn" id="14_txpjg"]
+
+[node name="level 2-2" type="Node2D" unique_id=1159112913]
+script = ExtResource("1_huqhq")
+
+[node name="WorldBackgroundTileSet" parent="." unique_id=1893631061 instance=ExtResource("2_13j01")]
+layer_0/tile_data = PackedInt32Array(0, 0, 3, 65536, 0, 3, 131072, 0, 3, 196608, 0, 3, 262144, 0, 3, 327680, 0, 3, 393216, 0, 3, 458752, 0, 3, 524288, 0, 3, 589824, 0, 3, 655360, 0, 3, 1, 0, 3, 65537, 0, 3, 131073, 0, 3, 196609, 0, 3, 262145, 0, 3, 327681, 0, 3, 393217, 0, 3, 458753, 0, 3, 524289, 0, 3, 589825, 0, 3, 655361, 0, 3, 2, 0, 3, 65538, 0, 3, 131074, 0, 3, 196610, 0, 3, 262146, 0, 3, 327682, 0, 3, 393218, 0, 3, 458754, 0, 3, 524290, 0, 3, 589826, 0, 3, 655362, 0, 3, 3, 0, 3, 65539, 0, 3, 131075, 0, 3, 196611, 0, 3, 262147, 0, 3, 327683, 0, 3, 393219, 0, 3, 458755, 0, 3, 524291, 0, 3, 589827, 0, 3, 655363, 0, 3, 4, 0, 3, 65540, 0, 3, 131076, 0, 3, 196612, 0, 3, 262148, 0, 3, 327684, 0, 3, 393220, 0, 3, 458756, 0, 3, 524292, 0, 3, 589828, 0, 3, 655364, 0, 3, 5, 0, 3, 65541, 0, 3, 131077, 0, 3, 196613, 0, 3, 262149, 0, 3, 327685, 0, 3, 393221, 0, 3, 458757, 0, 3, 524293, 0, 3, 589829, 0, 3, 655365, 0, 3, 6, 0, 3, 65542, 0, 3, 131078, 0, 3, 196614, 0, 3, 262150, 0, 3, 327686, 0, 3, 393222, 0, 3, 458758, 0, 3, 524294, 0, 3, 589830, 0, 3, 655366, 0, 3, 7, 0, 3, 65543, 0, 3, 131079, 0, 3, 196615, 0, 3, 262151, 0, 3, 327687, 0, 3, 393223, 0, 3, 458759, 0, 3, 524295, 0, 3, 589831, 0, 3, 655367, 0, 3, 8, 0, 3, 65544, 0, 3, 131080, 0, 3, 196616, 0, 3, 262152, 0, 3, 327688, 0, 3, 393224, 0, 3, 458760, 0, 3, 524296, 0, 3, 589832, 0, 3, 655368, 0, 3, 9, 0, 3, 65545, 0, 3, 131081, 0, 3, 196617, 0, 3, 262153, 0, 3, 327689, 0, 3, 393225, 0, 3, 458761, 0, 3, 524297, 0, 3, 589833, 0, 3, 655369, 0, 3, 10, 0, 3, 65546, 0, 3, 131082, 0, 3, 196618, 0, 3, 262154, 0, 3, 327690, 0, 3, 393226, 0, 3, 458762, 0, 3, 524298, 0, 3, 589834, 0, 3, 655370, 0, 3, 11, 0, 3, 65547, 0, 3, 131083, 0, 3, 196619, 0, 3, 262155, 0, 3, 327691, 0, 3, 393227, 0, 3, 458763, 0, 3, 524299, 0, 3, 589835, 0, 3, 655371, 0, 3, 12, 0, 3, 65548, 0, 3, 131084, 0, 3, 196620, 0, 3, 262156, 0, 3, 327692, 0, 3, 393228, 0, 3, 458764, 0, 3, 524300, 0, 3, 589836, 0, 3, 655372, 0, 3, 13, 0, 3, 65549, 0, 3, 131085, 0, 3, 196621, 0, 3, 262157, 0, 3, 327693, 0, 3, 393229, 0, 3, 458765, 0, 3, 524301, 0, 3, 589837, 0, 3, 655373, 0, 3, 14, 0, 3, 65550, 0, 3, 131086, 0, 3, 196622, 0, 3, 262158, 0, 3, 327694, 0, 3, 393230, 0, 3, 458766, 0, 3, 524302, 0, 3, 589838, 0, 3, 655374, 0, 3, 15, 0, 3, 65551, 0, 3, 131087, 0, 3, 196623, 0, 3, 262159, 0, 3, 327695, 0, 3, 393231, 0, 3, 458767, 0, 3, 524303, 0, 3, 589839, 0, 3, 655375, 0, 3, 16, 0, 3, 65552, 0, 3, 131088, 0, 3, 196624, 0, 3, 262160, 0, 3, 327696, 0, 3, 393232, 0, 3, 458768, 0, 3, 524304, 0, 3, 589840, 0, 3, 655376, 0, 3, 17, 0, 3, 65553, 0, 3, 131089, 0, 3, 196625, 0, 3, 262161, 0, 3, 327697, 0, 3, 393233, 0, 3, 458769, 0, 3, 524305, 0, 3, 589841, 0, 3, 655377, 0, 3, 18, 0, 3, 65554, 0, 3, 131090, 0, 3, 196626, 0, 3, 262162, 0, 3, 327698, 0, 3, 393234, 0, 3, 458770, 0, 3, 524306, 0, 3, 589842, 0, 3, 655378, 0, 3, 19, 0, 3, 65555, 0, 3, 131091, 0, 3, 196627, 0, 3, 262163, 0, 3, 327699, 0, 3, 393235, 0, 3, 458771, 0, 3, 524307, 0, 3, 589843, 0, 3, 655379, 0, 3)
+
+[node name="World1TileSet" parent="." unique_id=718148493 instance=ExtResource("2_tepet")]
+layer_0/tile_data = PackedInt32Array(2097154, 131075, 5, 2097156, 131075, 6, 2097158, 262147, 5, 2097166, 262147, 5, 2097175, 262147, 5, 2097183, 262147, 5, 2097190, 262147, 5, 2097198, 262147, 5, 2097205, 262147, 5, 2097212, 262147, 5, 2097223, 262147, 5, 2097225, 262147, 5, 2097227, 262147, 5, 786496, 262147, 5, 786488, 262147, 5, 786480, 262147, 5, 786468, 262147, 5, 786461, 262147, 5, 786452, 262147, 5, 786443, 262147, 5, 786433, 393219, 7, 786435, 393219, 6, 786437, 393219, 7)
+
+[node name="Player" parent="." unique_id=1396772406 instance=ExtResource("3_wvxb0")]
+z_index = 20
+position = Vector2(71, 492)
+
+[node name="InkManager" parent="." unique_id=1168162079 instance=ExtResource("4_txpjg")]
+
+[node name="LevelManager" parent="." unique_id=1842717254 instance=ExtResource("5_2f8yv")]
+
+[node name="ExitDoor" parent="." unique_id=1788593326 instance=ExtResource("6_dgekj")]
+position = Vector2(57, 177)
+end_ui_path = NodePath("../CanvasLayer/LevelEndUI")
+level_manager_path = NodePath("../LevelManager")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1742562080]
+visible = false
+
+[node name="GameOverUI" parent="CanvasLayer" unique_id=1110878500 instance=ExtResource("7_e8fuw")]
+offset_left = -612.0
+offset_top = -248.0
+offset_right = 598.0
+offset_bottom = 319.0
+
+[node name="HUD" parent="CanvasLayer" unique_id=1241015311 instance=ExtResource("8_4s6w7")]
+visible = false
+
+[node name="LevelEndUI" parent="CanvasLayer" unique_id=1619233470 instance=ExtResource("9_lmqmi")]
+
+[node name="BG" parent="." unique_id=1713718816 instance=ExtResource("11_lslpp")]
+visible = false
+sprite_texture = ExtResource("12_do7ux")
+
+[node name="Ladder" parent="." unique_id=1077960414 instance=ExtResource("14_txpjg")]
+position = Vector2(1091, 476)
+
+[node name="Spikes" parent="." unique_id=1704701626 instance=ExtResource("13_wvxb0")]
+position = Vector2(106, 679)
+
+[node name="Spikes2" parent="." unique_id=19081648 instance=ExtResource("13_wvxb0")]
+position = Vector2(312, 677)
+
+[node name="Spikes3" parent="." unique_id=1028830715 instance=ExtResource("13_wvxb0")]
+position = Vector2(510, 679)
+
+[node name="Spikes4" parent="." unique_id=1591072640 instance=ExtResource("13_wvxb0")]
+position = Vector2(708, 677)
+
+[node name="Spikes5" parent="." unique_id=2030886706 instance=ExtResource("13_wvxb0")]
+position = Vector2(911, 677)
+
+[node name="Spikes6" parent="." unique_id=134372109 instance=ExtResource("13_wvxb0")]
+position = Vector2(1114, 677)
+
+[node name="Spikes7" parent="." unique_id=1672285324 instance=ExtResource("13_wvxb0")]
+position = Vector2(1177, 677)
+
+[node name="PressurePlate" parent="." unique_id=487820708 instance=ExtResource("4_wvxb0")]
+position = Vector2(1177, 504)

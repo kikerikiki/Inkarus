@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://bj1wk4a162whp"]
+
+[ext_resource type="Script" uid="uid://b40f74ub5t2vu" path="res://addons/coldrock-api3/nodes/sub-scenes/LobbyItemStateLabel.gd" id="1_inplk"]
+
+[node name="Label" type="Label" unique_id=981553902]
+text = "State"
+vertical_alignment = 1
+script = ExtResource("1_inplk")

@@ -1,0 +1,282 @@
+[gd_scene format=3 uid="uid://nemqq2awd6ne"]
+
+[ext_resource type="Script" uid="uid://0oju1vbkxm0" path="res://addons/coldrock-api3/nodes/sub-scenes/AccountInfoWindow.gd" id="1_xl7tr"]
+[ext_resource type="Script" uid="uid://fldhltg6tui5" path="res://addons/coldrock-theme/classes/CIRichTextLabel.gd" id="2_mpo5t"]
+[ext_resource type="PackedScene" uid="uid://djpf3ugo8nfc0" path="res://addons/coldrock-theme/scenes/LoadingSpinner.tscn" id="3_0xpoh"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mpo5t"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(1, 1, 1, 0.75)
+draw_center = false
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[node name="AccountInfoWindow" type="CanvasLayer" unique_id=693471178]
+layer = 1000
+script = ExtResource("1_xl7tr")
+
+[node name="Control" type="Control" parent="." unique_id=231063378]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorRect" type="ColorRect" parent="Control" unique_id=810983656]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.5019608)
+
+[node name="PopupFrame" type="PanelContainer" parent="Control/ColorRect" unique_id=2055763295]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(512, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -256.0
+offset_top = -179.0
+offset_right = 256.0
+offset_bottom = 179.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"AccountInfoPopup"
+
+[node name="MarginContainer" type="MarginContainer" parent="Control/ColorRect/PopupFrame" unique_id=1753527661]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/ColorRect/PopupFrame/MarginContainer" unique_id=1088912211]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="HeaderText" type="RichTextLabel" parent="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer" unique_id=1461842871]
+layout_mode = 2
+theme_type_variation = &"HeadlineFontRichLabel"
+bbcode_enabled = true
+text = "ACCOUNT_INFO_TITLE"
+fit_content = true
+horizontal_alignment = 1
+script = ExtResource("2_mpo5t")
+raw_text = "ACCOUNT_INFO_TITLE"
+metadata/_custom_type_script = "uid://fldhltg6tui5"
+
+[node name="InfoText1" type="RichTextLabel" parent="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer" unique_id=463375075]
+layout_mode = 2
+bbcode_enabled = true
+text = "ACCOUNT_INFO_TEXT1"
+fit_content = true
+script = ExtResource("2_mpo5t")
+raw_text = "ACCOUNT_INFO_TEXT1"
+metadata/_custom_type_script = "uid://fldhltg6tui5"
+
+[node name="AccountToken" type="RichTextLabel" parent="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer" unique_id=484323286]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MonoFontRichLabel"
+theme_override_font_sizes/normal_font_size = 36
+bbcode_enabled = true
+text = "[color=#a37a29]ABCD-EFGH[/color]"
+fit_content = true
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_mpo5t")
+raw_text = "[color=ciaccent]ABCD-EFGH[/color]"
+metadata/_custom_type_script = "uid://fldhltg6tui5"
+
+[node name="InfoText2" type="RichTextLabel" parent="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer" unique_id=767328032]
+layout_mode = 2
+bbcode_enabled = true
+text = "ACCOUNT_INFO_TEXT2"
+fit_content = true
+script = ExtResource("2_mpo5t")
+raw_text = "ACCOUNT_INFO_TEXT2"
+metadata/_custom_type_script = "uid://fldhltg6tui5"
+
+[node name="AccountPin" type="RichTextLabel" parent="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer" unique_id=374734168]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MonoFontRichLabel"
+theme_override_font_sizes/normal_font_size = 36
+bbcode_enabled = true
+text = "[color=#a37a29]-1234-[/color]"
+fit_content = true
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_mpo5t")
+raw_text = "[color=ciaccent]-1234-[/color]"
+metadata/_custom_type_script = "uid://fldhltg6tui5"
+
+[node name="AccountPinEditor" type="LineEdit" parent="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer" unique_id=1136463691]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"MonoFontLineEdit"
+theme_override_colors/font_color = Color(0.6392157, 0.47843137, 0.16078432, 1)
+theme_override_constants/caret_width = 3
+theme_override_font_sizes/font_size = 36
+theme_override_styles/focus = SubResource("StyleBoxFlat_mpo5t")
+alignment = 1
+max_length = 4
+context_menu_enabled = false
+emoji_menu_enabled = false
+drag_and_drop_selection_enabled = false
+flat = true
+select_all_on_focus = true
+virtual_keyboard_type = 2
+
+[node name="EditPinCenter" type="CenterContainer" parent="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer" unique_id=797174650]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="EditPinHBox" type="HBoxContainer" parent="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer/EditPinCenter" unique_id=312110461]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="EditPinButton" type="Button" parent="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer/EditPinCenter/EditPinHBox" unique_id=1819726919]
+unique_name_in_owner = true
+layout_mode = 2
+text = "ACCOUNT_INFO_EDIT_PIN"
+
+[node name="EditPinOkButton" type="Button" parent="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer/EditPinCenter/EditPinHBox" unique_id=206386995]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "UI_BUTTON_SAVE"
+
+[node name="EditPinCancelButton" type="Button" parent="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer/EditPinCenter/EditPinHBox" unique_id=1488690984]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "UI_BUTTON_CANCEL"
+
+[node name="GuidHBox" type="HBoxContainer" parent="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer" unique_id=1724136660]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="InfoText4" type="RichTextLabel" parent="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer/GuidHBox" unique_id=1282028938]
+layout_mode = 2
+size_flags_horizontal = 3
+bbcode_enabled = true
+text = "ACCOUNT_INFO_TEXT4"
+fit_content = true
+scroll_active = false
+script = ExtResource("2_mpo5t")
+raw_text = "ACCOUNT_INFO_TEXT4"
+metadata/_custom_type_script = "uid://fldhltg6tui5"
+
+[node name="AccountGuid" type="RichTextLabel" parent="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer/GuidHBox" unique_id=316619031]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+theme_type_variation = &"MonoFontRichLabel"
+bbcode_enabled = true
+text = "[color=#a37a29]xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx[/color]"
+fit_content = true
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_mpo5t")
+raw_text = "[color=ciaccent]xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx[/color]"
+metadata/_custom_type_script = "uid://fldhltg6tui5"
+
+[node name="InfoText3" type="RichTextLabel" parent="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer" unique_id=2006961975]
+layout_mode = 2
+bbcode_enabled = true
+text = "ACCOUNT_INFO_TEXT3"
+fit_content = true
+script = ExtResource("2_mpo5t")
+raw_text = "ACCOUNT_INFO_TEXT3"
+metadata/_custom_type_script = "uid://fldhltg6tui5"
+
+[node name="ToSHBox" type="HBoxContainer" parent="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer" unique_id=1987960156]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="chkAccepted" type="CheckBox" parent="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer/ToSHBox" unique_id=1636282560]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+
+[node name="ToSText" type="RichTextLabel" parent="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer/ToSHBox" unique_id=820960354]
+layout_mode = 2
+size_flags_horizontal = 3
+bbcode_enabled = true
+text = "ACCOUNT_INFO_TOS"
+fit_content = true
+vertical_alignment = 1
+script = ExtResource("2_mpo5t")
+raw_text = "ACCOUNT_INFO_TOS"
+metadata/_custom_type_script = "uid://fldhltg6tui5"
+
+[node name="CloseWarning" type="RichTextLabel" parent="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer" unique_id=131782307]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+bbcode_enabled = true
+text = "ACCOUNT_INFO_CLOSE_WARNING"
+fit_content = true
+script = ExtResource("2_mpo5t")
+raw_text = "ACCOUNT_INFO_CLOSE_WARNING"
+metadata/_custom_type_script = "uid://fldhltg6tui5"
+
+[node name="ButtonsHBox" type="HBoxContainer" parent="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer" unique_id=600339755]
+layout_mode = 2
+
+[node name="ScreenshotButton" type="Button" parent="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer/ButtonsHBox" unique_id=1478195010]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ACCOUNT_INFO_SCREENSHOT"
+
+[node name="ClipboardButton" type="Button" parent="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer/ButtonsHBox" unique_id=1828837856]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ACCOUNT_INFO_CLIPBOARD"
+
+[node name="CloseButton" type="Button" parent="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer/ButtonsHBox" unique_id=1067336708]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+disabled = true
+text = "UI_BUTTON_CLOSE"
+
+[node name="LoadingSpinner" parent="Control" unique_id=883079147 instance=ExtResource("3_0xpoh")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+scale = Vector2(0.5, 0.5)
+
+[connection signal="text_changed" from="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer/AccountPinEditor" to="." method="_on_account_pin_editor_text_changed"]
+[connection signal="text_submitted" from="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer/AccountPinEditor" to="." method="_on_account_pin_editor_text_submitted"]
+[connection signal="pressed" from="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer/EditPinCenter/EditPinHBox/EditPinButton" to="." method="_on_edit_pin_button_pressed"]
+[connection signal="pressed" from="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer/EditPinCenter/EditPinHBox/EditPinOkButton" to="." method="_on_edit_pin_ok_button_pressed"]
+[connection signal="pressed" from="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer/EditPinCenter/EditPinHBox/EditPinCancelButton" to="." method="_on_edit_pin_cancel_button_pressed"]
+[connection signal="toggled" from="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer/ToSHBox/chkAccepted" to="." method="_on_chk_accepted_toggled"]
+[connection signal="pressed" from="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer/ButtonsHBox/ScreenshotButton" to="." method="_on_screenshot_button_pressed"]
+[connection signal="pressed" from="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer/ButtonsHBox/ClipboardButton" to="." method="_on_clipboard_button_pressed"]
+[connection signal="pressed" from="Control/ColorRect/PopupFrame/MarginContainer/VBoxContainer/ButtonsHBox/CloseButton" to="." method="_on_close_button_pressed"]

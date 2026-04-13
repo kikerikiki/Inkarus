@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://ci7ukakf8wg3t"]
+
+[ext_resource type="Script" uid="uid://bol1v8shl1jv2" path="res://scripts/quirks/world_2/spikes.gd" id="1_xbcdo"]
+[ext_resource type="Texture2D" uid="uid://c83eodt7t738e" path="res://textures/quirks/Spikes.png" id="2_bflj7"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kd5gq"]
+size = Vector2(201.5, 73.5)
+
+[node name="Spikes" type="Area2D" unique_id=1704701626]
+position = Vector2(101, 46)
+collision_layer = 64
+collision_mask = 10
+script = ExtResource("1_xbcdo")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=198640501]
+texture = ExtResource("2_bflj7")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1758065895]
+position = Vector2(-0.75, 0.25)
+shape = SubResource("RectangleShape2D_kd5gq")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

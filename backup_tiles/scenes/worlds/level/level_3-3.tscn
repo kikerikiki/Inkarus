@@ -1,0 +1,103 @@
+[gd_scene format=3 uid="uid://82ps7j5pqg5m"]
+
+[ext_resource type="Script" uid="uid://ddmjdt4lb6pgo" path="res://scripts/level/level_3_3.gd" id="1_ltndi"]
+[ext_resource type="PackedScene" uid="uid://5adh3ijuogex" path="res://scenes/ui/hud.tscn" id="2_c312a"]
+[ext_resource type="PackedScene" uid="uid://c4epoy1xklej5" path="res://scenes/ui/level_end_ui.tscn" id="3_nr2om"]
+[ext_resource type="PackedScene" uid="uid://cmtp1c2yatese" path="res://scenes/worlds/level/level_1-2.tscn" id="4_6876o"]
+[ext_resource type="PackedScene" uid="uid://cfl2cmp46k2so" path="res://scenes/worlds/notebook_trials_level_select.tscn" id="5_pyfvc"]
+[ext_resource type="PackedScene" uid="uid://dw5tl3rrgebnc" path="res://scenes/ui/game_over_ui.tscn" id="6_6cbfl"]
+[ext_resource type="PackedScene" uid="uid://cmspr1u7f5efm" path="res://scenes/universally/tile_map_1.tscn" id="7_tqk6j"]
+[ext_resource type="PackedScene" uid="uid://bu7qqgf5swo4f" path="res://scenes/player/player.tscn" id="8_8ymhp"]
+[ext_resource type="PackedScene" uid="uid://cnb2bcnldq6my" path="res://scenes/universally/exit_door.tscn" id="9_t70vm"]
+[ext_resource type="PackedScene" uid="uid://bwnojeeplt0w" path="res://scenes/universally/ink_manager.tscn" id="10_qm0d1"]
+[ext_resource type="PackedScene" uid="uid://cia251j3g8gny" path="res://scenes/universally/level_manager.tscn" id="11_p4cke"]
+[ext_resource type="Resource" uid="uid://dsi0t3bwyygx8" path="res://rules/world1_level1.tres" id="12_6fy56"]
+[ext_resource type="PackedScene" uid="uid://diq06tujsjtyj" path="res://scenes/universally/bg.tscn" id="13_gvrp4"]
+[ext_resource type="Texture2D" uid="uid://cq0ijnpwlrygm" path="res://textures/bg/BackgroundBridge.png" id="14_rsyvy"]
+[ext_resource type="PackedScene" uid="uid://dk8c4m7gro26n" path="res://scenes/quirks/world_3/headline_belt.tscn" id="15_0so6v"]
+[ext_resource type="PackedScene" uid="uid://dkkuwxdi8i3iw" path="res://scenes/quirks/world_3/redacted_platform.tscn" id="16_ulrcf"]
+
+[node name="Level3_3" type="Node2D" unique_id=87261560]
+script = ExtResource("1_ltndi")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=453635557]
+visible = false
+
+[node name="HUD" parent="CanvasLayer" unique_id=1899240436 instance=ExtResource("2_c312a")]
+
+[node name="LevelEndUI" parent="CanvasLayer" unique_id=1652627780 instance=ExtResource("3_nr2om")]
+z_index = 500
+offset_left = -648.0
+offset_top = -320.0
+offset_right = 562.0
+offset_bottom = 247.0
+next_level_scene = ExtResource("4_6876o")
+level_select_scene = ExtResource("5_pyfvc")
+
+[node name="GameOverUI" parent="CanvasLayer" unique_id=1066187450 instance=ExtResource("6_6cbfl")]
+level_select_scene = ExtResource("5_pyfvc")
+
+[node name="World1TileSet" parent="." unique_id=1966604348 instance=ExtResource("7_tqk6j")]
+scale = Vector2(2, 2)
+layer_0/tile_data = PackedInt32Array(1310756, 262153, 0, 1310757, 262153, 0, 1310758, 262153, 0, 1310759, 262153, 0)
+
+[node name="Player" parent="." unique_id=1171236997 instance=ExtResource("8_8ymhp")]
+position = Vector2(1198, 641)
+safe_margin = 0.2
+push_strength = 50.0
+
+[node name="ExitDoor" parent="." unique_id=616242803 instance=ExtResource("9_t70vm")]
+position = Vector2(986, 55)
+end_ui_path = NodePath("../CanvasLayer/LevelEndUI")
+level_manager_path = NodePath("../LevelManager")
+
+[node name="InkManager" parent="." unique_id=1445985092 instance=ExtResource("10_qm0d1")]
+
+[node name="LevelManager" parent="." unique_id=2031917918 instance=ExtResource("11_p4cke")]
+world_id = 2
+level_id = 3
+rules = ExtResource("12_6fy56")
+
+[node name="BG" parent="." unique_id=268033220 instance=ExtResource("13_gvrp4")]
+visible = false
+position = Vector2(639, 358)
+sprite_texture = ExtResource("14_rsyvy")
+
+[node name="HeadlineBelt" parent="." unique_id=529935635 instance=ExtResource("15_0so6v")]
+position = Vector2(700, 637)
+
+[node name="HeadlineBelt2" parent="." unique_id=1104360440 instance=ExtResource("15_0so6v")]
+position = Vector2(213, 577)
+direction = "Left"
+
+[node name="HeadlineBelt3" parent="." unique_id=44281878 instance=ExtResource("15_0so6v")]
+position = Vector2(703, 408)
+
+[node name="HeadlineBelt4" parent="." unique_id=94356989 instance=ExtResource("15_0so6v")]
+position = Vector2(194, 331)
+direction = "Left"
+
+[node name="HeadlineBelt5" parent="." unique_id=561129000 instance=ExtResource("15_0so6v")]
+position = Vector2(707, 214)
+
+[node name="HeadlineBelt6" parent="." unique_id=439339111 instance=ExtResource("15_0so6v")]
+position = Vector2(175, 109)
+
+[node name="HeadlineBelt7" parent="." unique_id=332212900 instance=ExtResource("15_0so6v")]
+position = Vector2(835, 54)
+
+[node name="Label" type="Label" parent="." unique_id=94627628]
+offset_left = 357.0
+offset_top = 21.0
+offset_right = 744.0
+offset_bottom = 181.0
+text = "TODO: Statuen sollen sich mitbewegen"
+
+[node name="RedactedPlatform" parent="." unique_id=1068399551 instance=ExtResource("16_ulrcf")]
+position = Vector2(190, 70)
+
+[node name="RedactedPlatform2" parent="." unique_id=1633352705 instance=ExtResource("16_ulrcf")]
+position = Vector2(822, 600)
+
+[node name="RedactedPlatform3" parent="." unique_id=1486496000 instance=ExtResource("16_ulrcf")]
+position = Vector2(797, 372)

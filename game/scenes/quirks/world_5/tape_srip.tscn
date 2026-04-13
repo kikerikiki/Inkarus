@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://co4wd431dlyde"]
+
+[ext_resource type="Script" uid="uid://bcbfx26ubq62d" path="res://scripts/quirks/world_5/tape_srip.gd" id="1_oi1tt"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_oi1tt"]
+size = Vector2(120, 8)
+
+[node name="TapeSrip" type="Area2D" unique_id=975029533]
+collision_layer = 64
+collision_mask = 10
+script = ExtResource("1_oi1tt")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=596249606]
+shape = SubResource("RectangleShape2D_oi1tt")

@@ -1,0 +1,213 @@
+[gd_scene format=3 uid="uid://c3nakp7xh2e4f"]
+
+[ext_resource type="Script" uid="uid://dmcsrjwnnyb0d" path="res://scripts/universally/settings_menu.gd" id="1_smenu"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.07, 0.06, 0.12, 0.97)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.28, 0.22, 0.42, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.65)
+shadow_size = 28
+shadow_offset = Vector2(0, 8)
+
+[sub_resource type="LabelSettings" id="LabelSettings_title"]
+font_size = 36
+font_color = Color(0.97, 0.93, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sep"]
+content_margin_top = 1.5
+content_margin_bottom = 1.5
+bg_color = Color(0.38, 0.28, 0.58, 0.55)
+
+[sub_resource type="LabelSettings" id="LabelSettings_section"]
+font_size = 13
+font_color = Color(0.65, 0.58, 0.92, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_hint"]
+font_size = 12
+font_color = Color(0.48, 0.43, 0.65, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_preview"]
+bg_color = Color(0.03, 0.03, 0.07, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.25, 0.2, 0.4, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="SettingsMenu" type="Control" unique_id=1390564573]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_smenu")
+
+[node name="BG" type="ColorRect" parent="." unique_id=434192241]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=899798816]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -380.0
+offset_top = -340.0
+offset_right = 380.0
+offset_bottom = 340.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="MarginContainer" type="MarginContainer" parent="Panel" unique_id=27373784]
+layout_mode = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 28
+
+[node name="ScrollContainer" type="ScrollContainer" parent="Panel/MarginContainer" unique_id=33506935]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel/MarginContainer/ScrollContainer" unique_id=185060751]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 18
+
+[node name="TitleLabel" type="Label" parent="Panel/MarginContainer/ScrollContainer/VBoxContainer" unique_id=1855352204]
+layout_mode = 2
+text = "SETTINGS"
+label_settings = SubResource("LabelSettings_title")
+horizontal_alignment = 1
+
+[node name="HSep1" type="HSeparator" parent="Panel/MarginContainer/ScrollContainer/VBoxContainer" unique_id=1111429216]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxFlat_sep")
+
+[node name="ControlsSection" type="VBoxContainer" parent="Panel/MarginContainer/ScrollContainer/VBoxContainer" unique_id=2054160500]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SectionHeader" type="Label" parent="Panel/MarginContainer/ScrollContainer/VBoxContainer/ControlsSection" unique_id=784084813]
+layout_mode = 2
+text = "KEY BINDINGS"
+label_settings = SubResource("LabelSettings_section")
+horizontal_alignment = 1
+
+[node name="BindingsContainer" type="VBoxContainer" parent="Panel/MarginContainer/ScrollContainer/VBoxContainer/ControlsSection" unique_id=1390330497]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 8
+
+[node name="HintLabel" type="Label" parent="Panel/MarginContainer/ScrollContainer/VBoxContainer/ControlsSection" unique_id=1702451872]
+layout_mode = 2
+text = "Click a button, then press any key to rebind.  ESC cancels."
+label_settings = SubResource("LabelSettings_hint")
+horizontal_alignment = 1
+
+[node name="HSepMid" type="HSeparator" parent="Panel/MarginContainer/ScrollContainer/VBoxContainer" unique_id=348219737]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxFlat_sep")
+
+[node name="MobileSection" type="VBoxContainer" parent="Panel/MarginContainer/ScrollContainer/VBoxContainer" unique_id=295709353]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SectionHeader" type="Label" parent="Panel/MarginContainer/ScrollContainer/VBoxContainer/MobileSection" unique_id=1724966896]
+layout_mode = 2
+text = "MOBILE CONTROLS LAYOUT"
+label_settings = SubResource("LabelSettings_section")
+horizontal_alignment = 1
+
+[node name="SubHint" type="Label" parent="Panel/MarginContainer/ScrollContainer/VBoxContainer/MobileSection" unique_id=258559438]
+layout_mode = 2
+text = "Drag the button chips to reposition them on screen."
+label_settings = SubResource("LabelSettings_hint")
+horizontal_alignment = 1
+
+[node name="PreviewContainer" type="Control" parent="Panel/MarginContainer/ScrollContainer/VBoxContainer/MobileSection" unique_id=1032512734]
+custom_minimum_size = Vector2(538, 302)
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="PreviewBG" type="Panel" parent="Panel/MarginContainer/ScrollContainer/VBoxContainer/MobileSection/PreviewContainer" unique_id=667771357]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_preview")
+
+[node name="SlidersContainer" type="VBoxContainer" parent="Panel/MarginContainer/ScrollContainer/VBoxContainer/MobileSection" unique_id=516591707]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ButtonRow" type="HBoxContainer" parent="Panel/MarginContainer/ScrollContainer/VBoxContainer/MobileSection" unique_id=840903451]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Spacer" type="Control" parent="Panel/MarginContainer/ScrollContainer/VBoxContainer/MobileSection/ButtonRow" unique_id=765529387]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ResetButton" type="Button" parent="Panel/MarginContainer/ScrollContainer/VBoxContainer/MobileSection/ButtonRow" unique_id=586772338]
+custom_minimum_size = Vector2(130, 42)
+layout_mode = 2
+theme_type_variation = &"InkMenuButton"
+text = "Reset"
+
+[node name="SaveButton" type="Button" parent="Panel/MarginContainer/ScrollContainer/VBoxContainer/MobileSection/ButtonRow" unique_id=1237806328]
+custom_minimum_size = Vector2(160, 42)
+layout_mode = 2
+theme_type_variation = &"InkMenuButton"
+text = "Save Layout"
+
+[node name="HSep2" type="HSeparator" parent="Panel/MarginContainer/ScrollContainer/VBoxContainer" unique_id=279709379]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxFlat_sep")
+
+[node name="Footer" type="HBoxContainer" parent="Panel/MarginContainer/ScrollContainer/VBoxContainer" unique_id=274585769]
+layout_mode = 2
+
+[node name="Spacer" type="Control" parent="Panel/MarginContainer/ScrollContainer/VBoxContainer/Footer" unique_id=60523392]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BackButton" type="Button" parent="Panel/MarginContainer/ScrollContainer/VBoxContainer/Footer" unique_id=937653332]
+custom_minimum_size = Vector2(160, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"InkMenuButton"
+text = "BACK"
+
+[node name="SpacerEnd" type="Control" parent="Panel/MarginContainer/ScrollContainer/VBoxContainer/Footer" unique_id=1446852816]
+layout_mode = 2
+size_flags_horizontal = 3

@@ -1,0 +1,10 @@
+[gd_resource type="AtlasTexture" format=3 uid="uid://k8fhq70donht"]
+
+[ext_resource type="Texture2D" uid="uid://bypppr8u0ib0d" path="res://addons/coldrock-api3/icons/sprApiStateModern.png" id="1_yfgwb"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1g0qa"]
+atlas = ExtResource("1_yfgwb")
+
+[resource]
+atlas = SubResource("AtlasTexture_1g0qa")
+region = Rect2(0, 0, 20, 20)

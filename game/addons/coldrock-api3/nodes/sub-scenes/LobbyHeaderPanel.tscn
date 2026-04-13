@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://62mwbg2xmi0b"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fu7ym"]
+bg_color = Color(0.1254902, 0.1254902, 0.1254902, 0.5019608)
+
+[node name="Panel" type="PanelContainer" unique_id=1895373455]
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_fu7ym")

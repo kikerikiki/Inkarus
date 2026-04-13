@@ -1,0 +1,155 @@
+[gd_scene format=3 uid="uid://datvvhg7wlwqd"]
+
+[ext_resource type="Script" uid="uid://xue82g3jiong" path="res://scripts/level/level_2_2.gd" id="1_inre4"]
+[ext_resource type="PackedScene" uid="uid://bu7qqgf5swo4f" path="res://scenes/player/player.tscn" id="2_01rkb"]
+[ext_resource type="PackedScene" uid="uid://bwnojeeplt0w" path="res://scenes/universally/ink_manager.tscn" id="3_nqdb3"]
+[ext_resource type="PackedScene" uid="uid://cia251j3g8gny" path="res://scenes/universally/level_manager.tscn" id="4_rck4e"]
+[ext_resource type="PackedScene" uid="uid://cnb2bcnldq6my" path="res://scenes/universally/exit_door.tscn" id="5_aqfm2"]
+[ext_resource type="PackedScene" uid="uid://dw5tl3rrgebnc" path="res://scenes/ui/game_over_ui.tscn" id="6_ei6cb"]
+[ext_resource type="PackedScene" uid="uid://5adh3ijuogex" path="res://scenes/ui/hud.tscn" id="7_ek8kj"]
+[ext_resource type="PackedScene" uid="uid://c4epoy1xklej5" path="res://scenes/ui/level_end_ui.tscn" id="8_54f1c"]
+[ext_resource type="PackedScene" uid="uid://diq06tujsjtyj" path="res://scenes/universally/bg.tscn" id="9_1uudr"]
+[ext_resource type="Texture2D" uid="uid://dd2s2l7ptnn1v" path="res://textures/bg/EgyptBackground.png" id="10_8ln35"]
+[ext_resource type="PackedScene" uid="uid://cmspr1u7f5efm" path="res://scenes/universally/tile_map_1.tscn" id="11_qdiq3"]
+[ext_resource type="PackedScene" uid="uid://c01322dpuvdp8" path="res://scenes/quirks/world_2/platform.tscn" id="12_7yt14"]
+[ext_resource type="Script" uid="uid://bw8s1s7teyyri" path="res://addons/coldrock-toolbox/nodes/FPSLabel.gd" id="13_w6ddw"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3qw3l"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0, 0, 0, 0.5)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[node name="level 2-4" type="Node2D" unique_id=1159112913]
+script = ExtResource("1_inre4")
+
+[node name="Player" parent="." unique_id=1396772406 instance=ExtResource("2_01rkb")]
+z_index = 20
+position = Vector2(664, 654)
+camera_target_zoom = Vector2(1, 1)
+camera_zoom_duration = 0.5
+
+[node name="InkManager" parent="." unique_id=1168162079 instance=ExtResource("3_nqdb3")]
+
+[node name="LevelManager" parent="." unique_id=1842717254 instance=ExtResource("4_rck4e")]
+
+[node name="ExitDoor" parent="." unique_id=1788593326 instance=ExtResource("5_aqfm2")]
+position = Vector2(1048, 340)
+end_ui_path = NodePath("../CanvasLayer/LevelEndUI")
+level_manager_path = NodePath("../LevelManager")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1742562080]
+visible = false
+
+[node name="GameOverUI" parent="CanvasLayer" unique_id=1110878500 instance=ExtResource("6_ei6cb")]
+offset_left = -1245.0
+offset_top = -643.5
+offset_right = -35.0
+offset_bottom = -76.5
+
+[node name="HUD" parent="CanvasLayer" unique_id=1241015311 instance=ExtResource("7_ek8kj")]
+visible = false
+
+[node name="LevelEndUI" parent="CanvasLayer" unique_id=1619233470 instance=ExtResource("8_54f1c")]
+
+[node name="BG" parent="." unique_id=1713718816 instance=ExtResource("9_1uudr")]
+visible = false
+sprite_texture = ExtResource("10_8ln35")
+
+[node name="World1TileSet" parent="." unique_id=718148493 instance=ExtResource("11_qdiq3")]
+layer_0/tile_data = PackedInt32Array(2883619, 327681, 2, 2883615, 327681, 2, 2883611, 327681, 2, 2883607, 327681, 2, 2883603, 327681, 2, 2883599, 327681, 2, 2883595, 327681, 2, 2883591, 327681, 2, 2883587, 327681, 2, 2949119, 196609, 2, 2883629, 262145, 2, 2883633, 262145, 2, 2883637, 262145, 2, 2883641, 262145, 2, 2883645, 262145, 2, 2883649, 262145, 2, 2883653, 262145, 2, 2883657, 262145, 2, 2883661, 262145, 2, 2883665, 393217, 2, 2883625, 262145, 2, 2883622, 262145, 2)
+
+[node name="Platform21" parent="." unique_id=840470038 instance=ExtResource("12_7yt14")]
+position = Vector2(935, 578)
+collision_enabled = false
+
+[node name="Platform22" parent="." unique_id=904109255 instance=ExtResource("12_7yt14")]
+position = Vector2(935, 314)
+
+[node name="Platform23" parent="." unique_id=1134334344 instance=ExtResource("12_7yt14")]
+position = Vector2(935, 402)
+collision_enabled = false
+
+[node name="Platform24" parent="." unique_id=1345180940 instance=ExtResource("12_7yt14")]
+position = Vector2(935, 490)
+collision_enabled = false
+
+[node name="Platform25" parent="." unique_id=1872209814 instance=ExtResource("12_7yt14")]
+position = Vector2(373, 574)
+collision_enabled = false
+
+[node name="Platform26" parent="." unique_id=2932058 instance=ExtResource("12_7yt14")]
+position = Vector2(373, 310)
+
+[node name="Platform28" parent="." unique_id=1244536236 instance=ExtResource("12_7yt14")]
+position = Vector2(706, 576)
+
+[node name="Platform32" parent="." unique_id=1909591454 instance=ExtResource("12_7yt14")]
+position = Vector2(373, 486)
+
+[node name="Platform29" parent="." unique_id=1364130408 instance=ExtResource("12_7yt14")]
+position = Vector2(711, 312)
+collision_enabled = false
+
+[node name="Platform17" parent="." unique_id=1067445757 instance=ExtResource("12_7yt14")]
+position = Vector2(144, 577)
+collision_enabled = false
+
+[node name="Platform30" parent="." unique_id=2020746126 instance=ExtResource("12_7yt14")]
+position = Vector2(710, 400)
+
+[node name="Platform31" parent="." unique_id=2043844069 instance=ExtResource("12_7yt14")]
+position = Vector2(706, 488)
+collision_enabled = false
+
+[node name="Platform27" parent="." unique_id=1856185052 instance=ExtResource("12_7yt14")]
+position = Vector2(373, 398)
+collision_enabled = false
+
+[node name="Platform18" parent="." unique_id=1426880581 instance=ExtResource("12_7yt14")]
+position = Vector2(149, 313)
+collision_enabled = false
+
+[node name="Platform19" parent="." unique_id=727910490 instance=ExtResource("12_7yt14")]
+position = Vector2(148, 401)
+
+[node name="Platform20" parent="." unique_id=1324382180 instance=ExtResource("12_7yt14")]
+position = Vector2(144, 489)
+
+[node name="Label" type="Label" parent="." unique_id=2143901239]
+offset_left = 564.0
+offset_top = 186.0
+offset_right = 917.0
+offset_bottom = 285.0
+text = "TODO: Res so einteilen, das man nicht cheaten kann"
+
+[node name="FPSLabel" type="RichTextLabel" parent="." unique_id=994900204]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 16.0
+offset_bottom = 16.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_3qw3l")
+bbcode_enabled = true
+text = "[b]FPS: 60
+Process: 1 ms
+Physics: 1 ms
+Draw Calls: 100
+VRAM: 128 MB
+Vertices: 500
+Objects: 100[/b]"
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+script = ExtResource("13_w6ddw")
+show_process_ms = true
+show_physics_ms = true
+show_draw_calls = true
+show_vram = true
+show_vertices = true
+show_objects = true
+metadata/_custom_type_script = "uid://bw8s1s7teyyri"

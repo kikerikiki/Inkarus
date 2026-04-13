@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://7eym7tt5qkd5"]
+
+[ext_resource type="Script" uid="uid://cq4x1kipii0sx" path="res://scripts/quirks/world_2/wind_area.gd" id="1_dnhq2"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dnhq2"]
+size = Vector2(756.5, 213)
+
+[sub_resource type="Curve" id="Curve_2q3k3"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.9949108, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="WindArea" type="Area2D" unique_id=2082386471]
+collision_layer = 64
+collision_mask = 10
+script = ExtResource("1_dnhq2")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1237054199]
+position = Vector2(380.75, 108.5)
+shape = SubResource("RectangleShape2D_dnhq2")
+
+[node name="CPUParticles2D" type="CPUParticles2D" parent="." unique_id=822240018]
+position = Vector2(23, 101)
+amount = 100
+lifetime = 2.0
+preprocess = 2.0
+speed_scale = 1.5
+emission_shape = 3
+emission_rect_extents = Vector2(25, 100)
+spread = 13.97
+gravity = Vector2(50, 0)
+initial_velocity_min = 400.0
+initial_velocity_max = 600.0
+orbit_velocity_min = -0.05
+orbit_velocity_max = 0.05
+scale_amount_max = 3.0
+scale_amount_curve = SubResource("Curve_2q3k3")

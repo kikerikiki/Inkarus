@@ -1,0 +1,132 @@
+[gd_scene format=3 uid="uid://kdd2cfl7u3d6"]
+
+[ext_resource type="Script" uid="uid://ymm42qem3gpi" path="res://scripts/level/level_1.gd" id="1_1l6my"]
+[ext_resource type="PackedScene" uid="uid://5adh3ijuogex" path="res://scenes/ui/hud.tscn" id="2_b8qtl"]
+[ext_resource type="PackedScene" uid="uid://c4epoy1xklej5" path="res://scenes/ui/level_end_ui.tscn" id="3_yoalj"]
+[ext_resource type="PackedScene" uid="uid://cmtp1c2yatese" path="res://scenes/worlds/level/level_1-2.tscn" id="4_ix28g"]
+[ext_resource type="PackedScene" uid="uid://cfl2cmp46k2so" path="res://scenes/worlds/notebook_trials_level_select.tscn" id="5_1pahv"]
+[ext_resource type="PackedScene" uid="uid://dw5tl3rrgebnc" path="res://scenes/ui/game_over_ui.tscn" id="6_32t83"]
+[ext_resource type="PackedScene" uid="uid://cmspr1u7f5efm" path="res://scenes/universally/tile_map_1.tscn" id="7_aghi3"]
+[ext_resource type="PackedScene" uid="uid://bu7qqgf5swo4f" path="res://scenes/player/player.tscn" id="8_x08lc"]
+[ext_resource type="PackedScene" uid="uid://cnb2bcnldq6my" path="res://scenes/universally/exit_door.tscn" id="9_ms7af"]
+[ext_resource type="PackedScene" uid="uid://bwnojeeplt0w" path="res://scenes/universally/ink_manager.tscn" id="10_i1bpv"]
+[ext_resource type="Shader" uid="uid://cqoxyawdygkan" path="res://addons/lib-shaders/2D/glsl/Glow.gdshader" id="10_tv1tp"]
+[ext_resource type="PackedScene" uid="uid://cia251j3g8gny" path="res://scenes/universally/level_manager.tscn" id="11_2fbbq"]
+[ext_resource type="Resource" uid="uid://dsi0t3bwyygx8" path="res://rules/world1_level1.tres" id="12_y3slb"]
+[ext_resource type="Shader" uid="uid://dgjxxh2bfigq1" path="res://addons/lib-shaders/2D/glsl/Highlight.gdshader" id="16_8kuxu"]
+[ext_resource type="Script" uid="uid://bw8s1s7teyyri" path="res://addons/coldrock-toolbox/nodes/FPSLabel.gd" id="16_438pa"]
+[ext_resource type="PackedScene" uid="uid://c4nuer4u4brqp" path="res://scenes/universally/sticky_note.tscn" id="17_ix28g"]
+[ext_resource type="Script" uid="uid://cd8vtro7vf4yr" path="res://addons/lib-shaders/2D/nodes/GlowShader.gd" id="90_glwsh"]
+[ext_resource type="Script" uid="uid://caehjwav4fqar" path="res://addons/lib-shaders/2D/nodes/HighlightShader.gd" id="91_hilit"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_enaok"]
+shader = ExtResource("10_tv1tp")
+shader_parameter/canvas_scale = 1.1
+shader_parameter/color = Color(0.8, 0.7490196, 0.8666667, 1)
+shader_parameter/width = 12.0
+shader_parameter/intensity = 1.3287759
+shader_parameter/falloff = 1.0
+shader_parameter/steam = false
+shader_parameter/speed = 4.0
+shader_parameter/strength = 2.0
+shader_parameter/waves = 4.0
+shader_parameter/flow_speed = Vector2(0, -1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_s6m1x"]
+shader = ExtResource("16_8kuxu")
+shader_parameter/canvas_scale = 1.1
+shader_parameter/width = 48.0
+shader_parameter/direction = Vector2(0.70710677, -0.70710677)
+shader_parameter/highlight_color = Color(1, 0.95, 0.55, 0.4)
+shader_parameter/progress = 1.0
+
+[node name="Level1" type="Node2D" unique_id=87261560]
+script = ExtResource("1_1l6my")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=453635557]
+
+[node name="FPSLabel" type="RichTextLabel" parent="CanvasLayer" unique_id=664410579]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 16.0
+offset_bottom = 16.0
+grow_horizontal = 2
+bbcode_enabled = true
+text = "[center][b]FPS: 60
+Process: 1 ms
+Physics: 1 ms
+Draw Calls: 100
+VRAM: 128 MB
+Vertices: 500
+Objects: 100[/b][/center]"
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+script = ExtResource("16_438pa")
+hud_position = 1
+show_process_ms = true
+show_physics_ms = true
+show_draw_calls = true
+show_vram = true
+show_vertices = true
+show_objects = true
+metadata/_custom_type_script = "uid://bw8s1s7teyyri"
+
+[node name="HUD" parent="CanvasLayer" unique_id=1899240436 instance=ExtResource("2_b8qtl")]
+
+[node name="LevelEndUI" parent="CanvasLayer" unique_id=1652627780 instance=ExtResource("3_yoalj")]
+visible = false
+z_index = 500
+next_level_scene = ExtResource("4_ix28g")
+level_select_scene = ExtResource("5_1pahv")
+
+[node name="GameOverUI" parent="CanvasLayer" unique_id=1066187450 instance=ExtResource("6_32t83")]
+visible = false
+level_select_scene = ExtResource("5_1pahv")
+
+[node name="World1TileSet" parent="." unique_id=1966604348 instance=ExtResource("7_aghi3")]
+scale = Vector2(2, 2)
+layer_0/tile_data = PackedInt32Array(1048574, 65545, 0, 1048575, 131081, 0, 983040, 196617, 0, 983041, 262153, 0, 983042, 327689, 0, 983043, 393225, 0, 983044, 131081, 0, 983045, 196617, 0, 983046, 262153, 0, 983047, 327689, 0, 983048, 393225, 0, 983049, 65545, 0, 983050, 131081, 0, 983051, 196617, 0, 983052, 262153, 0, 1048588, 458761, 6, 1114124, 458761, 6, 1179660, 458761, 6, 983053, 65545, 0, 1179661, 458761, 0, 983054, 65545, 0, 1179662, 458761, 0, 983055, 65545, 0, 1179663, 458761, 0, 1245199, 9, 7, 983056, 65545, 0, 1245200, 65545, 7, 1245201, 65545, 7, 1245202, 65545, 7, 1245203, 65545, 7, 1245204, 65545, 7, 1245205, 65545, 7, 983062, 65545, 0, 1245206, 393225, 7, 983063, 65545, 0, 1179671, 9, 0, 1245207, 458761, 7, 983064, 65545, 0, 1179672, 196617, 7, 983065, 65545, 0, 1179673, 196617, 7, 983066, 65545, 0, 1048602, 458761, 4, 1114138, 458761, 4, 1179674, 458761, 7, 983067, 65545, 0, 983068, 65545, 0, 983069, 65545, 0, 983070, 65545, 0, 983071, 65545, 0, 983072, 65545, 0, 983073, 65545, 0, 983074, 196617, 0, 983075, 196617, 0, 983076, 196617, 0, 983077, 327689, 0, 983078, 327689, 0, 983079, 327689, 0, 983080, 327689, 0)
+
+[node name="Player" parent="." unique_id=1171236997 instance=ExtResource("8_x08lc")]
+position = Vector2(387, 493)
+safe_margin = 0.2
+max_echos = 8
+push_strength = 50.0
+camera_target_zoom = Vector2(1, 1)
+camera_zoom_duration = 1.0
+
+[node name="ExitDoorGlow" type="CanvasGroup" parent="." unique_id=-1294967295]
+material = SubResource("ShaderMaterial_enaok")
+script = ExtResource("90_glwsh")
+color = Color(0.8, 0.7490196, 0.8666667, 1)
+width = 12.0
+intensity = 1.5
+pulsar = true
+frequency = 0.7
+intensity_1 = 1.0
+intensity_2 = 3.0
+
+[node name="ExitDoor" parent="ExitDoorGlow" unique_id=616242803 instance=ExtResource("9_ms7af")]
+position = Vector2(1149, 497)
+end_ui_path = NodePath("../../CanvasLayer/LevelEndUI")
+level_manager_path = NodePath("../../LevelManager")
+
+[node name="InkManager" parent="." unique_id=1445985092 instance=ExtResource("10_i1bpv")]
+
+[node name="LevelManager" parent="." unique_id=2031917918 instance=ExtResource("11_2fbbq")]
+world_id = 1
+rules = ExtResource("12_y3slb")
+
+[node name="StickyNoteShimmer" type="Node2D" parent="." unique_id=-1294967294]
+material = SubResource("ShaderMaterial_s6m1x")
+script = ExtResource("91_hilit")
+width = 48
+speed = 0.7
+highlight_color = Color(1, 0.95, 0.55, 0.4)
+frequency = Vector2(4, 8)
+
+[node name="StickyNote" parent="StickyNoteShimmer" unique_id=1200648774 instance=ExtResource("17_ix28g")]
+position = Vector2(519, 171)
+tutorial_text = "Drücke \"E\" um ein Echo zu spawnen"

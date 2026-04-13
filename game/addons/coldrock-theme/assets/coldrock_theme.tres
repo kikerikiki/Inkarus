@@ -1,0 +1,232 @@
+[gd_resource type="Theme" format=3 uid="uid://bjrc7i1vthat8"]
+
+[ext_resource type="FontFile" uid="uid://dh440lpqvtwgn" path="res://addons/coldrock-theme/assets/fonts/clean-bold.ttf" id="1_bg16j"]
+[ext_resource type="FontFile" uid="uid://c1dlup0fmw8t1" path="res://addons/coldrock-theme/assets/fonts/clean.ttf" id="2_55hy3"]
+[ext_resource type="FontFile" uid="uid://dqkxxaquwxkg5" path="res://addons/coldrock-theme/assets/fonts/mono.otf" id="3_7pvpm"]
+[ext_resource type="FontFile" uid="uid://cr02nnq1h1buf" path="res://addons/coldrock-theme/assets/fonts/company.ttf" id="3_es6vq"]
+[ext_resource type="FontFile" uid="uid://twa5xchpuu6u" path="res://addons/coldrock-theme/assets/fonts/mono-playful.otf" id="4_6ivvg"]
+[ext_resource type="FontFile" uid="uid://cn3q2ol3x65gc" path="res://addons/coldrock-theme/assets/fonts/headline.ttf" id="4_7pvpm"]
+[ext_resource type="FontFile" uid="uid://gs7jc3xstjim" path="res://addons/coldrock-theme/assets/fonts/playful.ttf" id="5_6ivvg"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_es6vq"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s2tw1"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.16078432, 0.32156864, 0.6392157, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+corner_detail = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2mvmj"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.2627451, 0.43137255, 0.7176471, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+corner_detail = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ox8tp"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.03529412, 0.050980393, 0.08235294, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+corner_detail = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dpmop"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.03529412, 0.050980393, 0.08235294, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+corner_detail = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vixth"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.16078432, 0.32156864, 0.6392157, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+corner_detail = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg16j"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_da5bx"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.16078432, 0.32156864, 0.6392157, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+corner_detail = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vbeu5"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.2627451, 0.43137255, 0.7176471, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+corner_detail = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_45p1e"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.03529412, 0.050980393, 0.08235294, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+corner_detail = 6
+
+[resource]
+default_font = ExtResource("2_55hy3")
+default_font_size = 14
+AccountInfoPopup/base_type = &"PanelContainer"
+AccountInfoPopup/colors/accent = Color(0.6392157, 0.47843137, 0.16078432, 1)
+AccountInfoPopup/colors/darken = Color(0, 0, 0, 0.5019608)
+AccountInfoPopup/colors/success = Color(0.19607843, 0.8039216, 0.19607843, 1)
+AccountInfoPopup/colors/text = Color(0.9019608, 0.90588236, 0.9098039, 1)
+AccountInfoPopup/colors/warning = Color(0.69803923, 0.13333334, 0.13333334, 1)
+AccountInfoPopup/styles/panel = SubResource("StyleBoxFlat_es6vq")
+CheckBox/colors/checkbox_checked_color = Color(0.6825, 0.79625005, 0.91, 1)
+CheckButton/colors/button_checked_color = Color(0.52, 0.6226667, 0.8, 1)
+CompanyFontLabel/base_type = &"Label"
+CompanyFontLabel/font_sizes/font_size = 28
+CompanyFontLabel/fonts/font = ExtResource("3_es6vq")
+HSlider/styles/grabber_area = SubResource("StyleBoxFlat_s2tw1")
+HSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_2mvmj")
+HSlider/styles/slider = SubResource("StyleBoxFlat_ox8tp")
+HeadlineFontLabel/base_type = &"Label"
+HeadlineFontLabel/font_sizes/font_size = 20
+HeadlineFontLabel/fonts/font = ExtResource("4_7pvpm")
+HeadlineFontRichLabel/base_type = &"RichTextLabel"
+HeadlineFontRichLabel/font_sizes/bold_font_size = 20
+HeadlineFontRichLabel/font_sizes/bold_italics_font_size = 20
+HeadlineFontRichLabel/font_sizes/italics_font_size = 20
+HeadlineFontRichLabel/font_sizes/mono_font_size = 20
+HeadlineFontRichLabel/font_sizes/normal_font_size = 20
+HeadlineFontRichLabel/fonts/bold_font = ExtResource("4_7pvpm")
+HeadlineFontRichLabel/fonts/bold_italics_font = ExtResource("4_7pvpm")
+HeadlineFontRichLabel/fonts/italics_font = ExtResource("4_7pvpm")
+HeadlineFontRichLabel/fonts/normal_font = ExtResource("4_7pvpm")
+Label/colors/font_color = Color(0.9019608, 0.90588236, 0.9098039, 1)
+Label/colors/font_outline_color = Color(0.015686275, 0.03137255, 0.0627451, 1)
+MonoFontLabel/base_type = &"Label"
+MonoFontLabel/font_sizes/font_size = 14
+MonoFontLabel/fonts/font = ExtResource("3_7pvpm")
+MonoFontLineEdit/base_type = &"LineEdit"
+MonoFontLineEdit/fonts/font = ExtResource("3_7pvpm")
+MonoFontRichLabel/base_type = &"RichTextLabel"
+MonoFontRichLabel/font_sizes/bold_font_size = 14
+MonoFontRichLabel/font_sizes/bold_italics_font_size = 14
+MonoFontRichLabel/font_sizes/italics_font_size = 14
+MonoFontRichLabel/font_sizes/mono_font_size = 14
+MonoFontRichLabel/font_sizes/normal_font_size = 14
+MonoFontRichLabel/fonts/bold_font = ExtResource("3_7pvpm")
+MonoFontRichLabel/fonts/bold_italics_font = ExtResource("3_7pvpm")
+MonoFontRichLabel/fonts/italics_font = ExtResource("3_7pvpm")
+MonoFontRichLabel/fonts/mono_font = ExtResource("3_7pvpm")
+MonoFontRichLabel/fonts/normal_font = ExtResource("3_7pvpm")
+MonoPlayfulFontLabel/base_type = &"Label"
+MonoPlayfulFontLabel/font_sizes/font_size = 14
+MonoPlayfulFontLabel/fonts/font = ExtResource("4_6ivvg")
+MonoPlayfulFontRichLabel/base_type = &"RichTextLabel"
+MonoPlayfulFontRichLabel/font_sizes/bold_font_size = 14
+MonoPlayfulFontRichLabel/font_sizes/bold_italics_font_size = 14
+MonoPlayfulFontRichLabel/font_sizes/italics_font_size = 14
+MonoPlayfulFontRichLabel/font_sizes/mono_font_size = 14
+MonoPlayfulFontRichLabel/font_sizes/normal_font_size = 14
+MonoPlayfulFontRichLabel/fonts/bold_font = ExtResource("4_6ivvg")
+MonoPlayfulFontRichLabel/fonts/bold_italics_font = ExtResource("4_6ivvg")
+MonoPlayfulFontRichLabel/fonts/italics_font = ExtResource("4_6ivvg")
+MonoPlayfulFontRichLabel/fonts/mono_font = ExtResource("4_6ivvg")
+MonoPlayfulFontRichLabel/fonts/normal_font = ExtResource("4_6ivvg")
+PlayfulFontLabel/base_type = &"Label"
+PlayfulFontLabel/font_sizes/font_size = 14
+PlayfulFontLabel/fonts/font = ExtResource("5_6ivvg")
+PlayfulFontLineEdit/base_type = &"LineEdit"
+PlayfulFontLineEdit/fonts/font = ExtResource("5_6ivvg")
+PlayfulFontRichLabel/base_type = &"RichTextLabel"
+PlayfulFontRichLabel/font_sizes/bold_font_size = 14
+PlayfulFontRichLabel/font_sizes/bold_italics_font_size = 14
+PlayfulFontRichLabel/font_sizes/italics_font_size = 14
+PlayfulFontRichLabel/font_sizes/mono_font_size = 14
+PlayfulFontRichLabel/font_sizes/normal_font_size = 14
+PlayfulFontRichLabel/fonts/bold_font = ExtResource("5_6ivvg")
+PlayfulFontRichLabel/fonts/bold_italics_font = ExtResource("5_6ivvg")
+PlayfulFontRichLabel/fonts/italics_font = ExtResource("5_6ivvg")
+PlayfulFontRichLabel/fonts/normal_font = ExtResource("5_6ivvg")
+PlayfulMonoFontLineEdit/base_type = &"LineEdit"
+PlayfulMonoFontLineEdit/fonts/font = ExtResource("4_6ivvg")
+ProgressBar/styles/background = SubResource("StyleBoxFlat_dpmop")
+ProgressBar/styles/fill = SubResource("StyleBoxFlat_vixth")
+RichTextLabel/fonts/bold_font = ExtResource("1_bg16j")
+RichTextLabel/fonts/mono_font = ExtResource("3_7pvpm")
+RichTextLabel/fonts/normal_font = ExtResource("2_55hy3")
+TransparentPanel/base_type = &"PanelContainer"
+TransparentPanel/styles/panel = SubResource("StyleBoxFlat_bg16j")
+VSlider/styles/grabber_area = SubResource("StyleBoxFlat_da5bx")
+VSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_vbeu5")
+VSlider/styles/slider = SubResource("StyleBoxFlat_45p1e")
+coldrock/colors/accent = Color(0.6392157, 0.47843137, 0.16078432, 1)
+coldrock/colors/black = Color(0.015686275, 0.03137255, 0.0627451, 1)
+coldrock/colors/bright = Color(0.32941177, 0.45882353, 0.70980394, 1)
+coldrock/colors/dark = Color(0.101960786, 0.20784314, 0.40784314, 1)
+coldrock/colors/main = Color(0.16078432, 0.32156864, 0.6392157, 1)
+coldrock/colors/white = Color(0.9019608, 0.90588236, 0.9098039, 1)
+coldrock/fonts/clean = ExtResource("2_55hy3")
+coldrock/fonts/company = ExtResource("3_es6vq")
+coldrock/fonts/headline = ExtResource("4_7pvpm")
+coldrock/fonts/mono = ExtResource("3_7pvpm")
+coldrock/fonts/mono_playful = ExtResource("4_6ivvg")
+coldrock/fonts/playful = ExtResource("5_6ivvg")

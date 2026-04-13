@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://dk8c4m7gro26n"]
+
+[ext_resource type="Script" uid="uid://c5enguyu407li" path="res://scripts/quirks/world_3/headline_belt.gd" id="1_r3a58"]
+[ext_resource type="Shader" uid="uid://dbkxpcog5kpqt" path="res://shaders/headline_belt.gdshader" id="2_pq2cj"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_a0lqx"]
+shader = ExtResource("2_pq2cj")
+shader_parameter/scroll_speed = 0.1
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_ap1dh"]
+load_path = "res://.godot/imported/HeadlineBelt.png-aa6370254fe601388a80d3eb84fb306a.ctex"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ay6qp"]
+size = Vector2(404.5, 82)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tyjhi"]
+size = Vector2(409, 87)
+
+[node name="HeadlineBelt" type="StaticBody2D" unique_id=529935635]
+collision_mask = 10
+script = ExtResource("1_r3a58")
+
+[node name="BeltSprite" type="Sprite2D" parent="." unique_id=1230960142]
+texture_repeat = 2
+material = SubResource("ShaderMaterial_a0lqx")
+position = Vector2(203, 79)
+texture = SubResource("CompressedTexture2D_ap1dh")
+
+[node name="Sprite2D2" type="Sprite2D" parent="." unique_id=1712436105]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=848325219]
+position = Vector2(200.75, 50)
+shape = SubResource("RectangleShape2D_ay6qp")
+
+[node name="DetectionArea" type="Area2D" parent="." unique_id=1897461262]
+position = Vector2(-1, -1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" unique_id=1544927389]
+position = Vector2(200.5, 50.5)
+shape = SubResource("RectangleShape2D_tyjhi")

@@ -1,0 +1,437 @@
+[gd_scene format=3 uid="uid://djl8rxmy6s6yn"]
+
+[ext_resource type="Script" uid="uid://d0eg1fi8agwyx" path="res://scripts/universally/feedback_menu.gd" id="1_62prc"]
+[ext_resource type="Texture2D" uid="uid://dkkucf5c2lrui" path="res://textures/ui/InkarusFeedbackBild.png" id="2_f0bkk"]
+[ext_resource type="Texture2D" uid="uid://dafss1y2jq3sw" path="res://textures/other_elements/new_placeholder_texture_2d.tres" id="2_qbqoj"]
+[ext_resource type="Texture2D" uid="uid://bstf4te5nbq84" path="res://textures/ui/CheckboxChecked.png" id="2_rmfng"]
+[ext_resource type="Texture2D" uid="uid://buykh8mbneu0v" path="res://textures/ui/CheckboxUnchecked.png" id="3_qbqoj"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_62prc"]
+bg_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_cmrcj"]
+font_size = 32
+
+[sub_resource type="LabelSettings" id="LabelSettings_qbqoj"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_rmfng"]
+texture = ExtResource("3_qbqoj")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_qbqoj"]
+texture = ExtResource("2_rmfng")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_f0bkk"]
+texture = ExtResource("3_qbqoj")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_cd3xf"]
+texture = ExtResource("2_rmfng")
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_62prc"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_cmrcj"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_rmfng"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cmrcj"]
+bg_color = Color(0.83, 0.83, 0.83, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rmfng"]
+bg_color = Color(0.83137256, 0.83137256, 0.83137256, 1)
+
+[node name="FeedbackMenu" type="PanelContainer" unique_id=472230154]
+z_index = 1000
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_62prc")
+script = ExtResource("1_62prc")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=246010912]
+z_index = 200
+position = Vector2(1013.00006, 446.00003)
+scale = Vector2(0.78571427, 0.7737699)
+texture = ExtResource("2_f0bkk")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1953693104]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="VBoxContainer" unique_id=2129831497]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Feedback zum Level"
+label_settings = SubResource("LabelSettings_cmrcj")
+
+[node name="HSeparator4" type="HSeparator" parent="VBoxContainer" unique_id=815813997]
+layout_mode = 2
+
+[node name="NameInput" type="LineEdit" parent="VBoxContainer" unique_id=970040283]
+visible = false
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+placeholder_text = "Name eingeben"
+
+[node name="HSeparator3" type="HSeparator" parent="VBoxContainer" unique_id=1782398075]
+layout_mode = 2
+
+[node name="GridContainer" type="GridContainer" parent="VBoxContainer" unique_id=1169638465]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+columns = 6
+
+[node name="Spaßfaktor" type="Label" parent="VBoxContainer/GridContainer" unique_id=1763612243]
+layout_mode = 2
+text = "Spaßfaktor"
+label_settings = SubResource("LabelSettings_qbqoj")
+
+[node name="Fun1" type="CheckBox" parent="VBoxContainer/GridContainer" unique_id=273088673]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+theme_override_icons/icon = ExtResource("2_qbqoj")
+theme_override_styles/normal = SubResource("StyleBoxTexture_rmfng")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_qbqoj")
+theme_override_styles/hover = SubResource("StyleBoxTexture_f0bkk")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_cd3xf")
+theme_override_icons/checked = ExtResource("2_qbqoj")
+theme_override_icons/unchecked = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked = ExtResource("2_qbqoj")
+theme_override_icons/checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/unchecked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked_disabled = ExtResource("2_qbqoj")
+button_group = SubResource("ButtonGroup_62prc")
+icon_alignment = 1
+
+[node name="Fun2" type="CheckBox" parent="VBoxContainer/GridContainer" unique_id=1139201692]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+theme_override_icons/icon = ExtResource("2_qbqoj")
+theme_override_styles/normal = SubResource("StyleBoxTexture_rmfng")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_qbqoj")
+theme_override_styles/hover = SubResource("StyleBoxTexture_f0bkk")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_cd3xf")
+theme_override_icons/checked = ExtResource("2_qbqoj")
+theme_override_icons/unchecked = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked = ExtResource("2_qbqoj")
+theme_override_icons/checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/unchecked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked_disabled = ExtResource("2_qbqoj")
+button_group = SubResource("ButtonGroup_62prc")
+icon_alignment = 1
+
+[node name="Fun3" type="CheckBox" parent="VBoxContainer/GridContainer" unique_id=645239550]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+theme_override_icons/icon = ExtResource("2_qbqoj")
+theme_override_styles/normal = SubResource("StyleBoxTexture_rmfng")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_qbqoj")
+theme_override_styles/hover = SubResource("StyleBoxTexture_f0bkk")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_cd3xf")
+theme_override_icons/checked = ExtResource("2_qbqoj")
+theme_override_icons/unchecked = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked = ExtResource("2_qbqoj")
+theme_override_icons/checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/unchecked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked_disabled = ExtResource("2_qbqoj")
+button_group = SubResource("ButtonGroup_62prc")
+icon_alignment = 1
+
+[node name="Fun4" type="CheckBox" parent="VBoxContainer/GridContainer" unique_id=740065687]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+theme_override_icons/icon = ExtResource("2_qbqoj")
+theme_override_styles/normal = SubResource("StyleBoxTexture_rmfng")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_qbqoj")
+theme_override_styles/hover = SubResource("StyleBoxTexture_f0bkk")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_cd3xf")
+theme_override_icons/checked = ExtResource("2_qbqoj")
+theme_override_icons/unchecked = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked = ExtResource("2_qbqoj")
+theme_override_icons/checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/unchecked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked_disabled = ExtResource("2_qbqoj")
+button_group = SubResource("ButtonGroup_62prc")
+icon_alignment = 1
+
+[node name="Fun5" type="CheckBox" parent="VBoxContainer/GridContainer" unique_id=539179133]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+theme_override_icons/icon = ExtResource("2_qbqoj")
+theme_override_styles/normal = SubResource("StyleBoxTexture_rmfng")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_qbqoj")
+theme_override_styles/hover = SubResource("StyleBoxTexture_f0bkk")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_cd3xf")
+theme_override_icons/checked = ExtResource("2_qbqoj")
+theme_override_icons/unchecked = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked = ExtResource("2_qbqoj")
+theme_override_icons/checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/unchecked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked_disabled = ExtResource("2_qbqoj")
+button_group = SubResource("ButtonGroup_62prc")
+icon_alignment = 1
+
+[node name="Schwierigkeit" type="Label" parent="VBoxContainer/GridContainer" unique_id=1378510979]
+layout_mode = 2
+text = "Schwierigkeit"
+label_settings = SubResource("LabelSettings_qbqoj")
+
+[node name="Diff1" type="CheckBox" parent="VBoxContainer/GridContainer" unique_id=142563012]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+theme_override_icons/icon = ExtResource("2_qbqoj")
+theme_override_styles/normal = SubResource("StyleBoxTexture_rmfng")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_qbqoj")
+theme_override_styles/hover = SubResource("StyleBoxTexture_f0bkk")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_cd3xf")
+theme_override_icons/checked = ExtResource("2_qbqoj")
+theme_override_icons/unchecked = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked = ExtResource("2_qbqoj")
+theme_override_icons/checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/unchecked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked_disabled = ExtResource("2_qbqoj")
+button_group = SubResource("ButtonGroup_cmrcj")
+icon_alignment = 1
+
+[node name="Diff2" type="CheckBox" parent="VBoxContainer/GridContainer" unique_id=1875077166]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+theme_override_icons/icon = ExtResource("2_qbqoj")
+theme_override_styles/normal = SubResource("StyleBoxTexture_rmfng")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_qbqoj")
+theme_override_styles/hover = SubResource("StyleBoxTexture_f0bkk")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_cd3xf")
+theme_override_icons/checked = ExtResource("2_qbqoj")
+theme_override_icons/unchecked = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked = ExtResource("2_qbqoj")
+theme_override_icons/checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/unchecked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked_disabled = ExtResource("2_qbqoj")
+button_group = SubResource("ButtonGroup_cmrcj")
+icon_alignment = 1
+
+[node name="Diff3" type="CheckBox" parent="VBoxContainer/GridContainer" unique_id=870225754]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+theme_override_icons/icon = ExtResource("2_qbqoj")
+theme_override_styles/normal = SubResource("StyleBoxTexture_rmfng")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_qbqoj")
+theme_override_styles/hover = SubResource("StyleBoxTexture_f0bkk")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_cd3xf")
+theme_override_icons/checked = ExtResource("2_qbqoj")
+theme_override_icons/unchecked = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked = ExtResource("2_qbqoj")
+theme_override_icons/checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/unchecked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked_disabled = ExtResource("2_qbqoj")
+button_group = SubResource("ButtonGroup_cmrcj")
+icon_alignment = 1
+
+[node name="Diff4" type="CheckBox" parent="VBoxContainer/GridContainer" unique_id=1229354758]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+theme_override_icons/icon = ExtResource("2_qbqoj")
+theme_override_styles/normal = SubResource("StyleBoxTexture_rmfng")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_qbqoj")
+theme_override_styles/hover = SubResource("StyleBoxTexture_f0bkk")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_cd3xf")
+theme_override_icons/checked = ExtResource("2_qbqoj")
+theme_override_icons/unchecked = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked = ExtResource("2_qbqoj")
+theme_override_icons/checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/unchecked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked_disabled = ExtResource("2_qbqoj")
+button_group = SubResource("ButtonGroup_cmrcj")
+icon_alignment = 1
+
+[node name="Diff5" type="CheckBox" parent="VBoxContainer/GridContainer" unique_id=1602285305]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+theme_override_icons/icon = ExtResource("2_qbqoj")
+theme_override_styles/normal = SubResource("StyleBoxTexture_rmfng")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_qbqoj")
+theme_override_styles/hover = SubResource("StyleBoxTexture_f0bkk")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_cd3xf")
+theme_override_icons/checked = ExtResource("2_qbqoj")
+theme_override_icons/unchecked = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked = ExtResource("2_qbqoj")
+theme_override_icons/checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/unchecked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked_disabled = ExtResource("2_qbqoj")
+button_group = SubResource("ButtonGroup_cmrcj")
+icon_alignment = 1
+
+[node name="Allgemein" type="Label" parent="VBoxContainer/GridContainer" unique_id=213189746]
+layout_mode = 2
+text = "Allgemein"
+label_settings = SubResource("LabelSettings_qbqoj")
+
+[node name="General1" type="CheckBox" parent="VBoxContainer/GridContainer" unique_id=773092932]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+theme_override_icons/icon = ExtResource("2_qbqoj")
+theme_override_styles/normal = SubResource("StyleBoxTexture_rmfng")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_qbqoj")
+theme_override_styles/hover = SubResource("StyleBoxTexture_f0bkk")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_cd3xf")
+theme_override_icons/checked = ExtResource("2_qbqoj")
+theme_override_icons/unchecked = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked = ExtResource("2_qbqoj")
+theme_override_icons/checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/unchecked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked_disabled = ExtResource("2_qbqoj")
+button_group = SubResource("ButtonGroup_rmfng")
+icon_alignment = 1
+
+[node name="General2" type="CheckBox" parent="VBoxContainer/GridContainer" unique_id=1347427073]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+theme_override_icons/icon = ExtResource("2_qbqoj")
+theme_override_styles/normal = SubResource("StyleBoxTexture_rmfng")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_qbqoj")
+theme_override_styles/hover = SubResource("StyleBoxTexture_f0bkk")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_cd3xf")
+theme_override_icons/checked = ExtResource("2_qbqoj")
+theme_override_icons/unchecked = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked = ExtResource("2_qbqoj")
+theme_override_icons/checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/unchecked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked_disabled = ExtResource("2_qbqoj")
+button_group = SubResource("ButtonGroup_rmfng")
+icon_alignment = 1
+
+[node name="General3" type="CheckBox" parent="VBoxContainer/GridContainer" unique_id=139824745]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+theme_override_icons/icon = ExtResource("2_qbqoj")
+theme_override_styles/normal = SubResource("StyleBoxTexture_rmfng")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_qbqoj")
+theme_override_styles/hover = SubResource("StyleBoxTexture_f0bkk")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_cd3xf")
+theme_override_icons/checked = ExtResource("2_qbqoj")
+theme_override_icons/unchecked = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked = ExtResource("2_qbqoj")
+theme_override_icons/checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/unchecked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked_disabled = ExtResource("2_qbqoj")
+button_group = SubResource("ButtonGroup_rmfng")
+icon_alignment = 1
+
+[node name="General4" type="CheckBox" parent="VBoxContainer/GridContainer" unique_id=1819722640]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+theme_override_icons/icon = ExtResource("2_qbqoj")
+theme_override_styles/normal = SubResource("StyleBoxTexture_rmfng")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_qbqoj")
+theme_override_styles/hover = SubResource("StyleBoxTexture_f0bkk")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_cd3xf")
+theme_override_icons/checked = ExtResource("2_qbqoj")
+theme_override_icons/unchecked = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked = ExtResource("2_qbqoj")
+theme_override_icons/checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/unchecked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked_disabled = ExtResource("2_qbqoj")
+button_group = SubResource("ButtonGroup_rmfng")
+icon_alignment = 1
+
+[node name="General5" type="CheckBox" parent="VBoxContainer/GridContainer" unique_id=1276149311]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+theme_override_icons/icon = ExtResource("2_qbqoj")
+theme_override_styles/normal = SubResource("StyleBoxTexture_rmfng")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_qbqoj")
+theme_override_styles/hover = SubResource("StyleBoxTexture_f0bkk")
+theme_override_styles/hover_pressed = SubResource("StyleBoxTexture_cd3xf")
+theme_override_icons/checked = ExtResource("2_qbqoj")
+theme_override_icons/unchecked = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked = ExtResource("2_qbqoj")
+theme_override_icons/checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/unchecked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_checked_disabled = ExtResource("2_qbqoj")
+theme_override_icons/radio_unchecked_disabled = ExtResource("2_qbqoj")
+button_group = SubResource("ButtonGroup_rmfng")
+icon_alignment = 1
+
+[node name="HSeparator2" type="HSeparator" parent="VBoxContainer" unique_id=859360314]
+layout_mode = 2
+
+[node name="Feedback" type="Label" parent="VBoxContainer" unique_id=1792040899]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Feedback"
+
+[node name="FeedbackInput" type="TextEdit" parent="VBoxContainer" unique_id=1815626373]
+custom_minimum_size = Vector2(500, 200)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
+theme_override_styles/normal = SubResource("StyleBoxFlat_cmrcj")
+placeholder_text = "Beschreibe was dir gefallen bzw. nicht gefallen hat..."
+
+[node name="HSeparator" type="HSeparator" parent="VBoxContainer" unique_id=228334907]
+layout_mode = 2
+
+[node name="Bug" type="Label" parent="VBoxContainer" unique_id=1052388173]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Bugs oder Fehler"
+
+[node name="BugInput" type="TextEdit" parent="VBoxContainer" unique_id=1311667341]
+custom_minimum_size = Vector2(500, 200)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
+theme_override_styles/normal = SubResource("StyleBoxFlat_rmfng")
+placeholder_text = "Beschreibe was passiert ist..."
+
+[node name="HSeparator5" type="HSeparator" parent="VBoxContainer" unique_id=1987346106]
+layout_mode = 2
+
+[node name="ButtonGroup" type="HBoxContainer" parent="VBoxContainer" unique_id=325565114]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="SubmitButton" type="Button" parent="VBoxContainer/ButtonGroup" unique_id=1809437186]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+text = "Submit"
+
+[node name="SkipButton" type="Button" parent="VBoxContainer/ButtonGroup" unique_id=1678574814]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+text = "Skip
+"

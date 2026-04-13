@@ -1,0 +1,103 @@
+[gd_scene format=3 uid="uid://cgjbhui2j7ikq"]
+
+[ext_resource type="Script" uid="uid://cftjjhfwfp3pv" path="res://scripts/level/level_3_6.gd" id="1_myjmf"]
+[ext_resource type="PackedScene" uid="uid://5adh3ijuogex" path="res://scenes/ui/hud.tscn" id="2_uct45"]
+[ext_resource type="PackedScene" uid="uid://c4epoy1xklej5" path="res://scenes/ui/level_end_ui.tscn" id="3_dcivq"]
+[ext_resource type="PackedScene" uid="uid://cmtp1c2yatese" path="res://scenes/worlds/level/level_1-2.tscn" id="4_rxya6"]
+[ext_resource type="PackedScene" uid="uid://cfl2cmp46k2so" path="res://scenes/worlds/notebook_trials_level_select.tscn" id="5_40wo0"]
+[ext_resource type="PackedScene" uid="uid://dw5tl3rrgebnc" path="res://scenes/ui/game_over_ui.tscn" id="6_376jo"]
+[ext_resource type="PackedScene" uid="uid://cmspr1u7f5efm" path="res://scenes/universally/tile_map_1.tscn" id="7_rmdka"]
+[ext_resource type="PackedScene" uid="uid://bu7qqgf5swo4f" path="res://scenes/player/player.tscn" id="8_nppro"]
+[ext_resource type="PackedScene" uid="uid://cnb2bcnldq6my" path="res://scenes/universally/exit_door.tscn" id="9_520ae"]
+[ext_resource type="PackedScene" uid="uid://bwnojeeplt0w" path="res://scenes/universally/ink_manager.tscn" id="10_cjw57"]
+[ext_resource type="PackedScene" uid="uid://cia251j3g8gny" path="res://scenes/universally/level_manager.tscn" id="11_veo05"]
+[ext_resource type="Resource" uid="uid://rd9u3ykg7ble1" path="res://rules/world3_level6.tres" id="12_u2ouo"]
+[ext_resource type="PackedScene" uid="uid://diq06tujsjtyj" path="res://scenes/universally/bg.tscn" id="13_5eepi"]
+[ext_resource type="Texture2D" uid="uid://cq0ijnpwlrygm" path="res://textures/bg/BackgroundBridge.png" id="14_vnyxd"]
+[ext_resource type="PackedScene" uid="uid://cf1sqpkojrd06" path="res://scenes/quirks/world_1/pressure_plate.tscn" id="15_dcivq"]
+[ext_resource type="PackedScene" uid="uid://dvqvqq2gj76qt" path="res://scenes/quirks/world_3/desk_lamp.tscn" id="16_rxya6"]
+[ext_resource type="PackedScene" uid="uid://c32fugsakd4i5" path="res://scenes/quirks/world_3/hidden_platform.tscn" id="17_40wo0"]
+
+[node name="Level3_6" type="Node2D" unique_id=87261560]
+script = ExtResource("1_myjmf")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=453635557]
+visible = false
+
+[node name="HUD" parent="CanvasLayer" unique_id=1899240436 instance=ExtResource("2_uct45")]
+
+[node name="LevelEndUI" parent="CanvasLayer" unique_id=1652627780 instance=ExtResource("3_dcivq")]
+z_index = 500
+offset_left = -648.0
+offset_top = -320.0
+offset_right = 562.0
+offset_bottom = 247.0
+next_level_scene = ExtResource("4_rxya6")
+level_select_scene = ExtResource("5_40wo0")
+
+[node name="GameOverUI" parent="CanvasLayer" unique_id=1066187450 instance=ExtResource("6_376jo")]
+level_select_scene = ExtResource("5_40wo0")
+
+[node name="World1TileSet" parent="." unique_id=1966604348 instance=ExtResource("7_rmdka")]
+scale = Vector2(2, 2)
+layer_0/tile_data = PackedInt32Array(1310720, 131081, 0, 1310721, 131081, 0, 1310722, 131081, 0, 1310723, 131081, 0, 1310724, 196617, 0, 1310725, 196617, 0, 1310726, 196617, 0, 1310727, 196617, 0, 1310728, 196617, 0, 1310729, 196617, 0, 1310730, 196617, 0, 1310731, 196617, 0, 1310732, 196617, 0, 1310733, 196617, 0, 1048590, 196617, 0, 1048591, 196617, 0, 1048592, 196617, 0, 1048593, 196617, 0, 1048594, 196617, 0, 1048595, 196617, 0, 1048596, 196617, 0, 1048597, 196617, 0, 589824, 196617, 0, 589825, 196617, 0, 589826, 196617, 0, 589827, 196617, 0, 589859, 327689, 0, 589860, 327689, 0, 589861, 327689, 0, 589862, 327689, 0, 589863, 327689, 0, 589858, 327689, 0)
+
+[node name="Player" parent="." unique_id=1171236997 instance=ExtResource("8_nppro")]
+position = Vector2(101, 292)
+safe_margin = 0.2
+push_strength = 50.0
+camera_target_zoom = Vector2(1, 1)
+max_echos = 16
+
+[node name="ExitDoor" parent="." unique_id=616242803 instance=ExtResource("9_520ae")]
+position = Vector2(1184, 303)
+end_ui_path = NodePath("../CanvasLayer/LevelEndUI")
+level_manager_path = NodePath("../LevelManager")
+
+[node name="InkManager" parent="." unique_id=1445985092 instance=ExtResource("10_cjw57")]
+
+[node name="LevelManager" parent="." unique_id=2031917918 instance=ExtResource("11_veo05")]
+world_id = 3
+level_id = 6
+rules = ExtResource("12_u2ouo")
+
+[node name="BG" parent="." unique_id=268033220 instance=ExtResource("13_5eepi")]
+position = Vector2(639, 358)
+sprite_texture = ExtResource("14_vnyxd")
+
+[node name="PressurePlate" parent="." unique_id=1627600371 instance=ExtResource("15_dcivq")]
+position = Vector2(59, 304)
+
+[node name="HiddenPlatform" parent="." unique_id=2054323719 instance=ExtResource("17_40wo0")]
+position = Vector2(760, 463)
+
+[node name="HiddenPlatform2" parent="." unique_id=15411236 instance=ExtResource("17_40wo0")]
+position = Vector2(949, 385)
+
+[node name="HiddenPlatform3" parent="." unique_id=12560405 instance=ExtResource("17_40wo0")]
+position = Vector2(115, 378)
+
+[node name="HiddenPlatform4" parent="." unique_id=1976337893 instance=ExtResource("17_40wo0")]
+position = Vector2(244, 455)
+
+[node name="CanvasModulate" type="CanvasModulate" parent="." unique_id=269143119]
+color = Color(0.06666667, 0.06666667, 0.06666667, 1)
+
+[node name="CanvasLayer2" type="CanvasLayer" parent="." unique_id=520981752]
+
+[node name="Label" type="Label" parent="CanvasLayer2" unique_id=1063133960]
+offset_left = 485.0
+offset_top = 92.0
+offset_right = 889.0
+offset_bottom = 186.0
+text = "TODO, Hintergrund wo der player basically \"unsichtbar\" wird
+außer an manchen weißen stellen wo man die silhouette sieht
+Lampe geht zu weit wenn erneut auf PressurePlate"
+
+[node name="DeskLamp" parent="CanvasLayer2" unique_id=995625437 instance=ExtResource("16_rxya6")]
+z_index = 200
+position = Vector2(213, 144)
+rotation = 1.5707964
+scale = Vector2(2, 2)
+swing_distance = 1000.0
+swing_speed = 4.0

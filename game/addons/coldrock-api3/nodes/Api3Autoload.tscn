@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://bfqe8qvrhas7w"]
+
+[ext_resource type="Script" uid="uid://d0drjwo0afr2y" path="res://addons/coldrock-api3/nodes/Api3Autoload.gd" id="1_swkv3"]
+
+[node name="Api3" type="Node" unique_id=979191008]
+script = ExtResource("1_swkv3")
+
+[node name="RequestRunner" type="HTTPRequest" parent="." unique_id=292440562]
+unique_name_in_owner = true
+
+[node name="LongPoller" type="HTTPRequest" parent="." unique_id=2063607809]
+unique_name_in_owner = true

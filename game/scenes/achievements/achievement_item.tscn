@@ -1,0 +1,104 @@
+[gd_scene format=3 uid="uid://csoxetlujcswh"]
+
+[ext_resource type="Script" uid="uid://cmk4j4cq4mvo1" path="res://scripts/achievements/achievement_item.gd" id="1_qeh05"]
+[ext_resource type="Texture2D" uid="uid://nb3shmdfum2o" path="res://icon.svg" id="2_cqvcj"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_qeh05"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_cqvcj"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_pf1pt"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_enpjt"]
+
+[node name="AchievementItem" type="Button" unique_id=1181488527]
+custom_minimum_size = Vector2(200, 200)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_qeh05")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_cqvcj")
+theme_override_styles/hover_pressed_mirrored = SubResource("StyleBoxEmpty_pf1pt")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_enpjt")
+script = ExtResource("1_qeh05")
+
+[node name="Icon" type="TextureRect" parent="." unique_id=1961006180]
+custom_minimum_size = Vector2(54, 54)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+texture = ExtResource("2_cqvcj")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="NinePatchRect" type="NinePatchRect" parent="." unique_id=890958728]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+region_rect = Rect2(0, 0, 800, 800)
+patch_margin_left = 20
+patch_margin_top = 20
+patch_margin_right = 20
+patch_margin_bottom = 20
+
+[node name="TitleBackground" type="ColorRect" parent="." unique_id=1948748451]
+custom_minimum_size = Vector2(60, 25)
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -50.0
+offset_bottom = -25.0
+grow_horizontal = 2
+grow_vertical = 0
+size_flags_vertical = 8
+mouse_filter = 2
+color = Color(0, 0, 0, 0.68235296)
+
+[node name="TitleLabel" type="Label" parent="TitleBackground" unique_id=2060332350]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Title
+"
+horizontal_alignment = 1
+
+[node name="StatusBackground" type="ColorRect" parent="." unique_id=963680556]
+custom_minimum_size = Vector2(0, 25)
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+size_flags_vertical = 8
+mouse_filter = 2
+color = Color(0, 0, 0, 0.5882353)
+
+[node name="StatusLabel" type="Label" parent="StatusBackground" unique_id=921907382]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Status"
+horizontal_alignment = 1
+
+[connection signal="achievement_selected" from="." to="." method="_on_achievement_selected"]
+[connection signal="pressed" from="." to="." method="_on_pressed"]

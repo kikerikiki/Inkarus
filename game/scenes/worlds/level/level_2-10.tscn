@@ -1,0 +1,67 @@
+[gd_scene format=3 uid="uid://cg8csny6s27os"]
+
+[ext_resource type="Script" uid="uid://cunp83w4w2j57" path="res://scripts/level/level_2_9.gd" id="1_ay5h2"]
+[ext_resource type="PackedScene" uid="uid://bu7qqgf5swo4f" path="res://scenes/player/player.tscn" id="2_tdp36"]
+[ext_resource type="PackedScene" uid="uid://bwnojeeplt0w" path="res://scenes/universally/ink_manager.tscn" id="3_x4mwv"]
+[ext_resource type="PackedScene" uid="uid://cia251j3g8gny" path="res://scenes/universally/level_manager.tscn" id="4_fj0sp"]
+[ext_resource type="PackedScene" uid="uid://cnb2bcnldq6my" path="res://scenes/universally/exit_door.tscn" id="5_8qi04"]
+[ext_resource type="PackedScene" uid="uid://dw5tl3rrgebnc" path="res://scenes/ui/game_over_ui.tscn" id="6_vhx0x"]
+[ext_resource type="PackedScene" uid="uid://5adh3ijuogex" path="res://scenes/ui/hud.tscn" id="7_5pkpi"]
+[ext_resource type="PackedScene" uid="uid://c4epoy1xklej5" path="res://scenes/ui/level_end_ui.tscn" id="8_hxui4"]
+[ext_resource type="PackedScene" uid="uid://diq06tujsjtyj" path="res://scenes/universally/bg.tscn" id="9_unpfu"]
+[ext_resource type="Texture2D" uid="uid://dd2s2l7ptnn1v" path="res://textures/bg/EgyptBackground.png" id="10_oxadb"]
+[ext_resource type="PackedScene" uid="uid://cmspr1u7f5efm" path="res://scenes/universally/tile_map_1.tscn" id="11_03bmd"]
+[ext_resource type="PackedScene" uid="uid://dtnsspwk0r5l4" path="res://scenes/worlds/world_background_tile_set.tscn" id="12_ufs15"]
+[ext_resource type="Resource" uid="uid://du3gmmjdaspu" path="res://rules/world2_level10.tres" id="20_rules"]
+
+[node name="level 2-9" type="Node2D" unique_id=1159112913]
+script = ExtResource("1_ay5h2")
+
+[node name="Player" parent="." unique_id=1396772406 instance=ExtResource("2_tdp36")]
+z_index = 20
+position = Vector2(560, 150)
+max_echos = 15
+camera_target_zoom = Vector2(1, 1)
+camera_zoom_duration = 0.5
+
+[node name="InkManager" parent="." unique_id=1168162079 instance=ExtResource("3_x4mwv")]
+
+[node name="LevelManager" parent="." unique_id=1842717254 instance=ExtResource("4_fj0sp")]
+world_id = 2
+level_id = 10
+rules = ExtResource("20_rules")
+
+[node name="ExitDoor" parent="." unique_id=1788593326 instance=ExtResource("5_8qi04")]
+visible = false
+position = Vector2(634, 713)
+end_ui_path = NodePath("../CanvasLayer/LevelEndUI")
+level_manager_path = NodePath("../LevelManager")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1742562080]
+visible = false
+
+[node name="GameOverUI" parent="CanvasLayer" unique_id=1110878500 instance=ExtResource("6_vhx0x")]
+visible = false
+offset_left = -1245.0
+offset_top = -643.5
+offset_right = -35.0
+offset_bottom = -76.5
+
+[node name="HUD" parent="CanvasLayer" unique_id=1241015311 instance=ExtResource("7_5pkpi")]
+visible = false
+
+[node name="LevelEndUI" parent="CanvasLayer" unique_id=1619233470 instance=ExtResource("8_hxui4")]
+offset_left = -1680.0
+offset_top = -625.0
+offset_right = -470.0
+offset_bottom = -58.0
+
+[node name="BG" parent="." unique_id=1713718816 instance=ExtResource("9_unpfu")]
+visible = false
+sprite_texture = ExtResource("10_oxadb")
+
+[node name="World1TileSet" parent="." unique_id=718148493 instance=ExtResource("11_03bmd")]
+layer_0/tile_data = PackedInt32Array(2752545, 262145, 2, 2752544, 262145, 2, 2752547, 262145, 2)
+
+[node name="WorldBackgroundTileSet" parent="." unique_id=1893631061 instance=ExtResource("12_ufs15")]
+layer_0/tile_data = PackedInt32Array(4, 0, 3, 5, 0, 3, 6, 0, 3, 7, 0, 3, 8, 0, 3, 9, 0, 3, 10, 0, 3, 11, 0, 3, 12, 0, 3, 13, 0, 3, 65549, 0, 3, 65548, 0, 3, 65547, 0, 3, 65546, 0, 3, 65545, 0, 3, 65544, 0, 3, 65543, 0, 3, 65542, 0, 3, 65541, 0, 3, 65540, 0, 3, 131076, 0, 3, 131077, 0, 3, 131078, 0, 3, 131079, 0, 3, 131080, 0, 3, 131081, 0, 3, 131082, 0, 3, 131083, 0, 3, 131084, 0, 3, 131085, 0, 3, 655360, 196608, 2, 1, 0, 3, 65537, 0, 3, 131073, 0, 3, 196609, 0, 3, 262145, 0, 3, 327681, 0, 3, 393217, 0, 3, 458753, 0, 3, 524289, 0, 3, 589825, 0, 3, 655361, 262144, 2, 2, 0, 3, 65538, 0, 3, 131074, 0, 3, 196610, 0, 3, 262146, 0, 3, 327682, 0, 3, 393218, 0, 3, 458754, 0, 3, 524290, 0, 3, 589826, 0, 3, 655362, 262144, 2, 3, 0, 3, 65539, 0, 3, 131075, 0, 3, 196611, 0, 3, 262147, 0, 3, 327683, 0, 3, 393219, 0, 3, 458755, 0, 3, 524291, 0, 3, 589827, 0, 3, 655363, 327680, 2, 196612, 0, 3, 262148, 0, 3, 327684, 0, 3, 393220, 0, 3, 458756, 0, 3, 524292, 0, 3, 589828, 0, 3, 655364, 262144, 2, 196613, 0, 3, 262149, 0, 3, 327685, 0, 3, 393221, 0, 3, 458757, 0, 3, 524293, 0, 3, 589829, 0, 3, 655365, 327680, 2, 196614, 0, 3, 262150, 0, 3, 327686, 0, 3, 393222, 0, 3, 458758, 0, 3, 524294, 0, 3, 589830, 0, 3, 655366, 262144, 2, 196615, 0, 3, 262151, 0, 3, 327687, 0, 3, 393223, 0, 3, 458759, 0, 3, 524295, 0, 3, 589831, 0, 3, 655367, 327680, 2, 196616, 0, 3, 262152, 0, 3, 327688, 0, 3, 393224, 0, 3, 458760, 0, 3, 524296, 0, 3, 589832, 0, 3, 655368, 262144, 2, 196617, 0, 3, 262153, 0, 3, 327689, 0, 3, 393225, 0, 3, 458761, 0, 3, 524297, 0, 3, 589833, 0, 3, 655369, 327680, 2, 196618, 0, 3, 262154, 0, 3, 327690, 0, 3, 393226, 0, 3, 458762, 0, 3, 524298, 0, 3, 589834, 0, 3, 655370, 262144, 2, 196619, 0, 3, 262155, 0, 3, 327691, 0, 3, 393227, 0, 3, 458763, 0, 3, 524299, 0, 3, 589835, 0, 3, 655371, 327680, 2, 196620, 0, 3, 262156, 0, 3, 327692, 0, 3, 393228, 0, 3, 458764, 0, 3, 524300, 0, 3, 589836, 65536, 6, 655372, 327680, 3, 196621, 0, 3, 262157, 0, 3, 327693, 0, 3, 393229, 0, 3, 458765, 0, 3, 524301, 131072, 6, 589837, 327680, 7, 655373, 327680, 3, 14, 0, 3, 65550, 0, 3, 131086, 0, 3, 196622, 0, 3, 262158, 0, 3, 327694, 0, 3, 393230, 0, 3, 458766, 393216, 6, 524302, 131072, 6, 589838, 65536, 6, 655374, 327680, 3, 15, 0, 3, 65551, 0, 3, 131087, 0, 3, 196623, 0, 3, 262159, 0, 3, 327695, 0, 3, 393231, 0, 3, 458767, 0, 3, 524303, 131072, 6, 589839, 327680, 7, 655375, 327680, 3, 16, 0, 3, 65552, 0, 3, 131088, 0, 3, 196624, 0, 3, 262160, 0, 3, 327696, 0, 3, 393232, 0, 3, 458768, 0, 3, 524304, 0, 3, 589840, 65536, 6, 655376, 327680, 3, 17, 0, 3, 65553, 0, 3, 131089, 0, 3, 196625, 0, 3, 262161, 0, 3, 327697, 0, 3, 393233, 0, 3, 458769, 0, 3, 524305, 0, 3, 589841, 0, 3, 655377, 262144, 2, 18, 0, 3, 65554, 0, 3, 131090, 0, 3, 196626, 0, 3, 262162, 0, 3, 327698, 0, 3, 393234, 0, 3, 458770, 0, 3, 524306, 0, 3, 589842, 0, 3, 655378, 327680, 2, 655379, 393216, 2)

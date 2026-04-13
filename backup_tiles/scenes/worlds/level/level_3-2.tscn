@@ -1,0 +1,88 @@
+[gd_scene format=3 uid="uid://ugrclod53len"]
+
+[ext_resource type="Script" uid="uid://biekfxp7yve6g" path="res://scripts/level/level_3_2.gd" id="1_waexq"]
+[ext_resource type="PackedScene" uid="uid://5adh3ijuogex" path="res://scenes/ui/hud.tscn" id="2_du5yi"]
+[ext_resource type="PackedScene" uid="uid://c4epoy1xklej5" path="res://scenes/ui/level_end_ui.tscn" id="3_ckrjr"]
+[ext_resource type="PackedScene" uid="uid://cmtp1c2yatese" path="res://scenes/worlds/level/level_1-2.tscn" id="4_4vpjy"]
+[ext_resource type="PackedScene" uid="uid://cfl2cmp46k2so" path="res://scenes/worlds/notebook_trials_level_select.tscn" id="5_p1jwc"]
+[ext_resource type="PackedScene" uid="uid://dw5tl3rrgebnc" path="res://scenes/ui/game_over_ui.tscn" id="6_q52d3"]
+[ext_resource type="PackedScene" uid="uid://cmspr1u7f5efm" path="res://scenes/universally/tile_map_1.tscn" id="7_rs7or"]
+[ext_resource type="PackedScene" uid="uid://bu7qqgf5swo4f" path="res://scenes/player/player.tscn" id="8_k3pto"]
+[ext_resource type="PackedScene" uid="uid://cnb2bcnldq6my" path="res://scenes/universally/exit_door.tscn" id="9_7ond7"]
+[ext_resource type="PackedScene" uid="uid://bwnojeeplt0w" path="res://scenes/universally/ink_manager.tscn" id="10_rl5ns"]
+[ext_resource type="PackedScene" uid="uid://cia251j3g8gny" path="res://scenes/universally/level_manager.tscn" id="11_3f7e8"]
+[ext_resource type="Resource" uid="uid://dsi0t3bwyygx8" path="res://rules/world1_level1.tres" id="12_lxs6k"]
+[ext_resource type="PackedScene" uid="uid://diq06tujsjtyj" path="res://scenes/universally/bg.tscn" id="13_8xixr"]
+[ext_resource type="Texture2D" uid="uid://cq0ijnpwlrygm" path="res://textures/bg/BackgroundBridge.png" id="14_v2i57"]
+[ext_resource type="PackedScene" uid="uid://dkkuwxdi8i3iw" path="res://scenes/quirks/world_3/redacted_platform.tscn" id="15_ji433"]
+
+[node name="Level3_2" type="Node2D" unique_id=87261560]
+script = ExtResource("1_waexq")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=453635557]
+visible = false
+
+[node name="HUD" parent="CanvasLayer" unique_id=1899240436 instance=ExtResource("2_du5yi")]
+
+[node name="LevelEndUI" parent="CanvasLayer" unique_id=1652627780 instance=ExtResource("3_ckrjr")]
+z_index = 500
+offset_left = -648.0
+offset_top = -320.0
+offset_right = 562.0
+offset_bottom = 247.0
+next_level_scene = ExtResource("4_4vpjy")
+level_select_scene = ExtResource("5_p1jwc")
+
+[node name="GameOverUI" parent="CanvasLayer" unique_id=1066187450 instance=ExtResource("6_q52d3")]
+level_select_scene = ExtResource("5_p1jwc")
+
+[node name="World1TileSet" parent="." unique_id=1966604348 instance=ExtResource("7_rs7or")]
+scale = Vector2(2, 2)
+layer_0/tile_data = PackedInt32Array(524288, 196617, 0, 524289, 196617, 0, 524290, 196617, 0, 524291, 196617, 0, 524327, 262153, 0, 524326, 262153, 0, 524325, 262153, 0, 524324, 262153, 0)
+
+[node name="Player" parent="." unique_id=1171236997 instance=ExtResource("8_k3pto")]
+position = Vector2(57, 263)
+safe_margin = 0.2
+push_strength = 50.0
+camera_target_zoom = Vector2(1, 1)
+
+[node name="ExitDoor" parent="." unique_id=616242803 instance=ExtResource("9_7ond7")]
+position = Vector2(313, 711)
+end_ui_path = NodePath("../CanvasLayer/LevelEndUI")
+level_manager_path = NodePath("../LevelManager")
+
+[node name="InkManager" parent="." unique_id=1445985092 instance=ExtResource("10_rl5ns")]
+
+[node name="LevelManager" parent="." unique_id=2031917918 instance=ExtResource("11_3f7e8")]
+rules = ExtResource("12_lxs6k")
+
+[node name="BG" parent="." unique_id=268033220 instance=ExtResource("13_8xixr")]
+visible = false
+position = Vector2(639, 358)
+sprite_texture = ExtResource("14_v2i57")
+
+[node name="RedactedPlatform" parent="." unique_id=2128156848 instance=ExtResource("15_ji433")]
+position = Vector2(183, 129)
+rotation = 1.5707964
+secret_text = "Echos wipen
+"
+
+[node name="RedactedPlatform2" parent="." unique_id=1384248915 instance=ExtResource("15_ji433")]
+position = Vector2(274, 291)
+secret_text = "Fall"
+
+[node name="RedactedPlatform3" parent="." unique_id=183322676 instance=ExtResource("15_ji433")]
+position = Vector2(274, 99)
+secret_text = "hier "
+
+[node name="RedactedPlatform4" parent="." unique_id=798968401 instance=ExtResource("15_ji433")]
+position = Vector2(539, 191)
+secret_text = "Ziel"
+
+[node name="RedactedPlatform5" parent="." unique_id=615750867 instance=ExtResource("15_ji433")]
+position = Vector2(823, 99)
+secret_text = "ist"
+
+[node name="RedactedPlatform6" parent="." unique_id=1551772744 instance=ExtResource("15_ji433")]
+position = Vector2(823, 291)
+secret_text = "unten"

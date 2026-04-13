@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://fywxvayouu8m"]
+
+[ext_resource type="Script" uid="uid://b8qg100l1gn3u" path="res://scripts/quirks/world_1/ink_drop.gd" id="1_plyy0"]
+[ext_resource type="Texture2D" uid="uid://up3tcw7jvxt1" path="res://textures/quirks/ink.png" id="2_g41x2"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_ejj2l"]
+height = 20.0
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_plyy0"]
+particle_flag_disable_z = true
+direction = Vector3(1, -1, 0)
+gravity = Vector3(0, 450, 0)
+damping_min = 4.118
+damping_max = 6.471
+scale_min = 0.59999996
+scale_max = 1.1999999
+
+[node name="InkDrop" type="Area2D" unique_id=1995892098]
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("1_plyy0")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=147294254]
+position = Vector2(-2, -3)
+scale = Vector2(0.06325391, 0.056476705)
+texture = ExtResource("2_g41x2")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1049769939]
+position = Vector2(-2, -2)
+shape = SubResource("CapsuleShape2D_ejj2l")
+
+[node name="PickupBurst" type="GPUParticles2D" parent="." unique_id=1890959664]
+visible = false
+position = Vector2(-2.9999998, -2.9999998)
+scale = Vector2(0.1, 0.1)
+emitting = false
+amount = 30
+texture = ExtResource("2_g41x2")
+lifetime = 0.23
+explosiveness = 1.0
+randomness = 0.25
+process_material = SubResource("ParticleProcessMaterial_plyy0")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

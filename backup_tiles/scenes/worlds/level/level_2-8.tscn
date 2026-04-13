@@ -1,0 +1,91 @@
+[gd_scene format=3 uid="uid://dbryumoncmoh4"]
+
+[ext_resource type="Script" uid="uid://0ecp45somase" path="res://scripts/level/level_2_8.gd" id="1_4lc5g"]
+[ext_resource type="PackedScene" uid="uid://bu7qqgf5swo4f" path="res://scenes/player/player.tscn" id="2_l6ii4"]
+[ext_resource type="PackedScene" uid="uid://bwnojeeplt0w" path="res://scenes/universally/ink_manager.tscn" id="3_hfsjk"]
+[ext_resource type="PackedScene" uid="uid://cia251j3g8gny" path="res://scenes/universally/level_manager.tscn" id="4_2fjut"]
+[ext_resource type="PackedScene" uid="uid://cnb2bcnldq6my" path="res://scenes/universally/exit_door.tscn" id="5_7q5kq"]
+[ext_resource type="PackedScene" uid="uid://dw5tl3rrgebnc" path="res://scenes/ui/game_over_ui.tscn" id="6_mu84v"]
+[ext_resource type="PackedScene" uid="uid://5adh3ijuogex" path="res://scenes/ui/hud.tscn" id="7_cqq51"]
+[ext_resource type="PackedScene" uid="uid://c4epoy1xklej5" path="res://scenes/ui/level_end_ui.tscn" id="8_ngk7i"]
+[ext_resource type="PackedScene" uid="uid://diq06tujsjtyj" path="res://scenes/universally/bg.tscn" id="9_fqfjv"]
+[ext_resource type="Texture2D" uid="uid://dd2s2l7ptnn1v" path="res://textures/bg/EgyptBackground.png" id="10_ahiyi"]
+[ext_resource type="PackedScene" uid="uid://cmspr1u7f5efm" path="res://scenes/universally/tile_map_1.tscn" id="11_aklt0"]
+[ext_resource type="PackedScene" uid="uid://dtnsspwk0r5l4" path="res://scenes/worlds/world_background_tile_set.tscn" id="11_l6ii4"]
+[ext_resource type="PackedScene" uid="uid://c01322dpuvdp8" path="res://scenes/quirks/world_2/platform.tscn" id="12_ejrwn"]
+[ext_resource type="PackedScene" uid="uid://ce064sl8fwxpv" path="res://scenes/quirks/world_2/weight_scale_system.tscn" id="13_fyojh"]
+
+[node name="level 2-8" type="Node2D" unique_id=1159112913]
+script = ExtResource("1_4lc5g")
+
+[node name="Player" parent="." unique_id=1396772406 instance=ExtResource("2_l6ii4")]
+z_index = 20
+position = Vector2(89, 490)
+camera_target_zoom = Vector2(1, 1)
+camera_zoom_duration = 0.5
+
+[node name="InkManager" parent="." unique_id=1168162079 instance=ExtResource("3_hfsjk")]
+
+[node name="LevelManager" parent="." unique_id=1842717254 instance=ExtResource("4_2fjut")]
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1742562080]
+visible = false
+
+[node name="GameOverUI" parent="CanvasLayer" unique_id=1110878500 instance=ExtResource("6_mu84v")]
+visible = false
+offset_left = -1245.0
+offset_top = -643.5
+offset_right = -35.0
+offset_bottom = -76.5
+
+[node name="HUD" parent="CanvasLayer" unique_id=1241015311 instance=ExtResource("7_cqq51")]
+visible = false
+
+[node name="LevelEndUI" parent="CanvasLayer" unique_id=1619233470 instance=ExtResource("8_ngk7i")]
+offset_left = -1680.0
+offset_top = -625.0
+offset_right = -470.0
+offset_bottom = -58.0
+
+[node name="BG" parent="." unique_id=1713718816 instance=ExtResource("9_fqfjv")]
+visible = false
+sprite_texture = ExtResource("10_ahiyi")
+
+[node name="WorldBackgroundTileSet" parent="." unique_id=1893631061 instance=ExtResource("11_l6ii4")]
+layer_0/tile_data = PackedInt32Array(0, 0, 3, 65536, 0, 3, 1, 65536, 3, 65537, 65536, 3, 131072, 0, 3, 196608, 0, 3, 131073, 65536, 3, 196609, 65536, 3, 262144, 0, 3, 327680, 0, 3, 262145, 65536, 3, 327681, 65536, 3, 393216, 0, 3, 458752, 0, 3, 393217, 65536, 3, 458753, 65536, 3, 524288, 0, 3, 589824, 0, 3, 524289, 65536, 3, 589825, 65536, 3, 655360, 0, 3, 720896, 0, 3, 655361, 65536, 3, 720897, 65536, 3, 2, 0, 3, 65538, 0, 3, 3, 65536, 3, 65539, 65536, 3, 131074, 0, 3, 196610, 0, 3, 131075, 65536, 3, 196611, 65536, 3, 262146, 0, 3, 327682, 0, 3, 262147, 65536, 3, 327683, 65536, 3, 393218, 0, 3, 458754, 0, 3, 393219, 65536, 3, 458755, 65536, 3, 524290, 0, 3, 589826, 0, 3, 524291, 65536, 3, 589827, 65536, 3, 655362, 0, 3, 720898, 0, 3, 655363, 65536, 3, 720899, 65536, 3, 4, 0, 3, 65540, 0, 3, 5, 65536, 3, 65541, 65536, 3, 131076, 0, 3, 196612, 0, 3, 131077, 65536, 3, 196613, 65536, 3, 262148, 0, 3, 327684, 0, 3, 262149, 65536, 3, 327685, 65536, 3, 393220, 0, 3, 458756, 0, 3, 393221, 65536, 3, 458757, 65536, 3, 524292, 0, 3, 589828, 0, 3, 524293, 65536, 3, 589829, 65536, 3, 655364, 0, 3, 720900, 0, 3, 655365, 65536, 3, 720901, 65536, 3, 6, 0, 3, 65542, 0, 3, 7, 65536, 3, 65543, 65536, 3, 131078, 0, 3, 196614, 0, 3, 131079, 65536, 3, 196615, 65536, 3, 262150, 0, 3, 327686, 0, 3, 262151, 65536, 3, 327687, 65536, 3, 393222, 0, 3, 458758, 0, 3, 393223, 65536, 3, 458759, 65536, 3, 524294, 0, 3, 589830, 0, 3, 524295, 65536, 3, 589831, 65536, 3, 655366, 0, 3, 720902, 0, 3, 655367, 65536, 3, 720903, 65536, 3, 8, 0, 3, 65544, 0, 3, 9, 65536, 3, 65545, 65536, 3, 131080, 0, 3, 196616, 0, 3, 131081, 65536, 3, 196617, 65536, 3, 262152, 0, 3, 327688, 0, 3, 262153, 65536, 3, 327689, 65536, 3, 393224, 0, 3, 458760, 0, 3, 393225, 65536, 3, 458761, 65536, 3, 524296, 0, 3, 589832, 0, 3, 524297, 65536, 3, 589833, 65536, 3, 655368, 0, 3, 720904, 0, 3, 655369, 65536, 3, 720905, 65536, 3, 10, 0, 3, 65546, 0, 3, 11, 65536, 3, 65547, 65536, 3, 131082, 0, 3, 196618, 0, 3, 131083, 65536, 3, 196619, 65536, 3, 262154, 0, 3, 327690, 0, 3, 262155, 65536, 3, 327691, 65536, 3, 393226, 0, 3, 458762, 0, 3, 393227, 65536, 3, 458763, 65536, 3, 524298, 0, 3, 589834, 0, 3, 524299, 65536, 3, 589835, 65536, 3, 655370, 0, 3, 720906, 0, 3, 655371, 65536, 3, 720907, 65536, 3, 12, 0, 3, 65548, 0, 3, 13, 65536, 3, 65549, 65536, 3, 131084, 0, 3, 196620, 0, 3, 131085, 65536, 3, 196621, 65536, 3, 262156, 0, 3, 327692, 0, 3, 262157, 65536, 3, 327693, 65536, 3, 393228, 0, 3, 458764, 0, 3, 393229, 65536, 3, 458765, 65536, 3, 524300, 0, 3, 589836, 0, 3, 524301, 65536, 3, 589837, 65536, 3, 655372, 0, 3, 720908, 0, 3, 655373, 65536, 3, 720909, 65536, 3, 14, 0, 3, 65550, 0, 3, 15, 65536, 3, 65551, 65536, 3, 131086, 0, 3, 196622, 0, 3, 131087, 65536, 3, 196623, 65536, 3, 262158, 0, 3, 327694, 0, 3, 262159, 65536, 3, 327695, 65536, 3, 393230, 0, 3, 458766, 0, 3, 393231, 65536, 3, 458767, 65536, 3, 524302, 0, 3, 589838, 0, 3, 524303, 65536, 3, 589839, 65536, 3, 655374, 0, 3, 720910, 0, 3, 655375, 65536, 3, 720911, 65536, 3, 16, 0, 3, 65552, 0, 3, 17, 65536, 3, 65553, 65536, 3, 131088, 0, 3, 196624, 0, 3, 131089, 65536, 3, 196625, 65536, 3, 262160, 0, 3, 327696, 0, 3, 262161, 65536, 3, 327697, 65536, 3, 393232, 0, 3, 458768, 0, 3, 393233, 65536, 3, 458769, 65536, 3, 524304, 0, 3, 589840, 0, 3, 524305, 65536, 3, 589841, 65536, 3, 655376, 0, 3, 720912, 0, 3, 655377, 65536, 3, 720913, 65536, 3, 18, 0, 3, 65554, 0, 3, 19, 65536, 3, 65555, 65536, 3, 131090, 0, 3, 196626, 0, 3, 131091, 65536, 3, 196627, 65536, 3, 262162, 0, 3, 327698, 0, 3, 262163, 65536, 3, 327699, 65536, 3, 393234, 0, 3, 458770, 0, 3, 393235, 65536, 3, 458771, 65536, 3, 524306, 0, 3, 589842, 0, 3, 524307, 65536, 3, 589843, 65536, 3, 655378, 0, 3, 720914, 0, 3, 655379, 65536, 3, 720915, 65536, 3)
+
+[node name="ExitDoor" parent="." unique_id=1788593326 instance=ExtResource("5_7q5kq")]
+position = Vector2(506, 153)
+end_ui_path = NodePath("../CanvasLayer/LevelEndUI")
+level_manager_path = NodePath("../LevelManager")
+
+[node name="World1TileSet" parent="." unique_id=718148493 instance=ExtResource("11_aklt0")]
+layer_0/tile_data = PackedInt32Array(2097155, 393219, 6, 2097157, 131075, 5, 2097159, 131075, 5)
+
+[node name="ExitDoor2" parent="." unique_id=908739565 instance=ExtResource("5_7q5kq")]
+position = Vector2(511, 685)
+end_ui_path = NodePath("../CanvasLayer/LevelEndUI")
+level_manager_path = NodePath("../LevelManager")
+
+[node name="Platform" parent="." unique_id=840470038 instance=ExtResource("12_ejrwn")]
+position = Vector2(177, 455)
+
+[node name="Platform3" parent="." unique_id=228726480 instance=ExtResource("12_ejrwn")]
+position = Vector2(391, 124)
+
+[node name="Platform4" parent="." unique_id=1928263941 instance=ExtResource("12_ejrwn")]
+position = Vector2(395, 657)
+collision_enabled = false
+
+[node name="Platform2" parent="." unique_id=1891435371 instance=ExtResource("12_ejrwn")]
+position = Vector2(887, 459)
+
+[node name="WeightScaleSystem" parent="." unique_id=1492508235 instance=ExtResource("13_fyojh")]
+position = Vector2(441, 329)
+
+[node name="Label" type="Label" parent="." unique_id=213833941]
+offset_left = 404.0
+offset_top = 286.0
+offset_right = 892.0
+offset_bottom = 389.0
+text = "Weighted Scale anpassungen, spieler glitched komisch bei weight changes"

@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bga0areu5mn0u"
+
+[deps]
+
+files=["res://addons/coldrock-toolbox/translations/common_words.en.translation", "res://addons/coldrock-toolbox/translations/common_words.de.translation"]
+
+source_file="res://addons/coldrock-toolbox/translations/common_words.csv"
+dest_files=["res://addons/coldrock-toolbox/translations/common_words.en.translation", "res://addons/coldrock-toolbox/translations/common_words.de.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

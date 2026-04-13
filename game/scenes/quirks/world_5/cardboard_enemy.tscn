@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://d2i3nwkev2ext"]
+
+[ext_resource type="Script" uid="uid://b23dr6ipoaikj" path="res://scripts/quirks/world_5/cardboard_enemy.gd" id="1_331x7"]
+
+[node name="CardboardEnemy" type="CharacterBody2D" unique_id=1455992691]
+script = ExtResource("1_331x7")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1146153654]
+
+[node name="HitArea" type="Area2D" parent="." unique_id=758278645]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitArea" unique_id=951417907]

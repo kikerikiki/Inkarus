@@ -1,0 +1,63 @@
+[gd_scene format=3 uid="uid://d2g6wjv4h127k"]
+
+[ext_resource type="Script" uid="uid://b0eoo53dnma83" path="res://scripts/title_screen.gd" id="1_s4lrb"]
+[ext_resource type="PackedScene" uid="uid://bl4bmsk4olki8" path="res://scenes/worlds/world_select.tscn" id="2_dc4i4"]
+[ext_resource type="Texture2D" uid="uid://b8hrvxudjsgjy" path="res://textures/other/backgroundInky.png" id="3_s4lrb"]
+[ext_resource type="PackedScene" uid="uid://c3nakp7xh2e4f" path="res://scenes/ui/settings_menu.tscn" id="3_settings"]
+
+[sub_resource type="Theme" id="Theme_3yumr"]
+default_font_size = 39
+
+[node name="TitleScreen" type="Control" unique_id=1903146092]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_s4lrb")
+target_scene = ExtResource("2_dc4i4")
+settings_menu_scene = ExtResource("3_settings")
+
+[node name="TextureRect3" type="TextureRect" parent="." unique_id=366000109]
+modulate = Color(0.53333336, 0.53333336, 0.53333336, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_s4lrb")
+expand_mode = 1
+
+[node name="Control" type="Control" parent="." unique_id=114746630]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="StartButton" type="Button" parent="." unique_id=11151045]
+layout_mode = 0
+offset_left = 91.0
+offset_top = 340.0
+offset_right = 396.0
+offset_bottom = 413.0
+theme = SubResource("Theme_3yumr")
+theme_type_variation = &"InkMenuButton"
+text = "UI_BUTTON_START"
+
+[node name="OptionsButton" type="Button" parent="." unique_id=779557421]
+layout_mode = 0
+offset_left = 91.0
+offset_top = 457.0
+offset_right = 390.0
+offset_bottom = 530.0
+theme = SubResource("Theme_3yumr")
+theme_type_variation = &"InkMenuButton"
+text = "UI_BUTTON_OPTIONS"
+
+[connection signal="pressed" from="StartButton" to="." method="_on_start_button_pressed"]
+[connection signal="pressed" from="OptionsButton" to="." method="_on_options_button_pressed"]

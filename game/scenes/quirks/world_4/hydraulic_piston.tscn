@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://e10p6avh8cmi"]
+
+[ext_resource type="Script" uid="uid://cu0h6chtclrdm" path="res://scripts/quirks/world_4/hydraulic_piston.gd" id="1_r3t5g"]
+
+[node name="HydraulicPiston" type="AnimatableBody2D" unique_id=151595991]
+collision_layer = 64
+collision_mask = 10
+script = ExtResource("1_r3t5g")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=704126491]
+
+[node name="Housing" type="StaticBody2D" parent="." unique_id=743098386]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Housing" unique_id=191406779]
+
+[node name="Arm" type="AnimatableBody2D" parent="." unique_id=145376215]
+position = Vector2(0, -5)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Arm" unique_id=734570452]
+
+[node name="CrushArea" type="Area2D" parent="Arm" unique_id=1726745826]
+collision_layer = 64
+collision_mask = 10
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Arm/CrushArea" unique_id=166433960]

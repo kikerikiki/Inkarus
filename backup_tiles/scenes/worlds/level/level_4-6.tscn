@@ -1,0 +1,84 @@
+[gd_scene format=3 uid="uid://jsouq6owxgty"]
+
+[ext_resource type="Script" uid="uid://cv84ojqgh3d10" path="res://scripts/level/level_4_6.gd" id="1_f3ny2"]
+[ext_resource type="PackedScene" uid="uid://5adh3ijuogex" path="res://scenes/ui/hud.tscn" id="2_yqyxt"]
+[ext_resource type="PackedScene" uid="uid://c4epoy1xklej5" path="res://scenes/ui/level_end_ui.tscn" id="3_02hia"]
+[ext_resource type="PackedScene" uid="uid://cmtp1c2yatese" path="res://scenes/worlds/level/level_1-2.tscn" id="4_eqhpf"]
+[ext_resource type="PackedScene" uid="uid://cfl2cmp46k2so" path="res://scenes/worlds/notebook_trials_level_select.tscn" id="5_sv5jh"]
+[ext_resource type="PackedScene" uid="uid://dw5tl3rrgebnc" path="res://scenes/ui/game_over_ui.tscn" id="6_q4cqw"]
+[ext_resource type="PackedScene" uid="uid://cmspr1u7f5efm" path="res://scenes/universally/tile_map_1.tscn" id="7_ewg82"]
+[ext_resource type="PackedScene" uid="uid://cnb2bcnldq6my" path="res://scenes/universally/exit_door.tscn" id="8_ve3fk"]
+[ext_resource type="PackedScene" uid="uid://bwnojeeplt0w" path="res://scenes/universally/ink_manager.tscn" id="9_6pbfi"]
+[ext_resource type="PackedScene" uid="uid://cia251j3g8gny" path="res://scenes/universally/level_manager.tscn" id="10_j0xyc"]
+[ext_resource type="Resource" uid="uid://dsi0t3bwyygx8" path="res://rules/world1_level1.tres" id="11_vyfa5"]
+[ext_resource type="PackedScene" uid="uid://diq06tujsjtyj" path="res://scenes/universally/bg.tscn" id="12_co351"]
+[ext_resource type="Texture2D" uid="uid://cq0ijnpwlrygm" path="res://textures/bg/BackgroundBridge.png" id="13_b6ua8"]
+[ext_resource type="PackedScene" uid="uid://bu7qqgf5swo4f" path="res://scenes/player/player.tscn" id="14_kw372"]
+[ext_resource type="PackedScene" uid="uid://dln2wchaowwhw" path="res://scenes/quirks/world_4/gear_missing_tooth.tscn" id="16_usymf"]
+[ext_resource type="PackedScene" uid="uid://dimjgqktqwhbr" path="res://scenes/quirks/world_4/platformWorld3.tscn" id="16_wjbtx"]
+
+[node name="Level4_6" type="Node2D" unique_id=87261560]
+script = ExtResource("1_f3ny2")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=453635557]
+visible = false
+
+[node name="HUD" parent="CanvasLayer" unique_id=1899240436 instance=ExtResource("2_yqyxt")]
+
+[node name="LevelEndUI" parent="CanvasLayer" unique_id=1652627780 instance=ExtResource("3_02hia")]
+z_index = 500
+offset_left = -648.0
+offset_top = -320.0
+offset_right = 562.0
+offset_bottom = 247.0
+next_level_scene = ExtResource("4_eqhpf")
+level_select_scene = ExtResource("5_sv5jh")
+
+[node name="GameOverUI" parent="CanvasLayer" unique_id=1066187450 instance=ExtResource("6_q4cqw")]
+level_select_scene = ExtResource("5_sv5jh")
+
+[node name="World1TileSet" parent="." unique_id=1966604348 instance=ExtResource("7_ewg82")]
+scale = Vector2(2, 2)
+layer_0/tile_data = PackedInt32Array(1376256, 131081, 0, 1376257, 131081, 0, 1376258, 131081, 0, 1376259, 131081, 0, 1376260, 131081, 0, 1376261, 131081, 0, 1376262, 131081, 0, 1376263, 131081, 0, 1376264, 131081, 0, 1376265, 131081, 0, 1376266, 131081, 0, 1376267, 131081, 0, 1376268, 131081, 0, 1376269, 131081, 0, 1376270, 131081, 0, 1376271, 131081, 0, 1376272, 131081, 0, 1376273, 131081, 0, 1376274, 131081, 0, 1376275, 131081, 0, 1376276, 131081, 0, 1376277, 131081, 0, 1376278, 131081, 0, 1376279, 131081, 0, 1376280, 131081, 0, 1376281, 131081, 0, 1376282, 131081, 0, 1376283, 131081, 0, 1376284, 131081, 0, 1376285, 131081, 0, 1376286, 131081, 0, 1376287, 131081, 0, 1376288, 131081, 0, 1376289, 131081, 0, 1376290, 131081, 0, 1376291, 131081, 0, 1376292, 131081, 0, 1376293, 131081, 0, 1376294, 131081, 0, 1376295, 131081, 0, 1114112, 65545, 0, 1114113, 65545, 0, 1114114, 65545, 0, 1114115, 65545, 0, 1114116, 65545, 0, 1114117, 65545, 0, 1114118, 65545, 0, 1114119, 65545, 0, 1114120, 65545, 0, 1114121, 65545, 0, 1114122, 65545, 0, 1114123, 65545, 0, 1114124, 65545, 0, 1114125, 65545, 0, 1114126, 65545, 0, 1114127, 65545, 0, 1114136, 65545, 0, 1114137, 65545, 0, 1114138, 65545, 0, 1114139, 65545, 0, 1114140, 65545, 0, 1114141, 65545, 0, 1114142, 65545, 0, 1114143, 65545, 0, 1114144, 65545, 0, 1114145, 65545, 0, 1114146, 65545, 0, 1114147, 65545, 0, 1114148, 65545, 0, 1114149, 65545, 0, 1114150, 65545, 0, 1114151, 65545, 0, 851968, 131081, 0, 851969, 131081, 0, 851970, 131081, 0, 851971, 131081, 0, 851972, 131081, 0, 851973, 131081, 0, 851974, 131081, 0, 851975, 131081, 0, 851976, 131081, 0, 851977, 131081, 0, 851978, 131081, 0, 851979, 131081, 0, 851980, 131081, 0, 851981, 131081, 0, 851982, 131081, 0, 851983, 131081, 0, 851992, 131081, 0, 851993, 131081, 0, 851994, 131081, 0, 851995, 131081, 0, 851996, 131081, 0, 851997, 131081, 0, 851998, 131081, 0, 851999, 131081, 0, 852000, 131081, 0, 852001, 131081, 0, 852002, 131081, 0, 852003, 131081, 0, 852004, 131081, 0, 852005, 131081, 0, 852006, 131081, 0, 852007, 131081, 0, 589824, 131081, 0, 589825, 131081, 0, 589826, 131081, 0, 589827, 131081, 0, 589828, 131081, 0, 589829, 131081, 0, 589830, 131081, 0, 589831, 131081, 0, 589832, 131081, 0, 589833, 131081, 0, 589834, 131081, 0, 589835, 131081, 0, 589836, 131081, 0, 589837, 131081, 0, 589838, 131081, 0, 589839, 131081, 0, 589848, 131081, 0, 589849, 131081, 0, 589850, 131081, 0, 589851, 131081, 0, 589852, 131081, 0, 589853, 131081, 0, 589854, 131081, 0, 589855, 131081, 0, 589856, 131081, 0, 589857, 131081, 0, 589858, 131081, 0, 589859, 131081, 0, 589860, 131081, 0, 589861, 131081, 0, 589862, 131081, 0, 589863, 131081, 0, 589864, 131081, 0)
+
+[node name="ExitDoor" parent="." unique_id=616242803 instance=ExtResource("8_ve3fk")]
+position = Vector2(250, 301)
+end_ui_path = NodePath("../CanvasLayer/LevelEndUI")
+level_manager_path = NodePath("../LevelManager")
+
+[node name="InkManager" parent="." unique_id=1445985092 instance=ExtResource("9_6pbfi")]
+
+[node name="LevelManager" parent="." unique_id=2031917918 instance=ExtResource("10_j0xyc")]
+rules = ExtResource("11_vyfa5")
+
+[node name="BG" parent="." unique_id=268033220 instance=ExtResource("12_co351")]
+visible = false
+position = Vector2(639, 358)
+sprite_texture = ExtResource("13_b6ua8")
+
+[node name="Player" parent="." unique_id=1396772406 instance=ExtResource("14_kw372")]
+position = Vector2(145, 687)
+camera_target_zoom = Vector2(1, 1)
+camera_zoom_duration = 1.0
+
+[node name="gear_missing_tooth" parent="." unique_id=2143796200 instance=ExtResource("16_usymf")]
+position = Vector2(1106, 640)
+rotation = 3.1415927
+
+[node name="gear_missing_tooth2" parent="." unique_id=838594891 instance=ExtResource("16_usymf")]
+position = Vector2(100, 510)
+
+[node name="gear_missing_tooth3" parent="." unique_id=1200055766 instance=ExtResource("16_usymf")]
+position = Vector2(1106, 376)
+rotation = 3.1415927
+
+[node name="Platform" parent="." unique_id=840470038 instance=ExtResource("16_wjbtx")]
+position = Vector2(637, 571)
+scale = Vector2(1, 0.8)
+
+[node name="Platform2" parent="." unique_id=1810356558 instance=ExtResource("16_wjbtx")]
+position = Vector2(640, 441)
+scale = Vector2(1, 0.8)
+
+[node name="Platform3" parent="." unique_id=1527351580 instance=ExtResource("16_wjbtx")]
+position = Vector2(639, 318)

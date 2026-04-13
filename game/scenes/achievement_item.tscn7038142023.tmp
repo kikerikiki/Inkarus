@@ -1,0 +1,77 @@
+[gd_scene format=3 uid="uid://csoxetlujcswh"]
+
+[ext_resource type="Script" uid="uid://cmk4j4cq4mvo1" path="res://scripts/achievement_item.gd" id="1_qeh05"]
+[ext_resource type="Texture2D" uid="uid://nb3shmdfum2o" path="res://icon.svg" id="2_cqvcj"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_qeh05"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_cqvcj"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_pf1pt"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_enpjt"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_cqvcj"]
+font_color = Color(0.39723974, 0.39723974, 0.39723974, 1)
+
+[node name="AchievementItem" type="Button" unique_id=1181488527]
+custom_minimum_size = Vector2(150, 150)
+offset_right = 8.0
+offset_bottom = 8.0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_qeh05")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_cqvcj")
+theme_override_styles/hover_pressed_mirrored = SubResource("StyleBoxEmpty_pf1pt")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_enpjt")
+script = ExtResource("1_qeh05")
+
+[node name="NinePatchRect" type="NinePatchRect" parent="." unique_id=890958728]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+region_rect = Rect2(0, 0, 800, 800)
+patch_margin_left = 20
+patch_margin_top = 20
+patch_margin_right = 20
+patch_margin_bottom = 20
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=327402011]
+layout_mode = 0
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 15
+theme_override_constants/margin_bottom = 15
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer" unique_id=537092193]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="MarginContainer/HBoxContainer" unique_id=1961006180]
+custom_minimum_size = Vector2(56, 56)
+layout_direction = 2
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+texture = ExtResource("2_cqvcj")
+stretch_mode = 5
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/HBoxContainer" unique_id=939353989]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="MarginContainer/HBoxContainer/VBoxContainer" unique_id=1564947810]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Title"
+clip_text = true
+
+[node name="ProgressBar" type="ProgressBar" parent="MarginContainer/HBoxContainer/VBoxContainer" unique_id=771946215]
+layout_mode = 2
+show_percentage = false
+
+[node name="ProgressText" type="Label" parent="MarginContainer/HBoxContainer/VBoxContainer" unique_id=1140242102]
+layout_mode = 2
+text = "42 / 100"
+label_settings = SubResource("LabelSettings_cqvcj")

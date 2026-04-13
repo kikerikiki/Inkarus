@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://c5bbamrdte6nw"]
+
+[ext_resource type="Script" uid="uid://bcdsolbvf33d" path="res://scripts/quirks/world_1/ink_eater.gd" id="1_360i6"]
+[ext_resource type="Texture2D" uid="uid://enmxps2xgbc2" path="res://textures/quirks/InkEater.png" id="2_e8r1w"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_230ci"]
+radius = 53.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_e8r1w"]
+radius = 52.03845
+
+[node name="InkEater" type="CharacterBody2D" unique_id=1151854152 groups=["ink_eaters"]]
+collision_layer = 256
+script = ExtResource("1_360i6")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=933586571]
+position = Vector2(2, -11)
+shape = SubResource("CircleShape2D_230ci")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2047482421]
+position = Vector2(-0.377, -31.329)
+scale = Vector2(0.342, 0.361)
+texture = ExtResource("2_e8r1w")
+
+[node name="SightArea" type="Area2D" parent="." unique_id=922568817]
+
+[node name="SightRay" type="RayCast2D" parent="." unique_id=696419054]
+target_position = Vector2(240, 0)
+collision_mask = 11
+
+[node name="BiteArea" type="Area2D" parent="." unique_id=1153381073]
+collision_layer = 256
+collision_mask = 10
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BiteArea" unique_id=1144158770]
+position = Vector2(2, -9)
+shape = SubResource("CircleShape2D_e8r1w")
+
+[node name="GroundRay" type="RayCast2D" parent="." unique_id=741626469]
+target_position = Vector2(44, 50)
+collision_mask = 255
+
+[node name="WanderTimer" type="Timer" parent="." unique_id=204568917]

@@ -1,0 +1,85 @@
+[gd_scene format=3 uid="uid://bl4bmsk4olki8"]
+
+[ext_resource type="Script" uid="uid://dqyrjpuf6roef" path="res://scripts/worlds/world_select.gd" id="1_ppnh1"]
+[ext_resource type="Texture2D" uid="uid://723qqewr08ve" path="res://textures/bg/tableBackground.png" id="1_vlbqk"]
+[ext_resource type="PackedScene" uid="uid://cfl2cmp46k2so" path="res://scenes/worlds/notebook_trials_level_select.tscn" id="2_20n3b"]
+[ext_resource type="PackedScene" uid="uid://3vuf6m2fms27" path="res://scenes/worlds/world_card.tscn" id="3_5nw77"]
+[ext_resource type="PackedScene" uid="uid://be4wfpl14ql5m" path="res://scenes/worlds/ancient_scrolls_level_select.tscn" id="3_bpgdl"]
+[ext_resource type="Texture2D" uid="uid://dmqoavrbcapf" path="res://textures/other/NotebookTrials.png" id="4_5nw77"]
+[ext_resource type="Texture2D" uid="uid://dux3isyib2isq" path="res://textures/other/AncientScrolls.png" id="6_pglme"]
+[ext_resource type="PackedScene" uid="uid://cl1k8g8o01gd" path="res://scenes/worlds/world_2_level_select.tscn" id="7_w2ls"]
+[ext_resource type="PackedScene" uid="uid://dl1k8g8o01gd" path="res://scenes/worlds/world_3_level_select.tscn" id="8_w3ls"]
+[ext_resource type="PackedScene" uid="uid://el1k8g8o01gd" path="res://scenes/worlds/world_4_level_select.tscn" id="9_w4ls"]
+
+[node name="WorldSelect" type="Control" unique_id=1199957929]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ppnh1")
+world_level_select_scenes = Array[PackedScene]([ExtResource("2_20n3b"), ExtResource("3_bpgdl"), ExtResource("7_w2ls"), ExtResource("8_w3ls"), ExtResource("9_w4ls")])
+
+[node name="Background" type="TextureRect" parent="." unique_id=341225039]
+z_index = -10
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_vlbqk")
+expand_mode = 1
+
+[node name="Title" type="Label" parent="." unique_id=123456710]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 0.18
+grow_horizontal = 2
+grow_vertical = 2
+text = "Select World"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cards" type="HBoxContainer" parent="." unique_id=797065555]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -540.0
+offset_top = -140.0
+offset_right = 540.0
+offset_bottom = 140.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="WorldCard" parent="Cards" unique_id=1707066606 instance=ExtResource("3_5nw77")]
+layout_mode = 2
+world_id = 1
+world_name = "Notebook Trials"
+preview = ExtResource("4_5nw77")
+
+[node name="WorldCard2" parent="Cards" unique_id=1523812901 instance=ExtResource("3_5nw77")]
+layout_mode = 2
+world_id = 2
+world_name = "Ancient Scrolls"
+preview = ExtResource("6_pglme")
+
+[node name="WorldCard3" parent="Cards" unique_id=123456711 instance=ExtResource("3_5nw77")]
+layout_mode = 2
+world_id = 3
+world_name = "Newspaper Depths"
+
+[node name="WorldCard4" parent="Cards" unique_id=123456712 instance=ExtResource("3_5nw77")]
+layout_mode = 2
+world_id = 4
+world_name = "Blueprint Lab"
+
+[node name="WorldCard5" parent="Cards" unique_id=123456713 instance=ExtResource("3_5nw77")]
+layout_mode = 2
+world_id = 5
+world_name = "Cardboard Caverns"

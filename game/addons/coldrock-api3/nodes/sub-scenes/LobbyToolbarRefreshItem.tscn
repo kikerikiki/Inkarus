@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://j8a68f87uk8l"]
+
+[ext_resource type="Texture2D" uid="uid://cwht6ytyl1ub3" path="res://addons/coldrock-api3/icons/sprApiToolbarRefresh.png" id="1_aclit"]
+[ext_resource type="Script" uid="uid://daavlb1wpkfwg" path="res://addons/coldrock-api3/nodes/sub-scenes/LobbyToolbarRefreshItem.gd" id="2_chs3j"]
+
+[node name="LobbyToolbarRefreshItem" type="Button" unique_id=1674188338]
+custom_minimum_size = Vector2(32, 32)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -16.0
+offset_top = -16.0
+offset_right = 16.0
+offset_bottom = 16.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+tooltip_text = "API_TOOLBAR_ITEM_REFRESH"
+mouse_default_cursor_shape = 2
+icon = ExtResource("1_aclit")
+flat = true
+icon_alignment = 1
+script = ExtResource("2_chs3j")
+
+[connection signal="pressed" from="." to="." method="_on_pressed"]

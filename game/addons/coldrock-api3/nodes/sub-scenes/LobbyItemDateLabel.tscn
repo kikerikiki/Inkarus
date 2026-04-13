@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://cux2dk6jparep"]
+
+[ext_resource type="Script" uid="uid://b7mrq6sgt8mbj" path="res://addons/coldrock-api3/nodes/sub-scenes/LobbyItemDateLabel.gd" id="1_xoknb"]
+
+[node name="Label" type="Label" unique_id=981553902]
+text = "Date"
+vertical_alignment = 1
+script = ExtResource("1_xoknb")

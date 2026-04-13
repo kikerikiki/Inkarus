@@ -1,0 +1,87 @@
+[gd_scene format=3 uid="uid://b753k2a10myjq"]
+
+[ext_resource type="Script" uid="uid://c36butqxk47na" path="res://scripts/level/level_4_2.gd" id="1_vv33b"]
+[ext_resource type="PackedScene" uid="uid://5adh3ijuogex" path="res://scenes/ui/hud.tscn" id="2_6v8dx"]
+[ext_resource type="PackedScene" uid="uid://c4epoy1xklej5" path="res://scenes/ui/level_end_ui.tscn" id="3_8k7o1"]
+[ext_resource type="PackedScene" uid="uid://cmtp1c2yatese" path="res://scenes/worlds/level/level_1-2.tscn" id="4_vv33b"]
+[ext_resource type="PackedScene" uid="uid://cfl2cmp46k2so" path="res://scenes/worlds/notebook_trials_level_select.tscn" id="5_i7mj8"]
+[ext_resource type="PackedScene" uid="uid://dw5tl3rrgebnc" path="res://scenes/ui/game_over_ui.tscn" id="6_53vsk"]
+[ext_resource type="PackedScene" uid="uid://cmspr1u7f5efm" path="res://scenes/universally/tile_map_1.tscn" id="7_3iadc"]
+[ext_resource type="PackedScene" uid="uid://cnb2bcnldq6my" path="res://scenes/universally/exit_door.tscn" id="8_weipj"]
+[ext_resource type="PackedScene" uid="uid://bwnojeeplt0w" path="res://scenes/universally/ink_manager.tscn" id="9_odyc7"]
+[ext_resource type="PackedScene" uid="uid://cia251j3g8gny" path="res://scenes/universally/level_manager.tscn" id="10_x3fsm"]
+[ext_resource type="Resource" uid="uid://dsi0t3bwyygx8" path="res://rules/world1_level1.tres" id="11_26to3"]
+[ext_resource type="PackedScene" uid="uid://diq06tujsjtyj" path="res://scenes/universally/bg.tscn" id="12_lt4i6"]
+[ext_resource type="Texture2D" uid="uid://cq0ijnpwlrygm" path="res://textures/bg/BackgroundBridge.png" id="13_5esdi"]
+[ext_resource type="PackedScene" uid="uid://bu7qqgf5swo4f" path="res://scenes/player/player.tscn" id="15_a0xbp"]
+[ext_resource type="PackedScene" uid="uid://d0h1idmr8druv" path="res://scenes/quirks/world_4/forbidden_zone.tscn" id="16_p7dwt"]
+[ext_resource type="PackedScene" uid="uid://cf1sqpkojrd06" path="res://scenes/quirks/world_1/pressure_plate.tscn" id="17_8k7o1"]
+
+[node name="Level4_2" type="Node2D" unique_id=87261560]
+script = ExtResource("1_vv33b")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=453635557]
+
+[node name="HUD" parent="CanvasLayer" unique_id=1899240436 instance=ExtResource("2_6v8dx")]
+
+[node name="LevelEndUI" parent="CanvasLayer" unique_id=1652627780 instance=ExtResource("3_8k7o1")]
+visible = false
+z_index = 500
+offset_left = -648.0
+offset_top = -320.0
+offset_right = 562.0
+offset_bottom = 247.0
+next_level_scene = ExtResource("4_vv33b")
+level_select_scene = ExtResource("5_i7mj8")
+
+[node name="GameOverUI" parent="CanvasLayer" unique_id=1066187450 instance=ExtResource("6_53vsk")]
+visible = false
+level_select_scene = ExtResource("5_i7mj8")
+
+[node name="World1TileSet" parent="." unique_id=1966604348 instance=ExtResource("7_3iadc")]
+scale = Vector2(2, 2)
+layer_0/tile_data = PackedInt32Array(1376256, 262153, 0, 1376257, 262153, 0, 1376258, 262153, 0, 1376259, 262153, 0, 1376260, 262153, 0, 1376261, 262153, 0, 1376262, 262153, 0, 1376263, 262153, 0, 1376264, 262153, 0, 1376265, 262153, 0, 1376266, 262153, 0, 1376267, 262153, 0, 1376268, 262153, 0, 1376269, 262153, 0, 1376270, 262153, 0, 1376271, 262153, 0, 1376272, 262153, 0, 1376273, 262153, 0, 1376274, 262153, 0, 1376275, 262153, 0, 1376276, 262153, 0, 1376277, 262153, 0, 1376278, 262153, 0, 1376279, 262153, 0, 1376280, 262153, 0, 1376281, 262153, 0, 1376282, 262153, 0, 1376283, 262153, 0, 1376284, 262153, 0, 1376285, 262153, 0, 1376286, 262153, 0, 1376287, 262153, 0, 1376288, 262153, 0, 1376289, 262153, 0, 1376290, 262153, 0, 1376291, 262153, 0, 1376292, 262153, 0, 1376293, 262153, 0, 1376294, 262153, 0, 1376295, 262153, 0, 1048613, 327689, 0, 1048614, 327689, 0, 1048615, 327689, 0, 1179684, 327689, 0, 1179685, 327689, 0, 1179686, 327689, 0, 1179687, 327689, 0, 1310755, 327689, 0, 1310757, 327689, 0, 1310756, 327689, 0, 1310758, 327689, 0, 1310759, 327689, 0, 1310720, 327689, 0, 1179649, 327689, 0, 1310721, 327689, 0, 1048578, 327689, 0, 1179650, 327689, 0, 1310722, 327689, 0, 1179651, 327689, 0, 1310723, 327689, 0, 1310724, 327689, 0, 1179648, 262153, 0, 1048577, 262153, 0, 1048576, 262153, 0)
+
+[node name="ExitDoor" parent="." unique_id=616242803 instance=ExtResource("8_weipj")]
+position = Vector2(778, 403)
+end_ui_path = NodePath("../CanvasLayer/LevelEndUI")
+level_manager_path = NodePath("../LevelManager")
+
+[node name="InkManager" parent="." unique_id=1445985092 instance=ExtResource("9_odyc7")]
+
+[node name="LevelManager" parent="." unique_id=2031917918 instance=ExtResource("10_x3fsm")]
+rules = ExtResource("11_26to3")
+
+[node name="BG" parent="." unique_id=268033220 instance=ExtResource("12_lt4i6")]
+visible = false
+position = Vector2(639, 358)
+sprite_texture = ExtResource("13_5esdi")
+
+[node name="Player" parent="." unique_id=1396772406 instance=ExtResource("15_a0xbp")]
+position = Vector2(186, 681)
+camera_target_zoom = Vector2(1, 1)
+camera_zoom_duration = 1.0
+
+[node name="Forbidden_Zone" parent="." unique_id=2132316493 instance=ExtResource("16_p7dwt")]
+position = Vector2(616, 397.00003)
+rotation = 0.7853982
+line_width = 5.0
+line_length = 1000.0
+
+[node name="Forbidden_Zone2" parent="." unique_id=1107892454 instance=ExtResource("16_p7dwt")]
+position = Vector2(616, 397.00003)
+rotation = -0.7853982
+line_width = 5.0
+line_length = 1000.0
+
+[node name="PressurePlate" parent="." unique_id=1627600371 instance=ExtResource("17_8k7o1")]
+position = Vector2(45, 525)
+
+[node name="PressurePlate2" parent="." unique_id=169409596 instance=ExtResource("17_8k7o1")]
+position = Vector2(477, 688)
+
+[node name="PressurePlate3" parent="." unique_id=1900721919 instance=ExtResource("17_8k7o1")]
+position = Vector2(855, 687)
+
+[node name="PressurePlate4" parent="." unique_id=1155322330 instance=ExtResource("17_8k7o1")]
+position = Vector2(1232, 527)

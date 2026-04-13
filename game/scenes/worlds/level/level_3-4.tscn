@@ -1,0 +1,141 @@
+[gd_scene format=3 uid="uid://p8ndy7dkftr0"]
+
+[ext_resource type="Script" uid="uid://bxjr3gjmjhc3a" path="res://scripts/level/level_3_4.gd" id="1_c312a"]
+[ext_resource type="PackedScene" uid="uid://5adh3ijuogex" path="res://scenes/ui/hud.tscn" id="2_ulrcf"]
+[ext_resource type="PackedScene" uid="uid://c4epoy1xklej5" path="res://scenes/ui/level_end_ui.tscn" id="3_l4owx"]
+[ext_resource type="PackedScene" uid="uid://cmtp1c2yatese" path="res://scenes/worlds/level/level_1-2.tscn" id="4_lxlal"]
+[ext_resource type="PackedScene" uid="uid://cfl2cmp46k2so" path="res://scenes/worlds/notebook_trials_level_select.tscn" id="5_n4hay"]
+[ext_resource type="PackedScene" uid="uid://dw5tl3rrgebnc" path="res://scenes/ui/game_over_ui.tscn" id="6_8jrqb"]
+[ext_resource type="PackedScene" uid="uid://cmspr1u7f5efm" path="res://scenes/universally/tile_map_1.tscn" id="7_wkvk5"]
+[ext_resource type="PackedScene" uid="uid://bu7qqgf5swo4f" path="res://scenes/player/player.tscn" id="8_6fhw4"]
+[ext_resource type="PackedScene" uid="uid://cnb2bcnldq6my" path="res://scenes/universally/exit_door.tscn" id="9_he7l1"]
+[ext_resource type="PackedScene" uid="uid://bwnojeeplt0w" path="res://scenes/universally/ink_manager.tscn" id="10_i4jy6"]
+[ext_resource type="PackedScene" uid="uid://cia251j3g8gny" path="res://scenes/universally/level_manager.tscn" id="11_uvfw7"]
+[ext_resource type="Resource" uid="uid://pb7s1wie5zjc9" path="res://rules/world3_level4.tres" id="12_mt8qe"]
+[ext_resource type="PackedScene" uid="uid://diq06tujsjtyj" path="res://scenes/universally/bg.tscn" id="13_0pj3u"]
+[ext_resource type="Texture2D" uid="uid://cq0ijnpwlrygm" path="res://textures/bg/BackgroundBridge.png" id="14_isanl"]
+[ext_resource type="PackedScene" uid="uid://c32fugsakd4i5" path="res://scenes/quirks/world_3/hidden_platform.tscn" id="15_c312a"]
+[ext_resource type="PackedScene" uid="uid://dvqvqq2gj76qt" path="res://scenes/quirks/world_3/desk_lamp.tscn" id="16_nr2om"]
+[ext_resource type="PackedScene" uid="uid://ci7ukakf8wg3t" path="res://scenes/quirks/world_2/spikes.tscn" id="17_nr2om"]
+
+[node name="Level3_4" type="Node2D" unique_id=87261560]
+script = ExtResource("1_c312a")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=453635557]
+visible = false
+
+[node name="HUD" parent="CanvasLayer" unique_id=1899240436 instance=ExtResource("2_ulrcf")]
+
+[node name="LevelEndUI" parent="CanvasLayer" unique_id=1652627780 instance=ExtResource("3_l4owx")]
+z_index = 500
+offset_left = -648.0
+offset_top = -320.0
+offset_right = 562.0
+offset_bottom = 247.0
+next_level_scene = ExtResource("4_lxlal")
+level_select_scene = ExtResource("5_n4hay")
+
+[node name="GameOverUI" parent="CanvasLayer" unique_id=1066187450 instance=ExtResource("6_8jrqb")]
+level_select_scene = ExtResource("5_n4hay")
+
+[node name="World1TileSet" parent="." unique_id=1966604348 instance=ExtResource("7_wkvk5")]
+scale = Vector2(2, 2)
+layer_0/tile_data = PackedInt32Array(1310720, 131081, 0, 1310721, 131081, 0, 1310722, 131081, 0, 1310723, 131081, 0)
+
+[node name="Player" parent="." unique_id=1171236997 instance=ExtResource("8_6fhw4")]
+position = Vector2(61, 638)
+safe_margin = 0.2
+push_strength = 50.0
+max_echos = 15
+
+[node name="ExitDoor" parent="." unique_id=616242803 instance=ExtResource("9_he7l1")]
+position = Vector2(1215, 264)
+end_ui_path = NodePath("../CanvasLayer/LevelEndUI")
+level_manager_path = NodePath("../LevelManager")
+
+[node name="InkManager" parent="." unique_id=1445985092 instance=ExtResource("10_i4jy6")]
+
+[node name="LevelManager" parent="." unique_id=2031917918 instance=ExtResource("11_uvfw7")]
+world_id = 3
+level_id = 4
+rules = ExtResource("12_mt8qe")
+
+[node name="BG" parent="." unique_id=268033220 instance=ExtResource("13_0pj3u")]
+visible = false
+position = Vector2(639, 358)
+sprite_texture = ExtResource("14_isanl")
+
+[node name="HiddenPlatform" parent="." unique_id=2054323719 instance=ExtResource("15_c312a")]
+position = Vector2(222, 614)
+
+[node name="HiddenPlatform2" parent="." unique_id=1853715946 instance=ExtResource("15_c312a")]
+position = Vector2(443, 649)
+
+[node name="HiddenPlatform3" parent="." unique_id=965355663 instance=ExtResource("15_c312a")]
+position = Vector2(623, 615)
+
+[node name="HiddenPlatform4" parent="." unique_id=211999653 instance=ExtResource("15_c312a")]
+position = Vector2(808, 568)
+
+[node name="HiddenPlatform5" parent="." unique_id=620906741 instance=ExtResource("15_c312a")]
+position = Vector2(624, 537)
+
+[node name="HiddenPlatform6" parent="." unique_id=1715662591 instance=ExtResource("15_c312a")]
+position = Vector2(452, 492)
+
+[node name="HiddenPlatform7" parent="." unique_id=2016762989 instance=ExtResource("15_c312a")]
+position = Vector2(621, 442)
+
+[node name="HiddenPlatform8" parent="." unique_id=244823683 instance=ExtResource("15_c312a")]
+position = Vector2(792, 399)
+
+[node name="HiddenPlatform11" parent="." unique_id=1509280385 instance=ExtResource("15_c312a")]
+position = Vector2(240, 429)
+
+[node name="HiddenPlatform9" parent="." unique_id=1707957265 instance=ExtResource("15_c312a")]
+position = Vector2(968, 373)
+
+[node name="HiddenPlatform10" parent="." unique_id=1246421764 instance=ExtResource("15_c312a")]
+position = Vector2(1139, 265)
+
+[node name="Label" type="Label" parent="." unique_id=169034295]
+offset_left = 374.0
+offset_top = 107.0
+offset_right = 830.0
+offset_bottom = 275.0
+text = "TODO: Black n White BG einbauen das man die spikes nicht sieht
+"
+
+[node name="CanvasModulate" type="CanvasModulate" parent="." unique_id=905182804]
+color = Color(0, 0, 0, 1)
+
+[node name="DeskLamp" parent="." unique_id=995625437 instance=ExtResource("16_nr2om")]
+position = Vector2(236, 229)
+rotation = 1.5707964
+scale = Vector2(2, 2)
+swing_distance = 1000.0
+swing_speed = 4.0
+
+[node name="Spikes" parent="." unique_id=1704701626 instance=ExtResource("17_nr2om")]
+position = Vector2(1178, 703)
+
+[node name="Spikes2" parent="." unique_id=699136505 instance=ExtResource("17_nr2om")]
+position = Vector2(977, 703)
+
+[node name="Spikes3" parent="." unique_id=799445183 instance=ExtResource("17_nr2om")]
+position = Vector2(774, 703)
+
+[node name="Spikes7" parent="." unique_id=1925513411 instance=ExtResource("17_nr2om")]
+position = Vector2(706, 595)
+
+[node name="Spikes8" parent="." unique_id=1759029117 instance=ExtResource("17_nr2om")]
+position = Vector2(864, 392)
+
+[node name="Spikes4" parent="." unique_id=155944656 instance=ExtResource("17_nr2om")]
+position = Vector2(571, 703)
+
+[node name="Spikes5" parent="." unique_id=2107326326 instance=ExtResource("17_nr2om")]
+position = Vector2(372, 703)
+
+[node name="Spikes6" parent="." unique_id=1601377091 instance=ExtResource("17_nr2om")]
+position = Vector2(179, 703)

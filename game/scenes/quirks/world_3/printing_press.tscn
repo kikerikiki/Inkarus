@@ -1,0 +1,119 @@
+[gd_scene format=3 uid="uid://2tkf38reymyx"]
+
+[ext_resource type="Script" uid="uid://cctyt1yppmoo8" path="res://scripts/quirks/world_3/printing_press.gd" id="1_dy525"]
+[ext_resource type="PackedScene" uid="uid://bugd67w5c5f05" path="res://scenes/quirks/world_3/flattened_echo.tscn" id="2_1xft5"]
+[ext_resource type="Texture2D" uid="uid://66gpnk8tjmkh" path="res://textures/quirks/Press_Piston.png" id="2_kjc50"]
+[ext_resource type="Texture2D" uid="uid://deyadho8c4bm7" path="res://textures/quirks/Press_frame.png" id="3_1xft5"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_j4x7k"]
+size = Vector2(142, 20)
+
+[sub_resource type="Animation" id="Animation_dg0jq"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Piston:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(310, 178)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("CrushZone/CollisionShape2D:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(323, 184)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("CrushZone:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, 37)]
+}
+
+[sub_resource type="Animation" id="Animation_816jg"]
+resource_name = "crush"
+length = 2.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Piston:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1, 2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(310, 178), Vector2(310, 220), Vector2(310, 178)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("CrushZone/CollisionShape2D:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.0009999999),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(323, 184)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("CrushZone:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0.0009999999, 1.01, 2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(0, 0), Vector2(0, 37), Vector2(0, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_clavx"]
+_data = {
+&"RESET": SubResource("Animation_dg0jq"),
+&"crush": SubResource("Animation_816jg")
+}
+
+[node name="PrintingPress" type="Node2D" unique_id=1513987739]
+script = ExtResource("1_dy525")
+flat_echo_scene = ExtResource("2_1xft5")
+
+[node name="Piston" type="Sprite2D" parent="." unique_id=685807505]
+position = Vector2(310, 178)
+texture = ExtResource("2_kjc50")
+
+[node name="Frame" type="Sprite2D" parent="." unique_id=972107143]
+position = Vector2(310, 179)
+texture = ExtResource("3_1xft5")
+
+[node name="CrushZone" type="Area2D" parent="." unique_id=1395582726]
+position = Vector2(0, 37)
+collision_mask = 10
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CrushZone" unique_id=462879958]
+position = Vector2(323, 184)
+shape = SubResource("RectangleShape2D_j4x7k")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=702920043]
+libraries/ = SubResource("AnimationLibrary_clavx")
+autoplay = &"crush"

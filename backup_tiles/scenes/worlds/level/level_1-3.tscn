@@ -1,0 +1,70 @@
+[gd_scene format=3 uid="uid://bfjaggf0fsumf"]
+
+[ext_resource type="Script" uid="uid://c1akrcp0fmnfr" path="res://scripts/level/level_3.gd" id="1_03cdw"]
+[ext_resource type="PackedScene" uid="uid://diq06tujsjtyj" path="res://scenes/universally/bg.tscn" id="2_fehwn"]
+[ext_resource type="PackedScene" uid="uid://cnb2bcnldq6my" path="res://scenes/universally/exit_door.tscn" id="3_bhv0h"]
+[ext_resource type="PackedScene" uid="uid://5adh3ijuogex" path="res://scenes/ui/hud.tscn" id="4_61voe"]
+[ext_resource type="PackedScene" uid="uid://c4epoy1xklej5" path="res://scenes/ui/level_end_ui.tscn" id="5_3ws28"]
+[ext_resource type="PackedScene" uid="uid://cqm6fdq0omad" path="res://scenes/worlds/level/level_1-4.tscn" id="6_k0c2l"]
+[ext_resource type="PackedScene" uid="uid://cfl2cmp46k2so" path="res://scenes/worlds/notebook_trials_level_select.tscn" id="7_f44n0"]
+[ext_resource type="PackedScene" uid="uid://dw5tl3rrgebnc" path="res://scenes/ui/game_over_ui.tscn" id="8_nqdfn"]
+[ext_resource type="PackedScene" uid="uid://bu7qqgf5swo4f" path="res://scenes/player/player.tscn" id="9_nll4f"]
+[ext_resource type="PackedScene" uid="uid://bwnojeeplt0w" path="res://scenes/universally/ink_manager.tscn" id="10_ebyk1"]
+[ext_resource type="PackedScene" uid="uid://cmspr1u7f5efm" path="res://scenes/universally/tile_map_1.tscn" id="11_ccuj6"]
+[ext_resource type="PackedScene" uid="uid://cia251j3g8gny" path="res://scenes/universally/level_manager.tscn" id="12_e1mxj"]
+[ext_resource type="PackedScene" uid="uid://s2dwus8bbism" path="res://scenes/quirks/world_1/eraser.tscn" id="13_aalvl"]
+[ext_resource type="Resource" uid="uid://bwd5y17phqui6" path="res://rules/world1_level3.tres" id="13_fehwn"]
+[ext_resource type="PackedScene" uid="uid://cf1sqpkojrd06" path="res://scenes/quirks/world_1/pressure_plate.tscn" id="14_ekfit"]
+
+[node name="level_3" type="Node2D" unique_id=996661255]
+script = ExtResource("1_03cdw")
+
+[node name="BG" parent="." unique_id=725805573 instance=ExtResource("2_fehwn")]
+visible = false
+position = Vector2(637, 359.50003)
+scale = Vector2(0.9984375, 1.0041667)
+
+[node name="ExitDoor" parent="." unique_id=1212991526 instance=ExtResource("3_bhv0h")]
+position = Vector2(1101, 537)
+end_ui_path = NodePath("../CanvasLayer/LevelEndUI")
+level_manager_path = NodePath("../LevelManager")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1690410416]
+
+[node name="HUD" parent="CanvasLayer" unique_id=1323780416 instance=ExtResource("4_61voe")]
+
+[node name="LevelEndUI" parent="CanvasLayer" unique_id=1812581510 instance=ExtResource("5_3ws28")]
+visible = false
+anchors_preset = 0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = -2.0
+offset_top = 77.0
+offset_right = 1208.0
+offset_bottom = 644.0
+grow_horizontal = 1
+grow_vertical = 1
+next_level_scene = ExtResource("6_k0c2l")
+level_select_scene = ExtResource("7_f44n0")
+
+[node name="GameOverUI" parent="CanvasLayer" unique_id=1066187450 instance=ExtResource("8_nqdfn")]
+visible = false
+level_select_scene = ExtResource("7_f44n0")
+
+[node name="Player" parent="." unique_id=1545033882 instance=ExtResource("9_nll4f")]
+position = Vector2(107, 625)
+
+[node name="InkManager" parent="." unique_id=1079429307 instance=ExtResource("10_ebyk1")]
+
+[node name="World1TileSet" parent="." unique_id=1309502019 instance=ExtResource("11_ccuj6")]
+layer_0/tile_data = PackedInt32Array(2621455, 65545, 536870912, 2621456, 131081, 536870912, 2621457, 196617, 536870912, 2621458, 262153, 536870912, 2621459, 327689, 536870912, 2621460, 393225, 536870912, 2621461, 65545, 536870912, 2621462, 131081, 536870912, 2621463, 196617, 536870912, 2621464, 262153, 536870912, 2621465, 327689, 536870912, 2621466, 393225, 536870912, 2621467, 65545, 536870912, 2621468, 131081, 536870912, 2621469, 196617, 536870912, 2621470, 262153, 536870912, 2621471, 327689, 536870912, 2621472, 458761, 1610612743, 2621481, 458761, 805306375, 2621482, 131081, 536870912, 2621483, 196617, 536870912, 2621484, 262153, 536870912, 2621485, 327689, 536870912, 2621486, 393225, 536870912, 2621487, 65545, 536870912, 2621488, 131081, 536870912, 2621489, 196617, 536870912, 2621490, 262153, 536870912, 2621491, 327689, 536870912, 2621492, 393225, 536870912, 2621493, 65545, 536870912, 2621494, 131081, 536870912, 2621495, 196617, 536870912, 2621496, 262153, 536870912, 2621497, 327689, 536870912, 2621498, 393225, 536870912, 2621499, 65545, 536870912, 2621500, 131081, 536870912, 2621501, 196617, 536870912, 2621502, 262153, 536870912, 2621503, 327689, 536870912, 2621504, 393225, 536870912, 2555968, 9, 1, 2490432, 9, 1, 2424896, 9, 1, 2359360, 9, 1, 2293824, 9, 1, 2228288, 9, 1, 2162752, 9, 0, 2162753, 196617, 0, 2162754, 196617, 0, 2162755, 196617, 0, 2162756, 196617, 0, 2162757, 196617, 0, 2162758, 196617, 0, 2162759, 196617, 0, 2162760, 196617, 0, 2162761, 196617, 0, 2687008, 458761, 1, 2752544, 458761, 1, 2818080, 458761, 1, 2883616, 458761, 1, 2949152, 458761, 1, 2687017, 9, 268435457, 2752553, 9, 268435457, 2818089, 9, 268435457, 2883625, 9, 268435457, 2949161, 9, 268435457, 2621454, 131081, 536870912, 2621453, 131081, 536870912, 2621452, 131081, 536870912, 2621451, 131081, 536870912, 2621450, 131081, 536870912, 2621449, 131081, 536870912, 2621448, 131081, 536870912, 2621447, 131081, 536870912, 2621446, 131081, 536870912, 2621445, 131081, 536870912, 2621444, 131081, 536870912, 2621443, 131081, 536870912, 2621442, 131081, 536870912, 2621441, 131081, 536870912, 2621440, 131081, 536870912)
+
+[node name="LevelManager" parent="." unique_id=1591044641 instance=ExtResource("12_e1mxj")]
+level_id = 3
+rules = ExtResource("13_fehwn")
+
+[node name="Eraser" parent="." unique_id=1382312257 instance=ExtResource("13_aalvl")]
+position = Vector2(849, 618)
+
+[node name="PressurePlate" parent="." unique_id=2145787179 instance=ExtResource("14_ekfit")]
+position = Vector2(980, 641)

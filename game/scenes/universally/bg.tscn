@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://diq06tujsjtyj"]
+
+[ext_resource type="Texture2D" uid="uid://6j5637wvb5v1" path="res://textures/bg/BackgroundLeuchtturm.png" id="2_dpp0m"]
+[ext_resource type="Script" uid="uid://hbdq3gf642s2" path="res://scripts/universally/bg.gd" id="2_qd2e1"]
+
+[node name="BG" type="Sprite2D" unique_id=1713718816]
+top_level = true
+z_index = -25
+position = Vector2(638, 361)
+texture = ExtResource("2_dpp0m")
+script = ExtResource("2_qd2e1")

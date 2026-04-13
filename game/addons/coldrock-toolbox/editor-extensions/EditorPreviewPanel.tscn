@@ -1,0 +1,140 @@
+[gd_scene format=3 uid="uid://d06ioojje6fpu"]
+
+[ext_resource type="Script" uid="uid://ca04ojyj2oshr" path="res://addons/coldrock-toolbox/editor-extensions/EditorPreviewPanel.gd" id="1_yff00"]
+[ext_resource type="Texture2D" uid="uid://cedw2go2yhivw" path="res://addons/coldrock-toolbox/icons/sprReset.png" id="2_7mhq1"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yff00"]
+bg_color = Color(0.16078432, 0.16078432, 0.16078432, 1)
+
+[node name="EditorPreviewPanel" type="VBoxContainer" unique_id=189546247]
+custom_minimum_size = Vector2(0, 200)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_yff00")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=859308343]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="lblTheme" type="Label" parent="HBoxContainer" unique_id=1759535519]
+layout_mode = 2
+text = "Theme:"
+
+[node name="ThemeDropdown" type="OptionButton" parent="HBoxContainer" unique_id=192653958]
+unique_name_in_owner = true
+layout_mode = 2
+selected = 1
+item_count = 3
+popup/item_0/text = "Godot"
+popup/item_0/id = 0
+popup/item_1/text = "Project"
+popup/item_1/id = 1
+
+[node name="lblLocale" type="Label" parent="HBoxContainer" unique_id=682566753]
+layout_mode = 2
+text = "   |   Locale:"
+
+[node name="LocaleDropdown" type="OptionButton" parent="HBoxContainer" unique_id=1286816257]
+unique_name_in_owner = true
+layout_mode = 2
+selected = 1
+item_count = 2
+popup/item_0/text = "de"
+popup/item_0/id = 0
+popup/item_1/text = "en"
+popup/item_1/id = 1
+
+[node name="lblDivider" type="Label" parent="HBoxContainer" unique_id=364958152]
+layout_mode = 2
+text = "  |   "
+
+[node name="RefreshButton" type="Button" parent="HBoxContainer" unique_id=602505769]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Reset Zoom"
+theme_override_constants/icon_max_width = 16
+text = "  Refresh  "
+icon_alignment = 1
+
+[node name="lblZoom" type="Label" parent="HBoxContainer" unique_id=1450755146]
+layout_mode = 2
+text = "  |   Zoom:"
+
+[node name="ZoomResetButton" type="Button" parent="HBoxContainer" unique_id=1533437123]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+tooltip_text = "Reset Zoom"
+theme_override_constants/icon_max_width = 16
+icon = ExtResource("2_7mhq1")
+flat = true
+icon_alignment = 1
+
+[node name="ZoomSlider" type="HSlider" parent="HBoxContainer" unique_id=1676796992]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 0.1
+max_value = 2.0
+step = 0.1
+value = 1.0
+
+[node name="ZoomFactor" type="Label" parent="HBoxContainer" unique_id=1536298340]
+unique_name_in_owner = true
+layout_mode = 2
+text = "100%"
+
+[node name="SelfViewWarning" type="Label" parent="." unique_id=1963777083]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.9019608, 0.90588236, 0.6117647, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_yff00")
+text = "Warning: Can not preview myself!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="View3DWarning" type="Label" parent="." unique_id=2015074660]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.9019608, 0.90588236, 0.6117647, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_yff00")
+text = "Warning: Can not preview 3D Scenes!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=1660392372]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 0
+
+[node name="ContentWrapper" type="Control" parent="ScrollContainer" unique_id=1164945921]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1152, 648)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="ViewportContainer" type="SubViewportContainer" parent="ScrollContainer/ContentWrapper" unique_id=841598681]
+unique_name_in_owner = true
+layout_mode = 1
+offset_right = 1152.0
+offset_bottom = 648.0
+mouse_filter = 2
+
+[node name="Sandbox" type="SubViewport" parent="ScrollContainer/ContentWrapper/ViewportContainer" unique_id=1406467341]
+unique_name_in_owner = true
+own_world_3d = true
+handle_input_locally = false
+size = Vector2i(1152, 648)
+render_target_update_mode = 0

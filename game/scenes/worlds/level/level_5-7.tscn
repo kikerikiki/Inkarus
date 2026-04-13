@@ -1,0 +1,111 @@
+[gd_scene format=3 uid="uid://dmieacnljmwju"]
+
+[ext_resource type="Script" uid="uid://ba125pum6vsrt" path="res://scripts/level/level_5_7.gd" id="1_0xtdr"]
+[ext_resource type="PackedScene" uid="uid://5adh3ijuogex" path="res://scenes/ui/hud.tscn" id="2_w7og0"]
+[ext_resource type="PackedScene" uid="uid://c4epoy1xklej5" path="res://scenes/ui/level_end_ui.tscn" id="3_6f0sx"]
+[ext_resource type="PackedScene" uid="uid://cmtp1c2yatese" path="res://scenes/worlds/level/level_1-2.tscn" id="4_evh5s"]
+[ext_resource type="PackedScene" uid="uid://cfl2cmp46k2so" path="res://scenes/worlds/notebook_trials_level_select.tscn" id="5_dah3v"]
+[ext_resource type="PackedScene" uid="uid://dw5tl3rrgebnc" path="res://scenes/ui/game_over_ui.tscn" id="6_sok4k"]
+[ext_resource type="PackedScene" uid="uid://cmspr1u7f5efm" path="res://scenes/universally/tile_map_1.tscn" id="7_fyjia"]
+[ext_resource type="PackedScene" uid="uid://cnb2bcnldq6my" path="res://scenes/universally/exit_door.tscn" id="8_q808t"]
+[ext_resource type="PackedScene" uid="uid://bwnojeeplt0w" path="res://scenes/universally/ink_manager.tscn" id="9_urkgu"]
+[ext_resource type="PackedScene" uid="uid://cia251j3g8gny" path="res://scenes/universally/level_manager.tscn" id="10_37qly"]
+[ext_resource type="Resource" uid="uid://iu6l0pbx4scv8" path="res://rules/world5_level7.tres" id="11_roo6l"]
+[ext_resource type="PackedScene" uid="uid://diq06tujsjtyj" path="res://scenes/universally/bg.tscn" id="12_ygs5d"]
+[ext_resource type="Texture2D" uid="uid://cq0ijnpwlrygm" path="res://textures/bg/BackgroundBridge.png" id="13_7v08y"]
+[ext_resource type="PackedScene" uid="uid://bu7qqgf5swo4f" path="res://scenes/player/player.tscn" id="14_63xvx"]
+[ext_resource type="PackedScene" uid="uid://dal6x6iwjymii" path="res://scenes/quirks/world_5/wobble_waage.tscn" id="15_a15sn"]
+[ext_resource type="PackedScene" uid="uid://d2i3nwkev2ext" path="res://scenes/quirks/world_5/cardboard_enemy.tscn" id="16_0xtdr"]
+[ext_resource type="PackedScene" uid="uid://co4wd431dlyde" path="res://scenes/quirks/world_5/tape_srip.tscn" id="17_cpv3y"]
+
+[node name="Level5_7" type="Node2D" unique_id=87261560]
+script = ExtResource("1_0xtdr")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=453635557]
+
+[node name="HUD" parent="CanvasLayer" unique_id=1899240436 instance=ExtResource("2_w7og0")]
+
+[node name="LevelEndUI" parent="CanvasLayer" unique_id=1652627780 instance=ExtResource("3_6f0sx")]
+visible = false
+z_index = 500
+offset_left = -648.0
+offset_top = -320.0
+offset_right = 562.0
+offset_bottom = 247.0
+next_level_scene = ExtResource("4_evh5s")
+level_select_scene = ExtResource("5_dah3v")
+
+[node name="GameOverUI" parent="CanvasLayer" unique_id=1066187450 instance=ExtResource("6_sok4k")]
+visible = false
+level_select_scene = ExtResource("5_dah3v")
+
+[node name="World1TileSet" parent="." unique_id=1966604348 instance=ExtResource("7_fyjia")]
+position = Vector2(-16, 0)
+scale = Vector2(2, 2)
+layer_0/tile_data = PackedInt32Array(1179648, 131081, 0, 1179649, 131081, 0, 1179650, 131081, 0, 1179651, 131081, 0, 1179652, 131081, 0, 1310747, 393225, 0, 1310748, 393225, 0, 1310749, 393225, 0, 1310750, 393225, 0, 1310751, 393225, 0, 1310752, 393225, 0, 852000, 327689, 0, 851999, 327689, 0, 851998, 327689, 0, 851997, 327689, 0, 851996, 327689, 0, 851995, 327689, 0, 851994, 327689, 0, 851993, 327689, 0, 851992, 327689, 0, 851991, 327689, 0, 851990, 327689, 0, 851989, 327689, 0, 851988, 327689, 0, 851987, 327689, 0, 851986, 327689, 0, 851985, 327689, 0, 851984, 327689, 0, 851983, 327689, 0, 851982, 327689, 0, 851981, 327689, 0, 851980, 327689, 0, 851979, 327689, 0, 851978, 327689, 0, 851977, 327689, 0, 851976, 327689, 0, 851975, 327689, 0, 851974, 327689, 0, 851973, 327689, 0, 851972, 327689, 0, 851971, 327689, 0, 851970, 327689, 0, 851969, 327689, 0, 851968, 327689, 0, 458752, 327689, 0, 458753, 327689, 0, 458754, 327689, 0)
+
+[node name="ExitDoor" parent="." unique_id=616242803 instance=ExtResource("8_q808t")]
+position = Vector2(39, 240)
+end_ui_path = NodePath("../CanvasLayer/LevelEndUI")
+level_manager_path = NodePath("../LevelManager")
+
+[node name="InkManager" parent="." unique_id=1445985092 instance=ExtResource("9_urkgu")]
+
+[node name="LevelManager" parent="." unique_id=2031917918 instance=ExtResource("10_37qly")]
+world_id = 5
+level_id = 7
+rules = ExtResource("11_roo6l")
+
+[node name="BG" parent="." unique_id=268033220 instance=ExtResource("12_ygs5d")]
+visible = false
+position = Vector2(639, 358)
+sprite_texture = ExtResource("13_7v08y")
+
+[node name="Player" parent="." unique_id=1396772406 instance=ExtResource("14_63xvx")]
+position = Vector2(75, 576)
+camera_target_zoom = Vector2(1, 1)
+camera_zoom_duration = 1.0
+max_echos = 19
+
+[node name="WobbleWaage" parent="." unique_id=1221135951 instance=ExtResource("15_a15sn")]
+position = Vector2(359, 618)
+beam_length = 300.0
+
+[node name="WobbleWaage2" parent="." unique_id=42169483 instance=ExtResource("15_a15sn")]
+position = Vector2(189, 350)
+beam_length = 300.0
+
+[node name="CardboardEnemy" parent="." unique_id=1455992691 instance=ExtResource("16_0xtdr")]
+position = Vector2(361, 588)
+travel_distance = 0.0
+start_direction = null
+
+[node name="CardboardEnemy2" parent="." unique_id=848600087 instance=ExtResource("16_0xtdr")]
+position = Vector2(102, 410)
+travel_distance = 450.0
+speed = 100.0
+
+[node name="CardboardEnemy3" parent="." unique_id=1362068182 instance=ExtResource("16_0xtdr")]
+position = Vector2(1026, 410)
+travel_distance = 450.0
+speed = 100.0
+start_direction = -1.0
+
+[node name="Label" type="Label" parent="." unique_id=2053147720]
+offset_left = 327.0
+offset_top = 90.0
+offset_right = 690.0
+offset_bottom = 160.0
+text = "TODO: CardboardEnemy bei Stillstand
+soll nicht zum beyblade werden"
+
+[node name="TapeSrip" parent="." unique_id=975029533 instance=ExtResource("17_cpv3y")]
+position = Vector2(668, 602)
+length = 175.0
+player_slow_mult = 0.6
+
+[node name="TapeSrip2" parent="." unique_id=1375441874 instance=ExtResource("17_cpv3y")]
+position = Vector2(1142, 554)
+orientation = "Vertical"
+length = 250.0
+player_slow_mult = 0.6

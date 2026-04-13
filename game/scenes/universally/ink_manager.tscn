@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bwnojeeplt0w"]
+
+[ext_resource type="Script" uid="uid://bbxxs1vxpb5lw" path="res://scripts/universally/ink_manager.gd" id="1_5rr1c"]
+
+[node name="InkManager" type="Node" unique_id=1421962886]
+script = ExtResource("1_5rr1c")

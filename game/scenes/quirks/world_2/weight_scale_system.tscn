@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://ce064sl8fwxpv"]
+
+[ext_resource type="Script" uid="uid://b1pndp4aefii3" path="res://scripts/quirks/world_2/weight_scale_system.gd" id="1_dy3xj"]
+[ext_resource type="PackedScene" uid="uid://coksmqkwetm8l" path="res://scenes/quirks/world_2/scale_platform.tscn" id="1_jydmy"]
+
+[node name="WeightScaleSystem" type="Node2D" unique_id=1492508235 node_paths=PackedStringArray("platform_a", "platform_b")]
+script = ExtResource("1_dy3xj")
+platform_a = NodePath("ScalePlatform")
+platform_b = NodePath("ScalePlatform2")
+
+[node name="ScalePlatform" parent="." unique_id=759892277 instance=ExtResource("1_jydmy")]
+position = Vector2(3, 72)
+collision_mask = 2058
+
+[node name="ScalePlatform2" parent="." unique_id=950933817 instance=ExtResource("1_jydmy")]
+position = Vector2(229, 67)

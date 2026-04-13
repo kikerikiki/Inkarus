@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://71mbs0cddhl"]
+
+[ext_resource type="Script" uid="uid://c5fmpatknwdh5" path="res://scripts/quirks/world_3/coffee_stain.gd" id="1_nxtf2"]
+[ext_resource type="Texture2D" uid="uid://bhnjcmxg14836" path="res://textures/quirks/CoffeeStain.png" id="2_a8m6t"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_jd2gm"]
+radius = 75.026665
+
+[node name="CoffeeStain" type="Area2D" unique_id=1666010604]
+collision_mask = 10
+script = ExtResource("1_nxtf2")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1731093349]
+position = Vector2(97, 79)
+texture = ExtResource("2_a8m6t")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1128311297]
+position = Vector2(94, 81)
+shape = SubResource("CircleShape2D_jd2gm")

@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://c32fugsakd4i5"]
+
+[ext_resource type="Script" uid="uid://b17ka58qrjb8n" path="res://scripts/quirks/world_3/hidden_platform.gd" id="1_wy6l1"]
+[ext_resource type="Texture2D" uid="uid://d4ing41t37wdv" path="res://textures/quirks/Platform.png" id="2_po2u2"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_podla"]
+size = Vector2(148, 16)
+
+[node name="HiddenPlatform" type="StaticBody2D" unique_id=2054323719 groups=["hidden_object"]]
+disable_mode = 2
+collision_layer = 4096
+collision_mask = 11
+script = ExtResource("1_wy6l1")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1724789108]
+position = Vector2(79, 10)
+scale = Vector2(0.17647064, 0.17647065)
+texture = ExtResource("2_po2u2")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1643583486]
+visible = false
+position = Vector2(79, 10)
+shape = SubResource("RectangleShape2D_podla")

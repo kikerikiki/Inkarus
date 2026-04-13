@@ -1,0 +1,75 @@
+[gd_scene format=3 uid="uid://dw5tl3rrgebnc"]
+
+[ext_resource type="Script" uid="uid://b1xryhrun3ox8" path="res://scripts/universally/game_over_ui.gd" id="1_y6ord"]
+[ext_resource type="Texture2D" uid="uid://bo7ugfh7vherd" path="res://textures/ui/EndOfLvlUI.png" id="2_u4odh"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_u4odh"]
+content_margin_left = 64.0
+content_margin_top = 128.0
+content_margin_right = 64.0
+content_margin_bottom = 64.0
+texture = ExtResource("2_u4odh")
+
+[sub_resource type="LabelSettings" id="LabelSettings_gw2np"]
+font_size = 32
+
+[sub_resource type="LabelSettings" id="LabelSettings_2bk8s"]
+font_size = 30
+
+[node name="GameOverUI" type="CenterContainer" unique_id=2125966933]
+z_index = 100
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+script = ExtResource("1_y6ord")
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=606506735]
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxTexture_u4odh")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel" unique_id=1744088798]
+layout_mode = 2
+theme_override_constants/separation = 64
+
+[node name="TitleLabel" type="Label" parent="Panel/VBoxContainer" unique_id=138618456]
+layout_mode = 2
+text = "Meier, vlt nächstes mal!"
+label_settings = SubResource("LabelSettings_gw2np")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TimeLabel" type="Label" parent="Panel/VBoxContainer" unique_id=865768091]
+layout_mode = 2
+text = "Time: 999999"
+label_settings = SubResource("LabelSettings_2bk8s")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SeperationLabel" type="Label" parent="Panel/VBoxContainer" unique_id=510392368]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Panel/VBoxContainer" unique_id=1940579094]
+z_index = 10
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/separation = 100
+alignment = 1
+
+[node name="RetryButton" type="Button" parent="Panel/VBoxContainer/HBoxContainer" unique_id=1612680239]
+z_index = 10
+custom_minimum_size = Vector2(275, 100)
+layout_mode = 2
+theme_type_variation = &"InkDialogButton"
+text = "UI_BUTTON_RETRY"
+
+[node name="LevelSelectButton" type="Button" parent="Panel/VBoxContainer/HBoxContainer" unique_id=1116604484]
+z_index = 10
+custom_minimum_size = Vector2(275, 100)
+layout_mode = 2
+theme_type_variation = &"InkDialogButton"
+text = "UI_BUTTON_BACK"

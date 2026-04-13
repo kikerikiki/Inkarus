@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://bo5lmgvrxay2j"]
+
+[ext_resource type="Script" uid="uid://bvu1ejj2t04xx" path="res://scripts/player/statue.gd" id="1_qrlgw"]
+[ext_resource type="Texture2D" uid="uid://d38d0tcrnbio2" path="res://textures/player/inky_dry.png" id="2_yx25j"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_j1qx7"]
+size = Vector2(18, 26.75)
+
+[node name="Statue" type="RigidBody2D" unique_id=276702779 groups=["actors"]]
+collision_layer = 10
+collision_mask = 79
+freeze = true
+script = ExtResource("1_qrlgw")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=612281670]
+position = Vector2(18.204624, 15.32465)
+scale = Vector2(0.096856944, 0.06767442)
+texture = ExtResource("2_yx25j")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=277735425]
+position = Vector2(15, 17)
+shape = SubResource("RectangleShape2D_j1qx7")

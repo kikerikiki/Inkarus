@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://bugd67w5c5f05"]
+
+[ext_resource type="Script" uid="uid://57fi3vx7tphx" path="res://scripts/quirks/world_3/flattened_echo.gd" id="1_t67ue"]
+[ext_resource type="Texture2D" uid="uid://bdwj8cnw7r502" path="res://textures/quirks/flacheInkPlat.png" id="2_o5olh"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6o30q"]
+size = Vector2(109.5, 16)
+
+[node name="FlatEcho" type="CharacterBody2D" unique_id=613392392]
+z_index = -1
+script = ExtResource("1_t67ue")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=393824565]
+position = Vector2(-3.9999995, 35.000004)
+scale = Vector2(0.27249998, 0.27249998)
+texture = ExtResource("2_o5olh")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=71329829]
+position = Vector2(-1.75, 7)
+shape = SubResource("RectangleShape2D_6o30q")

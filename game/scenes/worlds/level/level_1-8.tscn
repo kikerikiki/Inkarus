@@ -1,0 +1,221 @@
+[gd_scene format=3 uid="uid://d2jjos6ui6h03"]
+
+[ext_resource type="Script" uid="uid://dy4i3hv2l6dbi" path="res://scripts/level/level_1_8.gd" id="1_hbdm0"]
+[ext_resource type="PackedScene" uid="uid://5adh3ijuogex" path="res://scenes/ui/hud.tscn" id="2_41pov"]
+[ext_resource type="PackedScene" uid="uid://c4epoy1xklej5" path="res://scenes/ui/level_end_ui.tscn" id="3_30umi"]
+[ext_resource type="PackedScene" uid="uid://cfl2cmp46k2so" path="res://scenes/worlds/notebook_trials_level_select.tscn" id="4_g6ekv"]
+[ext_resource type="PackedScene" uid="uid://dw5tl3rrgebnc" path="res://scenes/ui/game_over_ui.tscn" id="5_lygrt"]
+[ext_resource type="PackedScene" uid="uid://bu7qqgf5swo4f" path="res://scenes/player/player.tscn" id="6_gnw5u"]
+[ext_resource type="PackedScene" uid="uid://diq06tujsjtyj" path="res://scenes/universally/bg.tscn" id="7_0qu05"]
+[ext_resource type="Texture2D" uid="uid://dq7hbb6bshf7j" path="res://textures/bg/BackgroundIsland.png" id="8_28kna"]
+[ext_resource type="Shader" uid="uid://cqoxyawdygkan" path="res://addons/lib-shaders/2D/glsl/Glow.gdshader" id="9_0qu05"]
+[ext_resource type="PackedScene" uid="uid://cnb2bcnldq6my" path="res://scenes/universally/exit_door.tscn" id="9_l6vbc"]
+[ext_resource type="PackedScene" uid="uid://cmspr1u7f5efm" path="res://scenes/universally/tile_map_1.tscn" id="10_w3slw"]
+[ext_resource type="PackedScene" uid="uid://cia251j3g8gny" path="res://scenes/universally/level_manager.tscn" id="11_2vck2"]
+[ext_resource type="Resource" uid="uid://byak2mpr7nqt5" path="res://rules/world1_level8.tres" id="12_wa3el"]
+[ext_resource type="PackedScene" uid="uid://bwnojeeplt0w" path="res://scenes/universally/ink_manager.tscn" id="13_fw3t5"]
+[ext_resource type="PackedScene" uid="uid://cskhadyxq5ynt" path="res://scenes/quirks/world_1/ink_container.tscn" id="14_qnpsh"]
+[ext_resource type="PackedScene" uid="uid://bhcr0ryvjdfoa" path="res://scenes/quirks/world_1/rift.tscn" id="15_5b8d8"]
+[ext_resource type="PackedScene" uid="uid://cf1sqpkojrd06" path="res://scenes/quirks/world_1/pressure_plate.tscn" id="16_r5c5e"]
+[ext_resource type="PackedScene" uid="uid://fywxvayouu8m" path="res://scenes/quirks/world_1/ink_drop.tscn" id="17_slxy5"]
+[ext_resource type="PackedScene" uid="uid://s2dwus8bbism" path="res://scenes/quirks/world_1/eraser.tscn" id="18_opp2m"]
+[ext_resource type="Shader" uid="uid://dgjxxh2bfigq1" path="res://addons/lib-shaders/2D/glsl/Highlight.gdshader" id="19_28kna"]
+[ext_resource type="PackedScene" uid="uid://dccgu516v822c" path="res://scenes/quirks/world_1/puddle_area.tscn" id="19_erklj"]
+[ext_resource type="PackedScene" uid="uid://b61qc8gyhkira" path="res://scenes/quirks/world_1/red_light_trap.tscn" id="20_88gvm"]
+[ext_resource type="Shader" uid="uid://bybcv8je72hdq" path="res://addons/lib-shaders/2D/glsl/OutlineItem.gdshader" id="22_l6vbc"]
+[ext_resource type="Script" uid="uid://cd8vtro7vf4yr" path="res://addons/lib-shaders/2D/nodes/GlowShader.gd" id="90_glwsh"]
+[ext_resource type="Script" uid="uid://caehjwav4fqar" path="res://addons/lib-shaders/2D/nodes/HighlightShader.gd" id="91_hilit"]
+[ext_resource type="Script" uid="uid://b26i8vmbqxvv1" path="res://addons/lib-shaders/2D/nodes/OutlineItemShader.gd" id="92_outln"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_w3slw"]
+shader = ExtResource("9_0qu05")
+shader_parameter/canvas_scale = 1.0
+shader_parameter/color = Color(0.8, 0.7490196, 0.78431374, 1)
+shader_parameter/width = 16.0
+shader_parameter/intensity = 2.0
+shader_parameter/falloff = 1.0
+shader_parameter/steam = false
+shader_parameter/speed = 4.0
+shader_parameter/strength = 2.0
+shader_parameter/waves = 4.0
+shader_parameter/flow_speed = Vector2(0, -1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2vck2"]
+shader = ExtResource("9_0qu05")
+shader_parameter/canvas_scale = 1.0
+shader_parameter/color = Color(0.078431375, 0.047058824, 0.16078432, 1)
+shader_parameter/width = 16.0
+shader_parameter/intensity = 1.750728
+shader_parameter/falloff = 1.0
+shader_parameter/steam = false
+shader_parameter/speed = 4.0
+shader_parameter/strength = 2.0
+shader_parameter/waves = 4.0
+shader_parameter/flow_speed = Vector2(0, -1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wa3el"]
+shader = ExtResource("9_0qu05")
+shader_parameter/canvas_scale = 1.0
+shader_parameter/color = Color(0.10980392, 0.043137256, 0.16078432, 1)
+shader_parameter/width = 16.0
+shader_parameter/intensity = 1.750728
+shader_parameter/falloff = 1.0
+shader_parameter/steam = false
+shader_parameter/speed = 4.0
+shader_parameter/strength = 2.0
+shader_parameter/waves = 4.0
+shader_parameter/flow_speed = Vector2(0, -1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fw3t5"]
+shader = ExtResource("19_28kna")
+shader_parameter/canvas_scale = 1.0
+shader_parameter/width = 40.0
+shader_parameter/direction = Vector2(0.70710677, -0.70710677)
+shader_parameter/highlight_color = Color(0.45, 0.75, 1, 0.55)
+shader_parameter/progress = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_qnpsh"]
+shader = ExtResource("22_l6vbc")
+shader_parameter/canvas_scale = 1.0
+shader_parameter/color = Color(0.9843295, 0.40597698, 0.062682, 1)
+shader_parameter/width = 5.059769958257675
+shader_parameter/use_fading = true
+
+[node name="level_8" type="Node2D" unique_id=633435950]
+script = ExtResource("1_hbdm0")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1456777174]
+
+[node name="HUD" parent="CanvasLayer" unique_id=1241015311 instance=ExtResource("2_41pov")]
+visible = false
+
+[node name="LevelEndUI" parent="CanvasLayer" unique_id=1066187450 instance=ExtResource("3_30umi")]
+visible = false
+offset_left = -1595.0
+offset_top = -865.0
+offset_right = -385.0
+offset_bottom = -298.0
+level_select_scene = ExtResource("4_g6ekv")
+
+[node name="GameOverUI" parent="CanvasLayer" unique_id=1843765721 instance=ExtResource("5_lygrt")]
+visible = false
+offset_left = -1453.0
+offset_top = -615.0
+offset_right = -243.0
+offset_bottom = -48.0
+motivational_sentences = Array[String](["Nicht aufgeben! Tinte trocknet, aber dein Wille nicht", "Fast geschafft! Versuch es noch einmal", "Jeder Klecks ist ein Schritt zum Ziel", "Wer hoch fliegt, fällt tief", "Deine Geschichte ist noch nicht zu Ende geschrieben", "Des Leben is ka Ponyhof"])
+level_select_scene = ExtResource("4_g6ekv")
+
+[node name="Player" parent="." unique_id=1396772406 instance=ExtResource("6_gnw5u")]
+position = Vector2(168, 499)
+max_echos = 13
+camera_zoom_duration = 0.5
+
+[node name="BG" parent="." unique_id=1713718816 instance=ExtResource("7_0qu05")]
+visible = false
+position = Vector2(669, 565)
+sprite_texture = ExtResource("8_28kna")
+
+[node name="GlowShader" type="CanvasGroup" parent="." unique_id=1819151727]
+material = SubResource("ShaderMaterial_w3slw")
+script = ExtResource("90_glwsh")
+color = Color(0.8, 0.7490196, 0.78431374, 1)
+metadata/_custom_type_script = "uid://cd8vtro7vf4yr"
+
+[node name="ExitDoor" parent="GlowShader" unique_id=1788593326 instance=ExtResource("9_l6vbc")]
+position = Vector2(561, 505)
+end_ui_path = NodePath("../../CanvasLayer/LevelEndUI")
+level_manager_path = NodePath("../../LevelManager")
+
+[node name="World1TileSet" parent="." unique_id=718148493 instance=ExtResource("10_w3slw")]
+layer_0/tile_data = PackedInt32Array(1572931, 458761, 6, 1507330, 9, 0, 1572866, 9, 3, 1638402, 9, 4, 1703938, 9, 5, 1769474, 9, 6, 1835010, 9, 4, 1900546, 9, 5, 1966082, 9, 6, 2031618, 9, 7, 1507331, 65545, 0, 2031619, 65545, 7, 1507332, 131081, 0, 1507333, 65545, 0, 1507334, 65545, 0, 2031622, 262153, 7, 1507335, 65545, 0, 2031623, 327689, 7, 1507336, 65545, 0, 2031624, 393225, 7, 2031625, 327689, 7, 2031626, 327689, 7, 2031627, 327689, 7, 1507340, 196617, 0, 2031628, 327689, 7, 1507341, 65545, 0, 2031629, 327689, 7, 1507342, 65545, 0, 2031630, 327689, 7, 1507343, 65545, 0, 2031631, 327689, 7, 1507344, 65545, 0, 2031632, 327689, 7, 2031633, 458761, 7, 2031667, 65545, 7, 2031668, 131081, 7, 2031669, 196617, 7, 2031670, 262153, 7, 2031671, 327689, 7, 2031672, 65545, 7, 2031678, 65545, 7, 2031679, 131081, 7, 2031680, 196617, 7, 2031681, 262153, 7, 2031682, 327689, 7, 2031683, 458761, 7, 1835075, 458761, 4, 1900611, 458761, 5, 1966147, 458761, 6, 1638467, 458761, 4, 1704003, 458761, 5, 1769539, 458761, 6, 1441859, 458761, 4, 1507395, 458761, 0, 1507393, 327689, 0, 1507394, 393225, 0, 1507390, 327689, 0, 1507391, 393225, 0, 1507392, 458761, 0, 1507388, 327689, 0, 1507389, 458761, 0, 2031634, 131081, 7, 2031635, 196617, 7, 2031636, 262153, 7, 2031637, 327689, 7, 2031638, 131081, 7, 2031639, 196617, 7, 2031640, 262153, 7, 2031641, 327689, 7, 2031642, 131081, 7, 2031643, 196617, 7, 2031644, 262153, 7, 2031645, 327689, 7, 2031646, 131081, 7, 2031647, 196617, 7, 2031648, 262153, 7, 2031649, 327689, 7, 2031650, 131081, 7, 2031651, 196617, 7, 2031652, 262153, 7, 2031653, 327689, 7, 2031654, 131081, 7, 2031655, 196617, 7, 2031656, 262153, 7, 2031657, 327689, 7, 2031658, 131081, 7, 2031659, 196617, 7, 2031660, 262153, 7, 2031661, 327689, 7, 2031662, 131081, 7, 2031663, 196617, 7, 2031664, 262153, 7, 2031666, 196617, 7, 1966097, 458761, 5, 1900561, 458761, 5, 1835025, 458761, 5, 1769489, 458761, 5, 1703953, 458761, 5, 1638417, 458761, 5, 1572881, 458761, 5, 1507345, 458761, 0, 1507337, 131081, 0, 1507338, 131081, 0, 1507339, 131081, 0, 131074, 9, 0, 196610, 9, 3, 262146, 9, 4, 327682, 9, 5, 393218, 9, 6, 458754, 9, 4, 524290, 9, 5, 589826, 9, 6, 655362, 9, 7, 131075, 65545, 0, 655363, 65545, 7, 655366, 262153, 7, 131079, 65545, 0, 655367, 327689, 7, 131080, 65545, 0, 655368, 393225, 7, 131081, 131081, 0, 655369, 327689, 7, 131082, 131081, 0, 655370, 327689, 7, 131083, 131081, 0, 655371, 327689, 7, 131084, 196617, 0, 655372, 327689, 7, 131085, 65545, 0, 655373, 327689, 7, 131086, 65545, 0, 655374, 327689, 7, 131087, 65545, 0, 655375, 327689, 7, 131088, 65545, 0, 655376, 327689, 7, 131089, 458761, 0, 196625, 458761, 5, 262161, 458761, 5, 327697, 458761, 5, 393233, 458761, 5, 655377, 262153, 0, 655378, 131081, 7, 655379, 196617, 7, 655380, 262153, 7, 655381, 327689, 7, 655382, 131081, 7, 655383, 196617, 7, 655384, 262153, 7, 655385, 327689, 7, 655386, 131081, 7, 655387, 196617, 7, 655388, 262153, 7, 655389, 327689, 7, 655390, 131081, 7, 655391, 196617, 7, 655392, 262153, 7, 655393, 327689, 7, 655394, 131081, 7, 655395, 196617, 7, 655396, 262153, 7, 655397, 327689, 7, 655398, 131081, 7, 655399, 196617, 7, 655400, 262153, 7, 655401, 327689, 7, 655402, 131081, 7, 655403, 196617, 7, 655404, 262153, 7, 655405, 327689, 7, 655365, 262153, 0, 655364, 262153, 0, 131124, 262153, 0, 458804, 262153, 0, 524340, 9, 5, 589876, 9, 6, 655412, 9, 7, 131125, 65545, 0, 655413, 65545, 7, 655414, 262153, 0, 655415, 262153, 0, 655416, 262153, 7, 131129, 65545, 0, 655417, 327689, 7, 131130, 65545, 0, 655418, 393225, 7, 131131, 131081, 0, 655419, 327689, 7, 131132, 131081, 0, 655420, 327689, 7, 131133, 131081, 0, 655421, 327689, 7, 131134, 196617, 0, 655422, 327689, 7, 131135, 65545, 0, 655423, 327689, 7, 131136, 65545, 0, 655424, 327689, 7, 131137, 65545, 0, 655425, 458761, 7, 131138, 65545, 0, 655426, 458761, 268435463, 131139, 458761, 0, 196675, 458761, 5, 262211, 458761, 5, 327747, 458761, 5, 393283, 458761, 5, 458819, 458761, 5, 524355, 458761, 5, 589891, 458761, 5, 655427, 458761, 7, 131128, 262153, 0, 131127, 262153, 0, 131126, 262153, 0, 655406, 262153, 0, 655407, 262153, 0, 655408, 262153, 0, 655409, 262153, 0, 655410, 262153, 0, 655411, 262153, 0, 2097216, 9, 3, 2162752, 9, 3, 2228288, 9, 3, 2293824, 9, 3, 2359360, 9, 3, 2424896, 9, 3, 2490432, 9, 3, 2555968, 9, 3, 2621504, 9, 3, 2687040, 9, 3, 2097208, 9, 3, 2162744, 9, 3, 2228280, 9, 3, 2293816, 9, 3, 2359352, 9, 3, 2424888, 9, 3, 2490424, 9, 3, 2555960, 9, 3, 2621496, 9, 3, 2687032, 9, 3, 131123, 262153, 0, 589889, 458761, 5, 589890, 458761, 268435461, 524353, 327689, 0, 524354, 327689, 0, 2031665, 327689, 0, 1507386, 327689, 0, 1507387, 327689, 0, 1507385, 327689, 0, 1507384, 327689, 0, 1507383, 327689, 0, 1507382, 327689, 0, 1507381, 327689, 0, 1507380, 9, 0, 1572916, 458761, 3, 1638452, 458761, 3, 458803, 262153, 0)
+
+[node name="LevelManager" parent="." unique_id=481765130 instance=ExtResource("11_2vck2")]
+world_id = 1
+level_id = 8
+rules = ExtResource("12_wa3el")
+
+[node name="InkManager" parent="." unique_id=1313284625 instance=ExtResource("13_fw3t5")]
+
+[node name="InkContainer" parent="." unique_id=1813179170 instance=ExtResource("14_qnpsh")]
+position = Vector2(81, 585)
+
+[node name="InkContainer2" parent="." unique_id=2030581264 instance=ExtResource("14_qnpsh")]
+position = Vector2(93, 56)
+rotation = 3.1415927
+
+[node name="RiftGlow" type="CanvasGroup" parent="." unique_id=-1294967277]
+material = SubResource("ShaderMaterial_2vck2")
+script = ExtResource("90_glwsh")
+color = Color(0.078431375, 0.047058824, 0.16078432, 1)
+pulsar = true
+frequency = 0.4
+intensity_1 = 1.5
+intensity_2 = 3.5
+
+[node name="Rift" parent="RiftGlow" unique_id=868554754 instance=ExtResource("15_5b8d8")]
+position = Vector2(1079, 613)
+radius = 130.0
+pull_accel = 1500.0
+
+[node name="RiftGlow2" type="CanvasGroup" parent="." unique_id=-1294967276]
+material = SubResource("ShaderMaterial_wa3el")
+script = ExtResource("90_glwsh")
+color = Color(0.10980392, 0.043137256, 0.16078432, 1)
+pulsar = true
+frequency = 0.4
+intensity_1 = 1.5
+intensity_2 = 3.5
+
+[node name="Rift2" parent="RiftGlow2" unique_id=242477221 instance=ExtResource("15_5b8d8")]
+position = Vector2(834, 622)
+radius = 130.0
+pull_accel = 1500.0
+
+[node name="PressurePlate" parent="." unique_id=69400559 instance=ExtResource("16_r5c5e")]
+position = Vector2(1015, 682)
+
+[node name="PressurePlate3" parent="." unique_id=1564592827 instance=ExtResource("16_r5c5e")]
+position = Vector2(1057, 137)
+
+[node name="PressurePlate2" parent="." unique_id=289986761 instance=ExtResource("16_r5c5e")]
+position = Vector2(928, 682)
+
+[node name="InkDropShimmer" type="Node2D" parent="." unique_id=-1294967279]
+material = SubResource("ShaderMaterial_fw3t5")
+script = ExtResource("91_hilit")
+width = 40
+highlight_color = Color(0.45, 0.75, 1, 0.55)
+frequency = Vector2(2.5, 5)
+
+[node name="InkDrop" parent="InkDropShimmer" unique_id=1995892098 instance=ExtResource("17_slxy5")]
+position = Vector2(221, 155)
+
+[node name="EraserOutline" type="Node2D" parent="." unique_id=-1294967278]
+material = SubResource("ShaderMaterial_qnpsh")
+script = ExtResource("92_outln")
+color = Color(0.95, 0.2, 0.2, 1)
+width = 5.0
+pulsar = true
+color_1 = Color(0.95, 0.2, 0.2, 1)
+color_2 = Color(1, 0.5, 0, 1)
+strength_1 = 3
+strength_2 = 6
+
+[node name="Eraser" parent="EraserOutline" unique_id=1608828711 instance=ExtResource("18_opp2m")]
+position = Vector2(526, 164)
+
+[node name="PuddleArea" parent="." unique_id=314765463 instance=ExtResource("19_erklj")]
+position = Vector2(856, 167)
+
+[node name="PuddleArea2" parent="." unique_id=786395058 instance=ExtResource("19_erklj")]
+position = Vector2(955, 167)
+
+[node name="RedLightTrap" parent="." unique_id=348432486 instance=ExtResource("20_88gvm")]
+position = Vector2(914, -174)
+
+[node name="RedLightTrap2" parent="." unique_id=2094837127 instance=ExtResource("20_88gvm")]
+position = Vector2(1034, -182)
+
+[node name="RedLightTrap3" parent="." unique_id=1323688815 instance=ExtResource("20_88gvm")]
+position = Vector2(973, 363)

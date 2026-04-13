@@ -1,0 +1,140 @@
+extends Control # Wieder zurück auf Control
+
+var level_time: String = "00:00"
+var tester_name: String = ""
+const SETTINGS_PATH = "user://tester_settings.cfg"
+
+func _ready():
+	# 1. Alles andere verstecken
+	_set_game_ui_visible(false)
+	
+	# 2. Spiel pausieren, damit im Hintergrund nichts passiert
+	get_tree().paused = true
+	process_mode = PROCESS_MODE_ALWAYS # Damit das Menü trotz Pause klickbar bleibt
+	
+	# Maus zeigen
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	
+	_load_tester_name()
+	
+	if tester_name == "":
+		$VBoxContainer/NameInput.visible = true
+		$VBoxContainer/NameInput.grab_focus()
+	else:
+		$VBoxContainer/NameInput.visible = false
+		$VBoxContainer/FeedbackInput.grab_focus()
+	
+	$VBoxContainer/ButtonGroup/SubmitButton.pressed.connect(_on_submit_pressed)
+	$VBoxContainer/ButtonGroup/SkipButton.pressed.connect(_on_skip_pressed)
+	
+	for child in $VBoxContainer/GridContainer.get_children():
+		if child is CheckBox:
+			child.toggled.connect(func(_toggled): _update_checkbox_visuals())
+	
+	_update_checkbox_visuals()
+
+# Findet das HUD und blendet es aus/ein
+func _set_game_ui_visible(is_visible: bool):
+	# Wir suchen das HUD im aktuellen Scene Tree
+	var hud = get_tree().current_scene.find_child("HUD", true, false)
+	if hud:
+		hud.visible = is_visible
+	
+	# Falls du noch andere UI-Elemente hast, die nicht im HUD sind:
+	# get_tree().call_group("InGameUI", "set_visible", is_visible)
+
+func _close_menu():
+	# 1. Alles wieder einblenden
+	_set_game_ui_visible(true)
+	
+	# 2. Pause beenden
+	get_tree().paused = false
+	
+	# 3. Kleiner Fade-out und weg damit
+	var tw = create_tween()
+	tw.tween_property(self, "modulate:a", 0, 0.2)
+	tw.finished.connect(queue_free)
+
+# --- Rest deines Codes bleibt gleich ---
+
+func set_level_time(t: String):
+	level_time = t
+
+func _load_tester_name():
+	var config = ConfigFile.new()
+	var err = config.load(SETTINGS_PATH)
+	if err == OK:
+		tester_name = config.get_value("Tester", "name", "")
+
+func _save_tester_name(new_name: String):
+	var config = ConfigFile.new()
+	config.set_value("Tester", "name", new_name)
+	config.save(SETTINGS_PATH)
+	tester_name = new_name
+
+func _update_checkbox_visuals():
+	var grid = $VBoxContainer/GridContainer
+	_color_row(grid, 0)  
+	_color_row(grid, 6) 
+	_color_row(grid, 12) 
+
+func _color_row(grid: GridContainer, start_index: int):
+	var selected_index = -1
+	for i in range(1, 6):
+		var box = grid.get_child(start_index + i) as CheckBox
+		if box.button_pressed:
+			selected_index = i
+			break
+	for i in range(1, 6):
+		var box = grid.get_child(start_index + i) as CheckBox
+		if selected_index != -1 and i <= selected_index:
+			box.modulate = Color(1, 0.9, 0.3, 1) 
+		else:
+			box.modulate = Color(0.4, 0.4, 0.4, 0.6)
+
+func _on_submit_pressed():
+	if tester_name == "":
+		var input = $VBoxContainer/NameInput.text.strip_edges()
+		if input == "":
+			$VBoxContainer/NameInput.placeholder_text = "BITTE NAMEN EINGEBEN!"
+			return
+		_save_tester_name(input)
+
+	var grid = $VBoxContainer/GridContainer
+	var fun_val = _get_value_from_row(grid, 0)
+	var diff_val = _get_value_from_row(grid, 6)
+	var general_val = _get_value_from_row(grid, 12)
+	
+	var feedback_text = $VBoxContainer/FeedbackInput.text
+	var bug_text = $VBoxContainer/BugInput.text
+	
+	_save_feedback_to_file(general_val, fun_val, diff_val, feedback_text, bug_text)
+	_close_menu()
+
+func _save_feedback_to_file(gen: int, fun: int, diff: int, text: String, bugs: String):
+	var safe_name = tester_name.validate_filename()
+	var file_path = "res://%s_Feedback.txt" % safe_name
+	var current_level = get_tree().current_scene.name
+	
+	var entry = "====================================================\n"
+	entry += "TESTER: %s | LEVEL: %s | ZEIT: %s\n" % [tester_name, current_level, level_time]
+	entry += "RATINGS -> Allgemein: %d/5 | Spass: %d/5 | Schwierigkeit: %d/5\n" % [gen, fun, diff]
+	if text.strip_edges() != "": entry += "FEEDBACK: %s\n" % text
+	if bugs.strip_edges() != "": entry += "GEFUNDENE BUGS: %s\n" % bugs
+	entry += "====================================================\n\n"
+	
+	var file = FileAccess.open(file_path, FileAccess.READ_WRITE)
+	if not file: file = FileAccess.open(file_path, FileAccess.WRITE)
+	else: file.seek_end()
+	file.store_string(entry)
+	file.close()
+
+func _on_skip_pressed():
+	_close_menu()
+
+func _get_value_from_row(grid: GridContainer, label_index: int) -> int:
+	for i in range(1, 6):
+		var checkbox = grid.get_child(label_index + i)
+		if checkbox is CheckBox and checkbox.button_pressed:
+			return i
+	return 0

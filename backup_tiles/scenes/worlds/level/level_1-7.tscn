@@ -1,0 +1,82 @@
+[gd_scene format=3 uid="uid://dbat1yrgqloqn"]
+
+[ext_resource type="Script" uid="uid://cwniy828xpye4" path="res://scripts/level/level_7.gd" id="1_kx8o2"]
+[ext_resource type="PackedScene" uid="uid://5adh3ijuogex" path="res://scenes/ui/hud.tscn" id="2_ebtup"]
+[ext_resource type="PackedScene" uid="uid://c4epoy1xklej5" path="res://scenes/ui/level_end_ui.tscn" id="3_cicbj"]
+[ext_resource type="PackedScene" uid="uid://cfl2cmp46k2so" path="res://scenes/worlds/notebook_trials_level_select.tscn" id="4_3di6p"]
+[ext_resource type="PackedScene" uid="uid://dw5tl3rrgebnc" path="res://scenes/ui/game_over_ui.tscn" id="5_e4ait"]
+[ext_resource type="PackedScene" uid="uid://bu7qqgf5swo4f" path="res://scenes/player/player.tscn" id="6_hykup"]
+[ext_resource type="PackedScene" uid="uid://diq06tujsjtyj" path="res://scenes/universally/bg.tscn" id="7_gkyeb"]
+[ext_resource type="Texture2D" uid="uid://dq7hbb6bshf7j" path="res://textures/bg/BackgroundIsland.png" id="8_0q4xf"]
+[ext_resource type="PackedScene" uid="uid://cnb2bcnldq6my" path="res://scenes/universally/exit_door.tscn" id="9_v7gt5"]
+[ext_resource type="PackedScene" uid="uid://cmspr1u7f5efm" path="res://scenes/universally/tile_map_1.tscn" id="10_ox6ux"]
+[ext_resource type="PackedScene" uid="uid://cia251j3g8gny" path="res://scenes/universally/level_manager.tscn" id="11_huklt"]
+[ext_resource type="Resource" uid="uid://hgdypsk8sf5k" path="res://rules/world1_level7.tres" id="12_e3mqw"]
+[ext_resource type="PackedScene" uid="uid://bwnojeeplt0w" path="res://scenes/universally/ink_manager.tscn" id="13_26k0q"]
+[ext_resource type="PackedScene" uid="uid://cskhadyxq5ynt" path="res://scenes/quirks/world_1/ink_container.tscn" id="14_md3e8"]
+[ext_resource type="PackedScene" uid="uid://q4o1ddaiq88j" path="res://scenes/quirks/world_1/bridge.tscn" id="15_rjsc1"]
+[ext_resource type="PackedScene" uid="uid://dccgu516v822c" path="res://scenes/quirks/world_1/puddle_area.tscn" id="16_6ja7q"]
+[ext_resource type="PackedScene" uid="uid://c5bbamrdte6nw" path="res://scenes/quirks/world_1/ink_eater.tscn" id="17_bqguh"]
+[ext_resource type="PackedScene" uid="uid://cf1sqpkojrd06" path="res://scenes/quirks/world_1/pressure_plate.tscn" id="18_co0mt"]
+
+[node name="level_7" type="Node2D" unique_id=633435950]
+script = ExtResource("1_kx8o2")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1456777174]
+
+[node name="HUD" parent="CanvasLayer" unique_id=1241015311 instance=ExtResource("2_ebtup")]
+
+[node name="LevelEndUI" parent="CanvasLayer" unique_id=1066187450 instance=ExtResource("3_cicbj")]
+offset_left = -1510.0
+offset_top = -827.0
+offset_right = -300.0
+offset_bottom = -260.0
+level_select_scene = ExtResource("4_3di6p")
+
+[node name="GameOverUI" parent="CanvasLayer" unique_id=1843765721 instance=ExtResource("5_e4ait")]
+offset_left = -917.0
+offset_top = -294.0
+offset_right = 293.0
+offset_bottom = 273.0
+motivational_sentences = Array[String](["Nicht aufgeben! Tinte trocknet, aber dein Wille nicht", "Fast geschafft! Versuch es noch einmal", "Jeder Klecks ist ein Schritt zum Ziel", "Wer hoch fliegt, fällt tief", "Deine Geschichte ist noch nicht zu Ende geschrieben", "Des Leben is ka Ponyhof"])
+level_select_scene = ExtResource("4_3di6p")
+
+[node name="Player" parent="." unique_id=1396772406 instance=ExtResource("6_hykup")]
+position = Vector2(160, 511)
+camera_zoom_duration = 0.5
+
+[node name="BG" parent="." unique_id=1713718816 instance=ExtResource("7_gkyeb")]
+visible = false
+position = Vector2(669, 565)
+sprite_texture = ExtResource("8_0q4xf")
+
+[node name="ExitDoor" parent="." unique_id=1788593326 instance=ExtResource("9_v7gt5")]
+position = Vector2(1104, 394)
+end_ui_path = NodePath("../CanvasLayer/LevelEndUI")
+level_manager_path = NodePath("../LevelManager")
+
+[node name="World1TileSet" parent="." unique_id=718148493 instance=ExtResource("10_ox6ux")]
+layer_0/tile_data = PackedInt32Array(2293761, 65545, 0, 2293762, 131081, 0, 2293763, 196617, 0, 2293764, 262153, 0, 2293765, 327689, 0, 2293766, 393225, 0, 2293767, 65545, 0, 2293768, 131081, 0, 2293769, 196617, 0, 2293770, 262153, 0, 2293771, 327689, 0, 2293772, 393225, 0, 1572930, 65545, 7, 1572931, 131081, 7, 1572932, 196617, 7, 1572933, 262153, 7, 1572934, 327689, 7, 1572935, 393225, 7, 2359334, 9, 5, 2424870, 9, 6, 2490406, 9, 7, 2490407, 65545, 7, 2490408, 131081, 7, 2490409, 196617, 7, 2490410, 262153, 7, 2490411, 327689, 7, 2490412, 393225, 7, 2490413, 65545, 7, 2490414, 131081, 7, 2490415, 196617, 7, 2490416, 262153, 7, 2490417, 65545, 7, 2490418, 131081, 7, 2490419, 196617, 7, 2490420, 262153, 7, 2490421, 327689, 7, 2490422, 393225, 7, 2424887, 458761, 6, 2490423, 458761, 7, 2359351, 458761, 4, 2293815, 9, 0, 2293816, 458761, 0, 2293817, 458761, 0, 2293818, 458761, 0, 2293819, 458761, 0, 2293820, 458761, 0, 2293821, 458761, 0, 2293822, 458761, 0, 2293823, 458761, 0, 2293824, 458761, 0, 2293825, 458761, 0, 2293826, 458761, 0, 2293827, 458761, 0, 2293828, 458761, 0, 2293829, 458761, 0, 2293830, 458761, 0, 2293831, 458761, 0)
+
+[node name="LevelManager" parent="." unique_id=481765130 instance=ExtResource("11_huklt")]
+level_id = 7
+rules = ExtResource("12_e3mqw")
+
+[node name="InkManager" parent="." unique_id=1313284625 instance=ExtResource("13_26k0q")]
+
+[node name="InkContainer" parent="." unique_id=1813179170 groups=["level_containers"] instance=ExtResource("14_md3e8")]
+position = Vector2(42, 596)
+
+[node name="Bridge" parent="." unique_id=731656092 instance=ExtResource("15_rjsc1")]
+position = Vector2(212, 565)
+scale = Vector2(2, 2)
+
+[node name="PuddleArea" parent="." unique_id=1470515997 instance=ExtResource("16_6ja7q")]
+position = Vector2(642.99994, 614)
+scale = Vector2(1.92, 2.775)
+
+[node name="InkEater" parent="." unique_id=1151854152 instance=ExtResource("17_bqguh")]
+position = Vector2(1006, 511)
+
+[node name="PressurePlate" parent="." unique_id=1035151748 instance=ExtResource("18_co0mt")]
+position = Vector2(1120, 569)

@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://dtqxiw4g4f5o8"]
+
+[ext_resource type="Script" uid="uid://cup43872bgvfg" path="res://scripts/quirks/world_2/paper_roll_plattform.gd" id="1_vyar1"]
+[ext_resource type="Texture2D" uid="uid://bvqm5rhsxfqny" path="res://textures/quirks/ParchmentCLose.png" id="2_ghufq"]
+[ext_resource type="Texture2D" uid="uid://pua3dgu0naap" path="res://textures/quirks/ParchmentOpen.png" id="3_5hs5t"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ghufq"]
+size = Vector2(118.5, 57.5)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5hs5t"]
+size = Vector2(107, 17)
+
+[node name="PaperRollPlattform" type="StaticBody2D" unique_id=1053134226]
+collision_mask = 10
+script = ExtResource("1_vyar1")
+open_texture = ExtResource("2_ghufq")
+closed_texture = ExtResource("3_5hs5t")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=248661764]
+position = Vector2(103, 103)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=38737602]
+position = Vector2(96.75, 54.75)
+shape = SubResource("RectangleShape2D_ghufq")
+
+[node name="Area2D" type="Area2D" parent="." unique_id=1579834042]
+collision_layer = 1024
+collision_mask = 10
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=793595983]
+position = Vector2(94, 26)
+shape = SubResource("RectangleShape2D_5hs5t")
+
+[node name="Timer" type="Timer" parent="." unique_id=938162230]
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1392412775]
+
+[connection signal="body_entered" from="Area2D" to="." method="_on_player_stepped_on"]
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

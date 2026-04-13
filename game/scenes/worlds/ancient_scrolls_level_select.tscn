@@ -1,0 +1,417 @@
+[gd_scene format=3 uid="uid://be4wfpl14ql5m"]
+
+[ext_resource type="Script" uid="uid://cq3k7n2lmrb4p" path="res://scripts/worlds/level_select_base.gd" id="1_base"]
+[ext_resource type="PackedScene" uid="uid://bac3l4h6ovh1f" path="res://scenes/universally/level_button.tscn" id="2_btn"]
+[ext_resource type="Texture2D" uid="uid://5m6ankqvrwte" path="res://textures/other_elements/levelbutton.png" id="3_tex"]
+[ext_resource type="Texture2D" uid="uid://gd2kg27uq5uy" path="res://textures/ui/pokal Level.png" id="4_pokal"]
+[ext_resource type="Texture2D" uid="uid://dd2s2l7ptnn1v" path="res://textures/bg/EgyptBackground.png" id="5_bg"]
+[ext_resource type="FontFile" uid="uid://cn3q2ol3x65gc" path="res://addons/coldrock-theme/assets/fonts/headline.ttf" id="6_font"]
+[ext_resource type="FontFile" uid="uid://dh440lpqvtwgn" path="res://addons/coldrock-theme/assets/fonts/clean-bold.ttf" id="7_btnfont"]
+[ext_resource type="Script" uid="uid://bhrnyn768ac7w" path="res://scripts/wipe_progress_button.gd" id="8_wipe"]
+
+[node name="AncientScrolls_LevelSelect" type="Control" unique_id=20000000]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_base")
+
+[node name="Background" type="TextureRect" parent="." unique_id=20000001]
+modulate = Color(0.55, 0.5, 0.45, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("5_bg")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Header" type="ColorRect" parent="." unique_id=20000002]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1280.0
+offset_bottom = 80.0
+color = Color(0.10, 0.06, 0.02, 0.92)
+
+[node name="BackButton" type="Button" parent="." unique_id=20000003]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 17.0
+offset_right = 130.0
+offset_bottom = 63.0
+text = "< Back"
+theme_override_fonts/font = ExtResource("7_btnfont")
+
+[node name="TitleLabel" type="Label" parent="." unique_id=20000004]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1280.0
+offset_bottom = 76.0
+text = "Ancient Scrolls"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("6_font")
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(0.92, 0.76, 0.30, 1)
+mouse_filter = 2
+
+[node name="AccentLine" type="ColorRect" parent="." unique_id=20000005]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 76.0
+offset_right = 1280.0
+offset_bottom = 80.0
+color = Color(0.78, 0.55, 0.05, 1)
+
+[node name="Levels" type="Control" parent="." unique_id=20000006]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 80.0
+offset_right = 1280.0
+offset_bottom = 720.0
+
+[node name="LevelButton1" parent="Levels" unique_id=20000010 instance=ExtResource("2_btn")]
+z_index = 10
+z_as_relative = false
+layout_mode = 0
+offset_left = 325.0
+offset_top = 90.0
+offset_right = 445.0
+offset_bottom = 210.0
+texture_normal = ExtResource("3_tex")
+ignore_texture_size = true
+stretch_mode = 0
+level_path = "uid://bap6h036vd7qe"
+world_id = 2
+level_id = 1
+trophy_on = ExtResource("4_pokal")
+
+[node name="TrophyRow" type="HBoxContainer" parent="Levels/LevelButton1" unique_id=20000011]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 92.0
+offset_right = 80.0
+offset_bottom = 120.0
+
+[node name="T1" type="TextureRect" parent="Levels/LevelButton1/TrophyRow" unique_id=20000012]
+layout_mode = 2
+
+[node name="T2" type="TextureRect" parent="Levels/LevelButton1/TrophyRow" unique_id=20000013]
+layout_mode = 2
+
+[node name="T3" type="TextureRect" parent="Levels/LevelButton1/TrophyRow" unique_id=20000014]
+layout_mode = 2
+
+[node name="LevelButton2" parent="Levels" unique_id=20000020 instance=ExtResource("2_btn")]
+z_index = 10
+z_as_relative = false
+layout_mode = 0
+offset_left = 495.0
+offset_top = 90.0
+offset_right = 615.0
+offset_bottom = 210.0
+texture_normal = ExtResource("3_tex")
+ignore_texture_size = true
+stretch_mode = 0
+level_path = "uid://dp3cvpys0ka4f"
+world_id = 2
+level_id = 2
+trophy_on = ExtResource("4_pokal")
+
+[node name="TrophyRow" type="HBoxContainer" parent="Levels/LevelButton2" unique_id=20000021]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 92.0
+offset_right = 80.0
+offset_bottom = 120.0
+
+[node name="T1" type="TextureRect" parent="Levels/LevelButton2/TrophyRow" unique_id=20000022]
+layout_mode = 2
+
+[node name="T2" type="TextureRect" parent="Levels/LevelButton2/TrophyRow" unique_id=20000023]
+layout_mode = 2
+
+[node name="T3" type="TextureRect" parent="Levels/LevelButton2/TrophyRow" unique_id=20000024]
+layout_mode = 2
+
+[node name="LevelButton3" parent="Levels" unique_id=20000030 instance=ExtResource("2_btn")]
+z_index = 10
+z_as_relative = false
+layout_mode = 0
+offset_left = 665.0
+offset_top = 90.0
+offset_right = 785.0
+offset_bottom = 210.0
+texture_normal = ExtResource("3_tex")
+ignore_texture_size = true
+stretch_mode = 0
+level_path = "uid://b77eubar2f5yv"
+world_id = 2
+level_id = 3
+trophy_on = ExtResource("4_pokal")
+
+[node name="TrophyRow" type="HBoxContainer" parent="Levels/LevelButton3" unique_id=20000031]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 92.0
+offset_right = 80.0
+offset_bottom = 120.0
+
+[node name="T1" type="TextureRect" parent="Levels/LevelButton3/TrophyRow" unique_id=20000032]
+layout_mode = 2
+
+[node name="T2" type="TextureRect" parent="Levels/LevelButton3/TrophyRow" unique_id=20000033]
+layout_mode = 2
+
+[node name="T3" type="TextureRect" parent="Levels/LevelButton3/TrophyRow" unique_id=20000034]
+layout_mode = 2
+
+[node name="LevelButton4" parent="Levels" unique_id=20000040 instance=ExtResource("2_btn")]
+z_index = 10
+z_as_relative = false
+layout_mode = 0
+offset_left = 835.0
+offset_top = 90.0
+offset_right = 955.0
+offset_bottom = 210.0
+texture_normal = ExtResource("3_tex")
+ignore_texture_size = true
+stretch_mode = 0
+level_path = "uid://datvvhg7wlwqd"
+world_id = 2
+level_id = 4
+trophy_on = ExtResource("4_pokal")
+
+[node name="TrophyRow" type="HBoxContainer" parent="Levels/LevelButton4" unique_id=20000041]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 92.0
+offset_right = 80.0
+offset_bottom = 120.0
+
+[node name="T1" type="TextureRect" parent="Levels/LevelButton4/TrophyRow" unique_id=20000042]
+layout_mode = 2
+
+[node name="T2" type="TextureRect" parent="Levels/LevelButton4/TrophyRow" unique_id=20000043]
+layout_mode = 2
+
+[node name="T3" type="TextureRect" parent="Levels/LevelButton4/TrophyRow" unique_id=20000044]
+layout_mode = 2
+
+[node name="LevelButton5" parent="Levels" unique_id=20000050 instance=ExtResource("2_btn")]
+z_index = 10
+z_as_relative = false
+layout_mode = 0
+offset_left = 325.0
+offset_top = 260.0
+offset_right = 445.0
+offset_bottom = 380.0
+texture_normal = ExtResource("3_tex")
+ignore_texture_size = true
+stretch_mode = 0
+level_path = "uid://bt2cdmh801hbd"
+world_id = 2
+level_id = 5
+trophy_on = ExtResource("4_pokal")
+
+[node name="TrophyRow" type="HBoxContainer" parent="Levels/LevelButton5" unique_id=20000051]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 92.0
+offset_right = 80.0
+offset_bottom = 120.0
+
+[node name="T1" type="TextureRect" parent="Levels/LevelButton5/TrophyRow" unique_id=20000052]
+layout_mode = 2
+
+[node name="T2" type="TextureRect" parent="Levels/LevelButton5/TrophyRow" unique_id=20000053]
+layout_mode = 2
+
+[node name="T3" type="TextureRect" parent="Levels/LevelButton5/TrophyRow" unique_id=20000054]
+layout_mode = 2
+
+[node name="LevelButton6" parent="Levels" unique_id=20000060 instance=ExtResource("2_btn")]
+z_index = 10
+z_as_relative = false
+layout_mode = 0
+offset_left = 495.0
+offset_top = 260.0
+offset_right = 615.0
+offset_bottom = 380.0
+texture_normal = ExtResource("3_tex")
+ignore_texture_size = true
+stretch_mode = 0
+level_path = "uid://dukbbcddtk2wn"
+world_id = 2
+level_id = 6
+trophy_on = ExtResource("4_pokal")
+
+[node name="TrophyRow" type="HBoxContainer" parent="Levels/LevelButton6" unique_id=20000061]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 92.0
+offset_right = 80.0
+offset_bottom = 120.0
+
+[node name="T1" type="TextureRect" parent="Levels/LevelButton6/TrophyRow" unique_id=20000062]
+layout_mode = 2
+
+[node name="T2" type="TextureRect" parent="Levels/LevelButton6/TrophyRow" unique_id=20000063]
+layout_mode = 2
+
+[node name="T3" type="TextureRect" parent="Levels/LevelButton6/TrophyRow" unique_id=20000064]
+layout_mode = 2
+
+[node name="LevelButton7" parent="Levels" unique_id=20000070 instance=ExtResource("2_btn")]
+z_index = 10
+z_as_relative = false
+layout_mode = 0
+offset_left = 665.0
+offset_top = 260.0
+offset_right = 785.0
+offset_bottom = 380.0
+texture_normal = ExtResource("3_tex")
+ignore_texture_size = true
+stretch_mode = 0
+level_path = "uid://csqm41fav3clr"
+world_id = 2
+level_id = 7
+trophy_on = ExtResource("4_pokal")
+
+[node name="TrophyRow" type="HBoxContainer" parent="Levels/LevelButton7" unique_id=20000071]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 92.0
+offset_right = 80.0
+offset_bottom = 120.0
+
+[node name="T1" type="TextureRect" parent="Levels/LevelButton7/TrophyRow" unique_id=20000072]
+layout_mode = 2
+
+[node name="T2" type="TextureRect" parent="Levels/LevelButton7/TrophyRow" unique_id=20000073]
+layout_mode = 2
+
+[node name="T3" type="TextureRect" parent="Levels/LevelButton7/TrophyRow" unique_id=20000074]
+layout_mode = 2
+
+[node name="LevelButton8" parent="Levels" unique_id=20000080 instance=ExtResource("2_btn")]
+z_index = 10
+z_as_relative = false
+layout_mode = 0
+offset_left = 835.0
+offset_top = 260.0
+offset_right = 955.0
+offset_bottom = 380.0
+texture_normal = ExtResource("3_tex")
+ignore_texture_size = true
+stretch_mode = 0
+level_path = "uid://dbryumoncmoh4"
+world_id = 2
+level_id = 8
+trophy_on = ExtResource("4_pokal")
+
+[node name="TrophyRow" type="HBoxContainer" parent="Levels/LevelButton8" unique_id=20000081]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 92.0
+offset_right = 80.0
+offset_bottom = 120.0
+
+[node name="T1" type="TextureRect" parent="Levels/LevelButton8/TrophyRow" unique_id=20000082]
+layout_mode = 2
+
+[node name="T2" type="TextureRect" parent="Levels/LevelButton8/TrophyRow" unique_id=20000083]
+layout_mode = 2
+
+[node name="T3" type="TextureRect" parent="Levels/LevelButton8/TrophyRow" unique_id=20000084]
+layout_mode = 2
+
+[node name="LevelButton9" parent="Levels" unique_id=20000090 instance=ExtResource("2_btn")]
+z_index = 10
+z_as_relative = false
+layout_mode = 0
+offset_left = 495.0
+offset_top = 430.0
+offset_right = 615.0
+offset_bottom = 550.0
+texture_normal = ExtResource("3_tex")
+ignore_texture_size = true
+stretch_mode = 0
+level_path = "uid://b5hvew64hxar6"
+world_id = 2
+level_id = 9
+trophy_on = ExtResource("4_pokal")
+
+[node name="TrophyRow" type="HBoxContainer" parent="Levels/LevelButton9" unique_id=20000091]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 92.0
+offset_right = 80.0
+offset_bottom = 120.0
+
+[node name="T1" type="TextureRect" parent="Levels/LevelButton9/TrophyRow" unique_id=20000092]
+layout_mode = 2
+
+[node name="T2" type="TextureRect" parent="Levels/LevelButton9/TrophyRow" unique_id=20000093]
+layout_mode = 2
+
+[node name="T3" type="TextureRect" parent="Levels/LevelButton9/TrophyRow" unique_id=20000094]
+layout_mode = 2
+
+[node name="LevelButton10" parent="Levels" unique_id=20000100 instance=ExtResource("2_btn")]
+z_index = 10
+z_as_relative = false
+layout_mode = 0
+offset_left = 665.0
+offset_top = 430.0
+offset_right = 785.0
+offset_bottom = 550.0
+texture_normal = ExtResource("3_tex")
+ignore_texture_size = true
+stretch_mode = 0
+level_path = "uid://cg8csny6s27os"
+world_id = 2
+level_id = 10
+trophy_on = ExtResource("4_pokal")
+
+[node name="TrophyRow" type="HBoxContainer" parent="Levels/LevelButton10" unique_id=20000101]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 92.0
+offset_right = 80.0
+offset_bottom = 120.0
+
+[node name="T1" type="TextureRect" parent="Levels/LevelButton10/TrophyRow" unique_id=20000102]
+layout_mode = 2
+
+[node name="T2" type="TextureRect" parent="Levels/LevelButton10/TrophyRow" unique_id=20000103]
+layout_mode = 2
+
+[node name="T3" type="TextureRect" parent="Levels/LevelButton10/TrophyRow" unique_id=20000104]
+layout_mode = 2
+
+[node name="WipeProgressButton" type="Button" parent="." unique_id=20000190]
+layout_mode = 0
+offset_left = 1060.0
+offset_top = 636.0
+offset_right = 1250.0
+offset_bottom = 680.0
+text = "WIPE PROGRESS"
+script = ExtResource("8_wipe")
+
+[node name="WipeAchievements" type="Button" parent="." unique_id=20000191]
+layout_mode = 0
+offset_left = 840.0
+offset_top = 636.0
+offset_right = 1050.0
+offset_bottom = 680.0
+text = "WIPE ACHIEVEMENTS"
+
+[connection signal="pressed" from="BackButton" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="WipeAchievements" to="WipeProgressButton" method="_on_wipe_achievements_pressed"]

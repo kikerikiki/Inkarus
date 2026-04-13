@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://bel631pydn6v7"]
+
+[ext_resource type="Script" uid="uid://r5c56qoaatni" path="res://addons/coldrock-api3/nodes/sub-scenes/LobbyItemButton.gd" id="1_c3x1c"]
+
+[node name="Button" type="Button" unique_id=418101069]
+text = "Button"
+script = ExtResource("1_c3x1c")

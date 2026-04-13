@@ -1,0 +1,181 @@
+[gd_scene format=3 uid="uid://f5fn8ui38xu5"]
+
+[ext_resource type="Script" uid="uid://t3570pv6ru7u" path="res://scripts/level/level_4_4.gd" id="1_6gtl5"]
+[ext_resource type="PackedScene" uid="uid://5adh3ijuogex" path="res://scenes/ui/hud.tscn" id="2_ro7n6"]
+[ext_resource type="PackedScene" uid="uid://c4epoy1xklej5" path="res://scenes/ui/level_end_ui.tscn" id="3_v1yrp"]
+[ext_resource type="PackedScene" uid="uid://cmtp1c2yatese" path="res://scenes/worlds/level/level_1-2.tscn" id="4_hfn0c"]
+[ext_resource type="PackedScene" uid="uid://cfl2cmp46k2so" path="res://scenes/worlds/notebook_trials_level_select.tscn" id="5_2r63y"]
+[ext_resource type="PackedScene" uid="uid://dw5tl3rrgebnc" path="res://scenes/ui/game_over_ui.tscn" id="6_ja4vl"]
+[ext_resource type="PackedScene" uid="uid://cmspr1u7f5efm" path="res://scenes/universally/tile_map_1.tscn" id="7_06n63"]
+[ext_resource type="PackedScene" uid="uid://cnb2bcnldq6my" path="res://scenes/universally/exit_door.tscn" id="8_dy4r4"]
+[ext_resource type="PackedScene" uid="uid://bwnojeeplt0w" path="res://scenes/universally/ink_manager.tscn" id="9_xhrjm"]
+[ext_resource type="PackedScene" uid="uid://cia251j3g8gny" path="res://scenes/universally/level_manager.tscn" id="10_fksk6"]
+[ext_resource type="Resource" uid="uid://dsi0t3bwyygx8" path="res://rules/world1_level1.tres" id="11_net5a"]
+[ext_resource type="PackedScene" uid="uid://diq06tujsjtyj" path="res://scenes/universally/bg.tscn" id="12_ukov6"]
+[ext_resource type="Texture2D" uid="uid://cq0ijnpwlrygm" path="res://textures/bg/BackgroundBridge.png" id="13_lgxka"]
+[ext_resource type="PackedScene" uid="uid://bu7qqgf5swo4f" path="res://scenes/player/player.tscn" id="14_e70fx"]
+[ext_resource type="PackedScene" uid="uid://e10p6avh8cmi" path="res://scenes/quirks/world_4/hydraulic_piston.tscn" id="15_ju7qr"]
+[ext_resource type="PackedScene" uid="uid://d0h1idmr8druv" path="res://scenes/quirks/world_4/forbidden_zone.tscn" id="16_4incy"]
+
+[node name="Level4_4" type="Node2D" unique_id=87261560]
+script = ExtResource("1_6gtl5")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=453635557]
+visible = false
+
+[node name="HUD" parent="CanvasLayer" unique_id=1899240436 instance=ExtResource("2_ro7n6")]
+
+[node name="LevelEndUI" parent="CanvasLayer" unique_id=1652627780 instance=ExtResource("3_v1yrp")]
+z_index = 500
+offset_left = -648.0
+offset_top = -320.0
+offset_right = 562.0
+offset_bottom = 247.0
+next_level_scene = ExtResource("4_hfn0c")
+level_select_scene = ExtResource("5_2r63y")
+
+[node name="GameOverUI" parent="CanvasLayer" unique_id=1066187450 instance=ExtResource("6_ja4vl")]
+level_select_scene = ExtResource("5_2r63y")
+
+[node name="World1TileSet" parent="." unique_id=1966604348 instance=ExtResource("7_06n63")]
+scale = Vector2(2, 2)
+layer_0/tile_data = PackedInt32Array(1376256, 262153, 0, 1376257, 262153, 0, 1376258, 262153, 0, 1376259, 262153, 0, 1376260, 262153, 0, 1376261, 262153, 0, 1376262, 262153, 0, 1376263, 262153, 0, 1376264, 262153, 0, 1376265, 262153, 0, 1376266, 262153, 0, 1376267, 262153, 0, 1376268, 262153, 0, 1376269, 262153, 0, 1376270, 262153, 0, 1376282, 262153, 0, 1376283, 262153, 0, 1376284, 262153, 0, 1376285, 262153, 0, 1376286, 262153, 0, 1376287, 262153, 0, 1376288, 262153, 0, 1376289, 262153, 0, 1376290, 262153, 0, 1376291, 262153, 0, 1376292, 262153, 0, 1376293, 262153, 0, 1376294, 262153, 0, 1376295, 262153, 0, 983040, 131081, 0, 983041, 131081, 0, 983042, 131081, 0, 983043, 131081, 0, 983044, 131081, 0, 983045, 131081, 0, 983046, 131081, 0, 983047, 131081, 0, 983048, 131081, 0, 983049, 131081, 0, 983050, 131081, 0, 983051, 131081, 0, 983052, 131081, 0, 983053, 131081, 0, 983054, 131081, 0, 983055, 131081, 0, 983056, 131081, 0, 983057, 131081, 0, 983058, 131081, 0, 983059, 131081, 0, 983060, 131081, 0, 983061, 131081, 0, 983062, 131081, 0, 983063, 131081, 0, 983064, 131081, 0, 983065, 131081, 0, 983066, 131081, 0, 983067, 131081, 0, 983068, 131081, 0, 983069, 131081, 0, 983070, 131081, 0, 983071, 131081, 0, 983072, 131081, 0, 983073, 131081, 0, 983074, 131081, 0, 983078, 131081, 0, 983079, 131081, 0, 589824, 131081, 0, 589825, 131081, 0, 589829, 131081, 0, 589830, 131081, 0, 589831, 131081, 0, 589832, 131081, 0, 589833, 131081, 0, 589834, 131081, 0, 589835, 131081, 0, 589836, 131081, 0, 589837, 131081, 0, 589838, 131081, 0, 589839, 131081, 0, 589840, 131081, 0, 589841, 131081, 0, 589842, 131081, 0, 589843, 131081, 0, 589844, 131081, 0, 589845, 131081, 0, 589846, 131081, 0, 589847, 131081, 0, 589848, 131081, 0, 589849, 131081, 0, 589850, 131081, 0, 589851, 131081, 0, 589852, 131081, 0, 589853, 131081, 0, 589854, 131081, 0, 589855, 131081, 0, 589856, 131081, 0, 589857, 131081, 0, 589858, 131081, 0, 589859, 131081, 0, 589860, 131081, 0, 589861, 131081, 0, 589862, 131081, 0, 589863, 131081, 0, 196608, 131081, 0, 196609, 131081, 0, 196610, 131081, 0, 196611, 131081, 0, 196612, 131081, 0, 196613, 131081, 0, 196614, 131081, 0, 196615, 131081, 0, 196616, 131081, 0, 196617, 131081, 0, 196618, 131081, 0, 196619, 131081, 0, 196620, 131081, 0, 196621, 131081, 0, 196622, 131081, 0, 196623, 131081, 0, 196624, 131081, 0, 196625, 131081, 0, 196626, 131081, 0, 196627, 131081, 0, 196628, 131081, 0, 196629, 131081, 0, 196630, 131081, 0, 196631, 131081, 0, 196632, 131081, 0, 196633, 131081, 0, 196634, 131081, 0, 196635, 131081, 0, 196636, 131081, 0, 196637, 131081, 0, 196638, 131081, 0, 196639, 131081, 0, 196640, 131081, 0, 196641, 131081, 0, 196642, 131081, 0, 196643, 131081, 0, 196644, 131081, 0, 196645, 131081, 0, 196646, 131081, 0, 196647, 131081, 0)
+
+[node name="ExitDoor" parent="." unique_id=616242803 instance=ExtResource("8_dy4r4")]
+position = Vector2(1156, 304)
+end_ui_path = NodePath("../CanvasLayer/LevelEndUI")
+level_manager_path = NodePath("../LevelManager")
+
+[node name="InkManager" parent="." unique_id=1445985092 instance=ExtResource("9_xhrjm")]
+
+[node name="LevelManager" parent="." unique_id=2031917918 instance=ExtResource("10_fksk6")]
+rules = ExtResource("11_net5a")
+
+[node name="BG" parent="." unique_id=268033220 instance=ExtResource("12_ukov6")]
+visible = false
+position = Vector2(639, 358)
+sprite_texture = ExtResource("13_lgxka")
+
+[node name="Player" parent="." unique_id=1396772406 instance=ExtResource("14_e70fx")]
+position = Vector2(124, 674)
+camera_target_zoom = Vector2(1, 1)
+camera_zoom_duration = 1.0
+
+[node name="HydraulicPiston" parent="." unique_id=151595991 instance=ExtResource("15_ju7qr")]
+position = Vector2(545, 719)
+direction = "Vert_Up"
+extend_distance = 75.0
+
+[node name="HydraulicPiston7" parent="." unique_id=711435662 instance=ExtResource("15_ju7qr")]
+position = Vector2(672, 719)
+direction = "Vert_Up"
+extend_distance = 75.0
+
+[node name="HydraulicPiston8" parent="." unique_id=650761269 instance=ExtResource("15_ju7qr")]
+position = Vector2(799, 719)
+direction = "Vert_Up"
+extend_distance = 75.0
+
+[node name="HydraulicPiston5" parent="." unique_id=810169967 instance=ExtResource("15_ju7qr")]
+position = Vector2(545, 548)
+direction = "Vert_Down"
+extend_distance = 75.0
+
+[node name="HydraulicPiston2" parent="." unique_id=932408540 instance=ExtResource("15_ju7qr")]
+position = Vector2(672, 548)
+direction = "Vert_Down"
+extend_distance = 75.0
+
+[node name="HydraulicPiston3" parent="." unique_id=1818030452 instance=ExtResource("15_ju7qr")]
+position = Vector2(799, 548)
+direction = "Vert_Down"
+extend_distance = 75.0
+
+[node name="HydraulicPiston6" parent="." unique_id=2020945956 instance=ExtResource("15_ju7qr")]
+position = Vector2(545, 504)
+direction = "Vert_Up"
+extend_distance = 75.0
+
+[node name="HydraulicPiston9" parent="." unique_id=403935050 instance=ExtResource("15_ju7qr")]
+position = Vector2(672, 504)
+direction = "Vert_Up"
+extend_distance = 75.0
+
+[node name="HydraulicPiston10" parent="." unique_id=329989173 instance=ExtResource("15_ju7qr")]
+position = Vector2(799, 504)
+direction = "Vert_Up"
+extend_distance = 75.0
+
+[node name="HydraulicPiston15" parent="." unique_id=396371638 instance=ExtResource("15_ju7qr")]
+position = Vector2(545, 504)
+direction = "Vert_Up"
+extend_distance = 75.0
+
+[node name="HydraulicPiston16" parent="." unique_id=984940176 instance=ExtResource("15_ju7qr")]
+position = Vector2(672, 504)
+direction = "Vert_Up"
+extend_distance = 75.0
+
+[node name="HydraulicPiston17" parent="." unique_id=1697861525 instance=ExtResource("15_ju7qr")]
+position = Vector2(799, 504)
+direction = "Vert_Up"
+extend_distance = 75.0
+
+[node name="HydraulicPiston11" parent="." unique_id=307672725 instance=ExtResource("15_ju7qr")]
+position = Vector2(545, 314)
+direction = "Vert_Down"
+extend_distance = 75.0
+
+[node name="HydraulicPiston12" parent="." unique_id=2094550091 instance=ExtResource("15_ju7qr")]
+position = Vector2(672, 314)
+direction = "Vert_Down"
+extend_distance = 75.0
+
+[node name="HydraulicPiston13" parent="." unique_id=117905497 instance=ExtResource("15_ju7qr")]
+position = Vector2(799, 314)
+direction = "Vert_Down"
+extend_distance = 75.0
+
+[node name="HydraulicPiston18" parent="." unique_id=1250151500 instance=ExtResource("15_ju7qr")]
+position = Vector2(545, 307)
+direction = "Vert_Up"
+extend_distance = 75.0
+
+[node name="HydraulicPiston19" parent="." unique_id=1334761688 instance=ExtResource("15_ju7qr")]
+position = Vector2(672, 307)
+direction = "Vert_Up"
+extend_distance = 75.0
+
+[node name="HydraulicPiston20" parent="." unique_id=773789217 instance=ExtResource("15_ju7qr")]
+position = Vector2(799, 307)
+direction = "Vert_Up"
+extend_distance = 75.0
+
+[node name="HydraulicPiston21" parent="." unique_id=1592015430 instance=ExtResource("15_ju7qr")]
+position = Vector2(545, 117)
+direction = "Vert_Down"
+extend_distance = 75.0
+
+[node name="HydraulicPiston22" parent="." unique_id=448768408 instance=ExtResource("15_ju7qr")]
+position = Vector2(672, 117)
+direction = "Vert_Down"
+extend_distance = 75.0
+
+[node name="HydraulicPiston23" parent="." unique_id=781046557 instance=ExtResource("15_ju7qr")]
+position = Vector2(799, 117)
+direction = "Vert_Down"
+extend_distance = 75.0
+
+[node name="HydraulicPiston4" parent="." unique_id=1586627806 instance=ExtResource("15_ju7qr")]
+position = Vector2(1169, 725)
+direction = "Vert_Up"
+extend_distance = 200.0
+
+[node name="HydraulicPiston14" parent="." unique_id=85677118 instance=ExtResource("15_ju7qr")]
+position = Vector2(122, 535)
+direction = "Vert_Up"
+extend_distance = 200.0
+
+[node name="Forbidden_Zone" parent="." unique_id=2132316493 instance=ExtResource("16_4incy")]
+position = Vector2(1156, 200)
+rotation = 1.5707964

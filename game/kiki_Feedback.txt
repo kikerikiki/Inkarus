@@ -1,0 +1,22 @@
+====================================================
+TESTER: kiki | LEVEL: Level1 | ZEIT: 00:00
+RATINGS -> Allgemein: 3/5 | Spass: 1/5 | Schwierigkeit: 1/5
+FEEDBACK: cool	
+GEFUNDENE BUGS: nix
+====================================================
+====================================================
+TESTER: kiki | LEVEL: level_2 | ZEIT: 00:00
+RATINGS -> Allgemein: 5/5 | Spass: 5/5 | Schwierigkeit: 5/5
+FEEDBACK: hihihaha
+GEFUNDENE BUGS: hihihaha
+====================================================
+====================================================
+TESTER: kiki | LEVEL: Level1 | ZEIT: 00:00
+RATINGS -> Allgemein: 4/5 | Spass: 4/5 | Schwierigkeit: 5/5
+FEEDBACK: asdasdasdasd
+GEFUNDENE BUGS: asdasdasd
+====================================================
+====================================================
+TESTER: kiki | LEVEL: Level1 | ZEIT: 00:00
+RATINGS -> Allgemein: 0/5 | Spass: 0/5 | Schwierigkeit: 0/5
+====================================================

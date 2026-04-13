@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://cskhadyxq5ynt"]
+
+[ext_resource type="Script" uid="uid://dt2k8i7pyarjs" path="res://scripts/universally/ink_container.gd" id="1_6p5r1"]
+[ext_resource type="Texture2D" uid="uid://cnb445xst8bt4" path="res://textures/quirks/InkBehälterEmpty.png" id="1_ugruc"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3ifag"]
+size = Vector2(39, 11)
+
+[node name="InkContainer" type="Area2D" unique_id=1813179170]
+collision_layer = 64
+collision_mask = 10
+script = ExtResource("1_6p5r1")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=196094062]
+position = Vector2(16.000004, -25.000002)
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("1_ugruc")
+region_enabled = true
+region_rect = Rect2(0, 0, 275, 275)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=913520621]
+position = Vector2(1, -63)
+shape = SubResource("RectangleShape2D_3ifag")

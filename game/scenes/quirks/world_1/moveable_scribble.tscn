@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://bo8kdp8o4idsw"]
+
+[ext_resource type="Script" uid="uid://cnveyn86or1g2" path="res://scripts/quirks/world_1/moveable_scribble.gd" id="1_73r4o"]
+[ext_resource type="Texture2D" uid="uid://mwop307wtgv3" path="res://textures/quirks/MoveAbleScribblew.png" id="2_hfw1u"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3ib63"]
+size = Vector2(326, 38)
+
+[node name="MoveableScribble" type="AnimatableBody2D" unique_id=1049541729]
+collision_mask = 14
+script = ExtResource("1_73r4o")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=863453365]
+position = Vector2(253, 117)
+texture = ExtResource("2_hfw1u")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1945390629]
+position = Vector2(254, 119)
+shape = SubResource("RectangleShape2D_3ib63")

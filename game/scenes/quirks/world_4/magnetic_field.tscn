@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://d07w4u4soerld"]
+
+[ext_resource type="Script" uid="uid://i4gu8lidbg58" path="res://scripts/quirks/world_4/magnetic_field.gd" id="1_qxsxl"]
+
+[node name="MagneticField" type="Area2D" unique_id=592096799]
+collision_mask = 10
+script = ExtResource("1_qxsxl")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2089267172]
+
+[node name="TearParticles" type="GPUParticles2D" parent="." unique_id=1243919220]
+emitting = false
+amount = 30
+one_shot = true
+explosiveness = 1.0

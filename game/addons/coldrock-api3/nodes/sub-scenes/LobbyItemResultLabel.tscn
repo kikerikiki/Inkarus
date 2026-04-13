@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://bh4kkfdk5vtr7"]
+
+[ext_resource type="Script" uid="uid://oikuf7vgue62" path="res://addons/coldrock-api3/nodes/sub-scenes/LobbyItemResultLabel.gd" id="1_6cyjf"]
+
+[node name="Label" type="Label" unique_id=1125322918]
+text = "Label"
+script = ExtResource("1_6cyjf")

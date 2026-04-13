@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://b38gpnsa8jwlc"]
+
+[ext_resource type="Script" uid="uid://c3wme1tli8lq1" path="res://scripts/level/level_1_5_test.gd" id="1_test"]
+[ext_resource type="PackedScene" uid="uid://5adh3ijuogex" path="res://scenes/ui/hud.tscn" id="2_hud"]
+[ext_resource type="PackedScene" uid="uid://c4epoy1xklej5" path="res://scenes/ui/level_end_ui.tscn" id="3_endui"]
+[ext_resource type="PackedScene" uid="uid://cfl2cmp46k2so" path="res://scenes/worlds/notebook_trials_level_select.tscn" id="4_lvlsel"]
+[ext_resource type="PackedScene" uid="uid://dw5tl3rrgebnc" path="res://scenes/ui/game_over_ui.tscn" id="5_gameover"]
+[ext_resource type="PackedScene" uid="uid://cmspr1u7f5efm" path="res://scenes/universally/tile_map_1.tscn" id="6_tilemap"]
+[ext_resource type="PackedScene" uid="uid://bu7qqgf5swo4f" path="res://scenes/player/player.tscn" id="7_player"]
+[ext_resource type="PackedScene" uid="uid://cnb2bcnldq6my" path="res://scenes/universally/exit_door.tscn" id="8_exit"]
+[ext_resource type="PackedScene" uid="uid://bwnojeeplt0w" path="res://scenes/universally/ink_manager.tscn" id="9_ink"]
+[ext_resource type="PackedScene" uid="uid://cia251j3g8gny" path="res://scenes/universally/level_manager.tscn" id="10_lm"]
+[ext_resource type="Resource" uid="uid://ckyohk50q7iyy" path="res://rules/world1_level5_test.tres" id="11_rules"]
+[ext_resource type="PackedScene" uid="uid://urkspjyvsrmm" path="res://scenes/quirks/world_1/ladder.tscn" id="12_q1"]
+[ext_resource type="PackedScene" uid="uid://c5bbamrdte6nw" path="res://scenes/quirks/world_1/ink_eater.tscn" id="13_q2"]
+
+[node name="Level1_5_test" type="Node2D" unique_id=87261560]
+script = ExtResource("1_test")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=453635557]
+visible = false
+
+[node name="HUD" parent="CanvasLayer" unique_id=1899240436 instance=ExtResource("2_hud")]
+
+[node name="LevelEndUI" parent="CanvasLayer" unique_id=1652627780 instance=ExtResource("3_endui")]
+z_index = 500
+next_level_scene = ExtResource("4_lvlsel")
+level_select_scene = ExtResource("4_lvlsel")
+
+[node name="GameOverUI" parent="CanvasLayer" unique_id=1066187450 instance=ExtResource("5_gameover")]
+visible = false
+level_select_scene = ExtResource("4_lvlsel")
+
+[node name="World1TileSet" parent="." unique_id=1966604348 instance=ExtResource("6_tilemap")]
+scale = Vector2(2, 2)
+layer_0/tile_data = PackedInt32Array(1376256, 262153, 0, 1376257, 262153, 0, 1376258, 262153, 0, 1376259, 262153, 0, 1376260, 262153, 0, 1376261, 262153, 0, 1376262, 262153, 0, 1376263, 262153, 0, 1376264, 262153, 0, 1376265, 262153, 0, 1376266, 262153, 0, 1376267, 262153, 0, 1376268, 262153, 0, 1376269, 262153, 0, 1376270, 262153, 0)
+
+[node name="Player" parent="." unique_id=1171236997 instance=ExtResource("7_player")]
+position = Vector2(100, 668)
+max_echos = 8
+
+[node name="ExitDoor" parent="." unique_id=616242803 instance=ExtResource("8_exit")]
+position = Vector2(420, 650)
+end_ui_path = NodePath("../CanvasLayer/LevelEndUI")
+level_manager_path = NodePath("../LevelManager")
+
+[node name="InkManager" parent="." unique_id=1445985092 instance=ExtResource("9_ink")]
+
+[node name="LevelManager" parent="." unique_id=2031917918 instance=ExtResource("10_lm")]
+world_id = 1
+level_id = 95
+rules = ExtResource("11_rules")
+
+[node name="Ladder" parent="." unique_id=1001000001 instance=ExtResource("12_q1")]
+position = Vector2(200, 668)
+
+[node name="InkEater" parent="." unique_id=1001000002 instance=ExtResource("13_q2")]
+position = Vector2(330, 640)

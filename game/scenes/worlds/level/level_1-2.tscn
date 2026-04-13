@@ -1,0 +1,95 @@
+[gd_scene format=3 uid="uid://cmtp1c2yatese"]
+
+[ext_resource type="Script" uid="uid://bi8cmuvs6hf6w" path="res://scripts/level/level_2.gd" id="1_g2hoc"]
+[ext_resource type="PackedScene" uid="uid://cia251j3g8gny" path="res://scenes/universally/level_manager.tscn" id="1_y0kc7"]
+[ext_resource type="PackedScene" uid="uid://diq06tujsjtyj" path="res://scenes/universally/bg.tscn" id="2_ne2mo"]
+[ext_resource type="Script" uid="uid://bw8s1s7teyyri" path="res://addons/coldrock-toolbox/nodes/FPSLabel.gd" id="2_rpobk"]
+[ext_resource type="PackedScene" uid="uid://c4epoy1xklej5" path="res://scenes/ui/level_end_ui.tscn" id="3_6cvei"]
+[ext_resource type="PackedScene" uid="uid://cnb2bcnldq6my" path="res://scenes/universally/exit_door.tscn" id="4_que50"]
+[ext_resource type="PackedScene" uid="uid://5adh3ijuogex" path="res://scenes/ui/hud.tscn" id="5_hey2k"]
+[ext_resource type="PackedScene" uid="uid://cmspr1u7f5efm" path="res://scenes/universally/tile_map_1.tscn" id="6_172wr"]
+[ext_resource type="PackedScene" uid="uid://dw5tl3rrgebnc" path="res://scenes/ui/game_over_ui.tscn" id="6_hve35"]
+[ext_resource type="PackedScene" uid="uid://bwnojeeplt0w" path="res://scenes/universally/ink_manager.tscn" id="7_g2hoc"]
+[ext_resource type="Resource" uid="uid://dxo3dhdqp22wa" path="res://rules/world1_level2.tres" id="8_4mcm0"]
+[ext_resource type="PackedScene" uid="uid://bu7qqgf5swo4f" path="res://scenes/player/player.tscn" id="8_ne2mo"]
+[ext_resource type="PackedScene" uid="uid://cf1sqpkojrd06" path="res://scenes/quirks/world_1/pressure_plate.tscn" id="10_que50"]
+[ext_resource type="Texture2D" uid="uid://bs8ncaw4udfe8" path="res://textures/bg/Bg.png" id="11_4mcm0"]
+[ext_resource type="PackedScene" uid="uid://bfjaggf0fsumf" path="res://scenes/worlds/level/level_1-3.tscn" id="11_172wr"]
+[ext_resource type="PackedScene" uid="uid://cfl2cmp46k2so" path="res://scenes/worlds/notebook_trials_level_select.tscn" id="11_hey2k"]
+
+[node name="level_2" type="Node2D" unique_id=909233976]
+script = ExtResource("1_g2hoc")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=305657132]
+
+[node name="FPSLabel" type="RichTextLabel" parent="CanvasLayer" unique_id=234189830]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 16.0
+offset_bottom = 16.0
+grow_horizontal = 2
+bbcode_enabled = true
+text = "[center][b]FPS: 60
+Process: 1 ms
+Physics: 1 ms
+Draw Calls: 100
+VRAM: 128 MB
+Vertices: 500
+Objects: 100[/b][/center]"
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+script = ExtResource("2_rpobk")
+hud_position = 1
+show_process_ms = true
+show_physics_ms = true
+show_draw_calls = true
+show_vram = true
+show_vertices = true
+show_objects = true
+metadata/_custom_type_script = "uid://bw8s1s7teyyri"
+
+[node name="HUD" parent="CanvasLayer" unique_id=24056806 instance=ExtResource("5_hey2k")]
+
+[node name="LevelEndUI" parent="CanvasLayer" unique_id=1143432471 instance=ExtResource("3_6cvei")]
+visible = false
+next_level_scene = ExtResource("11_172wr")
+level_select_scene = ExtResource("11_hey2k")
+
+[node name="GameOverUI" parent="CanvasLayer" unique_id=1066187450 instance=ExtResource("6_hve35")]
+visible = false
+level_select_scene = ExtResource("11_hey2k")
+
+[node name="LevelManager" parent="." unique_id=954685750 instance=ExtResource("1_y0kc7")]
+world_id = 1
+level_id = 2
+rules = ExtResource("8_4mcm0")
+
+[node name="BG" parent="." unique_id=1285671159 instance=ExtResource("2_ne2mo")]
+position = Vector2(637.99994, 361)
+scale = Vector2(1.19, 1)
+texture = ExtResource("11_4mcm0")
+
+[node name="ExitDoor" parent="." unique_id=982634433 instance=ExtResource("4_que50")]
+position = Vector2(581, 568.619)
+end_ui_path = NodePath("../CanvasLayer/LevelEndUI")
+level_manager_path = NodePath("../LevelManager")
+
+[node name="World1TileSet" parent="." unique_id=931612525 instance=ExtResource("6_172wr")]
+position = Vector2(139, -8)
+layer_0/tile_data = PackedInt32Array(2359302, 196617, 536870912, 2359303, 262153, 536870912, 2359304, 327689, 536870912, 2359305, 393225, 536870912, 2359306, 65545, 536870912, 2359307, 131081, 536870912, 2359308, 196617, 536870912, 2359309, 262153, 536870912, 2359310, 327689, 536870912, 2359311, 393225, 536870912, 2359312, 65545, 536870912, 2359313, 131081, 536870912, 2359314, 196617, 536870912, 2359315, 262153, 536870912, 2359316, 327689, 536870912, 2359317, 393225, 536870912, 2359318, 65545, 536870912, 2359319, 131081, 536870912, 2359320, 196617, 536870912, 2359321, 262153, 536870912, 2359322, 327689, 536870912, 2359323, 393225, 536870912, 2359324, 196617, 536870912, 2359325, 262153, 536870912, 2359326, 327689, 536870912, 2359327, 65545, 536870912, 2359328, 131081, 536870912, 2359329, 65545, 536870912, 2359330, 131081, 536870912, 2359331, 196617, 536870912, 2359332, 262153, 536870912, 2359333, 327689, 536870912, 2359334, 393225, 536870912, 2359335, 131081, 536870912, 2359336, 196617, 536870912, 2359337, 262153, 536870912, 2359338, 327689, 536870912, 2359339, 393225, 536870912, 2359340, 65545, 536870912, 2359341, 131081, 536870912, 2359342, 196617, 536870912, 2359343, 262153, 536870912, 2359344, 327689, 536870912, 2359345, 393225, 536870912, 2359346, 65545, 536870912, 2359347, 131081, 536870912, 2359348, 196617, 536870912, 2359349, 262153, 536870912, 2359350, 327689, 536870912, 2359351, 393225, 536870912, 2359352, 65545, 536870912, 2359353, 131081, 536870912, 2359354, 196617, 536870912, 2359355, 262153, 536870912, 2359356, 327689, 536870912, 2359357, 393225, 536870912, 2359358, 65545, 536870912, 2359359, 131081, 536870912, 2359360, 196617, 536870912, 2359361, 262153, 536870912, 2359362, 327689, 536870912, 2359363, 393225, 536870912, 2359364, 65545, 536870912, 2359365, 131081, 536870912, 2359366, 196617, 536870912, 2359298, 262153, 536870912, 2359299, 327689, 536870912, 2359300, 393225, 536870912, 2359301, 131081, 536870912, 2424830, 393225, 536870912, 2424831, 65545, 536870912, 2359296, 131081, 536870912, 2359297, 196617, 536870912, 2424828, 262153, 536870912, 2424829, 327689, 536870912, 2424826, 131081, 536870912, 2424827, 196617, 536870912, 2424824, 393225, 536870912, 2424825, 65545, 536870912, 2424823, 327689, 536870912, 2424819, 65545, 536870912, 2424820, 131081, 536870912, 2424821, 196617, 536870912, 2424822, 262153, 536870912, 2359367, 262153, 536870912, 2359368, 327689, 536870912, 2359369, 393225, 536870912, 1835025, 458761, 0, 1900561, 9, 1, 1966097, 9, 2, 2031633, 9, 3, 2097169, 9, 4, 2162705, 9, 5, 2228241, 9, 6, 2293777, 9, 7, 1835019, 393225, 0, 1835020, 458761, 0, 1835021, 196617, 0, 1835022, 262153, 0, 1835023, 327689, 0, 1835024, 393225, 0, 1835014, 65545, 0, 1835015, 131081, 0, 1835016, 196617, 0, 1835017, 262153, 0, 1835018, 327689, 0, 1835046, 131081, 0, 1835047, 196617, 0, 1835048, 262153, 0, 1835049, 327689, 0, 1835050, 393225, 0, 1835051, 458761, 0, 1835052, 458761, 0, 1835045, 65545, 0, 1835044, 9, 0, 1900580, 9, 1, 1966116, 9, 1, 2031652, 9, 2, 2097188, 9, 3, 2162724, 9, 4, 2228260, 9, 5, 2293796, 9, 6)
+
+[node name="InkManager" parent="." unique_id=1500346626 instance=ExtResource("7_g2hoc")]
+
+[node name="Player" parent="." unique_id=1687287001 instance=ExtResource("8_ne2mo")]
+position = Vector2(532, 249)
+collision_mask = 125
+max_echos = 10
+push_strength = 50.0
+
+[node name="PressurePlate" parent="." unique_id=176607649 instance=ExtResource("10_que50")]
+position = Vector2(328, 448.765)
+
+[node name="PressurePlate2" parent="." unique_id=1214106074 instance=ExtResource("10_que50")]
+position = Vector2(802, 448)

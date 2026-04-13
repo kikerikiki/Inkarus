@@ -1,0 +1,126 @@
+[gd_scene format=3 uid="uid://ts5i322podiv"]
+
+[ext_resource type="Script" uid="uid://dx3ij5l37er87" path="res://scripts/level/level_4_3.gd" id="1_rwjcb"]
+[ext_resource type="PackedScene" uid="uid://5adh3ijuogex" path="res://scenes/ui/hud.tscn" id="2_vew8e"]
+[ext_resource type="PackedScene" uid="uid://c4epoy1xklej5" path="res://scenes/ui/level_end_ui.tscn" id="3_3th3p"]
+[ext_resource type="PackedScene" uid="uid://cmtp1c2yatese" path="res://scenes/worlds/level/level_1-2.tscn" id="4_t7tek"]
+[ext_resource type="PackedScene" uid="uid://cfl2cmp46k2so" path="res://scenes/worlds/notebook_trials_level_select.tscn" id="5_gg7p8"]
+[ext_resource type="PackedScene" uid="uid://dw5tl3rrgebnc" path="res://scenes/ui/game_over_ui.tscn" id="6_osar4"]
+[ext_resource type="PackedScene" uid="uid://cmspr1u7f5efm" path="res://scenes/universally/tile_map_1.tscn" id="7_7s1yb"]
+[ext_resource type="PackedScene" uid="uid://cnb2bcnldq6my" path="res://scenes/universally/exit_door.tscn" id="8_mjvjh"]
+[ext_resource type="PackedScene" uid="uid://bwnojeeplt0w" path="res://scenes/universally/ink_manager.tscn" id="9_b764x"]
+[ext_resource type="PackedScene" uid="uid://cia251j3g8gny" path="res://scenes/universally/level_manager.tscn" id="10_vxrcf"]
+[ext_resource type="Resource" uid="uid://dsi0t3bwyygx8" path="res://rules/world1_level1.tres" id="11_i1p63"]
+[ext_resource type="PackedScene" uid="uid://diq06tujsjtyj" path="res://scenes/universally/bg.tscn" id="12_3ixp5"]
+[ext_resource type="Texture2D" uid="uid://cq0ijnpwlrygm" path="res://textures/bg/BackgroundBridge.png" id="13_kl8ii"]
+[ext_resource type="PackedScene" uid="uid://bu7qqgf5swo4f" path="res://scenes/player/player.tscn" id="14_ds7wa"]
+[ext_resource type="PackedScene" uid="uid://d3aa56ohq681u" path="res://scenes/quirks/world_4/gear.tscn" id="15_aj4ev"]
+[ext_resource type="PackedScene" uid="uid://b1bcks7red5wd" path="res://scenes/quirks/world_1/moveable_blocks.tscn" id="16_gfyuh"]
+[ext_resource type="Shader" uid="uid://c4r7db63kq4t3" path="res://addons/lib-shaders/glsl/Bevel.gdshader" id="17_t7tek"]
+[ext_resource type="PackedScene" uid="uid://d0h1idmr8druv" path="res://scenes/quirks/world_4/forbidden_zone.tscn" id="17_vew8e"]
+[ext_resource type="Script" uid="uid://cv4jdolya765h" path="res://addons/lib-shaders/nodes/BevelShader.gd" id="18_gg7p8"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_osar4"]
+shader = ExtResource("17_t7tek")
+shader_parameter/light_uv = Vector2(0.5, 0.5)
+shader_parameter/is_point_light = false
+shader_parameter/manual_dir = Vector2(1, 0)
+shader_parameter/light_color = Color(1, 1, 1, 0.8)
+shader_parameter/shadow_color = Color(0, 0, 0, 0.8)
+shader_parameter/light_radius = 1920.0
+shader_parameter/thickness = 4.0
+shader_parameter/inner_distance = 0.0
+shader_parameter/intensity = 1.0
+shader_parameter/use_shadow = true
+shader_parameter/softness = 4
+shader_parameter/canvas_scale = 0.75131476
+
+[node name="Level4_3" type="Node2D" unique_id=87261560]
+script = ExtResource("1_rwjcb")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=453635557]
+visible = false
+
+[node name="HUD" parent="CanvasLayer" unique_id=1899240436 instance=ExtResource("2_vew8e")]
+visible = false
+
+[node name="LevelEndUI" parent="CanvasLayer" unique_id=1652627780 instance=ExtResource("3_3th3p")]
+z_index = 500
+offset_left = -648.0
+offset_top = -320.0
+offset_right = 562.0
+offset_bottom = 247.0
+next_level_scene = ExtResource("4_t7tek")
+level_select_scene = ExtResource("5_gg7p8")
+
+[node name="GameOverUI" parent="CanvasLayer" unique_id=1066187450 instance=ExtResource("6_osar4")]
+level_select_scene = ExtResource("5_gg7p8")
+
+[node name="World1TileSet" parent="." unique_id=1966604348 instance=ExtResource("7_7s1yb")]
+scale = Vector2(2, 2)
+layer_0/tile_data = PackedInt32Array(1376256, 262153, 0, 1376257, 262153, 0, 1376258, 262153, 0, 1376259, 262153, 0, 1376260, 262153, 0, 1376261, 262153, 0, 1376262, 262153, 0, 1376263, 262153, 0, 1376264, 262153, 0, 1376265, 262153, 0, 1376266, 262153, 0, 1376267, 262153, 0, 1376268, 262153, 0, 1376269, 262153, 0, 1376270, 262153, 0, 1376282, 262153, 0, 1376283, 262153, 0, 1376284, 262153, 0, 1376285, 262153, 0, 1376286, 262153, 0, 1376287, 262153, 0, 1376288, 262153, 0, 1376289, 262153, 0, 1376290, 262153, 0, 1376291, 262153, 0, 1376292, 262153, 0, 1376293, 262153, 0, 1376294, 262153, 0, 1376295, 262153, 0)
+
+[node name="ExitDoor" parent="." unique_id=616242803 instance=ExtResource("8_mjvjh")]
+position = Vector2(1204, 686)
+end_ui_path = NodePath("../CanvasLayer/LevelEndUI")
+level_manager_path = NodePath("../LevelManager")
+
+[node name="InkManager" parent="." unique_id=1445985092 instance=ExtResource("9_b764x")]
+
+[node name="LevelManager" parent="." unique_id=2031917918 instance=ExtResource("10_vxrcf")]
+rules = ExtResource("11_i1p63")
+
+[node name="BG" parent="." unique_id=268033220 instance=ExtResource("12_3ixp5")]
+visible = false
+position = Vector2(639, 358)
+sprite_texture = ExtResource("13_kl8ii")
+
+[node name="Player" parent="." unique_id=1396772406 instance=ExtResource("14_ds7wa")]
+position = Vector2(187, 675)
+camera_target_zoom = Vector2(1, 1)
+camera_zoom_duration = 1.0
+
+[node name="MoveableBlocks" parent="." unique_id=1115351397 instance=ExtResource("16_gfyuh")]
+position = Vector2(482, 685)
+rotation = 1.5707964
+scale = Vector2(1.2, 1.2)
+
+[node name="MoveableBlocks2" parent="." unique_id=40495741 instance=ExtResource("16_gfyuh")]
+position = Vector2(831, 706.99994)
+rotation = -1.5707964
+scale = Vector2(1.2, 1.2)
+
+[node name="Forbidden_Zone" parent="." unique_id=2132316493 instance=ExtResource("17_vew8e")]
+position = Vector2(1138, 675)
+rotation = 1.5707964
+line_length = 1500.0
+
+[node name="BevelShader" type="CanvasGroup" parent="." unique_id=1815736777 node_paths=PackedStringArray("light_source")]
+material = SubResource("ShaderMaterial_osar4")
+script = ExtResource("18_gg7p8")
+light_source = NodePath("../Light")
+metadata/_custom_type_script = "uid://cv4jdolya765h"
+
+[node name="Gear" parent="BevelShader" unique_id=2143796200 instance=ExtResource("15_aj4ev")]
+unique_name_in_owner = true
+position = Vector2(68, 680)
+connected_gears = Array[NodePath]([NodePath("../Gear2")])
+
+[node name="Gear2" parent="BevelShader" unique_id=24249907 instance=ExtResource("15_aj4ev")]
+unique_name_in_owner = true
+position = Vector2(67, 595)
+rotation_speed = 0.0
+connected_gears = Array[NodePath]([NodePath("../Gear3")])
+
+[node name="Gear3" parent="BevelShader" unique_id=1674883228 instance=ExtResource("15_aj4ev")]
+unique_name_in_owner = true
+position = Vector2(66, 508)
+rotation_speed = 0.0
+
+[node name="Gear4" parent="BevelShader" unique_id=945159026 instance=ExtResource("15_aj4ev")]
+unique_name_in_owner = true
+position = Vector2(658, 717)
+scale = Vector2(0.6, 0.6)
+
+[node name="Light" type="Marker2D" parent="." unique_id=1415600794]
+position = Vector2(650, 472)

@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://c8qwvxwngejq6"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kv0bf"]
+content_margin_left = 4.0
+content_margin_right = 4.0
+bg_color = Color(0.21176471, 0.21176471, 0.21176471, 0.5019608)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="Panel" type="PanelContainer" unique_id=1510055759]
+size_flags_horizontal = 3
+size_flags_vertical = 0
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_kv0bf")

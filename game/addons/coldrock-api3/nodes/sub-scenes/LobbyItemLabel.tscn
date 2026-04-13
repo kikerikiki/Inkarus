@@ -1,0 +1,4 @@
+[gd_scene format=3 uid="uid://dycolpc6v46xu"]
+
+[node name="Label" type="Label" unique_id=1125322918]
+text = "Label"

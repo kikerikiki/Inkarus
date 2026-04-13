@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://dal6x6iwjymii"]
+
+[ext_resource type="Script" uid="uid://bv1xgigm2atst" path="res://scripts/quirks/world_5/wobble_waage.gd" id="1_ap0sk"]
+[ext_resource type="Script" uid="uid://cbl8k0usffp0k" path="res://scripts/quirks/world_5/pivot.gd" id="2_8snty"]
+
+[node name="WobbleWaage" type="Node2D" unique_id=1221135951]
+script = ExtResource("1_ap0sk")
+
+[node name="Pivot" type="Node2D" parent="." unique_id=1584699030]
+script = ExtResource("2_8snty")
+
+[node name="BeamBody" type="StaticBody2D" parent="Pivot" unique_id=1503119329]
+collision_mask = 10
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Pivot/BeamBody" unique_id=1436107277]
+
+[node name="LeftPlatform" type="StaticBody2D" parent="Pivot" unique_id=1454773329]
+collision_mask = 10
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Pivot/LeftPlatform" unique_id=2134569870]
+
+[node name="RightPlatform" type="StaticBody2D" parent="Pivot" unique_id=134647528]
+collision_mask = 10
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Pivot/RightPlatform" unique_id=1007611192]
+
+[node name="LeftArea" type="Area2D" parent="Pivot" unique_id=574727016]
+collision_mask = 10
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Pivot/LeftArea" unique_id=1092384164]
+
+[node name="RightArea" type="Area2D" parent="Pivot" unique_id=1054446748]
+collision_mask = 10
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Pivot/RightArea" unique_id=1071864531]

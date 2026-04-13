@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://d0h1idmr8druv"]
+
+[ext_resource type="Script" uid="uid://dgl5y2n84qr7w" path="res://scripts/quirks/world_4/forbidden_zone.gd" id="1_kbeuc"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kbeuc"]
+
+[node name="Forbidden_Zone" type="Area2D" unique_id=2132316493]
+collision_layer = 64
+collision_mask = 10
+script = ExtResource("1_kbeuc")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1352181706]
+shape = SubResource("RectangleShape2D_kbeuc")
