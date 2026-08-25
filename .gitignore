@@ -2,6 +2,7 @@
 .godot/
 *.tmp
 export_presets.cfg
+build/
 
 # OS
 Thumbs.db

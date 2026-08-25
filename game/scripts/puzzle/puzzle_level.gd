@@ -18,7 +18,7 @@ const COLOR_ACCENT := Color(0.16, 0.30, 0.62)
 const COLOR_DANGER := Color(0.72, 0.15, 0.12)
 const COLOR_WATER := Color(0.45, 0.62, 0.78)
 
-const PLAYER_TEX := "res://textures/sprites/IDLE.png"
+const PLAYER_TEX := "res://textures/player/inky_idle.png"
 const STATUE_TEX := "res://textures/player/inky_dry.png"
 
 ## Wird vom Level-Select gesetzt, bevor die Szene gewechselt wird.
@@ -63,12 +63,9 @@ func _build_scene() -> void:
 	player_sprite = Sprite2D.new()
 	var ptex := load(PLAYER_TEX) as Texture2D
 	if ptex != null:
-		var atlas := AtlasTexture.new()
-		atlas.atlas = ptex
-		atlas.region = Rect2(0, 0, 512, 512)
-		player_sprite.texture = atlas
+		player_sprite.texture = ptex
 		var target_h := PuzzleGrid.CELL_SIZE * 0.92
-		var sc := target_h / 512.0
+		var sc := target_h / float(ptex.get_height())
 		player_sprite.scale = Vector2(sc, sc)
 		player_sprite.position = Vector2(0, PuzzleGrid.CELL_SIZE * 0.5 - target_h * 0.5)
 	player_node.add_child(player_sprite)

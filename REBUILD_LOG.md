@@ -252,3 +252,32 @@ gewonnen. W2: 1,2,2,2,3,2,3,3,1,1,2,2,2,3,3,2,2,4,5,3.
   (Größe 0 → leerer Bildschirm) und die Kontextregel "Tap in Wurfreichweite
   wirft, statt zu laufen" (bewusstes Verhalten, im Test zuerst falsch benutzt —
   als UX-Risiko in docs/OPEN.md notiert).
+
+## Phase 7 — Politur und Übergabe
+
+**Durchgang durch alle Level, maschinell hart:** `tools/dev/replay_all.gd`
+spielt die vom Python-Solver exportierten Lösungen aller 40 Level durch die
+ECHTEN Spielregeln nach — 40/40 gewinnen mit peak == par. Dazu der UI-Flow-
+Test (Maus als Touch-Ersatz, w1_01 komplett per Taps) und visuelle
+Stichproben per Screenshot-Runner (w1_01, w2_20, Testlevel, Sieg-Overlay,
+Menüs). Ein menschlicher Daumen-Durchgang auf Gerät steht aus → OPEN.md.
+
+**Android:** Toolchain war vorhanden (SDK, JDK 17, Templates 4.6.1);
+Debug-Keystore angelegt, Export-Preset gebaut (`export_presets.example.cfg`
+als getrackte Vorlage, aktive Datei bleibt gitignored). Erster Build: 209 MB
+— Ursache: `all_resources` packte 50 MB Alt-Texturen, und das alte
+IDLE-Spritesheet ist 9728×9728 px (importiert 90 MB!). Fix: der eine
+tatsächlich genutzte Frame ist jetzt `textures/player/inky_idle.png` (14 kB),
+Alt-Texturen/tote Addons sind vom Export ausgeschlossen, `include_filter`
+nimmt die Level-`.txt` mit (sonst fehlen sie im Build — klassische Falle).
+Ergebnis: `build/inkarus-debug.apk`, 27,5 MB, arm64. Nicht auf Gerät getestet.
+
+**Performance:** strukturell erledigt statt gemessen-und-geflickt — es gibt
+keinen Level-Loop (kein `_process`, keine Physik); alles ist ereignisgetrieben,
+Redraws nur nach Zustandsänderungen. Details in ARCHITECTURE.md.
+
+**Übergabe:** docs/DESIGN.md (finale Regeln), docs/ARCHITECTURE.md (inkl.
+Kochrezept "neue Mechanik" und Regeländerungs-Checkliste mit Paritätspflicht),
+docs/LEVELS.md (40 Ideen-Zeilen), docs/OPEN.md (Risiken + die drei nächsten
+Schritte). Finaler Testlauf: Smoke 0 Fehler, Replay 40/40, Flow 0 Fehler,
+Parität GRÜN, verify_all 0 Fehler.
