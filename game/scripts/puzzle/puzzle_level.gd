@@ -114,11 +114,21 @@ func _build_ui() -> void:
 	restart.pressed.connect(restart_level)
 	ui.add_child(restart)
 
+	Ink.changed.connect(_on_ink_changed)
+
+func _exit_tree() -> void:
+	if Ink.changed.is_connected(_on_ink_changed):
+		Ink.changed.disconnect(_on_ink_changed)
+
 func _update_budget_ui() -> void:
-	budget_label.text = "Tinte %d/%d — Ziel %d" % [data.ink - state.spent, data.ink, data.par]
-	# Nachtrag-Pillar: Budget am Player selbst — blasser und schmaler je mehr
-	# von ihm in der Welt steckt. Alpha 1.0..0.35, nie unter 0.3.
-	var frac := 0.0 if data.ink <= 0 else float(state.spent) / float(data.ink)
+	Ink.report(state.spent)
+
+## Vom Ink-Signal getrieben (Pillar: Budget am Player selbst — er wird blasser
+## und leicht schmaler, je mehr von ihm in der Welt steckt).
+## Alpha 1.0..0.35, nie unter 0.3; Tween 0.15 s.
+func _on_ink_changed(spent: int, budget: int) -> void:
+	budget_label.text = "Tinte %d/%d — Ziel %d" % [budget - spent, budget, data.par]
+	var frac := 0.0 if budget <= 0 else float(spent) / float(budget)
 	var alpha := maxf(lerpf(1.0, 0.35, frac), 0.3)
 	var squeeze := lerpf(1.0, 0.88, frac)
 	var tw := create_tween()
@@ -147,7 +157,7 @@ func _reset_state() -> void:
 	player_sprite.modulate.a = 1.0
 	_facing = 1
 	_apply_facing()
-	_update_budget_ui()
+	Ink.set_budget(data.ink)
 	board.queue_redraw()
 
 func _apply_facing() -> void:

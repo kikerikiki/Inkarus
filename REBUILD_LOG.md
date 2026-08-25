@@ -89,3 +89,34 @@ Verifikation: `tools/dev/smoke_test.gd` (headless, 32 Checks, grün) spielt die
 Referenzlösung des Testlevels über die Regeln durch: Wurf auf Platte, Tür,
 Statuenturm, Budgetgrenze, Saug-Reichweite, Reset-Determinismus.
 `tools/dev/screenshot.gd` rendert die Szene für visuelle Checks.
+
+## Phase 2 — Neue Steuerung
+
+Die eigentliche Tap-Steuerung (Kontext-Tap, Vorschau-Punkte, Ablehnungs-Feedback,
+Wurfbogen, Zurücksaugen, Budget-am-Player) war bereits Teil des Phase-1-Fundaments,
+weil Regeln und Eingabe dort zusammen entworfen wurden. Phase 2 war deshalb vor
+allem der Schnitt ins Alte:
+
+- `virtual_joystick`-Addon gelöscht (inkl. Plugin-Eintrag).
+- Alles, was am alten Plattformer-Kern hing, liegt jetzt unter `game/_parked/`
+  mit einer `.gdignore`: Godot ignoriert den Ordner komplett (keine Parse-Fehler
+  durch tote Klassenreferenzen), Git behält jede Datei. Geparkt: alle Quirks
+  (Scripts + Szenen), alter Player/Echo/Statue, alle 61 Level-Scripts und 49
+  Level-Szenen, altes HUD, `mobile_layout.gd`, `settings_menu` (474 Zeilen
+  Key-Rebinding + Joystick-Layout-Editor — beides gegenstandslos), `level.gd`,
+  `level_manager.gd`, `tile_map`, `death_area`, `exit_door`, `bg`,
+  `ink_container`, `sticky_note`.
+- Input-Actions `jump`, `spawn_echo`, `move_up`, `move_down`, `quick_restart`
+  entfernt. `move_left`/`move_right` (A/D) bleiben als Desktop-Zweitbelegung,
+  R für Restart ist im Level-Script fest verdrahtet.
+- `Ink`-Autoload neu geschrieben: schmaler Signal-Hub (`changed(spent, budget)`).
+  Die Szene meldet den Zustand, das Player-Visual hängt am Signal — wie im
+  Nachtrag verlangt. Die alte Health-Logik (damage, game_over, HUD-Referenzen)
+  ist ersatzlos weg; damit ist auch Schwäche #5 (Bildschirmrand = 99999 Schaden)
+  erledigt, die Regel existiert schlicht nicht mehr.
+- Hauptszene zeigt vorläufig direkt auf `puzzle_level.tscn`; der neue Rahmen
+  (Titel, Level-Auswahl) kommt in Phase 6. Titelbildschirm/World-Select sind bis
+  dahin nicht verlinkt — bewusst in Kauf genommener Zwischenzustand.
+
+Damit sind aus dem alten Auftrag die Schwächen 2 (Script pro Level), 4 (Joystick),
+5 (Bildschirmrand-Schaden) und 6 (Restart per Szenenreload) beseitigt.
