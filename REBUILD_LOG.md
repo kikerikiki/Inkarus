@@ -25,3 +25,67 @@ Aufgefallen bei der Inventur:
   Godot-Bootstrap pro Lauf), mit den Spielregeln als gemeinsamer Spezifikation in
   `docs/DESIGN.md` und einem Godot-seitigen Regelmodul, das bewusst klein und
   deckungsgleich gehalten wird.
+
+## Nachtrag des Auftraggebers (während Phase 1 eingetroffen)
+
+Neuer oberster Pillar: **Das Echo ist ein Teil von dir.** Konsequenzen:
+Tap-to-throw statt Tap-to-place (sichtbarer Tintenbogen vom Player zum Ziel),
+Statue-Auflösen wird Zurücksaugen (Tintenstrom zurück), Ink-Balken fliegt aus
+dem HUD, Budget wird am Player selbst angezeigt (modulate.a 1.0→0.35 + leichter
+Scale, Tween 0.15 s). Wichtig: "Zurücksaugen nur in Reichweite" ist eine
+**mechanische** Änderung — sie steckt in `puzzle_rules.gd` (`can_suck`) und
+gilt damit automatisch auch im Solver.
+
+## Phase 1 — Fundament
+
+Portrait 720x1280 (`canvas_items` + `expand`, Orientierung portrait,
+Fenster-Override 360x640 fürs Desktop-Testen). Neues Fundament unter
+`game/scripts/puzzle/`:
+
+- `puzzle_grid.gd`: einzige Stelle, die Zelle↔Welt rechnet (72 px pro Zelle,
+  Feld zentriert).
+- `puzzle_level_data.gd`: Parser für das Textformat (`game/levels/*.txt`,
+  Legende in `game/levels/LEGEND.md`).
+- `puzzle_rules.gd` + `puzzle_state.gd`: die kompletten Spielregeln als pure,
+  deterministische Funktionen — Bewegung, Stufe, Fallen, Werfen, Zurücksaugen,
+  Platten/Türen, Pfützen, Schwerkraft-Fixpunkt, Pathfinding. Kein Node, keine
+  Zeit, kein Zufall. Der Solver spiegelt exakt dieses Modul.
+- `puzzle_level.gd` + `scenes/puzzle/puzzle_level.tscn`: das eine Level-Script.
+  Baut die Szene zur Laufzeit aus den Leveldaten, animiert die Ereignislisten
+  der Regeln, Reset = neuer Zustand aus den Daten (kein Szenenreload, keine
+  spürbare Wartezeit).
+
+Bewusste Design-Entscheidungen gegenüber dem Auftrag (alle zugunsten von
+"Solver-Regeln = Spielregeln, 1:1"):
+
+1. **Das Spiel ist vollständig diskret.** Kein RigidBody, keine Physik im
+   Puzzle-Kern. Aktionen erzeugen Ereignislisten, die Szene animiert sie nur.
+2. **"Nass" ist rein visuell.** Das Echo fällt und ist sofort tragfähig; die
+   Trocknungsphase ist ein Farb-/Scale-Tween ohne Gameplay-Bedeutung. Grund:
+   eine echte 2-Sekunden-Wartephase wäre bei ~4 Würfen pro Level nur Reibung
+   (Pillar "Denken statt Reflexe" — es gibt schlicht keine Timing-Entscheidung
+   mehr, die die Wartezeit rechtfertigen würde).
+3. **Schieben nasser Echos ist gestrichen.** Analoge Physik wäre nicht
+   solver-verifizierbar, und Zurücksaugen + neu werfen deckt denselben
+   Anwendungsfall (Statue umsetzen) kostenlos ab.
+4. **Kein Sprung über Lücken, Stufe = 1 Zelle.** Lücken sind Echo-Aufgaben.
+5. **Bewegung = Tap mit Pathfinding** (statt Auto-Lauf): Auto-Lauf hätte
+   Timing-Druck erzeugt. Tap-Kontext: Statue → saugen, gültiges Wurfziel →
+   werfen, erreichbare Zelle → hinlaufen, sonst rotes Ablehnungs-Aufblitzen.
+   Druckplatten sind bewusst **kein** direktes Wurfziel (Echo landet dort durch
+   Fallen über die Zelle darüber) — so bleibt "Platte antippen" eindeutig als
+   Laufbefehl. Risiko dieser Kontext-Reihenfolge steht in `docs/OPEN.md`.
+6. **In den Tod laufen gibt es nicht.** Tödliche Zellen sind für Bewegung
+   geblockt; sterben kann man nur durch Fallen (in `x`/`~` oder aus dem Level)
+   als Folge von Werfen/Saugen/Türöffnungen. Deckt "genau zwei Todesarten" ab,
+   macht Taps aber nie zur Falle.
+7. **Türen brauchen einen Rahmen** (`#` darüber), sonst sind sie per Stufe
+   übersteigbar — steht in der Legende, der Solver deckt es ohnehin auf.
+8. **par/Score = Peak gleichzeitig verbrauchter Echos** (Opfer zählen dauerhaft).
+   Mit Budget = par+1 sind faktisch 2 Sterne das Minimum — die 1-Stern-Stufe
+   existiert im Code, ist aber kaum erreichbar. Bewusst spielerfreundlich.
+
+Verifikation: `tools/dev/smoke_test.gd` (headless, 32 Checks, grün) spielt die
+Referenzlösung des Testlevels über die Regeln durch: Wurf auf Platte, Tür,
+Statuenturm, Budgetgrenze, Saug-Reichweite, Reset-Determinismus.
+`tools/dev/screenshot.gd` rendert die Szene für visuelle Checks.

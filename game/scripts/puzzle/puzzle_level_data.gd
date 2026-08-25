@@ -1,0 +1,125 @@
+class_name PuzzleLevelData
+extends RefCounted
+
+## Geparste Level-Textdatei (game/levels/*.txt).
+## Header: "# key: value"-Zeilen, danach das Grid, ein Zeichen pro Zelle.
+## Zeichenlegende: siehe game/levels/LEGEND.md — die Datei dort ist verbindlich.
+
+const MAX_COLS := 10
+const MAX_ROWS := 14
+
+var id: String = ""
+var display_name: String = ""
+var par: int = 0
+var ink: int = 0
+var radius: int = 3
+var mechanics: PackedStringArray = PackedStringArray()
+var cols: int = 0
+var rows: int = 0
+var spawn: Vector2i = Vector2i(-1, -1)
+var exit_cell: Vector2i = Vector2i(-1, -1)
+var has_placement_points: bool = false
+var error: String = ""
+
+# Grid als Array von Strings (eine Zeile pro Reihe); 'S' ist bereits zu '.'
+# normalisiert, spawn separat. Zugriff nur über at().
+var _lines: PackedStringArray = PackedStringArray()
+
+static func load_from_file(path: String) -> PuzzleLevelData:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		var d := PuzzleLevelData.new()
+		d.error = "Datei nicht lesbar: " + path
+		return d
+	var data := parse(f.get_as_text(), path.get_file().get_basename())
+	return data
+
+static func parse(text: String, p_id: String) -> PuzzleLevelData:
+	var d := PuzzleLevelData.new()
+	d.id = p_id
+	var grid_lines: Array[String] = []
+	for raw_line in text.split("\n"):
+		var line := raw_line.strip_edges(false, true)  # rechts trimmen, links Grid erhalten
+		if line.begins_with("#") and line.contains(":") and grid_lines.is_empty():
+			var body := line.trim_prefix("#").strip_edges()
+			var idx := body.find(":")
+			var key := body.substr(0, idx).strip_edges()
+			var value := body.substr(idx + 1).strip_edges()
+			match key:
+				"name": d.display_name = value
+				"par": d.par = int(value)
+				"ink": d.ink = int(value)
+				"radius": d.radius = int(value)
+				"mechanics":
+					for m in value.split(","):
+						d.mechanics.append(m.strip_edges())
+				_: pass  # unbekannte Keys sind erlaubt (vorwärtskompatibel)
+		elif line.strip_edges().is_empty():
+			continue
+		else:
+			grid_lines.append(line)
+	if grid_lines.is_empty():
+		d.error = "Kein Grid gefunden"
+		return d
+	d.rows = grid_lines.size()
+	d.cols = grid_lines[0].length()
+	if d.rows > MAX_ROWS or d.cols > MAX_COLS:
+		d.error = "Grid zu groß: %dx%d (max %dx%d)" % [d.cols, d.rows, MAX_COLS, MAX_ROWS]
+		return d
+	for r in d.rows:
+		var line := grid_lines[r]
+		if line.length() != d.cols:
+			d.error = "Zeile %d hat Länge %d, erwartet %d" % [r, line.length(), d.cols]
+			return d
+		for c in d.cols:
+			var ch := line[c]
+			match ch:
+				"S":
+					if d.spawn.x >= 0:
+						d.error = "Mehr als ein Spawnpunkt"
+						return d
+					d.spawn = Vector2i(c, r)
+					line[c] = "."
+				"E":
+					if d.exit_cell.x >= 0:
+						d.error = "Mehr als ein Ausgang"
+						return d
+					d.exit_cell = Vector2i(c, r)
+				"o":
+					d.has_placement_points = true
+				".", "#", "x", "P", "Q", "D", "F", "~":
+					pass
+				_:
+					d.error = "Unbekanntes Zeichen '%s' bei %d,%d" % [ch, c, r]
+					return d
+		d._lines.append(line)
+	if d.spawn.x < 0:
+		d.error = "Kein Spawnpunkt (S)"
+	elif d.exit_cell.x < 0:
+		d.error = "Kein Ausgang (E)"
+	elif d.ink <= 0 and d.par > 0:
+		d.error = "ink-Budget fehlt"
+	return d
+
+func in_bounds(cell: Vector2i) -> bool:
+	return cell.x >= 0 and cell.x < cols and cell.y >= 0 and cell.y < rows
+
+## Statisches Zellzeichen ('S' ist bereits '.'), außerhalb des Grids: '#'.
+func at(cell: Vector2i) -> String:
+	if cell.y < 0 or cell.y >= rows or cell.x < 0 or cell.x >= cols:
+		return "#"
+	return _lines[cell.y][cell.x]
+
+func plate_cells(group: int) -> Array[Vector2i]:
+	return _find_all("P" if group == 0 else "Q")
+
+func door_cells(group: int) -> Array[Vector2i]:
+	return _find_all("D" if group == 0 else "F")
+
+func _find_all(ch: String) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for r in rows:
+		for c in cols:
+			if _lines[r][c] == ch:
+				out.append(Vector2i(c, r))
+	return out
