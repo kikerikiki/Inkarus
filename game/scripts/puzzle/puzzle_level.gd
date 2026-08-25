@@ -39,7 +39,6 @@ var win_overlay: Control
 
 var _busy := false
 var _facing := 1
-var _echoes_used_for_stars := 0
 
 signal level_finished(peak: int, par: int)
 
@@ -145,7 +144,6 @@ func restart_level() -> void:
 ## alle dynamischen Nodes weg, fertig. Kein Ladebalken, keine Wartezeit.
 func _reset_state() -> void:
 	_busy = false
-	_echoes_used_for_stars = 0
 	for n: Node in statue_nodes.values():
 		n.queue_free()
 	statue_nodes.clear()
@@ -394,28 +392,95 @@ func _animate_death() -> void:
 	_reset_state()
 
 func _show_win() -> void:
-	_echoes_used_for_stars = state.peak
-	level_finished.emit(state.peak, data.par)
 	if win_overlay != null:
 		return
-	win_overlay = _build_win_overlay()
+	var stars := GameState.complete_level(data.id, state.peak, data.par)
+	level_finished.emit(state.peak, data.par)
+	win_overlay = _build_win_overlay(stars)
 	ui.add_child(win_overlay)
 
-## Phase-1-Platzhalter; wird in Phase 3 durch die Sterne-UI ersetzt.
-func _build_win_overlay() -> Control:
-	var c := ColorRect.new()
-	c.color = Color(0, 0, 0, 0.35)
-	c.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var l := Label.new()
-	l.text = "Gelöst — %d Echos (Ziel %d)\nTippen für Neustart" % [state.peak, data.par]
-	l.add_theme_font_size_override("font_size", 36)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.set_anchors_preset(Control.PRESET_CENTER)
-	c.add_child(l)
-	c.gui_input.connect(func(ev: InputEvent) -> void:
-		if ev is InputEventScreenTouch and ev.pressed:
-			restart_level())
-	return c
+## Level-End-UI: Sterne (als Tintentropfen) plus "nochmal / weiter". Mehr nicht.
+func _build_win_overlay(stars: int) -> Control:
+	var dim := ColorRect.new()
+	dim.color = Color(0.08, 0.07, 0.06, 0.45)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.add_child(center)
+
+	var panel := PanelContainer.new()
+	center.add_child(panel)
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 36)
+	panel.add_child(margin)
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 18)
+	margin.add_child(vbox)
+
+	var title := Label.new()
+	title.text = ["Gelöst.", "Stark!", "Perfekt gelöst!"][stars - 1]
+	title.add_theme_font_size_override("font_size", 42)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(title)
+
+	var row := StarRow.new()
+	row.stars = stars
+	row.custom_minimum_size = Vector2(280, 90)
+	vbox.add_child(row)
+
+	var info := Label.new()
+	var best := GameState.get_best_echoes(data.id)
+	info.text = "Echos: %d — Ziel: %d — Best: %d" % [state.peak, data.par, best]
+	info.add_theme_font_size_override("font_size", 22)
+	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(info)
+
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 24)
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_child(buttons)
+
+	var again := Button.new()
+	again.text = "Nochmal"
+	again.custom_minimum_size = Vector2(170, 88)
+	again.add_theme_font_size_override("font_size", 26)
+	again.pressed.connect(restart_level)
+	buttons.add_child(again)
+
+	var next_btn := Button.new()
+	next_btn.text = "Weiter"
+	next_btn.custom_minimum_size = Vector2(170, 88)
+	next_btn.add_theme_font_size_override("font_size", 26)
+	var nxt := LevelCatalog.next_id(data.id)
+	next_btn.disabled = nxt == ""
+	next_btn.pressed.connect(func() -> void:
+		PuzzleLevelScene.next_level_path = LevelCatalog.path_for(nxt)
+		get_tree().reload_current_scene())
+	buttons.add_child(next_btn)
+
+	return dim
+
+## Sterne als Tintentropfen gezeichnet — kein Font-Glyphen-Risiko.
+class StarRow:
+	extends Control
+	var stars := 0
+
+	func _draw() -> void:
+		var r := 24.0
+		var gap := 84.0
+		for i in 3:
+			var pos := Vector2(size.x * 0.5 + float(i - 1) * gap, size.y * 0.6)
+			if i < stars:
+				draw_circle(pos, r, PuzzleLevelScene.COLOR_ACCENT)
+				draw_colored_polygon(PackedVector2Array([
+					pos + Vector2(-r * 0.55, -r * 0.72),
+					pos + Vector2(0, -r * 1.75),
+					pos + Vector2(r * 0.55, -r * 0.72),
+				]), PuzzleLevelScene.COLOR_ACCENT)
+			else:
+				draw_arc(pos, r, 0.0, TAU, 32, Color(PuzzleLevelScene.COLOR_INK, 0.35), 3.0)
 
 # ---------------------------------------------------------------- Zeichnung
 

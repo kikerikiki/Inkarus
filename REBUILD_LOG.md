@@ -120,3 +120,32 @@ allem der Schnitt ins Alte:
 
 Damit sind aus dem alten Auftrag die Schwächen 2 (Script pro Level), 4 (Joystick),
 5 (Bildschirmrand-Schaden) und 6 (Restart per Szenenreload) beseitigt.
+
+## Phase 3 — Regeln und Scoring
+
+Sprunghöhe 1 Zelle und "kein Doppelsprung" waren durch das diskrete Regelmodul
+schon erledigt; ebenso ist Tinte seit Phase 1 reines Budget. Der Rest:
+
+- `PuzzleRules.stars_for(echoes, par)`: par → 3 Sterne, par+1 → 2, gelöst → 1.
+  Zeit existiert im Scoring schlicht nicht mehr.
+- `GameState` neu: `{"w1_04": {"stars", "best_echoes"}}` als JSON. Beste
+  Ergebnisse bleiben, ein kaputtes Savefile wird still verworfen (getestet).
+  Keine Migration alter Saves — anderes Schema, altes Spiel.
+- `LevelCatalog` (neu): scannt `res://levels/w*_*.txt`, liefert Reihenfolge,
+  nächste Level und Unlock-Logik (erstes Level jeder Welt frei, danach linear).
+- Level-End-UI neu im Level-Script: Sterne als gezeichnete Tintentropfen (kein
+  Font-Glyphen-Risiko), "Nochmal" / "Weiter", eine Info-Zeile. Kein Game-Over-
+  Screen mehr im Projekt (geparkt), Tod ist ein 0,1-s-Flackern plus Sofort-Reset.
+- Geparkt: `level_rules.gd` + alle 70 Rules-`.tres`, `level_end_ui`,
+  `game_over_ui`, `level_button`, World-Select-Szenen, `title_screen`,
+  `wipe_progress_button` (kommt in Phase 6 in den neuen Einstellungen zurück).
+
+Abweichung vom Auftrag, dokumentiert: "`LevelManager` zählt `echoes_used`
+tatsächlich mit" ist wörtlich nicht mehr umsetzbar — es gibt keinen
+LevelManager mehr. Der Zweck (der Verbrauch wird wirklich gezählt und fließt
+in die Wertung) ist durch `PuzzleState.spent/peak` erfüllt, das an einer
+einzigen Stelle (`apply_throw`/`apply_suck`) mutiert wird.
+
+Verifikation: Smoke-Test um Scoring/Savefile-Checks erweitert (42 Checks grün);
+`tools/dev/playthrough.gd` spielt das Testlevel end-to-end über simulierte Taps
+und screenshottet die Sterne-UI (WON, peak=2, par=2).

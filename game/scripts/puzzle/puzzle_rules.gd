@@ -27,6 +27,16 @@ extends RefCounted
 const UP := Vector2i(0, -1)
 const DOWN := Vector2i(0, 1)
 
+# ---------------------------------------------------------------- Scoring
+
+## Sterne: par -> 3, par+1 -> 2, gelöst -> 1. Zeit spielt nie eine Rolle.
+static func stars_for(echoes_used: int, par: int) -> int:
+	if echoes_used <= par:
+		return 3
+	if echoes_used <= par + 1:
+		return 2
+	return 1
+
 # ---------------------------------------------------------------- Grundlagen
 
 static func initial_state(data: PuzzleLevelData) -> PuzzleState:

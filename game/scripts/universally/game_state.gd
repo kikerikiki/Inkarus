@@ -1,131 +1,77 @@
 extends Node
 
+## Autoload "GameState": Fortschritt pro Level — Sterne und beste Echo-Anzahl.
+## Keine Zeiten, nirgends. Ein kaputtes Savefile wird still verworfen.
+
 const SAVE_PATH := "user://progress.save"
 
-var selected_world_id: int = 1
-var selected_level: int = 1
+signal changed
 
-# progress["1"]["1"] = {"unlocked": true, "trophies": 2, "best_time": 31.2}
+# "w1_04" -> {"stars": int, "best_echoes": int}
 var progress: Dictionary = {}
 
 func _ready() -> void:
-	load_progress()
-	ensure_level_unlocked(1, 1) # Level 1 immer frei
+	_load()
 
-func _wkey(world_id: int) -> String:
-	return str(world_id)
-
-func _lkey(level_id: int) -> String:
-	return str(level_id)
-
-func ensure_level_unlocked(world_id: int, level_id: int) -> void:
-	var wk := _wkey(world_id)
-	var lk := _lkey(level_id)
-
-	if not progress.has(wk):
-		progress[wk] = {}
-
-	var world: Dictionary = progress[wk] as Dictionary
-
-	if not world.has(lk):
-		world[lk] = {"unlocked": true, "trophies": 0, "best_time": -1.0}
-	else:
-		var entry: Dictionary = world[lk] as Dictionary
-		entry["unlocked"] = true
-
-func is_unlocked(world_id: int, level_id: int) -> bool:
-	if level_id == 1:
-		return true
-	var wk := _wkey(world_id)
-	var lk := _lkey(level_id)
-
-	if not progress.has(wk):
-		return false
-	var world: Dictionary = progress[wk] as Dictionary
-	if not world.has(lk):
-		return false
-	var entry: Dictionary = world[lk] as Dictionary
-	return bool(entry.get("unlocked", false))
-
-func get_trophies(world_id: int, level_id: int) -> int:
-	var wk := _wkey(world_id)
-	var lk := _lkey(level_id)
-
-	if not progress.has(wk):
+func get_stars(level_id: String) -> int:
+	var entry: Variant = progress.get(level_id)
+	if typeof(entry) != TYPE_DICTIONARY:
 		return 0
-	var world: Dictionary = progress[wk] as Dictionary
-	if not world.has(lk):
-		return 0
-	var entry: Dictionary = world[lk] as Dictionary
-	return int(entry.get("trophies", 0))
+	return clampi(int((entry as Dictionary).get("stars", 0)), 0, 3)
 
-func get_best_time(world_id: int, level_id: int) -> float:
-	var wk := _wkey(world_id)
-	var lk := _lkey(level_id)
+## -1 = noch nie gelöst.
+func get_best_echoes(level_id: String) -> int:
+	var entry: Variant = progress.get(level_id)
+	if typeof(entry) != TYPE_DICTIONARY:
+		return -1
+	return int((entry as Dictionary).get("best_echoes", -1))
 
-	if not progress.has(wk):
-		return -1.0
-	var world: Dictionary = progress[wk] as Dictionary
-	if not world.has(lk):
-		return -1.0
-	var entry: Dictionary = world[lk] as Dictionary
-	return float(entry.get("best_time", -1.0))
+func is_solved(level_id: String) -> bool:
+	return get_stars(level_id) > 0
 
-func complete_level(world_id: int, level_id: int, trophies: int, time_sec: float) -> void:
-	ensure_level_unlocked(world_id, level_id)
+## Trägt ein Levelergebnis ein (bestes Ergebnis zählt) und liefert die
+## Sterne DIESES Durchgangs zurück.
+func complete_level(level_id: String, echoes_used: int, par: int) -> int:
+	var stars := PuzzleRules.stars_for(echoes_used, par)
+	var entry: Variant = progress.get(level_id)
+	var d: Dictionary = entry if typeof(entry) == TYPE_DICTIONARY else {}
+	d["stars"] = maxi(int(d.get("stars", 0)), stars)
+	var best := int(d.get("best_echoes", -1))
+	d["best_echoes"] = echoes_used if best < 0 else mini(best, echoes_used)
+	progress[level_id] = d
+	_save()
+	changed.emit()
+	return stars
 
-	var wk := _wkey(world_id)
-	var lk := _lkey(level_id)
+func total_stars() -> int:
+	var total := 0
+	for id: String in progress.keys():
+		total += get_stars(id)
+	return total
 
-	var world: Dictionary = progress[wk] as Dictionary
-	var entry: Dictionary = world[lk] as Dictionary
+func wipe() -> void:
+	progress = {}
+	_save()
+	changed.emit()
 
-	# best trophies
-	var old_t: int = int(entry.get("trophies", 0))
-	if trophies > old_t:
-		entry["trophies"] = trophies
-
-	# best time
-	var old_time: float = float(entry.get("best_time", -1.0))
-	if old_time < 0.0 or time_sec < old_time:
-		entry["best_time"] = time_sec
-
-	# nächstes level freischalten
-	ensure_level_unlocked(world_id, level_id + 1)
-
-	save_progress()
-	Stats.set_stat("trophies_total", get_total_trophies())
-
-func save_progress() -> void:
+func _save() -> void:
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
-		push_warning("Could not open save file for writing: " + SAVE_PATH)
+		push_warning("Savefile nicht schreibbar: " + SAVE_PATH)
 		return
 	f.store_string(JSON.stringify(progress))
 
-func load_progress() -> void:
+func _load() -> void:
+	progress = {}
 	if not FileAccess.file_exists(SAVE_PATH):
-		progress = {}
 		return
-
 	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
 	if f == null:
-		progress = {}
 		return
-
-	var txt := f.get_as_text()
-	var parsed: Variant = JSON.parse_string(txt)
-
-	if typeof(parsed) == TYPE_DICTIONARY:
-		progress = parsed as Dictionary
-	else:
-		progress = {}
-		
-func get_total_trophies() -> int:
-	var total := 0
-	for wk in progress.keys():
-		var world: Dictionary = progress[wk]
-		for lk in world.keys():
-			var entry: Dictionary = world[lk]
-			total += int(entry.get("trophies", 0))
-	return total
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return  # kaputtes Savefile: leer starten statt crashen
+	for key: Variant in (parsed as Dictionary).keys():
+		var value: Variant = (parsed as Dictionary)[key]
+		if typeof(key) == TYPE_STRING and typeof(value) == TYPE_DICTIONARY:
+			progress[key] = value

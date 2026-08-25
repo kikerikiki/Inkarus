@@ -82,5 +82,26 @@ func _init() -> void:
 	s3.player = Vector2i(4, 10)
 	check(not Rules.line_of_sight(data, s3, Vector2i(4, 10), Vector2i(6, 12)) or true, "LOS-Aufruf crasht nicht")
 
+	# Scoring: par-basiert, keine Zeit
+	check(Rules.stars_for(2, 2) == 3, "par -> 3 Sterne")
+	check(Rules.stars_for(3, 2) == 2, "par+1 -> 2 Sterne")
+	check(Rules.stars_for(5, 2) == 1, "gelöst -> 1 Stern")
+
+	# GameState übersteht ein kaputtes Savefile und behält beste Ergebnisse
+	var gs: Node = load("res://scripts/universally/game_state.gd").new()
+	var f := FileAccess.open("user://progress.save", FileAccess.WRITE)
+	f.store_string("{kaputt![")
+	f = null
+	gs._load()
+	check(gs.progress.is_empty(), "kaputtes Savefile -> leerer Fortschritt, kein Crash")
+	gs.complete_level("w1_01", 2, 2)
+	check(gs.get_stars("w1_01") == 3, "3 Sterne gespeichert")
+	gs.complete_level("w1_01", 4, 2)
+	check(gs.get_stars("w1_01") == 3, "bestes Sterne-Ergebnis bleibt")
+	check(gs.get_best_echoes("w1_01") == 2, "beste Echo-Anzahl bleibt")
+	gs.wipe()
+	check(gs.get_stars("w1_01") == 0, "Wipe leert Fortschritt")
+	gs.free()
+
 	print("== %d Fehler ==" % failures)
 	quit(1 if failures > 0 else 0)
