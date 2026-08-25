@@ -1,0 +1,8 @@
+# Godot
+.godot/
+*.tmp
+export_presets.cfg
+
+# OS
+Thumbs.db
+.DS_Store
