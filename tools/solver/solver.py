@@ -411,33 +411,62 @@ def bfs(d, budget, max_states=400_000):
 
 
 def count_min_solutions(d, budget, length, dist, cap=4, max_visits=200_000):
-    """Anzahl unterschiedlicher Wurfziel-Mengen unter allen kuerzesten
-    Loesungen. Bricht bei `cap` ab."""
+    """Anzahl unterschiedlicher Loesungen unter allen kuerzesten Loesungen.
+    Zwei Loesungen gelten als gleich, wenn die Tinte am Ende an denselben
+    Stellen steckt (Statuen + gefuellte Pfuetzen im Gewinnzustand) — reine
+    Reihenfolge-Varianten desselben Aufbaus zaehlen nicht doppelt.
+    Bricht bei `cap` ab; relevant ist nur "<= 3"."""
     start = finish(d, d.spawn, frozenset(), frozenset(), 0)
     signatures = set()
     visits = 0
 
-    def dfs(state, depth, throws):
+    def dfs(state, depth):
         nonlocal visits
         if len(signatures) >= cap or visits > max_visits:
             return
         visits += 1
         for action, nxt in successors(d, state, budget):
             if nxt[5] and depth + 1 == length:
-                sig = frozenset(throws | ({action[1]} if action[0] == "t" else set()))
-                signatures.add(sig)
+                signatures.add((nxt[1], nxt[2]))
                 if len(signatures) >= cap:
                     return
                 continue
             if depth + 1 >= length:
                 continue
-            k = key_of(nxt)
-            if dist.get(k) == depth + 1:
-                nthrows = throws | {action[1]} if action[0] == "t" else throws
-                dfs(nxt, depth + 1, nthrows)
+            if dist.get(key_of(nxt)) == depth + 1:
+                dfs(nxt, depth + 1)
 
-    dfs(start, 0, frozenset())
+    dfs(start, 0)
     return len(signatures)
+
+
+def trace_solution(d, budget):
+    """Eine kuerzeste Loesung bei gegebenem Budget als Aktionsliste."""
+    start = finish(d, d.spawn, frozenset(), frozenset(), 0)
+    if start[4]:
+        return None
+    if start[5]:
+        return []
+    dist = {key_of(start): (0, None, None)}
+    q = deque([start])
+    while q:
+        state = q.popleft()
+        dcur = dist[key_of(state)][0]
+        for action, nxt in successors(d, state, budget):
+            if nxt[5]:
+                path = [action]
+                k = key_of(state)
+                while k is not None:
+                    _, pk, pa = dist[k]
+                    if pa:
+                        path.append(pa)
+                    k = pk
+                return list(reversed(path))
+            k = key_of(nxt)
+            if k not in dist:
+                dist[k] = (dcur + 1, key_of(state), action)
+                q.append(nxt)
+    return None
 
 
 def solve(path: str) -> dict:
@@ -473,6 +502,10 @@ def main():
         print(__doc__)
         sys.exit(2)
     r = solve(args[0])
+    if "--trace" in sys.argv and r["solvable"]:
+        d = parse(open(args[0], encoding="utf-8").read(), r["id"])
+        for a in trace_solution(d, r["par_solver"]):
+            print("   ", a)
     if as_json:
         print(json.dumps(r, ensure_ascii=False))
     else:

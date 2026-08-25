@@ -184,3 +184,41 @@ Zwei Erkenntnisse aus dem ersten Solver-Kontakt mit dem Phase-1-Testlevel:
    Das ist kein Bug, sondern die zentrale Tiefe der Saugmechanik — W1-Content
    wird genau darauf gebaut (und par-Werte ohne Solver wären durchweg gelogen
    gewesen).
+
+## Phase 5 — Content: 40 Level, alle Solver-grün
+
+`verify_all` ist grün: 40 Level (2 Welten à 20), alle lösbar, par exakt die
+Solver-Minimallösung, ink ∈ {par, par+1}, höchstens 3 Minimallösungen, keines
+ohne Echos lösbar. Die eine-Idee-Zeile pro Level steht in `docs/LEVELS.md`.
+
+Welt 2-Mechanik: **Pfützen** — gewählt, weil sie das Saug-Recycling (die
+Meister-Erkenntnis aus Welt 1) frontal kontern: geopferte Tinte kommt nie
+zurück. Damit wird aus "wie baue ich" die Frage "was gebe ich für immer her".
+Sticky/Kaffee hätte nur mehr Bau-Optionen ergänzt, keine neue Entscheidung.
+
+Zum 60/40-Verhältnis: Der Ausschuss ist beim Entwerfen entstanden, nicht als
+parallele Dateien — gut ein Dutzend Entwürfe sind am Solver oder am
+Ideen-Filter gestorben (Schlüsselloch-Sichtlinie: jedes begehbare Fenster ist
+in Wahrheit eine Tür; invertierte Platten: ohne Rückwege wirkungslos; mehrere
+Kammer-Layouts mit Sackgassen in 1 Zelle breiten Böden). Die überlebenden 40
+haben je eine dokumentierte, nicht wiederholte Idee.
+
+Was der Solver beim Bauen alles gefangen hat (Auszug):
+
+- w1_12: eine offene Spalte neben dem Mittelboden machte die ganze Kammer
+  (und sogar das Ziel direkt) im freien Fall erreichbar — par 2 statt 4.
+- w1_14/16: ein 2 Zellen hoher Sockel ist IMMER mit einer einzigen Statue
+  erklimmbar, weil die E-Zelle selbst das Stufenziel ist; 3-Sockel-Designs
+  brauchen 5 Zeilen Kammerhöhe.
+- w1_18/19: von der Mauerkrone lässt sich der eigene Treppenturm diagonal
+  zurücksaugen — eine 3er-Mauer kostet effektiv 3, nicht 4. Aus dem Exploit
+  wurde die Idee von w1_18.
+- w2_20: eine Tür ohne 2-Zellen-Rahmen wurde übersprungen (par 2 statt 4).
+- Minimallösungs-Zählung neu definiert: Signatur = finale Tintenpositionen im
+  Gewinnzustand, nicht Wurfziele — sonst zählen Reihenfolge-Varianten
+  desselben Aufbaus mehrfach.
+
+par-Verteilung W1: 1,1,1,1,3,2,2,2,1,2,2,4,3,2,3,3,1,3,3,4 — die Bänder aus
+dem Auftrag (z. B. "L9-13: par 3-4") sind bewusst nicht überall getroffen:
+wo ein Aha (w1_09 par 1 mit ink 1) stärker war als die Zahl, hat das Aha
+gewonnen. W2: 1,2,2,2,3,2,3,3,1,1,2,2,2,3,3,2,2,4,5,3.
