@@ -1,7 +1,9 @@
 # name: Testfeld
-# par: 2
+# par: 1
 # ink: 3
 # mechanics: step, plate, door, tower
+# note: Dev-Level, nicht Teil des Spiels (kein w*_*-Name); ink absichtlich grosszuegig fuer die Smoke-Tests
+# note: par 1 = Platte druecken, durch die Tuer, Statue DURCH die offene Tuer zurücksaugen, Budget am Sockel wiederverwenden
 ##########
 #........#
 #........#
@@ -12,7 +14,7 @@
 #........#
 #........#
 #........#
-#.......E#
+#....#..E#
 #....#..##
 #S.P.D..##
 ##########

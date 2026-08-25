@@ -1,0 +1,9 @@
+# name: Negativ 5 — Platzierungspunkte helfen nicht
+# par: 1
+# ink: 2
+##########
+#o.......#
+#......E.#
+#......#.#
+#S.....#.#
+##########

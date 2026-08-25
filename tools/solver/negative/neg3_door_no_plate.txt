@@ -1,0 +1,7 @@
+# name: Negativ 3 — Tür ohne Platte
+# par: 1
+# ink: 2
+##########
+#....#...#
+#S...D.E.#
+##########

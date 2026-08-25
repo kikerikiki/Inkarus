@@ -149,3 +149,38 @@ einzigen Stelle (`apply_throw`/`apply_suck`) mutiert wird.
 Verifikation: Smoke-Test um Scoring/Savefile-Checks erweitert (42 Checks grün);
 `tools/dev/playthrough.gd` spielt das Testlevel end-to-end über simulierte Taps
 und screenshottet die Sterne-UI (WON, peak=2, par=2).
+
+## Phase 4 — Solver
+
+`tools/solver/solver.py`: BFS über den Zustandsraum (Player, Statuen, gefüllte
+Pfützen, Verbrauch — Verbrauch ist NICHT ableitbar, weil in `x`/aus dem Grid
+verlorene Statuen bezahlt bleiben). par = kleinstes Budget, mit dem das Level
+lösbar ist; dazu kürzeste Lösungslänge in Aktionen und die Anzahl
+unterschiedlicher Minimallösungen. "Unterschiedlich" ist definiert als:
+verschiedene Wurfziel-Mengen unter allen kürzesten Lösungen mit Budget par
+(Zählung bricht bei 4 ab, relevant ist nur "≤ 3").
+
+`tools/solver/verify_all.py` (+ `.sh`-Wrapper): Tabelle über alle
+`game/levels/w*_*.txt` mit den fünf Auftragskriterien plus 5 Negativfälle
+unter `tools/solver/negative/`, die sauber als unlösbar erkannt werden
+(eingemauerter Ausgang, 3er-Sockel mit Budget 1, Tür ohne Platte,
+Doppel-Pfütze mit Budget 1, nutzlose Platzierungspunkte).
+
+**Paritätsbeweis statt Hoffnung:** `tools/dev/parity_dump.gd` spielt auf 6
+Leveln eine LCG-gesteuerte deterministische Aktionsfolge (80 Schritte) über
+die Godot-Regeln und dumpt alle Zustands-Keys; `tools/solver/parity_check.py`
+spielt exakt dieselbe Folge über den Python-Solver. Ergebnis: 6×81 Zustände
+identisch. Wer eine Regel ändert, lässt diesen Check erneut laufen (steht so
+in beiden Dateien).
+
+Zwei Erkenntnisse aus dem ersten Solver-Kontakt mit dem Phase-1-Testlevel:
+
+1. Ein 1 Zelle hoher Türrahmen ist per Statue erkletterbar — die Tür wird
+   umgangen. Türen brauchen 2 Zellen Rahmen oder eine Decke (steht jetzt in
+   der Legende; der Solver deckt es ohnehin auf).
+2. **Saug-Recycling:** Statue auf die Platte werfen, durch die offene Tür
+   gehen, die Statue durch die offene Tür hindurch zurücksaugen (Sichtlinie!)
+   und das Budget dahinter wiederverwenden. Das Testlevel hat par 1, nicht 2.
+   Das ist kein Bug, sondern die zentrale Tiefe der Saugmechanik — W1-Content
+   wird genau darauf gebaut (und par-Werte ohne Solver wären durchweg gelogen
+   gewesen).

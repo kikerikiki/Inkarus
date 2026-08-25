@@ -1,0 +1,7 @@
+# name: Negativ 4 — zwei Pfützen, ein Echo
+# par: 2
+# ink: 1
+##########
+#........#
+#S...~~E.#
+##########
