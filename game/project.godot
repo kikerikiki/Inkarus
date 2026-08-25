@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Inkarus - Tales of Ink"
 config/tags=PackedStringArray("game")
-run/main_scene="res://scenes/puzzle/puzzle_level.tscn"
+run/main_scene="res://scenes/ui/title_screen.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -20,8 +20,6 @@ config/icon="res://icon.svg"
 
 GameState="*res://scripts/universally/game_state.gd"
 Ink="*res://scripts/universally/ink_manager.gd"
-Achievements="*uid://b3g3m2tkly23t"
-Stats="*uid://lrh6r5w8kti7"
 
 [coldrock]
 

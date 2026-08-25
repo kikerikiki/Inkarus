@@ -222,3 +222,33 @@ par-Verteilung W1: 1,1,1,1,3,2,2,2,1,2,2,4,3,2,3,3,1,3,3,4 — die Bänder aus
 dem Auftrag (z. B. "L9-13: par 3-4") sind bewusst nicht überall getroffen:
 wo ein Aha (w1_09 par 1 mit ink 1) stärker war als die Zahl, hat das Aha
 gewonnen. W2: 1,2,2,2,3,2,3,3,1,1,2,2,2,3,3,2,2,4,5,3.
+
+## Phase 6 — Rahmen
+
+- Neuer Titelbildschirm: Klecks-Logo, Spielen, Einstellungen. Sonst nichts.
+- Neue Level-Auswahl: pro Welt ein 4-Spalten-Raster aus 150-px-Kacheln
+  (daumentauglich), Sterne als gezeichnete Tintentropfen, Schloss-Symbole für
+  gesperrte Level, Welt-Umschalter oben, Zurück unten. Der alte `world_select`
+  samt Welt-Szenen war bereits in Phase 3 geparkt.
+- Neue Mini-Einstellungen: Gesamtsterne, "Fortschritt löschen" mit
+  Zwei-Tap-Bestätigung, Zurück. Das alte 474-Zeilen-Menü (Key-Rebinding,
+  Joystick-Layout) bleibt geparkt — es konfigurierte Dinge, die es nicht
+  mehr gibt.
+- **Achievements: komplett deaktiviert**, nicht angepasst. Die alten
+  Definitionen (Echo-Zähler über Stats, Sprung-Zähler) messen ein anderes
+  Spiel; eine sternebasierte Neufassung wäre in dieser Runde Halbgares
+  geworden — und Halbgares fliegt laut Auftrag. Autoloads `Achievements` und
+  `Stats` entfernt, Dateien geparkt. Empfehlung für später steht in
+  `docs/OPEN.md`.
+- Feedback-Formular (Kikis Werkzeug) erhalten und angepasst: statt Levelzeit
+  protokolliert es jetzt Level-ID, verbrauchte Echos und par; erreichbar über
+  einen Button im Sieg-Overlay; schreibt weiter `<Name>_Feedback.txt` nach
+  `res://` (Desktop-Playtest) mit `user://`-Fallback für exportierte Builds.
+- Level-Szene: Menü-Button (oben links, zurück zur Auswahl — "Unterbrechbar"),
+  Sieg-Overlay um Feedback ergänzt.
+- `tools/dev/flow_test.gd`: automatisierter UI-Durchlauf (Titel → Auswahl →
+  w1_01 per Taps lösen → Sterne-Overlay → Einstellungen), grün. Der Test hat
+  dabei zwei echte Fehler gefangen: Wurzel-Controls ohne Anker in der .tscn
+  (Größe 0 → leerer Bildschirm) und die Kontextregel "Tap in Wurfreichweite
+  wirft, statt zu laufen" (bewusstes Verhalten, im Test zuerst falsch benutzt —
+  als UX-Risiko in docs/OPEN.md notiert).

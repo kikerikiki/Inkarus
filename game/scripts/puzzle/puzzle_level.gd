@@ -97,6 +97,16 @@ func _build_ui() -> void:
 	budget_label.offset_top = 70
 	ui.add_child(budget_label)
 
+	var back := Button.new()
+	back.text = "≡"
+	back.add_theme_font_size_override("font_size", 40)
+	back.custom_minimum_size = Vector2(84, 84)
+	back.position = Vector2(16, 16)
+	back.focus_mode = Control.FOCUS_NONE
+	back.pressed.connect(func() -> void:
+		get_tree().change_scene_to_file("res://scenes/ui/level_select.tscn"))
+	ui.add_child(back)
+
 	var restart := Button.new()
 	restart.text = "↺"
 	restart.add_theme_font_size_override("font_size", 52)
@@ -459,6 +469,18 @@ func _build_win_overlay(stars: int) -> Control:
 		PuzzleLevelScene.next_level_path = LevelCatalog.path_for(nxt)
 		get_tree().reload_current_scene())
 	buttons.add_child(next_btn)
+
+	# Kikis Playtest-Werkzeug: Feedback direkt vom Erfolgserlebnis aus.
+	var fb := Button.new()
+	fb.text = "Feedback geben"
+	fb.add_theme_font_size_override("font_size", 20)
+	fb.custom_minimum_size = Vector2(0, 64)
+	fb.pressed.connect(func() -> void:
+		fb.disabled = true
+		var menu: Control = load("res://scenes/ui/feedback_menu.tscn").instantiate()
+		menu.set_context(data.id, state.peak, data.par)
+		ui.add_child(menu))
+	vbox.add_child(fb)
 
 	return dim
 

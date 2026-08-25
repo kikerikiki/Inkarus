@@ -1,8 +1,17 @@
 extends Control # Wieder zurück auf Control
 
-var level_time: String = "00:00"
+# Kontext des gerade gespielten Levels (statt der alten Levelzeit —
+# Zeit wird nirgends mehr erfasst).
+var level_id: String = "?"
+var echoes_used: int = -1
+var level_par: int = -1
 var tester_name: String = ""
 const SETTINGS_PATH = "user://tester_settings.cfg"
+
+func set_context(p_level_id: String, p_echoes: int, p_par: int) -> void:
+	level_id = p_level_id
+	echoes_used = p_echoes
+	level_par = p_par
 
 func _ready():
 	# 1. Alles andere verstecken
@@ -54,11 +63,6 @@ func _close_menu():
 	var tw = create_tween()
 	tw.tween_property(self, "modulate:a", 0, 0.2)
 	tw.finished.connect(queue_free)
-
-# --- Rest deines Codes bleibt gleich ---
-
-func set_level_time(t: String):
-	level_time = t
 
 func _load_tester_name():
 	var config = ConfigFile.new()
@@ -114,18 +118,25 @@ func _on_submit_pressed():
 func _save_feedback_to_file(gen: int, fun: int, diff: int, text: String, bugs: String):
 	var safe_name = tester_name.validate_filename()
 	var file_path = "res://%s_Feedback.txt" % safe_name
-	var current_level = get_tree().current_scene.name
-	
+
 	var entry = "====================================================\n"
-	entry += "TESTER: %s | LEVEL: %s | ZEIT: %s\n" % [tester_name, current_level, level_time]
+	entry += "TESTER: %s | LEVEL: %s | ECHOS: %d (Ziel %d)\n" % [tester_name, level_id, echoes_used, level_par]
 	entry += "RATINGS -> Allgemein: %d/5 | Spass: %d/5 | Schwierigkeit: %d/5\n" % [gen, fun, diff]
 	if text.strip_edges() != "": entry += "FEEDBACK: %s\n" % text
 	if bugs.strip_edges() != "": entry += "GEFUNDENE BUGS: %s\n" % bugs
 	entry += "====================================================\n\n"
-	
+
 	var file = FileAccess.open(file_path, FileAccess.READ_WRITE)
 	if not file: file = FileAccess.open(file_path, FileAccess.WRITE)
-	else: file.seek_end()
+	if not file:
+		# res:// ist in exportierten Builds nicht beschreibbar -> user://
+		file_path = "user://%s_Feedback.txt" % safe_name
+		file = FileAccess.open(file_path, FileAccess.READ_WRITE)
+		if not file: file = FileAccess.open(file_path, FileAccess.WRITE)
+	if not file:
+		push_warning("Feedback-Datei nicht schreibbar")
+		return
+	file.seek_end()
 	file.store_string(entry)
 	file.close()
 
