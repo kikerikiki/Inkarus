@@ -343,6 +343,7 @@ func _build_ui() -> void:
 	back.custom_minimum_size = Vector2(84, 84)
 	back.position = Vector2(16, 16)
 	back.focus_mode = Control.FOCUS_NONE
+	_flat_glyph(back)
 	back.pressed.connect(func() -> void:
 		SceneFade.change_scene("res://scenes/ui/level_select.tscn"))
 	ui.add_child(back)
@@ -360,10 +361,23 @@ func _build_ui() -> void:
 	restart.offset_top = -124
 	restart.offset_bottom = -20
 	restart.focus_mode = Control.FOCUS_NONE
+	_flat_glyph(restart)
 	restart.pressed.connect(restart_level)
 	ui.add_child(restart)
 
 	Ink.changed.connect(_on_ink_changed)
+
+## Glyph-Buttons (≡, ↺) als Tuschezeichen direkt auf dem Papier — der
+## Nine-Patch-Button aus dem Theme wird bei 84 px zum unleserlichen Klecks.
+func _flat_glyph(b: Button) -> void:
+	var empty := StyleBoxEmpty.new()
+	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+		b.add_theme_stylebox_override(st, empty)
+	b.add_theme_color_override("font_color", COLOR_INK)
+	b.add_theme_color_override("font_hover_color", COLOR_INK)
+	b.add_theme_color_override("font_pressed_color", COLOR_ACCENT)
+	b.add_theme_color_override("font_outline_color", Color(COLOR_PAPER, 0.9))
+	b.add_theme_constant_override("outline_size", 8)
 
 func _exit_tree() -> void:
 	if Ink.changed.is_connected(_on_ink_changed):
@@ -575,6 +589,8 @@ func _animate_throw(from: Vector2i, to: Vector2i) -> void:
 	squash.tween_property(player_sprite, "scale:y", absf(player_sprite.scale.y), 0.08)
 	var blob := _make_blob()
 	add_child(blob)
+	var trail := _make_trail(Color(COLOR_INK, 0.55), 0.05, 0.1)
+	blob.add_child(trail)
 	var a := grid.cell_center(from)
 	var b := grid.cell_center(to)
 	var mid := (a + b) * 0.5 + Vector2(0, -PuzzleGrid.CELL_SIZE * 1.2)
@@ -583,6 +599,7 @@ func _animate_throw(from: Vector2i, to: Vector2i) -> void:
 	var tw := create_tween()
 	tw.tween_method(fly, 0.0, 1.0, 0.2)
 	await tw.finished
+	_release_trail(trail)
 	blob.queue_free()
 
 func _animate_echo_fall(from: Vector2i, to: Vector2i) -> void:
@@ -611,13 +628,47 @@ func _animate_suck(from: Vector2i) -> void:
 	var n: Node2D = statue_nodes.get(from)
 	if n != null:
 		statue_nodes.erase(from)
+		var trail := _make_trail(Color(COLOR_ACCENT, 0.5), 0.03, 0.06, load(TARGET_TEX))
+		n.add_child(trail)
 		var tw := create_tween()
 		tw.set_parallel(true)
 		tw.tween_property(n, "position", player_node.position, 0.18)
 		tw.tween_property(n, "scale", Vector2(0.02, 0.02), 0.18)
 		tw.tween_property(n, "modulate:a", 0.4, 0.18)
 		await tw.finished
+		trail.top_level = true  # Skalierung/Alpha der Statue nicht erben
+		_release_trail(trail)
 		n.queue_free()
+
+## Tinten-Trail hinter bewegten Objekten (Wurfbogen, Rücksaug-Strom).
+## Partikel entstehen pro Ereignis, nie pro Frame.
+func _make_trail(color: Color, scale_min: float, scale_max: float,
+		tex: Texture2D = null) -> CPUParticles2D:
+	var p := CPUParticles2D.new()
+	p.texture = tex if tex != null else _blob_tex()
+	p.amount = 14
+	p.lifetime = 0.3
+	p.local_coords = false
+	p.direction = Vector2.ZERO
+	p.spread = 180.0
+	p.gravity = Vector2.ZERO
+	p.initial_velocity_min = 0.0
+	p.initial_velocity_max = 12.0
+	p.scale_amount_min = scale_min
+	p.scale_amount_max = scale_max
+	p.color = color
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1, 1, 1, 1))
+	ramp.set_color(1, Color(1, 1, 1, 0))
+	p.color_ramp = ramp
+	p.emitting = true
+	return p
+
+## Trail vom Träger lösen, ausklingen lassen, dann aufräumen.
+func _release_trail(trail: CPUParticles2D) -> void:
+	trail.reparent(self)
+	trail.emitting = false
+	get_tree().create_timer(0.4).timeout.connect(trail.queue_free)
 
 ## Fliegender Tintenklecks (Wurf/Fall) — ink.png auf ~30 px.
 func _make_blob() -> Sprite2D:

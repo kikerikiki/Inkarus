@@ -8,6 +8,58 @@
 [ext_resource type="FontFile" uid="uid://gs7jc3xstjim" path="res://addons/coldrock-theme/assets/fonts/playful.ttf" id="5_s88dg"]
 [ext_resource type="FontFile" uid="uid://dh440lpqvtwgn" path="res://addons/coldrock-theme/assets/fonts/clean-bold.ttf" id="6_1bs6c"]
 [ext_resource type="FontFile" uid="uid://c1dlup0fmw8t1" path="res://addons/coldrock-theme/assets/fonts/clean.ttf" id="7_a4axt"]
+[ext_resource type="Texture2D" path="res://textures/ui/Button.png" id="8_inkbtn"]
+
+[sub_resource type="StyleBoxTexture" id="SBT_ink_normal"]
+texture = ExtResource("8_inkbtn")
+region_rect = Rect2(40, 62, 366, 143)
+texture_margin_left = 32.0
+texture_margin_top = 26.0
+texture_margin_right = 32.0
+texture_margin_bottom = 40.0
+content_margin_left = 26.0
+content_margin_top = 13.0
+content_margin_right = 26.0
+content_margin_bottom = 24.0
+
+[sub_resource type="StyleBoxTexture" id="SBT_ink_hover"]
+texture = ExtResource("8_inkbtn")
+region_rect = Rect2(40, 62, 366, 143)
+modulate_color = Color(1.06, 1.06, 1.06, 1)
+texture_margin_left = 32.0
+texture_margin_top = 26.0
+texture_margin_right = 32.0
+texture_margin_bottom = 40.0
+content_margin_left = 26.0
+content_margin_top = 13.0
+content_margin_right = 26.0
+content_margin_bottom = 24.0
+
+[sub_resource type="StyleBoxTexture" id="SBT_ink_pressed"]
+texture = ExtResource("8_inkbtn")
+region_rect = Rect2(40, 62, 366, 143)
+modulate_color = Color(0.78, 0.78, 0.78, 1)
+texture_margin_left = 32.0
+texture_margin_top = 26.0
+texture_margin_right = 32.0
+texture_margin_bottom = 40.0
+content_margin_left = 26.0
+content_margin_top = 13.0
+content_margin_right = 26.0
+content_margin_bottom = 24.0
+
+[sub_resource type="StyleBoxTexture" id="SBT_ink_disabled"]
+texture = ExtResource("8_inkbtn")
+region_rect = Rect2(40, 62, 366, 143)
+modulate_color = Color(1, 1, 1, 0.45)
+texture_margin_left = 32.0
+texture_margin_top = 26.0
+texture_margin_right = 32.0
+texture_margin_bottom = 40.0
+content_margin_left = 26.0
+content_margin_top = 13.0
+content_margin_right = 26.0
+content_margin_bottom = 24.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_stq8r"]
 content_margin_left = 4.0
@@ -159,7 +211,17 @@ corner_detail = 6
 
 [resource]
 default_font = ExtResource("7_a4axt")
-default_font_size = 14
+default_font_size = 22
+Button/colors/font_color = Color(0.1, 0.09, 0.08, 1)
+Button/colors/font_hover_color = Color(0.1, 0.09, 0.08, 1)
+Button/colors/font_pressed_color = Color(0.05, 0.045, 0.04, 1)
+Button/colors/font_focus_color = Color(0.1, 0.09, 0.08, 1)
+Button/colors/font_disabled_color = Color(0.1, 0.09, 0.08, 0.45)
+Button/styles/normal = SubResource("SBT_ink_normal")
+Button/styles/hover = SubResource("SBT_ink_hover")
+Button/styles/pressed = SubResource("SBT_ink_pressed")
+Button/styles/disabled = SubResource("SBT_ink_disabled")
+Button/styles/focus = SubResource("SBT_ink_normal")
 HSlider/styles/grabber_area = SubResource("StyleBoxFlat_stq8r")
 HSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_cj60n")
 HSlider/styles/slider = SubResource("StyleBoxFlat_dy1wi")
@@ -189,8 +251,9 @@ InkMenuButton/constants/outline_size = 12
 InkMenuButton/styles/hover = SubResource("StyleBoxFlat_4nb47")
 InkMenuButton/styles/normal = SubResource("StyleBoxFlat_k2fgf")
 InkMenuButton/styles/pressed = SubResource("StyleBoxFlat_yf74i")
-Label/colors/font_color = Color(0.9019608, 0.90588236, 0.9098039, 1)
-Label/colors/font_outline_color = Color(0.015686275, 0.03137255, 0.0627451, 1)
+Label/colors/font_color = Color(0.1, 0.09, 0.08, 1)
+Label/colors/font_outline_color = Color(0.965, 0.945, 0.905, 0.9)
+Label/constants/outline_size = 7
 MonoFontLabel/base_type = &"Label"
 MonoFontLabel/font_sizes/font_size = 14
 MonoFontLabel/fonts/font = ExtResource("3_yf74i")
