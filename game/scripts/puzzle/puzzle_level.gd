@@ -22,8 +22,7 @@ const PLAYER_TEX := "res://textures/player/inky_idle.png"
 const STATUE_TEX := "res://textures/player/inky_dry.png"
 const STATUE_WET_TEX := "res://textures/player/HalfEcho.png"
 const BLOB_TEX := "res://textures/quirks/ink.png"
-const TARGET_TEX := "res://textures/quirks/circle_01.png"
-const POINT_TEX := "res://textures/quirks/circle_05.png"
+const TARGET_TEX := "res://textures/quirks/circle_01.png"  # Saug-Partikel
 
 ## Wird vom Level-Select gesetzt, bevor die Szene gewechselt wird.
 static var next_level_path: String = ""
@@ -43,6 +42,10 @@ var _elements: Array[Dictionary] = []
 var _puddles: Dictionary = {}
 # Gezeichnete Türen (Lauf C3): Vector2i -> DoorCell
 var _doors: Dictionary = {}
+# Ausgang mit gezeichnetem Rahmen + Erreichbarkeits-Glühen (Lauf C4)
+var _exit_cell_node: ExitCell
+# Platzierungspunkte ('o') — zeichnet das Board als Tintenringe
+var point_cells: Array[Vector2i] = []
 var player_node: Node2D
 var player_sprite: AnimatedSprite2D
 var statue_nodes: Dictionary = {}  # Vector2i -> Node2D
@@ -216,9 +219,11 @@ func _build_elements() -> void:
 					_doors[cell] = door
 				_:
 					if cell == data.exit_cell:
-						_add_element(holder, cell, "exit", theme_res.exit_open)
+						_exit_cell_node = ExitCell.new()
+						holder.add_child(_exit_cell_node)
+						_exit_cell_node.setup(cell, grid.cell_top_left(cell), theme_res)
 					elif ch == "o" and data.has_placement_points:
-						_add_element(holder, cell, "point", load(POINT_TEX))
+						point_cells.append(cell)
 
 func _add_element(holder: Node2D, cell: Vector2i, kind: String, tex: Texture2D) -> void:
 	var spr := Sprite2D.new()
@@ -252,15 +257,6 @@ func _fit_element(spr: Sprite2D, tex: Texture2D, kind: String, cell: Vector2i) -
 			var sc := cs / maxf(ts.x, ts.y)
 			spr.scale = Vector2(sc, sc)
 			spr.position = center
-		"exit":
-			var sc := cs * 0.95 / maxf(ts.x, ts.y)
-			spr.scale = Vector2(sc, sc)
-			spr.position = center
-		"point":
-			var sc := 26.0 / maxf(ts.x, ts.y)
-			spr.scale = Vector2(sc, sc)
-			spr.position = center
-			spr.modulate = Color(COLOR_INK, 0.45)
 		_:
 			var sc := cs / maxf(ts.x, ts.y)
 			spr.scale = Vector2(sc, sc)
@@ -287,6 +283,10 @@ func _refresh_elements() -> void:
 		(_puddles[cell] as PuddleCell).set_filled(state.filled.has(cell))
 	for cell: Vector2i in _doors:
 		(_doors[cell] as DoorCell).set_solid(PuzzleRules.is_solid(data, state, cell))
+	if _exit_cell_node != null:
+		var reachable := state.won or state.player == data.exit_cell \
+			or not PuzzleRules.pathfind(data, state, data.exit_cell).is_empty()
+		_exit_cell_node.set_reachable(reachable)
 
 static var _blob_cache: Texture2D
 static func _blob_tex() -> Texture2D:
@@ -315,20 +315,14 @@ func _build_ui() -> void:
 	budget_label.offset_top = 70
 	ui.add_child(budget_label)
 
-	var back := Button.new()
-	back.text = "≡"
-	back.add_theme_font_size_override("font_size", 40)
+	var back := GlyphButton.new("menu")
 	back.custom_minimum_size = Vector2(84, 84)
 	back.position = Vector2(16, 16)
-	back.focus_mode = Control.FOCUS_NONE
-	_flat_glyph(back)
 	back.pressed.connect(func() -> void:
 		SceneFade.change_scene("res://scenes/ui/level_select.tscn"))
 	ui.add_child(back)
 
-	var restart := Button.new()
-	restart.text = "↺"
-	restart.add_theme_font_size_override("font_size", 52)
+	var restart := GlyphButton.new("restart")
 	restart.custom_minimum_size = Vector2(104, 104)
 	restart.anchor_left = 0.5
 	restart.anchor_right = 0.5
@@ -338,24 +332,43 @@ func _build_ui() -> void:
 	restart.offset_right = 52
 	restart.offset_top = -124
 	restart.offset_bottom = -20
-	restart.focus_mode = Control.FOCUS_NONE
-	_flat_glyph(restart)
 	restart.pressed.connect(restart_level)
 	ui.add_child(restart)
 
 	Ink.changed.connect(_on_ink_changed)
 
-## Glyph-Buttons (≡, ↺) als Tuschezeichen direkt auf dem Papier — der
-## Nine-Patch-Button aus dem Theme wird bei 84 px zum unleserlichen Klecks.
-func _flat_glyph(b: Button) -> void:
-	var empty := StyleBoxEmpty.new()
-	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
-		b.add_theme_stylebox_override(st, empty)
-	b.add_theme_color_override("font_color", COLOR_INK)
-	b.add_theme_color_override("font_hover_color", COLOR_INK)
-	b.add_theme_color_override("font_pressed_color", COLOR_ACCENT)
-	b.add_theme_color_override("font_outline_color", Color(COLOR_PAPER, 0.9))
-	b.add_theme_constant_override("outline_size", 8)
+## Gezeichnete Tusche-Glyphen (Menü ≡, Restart ↺) statt Font-Zeichen (C4).
+class GlyphButton:
+	extends Button
+	var glyph := "menu"
+
+	func _init(p_glyph: String) -> void:
+		glyph = p_glyph
+		focus_mode = Control.FOCUS_NONE
+		var empty := StyleBoxEmpty.new()
+		for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+			add_theme_stylebox_override(st, empty)
+
+	func _draw() -> void:
+		var ink := PuzzleLevelScene.COLOR_ACCENT if is_pressed() else PuzzleLevelScene.COLOR_INK
+		var c := size * 0.5
+		match glyph:
+			"menu":
+				for i in 3:
+					var y := c.y + (float(i) - 1.0) * 11.0
+					var wob := WallPainter._hs(i, 3, 5) * 1.5
+					draw_line(Vector2(c.x - 15.0, y + wob), Vector2(c.x + 15.0, y - wob),
+						ink, 4.0, true)
+			"restart":
+				var r := 16.0
+				draw_arc(c, r, -PI * 0.35, PI * 1.25, 20, ink, 4.0, true)
+				var tip := c + Vector2.from_angle(-PI * 0.35) * r
+				var dir := Vector2.from_angle(-PI * 0.35 + PI * 0.5)
+				draw_colored_polygon(PackedVector2Array([
+					tip + dir * 7.0,
+					tip - dir * 5.0 + dir.orthogonal() * 6.0,
+					tip - dir * 5.0 - dir.orthogonal() * 6.0,
+				]), ink)
 
 func _exit_tree() -> void:
 	if Ink.changed.is_connected(_on_ink_changed):
@@ -407,6 +420,11 @@ func _reset_state() -> void:
 ## Ein Aufruf für "Zustand hat sich geändert": Overlay neu zeichnen und
 ## Element-Texturen (Tür/Platte/Pfütze) nachziehen.
 func _sync_board() -> void:
+	if state != null and not state.dead and not state.won:
+		board.update_targets(PuzzleRules.valid_throw_targets(data, state))
+	else:
+		var none: Array[Vector2i] = []
+		board.update_targets(none)
 	board.queue_redraw()
 	_refresh_elements()
 
@@ -845,42 +863,124 @@ class MiniInkbar:
 
 # ---------------------------------------------------------------- Zeichnung
 
-## Nur noch dynamische Overlays: Wurfziel-Vorschau (circle_01, dezent getönt)
-## und das Ablehnungs-Aufblitzen. Alles andere sind Sprites/Tiles.
-## Ein _draw-Aufruf, keine Allokationen pro Frame — neu gezeichnet wird nur
-## nach Zustandsänderungen.
+## Nur noch dynamische Overlays, alles gezeichnet (Lauf C4):
+## Wurfziel-Ringe (blühen beim Erscheinen kurz auf), statische
+## Platzierungspunkt-Ringe ('o') und der rote Ablehnungs-Klecks, der
+## wegtrocknet. Redraws nur bei Zustandswechseln und während der kurzen
+## Bloom-/Trocken-Tweens.
 class Board:
 	extends Node2D
 	var scene: PuzzleLevelScene
+	var _targets: Array[Vector2i] = []
+	var _bloom := 1.0
 	var _reject_cell := Vector2i(-1, -1)
-	var _reject_until_ms := 0
-	var _target_tex: Texture2D
+	var _reject_strength := 0.0
+	var _tw_bloom: Tween
+	var _tw_reject: Tween
 
-	func _ready() -> void:
-		_target_tex = load(PuzzleLevelScene.TARGET_TEX)
+	## Neue Wurfziel-Menge: bei Änderung blühen die Ringe einmal kurz auf.
+	func update_targets(t: Array[Vector2i]) -> void:
+		if t != _targets:
+			_targets = t
+			if _tw_bloom != null:
+				_tw_bloom.kill()
+			if not _targets.is_empty():
+				_bloom = 0.0
+				_tw_bloom = create_tween()
+				_tw_bloom.tween_method(func(v: float) -> void:
+					_bloom = v
+					queue_redraw(), 0.0, 1.0, 0.2)
+		queue_redraw()
 
+	## Roter Tintenklecks, der in ~0.28 s wegtrocknet.
 	func flash_reject(cell: Vector2i) -> void:
 		_reject_cell = cell
-		_reject_until_ms = Time.get_ticks_msec() + 160
-		queue_redraw()
-		get_tree().create_timer(0.18).timeout.connect(queue_redraw)
+		if _tw_reject != null:
+			_tw_reject.kill()
+		_tw_reject = create_tween()
+		_tw_reject.tween_method(func(v: float) -> void:
+			_reject_strength = v
+			queue_redraw(), 1.0, 0.0, 0.28)
 
 	func _draw() -> void:
 		var g := scene.grid
-		var d := scene.data
 		var s := scene.state
 		if s == null:
 			return
-		# Vorschau: gültige Wurfziele als dezente Tintenpunkte
+		# Platzierungspunkte: dünne, ruhige Tintenringe
+		for p in scene.point_cells:
+			draw_arc(g.cell_center(p), 8.5, 0.0, TAU, 22,
+				Color(PuzzleLevelScene.COLOR_INK, 0.4), 1.8, true)
+		# Wurfziele: Ring mit Aufblüh-Animation
 		if not s.dead and not s.won:
-			for t in PuzzleRules.valid_throw_targets(d, s):
-				var r := 11.0
-				if _target_tex != null:
-					draw_texture_rect(_target_tex,
-						Rect2(g.cell_center(t) - Vector2(r, r), Vector2(r, r) * 2.0),
-						false, Color(PuzzleLevelScene.COLOR_ACCENT, 0.55))
-				else:
-					draw_circle(g.cell_center(t), 6.0, Color(PuzzleLevelScene.COLOR_ACCENT, 0.30))
-		# Ablehnungs-Feedback
-		if _reject_cell.x >= 0 and Time.get_ticks_msec() < _reject_until_ms:
-			draw_rect(g.cell_rect(_reject_cell), Color(PuzzleLevelScene.COLOR_DANGER, 0.35))
+			var radius := lerpf(4.5, 10.0, _bloom)
+			var alpha := lerpf(0.95, 0.6, _bloom)
+			for t in _targets:
+				draw_arc(g.cell_center(t), radius, 0.0, TAU, 22,
+					Color(PuzzleLevelScene.COLOR_ACCENT, alpha), 2.2, true)
+		# Ablehnung: unregelmäßiger roter Klecks + zwei Spritzer
+		if _reject_strength > 0.0 and _reject_cell.x >= 0:
+			var c := g.cell_center(_reject_cell)
+			var pts := PackedVector2Array()
+			var n := 9
+			for i in n:
+				var ang := TAU * float(i) / float(n)
+				var rad := 13.0 + WallPainter._h01(_reject_cell.x, _reject_cell.y, i) * 9.0
+				pts.append(c + Vector2.from_angle(ang) * rad)
+			draw_colored_polygon(pts, Color(PuzzleLevelScene.COLOR_DANGER, 0.55 * _reject_strength))
+			for i in 2:
+				var off := Vector2(WallPainter._hs(_reject_cell.x, _reject_cell.y, 20 + i),
+					WallPainter._hs(_reject_cell.x, _reject_cell.y, 30 + i)) * 24.0
+				draw_circle(c + off, 3.5 * _reject_strength,
+					Color(PuzzleLevelScene.COLOR_DANGER, 0.45 * _reject_strength))
+
+## Ausgang: ParchmentOpen-Sprite in einem gezeichneten Tintenrahmen, mit
+## dezentem Glühen, sobald er für den Player erreichbar ist (Lauf C4).
+class ExitCell:
+	extends Node2D
+	var cell: Vector2i
+	var cs: float
+	var ink := Color(0.10, 0.09, 0.08)
+	var _reachable := false
+
+	func setup(p_cell: Vector2i, top_left: Vector2, p_theme: WorldTheme) -> void:
+		cell = p_cell
+		cs = PuzzleGrid.CELL_SIZE
+		position = top_left
+		ink = p_theme.wall_ink
+		var spr := Sprite2D.new()
+		var tex := p_theme.exit_open
+		if tex != null:
+			spr.texture = tex
+			var sc := cs * 0.82 / maxf(tex.get_size().x, tex.get_size().y)
+			spr.scale = Vector2(sc, sc)
+			spr.position = Vector2(cs, cs) * 0.5
+		add_child(spr)
+		queue_redraw()
+
+	func set_reachable(value: bool) -> void:
+		if _reachable != value:
+			_reachable = value
+			queue_redraw()
+
+	func _draw() -> void:
+		var center := Vector2(cs, cs) * 0.5
+		if _reachable:
+			# dezentes Glühen hinter dem Pergament
+			for i in 3:
+				draw_circle(center, cs * (0.32 + float(i) * 0.09),
+					Color(PuzzleLevelScene.COLOR_ACCENT, 0.10 - float(i) * 0.025))
+		# gezeichneter Rahmen: leicht wackelndes Rechteck, damit der Ausgang
+		# als Ziel liest und nicht als herumliegendes Objekt
+		var inset := 4.0
+		var corners := [
+			Vector2(inset, inset), Vector2(cs - inset, inset),
+			Vector2(cs - inset, cs - inset), Vector2(inset, cs - inset),
+		]
+		for i in 4:
+			var a: Vector2 = corners[i]
+			var b: Vector2 = corners[(i + 1) % 4]
+			var mid := a.lerp(b, 0.5) + (b - a).orthogonal().normalized() \
+				* WallPainter._hs(cell.x + i, cell.y, 9) * 1.8
+			var pts := PackedVector2Array([a, mid, b])
+			draw_polyline(pts, Color(ink, 0.85), 2.4, true)
