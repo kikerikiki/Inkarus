@@ -28,8 +28,10 @@ static var next_level_path: String = ""
 var data: PuzzleLevelData
 var state: PuzzleState
 var grid: PuzzleGrid
+var theme_res: WorldTheme
 
 var board: Board
+var wall_layer: TileMapLayer
 var player_node: Node2D
 var player_sprite: Sprite2D
 var statue_nodes: Dictionary = {}  # Vector2i -> Node2D
@@ -55,6 +57,10 @@ func _ready() -> void:
 # ---------------------------------------------------------------- Aufbau
 
 func _build_scene() -> void:
+	theme_res = WorldTheme.for_level(data.id)
+	_build_background()
+	_build_walls()
+
 	board = Board.new()
 	board.scene = self
 	add_child(board)
@@ -72,6 +78,68 @@ func _build_scene() -> void:
 	add_child(player_node)
 
 	_build_ui()
+
+## Welt-Hintergrund: mittiger Crop ohne Verzerrung (KEEP_ASPECT_COVERED).
+## mouse_filter IGNORE, sonst frisst das Control die Taps vor _unhandled_input.
+func _build_background() -> void:
+	var bg := TextureRect.new()
+	bg.texture = theme_res.background
+	bg.modulate = theme_res.background_modulate
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.size = Vector2(720, 1280)
+	add_child(bg)
+
+	if theme_res.field_paper != null:
+		var paper := TextureRect.new()
+		paper.texture = theme_res.field_paper
+		paper.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var margin := PuzzleGrid.CELL_SIZE * 0.35
+		paper.position = grid.cell_top_left(Vector2i.ZERO) - Vector2(margin, margin)
+		paper.size = Vector2(data.cols, data.rows) * PuzzleGrid.CELL_SIZE + Vector2(margin, margin) * 2.0
+		paper.clip_contents = true
+		add_child(paper)
+
+## Wände als TileMapLayer. Der Atlas kommt aus dem WorldTheme (4x4, 128 px,
+## Index = Verbindungs-Bitmaske N1/O2/S4/W8) — die Bitmaske wird hier einmal
+## beim Aufbau berechnet, danach ist die Layer statisch (keine Arbeit pro Frame).
+## Grafik 128 px, Zelle 72 px: die Layer wird skaliert, nie das Grid.
+func _build_walls() -> void:
+	var atlas := TileSetAtlasSource.new()
+	atlas.texture = theme_res.wall_atlas
+	atlas.texture_region_size = Vector2i(128, 128)
+	for i in 16:
+		atlas.create_tile(Vector2i(i % 4, i / 4))
+	var tile_set := TileSet.new()
+	tile_set.tile_size = Vector2i(128, 128)
+	tile_set.add_source(atlas, 0)
+	wall_layer = TileMapLayer.new()
+	wall_layer.tile_set = tile_set
+	var s := PuzzleGrid.CELL_SIZE / 128.0
+	wall_layer.scale = Vector2(s, s)
+	wall_layer.position = grid.cell_top_left(Vector2i.ZERO)
+	add_child(wall_layer)
+	for r in data.rows:
+		for c in data.cols:
+			var cell := Vector2i(c, r)
+			if data.at(cell) != "#":
+				continue
+			var mask := 0
+			if _is_wall(cell + Vector2i.UP):
+				mask |= 1
+			if _is_wall(cell + Vector2i.RIGHT):
+				mask |= 2
+			if _is_wall(cell + Vector2i.DOWN):
+				mask |= 4
+			if _is_wall(cell + Vector2i.LEFT):
+				mask |= 8
+			wall_layer.set_cell(cell, 0, Vector2i(mask % 4, mask / 4))
+
+## Nur echte Wandzellen im Grid verbinden — außerhalb zählt nicht, damit der
+## Feldrand eine gezeichnete Außenkante bekommt.
+func _is_wall(cell: Vector2i) -> bool:
+	return data.in_bounds(cell) and data.at(cell) == "#"
 
 func _build_ui() -> void:
 	ui = CanvasLayer.new()
@@ -522,12 +590,8 @@ class Board:
 		var g := scene.grid
 		var d := scene.data
 		var s := scene.state
-		draw_rect(Rect2(Vector2.ZERO, Vector2(720, 1280)), PuzzleLevelScene.COLOR_PAPER)
-		# Notizbuch-Linien
-		var y := 0.0
-		while y < 1280.0:
-			draw_line(Vector2(0, y), Vector2(720, y), PuzzleLevelScene.COLOR_PAPER_LINE, 1.0)
-			y += PuzzleGrid.CELL_SIZE
+		# Papier + Linien kommen vom Welt-Hintergrund (TextureRect),
+		# Wände von der TileMapLayer — hier nur noch dynamische Elemente.
 		if s == null:
 			return
 		for r in d.rows:
@@ -547,7 +611,7 @@ class Board:
 		var rect := g.cell_rect(cell)
 		match ch:
 			"#":
-				draw_rect(rect.grow(-1.0), PuzzleLevelScene.COLOR_INK)
+				pass  # Wände rendert die TileMapLayer
 			"x":
 				var m := 14.0
 				var a := rect.position + Vector2(m, m)
