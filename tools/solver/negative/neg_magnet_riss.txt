@@ -1,0 +1,8 @@
+# name: Negativ Magnet zerreisst die Statue
+# par: 0
+# ink: 1
+########
+#.....E#
+#.....##
+#m.S...#
+########

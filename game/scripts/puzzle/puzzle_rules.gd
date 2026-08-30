@@ -449,11 +449,22 @@ static func settle(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void
 			if pa.x != pb.x:
 				return pa.x < pb.x
 			return (a[1] as String) < (b[1] as String))
+		# Dünnes Papier bricht unter einer (trockenen) Statue — der Träger
+		# verschwindet dauerhaft, die Statue fällt in derselben Settle-Runde.
+		for cell: Vector2i in s.statues.keys():
+			var below_p := cell + DOWN
+			if data.at(below_p) == "p" \
+					and not s.used.has(PuzzleState.used_key(below_p, "p")):
+				s.used[PuzzleState.used_key(below_p, "p")] = true
+				events.append({"t": "paper_break", "at": below_p})
+				changed = true
 		for o: Array in objs:
 			var cell: Vector2i = o[0]
 			var kind: String = o[1]
 			if obj_at(s, cell) != kind:
 				continue
+			if (kind == "s" or kind == "w") and data.at(cell) == "c":
+				continue  # Kaffeefleck: Tinte klebt, Schwerkraft greift nicht
 			var below := cell + DOWN
 			if data.in_bounds(below) and (below == s.player or is_solid(data, s, below)):
 				continue

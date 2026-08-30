@@ -1,0 +1,9 @@
+# name: Negativ Eater frisst die Bruecke
+# par: 0
+# ink: 1
+##########
+#.......E#
+#.......##
+#S....o..#
+#...k....#
+##########

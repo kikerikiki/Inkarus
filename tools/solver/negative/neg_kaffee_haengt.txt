@@ -1,0 +1,11 @@
+# name: Negativ Kaffee faengt jedes Echo
+# par: 0
+# ink: 1
+# radius: 2
+#########
+#.S...DE#
+#.#######
+#c#######
+#.#######
+#P#######
+#########

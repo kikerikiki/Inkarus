@@ -1,0 +1,11 @@
+# name: Negativ Lampe trocknet den Schiebe-Klotz fest
+# par: 0
+# ink: 1
+# wet: on
+# wet_actions: 9
+# radius: 2
+#########
+#....l.E#
+#....o.##
+#S......#
+#########

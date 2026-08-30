@@ -1,0 +1,11 @@
+# name: Negativ Nass traegt nicht (Eater als Uhr)
+# par: 0
+# ink: 1
+# wet: on
+# wet_actions: 2
+# radius: 2
+#########
+#......E#
+#......##
+#k..S...#
+#########

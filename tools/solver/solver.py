@@ -639,9 +639,18 @@ def settle(d: Level, w: W):
         for cell in w.boulders:
             objs.append((cell, "o"))
         objs.sort(key=lambda t: (-t[0][1], t[0][0], t[1]))
+        # Duennes Papier bricht unter einer (trockenen) Statue — der Traeger
+        # verschwindet dauerhaft, die Statue faellt in derselben Settle-Runde.
+        for cell in list(w.statues):
+            below = (cell[0], cell[1] + 1)
+            if d.at(below) == "p" and (below, "p") not in w.used:
+                w.used.add((below, "p"))
+                changed = True
         for (cell, kind) in objs:
             if _obj_at(w, cell) != kind:
                 continue
+            if kind in ("s", "w") and d.at(cell) == "c":
+                continue  # Kaffeefleck: Tinte klebt, Schwerkraft greift nicht
             below = (cell[0], cell[1] + 1)
             if d.in_bounds(below) and (below == w.player or is_solid(d, w, below)):
                 continue

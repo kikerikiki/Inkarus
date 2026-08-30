@@ -1,0 +1,8 @@
+# name: Negativ Zahnluecke bindet das Budget
+# par: 0
+# ink: 1
+########
+#....#E#
+#....j.#
+#S...##.
+########

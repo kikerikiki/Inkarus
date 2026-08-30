@@ -1,0 +1,10 @@
+# name: Negativ Papier bricht unter Statue
+# par: 0
+# ink: 1
+########
+#.....E#
+#..o..##
+#S.....#
+###p####
+###x####
+########

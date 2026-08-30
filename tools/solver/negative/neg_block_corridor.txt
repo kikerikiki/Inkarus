@@ -1,0 +1,6 @@
+# name: Negativ Block im Korridor
+# par: 0
+# ink: 0
+#######
+#S.B.E#
+#######

@@ -1,0 +1,10 @@
+# name: Negativ Waage kippt unter dem Player
+# par: 0
+# ink: 0
+########
+#.....E#
+#.....##
+#S.....#
+#.<..>.#
+#......#
+########

@@ -1,0 +1,9 @@
+# name: Negativ Sperrzone loescht Trockenes
+# par: 0
+# ink: 1
+# wet: off
+#######
+#....E#
+#....##
+#S..f.#
+#######

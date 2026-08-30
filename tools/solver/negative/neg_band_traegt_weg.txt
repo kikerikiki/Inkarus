@@ -1,0 +1,9 @@
+# name: Negativ Band traegt die Statue weg
+# par: 0
+# ink: 1
+##########
+#.......E#
+#.......##
+#S...o...#
+#...]]]..#
+##########

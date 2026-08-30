@@ -1,0 +1,12 @@
+# name: Negativ Sticky Note traegt nur einmal
+# par: 0
+# ink: 0
+# radius: 2
+##########
+#.E......#
+#.#......#
+#S......i#
+###N######
+###.######
+###.######
+##########

@@ -1,0 +1,6 @@
+# name: Negativ Doppel-Lichtfalle
+# par: 0
+# ink: 0
+########
+#S.LL.E#
+########

@@ -1,0 +1,8 @@
+# name: Negativ Spikes zerstoeren Fallendes
+# par: 0
+# ink: 1
+#######
+#....E#
+#....##
+#S..^.#
+#######

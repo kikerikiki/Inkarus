@@ -1,0 +1,6 @@
+# name: Negativ Doppel-Zahnrad
+# par: 0
+# ink: 0
+########
+#S.GG.E#
+########

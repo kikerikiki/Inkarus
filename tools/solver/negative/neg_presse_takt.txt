@@ -1,0 +1,6 @@
+# name: Negativ Doppel-Presse
+# par: 0
+# ink: 0
+########
+#S.zz.E#
+########

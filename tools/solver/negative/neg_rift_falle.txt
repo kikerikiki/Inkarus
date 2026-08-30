@@ -1,0 +1,11 @@
+# name: Negativ Rift-Einbahn in die Grube
+# par: 0
+# ink: 0
+########
+#S.R..E#
+########
+#......#
+#.R....#
+#......#
+#......#
+########

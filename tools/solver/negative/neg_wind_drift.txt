@@ -1,0 +1,9 @@
+# name: Negativ Wind verweht den Wurf
+# par: 0
+# ink: 1
+# wind: 1
+#######
+#....E#
+#....##
+#S..x.#
+#######

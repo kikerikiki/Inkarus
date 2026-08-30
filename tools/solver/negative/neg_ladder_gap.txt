@@ -1,0 +1,9 @@
+# name: Negativ Leiter-Luecke
+# par: 0
+# ink: 0
+#######
+#.E...#
+#.##..#
+#H....#
+#H..S.#
+#######

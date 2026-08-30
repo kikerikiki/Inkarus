@@ -1,0 +1,11 @@
+# name: Negativ Klebestreifen frisst das Recycling
+# par: 0
+# ink: 1
+##########
+#........#
+#.......E#
+#.......##
+#S.......#
+###.######
+###t######
+##########
