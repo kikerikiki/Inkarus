@@ -8,12 +8,14 @@
   ein anderes Spiel. Eine saubere Neufassung (Sterne-Meilensteine,
   par-Serien, "Welt ohne Tod") wäre schnell gebaut — `GameState.changed`
   ist das Signal dafür — aber Halbgares sollte nicht mit.
-- **Player-Sprite ist ein einzelner Frame** (`inky_idle.png`, aus dem alten
-  IDLE-Spritesheet extrahiert) plus Squash/Stretch-Tweens. Die alten
-  Animationssheets (RUN/JUMP/...) liegen weiter unter `textures/sprites/`,
-  sind aber 9728×9728 px groß (allein IDLE importiert zu 90 MB!) und deshalb
-  vom Export ausgeschlossen. Wer echte Animationen will, sollte die Sheets
-  erst auf sinnvolle Größen bringen.
+- **Player-Animationen kommen aus generierten Strips** (Lauf A):
+  `tools/dev/make_player_anim.py` erzeugt `textures/player/anim/` aus den
+  Riesensheets. Die Originale (9728×9728) bleiben im Repo, aber vom Export
+  ausgeschlossen. Wer Frames/fps ändern will: Skript anpassen, neu laufen
+  lassen — nicht die Strips von Hand editieren.
+- **Die Wand-Autotiles sind Skript-Kompositionen** (`tools/dev/make_tiles.py`)
+  aus Kuraz-Rändern + Schraffur/Blobs — ein Behelf, bis handgezeichnete
+  16er-Atlanten existieren (siehe ART_INVENTORY "Fehlt").
 - **Kein "Undo-Verlauf"** über den Sofort-Reset hinaus — Zurücksaugen deckt
   den Einzelfehler ab, Reset den Rest; beides fühlt sich im Test ausreichend
   an.
@@ -54,24 +56,37 @@
 ## Android
 
 Export-Preset liegt als `game/export_presets.example.cfg` (die aktive Datei
-ist gitignored). Debug-Build wurde auf dieser Maschine erfolgreich gebaut:
-`build/inkarus-debug.apk` (~28 MB, arm64), Toolchain: Android SDK unter
-`%LOCALAPPDATA%\Android\Sdk`, JDK 17, Godot-Export-Templates 4.6.1,
+ist gitignored). Debug-Build nach Lauf A erneut gebaut:
+`build/inkarus-debug.apk` (42,7 MB, arm64 — vorher 27,5; die jetzt
+tatsächlich benutzte Grafik ist der Unterschied). Toolchain: Android SDK
+unter `%LOCALAPPDATA%\Android\Sdk`, JDK 17, Godot-Export-Templates 4.6.1,
 Debug-Keystore unter `%APPDATA%\Godot\keystores\debug.keystore`.
 Auf einem Gerät gelaufen ist er noch nicht (keins angeschlossen) —
 `adb install build/inkarus-debug.apk` ist der nächste Handgriff.
+Achtung: Der include_filter der Vorlage enthält jetzt auch
+`textures/player/anim/meta.json` — ohne die Datei hat der Player im Build
+nur den Fallback-Frame.
+
+## Nach Lauf A zusätzlich offen
+
+- **W2-Weltkarte fehlt** (levelbutton-Behelf), ebenso handgezeichnete
+  Wand-Atlanten und eine Pfützen-Grafik im Tusche-Stil — komplette Liste
+  in `docs/ART_INVENTORY.md` unter "Fehlt".
+- **wasser-Kacheln (20-px-Pixelart) beißen sich stilistisch** mit der
+  Tusche-Optik; skaliert + getönt ist es tragbar, aber ein Kandidat für
+  Kikis Zeichenliste.
+- Saug-Feedback (WARUM wurde ein Tap abgelehnt) ist weiterhin nur das rote
+  Blinken — unverändert aus Runde 1.
 
 ## Die drei Dinge, die ich als nächstes machen würde
 
-1. **Auf ein echtes Gerät** — APK installieren und die ersten fünf Level mit
-   Daumen spielen. Das Abnahmekriterium ("ohne Erklärung durch L1-5") ist
-   nur dort beweisbar. Insbesondere: fühlt sich die Tap-Kontextregel richtig
-   an oder braucht es Drag-to-throw?
-2. **Saug-Feedback polieren**: Reichweiten-Ring beim Antippen einer Statue
-   außerhalb der Reichweite + dezenter Hinweis, WARUM ein Tap abgelehnt
-   wurde (zu weit / keine Sichtlinie / kein Budget). Die Ablehnung ist
-   aktuell nur ein rotes Blinken.
-3. **Einen Level-Editor-Loop für Kiki**: `game/levels/*.txt` + `verify_all`
-   ist schon fast ein Editor — ein `tools/solver/new_level.py`, das eine
-   Vorlage anlegt, den Solver laufen lässt und par/ink einträgt, würde
-   Levelbau ohne mich möglich machen.
+1. **Auf ein echtes Gerät** — APK installieren, die ersten fünf Level mit
+   Daumen spielen und explizit die NEUE Optik prüfen: 60 fps halten,
+   Lesbarkeit der Schraffur-Wände auf kleinem Screen, Mini-Inkbar-Größe.
+2. **Lauf B starten** (`content/worlds-expansion` auf diesem Stand):
+   Nass/Trocken als Regel zurückholen, 12–14 Mechaniken doppelt
+   implementieren (puzzle_rules.gd + solver.py, Paritätspflicht), Welten
+   nach ART_INVENTORY aufbauen, 100 Level mit gemessener Kurve.
+3. **Kikis Zeichenliste abarbeiten lassen**: die "Fehlt"-Sektion in
+   ART_INVENTORY (W2-Karte, Wand-Atlanten, Pfütze, Wind-Anzeige) ist klein,
+   konkret und würde die letzten Behelfe ersetzen.

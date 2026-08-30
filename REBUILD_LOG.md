@@ -281,3 +281,127 @@ Kochrezept "neue Mechanik" und Regeländerungs-Checkliste mit Paritätspflicht),
 docs/LEVELS.md (40 Ideen-Zeilen), docs/OPEN.md (Risiken + die drei nächsten
 Schritte). Finaler Testlauf: Smoke 0 Fehler, Replay 40/40, Flow 0 Fehler,
 Parität GRÜN, verify_all 0 Fehler.
+
+---
+
+# Runde 2, Lauf A — Optik (Branch `art/asset-pass`)
+
+Auftrag: `agent_prompt_inkarus_runde2.md`, Lauf A. Keine Regel- und keine
+Leveländerung — verifiziert per Diff (levels/, puzzle_rules.gd, solver.py
+unangetastet) und per voller Testbatterie am Ende.
+
+## A0 — Inventur
+
+Alle 108 PNGs geöffnet und in `docs/ART_INVENTORY.md` erfasst (Maße, Typ,
+Inhalt, Verwendung, Zustand). Kernbefunde:
+
+- **Kein einziges echtes Autotile-Set im Repo.** Die Kuraz-Dateien sind
+  Einzelkacheln mit Tuschelinien-Rand, die "Wüsten-Tilesets" sind Collagen
+  ohne Raster. Konsequenz siehe A1.
+- Die Riesensheets unter `textures/sprites/` liegen exakt auf einem
+  512-px-Raster (per Skript verifiziert, `tools/dev/probe_sheets.py`);
+  IDLE allein hat 345 belegte Frames.
+- `backgroundInky.png` ist das mit Abstand beste Artwork im Repo (Logo+Figur).
+
+## A1 — Tiles, Hintergründe, WorldTheme
+
+- `tools/dev/make_tiles.py` **kompositiert** 16er-Autotile-Atlanten
+  (Bitmaske N/O/S/W) aus vorhandener Grafik — keine neue Kunst, nur
+  Neuzusammensetzung: W1 = Kuraz-Wellenrand + ausgedünnte Diagonal-Schraffur
+  (Papier scheint durch, "skizzierte Blöcke"), W2 = Ink_half-Tintenblobs auf
+  Papierton + gerader Rand ("massive Tintenblöcke"). Rand nur an Seiten ohne
+  Wand-Nachbar → saubere Kanten und Ecken.
+- `WorldTheme`-Resource (`themes/world_1.tres`, `world_2.tres`): Hintergrund,
+  Wand-Atlas und alle Element-Sprites pro Welt, nichts mehr im Level-Script
+  hartcodiert. Wände als **statische TileMapLayer** (einmal beim Aufbau
+  berechnet), Hintergrund als TextureRect mit `KEEP_ASPECT_COVERED`.
+- **Entscheidung W2-Kontrast:** Schwarze Tinte auf dunklem Holz war
+  unleserlich. Statt den Hintergrund aufzuhellen, spielt W2 jetzt auf einem
+  Papierblatt, das auf dem Schreibtisch liegt (`field_paper` im Theme) —
+  thematisch stimmig und löst das Problem vollständig.
+
+## A2 — Sprites statt Formen
+
+Tür (Door/DoorOpen), Druckplatte (flacheInkPlat mit 2 Zuständen: wach =
+gedrückt), tödliche Zelle (Spikes rot getönt in W1 / Radiergummi in W2),
+Pfütze (wasser_half; gefüllt: ink), Ausgang (ParchmentOpen),
+Platzierungspunkte (circle_05), Wurfvorschau (circle_01), Wurf-Klecks
+(ink.png), nasse Echo-Phase (HalfEcho → nach Trocknungs-Tween inky_dry).
+Elemente sind Sprite2D-Nodes, Zustandswechsel = Texturtausch. Das Board
+zeichnet nur noch Vorschau-Punkte und Ablehnungs-Flash. Elemente ohne Asset
+stehen in ART_INVENTORY unter "Fehlt" und bleiben gezeichnet.
+
+## A3 — Player-Animationen
+
+`tools/dev/make_player_anim.py` schneidet die 512er-Raster-Sheets, dünnt auf
+6–10 Frames aus, normalisiert über eine gemeinsame Bounding-Box (kein
+Zappeln zwischen Zuständen) und packt 96-px-Strips nach
+`textures/player/anim/` (+ meta.json). Der Player ist ein AnimatedSprite2D
+(idle/run/jump/fall/land/death), SpriteFrames werden zur Laufzeit gebaut.
+Animationen sind rein kosmetisch — Aktions-Tweens behalten ihre Dauer,
+längere Animationen werden abgeschnitten. Dabei gefangen: Die Grafik schaut
+nach links, `_facing`-Vorzeichen war ungespiegelt — **der Player lief seit
+Phase 1 rückwärts.** Originalsheets bleiben liegen, bleiben vom Export
+ausgeschlossen.
+
+## A4 — Neuer Rahmen
+
+- Titel: backgroundInky **vollständig** als Fit-Width-Band auf Tintengrund;
+  der Portrait-Vollcrop hätte Logo und Figur zerschnitten (ausprobiert,
+  verworfen).
+- Neue Weltauswahl (`world_select`): Karte pro Welt (NotebookTrials für W1;
+  für W2 existiert kein Kartenbild → levelbutton-Behelf, dokumentiert),
+  Name, Sterne-Fortschritt (ProgressFrame/Fill). Abdunkel-Darstellung für
+  gesperrte Welten ist gebaut, greift aber erst, wenn Lauf B die
+  Unlock-Regel verschärft (aktuell ist das erste Level jeder Welt frei).
+- Levelauswahl: levelbutton-Kacheln (150 px) mit Nummer + pokal-Sternen.
+  Alles unterhalb der oberen 15 %, Trefferflächen deutlich über 48 dp.
+- `SceneFade`-Autoload: 0.1 s aus + 0.1 s ein für alle Szenenwechsel,
+  Doppel-Tap-Schutz inklusive.
+- UiKit: Nine-Patch-Styleboxen aus Button.png/EndOfLvlBtn1.png. Stolperfalle:
+  Die PNGs haben große transparente Canvas-Ränder — ohne gemessenes
+  `region_rect` (Alpha-Bbox) rendert der Nine-Patch als dünner Streifen.
+
+## A5 — Level-Ende und Inkbar-Entscheidung
+
+Sieg-Overlay: EndOfLvlUI-Tintenpanel, Pokale (pokal fin; fehlende als dunkle
+Silhouette), helle Tusche-Buttons, Feedback-Link erhalten.
+
+**Inkbar-Entscheidung (gefordert im Auftrag):** Die Player-Transparenz
+bleibt die primäre Budget-Anzeige — sie IST der Pillar "das Echo ist ein
+Teil von dir". Die Inkbar-Grafik läuft als kleine dezente Leiste direkt
+unter dem Player mit (`MiniInkbar`, inkbar.png + inkbar_inside.png).
+Begründung: Transparenz kommuniziert das Gefühl, ist aber schlecht zählbar;
+die Mini-Leiste liefert die exakte Restmenge genau dort, wo der Blick
+ohnehin ist, ohne ein abgekoppeltes HUD-Element wiederzubeleben. Die
+Kopfzeile verlor dafür die Budget-Zahlen (Redundanz) und zeigt nur noch
+das Ziel.
+
+## A6 — Politur
+
+- Theme: Tinten-Schrift mit Papier-Outline projektweit (löst W2-Holz-
+  Kontrast), Standardfont 22 (clean.ttf aus dem Coldrock-Theme),
+  Tusche-Nine-Patch als globaler Button-Stil. Glyph-Buttons (≡/↺) flach
+  als Tuschezeichen — der Nine-Patch wird bei 84 px zum Klecks.
+- Wurfbogen-Trail und Rücksaug-Strom als CPUParticles2D (ink.png/circle_01),
+  Partikel entstehen pro Ereignis, nie pro Frame.
+- Performance strukturell: kein `_process` im Spielcode, TileMapLayer
+  statisch, Element-Sprites tauschen nur Texturen, Redraw nur nach
+  Zustandsänderung.
+
+## Abnahme Lauf A
+
+- verify_all: 40 Level + 5 Negativfälle, 0 Fehler. Parität: GRÜN (6×81
+  Zustände identisch). replay_all: 40/40. Smoke + Flow-Test: 0 Fehler.
+- Kein draw_rect/draw_circle mehr für Elemente mit Asset; verbleibende
+  Zeichnungen (Ablehnungs-Flash, Schloss-Symbol, Fallbacks) haben keins.
+- `docs/ART_INVENTORY.md`: alle 108 Dateien, jede als benutzt / Reserve B /
+  verworfen (mit Grund), plus "Fehlt"-Liste für Kiki.
+- Screenshots unter `docs/screenshots/` (Titel, Weltauswahl, Levelauswahl,
+  Level W1+W2, Level-Ende).
+- **Export-Filter repariert:** Die alte Vorlage schloss fast alle jetzt
+  benutzten Texturen aus — ein Export wäre ohne Grafik gewesen. Neue
+  Ausschlüsse nur noch: sprites/-Riesensheets, Achievements, tote Addons,
+  Test-Player-Frames; meta.json im include_filter. Android-Debug-Build
+  verifiziert: 42,7 MB (vorher 27,5 — die jetzt tatsächlich benutzte
+  Grafik ist der Unterschied; die 90-MB-Sheets bleiben draußen).
