@@ -35,7 +35,7 @@ var grid: PuzzleGrid
 var theme_res: WorldTheme
 
 var board: Board
-var wall_layer: TileMapLayer
+var wall_painter: WallPainter
 # Zustandsbehaftete Element-Sprites: {"cell", "kind", "sprite"} — einmal
 # gebaut, bei Zustandsänderung wird nur die Textur getauscht.
 var _elements: Array[Dictionary] = []
@@ -144,19 +144,29 @@ func _play_anim(anim_name: String) -> void:
 		player_sprite.play(anim_name)
 
 ## Welt-Hintergrund: mittiger Crop ohne Verzerrung (KEEP_ASPECT_COVERED).
-## mouse_filter IGNORE, sonst frisst das Control die Taps vor _unhandled_input.
+## Ohne Textur (z. B. Maschinen-Welt: kein Asset) trägt eine Farbfläche in
+## background_modulate. mouse_filter IGNORE, sonst frisst das Control die
+## Taps vor _unhandled_input.
 func _build_background() -> void:
-	var bg := TextureRect.new()
-	bg.texture = theme_res.background
-	bg.modulate = theme_res.background_modulate
-	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bg.size = Vector2(720, 1280)
-	add_child(bg)
+	if theme_res.background != null:
+		var bg := TextureRect.new()
+		bg.texture = theme_res.background
+		bg.modulate = theme_res.background_modulate
+		bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bg.size = Vector2(720, 1280)
+		add_child(bg)
+	else:
+		var solid := ColorRect.new()
+		solid.color = theme_res.background_modulate
+		solid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		solid.size = Vector2(720, 1280)
+		add_child(solid)
 
 	if theme_res.field_paper != null:
 		var paper := TextureRect.new()
 		paper.texture = theme_res.field_paper
+		paper.modulate = theme_res.field_paper_modulate
 		paper.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var margin := PuzzleGrid.CELL_SIZE * 0.35
@@ -165,45 +175,12 @@ func _build_background() -> void:
 		paper.clip_contents = true
 		add_child(paper)
 
-## Wände als TileMapLayer. Der Atlas kommt aus dem WorldTheme (4x4, 128 px,
-## Index = Verbindungs-Bitmaske N1/O2/S4/W8) — die Bitmaske wird hier einmal
-## beim Aufbau berechnet, danach ist die Layer statisch (keine Arbeit pro Frame).
-## Grafik 128 px, Zelle 72 px: die Layer wird skaliert, nie das Grid.
+## Wände zeichnet der WallPainter prozedural aus dem Weltstil — einmal beim
+## Aufbau, danach cached der CanvasItem. Keine Atlanten, keine Arbeit pro Frame.
 func _build_walls() -> void:
-	var atlas := TileSetAtlasSource.new()
-	atlas.texture = theme_res.wall_atlas
-	atlas.texture_region_size = Vector2i(128, 128)
-	for i in 16:
-		atlas.create_tile(Vector2i(i % 4, i / 4))
-	var tile_set := TileSet.new()
-	tile_set.tile_size = Vector2i(128, 128)
-	tile_set.add_source(atlas, 0)
-	wall_layer = TileMapLayer.new()
-	wall_layer.tile_set = tile_set
-	var s := PuzzleGrid.CELL_SIZE / 128.0
-	wall_layer.scale = Vector2(s, s)
-	wall_layer.position = grid.cell_top_left(Vector2i.ZERO)
-	add_child(wall_layer)
-	for r in data.rows:
-		for c in data.cols:
-			var cell := Vector2i(c, r)
-			if data.at(cell) != "#":
-				continue
-			var mask := 0
-			if _is_wall(cell + Vector2i.UP):
-				mask |= 1
-			if _is_wall(cell + Vector2i.RIGHT):
-				mask |= 2
-			if _is_wall(cell + Vector2i.DOWN):
-				mask |= 4
-			if _is_wall(cell + Vector2i.LEFT):
-				mask |= 8
-			wall_layer.set_cell(cell, 0, Vector2i(mask % 4, mask / 4))
-
-## Nur echte Wandzellen im Grid verbinden — außerhalb zählt nicht, damit der
-## Feldrand eine gezeichnete Außenkante bekommt.
-func _is_wall(cell: Vector2i) -> bool:
-	return data.in_bounds(cell) and data.at(cell) == "#"
+	wall_painter = WallPainter.new()
+	add_child(wall_painter)
+	wall_painter.setup(data, grid, theme_res)
 
 # ---------------------------------------------------------------- Elemente
 

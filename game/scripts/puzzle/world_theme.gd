@@ -1,20 +1,35 @@
 class_name WorldTheme
 extends Resource
 
-## Optik einer Welt — Hintergrund, Wand-Atlas und Element-Sprites.
+## Optik einer Welt — Hintergrund, Wandstil und Element-Sprites.
 ## Nur Darstellung: Nichts hier darf Zellgröße, Kollision oder Regeln
 ## beeinflussen. Das Grid bleibt die Wahrheit (PuzzleGrid/PuzzleRules).
 ##
-## wall_atlas: 4x4-Atlas, Kachel 128x128. Kachelindex = Verbindungs-Bitmaske
-## N=1, O=2, S=4, W=8 -> Atlas-Koordinate (index % 4, index / 4).
-## Erzeugt von tools/dev/make_tiles.py aus vorhandener Grafik.
+## Die Wände zeichnet WallPainter prozedural aus dem Wandstil-Parametersatz —
+## eine neue Welt ist eine neue .tres, kein neuer Code (Runde 3, Lauf C).
 
 @export var background: Texture2D
 @export var background_modulate: Color = Color.WHITE
-## Optionales Papierblatt hinter dem Spielfeld (z. B. Welt 2: das Puzzle liegt
-## als Blatt auf dem Schreibtisch). Null = Hintergrund ist selbst das Papier.
+## Optionales Papierblatt hinter dem Spielfeld (z. B. Schreibtisch: das Puzzle
+## liegt als Blatt auf dem Tisch). Null = Hintergrund ist selbst das Papier.
 @export var field_paper: Texture2D
-@export var wall_atlas: Texture2D
+@export var field_paper_modulate: Color = Color.WHITE
+
+@export_group("Wandstil")
+@export var wall_ink: Color = Color(0.10, 0.09, 0.08)
+@export var wall_line_width: float = 3.5
+## Amplitude der Wackellinie in px; 0 = harte gerade Kante.
+@export var wall_wobble: float = 1.5
+## Doppellinie mit Lücken (zweite, dünnere Linie leicht nach innen versetzt).
+@export var wall_line_double: bool = false
+## Nieten-Punkte an Richtungswechseln des Umrisses.
+@export var wall_corner_rivets: bool = false
+## 0=Schraffur 45°, 1=Wellenlinien, 2=Punktraster, 3=Diagonalstreifen,
+## 4=Korn, 5=keine. Deckung bleibt unter ~25 %, die Kante trägt.
+@export_enum("hatch", "waves", "dots", "stripes", "grain", "none")
+var wall_fill_pattern: int = 0
+@export var wall_fill_color: Color = Color(0.10, 0.09, 0.08, 0.45)
+@export var wall_fill_spacing: float = 14.0
 
 @export_group("Elemente")
 @export var deadly: Texture2D          ## tödliche Zelle (x)
