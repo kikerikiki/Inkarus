@@ -7,3 +7,4 @@ build/
 # OS
 Thumbs.db
 .DS_Store
+tools/solver/.curve_cache.json
