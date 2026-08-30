@@ -1035,7 +1035,7 @@ def metrics(d: Level, budget, length, dist, states):
     # slack: wie viele Aktionen beliebig, ohne Loesbarkeit zu verlieren
     slack = 0
     frontier = [start]
-    while slack < 6:
+    while slack < 5:
         nxt_frontier = []
         ok = True
         for state in frontier:
