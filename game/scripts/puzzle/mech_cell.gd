@@ -1,0 +1,228 @@
+class_name MechCell
+extends Node2D
+
+## Darstellung einer Mechanik-Zelle (Runde 3, Lauf D). Sprite, wo eins im
+## Repo liegt (ART_INVENTORY Reserve), sonst gezeichnet im Tusche-Stil des
+## Weltthemas. refresh(state) zieht zustandsabhängige Optik nach —
+## Regeln stecken ausschließlich in PuzzleRules.
+
+var ch := "."
+var cell: Vector2i
+var cs: float
+var ink := Color(0.10, 0.09, 0.08)
+var accent := Color(0.16, 0.30, 0.62)
+var data: PuzzleLevelData
+var _spr: Sprite2D
+var _open := false      # L/z/G: Takt-Phase
+var _used := false      # i/V/N/p/j: Einmal-Bit
+var _near := false      # h: Player angrenzend
+var _pan_offset := 0    # </>: -1 oben, 0 home, +1 unten
+
+const SPRITES := {
+	"H": "res://textures/quirks/ladder.png",
+	"R": "res://textures/quirks/Rift.png",
+	"N": "res://textures/quirks/StickyNote.png",
+	"c": "res://textures/quirks/CoffeeStain.png",
+	"l": "res://textures/quirks/DeskLamp.png",
+	"z": "res://textures/quirks/Press_Piston.png",
+	"p": "res://textures/quirks/ThinPaper.png",
+	"i": "res://textures/quirks/InkBehälter.png",
+	"L": "res://textures/quirks/redlamp.png",
+	"h": "res://textures/quirks/REDACTED_Platform.png",
+	"^": "res://textures/quirks/Spikes.png",
+}
+
+func setup(p_ch: String, p_cell: Vector2i, top_left: Vector2,
+		p_theme: WorldTheme, p_data: PuzzleLevelData) -> void:
+	ch = p_ch
+	cell = p_cell
+	cs = PuzzleGrid.CELL_SIZE
+	position = top_left
+	ink = p_theme.wall_ink
+	data = p_data
+	if SPRITES.has(ch):
+		_spr = Sprite2D.new()
+		var tex := load(SPRITES[ch]) as Texture2D
+		if tex != null:
+			_spr.texture = tex
+			var sc := cs * 0.86 / maxf(tex.get_size().x, tex.get_size().y)
+			_spr.scale = Vector2(sc, sc)
+			_spr.position = Vector2(cs, cs) * 0.5
+		add_child(_spr)
+	queue_redraw()
+
+## Zustandsabhängige Optik nachziehen.
+func refresh(s: PuzzleState) -> void:
+	var changed := false
+	match ch:
+		"L", "z":
+			var open_now := s.tick % 2 == 0
+			changed = open_now != _open
+			_open = open_now
+		"G":
+			var gopen := PuzzleRules.gear_open(data, s, cell)
+			changed = gopen != _open
+			_open = gopen
+		"i":
+			var u := s.used.has(PuzzleState.used_key(cell, "i"))
+			changed = u != _used
+			_used = u
+		"V":
+			var u2 := s.used.has(PuzzleState.used_key(cell, "V"))
+			changed = u2 != _used
+			_used = u2
+		"N":
+			var g := s.used.has(PuzzleState.used_key(cell, "gone"))
+			changed = g != _used
+			_used = g
+		"p":
+			var b := s.used.has(PuzzleState.used_key(cell, "p"))
+			changed = b != _used
+			_used = b
+		"j":
+			var f := s.used.has(PuzzleState.used_key(cell, "j"))
+			changed = f != _used
+			_used = f
+		"h":
+			var near := PuzzleRules.manhattan(s.player, cell) <= 1
+			changed = near != _near
+			_near = near
+		"a":
+			var sunk := s.filled.has(cell)
+			changed = sunk != _used
+			_used = sunk
+		"<", ">":
+			var pans := PuzzleRules.scale_pans(data, s)
+			if not pans.is_empty():
+				var pan: Vector2i = pans[0] if ch == "<" else pans[1]
+				var home := data.scale_l if ch == "<" else data.scale_r
+				var off := pan.y - home.y
+				changed = off != _pan_offset
+				_pan_offset = off
+		_:
+			pass
+	if changed:
+		queue_redraw()
+
+func _h(i: int) -> float:
+	return WallPainter._hs(cell.x, cell.y, i)
+
+func _draw() -> void:
+	var center := Vector2(cs, cs) * 0.5
+	match ch:
+		"L":
+			# Lichtfalle: offener Takt = blasse Lampe, gesperrter = roter Kegel
+			if _spr != null:
+				_spr.modulate = Color(1, 1, 1, 0.7) if _open else Color.WHITE
+			if not _open:
+				draw_rect(Rect2(3, 3, cs - 6, cs - 6), Color(0.85, 0.2, 0.15, 0.35))
+		"z":
+			# Presse: Kolben oben (offen) oder unten (gestampft)
+			if _spr != null:
+				_spr.position = Vector2(cs * 0.5, cs * (0.22 if _open else 0.62))
+			draw_line(Vector2(4, 2), Vector2(cs - 4, 2), ink, 3.0, true)
+		"G":
+			# Zahnrad: Kreis mit Zähnen; zu = Zähne im Weg (voll), offen = blass
+			var alpha := 0.35 if _open else 0.95
+			draw_arc(center, cs * 0.32, 0, TAU, 18, Color(ink, alpha), 3.0, true)
+			for i in 8:
+				var ang := TAU * float(i) / 8.0
+				var a := center + Vector2.from_angle(ang) * cs * 0.32
+				var b := center + Vector2.from_angle(ang) * cs * 0.44
+				draw_line(a, b, Color(ink, alpha), 3.0, true)
+		"j":
+			# Zahnlücke: Zahnrad mit Lücke; gefüllt = dunkler Kern
+			draw_arc(center, cs * 0.32, 0.5, TAU - 0.5, 16, Color(ink, 0.95), 3.0, true)
+			for i in 6:
+				var ang2 := 0.6 + (TAU - 1.2) * float(i) / 6.0
+				draw_line(center + Vector2.from_angle(ang2) * cs * 0.32,
+					center + Vector2.from_angle(ang2) * cs * 0.44, Color(ink, 0.95), 3.0, true)
+			if _used:
+				draw_circle(center, cs * 0.2, Color(ink, 0.9))
+		"i":
+			if _spr != null and _used:
+				var empty := load("res://textures/quirks/InkBehälterEmpty.png") as Texture2D
+				if empty != null:
+					_spr.texture = empty
+		"V":
+			# Tintensauger: Trichter, der nach dem Bezahlen voll ist
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(cs * 0.2, cs * 0.25), Vector2(cs * 0.8, cs * 0.25),
+				Vector2(cs * 0.5, cs * 0.75),
+			]), Color(ink, 0.85 if _used else 0.35))
+			draw_line(Vector2(cs * 0.5, cs * 0.7), Vector2(cs * 0.5, cs * 0.92), ink, 3.0, true)
+		"N":
+			if _spr != null:
+				_spr.visible = not _used
+		"p":
+			if _spr != null:
+				_spr.visible = not _used
+			if not _used:
+				draw_line(Vector2(2, cs - 4), Vector2(cs - 2, cs - 4), Color(ink, 0.6), 2.0, true)
+		"h":
+			if _spr != null:
+				_spr.modulate = Color(1, 1, 1, 1.0 if _near else 0.0)
+		"a":
+			# Sand: Körnung; versunkene Tinte = fester dunkler Sandblock
+			if _used:
+				draw_rect(Rect2(2, 2, cs - 4, cs - 4), Color(0.4, 0.3, 0.16, 0.9))
+				draw_rect(Rect2(2, 2, cs - 4, cs - 4), ink, false, 2.5)
+			for i in 10:
+				var px := 4.0 + WallPainter._h01(cell.x, cell.y, i * 2) * (cs - 8.0)
+				var py := 4.0 + WallPainter._h01(cell.x, cell.y, i * 2 + 1) * (cs - 8.0)
+				draw_circle(Vector2(px, py), 1.6, Color(0.65, 0.5, 0.25, 0.75))
+		"f":
+			# Sperrzone: rote Diagonal-Schraffur
+			var step := 9.0
+			var k := -cs
+			while k < cs:
+				draw_line(Vector2(maxf(0, k), maxf(0, -k)),
+					Vector2(minf(cs, k + cs), minf(cs, cs - k)),
+					Color(0.8, 0.2, 0.15, 0.4), 2.0, true)
+				k += step
+		"t":
+			# Klebestreifen: gelbes Band am Zellboden
+			draw_rect(Rect2(1, cs - 12, cs - 2, 10), Color(0.85, 0.75, 0.3, 0.7))
+			draw_line(Vector2(1, cs - 12), Vector2(cs - 1, cs - 12), Color(ink, 0.5), 1.5, true)
+		"m":
+			# Magnet: Hufeisen
+			draw_arc(center + Vector2(0, -3), cs * 0.26, PI, TAU, 14, Color(0.75, 0.2, 0.2), 5.0, true)
+			draw_line(center + Vector2(-cs * 0.26, -3), center + Vector2(-cs * 0.26, 8), Color(0.75, 0.2, 0.2), 5.0, true)
+			draw_line(center + Vector2(cs * 0.26, -3), center + Vector2(cs * 0.26, 8), accent, 5.0, true)
+		"[", "]":
+			# Förderband: Rollenlinie + Richtungspfeile
+			var y := cs * 0.5
+			draw_line(Vector2(2, y), Vector2(cs - 2, y), ink, 3.0, true)
+			var dirx := -1.0 if ch == "[" else 1.0
+			for i in 2:
+				var x0 := cs * (0.32 + 0.36 * float(i))
+				draw_line(Vector2(x0, y - 6 * 0.0 - 8), Vector2(x0 + dirx * 8.0, y - 8), Color(ink, 0.7), 2.0, true)
+				draw_line(Vector2(x0 + dirx * 8.0, y - 8), Vector2(x0 + dirx * 4.0, y - 13), Color(ink, 0.7), 2.0, true)
+		"l":
+			# Lampenkegel senkrecht nach unten (statisch bis zum Boden-Check
+			# beim Bau — Hindernisse ändern sich selten; dezent gehalten)
+			if _spr != null:
+				_spr.position = Vector2(cs * 0.5, cs * 0.35)
+			var depth := _cone_depth()
+			if depth > 0.0:
+				draw_colored_polygon(PackedVector2Array([
+					Vector2(cs * 0.35, cs * 0.6), Vector2(cs * 0.65, cs * 0.6),
+					Vector2(cs * 0.85, cs * 0.6 + depth), Vector2(cs * 0.15, cs * 0.6 + depth),
+				]), Color(1.0, 0.95, 0.6, 0.18))
+		"<", ">":
+			# Waagschale: Plattformlinie auf aktueller Höhe + Aufhängung
+			var py2 := cs * 0.5 + float(_pan_offset) * cs
+			draw_line(Vector2(4, py2), Vector2(cs - 4, py2), ink, 4.5, true)
+			draw_line(Vector2(cs * 0.5, py2), Vector2(cs * 0.5, py2 - cs * 0.4), Color(ink, 0.5), 2.0, true)
+		_:
+			pass
+
+func _cone_depth() -> float:
+	if data == null:
+		return cs * 2.0
+	var depth := 0
+	var cur := cell + Vector2i(0, 1)
+	while data.in_bounds(cur) and data.at(cur) != "#" and depth < 12:
+		depth += 1
+		cur += Vector2i(0, 1)
+	return float(depth) * cs

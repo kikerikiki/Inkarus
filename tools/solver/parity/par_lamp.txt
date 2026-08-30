@@ -1,0 +1,10 @@
+# name: Paritaet Lampe Redacted
+# par: 0
+# ink: 3
+# wet: on
+# wet_actions: 3
+########
+#..l..E#
+#......#
+#S...h.#
+########

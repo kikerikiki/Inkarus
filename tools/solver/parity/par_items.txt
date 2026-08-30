@@ -1,0 +1,8 @@
+# name: Paritaet Einmal-Zellen
+# par: 0
+# ink: 2
+# wet: on
+##########
+#S.iVtj.E#
+#..N.p.f.#
+##########

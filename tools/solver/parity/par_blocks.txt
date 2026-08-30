@@ -1,0 +1,8 @@
+# name: Paritaet Bloecke
+# par: 0
+# ink: 2
+########
+#......#
+#S.B.OE#
+#......#
+########

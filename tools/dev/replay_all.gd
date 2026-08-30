@@ -23,9 +23,7 @@ func _init() -> void:
 			print("FAIL %s: %s" % [id, data.error])
 			failures += 1
 			continue
-		var s := Rules.initial_state(data)
-		var pre: Array = []
-		Rules.settle(data, s, pre)
+		var s := Rules.initial_state(data)  # settelt bereits
 		var ok := true
 		for action: Array in entry["actions"]:
 			var kind: String = action[0]
@@ -33,6 +31,8 @@ func _init() -> void:
 			match kind:
 				"m":
 					ev = Rules.apply_move(data, s, int(action[1]))
+				"c":
+					ev = Rules.apply_climb(data, s, int(action[1]))
 				"t":
 					ev = Rules.apply_throw(data, s, Vector2i(int(action[1][0]), int(action[1][1])))
 				"s":

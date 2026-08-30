@@ -1,0 +1,11 @@
+# name: Paritaet Nass
+# par: 0
+# ink: 3
+# wet: on
+# wet_actions: 2
+########
+#......#
+#.S...E#
+#......#
+#..~...#
+########

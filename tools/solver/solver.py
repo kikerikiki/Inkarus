@@ -1,20 +1,29 @@
 #!/usr/bin/env python3
-"""Headless-Solver fuer Inkarus-Puzzle-Level.
+"""Headless-Solver fuer Inkarus-Puzzle-Level (Runde 3: volles Mechanik-Set).
 
-Spiegelt game/scripts/puzzle/puzzle_rules.gd 1:1 (Bresenham-Sichtlinie,
-Settle-Reihenfolge, Wurf-/Saug-Validierung). Wer dort eine Regel aendert,
-aendert sie auch hier — sonst luegt der Solver.
+Spiegelt game/scripts/puzzle/puzzle_rules.gd 1:1. Wer dort eine Regel aendert,
+aendert sie auch hier — sonst luegt der Solver. Paritaet: parity_check.py.
 
-BFS ueber den Zustandsraum (Player, Statuen, gefuellte Pfuetzen, Verbrauch):
-  - Aktionen: Schritt links/rechts (inkl. 1-Zellen-Stufe), Echo werfen,
-    Statue zuruecksaugen (nur Reichweite + Sichtlinie).
-  - par = kleinstes Budget B, mit dem das Level loesbar ist.
-  - Zusaetzlich: Laenge der kuerzesten Loesung in Aktionen und die Anzahl
-    unterschiedlicher Minimalloesungen. "Unterschiedlich" heisst: die Menge
-    der Wurfziele unterscheidet sich (unter allen kuerzesten Loesungen mit
-    Budget par). Zaehlung bricht bei 4 ab — relevant ist nur "<= 3".
+Zustand (Tupel, alles hashbar):
+  (player, statues, wet, filled, blocks, boulders, used, eaters, tick,
+   spent, dead, won)
+  - statues: frozenset Zellen (trockene Statuen)
+  - wet:     frozenset (Zelle, Restaktionen) — nasse Echos (D2)
+  - filled:  frozenset gefuellter Pfuetzen-/Sandzellen
+  - blocks:  frozenset Schiebebloecke 'B'
+  - boulders:frozenset Boulder 'O'
+  - used:    frozenset (Zelle, Tag) — Einmal-Bits: 'i' Fass geleert,
+             'V' Sauger bezahlt, 'N' Note scharf/weg, 'p' Papier gebrochen,
+             'j' Zahnluecke gefuellt
+  - eaters:  Tupel ((Zelle, Richtung), ...) sortiert
+  - tick:    Aktionszahl (im Key nur tick % 2 — der globale Takt)
 
-Aufruf: python solver.py <level.txt> [--json]
+End-of-Action-Pipeline (exakt diese Reihenfolge, gespiegelt in GDScript):
+  tick+1 -> Trocknen (wet-1) -> Ink Eater -> Foerderband -> Magnet ->
+  Presse -> Schwerkraft-Fixpunkt -> Lampe (Sofort-Trocknung) ->
+  Sticky-Note-Buchfuehrung -> Sieg-Check.
+
+Aufruf: python solver.py <level.txt> [--json] [--trace] [--metrics]
 """
 
 from __future__ import annotations
@@ -23,9 +32,6 @@ import json
 import sys
 from collections import deque
 from dataclasses import dataclass, field
-
-UP = (0, -1)
-DOWN = (0, 1)
 
 MAX_COLS = 10
 MAX_ROWS = 14
@@ -38,13 +44,25 @@ class Level:
     par: int = 0
     ink: int = 0
     radius: int = 3
+    wet_on: bool = False
+    wet_actions: int = 2
+    wind: int = 0
+    trap: tuple | None = None
     mechanics: list = field(default_factory=list)
     cols: int = 0
     rows: int = 0
-    lines: list = field(default_factory=list)   # Zeilen ohne 'S'
+    lines: list = field(default_factory=list)
     spawn: tuple = (-1, -1)
     exit_cell: tuple = (-1, -1)
     has_o: bool = False
+    rifts: list = field(default_factory=list)
+    lamps: list = field(default_factory=list)
+    magnets: list = field(default_factory=list)
+    scale_l: tuple | None = None
+    scale_r: tuple | None = None
+    start_blocks: frozenset = frozenset()
+    start_boulders: frozenset = frozenset()
+    start_eaters: tuple = ()
     error: str = ""
 
     def at(self, cell):
@@ -61,6 +79,11 @@ class Level:
         ch = "P" if group == 0 else "Q"
         return [(c, r) for r in range(self.rows) for c in range(self.cols)
                 if self.lines[r][c] == ch]
+
+    def rift_partner(self, cell):
+        if len(self.rifts) != 2:
+            return None
+        return self.rifts[1] if cell == self.rifts[0] else self.rifts[0]
 
 
 def parse(text: str, level_id: str) -> Level:
@@ -80,6 +103,15 @@ def parse(text: str, level_id: str) -> Level:
                 d.ink = int(value)
             elif key == "radius":
                 d.radius = int(value)
+            elif key == "wet":
+                d.wet_on = value == "on"
+            elif key == "wet_actions":
+                d.wet_actions = int(value)
+            elif key == "wind":
+                d.wind = int(value)
+            elif key == "trap":
+                x, _, y = value.partition(",")
+                d.trap = (int(x.strip()), int(y.strip()))
             elif key == "mechanics":
                 d.mechanics = [m.strip() for m in value.split(",")]
         elif not line.strip():
@@ -94,41 +126,76 @@ def parse(text: str, level_id: str) -> Level:
     if d.rows > MAX_ROWS or d.cols > MAX_COLS:
         d.error = f"Grid zu gross: {d.cols}x{d.rows}"
         return d
+    blocks, boulders, eaters = set(), set(), []
     for r, line in enumerate(grid_lines):
         if len(line) != d.cols:
             d.error = f"Zeile {r} hat Laenge {len(line)}, erwartet {d.cols}"
             return d
         chars = list(line)
         for c, ch in enumerate(chars):
+            cell = (c, r)
             if ch == "S":
                 if d.spawn[0] >= 0:
                     d.error = "mehr als ein Spawn"
                     return d
-                d.spawn = (c, r)
+                d.spawn = cell
                 chars[c] = "."
             elif ch == "E":
                 if d.exit_cell[0] >= 0:
                     d.error = "mehr als ein Exit"
                     return d
-                d.exit_cell = (c, r)
+                d.exit_cell = cell
             elif ch == "o":
                 d.has_o = True
-            elif ch not in ".#xPQDF~":
+            elif ch == "R":
+                d.rifts.append(cell)
+            elif ch == "l":
+                d.lamps.append(cell)
+            elif ch == "m":
+                d.magnets.append(cell)
+            elif ch == "<":
+                d.scale_l = cell
+            elif ch == ">":
+                d.scale_r = cell
+            elif ch == "B":
+                blocks.add(cell)
+                chars[c] = "."
+            elif ch == "O":
+                boulders.add(cell)
+                chars[c] = "."
+            elif ch == "k":
+                eaters.append((cell, 1))
+                chars[c] = "."
+            elif ch not in ".#xPQDF~iVHLRNa^clzpfGjmht[]<>":
                 d.error = f"unbekanntes Zeichen '{ch}' bei {c},{r}"
                 return d
         d.lines.append("".join(chars))
-    if d.spawn[0] < 0:
+    d.start_blocks = frozenset(blocks)
+    d.start_boulders = frozenset(boulders)
+    d.start_eaters = tuple(sorted(eaters))
+    if len(d.rifts) not in (0, 2):
+        d.error = "Rift braucht genau 2 Zellen"
+    elif (d.scale_l is None) != (d.scale_r is None):
+        d.error = "Waage braucht beide Schalen (< und >)"
+    elif d.spawn[0] < 0:
         d.error = "kein Spawn (S)"
     elif d.exit_cell[0] < 0:
         d.error = "kein Exit (E)"
     return d
 
 
-# Zustand: (player, statues frozenset, filled frozenset, spent, dead, won)
-# spent ist NICHT ableitbar: in x/aus dem Grid verlorene Statuen bleiben bezahlt.
+# ---------------------------------------------------------------- Zustand
 
 def initial_state(d: Level):
-    return (d.spawn, frozenset(), frozenset(), 0, False, False)
+    return (d.spawn, frozenset(), frozenset(), frozenset(), d.start_blocks,
+            d.start_boulders, frozenset(), d.start_eaters, 0, 0, False, False)
+
+
+def key_of(state):
+    (player, statues, wet, filled, blocks, boulders, used, eaters, tick,
+     spent, dead, won) = state
+    return (player, statues, wet, filled, blocks, boulders, used, eaters,
+            tick % 2, spent)
 
 
 def door_group(ch):
@@ -139,40 +206,151 @@ def plate_group(ch):
     return {"P": 0, "Q": 1}.get(ch, -1)
 
 
-def plate_pressed(d, player, statues, group):
-    for cell in d.plate_cells(group):
-        if player == cell or cell in statues:
+def ink_bonus(d, used):
+    return sum(1 for (cell, tag) in used if tag == "i")
+
+
+def budget_of(d, used):
+    return d.ink + ink_bonus(d, used)
+
+
+class W:
+    """Arbeitszustand (mutabel) waehrend einer Aktion."""
+
+    __slots__ = ("player", "statues", "wet", "filled", "blocks", "boulders",
+                 "used", "eaters", "tick", "spent", "dead", "won")
+
+    def __init__(self, state):
+        (self.player, statues, wet, filled, blocks, boulders, used, eaters,
+         self.tick, self.spent, self.dead, self.won) = state
+        self.statues = set(statues)
+        self.wet = dict(wet)
+        self.filled = set(filled)
+        self.blocks = set(blocks)
+        self.boulders = set(boulders)
+        self.used = set(used)
+        self.eaters = list(eaters)
+
+    def freeze(self):
+        return (self.player, frozenset(self.statues),
+                frozenset(self.wet.items()), frozenset(self.filled),
+                frozenset(self.blocks), frozenset(self.boulders),
+                frozenset(self.used), tuple(sorted(self.eaters)),
+                self.tick, self.spent, self.dead, self.won)
+
+
+# ---------------------------------------------------------------- Abfragen
+
+def scale_pans(d: Level, w: W):
+    """Aktuelle Waagschalen-Zellen (abgeleitet): die schwerere Seite haengt
+    eine Zelle tiefer. Gewicht = Player/Statue/nass/Block/Boulder in der
+    Schalen-Spalte auf Hoehe home-1 (steht auf gehobener/normaler Schale)
+    oder home (steht auf gesenkter Schale)."""
+    if d.scale_l is None:
+        return None, None
+
+    def weight(home):
+        wsum = 0
+        for dy in (-1, 0):
+            cell = (home[0], home[1] + dy)
+            if cell == w.player or cell in w.statues or cell in w.wet \
+                    or cell in w.blocks or cell in w.boulders:
+                wsum += 1
+        return wsum
+
+    wl, wr = weight(d.scale_l), weight(d.scale_r)
+    ly, ry = d.scale_l[1], d.scale_r[1]
+    if wl > wr:
+        ly, ry = ly + 1, ry - 1
+    elif wr > wl:
+        ly, ry = ly - 1, ry + 1
+    return (d.scale_l[0], ly), (d.scale_r[0], ry)
+
+
+def gear_open(d: Level, w: W, cell):
+    """Zahnrad: offen bei geradem Takt ODER wenn ein Objekt es verklemmt."""
+    if cell in w.statues or cell in w.wet or cell in w.blocks or cell in w.boulders:
+        return True
+    return w.tick % 2 == 0
+
+
+def is_solid(d: Level, w: W, cell):
+    ch = d.at(cell)
+    if ch in "#h":
+        return True
+    if cell in w.statues or cell in w.blocks or cell in w.boulders:
+        return True
+    if cell in w.wet:
+        return True  # nass = fest, mit Player-Ausnahmen in apply_move
+    if ch == "~" and cell in w.filled:
+        return True
+    if ch == "a" and cell in w.filled:
+        return True
+    if ch == "N":
+        return (cell, "gone") not in w.used
+    if ch == "p":
+        return (cell, "p") not in w.used  # gebrochen = weg
+    if ch == "j":
+        return (cell, "j") not in w.used  # gefuellt = offen
+    if ch == "L":
+        return w.tick % 2 == 1  # gesperrt bei ungeradem Takt
+    if ch == "z":
+        return w.tick % 2 == 1  # Stempel unten bei ungeradem Takt
+    if ch == "G":
+        return not gear_open(d, w, cell)
+    if ch == "V":
+        # Sauger ohne verfuegbares Budget: gesperrt
+        if (cell, "V") not in w.used and w.spent >= budget_of(d, w.used):
+            return True
+        return False
+    dg = door_group(ch)
+    if dg >= 0:
+        if plate_pressed(d, w, dg):
+            return False
+        return w.player != cell
+    if d.scale_l is not None:
+        pl, pr = scale_pans(d, w)
+        if cell == pl or cell == pr:
             return True
     return False
 
 
-def is_solid(d, player, statues, filled, cell):
-    ch = d.at(cell)
-    if ch == "#":
-        return True
-    if cell in statues:
-        return True
-    if ch == "~" and cell in filled:
-        return True
-    dg = door_group(ch)
-    if dg >= 0:
-        if plate_pressed(d, player, statues, dg):
-            return False
-        return player != cell
+def plate_pressed(d: Level, w: W, group):
+    for cell in d.plate_cells(group):
+        if w.player == cell or cell in w.statues or cell in w.blocks \
+                or cell in w.boulders:
+            return True
     return False
 
 
-def is_lethal(d, filled, cell):
+def is_lethal_for_player(d: Level, w: W, cell):
+    """Beim ENDEN eines Falls in dieser Zelle stirbt der Player."""
     ch = d.at(cell)
-    return ch == "x" or (ch == "~" and cell not in filled)
+    if ch == "x" or ch == "f":
+        return True
+    if ch == "~" and cell not in w.filled:
+        return True
+    return False
+
+
+def blocks_player_walk(d: Level, w: W, cell):
+    """Zellen, in die der Player nicht LAUFEN darf (kein Tod durch Taps)."""
+    ch = d.at(cell)
+    if is_lethal_for_player(d, w, cell):
+        return True
+    if ch == "a" and cell not in w.filled:
+        return False  # Sand: betretbar, aber er faellt durch (settle)
+    for (pos, _dir) in w.eaters:
+        if pos == cell:
+            return True  # in den Eater laufen gibt es nicht
+    return False
 
 
 def manhattan(a, b):
     return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
 
-def line_of_sight(d, player, statues, filled, a, b):
-    """Bresenham, exakt wie in puzzle_rules.gd (Endpunkte blocken nicht)."""
+def line_of_sight(d: Level, w: W, a, b):
     dx = abs(b[0] - a[0])
     dy = -abs(b[1] - a[1])
     sx = 1 if b[0] > a[0] else -1
@@ -181,7 +359,7 @@ def line_of_sight(d, player, statues, filled, a, b):
     cur = list(a)
     while True:
         cur_t = (cur[0], cur[1])
-        if cur_t != a and cur_t != b and is_solid(d, player, statues, filled, cur_t):
+        if cur_t != a and cur_t != b and is_solid(d, w, cur_t):
             return False
         if cur_t == b:
             break
@@ -195,199 +373,557 @@ def line_of_sight(d, player, statues, filled, a, b):
     return True
 
 
-def settle(d, player, statues, filled, spent):
-    """Schwerkraft-Fixpunkt. Gibt (player, statues, filled, dead) zurueck.
-    Reihenfolge exakt wie im Spiel: Statuen (unten zuerst), dann Player."""
-    statues = set(statues)
-    filled = set(filled)
+def on_ladder(d: Level, cell):
+    return d.at(cell) == "H"
+
+
+# ---------------------------------------------------------------- Objekte
+
+def _remove_obj(w: W, cell):
+    w.statues.discard(cell)
+    w.wet.pop(cell, None)
+    w.blocks.discard(cell)
+    w.boulders.discard(cell)
+
+
+def _obj_at(w: W, cell):
+    if cell in w.statues:
+        return "s"
+    if cell in w.wet:
+        return "w"
+    if cell in w.blocks:
+        return "b"
+    if cell in w.boulders:
+        return "o"
+    return None
+
+
+def _place_obj(w: W, cell, kind, wet_timer=0):
+    if kind == "s":
+        w.statues.add(cell)
+    elif kind == "w":
+        w.wet[cell] = wet_timer
+    elif kind == "b":
+        w.blocks.add(cell)
+    elif kind == "o":
+        w.boulders.add(cell)
+
+
+def drop_object(d: Level, w: W, cell, kind, wet_timer=0, throw_probe=False):
+    """Laesst ein Objekt ab `cell` fallen und wendet Lande-Regeln an.
+    Rueckgabe (status, zelle):
+      ("rest", pos)   — liegt; Objekt wurde platziert
+      ("fill", pos)   — Tinte hat Pfuetze/Sand gefuellt (w.filled ergaenzt)
+      ("gone", None)  — zerstoert/versunken (x/^/f/Rand, Block in ~/a)
+      ("invalid", None) — nur bei throw_probe: Flugbahn beruehrt E oder den
+        Player — so ein Wurf ist kein gueltiger Zug (Regel aus Runde 1).
+    Das Objekt ist waehrenddessen NICHT in den Mengen enthalten."""
+    ink = kind in ("s", "w")
+    pos = cell
+    guard = 0
+    while guard < 200:
+        guard += 1
+        ch = d.at(pos)
+        # Rift: Objekt faellt hinein -> erscheint am Partner
+        if ch == "R":
+            partner = d.rift_partner(pos)
+            if partner is not None and _obj_at(w, partner) is None \
+                    and partner != w.player and not is_solid(d, w, partner):
+                pos = partner
+                ch = d.at(pos)
+        if throw_probe and ch == "E":
+            return ("invalid", None)
+        if ch == "^" or ch == "x":
+            return ("invalid", None) if throw_probe else ("gone", None)
+        if ch == "~" and pos not in w.filled:
+            if ink:
+                w.filled.add(pos)
+                return ("fill", pos)
+            return ("gone", None)  # Block/Boulder versinkt spurlos
+        if ch == "a" and pos not in w.filled:
+            if ink:
+                w.filled.add(pos)
+                return ("fill", pos)
+            return ("gone", None)
+        if ch == "f" and kind == "s":
+            # Sperrzone loescht trockene Tinte; Nasses passiert/ruht
+            return ("invalid", None) if throw_probe else ("gone", None)
+        if ink and ch == "c":
+            break  # Kaffeefleck: Tinte bleibt kleben
+        below = (pos[0], pos[1] + 1)
+        if not d.in_bounds(below):
+            return ("invalid", None) if throw_probe else ("gone", None)
+        if below == w.player:
+            if throw_probe:
+                return ("invalid", None)
+            break
+        if is_solid(d, w, below):
+            break
+        pos = below
+    _place_obj(w, pos, kind, wet_timer)
+    return ("rest", pos)
+
+
+# ---------------------------------------------------------------- Pipeline
+
+def end_of_action(d: Level, w: W):
+    """Alles, was nach der eigentlichen Player-Aktion passiert."""
+    w.tick += 1
+    _dry_step(d, w)
+    _eater_step(d, w)
+    _belt_step(d, w)
+    _magnet_step(d, w)
+    _press_step(d, w)
+    settle(d, w)
+    if w.dead:
+        return
+    _lamp_step(d, w)
+    _note_step(d, w)
+    if not w.dead and w.player == d.exit_cell:
+        w.won = True
+
+
+def _dry_step(d: Level, w: W):
+    for cell in list(w.wet.keys()):
+        w.wet[cell] -= 1
+        if w.wet[cell] <= 0:
+            del w.wet[cell]
+            if d.at(cell) == "f":
+                pass  # in der Sperrzone getrocknet -> zerstoert (Budget weg)
+            else:
+                w.statues.add(cell)
+
+
+def _eater_step(d: Level, w: W):
+    new_eaters = []
+    for (pos, direction) in sorted(w.eaters):
+        moved = False
+        for dir_try in (direction, -direction):
+            target = (pos[0] + dir_try, pos[1])
+            below = (target[0], target[1] + 1)
+            obj = _obj_at(w, target)
+            # Eater laeuft auf festem Boden; Statuen/Nasses frisst er
+            if obj in ("s", "w"):
+                _remove_obj(w, target)
+                new_eaters.append((target, dir_try))
+                moved = True
+                break
+            if target == w.player:
+                w.dead = True
+                new_eaters.append((target, dir_try))
+                moved = True
+                break
+            if not is_solid(d, w, target) and d.in_bounds(target) \
+                    and (is_solid(d, w, below) or not d.in_bounds(below)):
+                new_eaters.append((target, dir_try))
+                moved = True
+                break
+        if not moved:
+            new_eaters.append((pos, direction))
+    w.eaters = new_eaters
+
+
+def _belt_step(d: Level, w: W):
+    """Objekte AUF Bandzellen (Objektzelle direkt ueber dem Band) rutschen
+    eine Zelle in Bandrichtung, in Bandrichtung abgearbeitet."""
+    moves = []
+    for r in range(d.rows):
+        for c in range(d.cols):
+            ch = d.lines[r][c]
+            if ch not in "[]":
+                continue
+            direction = -1 if ch == "[" else 1
+            above = (c, r - 1)
+            kind = _obj_at(w, above)
+            if kind is None:
+                continue
+            moves.append((above, direction, kind))
+    # rechtslaufende zuerst von rechts, linkslaufende von links
+    moves.sort(key=lambda m: -m[0][0] * m[1])
+    for (cell, direction, kind) in moves:
+        if _obj_at(w, cell) != kind:
+            continue
+        target = (cell[0] + direction, cell[1])
+        if target == w.player or is_solid(d, w, target) \
+                or not d.in_bounds(target):
+            continue
+        timer = w.wet.get(cell, 0)
+        _remove_obj(w, cell)
+        drop_object(d, w, target, kind, timer)  # Status egal: Band schiebt blind
+
+
+def _magnet_step(d: Level, w: W):
+    for magnet in d.magnets:
+        for (dx, dy) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            cur = (magnet[0] + dx, magnet[1] + dy)
+            while d.in_bounds(cur):
+                kind = _obj_at(w, cur)
+                if kind in ("s", "w"):
+                    if manhattan(cur, magnet) <= 1:
+                        _remove_obj(w, cur)  # zerrissen, Budget bleibt weg
+                    else:
+                        target = (cur[0] - dx, cur[1] - dy)
+                        timer = w.wet.get(cur, 0)
+                        _remove_obj(w, cur)
+                        _place_obj(w, target, kind, timer)
+                    break
+                if kind is not None or is_solid(d, w, cur) or cur == w.player:
+                    break
+                cur = (cur[0] + dx, cur[1] + dy)
+
+
+def _press_step(d: Level, w: W):
+    """Takt-Stempel: Presse 'z' UND Lichtfalle 'L' schlagen bei ungeradem
+    Takt zu — Tinte in der Zelle wird zerstoert, der Player stirbt."""
+    if w.tick % 2 != 1:
+        return
+    for r in range(d.rows):
+        for c in range(d.cols):
+            ch = d.lines[r][c]
+            if ch not in ("z", "L"):
+                continue
+            cell = (c, r)
+            if _obj_at(w, cell) in ("s", "w"):
+                _remove_obj(w, cell)
+            if w.player == cell:
+                w.dead = True
+
+
+def _lamp_step(d: Level, w: W):
+    for lamp in d.lamps:
+        cur = (lamp[0], lamp[1] + 1)
+        while d.in_bounds(cur):
+            if cur in w.wet:
+                del w.wet[cur]
+                if d.at(cur) == "f":
+                    pass  # trocken geworden in der Sperrzone -> weg
+                else:
+                    w.statues.add(cur)
+                break
+            if is_solid(d, w, cur):
+                break
+            cur = (cur[0], cur[1] + 1)
+
+
+def _note_step(d: Level, w: W):
+    """Sticky Note: scharf, sobald der Player draufsteht; weg, sobald er sie
+    (scharf) nicht mehr belegt."""
+    for r in range(d.rows):
+        for c in range(d.cols):
+            if d.lines[r][c] != "N":
+                continue
+            cell = (c, r)
+            if (cell, "gone") in w.used:
+                continue
+            standing = w.player == (c, r - 1)
+            if standing:
+                w.used.add((cell, "armed"))
+            elif (cell, "armed") in w.used:
+                w.used.add((cell, "gone"))
+
+
+# ---------------------------------------------------------------- Settle
+
+def settle(d: Level, w: W):
     guard = 0
     while guard < 300:
         guard += 1
         changed = False
-        for start in sorted(statues, key=lambda p: (-p[1], p[0])):
-            if start not in statues:
+        objs = []
+        for cell in w.statues:
+            objs.append((cell, "s"))
+        for cell in w.wet:
+            objs.append((cell, "w"))
+        for cell in w.blocks:
+            objs.append((cell, "b"))
+        for cell in w.boulders:
+            objs.append((cell, "o"))
+        objs.sort(key=lambda t: (-t[0][1], t[0][0], t[1]))
+        for (cell, kind) in objs:
+            if _obj_at(w, cell) != kind:
                 continue
-            pos = start
-            removed = False
-            while True:
-                below = (pos[0], pos[1] + 1)
-                if not d.in_bounds(below):
-                    statues.discard(start)
-                    removed = True
-                    changed = True
-                    break
-                if below == player:
-                    break
-                if is_solid(d, player, statues, filled, below):
-                    break
-                bch = d.at(below)
-                if bch == "x":
-                    statues.discard(start)
-                    removed = True
-                    changed = True
-                    break
-                if bch == "~" and below not in filled:
-                    statues.discard(start)
-                    filled.add(below)
-                    removed = True
-                    changed = True
-                    break
-                pos = below
-            if not removed and pos != start:
-                statues.discard(start)
-                statues.add(pos)
+            below = (cell[0], cell[1] + 1)
+            if d.in_bounds(below) and (below == w.player or is_solid(d, w, below)):
+                continue
+            timer = w.wet.get(cell, 0)
+            _remove_obj(w, cell)
+            if not d.in_bounds(below):
+                changed = True
+                continue
+            status, rest = drop_object(d, w, below, kind, timer)
+            if status != "rest" or rest != cell:
                 changed = True
         # Player fallen lassen
         moved = False
         while True:
-            below = (player[0], player[1] + 1)
-            if not d.in_bounds(below):
-                return player, frozenset(statues), frozenset(filled), True
-            if is_solid(d, player, statues, filled, below):
+            if on_ladder(d, w.player):
                 break
-            player = below
+            below = (w.player[0], w.player[1] + 1)
+            if not d.in_bounds(below):
+                w.dead = True
+                return
+            if is_solid(d, w, below):
+                break
+            w.player = below
             moved = True
-            if is_lethal(d, filled, player):
-                return player, frozenset(statues), frozenset(filled), True
+            pch = d.at(w.player)
+            if pch == "R":
+                partner = d.rift_partner(w.player)
+                if partner is not None and not is_solid(d, w, partner) \
+                        and _obj_at(w, partner) is None:
+                    w.player = partner
+                    pch = d.at(w.player)
+            if pch == "^" or is_lethal_for_player(d, w, w.player):
+                w.dead = True
+                return
         changed = changed or moved
         if not changed:
-            return player, frozenset(statues), frozenset(filled), False
-    return player, frozenset(statues), frozenset(filled), False
+            return
 
 
-def finish(d, player, statues, filled, spent):
-    player, statues, filled, dead = settle(d, player, statues, filled, spent)
-    won = (not dead) and player == d.exit_cell
-    return (player, statues, filled, spent, dead, won)
+# ---------------------------------------------------------------- Aktionen
 
-
-def apply_move(d, state, dx):
-    player, statues, filled, spent, dead, won = state
-    if dead or won:
+def apply_move(d: Level, state, dx):
+    w = W(state)
+    if w.dead or w.won:
         return None
-    t = (player[0] + dx, player[1])
+    t = (w.player[0] + dx, w.player[1])
     if not d.in_bounds(t):
         return None
-    if not is_solid(d, player, statues, filled, t):
-        if is_lethal(d, filled, t):
+    kind = _obj_at(w, t)
+    pushable = kind in ("w", "b", "o")
+    if pushable:
+        # In Gefahrzellen darf geschoben werden (das Objekt faellt hinein und
+        # drop_object regelt sein Schicksal) — nur Festes/Rand blockt.
+        target = (t[0] + dx, t[1])
+        if is_solid(d, w, target) or target == w.player \
+                or not d.in_bounds(target):
             return None
-        player = t
+        timer = w.wet.get(t, 0)
+        _remove_obj(w, t)
+        if kind == "o":
+            _roll_boulder(d, w, target, dx)
+        else:
+            drop_object(d, w, target, kind, timer)
+        w.player = t
+    elif not is_solid(d, w, t):
+        if blocks_player_walk(d, w, t):
+            return None
+        w.player = t
+        if d.at(t) == "R":
+            partner = d.rift_partner(t)
+            if partner is not None and not is_solid(d, w, partner) \
+                    and _obj_at(w, partner) is None:
+                w.player = partner
     else:
-        above = (player[0], player[1] - 1)
+        above = (w.player[0], w.player[1] - 1)
         t_up = (t[0], t[1] - 1)
         if not d.in_bounds(t_up):
             return None
-        if is_solid(d, player, statues, filled, above) or \
-           is_solid(d, player, statues, filled, t_up) or is_lethal(d, filled, t_up):
+        if t in w.wet:
+            return None  # auf ein nasses Echo steigt man nicht
+        if is_solid(d, w, above) or is_solid(d, w, t_up) \
+                or blocks_player_walk(d, w, t_up):
             return None
-        player = t_up
-    return finish(d, player, statues, filled, spent)
+        w.player = t_up
+    _enter_cell_effects(d, w)
+    if w.dead:
+        return None
+    end_of_action(d, w)
+    return w.freeze()
 
 
-def throw_outcome(d, state, t, budget):
-    player, statues, filled, spent, dead, won = state
-    if dead or won or spent >= budget:
+def apply_climb(d: Level, state, dy):
+    """Leiter: eine Zelle hoch/runter, wenn Start- oder Zielzelle Leiter ist."""
+    w = W(state)
+    if w.dead or w.won:
         return None
-    if not d.in_bounds(t) or t == player:
+    t = (w.player[0], w.player[1] + dy)
+    if not d.in_bounds(t):
         return None
-    if is_solid(d, player, statues, filled, t):
+    if not (on_ladder(d, w.player) or on_ladder(d, t)):
+        return None
+    if is_solid(d, w, t) or blocks_player_walk(d, w, t):
+        return None
+    w.player = t
+    if d.at(t) == "R":
+        partner = d.rift_partner(t)
+        if partner is not None and not is_solid(d, w, partner) \
+                and _obj_at(w, partner) is None:
+            w.player = partner
+    _enter_cell_effects(d, w)
+    if w.dead:
+        return None
+    end_of_action(d, w)
+    return w.freeze()
+
+
+def _enter_cell_effects(d: Level, w: W):
+    """Betreten-Effekte: Tintenfass, Tintensauger."""
+    cell = w.player
+    ch = d.at(cell)
+    if ch == "i" and (cell, "i") not in w.used:
+        w.used.add((cell, "i"))
+    elif ch == "V" and (cell, "V") not in w.used:
+        if w.spent >= budget_of(d, w.used):
+            return  # sollte durch is_solid nie passieren
+        w.used.add((cell, "V"))
+        w.spent += 1
+
+
+def _roll_boulder(d: Level, w: W, start, dx):
+    """Boulder rollt in Schubrichtung weiter, faellt Kanten hinab, bis er
+    ansteht oder verschwindet (x/^/~/a/f/Rand)."""
+    pos = start
+    guard = 0
+    while guard < 200:
+        guard += 1
+        status, rest = drop_object(d, w, pos, "o")
+        if status != "rest":
+            return
+        nxt = (rest[0] + dx, rest[1])
+        if not d.in_bounds(nxt) or is_solid(d, w, nxt) or nxt == w.player \
+                or _obj_at(w, nxt) is not None:
+            return
+        _remove_obj(w, rest)
+        pos = nxt
+
+
+def throw_outcome(d: Level, state, t):
+    """None = ungueltig, sonst ('fill'|'rest'|'jam', zelle, entry)."""
+    w = W(state)
+    if w.dead or w.won or w.spent >= budget_of(d, w.used):
+        return None
+    if not d.in_bounds(t) or t == w.player:
         return None
     ch = d.at(t)
-    if ch in ("E", "x"):
+    if ch == "j" and (t, "j") not in w.used:
+        # Zahnluecke: gueltiges Ziel, obwohl fest
+        if manhattan(w.player, t) > d.radius:
+            return None
+        if not line_of_sight(d, w, w.player, t):
+            return None
+        return ("jam", t, t)
+    if is_solid(d, w, t) or _obj_at(w, t) is not None:
+        return None
+    if ch in ("E", "x", "^"):
         return None
     if plate_group(ch) >= 0:
         return None
     if d.has_o and ch not in ("o", "~"):
         return None
-    if manhattan(player, t) > d.radius:
+    if manhattan(w.player, t) > d.radius:
         return None
-    if not line_of_sight(d, player, statues, filled, player, t):
+    if not line_of_sight(d, w, w.player, t):
         return None
-    if ch == "~" and t not in filled:
-        return ("fill", t)
-    pos = t
-    while True:
-        below = (pos[0], pos[1] + 1)
-        if not d.in_bounds(below):
-            return None
-        if below == player:
-            return None
-        if is_solid(d, player, statues, filled, below):
-            return ("rest", pos)
-        bch = d.at(below)
-        if bch in ("x", "E"):
-            return None
-        if bch == "~" and below not in filled:
-            return ("fill", below)
-        pos = below
+    # Wind: Drift um eine Zelle, wenn frei
+    entry = t
+    if d.wind != 0:
+        drift = (t[0] + d.wind, t[1])
+        if d.in_bounds(drift) and not is_solid(d, w, drift) \
+                and _obj_at(w, drift) is None and d.at(drift) not in ("E",) \
+                and drift != w.player:
+            entry = drift
+    ech = d.at(entry)
+    if ech == "~" and entry not in w.filled:
+        return ("fill", entry, entry)
+    kind = "w" if d.wet_on else "s"
+    timer = d.wet_actions + 1 if d.wet_on else 0
+    probe = W(state)
+    status, rest = drop_object(d, probe, entry, kind, timer, throw_probe=True)
+    if status == "fill":
+        return ("fill", rest, entry)
+    if status != "rest":
+        # invalid/gone: ein Wurf, der nichts hinterlaesst, ist kein Zug
+        return None
+    return ("rest", rest, entry)
 
 
-def apply_throw(d, state, t, budget):
-    out = throw_outcome(d, state, t, budget)
+def apply_throw(d: Level, state, t):
+    out = throw_outcome(d, state, t)
     if out is None:
         return None
-    player, statues, filled, spent, dead, won = state
-    kind, cell = out
-    if kind == "fill":
-        filled = filled | {cell}
-    else:
-        statues = statues | {cell}
-    return finish(d, player, statues, filled, spent + 1)
+    w = W(state)
+    kind, cell, entry = out
+    w.spent += 1
+    if kind == "jam":
+        w.used.add((cell, "j"))
+    elif kind == "fill":
+        w.filled.add(cell)
+    elif kind == "rest":
+        okind = "w" if d.wet_on else "s"
+        timer = d.wet_actions + 1 if d.wet_on else 0
+        drop_object(d, w, entry, okind, timer)
+    end_of_action(d, w)
+    return w.freeze()
 
 
-def can_suck(d, state, t):
-    player, statues, filled, spent, dead, won = state
-    if dead or won or t not in statues:
+def can_suck(d: Level, state, t):
+    w = W(state)
+    if w.dead or w.won:
         return False
-    if manhattan(player, t) > d.radius:
+    if t not in w.statues and t not in w.wet:
         return False
-    return line_of_sight(d, player, statues, filled, player, t)
+    if d.at(t) == "t":
+        return False  # Klebestreifen: festgeklebt
+    if manhattan(w.player, t) > d.radius:
+        return False
+    return line_of_sight(d, w, w.player, t)
 
 
-def apply_suck(d, state, t):
+def apply_suck(d: Level, state, t):
     if not can_suck(d, state, t):
         return None
-    player, statues, filled, spent, dead, won = state
-    return finish(d, player, statues - {t}, filled, spent - 1)
+    w = W(state)
+    _remove_obj(w, t)
+    w.spent -= 1
+    end_of_action(d, w)
+    return w.freeze()
 
 
-def successors(d, state, budget):
-    """Alle (aktion, folgezustand). aktion: ('m',dx) | ('t',cell) | ('s',cell)."""
+# ---------------------------------------------------------------- Suche
+
+def successors(d: Level, state, budget_cap=None):
+    """Alle (aktion, folgezustand). aktion:
+    ('m',dx) | ('c',dy) | ('t',cell) | ('s',cell).
+    budget_cap deckelt den PEAK-Verbrauch (par-Suche): Folgezustaende mit
+    spent > cap werden verworfen — auch wenn der Tintensauger sie erzeugt."""
     out = []
+    cap = budget_cap if budget_cap is not None else 10**9
+
+    def keep(action, nxt):
+        if nxt is not None and not nxt[10] and nxt[9] <= cap:
+            out.append((action, nxt))
+
     for dx in (-1, 1):
-        nxt = apply_move(d, state, dx)
-        if nxt is not None and not nxt[4]:
-            out.append((("m", dx), nxt))
-    player, statues, filled, spent, dead, won = state
-    if spent < budget:
+        keep(("m", dx), apply_move(d, state, dx))
+    for dy in (-1, 1):
+        keep(("c", dy), apply_climb(d, state, dy))
+    (player, statues, wet, filled, blocks, boulders, used, eaters, tick,
+     spent, dead, won) = state
+    if spent < cap:
         for r in range(d.rows):
             for c in range(d.cols):
-                t = (c, r)
-                nxt = apply_throw(d, state, t, budget)
-                if nxt is not None and not nxt[4]:
-                    out.append((("t", t), nxt))
-    for t in statues:
-        nxt = apply_suck(d, state, t)
-        if nxt is not None and not nxt[4]:
-            out.append((("s", t), nxt))
+                keep(("t", (c, r)), apply_throw(d, state, (c, r)))
+    for t in list(statues) + [cell for (cell, _tm) in wet]:
+        keep(("s", t), apply_suck(d, state, t))
     return out
 
 
-def key_of(state):
-    player, statues, filled, spent, dead, won = state
-    return (player, statues, filled, spent)
+def start_state(d: Level):
+    w = W(initial_state(d))
+    settle(d, w)
+    if not w.dead and w.player == d.exit_cell:
+        w.won = True
+    return w.freeze()
 
 
-def bfs(d, budget, max_states=400_000):
-    """Kuerzeste Loesung (in Aktionen) mit Budget-Deckel. Liefert
-    (laenge oder None, dist-dict fuer die Loesungszaehlung). Der BFS laeuft
-    nach dem ersten Sieg weiter, bis alle Ebenen < laenge fertig sind —
-    sonst waere die dist-Map fuer count_min_solutions unvollstaendig."""
-    start = finish(d, d.spawn, frozenset(), frozenset(), 0)
-    if start[4]:
-        return None, {}
-    if start[5]:
-        return 0, {key_of(start): 0}
+def bfs(d: Level, budget, max_states=400_000, collect=True):
+    start = start_state(d)
+    if start[10]:
+        return None, {}, 0
+    if start[11]:
+        return 0, {key_of(start): 0}, 1
     dist = {key_of(start): 0}
     q = deque([start])
     best = None
@@ -399,7 +935,7 @@ def bfs(d, budget, max_states=400_000):
         if best is not None and dcur >= best - 1:
             continue
         for _, nxt in successors(d, state, budget):
-            if nxt[5]:
+            if nxt[11]:
                 if best is None:
                     best = dcur + 1
                 continue
@@ -407,16 +943,12 @@ def bfs(d, budget, max_states=400_000):
             if k not in dist:
                 dist[k] = dcur + 1
                 q.append(nxt)
-    return best, dist
+    return best, (dist if collect else {}), len(dist)
 
 
-def count_min_solutions(d, budget, length, dist, cap=4, max_visits=200_000):
-    """Anzahl unterschiedlicher Loesungen unter allen kuerzesten Loesungen.
-    Zwei Loesungen gelten als gleich, wenn die Tinte am Ende an denselben
-    Stellen steckt (Statuen + gefuellte Pfuetzen im Gewinnzustand) — reine
-    Reihenfolge-Varianten desselben Aufbaus zaehlen nicht doppelt.
-    Bricht bei `cap` ab; relevant ist nur "<= 3"."""
-    start = finish(d, d.spawn, frozenset(), frozenset(), 0)
+def count_min_solutions(d: Level, budget, length, dist, cap=4,
+                        max_visits=200_000):
+    start = start_state(d)
     signatures = set()
     visits = 0
 
@@ -425,9 +957,9 @@ def count_min_solutions(d, budget, length, dist, cap=4, max_visits=200_000):
         if len(signatures) >= cap or visits > max_visits:
             return
         visits += 1
-        for action, nxt in successors(d, state, budget):
-            if nxt[5] and depth + 1 == length:
-                signatures.add((nxt[1], nxt[2]))
+        for _action, nxt in successors(d, state, budget):
+            if nxt[11] and depth + 1 == length:
+                signatures.add((nxt[1], nxt[2], nxt[3]))
                 if len(signatures) >= cap:
                     return
                 continue
@@ -440,12 +972,11 @@ def count_min_solutions(d, budget, length, dist, cap=4, max_visits=200_000):
     return len(signatures)
 
 
-def trace_solution(d, budget):
-    """Eine kuerzeste Loesung bei gegebenem Budget als Aktionsliste."""
-    start = finish(d, d.spawn, frozenset(), frozenset(), 0)
-    if start[4]:
+def trace_solution(d: Level, budget):
+    start = start_state(d)
+    if start[10]:
         return None
-    if start[5]:
+    if start[11]:
         return []
     dist = {key_of(start): (0, None, None)}
     q = deque([start])
@@ -453,7 +984,7 @@ def trace_solution(d, budget):
         state = q.popleft()
         dcur = dist[key_of(state)][0]
         for action, nxt in successors(d, state, budget):
-            if nxt[5]:
+            if nxt[11]:
                 path = [action]
                 k = key_of(state)
                 while k is not None:
@@ -469,7 +1000,118 @@ def trace_solution(d, budget):
     return None
 
 
-def solve(path: str) -> dict:
+# ---------------------------------------------------------------- Metriken
+
+def metrics(d: Level, budget, length, dist, states):
+    """depth/states/branch/slack fuer den Difficulty-Score (D4)."""
+    start = start_state(d)
+    # branch: durchschnittliche Zahl gueltiger Aktionen ueber eine Stichprobe
+    sample = 0
+    branch_sum = 0
+    seen = {key_of(start)}
+    q = deque([start])
+    while q and sample < 400:
+        state = q.popleft()
+        succ = successors(d, state, budget)
+        branch_sum += len(succ)
+        sample += 1
+        for _a, nxt in succ:
+            if nxt[11]:
+                continue
+            k = key_of(nxt)
+            if k not in seen:
+                seen.add(k)
+                q.append(nxt)
+    branch = branch_sum / max(1, sample)
+    # slack: wie viele Aktionen beliebig, ohne Loesbarkeit zu verlieren
+    slack = 0
+    frontier = [start]
+    while slack < 6:
+        nxt_frontier = []
+        ok = True
+        for state in frontier:
+            for _a, nxt in successors(d, state, budget):
+                if nxt[11]:
+                    continue
+                if not _solvable_from(d, nxt, budget):
+                    ok = False
+                    break
+                nxt_frontier.append(nxt)
+            if not ok:
+                break
+        if not ok or not nxt_frontier:
+            break
+        slack += 1
+        # Stichprobe deckeln, sonst explodiert die Front
+        frontier = nxt_frontier[:60]
+    return {"depth": length, "states": states, "branch": round(branch, 2),
+            "slack": slack}
+
+
+def _solvable_from(d: Level, state, budget, max_states=120_000):
+    if state[11]:
+        return True
+    dist = {key_of(state)}
+    q = deque([state])
+    while q:
+        if len(dist) > max_states:
+            return True  # zu gross zum Widerlegen -> optimistisch
+        cur = q.popleft()
+        for _a, nxt in successors(d, cur, budget):
+            if nxt[11]:
+                return True
+            k = key_of(nxt)
+            if k not in dist:
+                dist.add(k)
+                q.append(nxt)
+    return False
+
+
+def check_trap(d: Level, budget):
+    """Mindfuck-Check: der naheliegende erste Zug (Header trap) macht das
+    Level unloesbar oder kostet mindestens zwei Rettungs-Aktionen."""
+    if d.trap is None:
+        return None
+    start = start_state(d)
+    t = d.trap
+    cand = apply_throw(d, start, t)
+    if cand is None:
+        # Trap kann auch ein Lauf-/Kletterziel sein: bester Zug dorthin
+        for action, nxt in successors(d, start, budget):
+            if action[0] == "m" and nxt[0] == t:
+                cand = nxt
+                break
+    if cand is None:
+        return False
+    if not _solvable_from(d, cand, budget):
+        return True
+    base_len, _dist, _n = bfs(d, budget, collect=False)
+    trap_len = _shortest_from(d, cand, budget)
+    return trap_len is not None and base_len is not None \
+        and trap_len >= base_len + 1  # 1 Trap-Zug + >=2 Umweg
+
+
+def _shortest_from(d: Level, state, budget, max_states=200_000):
+    dist = {key_of(state): 0}
+    q = deque([state])
+    while q:
+        if len(dist) > max_states:
+            return None
+        cur = q.popleft()
+        dc = dist[key_of(cur)]
+        for _a, nxt in successors(d, cur, budget):
+            if nxt[11]:
+                return dc + 1
+            k = key_of(nxt)
+            if k not in dist:
+                dist[k] = dc + 1
+                q.append(nxt)
+    return None
+
+
+# ---------------------------------------------------------------- CLI
+
+def solve(path: str, with_metrics=False) -> dict:
     with open(path, encoding="utf-8") as f:
         text = f.read()
     level_id = path.replace("\\", "/").rsplit("/", 1)[-1].rsplit(".", 1)[0]
@@ -478,12 +1120,12 @@ def solve(path: str) -> dict:
         "id": d.id, "name": d.name, "par_header": d.par, "ink": d.ink,
         "radius": d.radius, "error": d.error, "solvable": False,
         "par_solver": None, "shortest": None, "min_solutions": None,
-        "no_echo_solvable": None,
+        "no_echo_solvable": None, "trap_ok": None,
     }
     if d.error:
         return result
     for budget in range(0, d.ink + 1):
-        length, dist = bfs(d, budget)
+        length, dist, states = bfs(d, budget)
         if budget == 0:
             result["no_echo_solvable"] = length is not None
         if length is not None:
@@ -491,6 +1133,10 @@ def solve(path: str) -> dict:
             result["par_solver"] = budget
             result["shortest"] = length
             result["min_solutions"] = count_min_solutions(d, budget, length, dist)
+            if d.trap is not None:
+                result["trap_ok"] = check_trap(d, budget)
+            if with_metrics:
+                result.update(metrics(d, budget, length, dist, states))
             break
     return result
 
@@ -501,7 +1147,7 @@ def main():
     if not args:
         print(__doc__)
         sys.exit(2)
-    r = solve(args[0])
+    r = solve(args[0], with_metrics="--metrics" in sys.argv)
     if "--trace" in sys.argv and r["solvable"]:
         d = parse(open(args[0], encoding="utf-8").read(), r["id"])
         for a in trace_solution(d, r["par_solver"]):
@@ -514,11 +1160,14 @@ def main():
         elif not r["solvable"]:
             print(f"{r['id']}: UNLOESBAR (Budget {r['ink']})")
         else:
+            extra = ""
+            if r.get("trap_ok") is not None:
+                extra = f"  trap={'OK' if r['trap_ok'] else 'VERFEHLT'}"
             print(f"{r['id']}: loesbar  par={r['par_solver']} (Header {r['par_header']})  "
                   f"ink={r['ink']}  kuerzeste Loesung={r['shortest']} Aktionen  "
                   f"Minimalloesungen={r['min_solutions']}"
                   f"{'+' if r['min_solutions'] >= 4 else ''}  "
-                  f"ohne Echos loesbar={r['no_echo_solvable']}")
+                  f"ohne Echos loesbar={r['no_echo_solvable']}{extra}")
     sys.exit(0)
 
 

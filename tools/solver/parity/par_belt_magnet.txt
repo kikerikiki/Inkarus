@@ -1,0 +1,10 @@
+# name: Paritaet Band und Magnet
+# par: 0
+# ink: 3
+# wet: on
+########
+#m....E#
+#......#
+#S.....#
+#.]][[.#
+########

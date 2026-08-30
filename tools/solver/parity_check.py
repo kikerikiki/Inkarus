@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Gegenstück zu tools/dev/parity_dump.gd: spielt dieselbe LCG-Aktionsfolge
-über den Python-Solver und vergleicht die Zustands-Keys mit dem Godot-Dump.
+"""Gegenstück zu tools/dev/parity_dump.gd (Runde 3: volles Mechanik-Set):
+spielt dieselbe LCG-Aktionsfolge über den Python-Solver und vergleicht die
+Zustands-Keys mit dem Godot-Dump. Der Key wird hier EXAKT im Format von
+PuzzleState.key() serialisiert (Godot-Array-Stringform, Vector2i "(x, y)").
 
 Ablauf:
   godot --headless --path game --script res://../tools/dev/parity_dump.gd
@@ -19,55 +21,84 @@ import solver  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TRACE = os.path.join(ROOT, "tools", "dev", "parity_trace.json")
 
-LEVELS = {
+LEVEL_DIRS = {
     "test_basic": os.path.join(ROOT, "game", "levels", "test_basic.txt"),
-    "neg1_walled_exit": os.path.join(ROOT, "tools", "solver", "negative", "neg1_walled_exit.txt"),
-    "neg2_tower_budget": os.path.join(ROOT, "tools", "solver", "negative", "neg2_tower_budget.txt"),
-    "neg3_door_no_plate": os.path.join(ROOT, "tools", "solver", "negative", "neg3_door_no_plate.txt"),
-    "neg4_double_puddle": os.path.join(ROOT, "tools", "solver", "negative", "neg4_double_puddle.txt"),
-    "neg5_useless_points": os.path.join(ROOT, "tools", "solver", "negative", "neg5_useless_points.txt"),
 }
+for neg in ["neg1_walled_exit", "neg2_tower_budget", "neg3_door_no_plate",
+            "neg4_double_puddle", "neg5_useless_points"]:
+    LEVEL_DIRS[neg] = os.path.join(ROOT, "tools", "solver", "negative", neg + ".txt")
+for par in ["par_wet", "par_ladder", "par_blocks", "par_takt", "par_rift_wind",
+            "par_belt_magnet", "par_sand", "par_items", "par_eater",
+            "par_scale", "par_lamp"]:
+    LEVEL_DIRS[par] = os.path.join(ROOT, "tools", "solver", "parity", par + ".txt")
+
 STEPS = 80
 
 
+def v2(cell) -> str:
+    return f"({cell[0]}, {cell[1]})"
+
+
+def arr(items) -> str:
+    return "[" + ", ".join(items) + "]"
+
+
+def arr_str(items) -> str:
+    """Godot stringifiziert String-Arrays MIT Anfuehrungszeichen."""
+    return "[" + ", ".join(f'"{i}"' for i in items) + "]"
+
+
 def key_of(state) -> str:
-    player, statues, filled, spent, dead, won = state
-    st = sorted(statues)
-    fi = sorted(filled)
-    return f"{player}|{st}|{fi}|{spent}"
+    (player, statues, wet, filled, blocks, boulders, used, eaters, tick,
+     spent, dead, won) = state
+    st = arr(v2(c) for c in sorted(statues))
+    we = arr_str(sorted(f"{v2(c)}:{t}" for (c, t) in wet))
+    fi = arr(v2(c) for c in sorted(filled))
+    bl = arr(v2(c) for c in sorted(blocks))
+    bo = arr(v2(c) for c in sorted(boulders))
+    us = arr_str(sorted(f"{c[0]},{c[1]}|{tag}" for (c, tag) in used))
+    ea = arr_str(sorted(f"{v2(pos)}:{d}" for (pos, d) in eaters))
+    return f"{v2(player)}|{st}|{we}|{fi}|{bl}|{bo}|{us}|{ea}|{tick % 2}|{spent}"
 
 
 def enumerate_actions(d, state):
     out = []
     for dx in (-1, 1):
         nxt = solver.apply_move(d, state, dx)
-        if nxt is not None and not nxt[4]:
+        if nxt is not None and not nxt[10]:
             out.append(("m", dx))
-    player, statues, filled, spent, dead, won = state
-    if spent < d.ink:
+    for dy in (-1, 1):
+        nxt = solver.apply_climb(d, state, dy)
+        if nxt is not None and not nxt[10]:
+            out.append(("c", dy))
+    (player, statues, wet, filled, blocks, boulders, used, eaters, tick,
+     spent, dead, won) = state
+    if spent < solver.budget_of(d, used):
         for r in range(d.rows):
             for c in range(d.cols):
                 t = (c, r)
-                if solver.throw_outcome(d, state, t, d.ink) is None:
+                if solver.throw_outcome(d, state, t) is None:
                     continue
-                nxt = solver.apply_throw(d, state, t, d.ink)
-                if nxt is not None and not nxt[4]:
+                nxt = solver.apply_throw(d, state, t)
+                if nxt is not None and not nxt[10]:
                     out.append(("t", t))
-    for t in sorted(statues, key=lambda p: (p[1], p[0])):
+    suckable = sorted(statues, key=lambda p: (p[1], p[0])) \
+        + sorted((c for (c, _t) in wet), key=lambda p: (p[1], p[0]))
+    for t in suckable:
         if not solver.can_suck(d, state, t):
             continue
         nxt = solver.apply_suck(d, state, t)
-        if nxt is not None and not nxt[4]:
+        if nxt is not None and not nxt[10]:
             out.append(("s", t))
     return out
 
 
 def trace(d) -> list[str]:
-    state = solver.finish(d, d.spawn, frozenset(), frozenset(), 0)
+    state = solver.start_state(d)
     keys = [key_of(state)]
     lcg = 42
     for _ in range(STEPS):
-        if state[4] or state[5]:
+        if state[10] or state[11]:
             break
         actions = enumerate_actions(d, state)
         if not actions:
@@ -76,8 +107,10 @@ def trace(d) -> list[str]:
         kind, arg = actions[lcg % len(actions)]
         if kind == "m":
             state = solver.apply_move(d, state, arg)
+        elif kind == "c":
+            state = solver.apply_climb(d, state, arg)
         elif kind == "t":
-            state = solver.apply_throw(d, state, arg, d.ink)
+            state = solver.apply_throw(d, state, arg)
         else:
             state = solver.apply_suck(d, state, arg)
         keys.append(key_of(state))
@@ -88,7 +121,7 @@ def main() -> int:
     with open(TRACE, encoding="utf-8") as f:
         godot_traces = json.load(f)
     failures = 0
-    for level_id, path in LEVELS.items():
+    for level_id, path in LEVEL_DIRS.items():
         d = solver.parse(open(path, encoding="utf-8").read(), level_id)
         if d.error:
             print(f"{level_id}: PARSE-FEHLER {d.error}")

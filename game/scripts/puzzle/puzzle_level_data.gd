@@ -13,12 +13,23 @@ var display_name: String = ""
 var par: int = 0
 var ink: int = 0
 var radius: int = 3
+var wet_on: bool = false
+var wet_actions: int = 2
+var wind: int = 0
 var mechanics: PackedStringArray = PackedStringArray()
 var cols: int = 0
 var rows: int = 0
 var spawn: Vector2i = Vector2i(-1, -1)
 var exit_cell: Vector2i = Vector2i(-1, -1)
 var has_placement_points: bool = false
+var rifts: Array[Vector2i] = []
+var lamps: Array[Vector2i] = []
+var magnets: Array[Vector2i] = []
+var scale_l: Vector2i = Vector2i(-1, -1)
+var scale_r: Vector2i = Vector2i(-1, -1)
+var start_blocks: Array[Vector2i] = []
+var start_boulders: Array[Vector2i] = []
+var start_eaters: Array[Vector2i] = []
 var error: String = ""
 
 # Grid als Array von Strings (eine Zeile pro Reihe); 'S' ist bereits zu '.'
@@ -50,10 +61,13 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 				"par": d.par = int(value)
 				"ink": d.ink = int(value)
 				"radius": d.radius = int(value)
+				"wet": d.wet_on = value == "on"
+				"wet_actions": d.wet_actions = int(value)
+				"wind": d.wind = int(value)
 				"mechanics":
 					for m in value.split(","):
 						d.mechanics.append(m.strip_edges())
-				_: pass  # unbekannte Keys sind erlaubt (vorwärtskompatibel)
+				_: pass  # unbekannte Keys sind erlaubt (z. B. trap — nur Solver)
 		elif line.strip_edges().is_empty():
 			continue
 		else:
@@ -73,33 +87,63 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 			return d
 		for c in d.cols:
 			var ch := line[c]
+			var cell := Vector2i(c, r)
 			match ch:
 				"S":
 					if d.spawn.x >= 0:
 						d.error = "Mehr als ein Spawnpunkt"
 						return d
-					d.spawn = Vector2i(c, r)
+					d.spawn = cell
 					line[c] = "."
 				"E":
 					if d.exit_cell.x >= 0:
 						d.error = "Mehr als ein Ausgang"
 						return d
-					d.exit_cell = Vector2i(c, r)
+					d.exit_cell = cell
 				"o":
 					d.has_placement_points = true
-				".", "#", "x", "P", "Q", "D", "F", "~":
+				"R":
+					d.rifts.append(cell)
+				"l":
+					d.lamps.append(cell)
+				"m":
+					d.magnets.append(cell)
+				"<":
+					d.scale_l = cell
+				">":
+					d.scale_r = cell
+				"B":
+					d.start_blocks.append(cell)
+					line[c] = "."
+				"O":
+					d.start_boulders.append(cell)
+					line[c] = "."
+				"k":
+					d.start_eaters.append(cell)
+					line[c] = "."
+				".", "#", "x", "P", "Q", "D", "F", "~", "i", "V", "H", "L", \
+				"N", "a", "^", "c", "z", "p", "f", "G", "j", "h", "t", "[", "]":
 					pass
 				_:
 					d.error = "Unbekanntes Zeichen '%s' bei %d,%d" % [ch, c, r]
 					return d
 		d._lines.append(line)
-	if d.spawn.x < 0:
+	if d.rifts.size() != 0 and d.rifts.size() != 2:
+		d.error = "Rift braucht genau 2 Zellen"
+	elif (d.scale_l.x >= 0) != (d.scale_r.x >= 0):
+		d.error = "Waage braucht beide Schalen (< und >)"
+	elif d.spawn.x < 0:
 		d.error = "Kein Spawnpunkt (S)"
 	elif d.exit_cell.x < 0:
 		d.error = "Kein Ausgang (E)"
 	elif d.ink <= 0 and d.par > 0:
 		d.error = "ink-Budget fehlt"
 	return d
+
+func rift_partner(cell: Vector2i) -> Vector2i:
+	if rifts.size() != 2:
+		return Vector2i(-1, -1)
+	return rifts[1] if cell == rifts[0] else rifts[0]
 
 func in_bounds(cell: Vector2i) -> bool:
 	return cell.x >= 0 and cell.x < cols and cell.y >= 0 and cell.y < rows

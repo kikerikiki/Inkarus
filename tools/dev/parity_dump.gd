@@ -1,8 +1,8 @@
 extends SceneTree
 
-## Regel-Paritäts-Dump: spielt auf jedem Testlevel eine deterministische
-## Aktionsfolge (LCG-gesteuert) über PuzzleRules und schreibt die
-## Zustands-Keys nach tools/dev/parity_trace.json.
+## Regel-Paritäts-Dump (Runde 3: volles Mechanik-Set): spielt auf jedem
+## Testlevel eine deterministische Aktionsfolge (LCG-gesteuert) über
+## PuzzleRules und schreibt die Zustands-Keys nach tools/dev/parity_trace.json.
 ## tools/solver/parity_check.py spielt exakt dieselbe Folge über den
 ## Python-Solver und vergleicht. Ungleich = Regeldrift = Solver lügt.
 ##
@@ -18,6 +18,17 @@ const LEVELS := [
 	"res://../tools/solver/negative/neg3_door_no_plate.txt",
 	"res://../tools/solver/negative/neg4_double_puddle.txt",
 	"res://../tools/solver/negative/neg5_useless_points.txt",
+	"res://../tools/solver/parity/par_wet.txt",
+	"res://../tools/solver/parity/par_ladder.txt",
+	"res://../tools/solver/parity/par_blocks.txt",
+	"res://../tools/solver/parity/par_takt.txt",
+	"res://../tools/solver/parity/par_rift_wind.txt",
+	"res://../tools/solver/parity/par_belt_magnet.txt",
+	"res://../tools/solver/parity/par_sand.txt",
+	"res://../tools/solver/parity/par_items.txt",
+	"res://../tools/solver/parity/par_eater.txt",
+	"res://../tools/solver/parity/par_scale.txt",
+	"res://../tools/solver/parity/par_lamp.txt",
 ]
 const STEPS := 80
 
@@ -36,9 +47,7 @@ func _init() -> void:
 	quit(0)
 
 func _trace(data: PuzzleLevelData) -> Array:
-	var s := Rules.initial_state(data)
-	var settle_ev: Array = []
-	Rules.settle(data, s, settle_ev)
+	var s := Rules.initial_state(data)  # settelt bereits
 	var keys: Array = [s.key()]
 	var lcg := 42
 	for step in STEPS:
@@ -51,13 +60,15 @@ func _trace(data: PuzzleLevelData) -> Array:
 		var pick: Array = actions[lcg % actions.size()]
 		match pick[0]:
 			"m": Rules.apply_move(data, s, pick[1])
+			"c": Rules.apply_climb(data, s, pick[1])
 			"t": Rules.apply_throw(data, s, pick[1])
 			"s": Rules.apply_suck(data, s, pick[1])
 		keys.append(s.key())
 	return keys
 
-## Gültige Aktionen in fester Reihenfolge: Züge, Würfe (zeilenweise),
-## Saugen (zeilenweise). Aktionen, die töten, zählen nicht (wie im Solver).
+## Gültige Aktionen in fester Reihenfolge: Züge, Klettern, Würfe
+## (zeilenweise), Saugen (Statuen dann Nasse, zeilenweise sortiert).
+## Aktionen, die töten, zählen nicht (exakt wie im Python-Gegenstück).
 func _enumerate(data: PuzzleLevelData, s: PuzzleState) -> Array:
 	var out: Array = []
 	for dx in [-1, 1]:
@@ -65,7 +76,12 @@ func _enumerate(data: PuzzleLevelData, s: PuzzleState) -> Array:
 		var ev := Rules.apply_move(data, probe, dx)
 		if not ev.is_empty() and not probe.dead:
 			out.append(["m", dx])
-	if s.spent < data.ink:
+	for dy in [-1, 1]:
+		var probe := s.clone()
+		var ev := Rules.apply_climb(data, probe, dy)
+		if not ev.is_empty() and not probe.dead:
+			out.append(["c", dy])
+	if s.spent < Rules.budget_of(data, s):
 		for r in data.rows:
 			for c in data.cols:
 				var t := Vector2i(c, r)
@@ -75,10 +91,12 @@ func _enumerate(data: PuzzleLevelData, s: PuzzleState) -> Array:
 				Rules.apply_throw(data, probe2, t)
 				if not probe2.dead:
 					out.append(["t", t])
-	var statue_cells: Array = s.statues.keys()
-	statue_cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
-		return a.y < b.y or (a.y == b.y and a.x < b.x))
-	for t: Vector2i in statue_cells:
+	var suckable: Array = s.statues.keys()
+	var wet_cells: Array = s.wet.keys()
+	wet_cells.sort_custom(_cell_less)
+	suckable.sort_custom(_cell_less)
+	suckable.append_array(wet_cells)
+	for t: Vector2i in suckable:
 		if not Rules.can_suck(data, s, t):
 			continue
 		var probe3 := s.clone()
@@ -86,3 +104,6 @@ func _enumerate(data: PuzzleLevelData, s: PuzzleState) -> Array:
 		if not probe3.dead:
 			out.append(["s", t])
 	return out
+
+static func _cell_less(a: Vector2i, b: Vector2i) -> bool:
+	return a.y < b.y or (a.y == b.y and a.x < b.x)

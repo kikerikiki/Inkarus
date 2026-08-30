@@ -50,7 +50,12 @@ var _exit_cell_node: ExitCell
 var point_cells: Array[Vector2i] = []
 var player_node: Node2D
 var player_sprite: AnimatedSprite2D
-var statue_nodes: Dictionary = {}  # Vector2i -> Node2D
+# Objekt-Nodes (Statuen/nasse Echos/Blöcke/Boulder), von _sync_objects aus dem
+# Zustand diff-synchronisiert: "kind:cell"-String -> Node2D
+var _obj_nodes: Dictionary = {}
+var _eater_nodes: Array = []
+# Mechanik-Zellen (Runde 3): Vector2i -> MechCell (Sprite oder gezeichnet)
+var _mechs: Dictionary = {}
 var ui: CanvasLayer
 var budget_label: Label
 var win_overlay: Control
@@ -227,6 +232,12 @@ func _build_elements() -> void:
 					holder.add_child(door)
 					door.setup(cell, grid.cell_top_left(cell), theme_res, data)
 					_doors[cell] = door
+				"i", "V", "H", "L", "R", "N", "a", "^", "c", "l", "z", "p", \
+				"f", "G", "j", "m", "h", "t", "[", "]", "<", ">":
+					var mech := MechCell.new()
+					holder.add_child(mech)
+					mech.setup(ch, cell, grid.cell_top_left(cell), theme_res, data)
+					_mechs[cell] = mech
 				_:
 					if cell == data.exit_cell:
 						_exit_cell_node = ExitCell.new()
@@ -293,6 +304,8 @@ func _refresh_elements() -> void:
 		(_puddles[cell] as PuddleCell).set_filled(state.filled.has(cell))
 	for cell: Vector2i in _doors:
 		(_doors[cell] as DoorCell).set_solid(PuzzleRules.is_solid(data, state, cell))
+	for cell: Vector2i in _mechs:
+		(_mechs[cell] as MechCell).refresh(state)
 	if _exit_cell_node != null:
 		var reachable := state.won or state.player == data.exit_cell \
 			or not PuzzleRules.pathfind(data, state, data.exit_cell).is_empty()
@@ -385,6 +398,8 @@ func _exit_tree() -> void:
 		Ink.changed.disconnect(_on_ink_changed)
 
 func _update_budget_ui() -> void:
+	# Tintenfässer können das Budget zur Laufzeit erhöhen
+	Ink.budget = PuzzleRules.budget_of(data, state)
 	Ink.report(state.spent)
 
 ## Vom Ink-Signal getrieben (Pillar: Budget am Player selbst — er wird blasser
@@ -412,14 +427,17 @@ func restart_level() -> void:
 ## alle dynamischen Nodes weg, fertig. Kein Ladebalken, keine Wartezeit.
 func _reset_state() -> void:
 	_busy = false
-	for n: Node in statue_nodes.values():
+	for n: Node in _obj_nodes.values():
 		n.queue_free()
-	statue_nodes.clear()
+	_obj_nodes.clear()
+	for n: Node in _eater_nodes:
+		n.queue_free()
+	_eater_nodes.clear()
 	if win_overlay != null:
 		win_overlay.queue_free()
 		win_overlay = null
 	state = PuzzleRules.initial_state(data)
-	player_node.position = grid.cell_center(data.spawn)
+	player_node.position = grid.cell_center(state.player)
 	player_sprite.modulate = Color.WHITE
 	_play_anim("idle")
 	_facing = 1
@@ -437,6 +455,7 @@ func _sync_board() -> void:
 		board.update_targets(none)
 	board.queue_redraw()
 	_refresh_elements()
+	_sync_objects()
 
 ## Die Quellgrafik schaut nach LINKS — Blick nach rechts (+1) heißt spiegeln.
 func _apply_facing() -> void:
@@ -472,8 +491,8 @@ func _on_tap(screen_pos: Vector2) -> void:
 	var cell := grid.world_to_cell(screen_pos)
 	if not grid.in_bounds(cell):
 		return
-	# 1. Statue zurücksaugen
-	if state.statues.has(cell):
+	# 1. Statue/nasses Echo zurücksaugen
+	if state.statues.has(cell) or state.wet.has(cell):
 		if PuzzleRules.can_suck(data, state, cell):
 			_face_towards(cell)
 			_run_events(PuzzleRules.apply_suck(data, state, cell))
@@ -503,17 +522,23 @@ func _reject(cell: Vector2i) -> void:
 
 # ---------------------------------------------------------------- Animation
 
-func _run_walk(moves: Array[int]) -> void:
+func _run_walk(moves: Array) -> void:
 	_busy = true
 	_run_walk_async(moves)
 
-func _run_walk_async(moves: Array[int]) -> void:
-	for dx in moves:
-		var ev := PuzzleRules.apply_move(data, state, dx)
+## Führt die Aktionsliste des Pathfindings aus: ["m", dx] oder ["c", dy].
+func _run_walk_async(moves: Array) -> void:
+	for action: Array in moves:
+		var ev: Array
+		if action[0] == "m":
+			ev = PuzzleRules.apply_move(data, state, action[1])
+			if not ev.is_empty():
+				_facing = action[1]
+				_apply_facing()
+		else:
+			ev = PuzzleRules.apply_climb(data, state, action[1])
 		if ev.is_empty():
 			break
-		_facing = dx
-		_apply_facing()
 		await _animate_events(ev)
 		if state.dead or state.won:
 			break
@@ -544,23 +569,26 @@ func _animate_events(events: Array) -> void:
 			"step_up":
 				_play_anim("jump")
 				await _tween_player_to(e["to"], 0.12)
+			"climb":
+				_play_anim("jump")
+				await _tween_player_to(e["to"], 0.11)
+			"teleport":
+				player_node.position = grid.cell_center(e["to"])
+				await get_tree().create_timer(0.06).timeout
 			"fall":
 				_play_anim("fall")
 				var cells: int = e["to"].y - e["from"].y
-				await _tween_player_to(e["to"], clampf(0.055 * cells, 0.05, 0.3))
+				await _tween_player_to(e["to"], clampf(0.055 * maxi(cells, 1), 0.05, 0.3))
 				_play_anim("land")
 			"throw":
 				await _animate_throw(e["from"], e["to"])
 			"echo_fall":
 				await _animate_echo_fall(e["from"], e["to"])
 			"statue":
-				_spawn_statue_node(e["at"])
+				_sync_objects()
 				await get_tree().create_timer(0.05).timeout
 			"fill":
 				var at: Vector2i = e["at"]
-				if e.has("from") and statue_nodes.has(e["from"]):
-					await _animate_statue_fall(e["from"], at)
-					_remove_statue_node(at)
 				if _puddles.has(at):
 					# Aufschlagstelle: leicht zur Herkunftsseite versetzt
 					var from_cell: Vector2i = e.get("from", at)
@@ -568,23 +596,18 @@ func _animate_events(events: Array) -> void:
 					(_puddles[at] as PuddleCell).fill_animated(impact)
 				_sync_board()
 				await get_tree().create_timer(0.25).timeout
-			"statue_fall":
-				await _animate_statue_fall(e["from"], e["to"])
-			"statue_lost":
-				if statue_nodes.has(e["from"]) and e.has("at") and e["at"] != e["from"]:
-					await _animate_statue_fall(e["from"], e["at"])
-					_remove_statue_node(e["at"])
-				else:
-					_remove_statue_node(e["from"])
-				await get_tree().create_timer(0.1).timeout
 			"suck":
 				await _animate_suck(e["from"])
+				_update_budget_ui()
+			"ink_pickup", "ink_drain":
 				_update_budget_ui()
 			"death":
 				await _animate_death()
 				return
 			"win":
 				_show_win()
+			_:
+				pass  # obj_fall/obj_gone/eaten/... deckt der Objekt-Resync ab
 		_sync_board()
 
 func _tween_player_to(cell: Vector2i, dur: float) -> void:
@@ -624,33 +647,22 @@ func _animate_echo_fall(from: Vector2i, to: Vector2i) -> void:
 	await tw.finished
 	blob.queue_free()
 
-func _animate_statue_fall(from: Vector2i, to: Vector2i) -> void:
-	var n: Node2D = statue_nodes.get(from)
-	if n == null:
-		return
-	statue_nodes.erase(from)
-	statue_nodes[to] = n
-	var cells := to.y - from.y
-	var tw := create_tween()
-	tw.tween_property(n, "position", grid.cell_center(to), clampf(0.045 * cells, 0.04, 0.25))
-	await tw.finished
-
 func _animate_suck(from: Vector2i) -> void:
 	# Pillar: sichtbarer Tintenstrom von der Statue zurück in den Player.
-	var n: Node2D = statue_nodes.get(from)
-	if n != null:
-		statue_nodes.erase(from)
-		var trail := _make_trail(Color(COLOR_ACCENT, 0.5), 0.03, 0.06, load(TARGET_TEX))
-		n.add_child(trail)
-		var tw := create_tween()
-		tw.set_parallel(true)
-		tw.tween_property(n, "position", player_node.position, 0.18)
-		tw.tween_property(n, "scale", Vector2(0.02, 0.02), 0.18)
-		tw.tween_property(n, "modulate:a", 0.4, 0.18)
-		await tw.finished
-		trail.top_level = true  # Skalierung/Alpha der Statue nicht erben
-		_release_trail(trail)
-		n.queue_free()
+	# Der Objekt-Node selbst verschwindet über den Resync; hier fliegt ein
+	# Geist-Klecks mit Trail zum Player.
+	var ghost := _make_blob()
+	ghost.position = grid.cell_center(from)
+	add_child(ghost)
+	var trail := _make_trail(Color(COLOR_ACCENT, 0.5), 0.03, 0.06, load(TARGET_TEX))
+	ghost.add_child(trail)
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(ghost, "position", player_node.position, 0.18)
+	tw.tween_property(ghost, "modulate:a", 0.3, 0.18)
+	await tw.finished
+	_release_trail(trail)
+	ghost.queue_free()
 
 ## Tinten-Trail hinter bewegten Objekten (Wurfbogen, Rücksaug-Strom).
 ## Partikel entstehen pro Ereignis, nie pro Frame.
@@ -701,33 +713,88 @@ func _fit_bottom(spr: Sprite2D, tex: Texture2D, target_h: float) -> void:
 	spr.scale = Vector2(sc, sc)
 	spr.position = Vector2(0, PuzzleGrid.CELL_SIZE * 0.5 - target_h * 0.5)
 
-func _spawn_statue_node(cell: Vector2i) -> void:
+# ---------------------------------------------------------------- Objekt-Resync
+
+## Diff-Synchronisation aller Objekt-Nodes (Statuen "s", nasse Echos "w",
+## Schiebeblöcke "b", Boulder "o") mit dem Regelzustand. Neue Objekte poppen
+## ein, verschwundene faden aus, gleiche Zellen bleiben unangetastet.
+## Damit brauchen die 20+ Mechaniken keine eigenen Animationspfade.
+func _sync_objects() -> void:
+	if state == null:
+		return
+	var desired: Dictionary = {}
+	for cell: Vector2i in state.statues:
+		desired["s:%s" % cell] = [cell, "s"]
+	for cell: Vector2i in state.wet:
+		desired["w:%s" % cell] = [cell, "w"]
+	for cell: Vector2i in state.blocks:
+		desired["b:%s" % cell] = [cell, "b"]
+	for cell: Vector2i in state.boulders:
+		desired["o:%s" % cell] = [cell, "o"]
+	for key: String in _obj_nodes.keys():
+		if not desired.has(key):
+			var n: Node2D = _obj_nodes[key]
+			_obj_nodes.erase(key)
+			var tw := create_tween()
+			tw.tween_property(n, "modulate:a", 0.0, 0.15)
+			tw.finished.connect(n.queue_free)
+	for key: String in desired:
+		if _obj_nodes.has(key):
+			continue
+		var cell: Vector2i = desired[key][0]
+		var kind: String = desired[key][1]
+		var n := _make_object_node(kind)
+		n.position = grid.cell_center(cell)
+		add_child(n)
+		_obj_nodes[key] = n
+		n.scale = Vector2(0.6, 0.6)
+		var tw := create_tween()
+		tw.tween_property(n, "scale", Vector2.ONE, 0.12) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# Ink Eater aus dem Zustand
+	while _eater_nodes.size() < state.eaters.size():
+		var en := _make_object_node("k")
+		add_child(en)
+		_eater_nodes.append(en)
+	while _eater_nodes.size() > state.eaters.size():
+		(_eater_nodes.pop_back() as Node).queue_free()
+	for i in state.eaters.size():
+		var e: Array = state.eaters[i]
+		var node: Node2D = _eater_nodes[i]
+		var target: Vector2 = grid.cell_center(e[0])
+		if node.position.distance_to(target) > 1.0:
+			var tw2 := create_tween()
+			tw2.tween_property(node, "position", target, 0.12)
+		node.scale.x = absf(node.scale.x) * float(e[1])
+
+func _make_object_node(kind: String) -> Node2D:
 	var n := Node2D.new()
 	var spr := Sprite2D.new()
-	# "Nass"-Phase ist rein visuell: frisch geworfen ist das Echo der helle
-	# HalfEcho, nach dem Trocknungs-Tween wird es die inky_dry-Statue.
-	_fit_bottom(spr, load(STATUE_WET_TEX) as Texture2D, PuzzleGrid.CELL_SIZE * 0.9)
+	match kind:
+		"s":
+			_fit_bottom(spr, load(STATUE_TEX) as Texture2D, PuzzleGrid.CELL_SIZE * 0.95)
+		"w":
+			# nasses Echo: heller HalfEcho, bläulich — trocknet sichtbar via
+			# Resync (w-Node weg, s-Node da)
+			_fit_bottom(spr, load(STATUE_WET_TEX) as Texture2D, PuzzleGrid.CELL_SIZE * 0.85)
+			n.modulate = Color(0.55, 0.62, 0.9, 0.9)
+		"b":
+			_fit_bottom(spr, load("res://textures/quirks/MoveAbleScribblew.png") as Texture2D,
+				PuzzleGrid.CELL_SIZE * 0.4)
+		"o":
+			var tex := load("res://textures/quirks/ink.png") as Texture2D
+			spr.texture = tex
+			if tex != null:
+				var sc := PuzzleGrid.CELL_SIZE * 0.85 / float(tex.get_height())
+				spr.scale = Vector2(sc, sc)
+		"k":
+			var ktex := load("res://textures/quirks/InkEater.png") as Texture2D
+			spr.texture = ktex
+			if ktex != null:
+				var ksc := PuzzleGrid.CELL_SIZE * 0.9 / float(ktex.get_height())
+				spr.scale = Vector2(ksc, ksc)
 	n.add_child(spr)
-	n.position = grid.cell_center(cell)
-	add_child(n)
-	statue_nodes[cell] = n
-	n.scale = Vector2(0.6, 0.6)
-	n.modulate = Color(0.35, 0.42, 0.75, 0.85)
-	var tw := create_tween()
-	tw.set_parallel(true)
-	tw.tween_property(n, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(n, "modulate", Color.WHITE, 0.7)
-	tw.chain().tween_callback(func() -> void:
-		if is_instance_valid(spr):
-			_fit_bottom(spr, load(STATUE_TEX) as Texture2D, PuzzleGrid.CELL_SIZE * 0.95))
-
-func _remove_statue_node(cell: Vector2i) -> void:
-	var n: Node2D = statue_nodes.get(cell)
-	if n != null:
-		statue_nodes.erase(cell)
-		var tw := create_tween()
-		tw.tween_property(n, "modulate:a", 0.0, 0.15)
-		tw.finished.connect(n.queue_free)
+	return n
 
 func _animate_death() -> void:
 	_play_anim("death")

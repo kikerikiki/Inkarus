@@ -4,6 +4,10 @@ Eine `.txt` pro Level unter `game/levels/`. Header-Zeilen beginnen mit `#` und
 sind `key: value`. Danach kommt das Grid, ein Zeichen pro Zelle, maximal
 10 breit und 14 hoch (Portrait). Alle Grid-Zeilen müssen gleich lang sein.
 
+Verbindlich implementiert in `game/scripts/puzzle/puzzle_rules.gd`, gespiegelt
+in `tools/solver/solver.py`. **Bei Regeländerungen beide anpassen und
+`tools/solver/parity_check.py` fahren.**
+
 ## Header-Keys
 
 | Key | Pflicht | Bedeutung |
@@ -12,28 +16,69 @@ sind `key: value`. Danach kommt das Grid, ein Zeichen pro Zelle, maximal
 | `par` | ja | Minimale Echo-Anzahl laut Solver (Peak gleichzeitig verbraucht) |
 | `ink` | ja | Budget: maximale gleichzeitig verbrauchte Echos. par oder par+1 |
 | `radius` | nein | Wurf-/Saugreichweite in Manhattan-Zellen (Default 3) |
-| `mechanics` | nein | Komma-Liste, rein dokumentarisch (z. B. `gap, plate`) |
+| `wet` | nein | `on`: geworfene Echos sind erst nass (D2). Default `off` |
+| `wet_actions` | nein | Aktionen bis ein nasses Echo trocknet (Default 2) |
+| `wind` | nein | `-1`/`1`: jedes geworfene Echo driftet 1 Zelle in Windrichtung |
+| `trap` | nein | `x,y`: der naheliegende erste Zug (Mindfuck-Check im Solver) |
+| `mechanics` | nein | Komma-Liste, rein dokumentarisch |
 
-## Zellzeichen
+## Zellzeichen — Kern
 
 | Zeichen | Bedeutung |
 |---|---|
 | `.` | leer |
-| `#` | Wand / Papierkante (fest) |
+| `#` | Wand (fest) |
 | `S` | Spawnpunkt Player (genau einer) |
-| `E` | Ausgang (genau einer; gewonnen, wenn der Player dort zur Ruhe kommt) |
+| `E` | Ausgang (genau einer). Kein Echo darf hinein oder hindurchfallen |
 | `o` | Platzierungspunkt. Sobald mindestens ein `o` im Level ist, sind nur noch `o`-Zellen (und Pfützen) gültige Wurfziele |
-| `x` | tödliche Zelle (Radiergummi/Loch). Nicht begehbar, hineinfallen tötet, blockt Echos |
-| `P` | Druckplatte Gruppe 1 (`Q` = Gruppe 2). Gedrückt, solange Player oder Statue auf der Zelle steht. Kein direktes Wurfziel — Echos landen dort durch Fallen |
-| `D` | Tür Gruppe 1 (`F` = Gruppe 2). Fest, solange keine Platte der Gruppe gedrückt ist. Über einer Tür gehört ein `#` (Türrahmen), sonst kann man über sie drübersteigen |
-| `~` | Pfütze/Wasser. Für den Player tödlich (hineinfallen). Ein hineingeworfenes oder hineinfallendes Echo füllt sie dauerhaft: die Zelle wird fester Boden, das Budget bleibt verbraucht (Opfer) |
+| `x` | tödliche Zelle (Radiergummi). Nicht begehbar, hineinfallen tötet, fallende Echos gehen verloren |
+| `P`/`Q` | Druckplatte Gruppe 1/2. Gedrückt, solange Player, Statue, Block oder Boulder darauf steht. Kein direktes Wurfziel |
+| `D`/`F` | Tür Gruppe 1/2. Fest, solange keine Platte der Gruppe gedrückt ist. Über einer Tür gehört ein Rahmen, sonst ist sie übersteigbar |
+| `~` | Pfütze. Für den Player tödlich (hineinfallen). Geworfene/fallende Tinte füllt sie dauerhaft zu festem Boden (Budget bleibt verbraucht) |
+
+## Nass und trocken (Header `wet: on`)
+
+Ein geworfenes Echo ist **nass** für `wet_actions` Player-Aktionen: fest wie
+eine Statue, aber der Player kann **nicht darauf steigen** — läuft er seitlich
+dagegen, **schiebt** er es eine Zelle weiter (es fällt danach). Danach trocknet
+es zur Statue: fest, tragfähig, nicht mehr schiebbar. Zurücksaugen geht in
+beiden Zuständen.
+
+## Zellzeichen — Mechaniken (Runde 3, Herkunft: docs/QUIRK_MAPPING.md)
+
+| Zeichen | Mechanik | Regel in einem Satz |
+|---|---|---|
+| `i` | Tintenfass | Gibt beim ersten Betreten +1 Budget |
+| `V` | Tintensauger | Kostet beim ersten Betreten 1 Tinte; ohne verfügbares Budget ist er fest |
+| `H` | Leiter | Auf Leiterzellen bewegt sich der Player pro Aktion eine Zelle hoch/runter und fällt nicht |
+| `B` | Schiebeblock | Rutscht eine Zelle weiter, wenn der Player dagegen läuft, und fällt; nicht saugbar, drückt Platten |
+| `O` | Boulder | Rollt nach dem Anschieben geradeaus und Kanten hinab, bis etwas ihn stoppt; versinkt spurlos in `~`/`a` |
+| `L` | Lichtfalle | Jede zweite Aktion (ungerader Takt) gesperrt: Tinte in der Zelle wird zerstört, der Player stirbt |
+| `R` | Rift-Paar | Wer eine Rift-Zelle betritt oder hineinfällt, erscheint an der Partner-Rift (genau 2 pro Level) |
+| `N` | Sticky Note | Feste Plattform, trägt den Player genau einmal: verlässt er sie, verschwindet sie |
+| `a` | Sand | Trägt nichts — alles fällt hindurch; versunkene Tinte macht die Zelle zu festem Boden |
+| `^` | Spikes | Seitlich passierbar, aber tödlich für alles, was hineinfällt |
+| `c` | Kaffeefleck | Geworfene/fallende Tinte bleibt hier kleben, statt zu fallen |
+| `l` | Lampe | Im Lichtkegel (senkrecht unter der Lampe bis zum ersten Hindernis) trocknet ein nasses Echo sofort |
+| `[` `]` | Förderband | Objekte AUF dem Band rutschen nach jeder Player-Aktion eine Zelle in Pfeilrichtung |
+| `z` | Presse | Stampft bei ungeradem Takt: Zelle fest, Tinte darin zerstört, Player darin stirbt |
+| `p` | Dünnes Papier | Trägt den Player, bricht dauerhaft unter einer Statue (sie fällt weiter) |
+| `f` | Sperrzone | Nur Nasses überlebt: Player tödlich, nasse Echos passieren, trocknende/trockene Tinte löst sich auf |
+| `G` | Zahnrad | Bei ungeradem Takt zu — außer ein Objekt in der Zelle verklemmt es (saugbar = wieder frei) |
+| `j` | Zahnlücke | Fest, bis ein Echo sie füllt: dann dauerhaft offen, das Echo ist gebunden (nicht saugbar) |
+| `m` | Magnet | Zieht nach jeder Aktion die nächste Tinte in jeder Sichtlinie eine Zelle heran; angrenzend wird sie zerrissen |
+| `h` | Redacted | Fest wie Wand, aber erst sichtbar, wenn der Player angrenzt (reine Darstellung) |
+| `t` | Klebestreifen | Was auf der Zelle steht, lässt sich nicht zurücksaugen |
+| `k` | Ink Eater | Läuft pro Aktion einen Schritt auf seiner Pendelroute, frisst Tinte auf dem Weg, tötet den Player bei Berührung |
+| `<` `>` | Waage | Zwei Schalen: die schwerere hängt eine Zelle tiefer (Gewicht = Player/Objekte auf der Schale) |
 
 ## Regeln in Kurzform
 
 - Bewegung zellweise links/rechts, Stufen von genau 1 Zelle, Fallen beliebig
   tief ohne Schaden. Kein Sprung über Lücken — dafür gibt es Echos.
-- Wurfziel: leere Zelle, Manhattan-Distanz ≤ radius, Sichtlinie frei; das Echo
-  fällt vom Ziel senkrecht und wird sofort tragfähig.
-- Zurücksaugen: Statue in Reichweite + Sichtlinie antippen, Budget kommt zurück.
-- Verbindlich implementiert in `game/scripts/puzzle/puzzle_rules.gd`, gespiegelt
-  in `tools/solver/solver.py`. Bei Regeländerungen beide anpassen.
+- Wurfziel: Zelle frei, Manhattan-Distanz ≤ radius, Sichtlinie frei; das Echo
+  fällt vom (ggf. wind-versetzten) Ziel senkrecht. Ein Wurf, der nichts
+  hinterlässt (x/^/Sperrzone/Rand), ist kein gültiger Zug.
+- Zurücksaugen: Statue oder nasses Echo in Reichweite + Sichtlinie antippen.
+- End-of-Action-Pipeline: Takt+1 → Trocknen → Ink Eater → Förderband →
+  Magnet → Presse/Lichtfalle → Schwerkraft → Lampe → Sticky-Note → Sieg.

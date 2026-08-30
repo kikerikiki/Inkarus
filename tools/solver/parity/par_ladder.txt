@@ -1,0 +1,8 @@
+# name: Paritaet Leiter
+# par: 0
+# ink: 2
+########
+#..H..E#
+#..H...#
+#S.H...#
+########

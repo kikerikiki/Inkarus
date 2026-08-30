@@ -29,7 +29,8 @@ func _init() -> void:
 
 	# Wurf 1: Echo auf Zelle über der Platte -> fällt auf die Platte
 	var out := Rules.throw_outcome(data, s, Vector2i(3, 11))
-	check(not out.is_empty() and out.get("rest", Vector2i.ZERO) == Vector2i(3, 12), "Echo landet auf Platte 3,12")
+	check(not out.is_empty() and out.get("kind", "") == "rest" \
+		and out.get("cell", Vector2i.ZERO) == Vector2i(3, 12), "Echo landet auf Platte 3,12")
 	var ev := Rules.apply_throw(data, s, Vector2i(3, 11))
 	check(not ev.is_empty(), "Wurf 1 ausgeführt")
 	check(Rules.plate_pressed(data, s, 0), "Platte gedrückt")
@@ -38,9 +39,13 @@ func _init() -> void:
 	# Laufen bis vor den Sockel (durch die offene Tür)
 	var path := Rules.pathfind(data, s, Vector2i(6, 12))
 	check(path.size() == 5, "Pfad zu 6,12 hat 5 Schritte (ist %d)" % path.size())
-	for dx in path:
-		var mev := Rules.apply_move(data, s, dx)
-		check(not mev.is_empty(), "Schritt %d gültig" % dx)
+	for action: Array in path:
+		var mev: Array
+		if action[0] == "m":
+			mev = Rules.apply_move(data, s, action[1])
+		else:
+			mev = Rules.apply_climb(data, s, action[1])
+		check(not mev.is_empty(), "Schritt %s gültig" % [action])
 	check(s.player == Vector2i(6, 12), "Player steht bei 6,12")
 
 	# Wurf 2: Statue neben den Sockel, hochsteigen, Ausgang

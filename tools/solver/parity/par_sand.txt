@@ -1,0 +1,8 @@
+# name: Paritaet Sand Spikes Kaffee
+# par: 0
+# ink: 3
+########
+#....c.#
+#S....E#
+#.a..^.#
+########

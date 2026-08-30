@@ -1,0 +1,9 @@
+# name: Paritaet Rift und Wind
+# par: 0
+# ink: 3
+# wind: 1
+########
+#R....E#
+#......#
+#S...R.#
+########
