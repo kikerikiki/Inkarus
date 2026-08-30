@@ -87,6 +87,17 @@ def main() -> None:
     fw, fh = max(1, round(box_w * scale)), TARGET_H
     print(f"union-box {box_w}x{box_h} -> frame {fw}x{fh}")
 
+    # Figurhoehe: die Union-Box enthaelt auch den breiten DEATH-Splatter —
+    # fuer die Skalierung im Spiel zaehlt die tatsaechliche Idle-Figur
+    # (C5: Inky soll rund eine volle Zellhoehe einnehmen).
+    iy0, iy1 = CELL, 0
+    for f in per_anim["idle"]:
+        ys, _xs = np.nonzero(f[:, :, 3] > 8)
+        iy0 = min(iy0, int(ys.min()))
+        iy1 = max(iy1, int(ys.max()) + 1)
+    char_h = round((iy1 - iy0) * scale)
+    print(f"idle-figur {iy1 - iy0}px -> char_h {char_h}px im Strip")
+
     meta: dict[str, dict] = {}
     for name, frames in per_anim.items():
         strip = Image.new("RGBA", (fw * len(frames), fh), (0, 0, 0, 0))
@@ -97,7 +108,7 @@ def main() -> None:
         _src, _max, fps, loop = ANIMS[name]
         meta[name] = {"frames": len(frames), "fps": fps, "loop": loop}
     (OUT / "meta.json").write_text(json.dumps(
-        {"frame_w": fw, "frame_h": fh, "anims": meta}, indent=1))
+        {"frame_w": fw, "frame_h": fh, "char_h": char_h, "anims": meta}, indent=1))
     print("ok ->", OUT)
 
 

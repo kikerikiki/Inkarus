@@ -102,6 +102,7 @@ const ANIM_DIR := "res://textures/player/anim"
 func _build_player_sprite() -> AnimatedSprite2D:
 	var spr := AnimatedSprite2D.new()
 	var frame_h := 0.0
+	var char_h := 0.0
 	var meta_file := FileAccess.open(ANIM_DIR + "/meta.json", FileAccess.READ)
 	if meta_file != null:
 		var meta: Variant = JSON.parse_string(meta_file.get_as_text())
@@ -109,6 +110,7 @@ func _build_player_sprite() -> AnimatedSprite2D:
 			var fw := int(meta["frame_w"])
 			var fh := int(meta["frame_h"])
 			frame_h = float(fh)
+			char_h = float(meta.get("char_h", fh))
 			var sf := SpriteFrames.new()
 			for anim_name: String in (meta["anims"] as Dictionary):
 				var info: Dictionary = meta["anims"][anim_name]
@@ -132,10 +134,13 @@ func _build_player_sprite() -> AnimatedSprite2D:
 		sf2.add_frame("idle", ptex)
 		spr.sprite_frames = sf2
 		frame_h = float(ptex.get_height()) if ptex != null else PuzzleGrid.CELL_SIZE
-	var target_h := PuzzleGrid.CELL_SIZE * 0.92
-	var sc := target_h / frame_h
+	if char_h <= 0.0:
+		char_h = frame_h
+	# C5: Die FIGUR (nicht der Frame samt Splatter-Rand) nimmt rund eine
+	# volle Zellhöhe ein — sie ist das einzige, was der Spieler verfolgt.
+	var sc := PuzzleGrid.CELL_SIZE * 1.0 / char_h
 	spr.scale = Vector2(sc, sc)
-	spr.position = Vector2(0, PuzzleGrid.CELL_SIZE * 0.5 - target_h * 0.5)
+	spr.position = Vector2(0, PuzzleGrid.CELL_SIZE * 0.5 - frame_h * sc * 0.5)
 	# Einmal-Animationen (jump/land) laufen in den Idle zurueck; der Tod wird
 	# vom Sofort-Reset beendet, Loops (idle/run/fall) feuern das Signal nicht.
 	spr.animation_finished.connect(func() -> void:
@@ -386,7 +391,7 @@ func _on_ink_changed(spent: int, budget: int) -> void:
 	budget_label.text = "Ziel: %d" % data.par
 	_inkbar.update_value(spent, budget)
 	var frac := 0.0 if budget <= 0 else float(spent) / float(budget)
-	var alpha := maxf(lerpf(1.0, 0.35, frac), 0.3)
+	var alpha := maxf(lerpf(1.0, 0.4, frac), 0.35)  # nie unter 0.35 (C5)
 	var squeeze := lerpf(1.0, 0.88, frac)
 	var tw := create_tween()
 	tw.set_parallel(true)
