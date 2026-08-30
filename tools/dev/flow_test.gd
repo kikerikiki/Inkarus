@@ -32,6 +32,10 @@ func _run() -> void:
 	await _snap("title")
 	_check(_scene_is("title_screen.gd"), "Titelbildschirm lädt")
 
+	change_scene_to_file("res://scenes/ui/world_select.tscn")
+	await _snap("worlds")
+	_check(_scene_is("world_select.gd"), "Weltauswahl lädt")
+
 	change_scene_to_file("res://scenes/ui/level_select.tscn")
 	await _snap("select")
 	_check(_scene_is("level_select.gd"), "Level-Auswahl lädt")

@@ -6,13 +6,14 @@ extends Control
 
 const COLOR_PAPER := Color(0.965, 0.945, 0.905)
 const COLOR_INK := Color(0.10, 0.09, 0.08)
+const BG_TEX := "res://textures/bg/NotebookBackground.png"
 
 var _confirm_armed := false
 var wipe_btn: Button
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	resized.connect(queue_redraw)
+	add_child(UiKit.cover_background(load(BG_TEX) as Texture2D, Color(1.04, 1.03, 1.0)))
 
 	var title := Label.new()
 	title.text = "Einstellungen"
@@ -20,7 +21,7 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color", COLOR_INK)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	title.offset_top = 60
+	title.offset_top = 200
 	add_child(title)
 
 	var box := VBoxContainer.new()
@@ -41,21 +42,13 @@ func _ready() -> void:
 	stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(stars)
 
-	wipe_btn = Button.new()
-	wipe_btn.text = "Fortschritt löschen"
-	wipe_btn.custom_minimum_size = Vector2(360, 96)
-	wipe_btn.add_theme_font_size_override("font_size", 24)
-	wipe_btn.focus_mode = Control.FOCUS_NONE
+	wipe_btn = UiKit.button("Fortschritt löschen", Vector2(360, 96), 24)
 	wipe_btn.pressed.connect(_on_wipe)
 	box.add_child(wipe_btn)
 
-	var back := Button.new()
-	back.text = "Zurück"
-	back.custom_minimum_size = Vector2(360, 96)
-	back.add_theme_font_size_override("font_size", 24)
-	back.focus_mode = Control.FOCUS_NONE
+	var back := UiKit.button("Zurück", Vector2(360, 96), 24)
 	back.pressed.connect(func() -> void:
-		get_tree().change_scene_to_file("res://scenes/ui/title_screen.tscn"))
+		SceneFade.change_scene("res://scenes/ui/title_screen.tscn"))
 	box.add_child(back)
 
 func _on_wipe() -> void:
@@ -67,6 +60,3 @@ func _on_wipe() -> void:
 	_confirm_armed = false
 	wipe_btn.text = "Fortschritt gelöscht"
 	wipe_btn.disabled = true
-
-func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), COLOR_PAPER)

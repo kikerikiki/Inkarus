@@ -340,7 +340,7 @@ func _build_ui() -> void:
 	back.position = Vector2(16, 16)
 	back.focus_mode = Control.FOCUS_NONE
 	back.pressed.connect(func() -> void:
-		get_tree().change_scene_to_file("res://scenes/ui/level_select.tscn"))
+		SceneFade.change_scene("res://scenes/ui/level_select.tscn"))
 	ui.add_child(back)
 
 	var restart := Button.new()
