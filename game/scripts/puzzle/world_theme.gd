@@ -18,6 +18,7 @@ extends Resource
 
 @export_group("Elemente")
 @export var deadly: Texture2D          ## tödliche Zelle (x)
+@export var deadly_modulate: Color = Color.WHITE
 @export var door_closed: Texture2D     ## Tür zu (D/F)
 @export var door_open: Texture2D       ## Tür offen
 @export var plate_idle: Texture2D      ## Druckplatte unbelegt (P/Q)

@@ -20,6 +20,10 @@ const COLOR_WATER := Color(0.45, 0.62, 0.78)
 
 const PLAYER_TEX := "res://textures/player/inky_idle.png"
 const STATUE_TEX := "res://textures/player/inky_dry.png"
+const STATUE_WET_TEX := "res://textures/player/HalfEcho.png"
+const BLOB_TEX := "res://textures/quirks/ink.png"
+const TARGET_TEX := "res://textures/quirks/circle_01.png"
+const POINT_TEX := "res://textures/quirks/circle_05.png"
 
 ## Wird vom Level-Select gesetzt, bevor die Szene gewechselt wird.
 static var next_level_path: String = ""
@@ -32,6 +36,9 @@ var theme_res: WorldTheme
 
 var board: Board
 var wall_layer: TileMapLayer
+# Zustandsbehaftete Element-Sprites: {"cell", "kind", "sprite"} — einmal
+# gebaut, bei Zustandsänderung wird nur die Textur getauscht.
+var _elements: Array[Dictionary] = []
 var player_node: Node2D
 var player_sprite: Sprite2D
 var statue_nodes: Dictionary = {}  # Vector2i -> Node2D
@@ -60,6 +67,7 @@ func _build_scene() -> void:
 	theme_res = WorldTheme.for_level(data.id)
 	_build_background()
 	_build_walls()
+	_build_elements()
 
 	board = Board.new()
 	board.scene = self
@@ -140,6 +148,117 @@ func _build_walls() -> void:
 ## Feldrand eine gezeichnete Außenkante bekommt.
 func _is_wall(cell: Vector2i) -> bool:
 	return data.in_bounds(cell) and data.at(cell) == "#"
+
+# ---------------------------------------------------------------- Elemente
+
+## Jedes Spielelement bekommt sein Sprite aus dem WorldTheme. Sprites werden
+## in die Zelle eingepasst (skaliert und zentriert bzw. bodenbündig) — die
+## Zellgröße richtet sich niemals nach der Grafik.
+func _build_elements() -> void:
+	var holder := Node2D.new()
+	holder.name = "Elements"
+	add_child(holder)
+	for r in data.rows:
+		for c in data.cols:
+			var cell := Vector2i(c, r)
+			var ch := data.at(cell)
+			match ch:
+				"x":
+					_add_element(holder, cell, "deadly", theme_res.deadly)
+				"~":
+					_add_element(holder, cell, "puddle", theme_res.puddle)
+				"P", "Q":
+					_add_element(holder, cell, "plate", theme_res.plate_idle)
+				"D", "F":
+					_add_element(holder, cell, "door", theme_res.door_closed)
+				_:
+					if cell == data.exit_cell:
+						_add_element(holder, cell, "exit", theme_res.exit_open)
+					elif ch == "o" and data.has_placement_points:
+						_add_element(holder, cell, "point", load(POINT_TEX))
+
+func _add_element(holder: Node2D, cell: Vector2i, kind: String, tex: Texture2D) -> void:
+	var spr := Sprite2D.new()
+	_fit_element(spr, tex, kind, cell)
+	holder.add_child(spr)
+	_elements.append({"cell": cell, "kind": kind, "sprite": spr})
+
+## Einpassung pro Element-Art. Fallback, wenn das Theme keine Textur liefert:
+## das Element bleibt als gezeichnete Form im Board (steht in ART_INVENTORY
+## unter "Fehlt").
+func _fit_element(spr: Sprite2D, tex: Texture2D, kind: String, cell: Vector2i) -> void:
+	spr.texture = tex
+	if tex == null:
+		return
+	var cs := PuzzleGrid.CELL_SIZE
+	var ts := tex.get_size()
+	var center := grid.cell_center(cell)
+	match kind:
+		"deadly":
+			# bodenbündig, volle Zellbreite (Spikes-Zickzack / Radierer)
+			var sc := minf(cs * 0.94 / ts.x, cs * 0.94 / ts.y)
+			spr.scale = Vector2(sc, sc)
+			spr.position = center + Vector2(0, cs * 0.5 - ts.y * sc * 0.5 - 2.0)
+			spr.modulate = theme_res.deadly_modulate
+		"puddle":
+			# untere Zellhälfte, Muster darf sich strecken
+			spr.scale = Vector2(cs / ts.x, cs * 0.5 / ts.y)
+			spr.position = center + Vector2(0, cs * 0.25)
+		"plate":
+			# flach am Zellboden
+			var sc := cs * 0.95 / ts.x
+			spr.scale = Vector2(sc, sc)
+			spr.position = center + Vector2(0, cs * 0.5 - ts.y * sc * 0.5)
+		"door":
+			var sc := cs / maxf(ts.x, ts.y)
+			spr.scale = Vector2(sc, sc)
+			spr.position = center
+		"exit":
+			var sc := cs * 0.95 / maxf(ts.x, ts.y)
+			spr.scale = Vector2(sc, sc)
+			spr.position = center
+		"point":
+			var sc := 26.0 / maxf(ts.x, ts.y)
+			spr.scale = Vector2(sc, sc)
+			spr.position = center
+			spr.modulate = Color(COLOR_INK, 0.45)
+		_:
+			var sc := cs / maxf(ts.x, ts.y)
+			spr.scale = Vector2(sc, sc)
+			spr.position = center
+
+## Zustandsabhängige Texturen nachziehen (Tür offen/zu, Platte gedrückt,
+## Pfütze gefüllt). Wird zusammen mit board.queue_redraw() aufgerufen.
+func _refresh_elements() -> void:
+	if state == null:
+		return
+	for e in _elements:
+		var cell: Vector2i = e["cell"]
+		var spr: Sprite2D = e["sprite"]
+		match e["kind"]:
+			"door":
+				var solid := PuzzleRules.is_solid(data, state, cell)
+				spr.texture = theme_res.door_closed if solid else theme_res.door_open
+			"plate":
+				var group := 0 if data.at(cell) == "P" else 1
+				var pressed := PuzzleRules.plate_pressed(data, state, group)
+				var tex := theme_res.plate_pressed if pressed else theme_res.plate_idle
+				if spr.texture != tex:
+					_fit_element(spr, tex, "plate", cell)
+			"puddle":
+				if state.filled.has(cell):
+					if spr.texture != _blob_tex():
+						_fit_element(spr, _blob_tex(), "fill", cell)
+						spr.scale *= 0.8
+						spr.position = grid.cell_center(cell) + Vector2(0, PuzzleGrid.CELL_SIZE * 0.1)
+				elif spr.texture != theme_res.puddle:
+					_fit_element(spr, theme_res.puddle, "puddle", cell)
+
+static var _blob_cache: Texture2D
+static func _blob_tex() -> Texture2D:
+	if _blob_cache == null:
+		_blob_cache = load(BLOB_TEX)
+	return _blob_cache
 
 func _build_ui() -> void:
 	ui = CanvasLayer.new()
@@ -231,7 +350,13 @@ func _reset_state() -> void:
 	_facing = 1
 	_apply_facing()
 	Ink.set_budget(data.ink)
+	_sync_board()
+
+## Ein Aufruf für "Zustand hat sich geändert": Overlay neu zeichnen und
+## Element-Texturen (Tür/Platte/Pfütze) nachziehen.
+func _sync_board() -> void:
 	board.queue_redraw()
+	_refresh_elements()
 
 func _apply_facing() -> void:
 	player_sprite.scale.x = absf(player_sprite.scale.y) * float(_facing)
@@ -312,7 +437,7 @@ func _run_walk_async(moves: Array[int]) -> void:
 		if state.dead or state.won:
 			break
 	_busy = false
-	board.queue_redraw()
+	_sync_board()
 
 func _run_events(events: Array) -> void:
 	if events.is_empty():
@@ -323,7 +448,7 @@ func _run_events(events: Array) -> void:
 func _run_events_async(events: Array) -> void:
 	await _animate_events(events)
 	_busy = false
-	board.queue_redraw()
+	_sync_board()
 
 func _animate_events(events: Array) -> void:
 	for e: Dictionary in events:
@@ -346,7 +471,7 @@ func _animate_events(events: Array) -> void:
 				if e.has("from") and statue_nodes.has(e["from"]):
 					await _animate_statue_fall(e["from"], e["at"])
 					_remove_statue_node(e["at"])
-				board.queue_redraw()
+				_sync_board()
 				await get_tree().create_timer(0.12).timeout
 			"statue_fall":
 				await _animate_statue_fall(e["from"], e["to"])
@@ -365,7 +490,7 @@ func _animate_events(events: Array) -> void:
 				return
 			"win":
 				_show_win()
-		board.queue_redraw()
+		_sync_board()
 
 func _tween_player_to(cell: Vector2i, dur: float) -> void:
 	var tw := create_tween()
@@ -379,9 +504,7 @@ func _animate_throw(from: Vector2i, to: Vector2i) -> void:
 	var squash := create_tween()
 	squash.tween_property(player_sprite, "scale:y", absf(player_sprite.scale.y) * 0.85, 0.06)
 	squash.tween_property(player_sprite, "scale:y", absf(player_sprite.scale.y), 0.08)
-	var blob := Blob.new()
-	blob.color = COLOR_INK
-	blob.radius = 14.0
+	var blob := _make_blob()
 	add_child(blob)
 	var a := grid.cell_center(from)
 	var b := grid.cell_center(to)
@@ -394,9 +517,7 @@ func _animate_throw(from: Vector2i, to: Vector2i) -> void:
 	blob.queue_free()
 
 func _animate_echo_fall(from: Vector2i, to: Vector2i) -> void:
-	var blob := Blob.new()
-	blob.color = COLOR_INK
-	blob.radius = 14.0
+	var blob := _make_blob()
 	blob.position = grid.cell_center(from)
 	add_child(blob)
 	var cells := to.y - from.y
@@ -429,27 +550,44 @@ func _animate_suck(from: Vector2i) -> void:
 		await tw.finished
 		n.queue_free()
 
+## Fliegender Tintenklecks (Wurf/Fall) — ink.png auf ~30 px.
+func _make_blob() -> Sprite2D:
+	var blob := Sprite2D.new()
+	var tex := _blob_tex()
+	blob.texture = tex
+	if tex != null:
+		var sc := 30.0 / float(tex.get_height())
+		blob.scale = Vector2(sc, sc)
+	return blob
+
+## Anker unten in der Zelle, damit Statue-Sprites bodenbündig stehen.
+func _fit_bottom(spr: Sprite2D, tex: Texture2D, target_h: float) -> void:
+	spr.texture = tex
+	if tex == null:
+		return
+	var sc := target_h / float(tex.get_height())
+	spr.scale = Vector2(sc, sc)
+	spr.position = Vector2(0, PuzzleGrid.CELL_SIZE * 0.5 - target_h * 0.5)
+
 func _spawn_statue_node(cell: Vector2i) -> void:
 	var n := Node2D.new()
 	var spr := Sprite2D.new()
-	var tex := load(STATUE_TEX) as Texture2D
-	if tex != null:
-		spr.texture = tex
-		var target_h := PuzzleGrid.CELL_SIZE * 0.95
-		var sc := target_h / float(tex.get_height())
-		spr.scale = Vector2(sc, sc)
-		spr.position = Vector2(0, PuzzleGrid.CELL_SIZE * 0.5 - target_h * 0.5)
+	# "Nass"-Phase ist rein visuell: frisch geworfen ist das Echo der helle
+	# HalfEcho, nach dem Trocknungs-Tween wird es die inky_dry-Statue.
+	_fit_bottom(spr, load(STATUE_WET_TEX) as Texture2D, PuzzleGrid.CELL_SIZE * 0.9)
 	n.add_child(spr)
 	n.position = grid.cell_center(cell)
 	add_child(n)
 	statue_nodes[cell] = n
-	# "Nass"-Phase ist rein visuell: kurz aufpoppen und trocknen.
 	n.scale = Vector2(0.6, 0.6)
 	n.modulate = Color(0.35, 0.42, 0.75, 0.85)
 	var tw := create_tween()
 	tw.set_parallel(true)
 	tw.tween_property(n, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(n, "modulate", Color.WHITE, 0.7)
+	tw.chain().tween_callback(func() -> void:
+		if is_instance_valid(spr):
+			_fit_bottom(spr, load(STATUE_TEX) as Texture2D, PuzzleGrid.CELL_SIZE * 0.95))
 
 func _remove_statue_node(cell: Vector2i) -> void:
 	var n: Node2D = statue_nodes.get(cell)
@@ -571,14 +709,19 @@ class StarRow:
 
 # ---------------------------------------------------------------- Zeichnung
 
-## Statisches Terrain + abgeleitete Zustände (Türen, Platten, Pfützen) und die
-## Vorschau-Punkte gültiger Wurfziele. Ein _draw-Aufruf, keine Allokationen
-## pro Frame — neu gezeichnet wird nur nach Zustandsänderungen.
+## Nur noch dynamische Overlays: Wurfziel-Vorschau (circle_01, dezent getönt)
+## und das Ablehnungs-Aufblitzen. Alles andere sind Sprites/Tiles.
+## Ein _draw-Aufruf, keine Allokationen pro Frame — neu gezeichnet wird nur
+## nach Zustandsänderungen.
 class Board:
 	extends Node2D
 	var scene: PuzzleLevelScene
 	var _reject_cell := Vector2i(-1, -1)
 	var _reject_until_ms := 0
+	var _target_tex: Texture2D
+
+	func _ready() -> void:
+		_target_tex = load(PuzzleLevelScene.TARGET_TEX)
 
 	func flash_reject(cell: Vector2i) -> void:
 		_reject_cell = cell
@@ -590,81 +733,18 @@ class Board:
 		var g := scene.grid
 		var d := scene.data
 		var s := scene.state
-		# Papier + Linien kommen vom Welt-Hintergrund (TextureRect),
-		# Wände von der TileMapLayer — hier nur noch dynamische Elemente.
 		if s == null:
 			return
-		for r in d.rows:
-			for c in d.cols:
-				var cell := Vector2i(c, r)
-				_draw_cell(g, d, s, cell)
-		# Vorschau: gültige Wurfziele als dezente Punkte
+		# Vorschau: gültige Wurfziele als dezente Tintenpunkte
 		if not s.dead and not s.won:
 			for t in PuzzleRules.valid_throw_targets(d, s):
-				draw_circle(g.cell_center(t), 6.0, Color(PuzzleLevelScene.COLOR_ACCENT, 0.30))
+				var r := 11.0
+				if _target_tex != null:
+					draw_texture_rect(_target_tex,
+						Rect2(g.cell_center(t) - Vector2(r, r), Vector2(r, r) * 2.0),
+						false, Color(PuzzleLevelScene.COLOR_ACCENT, 0.55))
+				else:
+					draw_circle(g.cell_center(t), 6.0, Color(PuzzleLevelScene.COLOR_ACCENT, 0.30))
 		# Ablehnungs-Feedback
 		if _reject_cell.x >= 0 and Time.get_ticks_msec() < _reject_until_ms:
 			draw_rect(g.cell_rect(_reject_cell), Color(PuzzleLevelScene.COLOR_DANGER, 0.35))
-
-	func _draw_cell(g: PuzzleGrid, d: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> void:
-		var ch := d.at(cell)
-		var rect := g.cell_rect(cell)
-		match ch:
-			"#":
-				pass  # Wände rendert die TileMapLayer
-			"x":
-				var m := 14.0
-				var a := rect.position + Vector2(m, m)
-				var b := rect.end - Vector2(m, m)
-				draw_line(a, b, PuzzleLevelScene.COLOR_DANGER, 5.0)
-				draw_line(Vector2(a.x, b.y), Vector2(b.x, a.y), PuzzleLevelScene.COLOR_DANGER, 5.0)
-			"~":
-				if s.filled.has(cell):
-					draw_rect(rect.grow(-2.0), Color(PuzzleLevelScene.COLOR_INK, 0.9))
-					draw_line(rect.position + Vector2(4, 6), Vector2(rect.end.x - 4, rect.position.y + 6), PuzzleLevelScene.COLOR_WATER, 3.0)
-				else:
-					var mid := rect.position.y + rect.size.y * 0.45
-					draw_rect(Rect2(rect.position.x + 2, mid, rect.size.x - 4, rect.end.y - mid - 2), Color(PuzzleLevelScene.COLOR_WATER, 0.55))
-					draw_line(Vector2(rect.position.x + 4, mid), Vector2(rect.end.x - 4, mid), PuzzleLevelScene.COLOR_WATER, 3.0)
-			"P", "Q":
-				var pressed := PuzzleRules.plate_pressed(d, s, 0 if ch == "P" else 1)
-				var base := Rect2(rect.position.x + 8, rect.end.y - 12, rect.size.x - 16, 8)
-				draw_rect(base, PuzzleLevelScene.COLOR_ACCENT if pressed else Color(PuzzleLevelScene.COLOR_ACCENT, 0.45))
-				if ch == "Q":
-					draw_circle(Vector2(rect.get_center().x, rect.end.y - 20), 4.0, Color(PuzzleLevelScene.COLOR_ACCENT, 0.8))
-			"D", "F":
-				var group := 0 if ch == "D" else 1
-				var solid := PuzzleRules.is_solid(d, s, cell)
-				if solid:
-					draw_rect(rect.grow(-3.0), Color(PuzzleLevelScene.COLOR_ACCENT, 0.85))
-					var i := rect.position.x + 8.0
-					while i < rect.end.x - 4.0:
-						draw_line(Vector2(i, rect.position.y + 4), Vector2(i, rect.end.y - 4), PuzzleLevelScene.COLOR_PAPER, 2.0)
-						i += 10.0
-				else:
-					draw_rect(rect.grow(-3.0), Color(PuzzleLevelScene.COLOR_ACCENT, 0.85), false, 2.0)
-				if ch == "F":
-					draw_circle(rect.get_center(), 4.0, Color(PuzzleLevelScene.COLOR_ACCENT, 0.8))
-			"E":
-				var cpos := rect.get_center()
-				draw_rect(Rect2(rect.position.x + 14, rect.position.y + 10, rect.size.x - 28, rect.size.y - 12), Color(PuzzleLevelScene.COLOR_ACCENT, 0.15))
-				draw_rect(Rect2(rect.position.x + 14, rect.position.y + 10, rect.size.x - 28, rect.size.y - 12), PuzzleLevelScene.COLOR_ACCENT, false, 3.0)
-				draw_circle(Vector2(cpos.x + 10, cpos.y + 6), 3.0, PuzzleLevelScene.COLOR_ACCENT)
-			"o":
-				if d.has_placement_points:
-					draw_arc(g.cell_center(cell), 8.0, 0.0, TAU, 20, Color(PuzzleLevelScene.COLOR_INK, 0.35), 2.0)
-			_:
-				pass
-
-## Fliegender Tintenklecks (Wurf/Fall) — bewusst simpel: Kreis mit Rand.
-class Blob:
-	extends Node2D
-	var color := Color.BLACK
-	var radius := 12.0
-
-	func _ready() -> void:
-		queue_redraw()
-
-	func _draw() -> void:
-		draw_circle(Vector2.ZERO, radius, color)
-		draw_circle(Vector2(radius * 0.3, -radius * 0.3), radius * 0.3, Color(1, 1, 1, 0.25))
