@@ -13,9 +13,10 @@
   Riesensheets. Die Originale (9728×9728) bleiben im Repo, aber vom Export
   ausgeschlossen. Wer Frames/fps ändern will: Skript anpassen, neu laufen
   lassen — nicht die Strips von Hand editieren.
-- **Die Wand-Autotiles sind Skript-Kompositionen** (`tools/dev/make_tiles.py`)
-  aus Kuraz-Rändern + Schraffur/Blobs — ein Behelf, bis handgezeichnete
-  16er-Atlanten existieren (siehe ART_INVENTORY "Fehlt").
+- **Wände, Pfützen, Türen, Ringe und Icons werden seit Lauf C in der Engine
+  gezeichnet** (wall_painter.gd, puddle_cell.gd, door_cell.gd, Board) —
+  Stilparameter pro Welt in `game/themes/world_1..5.tres`. Wer einen Stil
+  ändern will, ändert die .tres, nicht den Code.
 - **Kein "Undo-Verlauf"** über den Sofort-Reset hinaus — Zurücksaugen deckt
   den Einzelfehler ab, Reset den Rest; beides fühlt sich im Test ausreichend
   an.
@@ -67,26 +68,25 @@ Achtung: Der include_filter der Vorlage enthält jetzt auch
 `textures/player/anim/meta.json` — ohne die Datei hat der Player im Build
 nur den Fallback-Frame.
 
-## Nach Lauf A zusätzlich offen
+## Nach Lauf C (Runde 3) offen
 
-- **W2-Weltkarte fehlt** (levelbutton-Behelf), ebenso handgezeichnete
-  Wand-Atlanten und eine Pfützen-Grafik im Tusche-Stil — komplette Liste
-  in `docs/ART_INVENTORY.md` unter "Fehlt".
-- **wasser-Kacheln (20-px-Pixelart) beißen sich stilistisch** mit der
-  Tusche-Optik; skaliert + getönt ist es tragbar, aber ein Kandidat für
-  Kikis Zeichenliste.
-- Saug-Feedback (WARUM wurde ein Tap abgelehnt) ist weiterhin nur das rote
-  Blinken — unverändert aus Runde 1.
+- **Weltkarten-Bilder für Welt 2 bis 5 fehlen** (Weltauswahl nutzt den
+  levelbutton-Behelf) und **Welt 4 hat kein Hintergrund-Artwork**
+  (Farbfläche + Papierblatt als Behelf) — Liste in `docs/ART_INVENTORY.md`.
+- **Die heutigen w2-Level tragen den Wüsten-Stil**, obwohl sie inhaltlich
+  die Pfützen-Welt aus Runde 2 sind — Runde 3 definiert die Weltordnung neu
+  (2 = Wüste), Lauf D baut die Level neu. Akzeptierter Übergangszustand.
+- Ablehnungs-Feedback sagt weiterhin nicht, WARUM ein Tap abgelehnt wurde
+  (jetzt hübscher als Klecks, aber ohne Begründung) — unverändert.
 
 ## Die drei Dinge, die ich als nächstes machen würde
 
-1. **Auf ein echtes Gerät** — APK installieren, die ersten fünf Level mit
-   Daumen spielen und explizit die NEUE Optik prüfen: 60 fps halten,
-   Lesbarkeit der Schraffur-Wände auf kleinem Screen, Mini-Inkbar-Größe.
-2. **Lauf B starten** (`content/worlds-expansion` auf diesem Stand):
-   Nass/Trocken als Regel zurückholen, 12–14 Mechaniken doppelt
-   implementieren (puzzle_rules.gd + solver.py, Paritätspflicht), Welten
-   nach ART_INVENTORY aufbauen, 100 Level mit gemessener Kurve.
-3. **Kikis Zeichenliste abarbeiten lassen**: die "Fehlt"-Sektion in
-   ART_INVENTORY (W2-Karte, Wand-Atlanten, Pfütze, Wind-Anzeige) ist klein,
-   konkret und würde die letzten Behelfe ersetzen.
+1. **Lauf D starten** (`content/five-worlds` auf diesem Stand):
+   QUIRK_MAPPING über alle 42 Quirks, mindestens 22 Mechaniken doppelt
+   implementieren (puzzle_rules.gd + solver.py, Paritätspflicht),
+   Nass/Trocken als Regel, 5 Welten, ~150 bauen / 100 abgeben,
+   check_curve mit beiden Kurven.
+2. **Auf ein echtes Gerät** — APK bauen und die gezeichnete Optik auf
+   kleinem Screen prüfen: Lesbarkeit der Füllmuster, 60 fps, Tap-Gefühl.
+3. **Kikis Zeichenliste**: Weltkarten 2–5 und ein Maschinen-Hintergrund
+   sind die letzten Behelfe mit sichtbarer Wirkung.

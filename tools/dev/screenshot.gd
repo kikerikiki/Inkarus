@@ -15,6 +15,8 @@ func _run() -> void:
 	if args.size() > 0:
 		var cls: GDScript = load("res://scripts/puzzle/puzzle_level.gd")
 		cls.set("next_level_path", args[0])
+		if args.size() > 1:  # optional: Weltstil erzwingen (C6-Screenshots)
+			cls.set("theme_override_world", int(args[1]))
 	change_scene_to_file("res://scenes/puzzle/puzzle_level.tscn")
 	for i in 40:
 		await process_frame

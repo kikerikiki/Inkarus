@@ -26,6 +26,8 @@ const TARGET_TEX := "res://textures/quirks/circle_01.png"  # Saug-Partikel
 
 ## Wird vom Level-Select gesetzt, bevor die Szene gewechselt wird.
 static var next_level_path: String = ""
+## Nur für Dev-Screenshots (tools/dev): erzwingt einen Weltstil (0 = aus).
+static var theme_override_world: int = 0
 @export_file("*.txt") var fallback_level_path: String = "res://levels/test_basic.txt"
 
 var data: PuzzleLevelData
@@ -72,7 +74,10 @@ func _ready() -> void:
 # ---------------------------------------------------------------- Aufbau
 
 func _build_scene() -> void:
-	theme_res = WorldTheme.for_level(data.id)
+	if theme_override_world > 0:
+		theme_res = load("res://themes/world_%d.tres" % theme_override_world) as WorldTheme
+	else:
+		theme_res = WorldTheme.for_level(data.id)
 	_build_background()
 	_build_walls()
 	_build_elements()

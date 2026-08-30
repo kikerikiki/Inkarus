@@ -7,7 +7,9 @@ extends RefCounted
 ## Welt 2 hat kein eigenes Kartenbild (steht in docs/ART_INVENTORY.md unter
 ## "Fehlt") — levelbutton.png ist der dokumentierte Behelf.
 
-const NAMES := {1: "Notizbuch", 2: "Schreibtisch"}
+# Runde-3-Weltordnung (Lauf C definiert die Stile, Lauf D füllt die Level;
+# die heutigen w2-Level tragen bis dahin den Wüsten-Stil).
+const NAMES := {1: "Notizbuch", 2: "Wüste", 3: "Schreibtisch", 4: "Maschine", 5: "Leuchtturm"}
 
 const CARDS := {1: "res://textures/other/NotebookTrials.png"}
 const FALLBACK_CARD := "res://textures/other_elements/levelbutton.png"

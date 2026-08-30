@@ -405,3 +405,78 @@ das Ziel.
   Test-Player-Frames; meta.json im include_filter. Android-Debug-Build
   verifiziert: 42,7 MB (vorher 27,5 — die jetzt tatsächlich benutzte
   Grafik ist der Unterschied; die 90-MB-Sheets bleiben draußen).
+
+---
+
+# Runde 3, Lauf C — Optik in die Engine (Branch `art/ink-painter`)
+
+Auftrag: `agent_prompt_inkarus_runde3.md`, Lauf C. Der Befund des Auftrags
+stimmte: Die komponierten Atlanten aus Lauf A sahen zufällig aus, weil sie
+zufällig waren. Keine Regel- und keine Leveländerung (Diff über levels/,
+puzzle_rules.gd, solver.py leer; verify_all 40+5 grün, Parität GRÜN).
+
+## C1 — WallPainter
+
+`wall_painter.gd` zeichnet Wandzellen in einem `_draw()`: Umriss NUR an
+Außenkanten (eine Wandfläche = ein Umriss, keine Zellnähte), deterministische
+Wackellinien aus Zellkoordinaten-Hashes (Redraw = pixelidentisch, nichts
+flackert), Ecken-Überstände wie ein aufsetzender Stift, Eck-Jitter, der für
+alle dort endenden Kanten gleich ist (Linienzüge treffen sich exakt).
+Füllmuster an Weltkoordinaten ausgerichtet — nahtlos über Zellgrenzen:
+Schraffur 45°, Wellenlinien, Punktraster, Diagonalstreifen, Korn; unter
+~25 % Deckung, die Kante trägt. Stil-Parametersatz in WorldTheme
+(Tuschefarbe, Linienstärke, Wackelamplitude, Doppellinie, Nieten, Muster,
+Füllfarbe, Abstand) — eine neue Welt ist eine neue `.tres`. Fünf Stile:
+Notizbuch (dünne Linie + Schraffur), Wüste (Doppellinie mit Lücken +
+Sandschicht-Wellen, EgyptBackground), Schreibtisch (harte Linie +
+Zeitungs-Punktraster), Maschine (kräftige Linie + Nieten + Streifen; KEIN
+Hintergrund-Asset vorhanden → Farbfläche, in ART_INVENTORY unter "Fehlt"),
+Wasser/Leuchtturm (stark wackelnde Linie + Korn). `make_tiles.py` und
+`textures/generated/` entfernt. Gezeichnet wird einmal beim Aufbau, danach
+cached der CanvasItem — keine Arbeit pro Frame.
+
+**Hinweis Zwischenzustand:** Die heutigen w2-Level (Pfützen-Welt aus
+Runde 2) tragen ab jetzt den Wüsten-Stil, weil Runde 3 die Weltordnung
+neu definiert (2 = Wüste). Lauf D baut die Level ohnehin neu; bis dahin ist
+Wasser-in-der-Wüste ein akzeptierter Übergangszustand.
+
+## C2 — Pfütze und Tinte gezeichnet
+
+`puddle_cell.gd`: offene Pfütze = zwei bis drei versetzte Wellenlinien +
+kühle transparente Füllung (die Oberkante trägt die Gefahr-Lesbarkeit);
+eingefüllte Tinte = dunkle unregelmäßige Fläche mit Meniskus in
+Wandkanten-Stärke und Schlieren. Der Übergang breitet sich in 0.3 s von der
+Aufschlagstelle aus (das fill-Ereignis liefert die Herkunftsrichtung).
+wasser-Pixelart und Blob-Sprite für Pfützen entfernt.
+
+## C3 — Tür, Falltür, Schranke
+
+`door_cell.gd` leitet die Bauform aus den Nachbarzellen ab: Wand links+rechts
+= Falltür (zwei Flügel am Zellboden, Scharniere, Fuge), Wand oben+unten =
+stehende Tür (Paneel mit Planken und Griff), sonst Schranke (Riegel fährt
+zur Seite, Führungsschiene bleibt sichtbar). Öffnung 0.15 s, rein
+kosmetisch — `is_solid` entscheidet allein. Door.png raus.
+
+## C4 — Gezeichnete Kleinteile
+
+Wurfziel-Ringe mit 0.2-s-Aufblühen, Platzierungspunkte als ruhige
+Tintenringe, Ablehnung als roter Klecks mit Spritzern, der in 0.28 s
+wegtrocknet, Menü/Restart als gezeichnete Tusche-Glyphen, Ausgang mit
+gezeichnetem Wackelrahmen und dezentem Glühen, sobald er per Pathfinding
+erreichbar ist.
+
+## C5 — Player-Größe
+
+Gefunden: Die Union-Bounding-Box der Anim-Strips enthielt den breiten
+DEATH-Splatter — Inky belegte nur ~60 % der Zelle. `make_player_anim.py`
+misst jetzt die Idle-Figur separat (`char_h` in meta.json), das Spiel
+skaliert die FIGUR auf eine volle Zellhöhe. Budget-Alpha-Floor auf 0.35.
+
+## C6 — Kontrast-Abnahme
+
+Pro Weltstil ein Screenshot unter `docs/screenshots/style_w1..5.png`
+(Override-Hook im Screenshot-Runner für die Welten ohne Level). Geprüft:
+fest vs. begehbar auf einen Blick, Player sofort erkennbar, Ziel sofort
+erkennbar — in allen fünf Stilen ja; die Kante trägt, die Füllung bleibt
+Beiwerk. Testbatterie: verify_all 40+5 grün, Parität GRÜN, Smoke/Flow/
+replay_all 40/40 grün.

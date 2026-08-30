@@ -1,5 +1,32 @@
 # Art-Inventur — alle 108 PNGs unter `game/textures/`
 
+## Nachtrag Runde 3, Lauf C (Branch `art/ink-painter`)
+
+**Die Wände werden jetzt in der Engine gezeichnet, nicht mehr komponiert.**
+`WallPainter` (`game/scripts/puzzle/wall_painter.gd`) zeichnet Umriss und
+Füllmuster prozedural aus dem Stil-Parametersatz des WorldTheme; die fünf
+Weltstile stehen in `game/themes/world_1..5.tres`. `tools/dev/make_tiles.py`
+und `textures/generated/` sind entfernt. Dadurch geänderte Einträge unten:
+
+- `tileSets/TileSetLineKuraz3.png`, `TileSetLinie.png`, `Untitled_Artwork.png`,
+  `Ink_half-0005.png`: **nicht mehr benutzt** (waren Quellen der komponierten
+  Atlanten) → Reserve/verworfen.
+- `tileSets/wasser-0005.png`, `wasser_half-0005.png`: **verworfen** — Pfützen
+  und eingefüllte Tinte sind gezeichnet (`puddle_cell.gd`).
+- `quirks/Door.png`, `DoorOpen.png`: **verworfen für Türen** — Tür, Falltür und
+  Schranke sind gezeichnet (`door_cell.gd`, Bauform aus Nachbarzellen).
+  Bleiben Reserve (z. B. Deko).
+- `quirks/circle_05.png`: **verworfen** — Platzierungspunkte sind gezeichnete
+  Tintenringe. `circle_01.png` wird nur noch als Saug-Partikel genutzt.
+- Restart-/Menü-Icons: gezeichnete Tusche-Glyphen, kein Font-Zeichen mehr
+  (der "Fehlt"-Eintrag dazu ist erledigt).
+- **Fehlt neu:** Hintergrund-Artwork für Welt 4 (Maschine) — aktuell eine
+  Farbfläche plus Papierblatt. Ebenso weiterhin: Weltkarten-Bilder für die
+  Welten 2 bis 5 (Weltauswahl nutzt den levelbutton-Behelf).
+- **Erledigt aus der alten Fehlt-Liste:** Autotile-Atlanten (Wände gezeichnet),
+  Pfütze in Tusche-Optik (gezeichnet), Platzierungspunkt (gezeichnet),
+  Restart-/Menü-Icons (gezeichnet).
+
 Stand: Lauf A (Branch `art/asset-pass`). Jede Datei wurde geöffnet und beurteilt.
 Maße programmatisch erfasst; Frameraster der Spritesheets per `tools/dev/probe_sheets.py`
 verifiziert (nicht geraten).
