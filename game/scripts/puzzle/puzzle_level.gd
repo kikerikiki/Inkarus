@@ -45,6 +45,7 @@ var statue_nodes: Dictionary = {}  # Vector2i -> Node2D
 var ui: CanvasLayer
 var budget_label: Label
 var win_overlay: Control
+var _inkbar: MiniInkbar
 
 var _busy := false
 var _facing := 1
@@ -76,6 +77,9 @@ func _build_scene() -> void:
 	player_node = Node2D.new()
 	player_sprite = _build_player_sprite()
 	player_node.add_child(player_sprite)
+	_inkbar = MiniInkbar.new()
+	_inkbar.position = Vector2(0, PuzzleGrid.CELL_SIZE * 0.62)
+	player_node.add_child(_inkbar)
 	add_child(player_node)
 
 	_build_ui()
@@ -369,10 +373,13 @@ func _update_budget_ui() -> void:
 	Ink.report(state.spent)
 
 ## Vom Ink-Signal getrieben (Pillar: Budget am Player selbst — er wird blasser
-## und leicht schmaler, je mehr von ihm in der Welt steckt).
+## und leicht schmaler, je mehr von ihm in der Welt steckt). Die Mini-Inkbar
+## unter dem Player liefert die exakte Restmenge; die Kopfzeile nennt nur das
+## Ziel (A5-Entscheidung: keine doppelte Budget-Anzeige im HUD).
 ## Alpha 1.0..0.35, nie unter 0.3; Tween 0.15 s.
 func _on_ink_changed(spent: int, budget: int) -> void:
-	budget_label.text = "Tinte %d/%d — Ziel %d" % [budget - spent, budget, data.par]
+	budget_label.text = "Ziel: %d" % data.par
+	_inkbar.update_value(spent, budget)
 	var frac := 0.0 if budget <= 0 else float(spent) / float(budget)
 	var alpha := maxf(lerpf(1.0, 0.35, frac), 0.3)
 	var squeeze := lerpf(1.0, 0.88, frac)
@@ -675,7 +682,8 @@ func _show_win() -> void:
 	win_overlay = _build_win_overlay(stars)
 	ui.add_child(win_overlay)
 
-## Level-End-UI: Sterne (als Tintentropfen) plus "nochmal / weiter". Mehr nicht.
+## Level-End-UI: EndOfLvlUI-Tintenpanel, Pokale statt Tropfen,
+## "Nochmal / Weiter" als helle Tusche-Buttons. Mehr nicht.
 func _build_win_overlay(stars: int) -> Control:
 	var dim := ColorRect.new()
 	dim.color = Color(0.08, 0.07, 0.06, 0.45)
@@ -686,10 +694,14 @@ func _build_win_overlay(stars: int) -> Control:
 	dim.add_child(center)
 
 	var panel := PanelContainer.new()
+	var panel_tex := load("res://textures/ui/EndOfLvlUI.png") as Texture2D
+	if panel_tex != null:
+		panel.add_theme_stylebox_override("panel",
+			UiKit.stylebox(panel_tex, Rect2(1, 4, 686, 441), 46.0, 40.0, 52.0))
 	center.add_child(panel)
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 36)
+		margin.add_theme_constant_override("margin_" + side, 30)
 	panel.add_child(margin)
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 18)
@@ -698,18 +710,31 @@ func _build_win_overlay(stars: int) -> Control:
 	var title := Label.new()
 	title.text = ["Gelöst.", "Stark!", "Perfekt gelöst!"][stars - 1]
 	title.add_theme_font_size_override("font_size", 42)
+	title.add_theme_color_override("font_color", COLOR_PAPER)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(title)
 
-	var row := StarRow.new()
-	row.stars = stars
-	row.custom_minimum_size = Vector2(280, 90)
+	# Pokale: verdiente in Gold, fehlende als dunkle Silhouette
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 28)
+	var pokal := load("res://textures/ui/pokal fin.png") as Texture2D
+	for i in 3:
+		var cup := TextureRect.new()
+		cup.texture = pokal
+		cup.custom_minimum_size = Vector2(84, 84)
+		cup.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		cup.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		if i >= stars:
+			cup.modulate = Color(0.28, 0.28, 0.30, 0.8)
+		row.add_child(cup)
 	vbox.add_child(row)
 
 	var info := Label.new()
 	var best := GameState.get_best_echoes(data.id)
 	info.text = "Echos: %d — Ziel: %d — Best: %d" % [state.peak, data.par, best]
 	info.add_theme_font_size_override("font_size", 22)
+	info.add_theme_color_override("font_color", Color(COLOR_PAPER, 0.85))
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(info)
 
@@ -718,18 +743,12 @@ func _build_win_overlay(stars: int) -> Control:
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	vbox.add_child(buttons)
 
-	var again := Button.new()
-	again.text = "Nochmal"
-	again.custom_minimum_size = Vector2(170, 88)
-	again.add_theme_font_size_override("font_size", 26)
+	var again := UiKit.button("Nochmal", Vector2(180, 92), 26)
 	again.pressed.connect(restart_level)
 	buttons.add_child(again)
 
-	var next_btn := Button.new()
-	next_btn.text = "Weiter"
-	next_btn.custom_minimum_size = Vector2(170, 88)
-	next_btn.add_theme_font_size_override("font_size", 26)
 	var nxt := LevelCatalog.next_id(data.id)
+	var next_btn := UiKit.button("Weiter", Vector2(180, 92), 26)
 	next_btn.disabled = nxt == ""
 	next_btn.pressed.connect(func() -> void:
 		PuzzleLevelScene.next_level_path = LevelCatalog.path_for(nxt)
@@ -739,8 +758,11 @@ func _build_win_overlay(stars: int) -> Control:
 	# Kikis Playtest-Werkzeug: Feedback direkt vom Erfolgserlebnis aus.
 	var fb := Button.new()
 	fb.text = "Feedback geben"
+	fb.flat = true
 	fb.add_theme_font_size_override("font_size", 20)
-	fb.custom_minimum_size = Vector2(0, 64)
+	fb.add_theme_color_override("font_color", Color(COLOR_PAPER, 0.7))
+	fb.custom_minimum_size = Vector2(0, 56)
+	fb.focus_mode = Control.FOCUS_NONE
 	fb.pressed.connect(func() -> void:
 		fb.disabled = true
 		var menu: Control = load("res://scenes/ui/feedback_menu.tscn").instantiate()
@@ -750,25 +772,41 @@ func _build_win_overlay(stars: int) -> Control:
 
 	return dim
 
-## Sterne als Tintentropfen gezeichnet — kein Font-Glyphen-Risiko.
-class StarRow:
-	extends Control
-	var stars := 0
+# ---------------------------------------------------------------- Mini-Inkbar
+
+## A5-Entscheidung: Die Player-Transparenz bleibt die primäre Budget-Anzeige,
+## diese kleine Leiste (inkbar.png + inkbar_inside.png) läuft dezent unter dem
+## Player mit und macht die Restmenge exakt ablesbar. Kein HUD-Balken oben.
+class MiniInkbar:
+	extends Node2D
+	const W := 54.0
+	const H := 13.0
+	var _frac := 1.0
+	var _frame: Texture2D
+	var _fill: Texture2D
+
+	func _ready() -> void:
+		_frame = load("res://textures/ui/inkbar.png")
+		_fill = load("res://textures/ui/inkbar_inside.png")
+		modulate = Color(1, 1, 1, 0.85)
+		queue_redraw()
+
+	func update_value(spent: int, budget: int) -> void:
+		_frac = 1.0 if budget <= 0 else clampf(1.0 - float(spent) / float(budget), 0.0, 1.0)
+		queue_redraw()
 
 	func _draw() -> void:
-		var r := 24.0
-		var gap := 84.0
-		for i in 3:
-			var pos := Vector2(size.x * 0.5 + float(i - 1) * gap, size.y * 0.6)
-			if i < stars:
-				draw_circle(pos, r, PuzzleLevelScene.COLOR_ACCENT)
-				draw_colored_polygon(PackedVector2Array([
-					pos + Vector2(-r * 0.55, -r * 0.72),
-					pos + Vector2(0, -r * 1.75),
-					pos + Vector2(r * 0.55, -r * 0.72),
-				]), PuzzleLevelScene.COLOR_ACCENT)
-			else:
-				draw_arc(pos, r, 0.0, TAU, 32, Color(PuzzleLevelScene.COLOR_INK, 0.35), 3.0)
+		var origin := Vector2(-W * 0.5, -H * 0.5)
+		if _frame == null or _fill == null:
+			draw_rect(Rect2(origin, Vector2(W * _frac, H)), Color(0.1, 0.09, 0.08, 0.8))
+			return
+		if _frac > 0.03:
+			var pad := Vector2(3.0, 2.5)
+			var inner_w := (W - pad.x * 2.0) * _frac
+			draw_texture_rect_region(_fill,
+				Rect2(origin + pad, Vector2(inner_w, H - pad.y * 2.0)),
+				Rect2(Vector2.ZERO, Vector2(_fill.get_width() * _frac, _fill.get_height())))
+		draw_texture_rect(_frame, Rect2(origin, Vector2(W, H)), false)
 
 # ---------------------------------------------------------------- Zeichnung
 
