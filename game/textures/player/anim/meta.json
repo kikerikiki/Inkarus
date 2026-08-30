@@ -1,0 +1,36 @@
+{
+ "frame_w": 96,
+ "frame_h": 96,
+ "anims": {
+  "idle": {
+   "frames": 10,
+   "fps": 6,
+   "loop": true
+  },
+  "run": {
+   "frames": 10,
+   "fps": 14,
+   "loop": true
+  },
+  "jump": {
+   "frames": 8,
+   "fps": 20,
+   "loop": false
+  },
+  "fall": {
+   "frames": 8,
+   "fps": 14,
+   "loop": true
+  },
+  "land": {
+   "frames": 6,
+   "fps": 20,
+   "loop": false
+  },
+  "death": {
+   "frames": 8,
+   "fps": 16,
+   "loop": false
+  }
+ }
+}

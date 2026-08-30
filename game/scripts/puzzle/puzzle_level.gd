@@ -40,7 +40,7 @@ var wall_layer: TileMapLayer
 # gebaut, bei Zustandsänderung wird nur die Textur getauscht.
 var _elements: Array[Dictionary] = []
 var player_node: Node2D
-var player_sprite: Sprite2D
+var player_sprite: AnimatedSprite2D
 var statue_nodes: Dictionary = {}  # Vector2i -> Node2D
 var ui: CanvasLayer
 var budget_label: Label
@@ -74,18 +74,70 @@ func _build_scene() -> void:
 	add_child(board)
 
 	player_node = Node2D.new()
-	player_sprite = Sprite2D.new()
-	var ptex := load(PLAYER_TEX) as Texture2D
-	if ptex != null:
-		player_sprite.texture = ptex
-		var target_h := PuzzleGrid.CELL_SIZE * 0.92
-		var sc := target_h / float(ptex.get_height())
-		player_sprite.scale = Vector2(sc, sc)
-		player_sprite.position = Vector2(0, PuzzleGrid.CELL_SIZE * 0.5 - target_h * 0.5)
+	player_sprite = _build_player_sprite()
 	player_node.add_child(player_sprite)
 	add_child(player_node)
 
 	_build_ui()
+
+# ---------------------------------------------------------------- Player-Anim
+
+const ANIM_DIR := "res://textures/player/anim"
+
+## Player als AnimatedSprite2D aus den A3-Strips (tools/dev/make_player_anim.py).
+## Die Animationen sind rein kosmetisch: Aktionen tweemen die Node-Position mit
+## fester Dauer, eine laengere Animation wird schlicht abgeschnitten — niemals
+## verzoegert eine Animation die Aktion. Ohne Strips: ein Frame inky_idle.
+func _build_player_sprite() -> AnimatedSprite2D:
+	var spr := AnimatedSprite2D.new()
+	var frame_h := 0.0
+	var meta_file := FileAccess.open(ANIM_DIR + "/meta.json", FileAccess.READ)
+	if meta_file != null:
+		var meta: Variant = JSON.parse_string(meta_file.get_as_text())
+		if typeof(meta) == TYPE_DICTIONARY:
+			var fw := int(meta["frame_w"])
+			var fh := int(meta["frame_h"])
+			frame_h = float(fh)
+			var sf := SpriteFrames.new()
+			for anim_name: String in (meta["anims"] as Dictionary):
+				var info: Dictionary = meta["anims"][anim_name]
+				var tex := load("%s/%s.png" % [ANIM_DIR, anim_name]) as Texture2D
+				if tex == null:
+					continue
+				sf.add_animation(anim_name)
+				sf.set_animation_speed(anim_name, float(info["fps"]))
+				sf.set_animation_loop(anim_name, bool(info["loop"]))
+				for i in int(info["frames"]):
+					var at := AtlasTexture.new()
+					at.atlas = tex
+					at.region = Rect2(i * fw, 0, fw, fh)
+					sf.add_frame(anim_name, at)
+			spr.sprite_frames = sf
+	if frame_h == 0.0 or not spr.sprite_frames.has_animation("idle"):
+		# Fallback ohne Anim-Strips: ein Frame inky_idle
+		var sf2 := SpriteFrames.new()
+		sf2.add_animation("idle")
+		var ptex := load(PLAYER_TEX) as Texture2D
+		sf2.add_frame("idle", ptex)
+		spr.sprite_frames = sf2
+		frame_h = float(ptex.get_height()) if ptex != null else PuzzleGrid.CELL_SIZE
+	var target_h := PuzzleGrid.CELL_SIZE * 0.92
+	var sc := target_h / frame_h
+	spr.scale = Vector2(sc, sc)
+	spr.position = Vector2(0, PuzzleGrid.CELL_SIZE * 0.5 - target_h * 0.5)
+	# Einmal-Animationen (jump/land) laufen in den Idle zurueck; der Tod wird
+	# vom Sofort-Reset beendet, Loops (idle/run/fall) feuern das Signal nicht.
+	spr.animation_finished.connect(func() -> void:
+		if spr.animation != "death":
+			_play_anim("idle"))
+	spr.play("idle")
+	return spr
+
+## Kosmetik-Umschalter — existiert die Animation nicht, bleibt die aktuelle.
+func _play_anim(anim_name: String) -> void:
+	if player_sprite.sprite_frames.has_animation(anim_name) \
+			and player_sprite.animation != anim_name:
+		player_sprite.play(anim_name)
 
 ## Welt-Hintergrund: mittiger Crop ohne Verzerrung (KEEP_ASPECT_COVERED).
 ## mouse_filter IGNORE, sonst frisst das Control die Taps vor _unhandled_input.
@@ -327,7 +379,7 @@ func _on_ink_changed(spent: int, budget: int) -> void:
 	var tw := create_tween()
 	tw.set_parallel(true)
 	tw.tween_property(player_sprite, "modulate:a", alpha, 0.15)
-	tw.tween_property(player_sprite, "scale:x", absf(player_sprite.scale.y) * squeeze * float(_facing), 0.15)
+	tw.tween_property(player_sprite, "scale:x", absf(player_sprite.scale.y) * squeeze * -float(_facing), 0.15)
 
 # ---------------------------------------------------------------- Reset
 
@@ -346,7 +398,8 @@ func _reset_state() -> void:
 		win_overlay = null
 	state = PuzzleRules.initial_state(data)
 	player_node.position = grid.cell_center(data.spawn)
-	player_sprite.modulate.a = 1.0
+	player_sprite.modulate = Color.WHITE
+	_play_anim("idle")
 	_facing = 1
 	_apply_facing()
 	Ink.set_budget(data.ink)
@@ -358,8 +411,9 @@ func _sync_board() -> void:
 	board.queue_redraw()
 	_refresh_elements()
 
+## Die Quellgrafik schaut nach LINKS — Blick nach rechts (+1) heißt spiegeln.
 func _apply_facing() -> void:
-	player_sprite.scale.x = absf(player_sprite.scale.y) * float(_facing)
+	player_sprite.scale.x = absf(player_sprite.scale.y) * -float(_facing)
 
 # ---------------------------------------------------------------- Input
 
@@ -437,6 +491,8 @@ func _run_walk_async(moves: Array[int]) -> void:
 		if state.dead or state.won:
 			break
 	_busy = false
+	if not state.dead:
+		_play_anim("idle")
 	_sync_board()
 
 func _run_events(events: Array) -> void:
@@ -448,18 +504,24 @@ func _run_events(events: Array) -> void:
 func _run_events_async(events: Array) -> void:
 	await _animate_events(events)
 	_busy = false
+	if state != null and not state.dead:
+		_play_anim("idle")
 	_sync_board()
 
 func _animate_events(events: Array) -> void:
 	for e: Dictionary in events:
 		match e["t"]:
 			"step":
+				_play_anim("run")
 				await _tween_player_to(e["to"], 0.09)
 			"step_up":
+				_play_anim("jump")
 				await _tween_player_to(e["to"], 0.12)
 			"fall":
+				_play_anim("fall")
 				var cells: int = e["to"].y - e["from"].y
 				await _tween_player_to(e["to"], clampf(0.055 * cells, 0.05, 0.3))
+				_play_anim("land")
 			"throw":
 				await _animate_throw(e["from"], e["to"])
 			"echo_fall":
@@ -598,8 +660,9 @@ func _remove_statue_node(cell: Vector2i) -> void:
 		tw.finished.connect(n.queue_free)
 
 func _animate_death() -> void:
+	_play_anim("death")
 	var tw := create_tween()
-	tw.tween_property(player_sprite, "modulate", Color(1, 0.3, 0.3, 0.6), 0.1)
+	tw.tween_property(player_sprite, "modulate", Color(1, 0.3, 0.3, 0.6), 0.25)
 	await tw.finished
 	# Sofortiger Reset — kein Game-Over-Screen, kein Szenenreload.
 	_reset_state()
