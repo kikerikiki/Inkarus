@@ -41,6 +41,8 @@ var wall_painter: WallPainter
 var _elements: Array[Dictionary] = []
 # Gezeichnete Pfützenzellen (Lauf C2): Vector2i -> PuddleCell
 var _puddles: Dictionary = {}
+# Gezeichnete Türen (Lauf C3): Vector2i -> DoorCell
+var _doors: Dictionary = {}
 var player_node: Node2D
 var player_sprite: AnimatedSprite2D
 var statue_nodes: Dictionary = {}  # Vector2i -> Node2D
@@ -208,7 +210,10 @@ func _build_elements() -> void:
 				"P", "Q":
 					_add_element(holder, cell, "plate", theme_res.plate_idle)
 				"D", "F":
-					_add_element(holder, cell, "door", theme_res.door_closed)
+					var door := DoorCell.new()
+					holder.add_child(door)
+					door.setup(cell, grid.cell_top_left(cell), theme_res, data)
+					_doors[cell] = door
 				_:
 					if cell == data.exit_cell:
 						_add_element(holder, cell, "exit", theme_res.exit_open)
@@ -270,9 +275,6 @@ func _refresh_elements() -> void:
 		var cell: Vector2i = e["cell"]
 		var spr: Sprite2D = e["sprite"]
 		match e["kind"]:
-			"door":
-				var solid := PuzzleRules.is_solid(data, state, cell)
-				spr.texture = theme_res.door_closed if solid else theme_res.door_open
 			"plate":
 				var group := 0 if data.at(cell) == "P" else 1
 				var pressed := PuzzleRules.plate_pressed(data, state, group)
@@ -283,6 +285,8 @@ func _refresh_elements() -> void:
 				pass
 	for cell: Vector2i in _puddles:
 		(_puddles[cell] as PuddleCell).set_filled(state.filled.has(cell))
+	for cell: Vector2i in _doors:
+		(_doors[cell] as DoorCell).set_solid(PuzzleRules.is_solid(data, state, cell))
 
 static var _blob_cache: Texture2D
 static func _blob_tex() -> Texture2D:

@@ -34,8 +34,6 @@ var wall_fill_pattern: int = 0
 @export_group("Elemente")
 @export var deadly: Texture2D          ## tödliche Zelle (x)
 @export var deadly_modulate: Color = Color.WHITE
-@export var door_closed: Texture2D     ## Tür zu (D/F)
-@export var door_open: Texture2D       ## Tür offen
 @export var plate_idle: Texture2D      ## Druckplatte unbelegt (P/Q)
 @export var plate_pressed: Texture2D   ## Druckplatte gedrückt
 @export var exit_open: Texture2D       ## Ausgang (E)

@@ -1,11 +1,9 @@
-[gd_resource type="Resource" script_class="WorldTheme" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="WorldTheme" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/puzzle/world_theme.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://textures/bg/tableBackground.png" id="2_bg"]
 [ext_resource type="Texture2D" path="res://textures/bg/liniert.png" id="10_paper"]
 [ext_resource type="Texture2D" path="res://textures/quirks/eraser.png" id="4_deadly"]
-[ext_resource type="Texture2D" path="res://textures/quirks/Door.png" id="5_door"]
-[ext_resource type="Texture2D" path="res://textures/quirks/DoorOpen.png" id="6_dooropen"]
 [ext_resource type="Texture2D" path="res://textures/quirks/flacheInkPlat.png" id="7_plate"]
 [ext_resource type="Texture2D" path="res://textures/quirks/ParchmentOpen.png" id="8_exit"]
 
@@ -33,8 +31,6 @@ wall_fill_color = Color(0.1, 0.09, 0.08, 0.5)
 wall_fill_spacing = 9.0
 deadly = ExtResource("4_deadly")
 deadly_modulate = Color(1, 1, 1, 1)
-door_closed = ExtResource("5_door")
-door_open = ExtResource("6_dooropen")
 plate_idle = SubResource("AtlasTexture_plate_idle")
 plate_pressed = SubResource("AtlasTexture_plate_pressed")
 exit_open = ExtResource("8_exit")
