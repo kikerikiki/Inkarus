@@ -1,0 +1,191 @@
+# Art-Inventur — alle 108 PNGs unter `game/textures/`
+
+Stand: Lauf A (Branch `art/asset-pass`). Jede Datei wurde geöffnet und beurteilt.
+Maße programmatisch erfasst; Frameraster der Spritesheets per `tools/dev/probe_sheets.py`
+verifiziert (nicht geraten).
+
+**Verwendung**-Spalte: `benutzt: <wo>` (Lauf A), `Reserve B: <Mechanik>` (für Lauf B
+eingeplant), `verworfen (<Grund>)`. Fehlende Grafik steht unten unter **Fehlt**.
+
+Zellgröße im Spiel: 72 px, Portrait 720x1280, Tusche-auf-Papier-Ästhetik.
+
+## tileSets/ (15)
+
+Wichtigster Befund der Inventur: **Keine einzige Datei hier ist ein echter
+Autotile-Atlas** (Kanten-/Ecken-Varianten). Die Kuraz-Reihe sind Einzelkacheln mit
+Tuschelinien-Rand, die Wüsten-Dateien sind Collagen aus lose platzierten Blöcken.
+Autotile-Atlanten werden deshalb per Skript (`tools/dev/make_tiles.py`) aus den
+vorhandenen Rändern/Füllungen kompositiert — keine neue Grafik, nur Neuzusammensetzung.
+
+| Pfad | Maße | Typ | Inhalt | Verwendung | Zustand |
+|---|---|---|---|---|---|
+| tileSets/TileSetLineKuraz3.png | 128x128 | Einzelkachel | Quadrat mit welligem Tuschelinien-Rand, Mitte leer | benutzt: Randquelle W1-Wand-Autotile | gut |
+| tileSets/TileSetLineKuraz2.png | 128x128 | Einzelkachel | wie Kuraz3, unruhigerer Rand | verworfen (schwächere Variante von Kuraz3) | brauchbar |
+| tileSets/TileSetLinie.png | 128x128 | Einzelkachel | Quadrat mit geradem, kräftigem Tuschrand | benutzt: Randquelle W2-Wand-Autotile | gut |
+| tileSets/LineKurazTestTest.png | 128x128 | Einzelkachel | gerader Rand, Duplikat-Charakter zu TileSetLinie | verworfen (Duplikat) | Test |
+| tileSets/TileSetKurazTest2.png | 128x128 | Einzelkachel | fast leeres weißes Quadrat | verworfen (leerer Test) | Test |
+| tileSets/LineKuraztest.png | 16x16 | Einzelkachel | Minimal-Linientest | verworfen (16px-Test) | Test |
+| tileSets/Untitled_Artwork.png | 512x512 | Strich-Sammlung | 4 Tuschstriche: Welle, Doppellinie, Diagonal-Schraffur, dichtes Gekritzel | benutzt: Schraffur-Füllung der Wand-Autotiles (W1 diagonal, W2 dicht) | gut |
+| tileSets/Ink_half-0005.png | 80x80 | Einzelkachel | kleiner schwarzer Tintenblob oben links | Reserve B: Tintenboden-Deko | brauchbar |
+| tileSets/Ink_halfka-0005.png | 80x80 | Einzelkachel | Variante von Ink_half | verworfen (Duplikat) | brauchbar |
+| tileSets/wasser-0005.png | 80x80 | Mini-Kachelmuster | blaues Wasser-Pixelmuster, ~20px-Kacheln mit Wellenkante | benutzt: Pfützen-Textur (skaliert) | brauchbar |
+| tileSets/wasser_half-0005.png | 80x80 | Mini-Kachelmuster | wie wasser, halbhohe Kacheln | benutzt: Pfützen-Oberkante | brauchbar |
+| tileSets/Wuste_tileset.png | 516x516 | Collage | Sandstein-Blöcke, Plattform mit Erdkante, schwarze Ziegel, glatte Sandkacheln, Hieroglyphen-Steine, Horusauge — lose platziert, KEIN Raster | Reserve B: Wüsten-Welt (Regionen manuell schneiden) | gut |
+| tileSets/Wuste_Tileset_new.png | 258x258 | Collage | identischer Inhalt wie Wuste_tileset in halber Größe | verworfen (kleineres Duplikat) | brauchbar |
+| tileSets/hieroglyph_sprites_by_asalga.png | 131x131 | Kachelsatz | 4x4 Hieroglyphen-Symbole à ~32px | Reserve B: Wüsten-Deko | gut |
+| tileSets/Brick_Feuer_test.png | 512x512 | Ausschnitt | dunkle Ziegelwand mit Feuersaum unten, weißes Loch links, kein Raster | Reserve B: Druckerei/Maschinen-Welt (Regionen schneiden) | brauchbar |
+
+## bg/ (8)
+
+Alle Hintergründe sind Landscape; das Spiel ist Portrait. Verwendung immer als
+`TextureRect` mit `KEEP_ASPECT_COVERED` (mittiger Crop, keine Verzerrung).
+
+| Pfad | Maße | Typ | Inhalt | Verwendung | Zustand |
+|---|---|---|---|---|---|
+| bg/liniert.png | 400x280 | Hintergrund | weißes liniertes Papier, rote Randlinie links | benutzt: W1-Level-Hintergrund (Papierlinien ersetzen draw_line) | gut |
+| bg/Bg.png | 1080x720 | Hintergrund | grau-blaues liniertes Papier, rote Randlinie, Sketch-Wasserzeichen rechts unten (fällt beim Portrait-Crop weg) | Kandidat W1-Hintergrund (schärfer als liniert, aber kühler Farbton) — Reserve | gut |
+| bg/NotebookBackground.png | 1080x720 | Hintergrund | Notizbuch-Doppelseite, Spiralbindung oben, Kugelschreiber-Vignette | benutzt: Menü-Hintergrund (Level-/Weltauswahl, Einstellungen) | gut |
+| bg/tableBackground.png | 1536x1024 | Hintergrund | braune Holzmaserung ("coldrock rockZ!"-Schriftzug rechts oben, fällt beim Crop teils weg) | benutzt: W2-Level-Hintergrund (Schreibtisch) | gut |
+| bg/EgyptBackground.png | 1280x720 | Hintergrund | Sepia: Pyramide mittig, Palmen, Karawane | Reserve B: Wüsten-Welt | gut |
+| bg/BackgroundBridge.png | 1280x720 | Hintergrund | Bleistift-Skizze Brücke über Bach auf Karopapier | Reserve B | gut |
+| bg/BackgroundIsland.png | 1280x720 | Hintergrund | Skizze schwebende Inseln/Säulen | Reserve B: Wasser-Welt | gut |
+| bg/BackgroundLeuchtturm.png | 1280x720 | Hintergrund | Skizze Leuchtturm mit Klippe | Reserve B: Wasser-/Leuchtturm-Welt | gut |
+
+## quirks/ (42)
+
+| Pfad | Maße | Typ | Inhalt | Verwendung | Zustand |
+|---|---|---|---|---|---|
+| quirks/Door.png | 256x256 | Einzelsprite | gotische Holztür mit Bogen, geschlossen, Tuscheschattierung | benutzt: Tür zu (D/F) | gut |
+| quirks/DoorOpen.png | 256x256 | Einzelsprite | dieselbe Tür offen (schwarzer Durchgang) | benutzt: Tür offen | gut |
+| quirks/flacheInkPlat.png | 512x512 | 2-Zustands-Sheet | flache Tintenkreatur mit Augen, 2 Varianten übereinander (Augen offen / zu) | benutzt: Druckplatte (unbelegt/gedrückt) | gut |
+| quirks/PressedPlat.png | 450x200 | Einzelsprite | Kapuzenwesen in dunkle Plattform zerlaufen | verworfen für Platte (liest sich als Kreatur, flacheInkPlat ist klarer); Reserve B | gut |
+| quirks/Spikes.png | 200x100 | Einzelsprite | Zickzack-Tuschelinie (4 Zacken) | benutzt: tödliche Zelle W1 | gut |
+| quirks/eraser.png | 512x512 | Einzelsprite | blauer Radiergummi, isometrisch | benutzt: tödliche Zelle W2 (Schreibtisch-Welt) | gut |
+| quirks/EraserTTest.png | 250x250 | Einzelsprite | Radierer blau/rosa, Testversion | verworfen (Duplikat von eraser) | Test |
+| quirks/ParchmentOpen.png | 200x200 | Einzelsprite | offenes Pergament, Pixel-Stil | benutzt: Ausgang (E) | gut |
+| quirks/ParchmentCLose.png | 200x200 | Einzelsprite | eingerolltes Pergament (obere Bildhälfte) | Reserve: Ausgang-gesperrt-Variante (aktuell gibt es keinen gesperrten Ausgang) | gut |
+| quirks/circle_01.png | 512x512 | Einzelsprite | weicher heller Kreis-Gradient | benutzt: Wurfziel-Vorschau + Saug-Partikel | gut |
+| quirks/circle_05.png | 512x512 | Einzelsprite | weicher grauer Kreis-Gradient | benutzt: Platzierungspunkt 'o' | gut |
+| quirks/ink.png | 500x500 | Einzelsprite | schwarzer Tintenklecks, Pixel-Stil | benutzt: Wurf-Blob + Trail-Partikel + gefüllte Pfütze | gut |
+| quirks/InkBehälter.png | 200x250 | Einzelsprite | volles Tintenfass, Glas | Reserve B: Budget-Nachschub | gut |
+| quirks/InkBehälterEmpty.png | 200x250 | Einzelsprite | leeres Tintenfass | Reserve B: Budget-Nachschub (verbraucht) | gut |
+| quirks/ladder.png | 512x512 | Einzelsprite | Holzleiter, Tusche | Reserve B: Leiter | gut |
+| quirks/Rift.png | 512x512 | Einzelsprite | schwarzer Tuschewirbel/Riss | Reserve B: Rift-Paar | gut |
+| quirks/rift-test.png | 250x250 | Einzelsprite | Riss, Testversion | verworfen (Duplikat von Rift) | Test |
+| quirks/StickyNote.png | 500x273 | Einzelsprite | gelbe Haftnotiz mit Klebeband | Reserve B: Einmal-Plattform | gut |
+| quirks/ThinPaper.png | 500x293 | Einzelsprite | dünnes Papier mit Rissen/"CRASH" | Reserve B: brechendes Papier | gut |
+| quirks/CoffeeStain.png | 400x218 | Einzelsprite | brauner Kaffeefleck, organisch | Reserve B: Klebe-Wand | gut |
+| quirks/DeskLamp.png | 734x400 | Einzelsprite | graue Schreibtischlampe | Reserve B: Lampe | gut |
+| quirks/lamp_cone.png | 512x512 | Einzelsprite | Lichtkegel-Dreieck, grau | Reserve B: Lampenkegel | gut |
+| quirks/REDACTED_Platform.png | 400x400 | Einzelsprite | schwarzer Zensur-Balken | Reserve B: unsichtbare Plattform | gut |
+| quirks/REDACTED_SecretText.png | 400x400 | Einzelsprite | "CONFIDENTIAL"-Notiz auf Pergament | Reserve B: Story-Deko | gut |
+| quirks/lever_up.png | 512x512 | Einzelsprite | Hebel oben | Reserve B: Hebel | gut |
+| quirks/lever_down.png | 512x512 | Einzelsprite | Hebel unten | Reserve B: Hebel | gut |
+| quirks/Press_frame.png | 600x327 | Einzelsprite | Pressen-Rahmen, Metall | Reserve B: Presse | gut |
+| quirks/Press_Piston.png | 600x327 | Einzelsprite | Pressen-Kolben | Reserve B: Presse | gut |
+| quirks/MoveAbleScribblew.png | 335x42 | Einzelsprite | gezackte Kritzel-Linie, flach breit | Reserve B: Schiebeblock | brauchbar |
+| quirks/InkEater.png | 512x512 | Einzelsprite | zotteliges schwarzes Monster, weiße Augen | Reserve B: Ink Eater | gut |
+| quirks/EyeOfRah.png | 400x400 | Einzelsprite | Auge des Ra, Medaillon | Reserve B: Sichtkegel-Wächter | gut |
+| quirks/sandspawner.png | 1024x559 | Einzelsprite | Löwenkopf-Relief mit Papyrus | Reserve B: Sand-Spawner-Deko | gut |
+| quirks/SandGrain.png | 2x2 | Farbpixel | 2x2 gelbe Pixel | verworfen (kein Sprite; Sand braucht echte Grafik → Fehlt-Liste) | unbrauchbar |
+| quirks/NewspaperFloor.png | 400x218 | Einzelsprite | Zeitungsseiten in Perspektive ("DAILY NEWS") | Reserve B: Zeitungsboden | gut |
+| quirks/HeadlineBelt.png | 400x150 | 5er-Streifen | Zeitungs-Schlagzeilen, 5 Segmente à ~80x150 | Reserve B: Laufband | gut |
+| quirks/Platform.png | 1024x102 | Einzelsprite | lange dunkle Holzplattform | Reserve B | gut |
+| quirks/Bridge.png | 200x20 | Einzelsprite | dünner schwarzer Balken | Reserve B: Brücke | brauchbar |
+| quirks/redlamp.png | 512x512 | Einzelsprite | rote Hängelampe | Reserve B: Lichtfalle | gut |
+| quirks/RedLighttTest.png | 500x500 | Einzelsprite | rote Leuchte, Testversion | verworfen (Duplikat von redlamp) | Test |
+| quirks/TorchTest.png | 200x150 | Einzelsprite | Fackel, Pixel-Test | verworfen (Testgrafik, passt stilistisch nicht) | Test |
+| quirks/Idle.png | 28x28 | Einzelsprite | rotes Mini-Rechteck | verworfen (Platzhalter) | Test |
+| quirks/Jump (28x28).png | 224x28 | 8er-Streifen | rote Mini-Rechtecke | verworfen (Platzhalter) | Test |
+
+## sprites/ (9) — die Riesensheets
+
+Frameraster per Skript verifiziert. FALL/JUMP/RUN/IDLE liegen sauber auf einem
+512x512-Raster; bei FLIP/JUMP2/LAND/DEATH ragt Inhalt über die 512er-Zeilengrenzen
+(Frames werden in A3 per Leerspalten-Segmentierung geschnitten, nicht per starrem Raster).
+
+| Pfad | Maße | Typ | Inhalt | Verwendung | Zustand |
+|---|---|---|---|---|---|
+| sprites/IDLE.png | 9728x9728 | Spritesheet 19x19, Frame 512x512, 345 belegt | Inky-Idle (Atmen), absurd viele Frames | benutzt: A3-Quelle "idle" (Frames ausgedünnt) | gut, aber 90 MB importiert → bleibt vom Export ausgeschlossen |
+| sprites/RUN.png | 2560x2560 | Spritesheet 5x5, Frame 512x512, 22 belegt | Inky-Laufzyklus | benutzt: A3-Quelle "run" | gut |
+| sprites/FALL.png | 3072x2560 | Spritesheet 6x5, Frame 512x512, 30 belegt | Inky fallend | benutzt: A3-Quelle "fall" | gut |
+| sprites/JUMP.png | 3072x2560 | Spritesheet 6x5, Frame 512x512, 30 belegt | Inky Absprung | benutzt: A3-Quelle "jump" | gut |
+| sprites/JUMP2.png | 3072x2560 | Spritesheet 6 Spalten, Inhalt überragt Zeilenraster | Inky Sprung-Scheitel | Reserve (JUMP reicht für die kurzen Hüpfer) | gut |
+| sprites/LAND.png | 4096x4096 | Spritesheet 8 Spalten, Inhalt überragt Zeilenraster | Inky Landung | benutzt: A3-Quelle "land" | gut |
+| sprites/DEATH.png | 4096x3584 | Spritesheet, Inhalt überragt 512er-Raster | Inky zerfließt | benutzt: A3-Quelle "death" | gut |
+| sprites/FLIP.png | 3072x3072 | Spritesheet 6 Spalten | Inky Drehung | verworfen für A (keine Flip-Aktion im Spiel); Reserve | gut |
+| sprites/wave.png | 7200x646 | Spritesheet 18x1, Frame 400x646 | Tintenwellen-Effekt | Reserve B: Wasser-Welt / Titel-Deko | gut |
+
+## player/ (7)
+
+| Pfad | Maße | Typ | Inhalt | Verwendung | Zustand |
+|---|---|---|---|---|---|
+| player/inky_idle.png | 512x512 | Einzelsprite | Inky, Kapuzenwesen, ein Frame aus IDLE | benutzt: Player-Fallback + Statue-Basis | gut |
+| player/inky_dry.png | 512x512 | Einzelsprite | Inky dunkler/matter (getrocknet) | benutzt: Statue | gut |
+| player/HalfEcho.png | 63x101 | Einzelsprite | kleiner heller Inky | benutzt: nasse Echo-Phase (visuell) | gut |
+| player/idle.png | 146x234 | Einzelsprite | Inky stehend, ältere Version | verworfen (ersetzt durch inky_idle) | brauchbar |
+| player/fall-test.png | 250x250 | Einzelsprite | Inky fallend, Testpose | verworfen (A3 liefert echte Fall-Frames) | Test |
+| player/jump-test.png | 250x250 | Einzelsprite | Inky springend, Testpose | verworfen (A3 liefert echte Jump-Frames) | Test |
+| player/test-run-v1.png | 1280x1280 | Spritesheet 5x5, Frame 256x256 | älterer Laufzyklus | verworfen (RUN.png ist die bessere Quelle) | brauchbar |
+
+## ui/ (14)
+
+| Pfad | Maße | Typ | Inhalt | Verwendung | Zustand |
+|---|---|---|---|---|---|
+| ui/Button.png | 450x250 | Nine-Patch-Kandidat | grauer Tusche-Button mit Tropfen unten | benutzt: Standard-Button-StyleBox (Theme) | gut |
+| ui/EndOfLvlBtn1.png | 600x250 | Nine-Patch-Kandidat | schwarzer Tusche-Button mit Tropfen | benutzt: Sieg-Overlay-Buttons | gut |
+| ui/EndOfLvlBtn2.png | 600x250 | Nine-Patch-Kandidat | identisch zu Btn1 | verworfen (Duplikat) | Duplikat |
+| ui/EndOfLvlUI.png | 694x446 | Panel | großes dunkles Tinten-Panel mit Kleckstextur und Tropfrand | benutzt: Sieg-Overlay-Rahmen | gut |
+| ui/pokal Level.png | 50x50 | Einzelsprite | kleine Goldtrophäe mit Tintendrip | benutzt: Sterne in der Levelauswahl | gut |
+| ui/pokal fin.png | 192x192 | Einzelsprite | große Goldtrophäe mit Tintendrip | benutzt: Sterne im Sieg-Overlay | gut |
+| ui/ProgressFrame.png | 466x96 | Nine-Patch-Kandidat | Tuschespritzer-Rahmen, Mitte leer | benutzt: Weltfortschritt-Rahmen | gut |
+| ui/ProgressFill.png | 433x85 | UI-Füllung | schwarze Tuschespur | benutzt: Weltfortschritt-Füllung | gut |
+| ui/inkbar.png | 200x45 | UI-Rahmen | grauer länglicher Rahmen mit Spitzen | benutzt: Mini-Inkbar unter dem Player (A5-Entscheidung) | gut |
+| ui/inkbar_inside.png | 186x38 | UI-Füllung | schwarze Kritzel-Füllung, passt in inkbar | benutzt: Mini-Inkbar-Füllung | gut |
+| ui/CheckboxChecked.png | 92x50 | Einzelsprite | Kästchen mit X | Reserve (Einstellungen haben aktuell keine Checkbox) | gut |
+| ui/CheckboxUnchecked.png | 92x50 | Einzelsprite | leeres Kästchen | Reserve | gut |
+| ui/EchoSpawnButton.png | 175x175 | Einzelsprite | Tintenspirale mit Echo-Icon | verworfen (Spawn-Button existiert seit Tap-Steuerung nicht mehr) | gut |
+| ui/InkarusFeedbackBild.png | 700x720 | Illustration | Inky mit Sprechblase "Bewerfe mich!" | benutzt: Feedback-Menü | gut |
+
+## other/ + other_elements/ (4)
+
+| Pfad | Maße | Typ | Inhalt | Verwendung | Zustand |
+|---|---|---|---|---|---|
+| other/backgroundInky.png | 2560x1440 | Titel-Artwork | Inky mit Schwert zwischen Tuschewelten, Logo "INKARUS — TALES OF INK" oben | benutzt: Titelbildschirm (Portrait-Crop mittig, Figur bleibt im Bild) | gut — das beste Artwork im Repo |
+| other/NotebookTrials.png | 500x500 | Weltkarte | Notizbuch-Cover "NOTEBOOK TRIALS" mit Level-Kritzeleien | benutzt: Weltkarte Welt 1 | gut |
+| other/AncientScrolls.png | 500x500 | Weltkarte | Pergament-Cover "ANCIENT SCROLLS" | Reserve B: Weltkarte Wüsten-Welt (passt nicht zu W2 "Schreibtisch") | gut |
+| other_elements/levelbutton.png | 500x500 | UI-Kachel | Pergament-Notiz mit Klammer und Häkchen | benutzt: Levelauswahl-Kachel | gut |
+
+## achievements/ (9)
+
+Achievements sind seit Phase 6 komplett deaktiviert (siehe REBUILD_LOG). Alles Reserve.
+
+| Pfad | Maße | Typ | Inhalt | Verwendung | Zustand |
+|---|---|---|---|---|---|
+| achievements/AchievementBackground.png | 1280x720 | Hintergrund | Achievement-Screen-Hintergrund | verworfen (Feature deaktiviert) | gut |
+| achievements/AchievementBackButton.png | 450x120 | UI-Element | Zurück-Button | verworfen (Feature deaktiviert) | gut |
+| achievements/AchievementsBanner.png | 450x120 | UI-Element | Banner | verworfen (Feature deaktiviert) | gut |
+| achievements/AchievementCase.png | 650x400 | UI-Element | Vitrine | verworfen (Feature deaktiviert) | gut |
+| achievements/inkknightAchievementTest.png | 388x303 | Einzelsprite | Inky-Ritter-Icon | verworfen (Feature deaktiviert) | Test |
+| achievements/inkknightAchievementTTest2.png | 406x337 | Einzelsprite | Variante | verworfen (Feature deaktiviert) | Test |
+| achievements/inkknightAchievementTest3.png | 800x600 | Einzelsprite | Variante HQ | verworfen (Feature deaktiviert) | Test |
+| achievements/inkknightAchievementTest4.png | 800x600 | Einzelsprite | Variante | verworfen (Feature deaktiviert) | Test |
+| achievements/inkknightAchievementTest5.png | 800x600 | Einzelsprite | Variante | verworfen (Feature deaktiviert) | Test |
+
+## Fehlt
+
+Was Kiki noch zeichnen müsste (Elemente ohne brauchbares Asset — bleiben vorerst
+gezeichnete Formen im Tusche-Stil bzw. Skript-Kompositionen):
+
+- **Echter Autotile-Atlas (Kanten/Ecken) für Wände** — Behelf: per Skript aus
+  TileSetLineKuraz3/TileSetLinie-Rändern + Untitled_Artwork-Schraffur kompositiert.
+  Handgezeichnete Atlanten (pro Welt 16 Kacheln, 4-bit-Terrain) wären besser.
+- **Weltkarte "Schreibtisch" (Welt 2)** — Behelf: levelbutton.png + Titeltext.
+  NotebookTrials/AncientScrolls zeigen, wie es aussehen soll.
+- **Pfütze in Tusche-Optik** — wasser-0005 ist 20px-Pixelart und beißt sich mit dem
+  Tusche-Stil; Behelf: skaliert + getönt.
+- **Sand-Kachel** — SandGrain.png ist 2x2 px, unbrauchbar (relevant erst für Lauf B).
+- **Wind-Anzeige** — im B2-Katalog gelistet ("Asset prüfen"): es existiert keins.
+- **Platzierungspunkt 'o'** — Behelf: circle_05 dezent getönt; ein gezeichneter
+  Kreidekreis/Tintenring wäre schöner.
+- **Restart-/Menü-Icons** — aktuell Font-Glyphen (↺, ≡); gezeichnete Tusche-Icons fehlen.
