@@ -39,6 +39,8 @@ var wall_painter: WallPainter
 # Zustandsbehaftete Element-Sprites: {"cell", "kind", "sprite"} — einmal
 # gebaut, bei Zustandsänderung wird nur die Textur getauscht.
 var _elements: Array[Dictionary] = []
+# Gezeichnete Pfützenzellen (Lauf C2): Vector2i -> PuddleCell
+var _puddles: Dictionary = {}
 var player_node: Node2D
 var player_sprite: AnimatedSprite2D
 var statue_nodes: Dictionary = {}  # Vector2i -> Node2D
@@ -199,7 +201,10 @@ func _build_elements() -> void:
 				"x":
 					_add_element(holder, cell, "deadly", theme_res.deadly)
 				"~":
-					_add_element(holder, cell, "puddle", theme_res.puddle)
+					var puddle := PuddleCell.new()
+					holder.add_child(puddle)
+					puddle.setup(cell, grid.cell_top_left(cell), theme_res)
+					_puddles[cell] = puddle
 				"P", "Q":
 					_add_element(holder, cell, "plate", theme_res.plate_idle)
 				"D", "F":
@@ -233,10 +238,6 @@ func _fit_element(spr: Sprite2D, tex: Texture2D, kind: String, cell: Vector2i) -
 			spr.scale = Vector2(sc, sc)
 			spr.position = center + Vector2(0, cs * 0.5 - ts.y * sc * 0.5 - 2.0)
 			spr.modulate = theme_res.deadly_modulate
-		"puddle":
-			# untere Zellhälfte, Muster darf sich strecken
-			spr.scale = Vector2(cs / ts.x, cs * 0.5 / ts.y)
-			spr.position = center + Vector2(0, cs * 0.25)
 		"plate":
 			# flach am Zellboden
 			var sc := cs * 0.95 / ts.x
@@ -278,14 +279,10 @@ func _refresh_elements() -> void:
 				var tex := theme_res.plate_pressed if pressed else theme_res.plate_idle
 				if spr.texture != tex:
 					_fit_element(spr, tex, "plate", cell)
-			"puddle":
-				if state.filled.has(cell):
-					if spr.texture != _blob_tex():
-						_fit_element(spr, _blob_tex(), "fill", cell)
-						spr.scale *= 0.8
-						spr.position = grid.cell_center(cell) + Vector2(0, PuzzleGrid.CELL_SIZE * 0.1)
-				elif spr.texture != theme_res.puddle:
-					_fit_element(spr, theme_res.puddle, "puddle", cell)
+			_:
+				pass
+	for cell: Vector2i in _puddles:
+		(_puddles[cell] as PuddleCell).set_filled(state.filled.has(cell))
 
 static var _blob_cache: Texture2D
 static func _blob_tex() -> Texture2D:
@@ -528,11 +525,17 @@ func _animate_events(events: Array) -> void:
 				_spawn_statue_node(e["at"])
 				await get_tree().create_timer(0.05).timeout
 			"fill":
+				var at: Vector2i = e["at"]
 				if e.has("from") and statue_nodes.has(e["from"]):
-					await _animate_statue_fall(e["from"], e["at"])
-					_remove_statue_node(e["at"])
+					await _animate_statue_fall(e["from"], at)
+					_remove_statue_node(at)
+				if _puddles.has(at):
+					# Aufschlagstelle: leicht zur Herkunftsseite versetzt
+					var from_cell: Vector2i = e.get("from", at)
+					var impact := 0.5 + clampf(float(from_cell.x - at.x), -1.0, 1.0) * 0.25
+					(_puddles[at] as PuddleCell).fill_animated(impact)
 				_sync_board()
-				await get_tree().create_timer(0.12).timeout
+				await get_tree().create_timer(0.25).timeout
 			"statue_fall":
 				await _animate_statue_fall(e["from"], e["to"])
 			"statue_lost":

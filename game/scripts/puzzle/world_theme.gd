@@ -39,7 +39,6 @@ var wall_fill_pattern: int = 0
 @export var plate_idle: Texture2D      ## Druckplatte unbelegt (P/Q)
 @export var plate_pressed: Texture2D   ## Druckplatte gedrückt
 @export var exit_open: Texture2D       ## Ausgang (E)
-@export var puddle: Texture2D          ## Pfütze (~), ungefüllt
 
 const _THEME_DIR := "res://themes"
 
