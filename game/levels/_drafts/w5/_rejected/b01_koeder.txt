@@ -1,0 +1,20 @@
+# verworfen: Solver 43s > 30s-Budget, minsol nicht zaehlbar (0) — zu offen
+# name: Koederwasser
+# par: 5
+# ink: 5
+# wet: on
+# mechanics: pfuetze, wet
+##########
+#.S......#
+#~####~#.#
+#........#
+#.###~####
+#........#
+#####~##.#
+#........#
+#.#~######
+#........#
+######~#.#
+#........#
+#E########
+##########

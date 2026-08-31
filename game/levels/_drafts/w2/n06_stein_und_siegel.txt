@@ -1,0 +1,11 @@
+# name: Stein und Siegel
+# par: 1
+# ink: 2
+# wet: on
+# mechanics: boulder, plate, door, puddle
+##########
+##########
+#S.O.P####
+###D....E#
+###..~..##
+##########

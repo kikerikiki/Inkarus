@@ -1,0 +1,8 @@
+# name: Probe Zahnrad
+# par: 0
+# ink: 2
+# wet: on
+########
+#......#
+#S.G..E#
+########

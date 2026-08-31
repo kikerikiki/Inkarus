@@ -1,0 +1,11 @@
+# name: Erste Schritte
+# par: 0
+# ink: 1
+# mechanics: walk, climb
+########
+#.....E#
+#....###
+#...####
+#..#####
+#S######
+########

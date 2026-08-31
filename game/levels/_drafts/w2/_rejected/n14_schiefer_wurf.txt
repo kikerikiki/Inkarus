@@ -1,0 +1,16 @@
+# verworfen: Parse-Fehler ('@'-Zellen) und par 0; Wind-Mindfuck neu gebaut als w2_16
+# name: Der schiefe Wurf
+# par: 0
+# ink: 5
+# wet: on
+# wind: 1
+# mechanics: wind, puddle, stack
+# trap: 3,5
+##########
+##########
+##########
+##########
+#.......E#
+#S.~.....#
+#####@#@##
+##########

@@ -1,0 +1,12 @@
+# name: Geschwaerzte Zeilen
+# par: 0
+# ink: 2
+# wet: on
+# mechanics: redacted
+##########
+#S.......#
+#hhh.hhhh#
+#.......E#
+#hhhho.hh#
+#hhhh.hhh#
+##########

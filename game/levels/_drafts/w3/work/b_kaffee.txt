@@ -1,0 +1,12 @@
+# name: Der Fleck haelt
+# par: 2
+# ink: 3
+# wet: on
+# mechanics: coffee
+##########
+#........#
+#.......E#
+#.......##
+#S.c..cc##
+###x##xx##
+##########

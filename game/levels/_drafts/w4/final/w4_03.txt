@@ -1,0 +1,13 @@
+# name: Schleusengang
+# par: 1
+# ink: 1
+# wet: on
+# mechanics: forbidden
+##########
+#S.......#
+##.....###
+##.####..#
+#..ff.ff.#
+########.#
+#E.......#
+##########

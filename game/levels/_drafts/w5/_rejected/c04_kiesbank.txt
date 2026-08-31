@@ -1,0 +1,20 @@
+# verworfen: unloesbar mit ink=4 — Boulder-Route geht nicht auf
+# name: Kiesbank
+# par: 0
+# ink: 4
+# wet: on
+# mechanics: boulder, pfuetze, klebe, wet
+##########
+#..o.....#
+#S.tO....#
+##~##~.#.#
+######.#.#
+########.#
+#........#
+#....O...#
+#.#.~#####
+#.#.######
+#.########
+#.......E#
+####t#t~##
+##########

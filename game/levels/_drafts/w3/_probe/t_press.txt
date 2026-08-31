@@ -1,0 +1,9 @@
+# name: T Presse
+# par: 1
+# ink: 2
+# wet: on
+# mechanics: press
+##########
+#........#
+#S..z...E#
+##########

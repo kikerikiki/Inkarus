@@ -1,0 +1,20 @@
+# verworfen: unloesbar mit ink=6 — Wendel-Aufstieg scheitert am Sauger
+# name: Wendeltreppe
+# par: 0
+# ink: 6
+# wet: on
+# mechanics: sauger, klebe, pfuetze, wet
+##########
+#........#
+#........#
+#E...V..o#
+########.#
+#.......##
+#o.~..ot##
+#.########
+##.......#
+##o...V..#
+########.#
+#.......##
+#VS.~.ot##
+##########

@@ -1,0 +1,13 @@
+# name: Notiz über Dornen
+# par: 1
+# ink: 2
+# wet: on
+# mechanics: spikes, note
+##########
+#........#
+#........#
+#.......E#
+#.......##
+#S.N....##
+###^######
+##########

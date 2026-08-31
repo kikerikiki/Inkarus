@@ -1,0 +1,11 @@
+# name: Loch im Papier
+# par: 1
+# ink: 2
+# wet: on
+# mechanics: paper
+##########
+#S.......#
+####pp####
+#......###
+#.....E###
+##########

@@ -1,0 +1,10 @@
+# name: Zwei Antworten
+# par: 1
+# ink: 2
+# mechanics: pfuetze, punkte
+########
+#......#
+#.o#...#
+#S....E#
+###~####
+########

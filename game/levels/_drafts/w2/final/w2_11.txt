@@ -1,0 +1,13 @@
+# name: Gegen den Wind
+# par: 3
+# ink: 3
+# wet: on
+# wind: 1
+# mechanics: wind, puddle
+##########
+#........#
+#........#
+#.......E#
+#.......##
+#S.~..~.##
+##########

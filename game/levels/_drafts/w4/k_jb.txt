@@ -1,0 +1,11 @@
+# name: Blocksatz
+# par: 0
+# ink: 2
+# wet: on
+# mechanics: gap, block
+##########
+#S...B.j.#
+#####....#
+#..o...###
+#E...#####
+##########

@@ -1,0 +1,14 @@
+# name: Fleck im Lichtkegel
+# par: 2
+# ink: 3
+# wet: on
+# mechanics: lamp, coffee
+##########
+#....l...#
+#........#
+#........#
+#.......E#
+#.....####
+#....c####
+#S....####
+##########

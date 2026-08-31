@@ -1,0 +1,13 @@
+# name: Rückenwind
+# par: 1
+# ink: 2
+# wet: on
+# wind: 1
+# mechanics: wind, points
+##########
+#........#
+#........#
+#.......E#
+#.......##
+#S....o.##
+##########

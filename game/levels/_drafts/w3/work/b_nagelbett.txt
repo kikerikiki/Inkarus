@@ -1,0 +1,12 @@
+# name: Ueber dem Nagelbett
+# par: 2
+# ink: 2
+# wet: on
+# mechanics: coffee, spikes
+##########
+#........#
+#........#
+#S......E#
+###cc#..##
+#.#^^#...#
+##########

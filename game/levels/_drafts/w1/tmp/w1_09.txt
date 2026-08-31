@@ -1,0 +1,9 @@
+# name: Druck von oben
+# par: 1
+# ink: 2
+# mechanics: platte
+########
+#....#.#
+#....#.#
+#S.P.DE#
+########

@@ -1,0 +1,10 @@
+# name: Die Leiter haengt
+# par: 1
+# ink: 2
+# mechanics: ladder
+########
+#....E.#
+#....#H#
+#......#
+#S....o#
+########

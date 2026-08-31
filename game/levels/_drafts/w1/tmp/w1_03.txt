@@ -1,0 +1,9 @@
+# name: Der erste Tropfen
+# par: 1
+# ink: 2
+# mechanics: punkte
+#########
+#...E...#
+#..###..#
+#So.....#
+#########

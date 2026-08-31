@@ -1,0 +1,13 @@
+# name: Pfad durch die Dornen
+# par: 1
+# ink: 2
+# wet: on
+# mechanics: spikes, stack
+##########
+#........#
+#........#
+#........#
+#.......E#
+#.......##
+#S^^^^..##
+##########

@@ -1,0 +1,12 @@
+# name: T Kaffee
+# par: 0
+# ink: 2
+# wet: on
+# mechanics: coffee
+##########
+#........#
+#..c.....#
+#.......E#
+#S....####
+#xxxxx####
+##########

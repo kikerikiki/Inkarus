@@ -1,0 +1,9 @@
+# name: Die erste Stufe
+# par: 0
+# ink: 2
+# mechanics: kern
+########
+#......#
+#.....E#
+#S...###
+########

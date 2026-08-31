@@ -1,0 +1,11 @@
+# name: Der Radiergummi-Block
+# par: 1
+# ink: 2
+# mechanics: B, throw, o
+##########
+#.......E#
+#.......##
+#......o##
+#.....####
+#SB...####
+##########

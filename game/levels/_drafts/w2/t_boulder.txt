@@ -1,0 +1,14 @@
+# name: Test Boulder
+# par: 1
+# ink: 2
+# wet: on
+# mechanics: boulder, plate, door
+##########
+#........#
+#S.O..P#.#
+####D#####
+####.#####
+####.#.E##
+#......###
+#......###
+##########
