@@ -1,0 +1,11 @@
+# verworfen: unloesbar, Leiter und Pfuetze nicht verbunden
+# name: Zwei Pfuetzen
+# par: 2
+# ink: 3
+# mechanics: pfuetze, punkte, leiter
+#########
+#....H.E#
+#....H.##
+#.o.oH.##
+#S~##..##
+#########

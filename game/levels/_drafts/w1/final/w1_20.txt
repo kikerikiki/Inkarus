@@ -1,0 +1,13 @@
+# name: Der Riss lohnt sich nicht
+# par: 4
+# ink: 4
+# trap: 3,3
+# wet: on
+# mechanics: pfuetze, punkte, rift
+##########
+#..R....E#
+#......###
+#.ooo.o.##
+#S~#~#~#.#
+######R~.#
+##########

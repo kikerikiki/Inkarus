@@ -1,0 +1,11 @@
+# verworfen: senkrechter o-Stapel: Statue in eigener Spalte nicht besteigbar
+# name: Notiz und Radierer
+# par: 2
+# ink: 3
+# mechanics: notiz, radierer, punkte
+#########
+#......E#
+#.o..o.##
+#S.N..###
+##xx#####
+#########

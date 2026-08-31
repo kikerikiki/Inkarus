@@ -1,0 +1,13 @@
+# name: Waagentreppe
+# par: 4
+# ink: 4
+# wet: on
+# trap: 3,1
+# mechanics: scale, points, puddle, stack
+##########
+##So.a####
+####.##.E#
+####o.o.##
+####.oo.##
+####<~>.##
+##########

@@ -1,0 +1,13 @@
+# name: Block und Tropfen
+# par: 1
+# ink: 2
+# wet: on
+# mechanics: block, punkte
+#########
+#.......#
+#...o...#
+#S.B..E##
+####.####
+####.####
+####.####
+#########

@@ -1,0 +1,10 @@
+# name: Zwei Risse
+# par: 1
+# ink: 2
+# mechanics: rift, punkte
+#########
+#...E...#
+#..###..#
+#So..R..#
+####R####
+#########

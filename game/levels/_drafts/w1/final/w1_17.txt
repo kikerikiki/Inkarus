@@ -1,0 +1,13 @@
+# name: Die Stufe ins Leere
+# par: 4
+# ink: 4
+# trap: 3,3
+# wet: on
+# mechanics: pfuetze, punkte, nass
+##########
+#.......E#
+#......###
+#.ooo.o.##
+#S~#~#~#.#
+#######~.#
+##########

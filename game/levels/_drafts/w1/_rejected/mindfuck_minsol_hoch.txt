@@ -1,0 +1,13 @@
+# verworfen: minsol 3, Mindfucks brauchen minsol <= 2
+# name: Die Stufe ins Leere
+# par: 4
+# ink: 4
+# trap: 3,3
+# mechanics: pfuetze, punkte
+##########
+#.......E#
+#......###
+#.ooo.o.##
+#S~#~#~#.#
+#######~.#
+##########

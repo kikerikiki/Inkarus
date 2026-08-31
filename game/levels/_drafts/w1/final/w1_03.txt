@@ -1,0 +1,9 @@
+# name: Die Notiz als Stufe
+# par: 1
+# ink: 2
+# mechanics: notiz, punkte
+#########
+#...E...#
+#..###..#
+#So.N...#
+#########

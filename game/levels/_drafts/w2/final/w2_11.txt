@@ -3,11 +3,11 @@
 # ink: 3
 # wet: on
 # wind: 1
-# mechanics: wind, puddle
+# mechanics: wind, puddle, points
 ##########
-#........#
-#........#
-#.......E#
+#.o.o.o..#
+#..o.o.o.#
+#..o..o.E#
 #.......##
 #S.~..~.##
 ##########

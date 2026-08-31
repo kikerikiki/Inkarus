@@ -1,0 +1,13 @@
+# name: Notiz im Treibsand
+# par: 4
+# ink: 4
+# wet: on
+# trap: 3,1
+# mechanics: note, sand, points, puddle, stack
+##########
+##So.a####
+####N##.E#
+####o.o.##
+####.oo.##
+####.~oo##
+##########

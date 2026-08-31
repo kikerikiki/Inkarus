@@ -1,0 +1,10 @@
+# name: Frisch geworfen
+# par: 2
+# ink: 2
+# wet: on
+# mechanics: nass, punkte
+#########
+#...E...#
+#..###..#
+#.oS....#
+#########
