@@ -1,0 +1,20 @@
+# verworfen: unloesbar mit ink=6 — Presse/Sperrzone blockiert den einzigen Korridor
+# name: Presse ueber der Furt
+# par: 6
+# ink: 6
+# wet: on
+# mechanics: presse, sauger, pfuetze, wet
+##########
+#...oo.S.#
+#.##~###~#
+#.V.oo...#
+####~###.#
+#...oo...#
+#.#~######
+#...zV...#
+########.#
+#...oo...#
+#.#~######
+#..z.....#
+#.......E#
+##########

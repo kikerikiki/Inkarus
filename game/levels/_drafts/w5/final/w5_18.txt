@@ -1,0 +1,19 @@
+# name: Rueckwaerts durch die Bucht
+# par: 6
+# ink: 6
+# wet: on
+# mechanics: sauger, pfuetze, wet
+##########
+#...oo.S.#
+#.##~###~#
+#.V.oo...#
+####~###.#
+#...oo...#
+#.#~######
+#....V...#
+########.#
+#...oo...#
+#.#~######
+#........#
+#.......E#
+##########

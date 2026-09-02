@@ -1,0 +1,19 @@
+# name: Presse an der Kaimauer
+# par: 6
+# ink: 6
+# wet: on
+# mechanics: presse, sauger, pfuetze, wet
+##########
+#zS.oo...#
+#~###~##.#
+#...oo.V.#
+#.###~####
+#z..oo...#
+######~#.#
+#...V....#
+#.########
+#z..oo...#
+######~#.#
+#........#
+#E.......#
+##########

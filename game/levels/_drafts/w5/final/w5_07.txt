@@ -1,19 +1,20 @@
-# name: Leuchtfeuer-Treppe
+# name: Der Magnet frisst mit
 # par: 5
-# ink: 5
+# ink: 6
 # wet: on
-# mechanics: pfuetze, sauger, wet
+# trap: 1,2
+# mechanics: magnet, sauger, klebe, pfuetze, wet
 ##########
-#.S..o...#
+#.S.oo...#
 #~###~##.#
-#...o....#
+#..toot..#
 #.###~####
-#....o...#
+#...oo...#
 ######~#.#
-#...V....#
+#..mV....#
 #.########
-#....o...#
+#...oo...#
 ######~#.#
-#........#
-#E########
+#..t.....#
+#E.......#
 ##########
