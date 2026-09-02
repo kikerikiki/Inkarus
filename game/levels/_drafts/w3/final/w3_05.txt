@@ -1,0 +1,10 @@
+# name: Papierstrasse
+# par: 2
+# ink: 3
+# wet: on
+# mechanics: puddle, paper
+##########
+#........#
+#..p.p...#
+#S~~~~..E#
+##########

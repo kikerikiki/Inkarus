@@ -1,0 +1,10 @@
+# name: Der Block auf dem Fleck
+# par: 3
+# ink: 3
+# wet: on
+# mechanics: block, coffee, puddle
+##########
+#..B.....#
+#..c.....#
+#S~~~~..E#
+##########

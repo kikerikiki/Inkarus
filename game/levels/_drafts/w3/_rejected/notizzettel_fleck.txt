@@ -1,0 +1,11 @@
+# verworfen: dritte Mechanik (Kaffeefleck) war nicht tragend — die Zwei-Mechanik-Fassung w3_09 sagt dasselbe klarer
+# name: Notizzettel ueber Wasser
+# par: 3
+# ink: 3
+# wet: on
+# mechanics: note, puddle, coffee
+##########
+#........#
+#..N.c...#
+#S~~~~..E#
+##########

@@ -1,0 +1,10 @@
+# name: Papier zwischen den Balken
+# par: 4
+# ink: 4
+# wet: on
+# mechanics: puddle, redacted, paper
+##########
+#........#
+#..p.h.z.#
+#S~~~~~~E#
+##########

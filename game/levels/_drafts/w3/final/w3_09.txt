@@ -1,0 +1,10 @@
+# name: Notizzettel ueber Wasser
+# par: 3
+# ink: 3
+# wet: on
+# mechanics: note, puddle
+##########
+#........#
+#..N.....#
+#S~~~~..E#
+##########

@@ -1,0 +1,10 @@
+# name: Die nasse Zeile
+# par: 4
+# ink: 4
+# wet: on
+# mechanics: puddle, press
+##########
+#........#
+#..z.z...#
+#S~~~~..E#
+##########

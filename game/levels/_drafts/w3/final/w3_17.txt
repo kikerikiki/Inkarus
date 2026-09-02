@@ -1,0 +1,11 @@
+# name: Balken und Stempel
+# par: 4
+# ink: 4
+# wet: on
+# trap: 3,3
+# mechanics: puddle, redacted, press
+##########
+#........#
+#..h.z.h.#
+#S~~~~~~E#
+##########

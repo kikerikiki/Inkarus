@@ -1,0 +1,11 @@
+# name: Riss hinter dem Balken
+# par: 3
+# ink: 3
+# wet: on
+# mechanics: rift, redacted, puddle
+##########
+#....R...#
+#..h.....#
+#S~~~~..R#
+#######.E#
+##########
