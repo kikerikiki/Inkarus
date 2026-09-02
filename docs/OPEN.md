@@ -1,5 +1,12 @@
 # Offenes, Risiken, nächste Schritte
 
+## WIEDERAUFNAHME Lauf D — Welt 5 (Stand 02.09.2026)
+- Fertig & grün: Welt 1 (inkl. w1_20-Rift-Fix), 2, 3, 4 committed. Welt 5 liegt als 20 Rohfinals im WIP-Commit, ist aber inhaltlich durchgefallen.
+- Durchgefallen nach neuen D4-Regeln: praktisch ALLE w5-Level sind `slack 0` (erlaubt: max 5) und die 12 schweren (w5_09–20, Score 87–88) beziehen Schwierigkeit fast nur aus depth-Serpentinen mit `minsol 1` (erlaubt depth-primär: max 4/12); w5_07 hat depth 45 (>40). Nur w5_04 (fass/sauger/klebe-Kombi) und die Mechanik-Lehrlevel (06 klebe, 10 zahnrad, 11 magnet) sind evtl. haltbar.
+- Noch zu ersetzen: mind. 8 der 12 schweren Level müssen ihre Schwierigkeit aus minsol≤2 / Mechanik-Kombi / kontraintuitiver Handlung ziehen statt aus depth; slack 0 auf ≤5 Level drücken; alles auf depth≤40.
+- Weitermachen HIER: exakte Verstoßliste aus `python tools/solver/check_world_draft.py 5 --report` ziehen (lief zuletzt, Ausgabe in `_w5report.txt`, nicht committed), Violatoren nach `_drafts/w5/_rejected/` schieben, Ersatz aus `_drafts/w5/work/` + neu bauen bis check GRUEN. NEUE Regeln stehen in docs/DIFFICULTY.md.
+- Danach offen (Task 5): `integrate_worlds.py` → verify_all/check_curve/check_variety auf game/levels/ → docs/LEVELS.md, REBUILD_LOG.md, OPEN.md finalisieren.
+
 ## Bewusst offen geblieben
 
 - **Kein Ton.** Laut Auftrag (keine Vertonung). Die Ereignisliste der Regeln
