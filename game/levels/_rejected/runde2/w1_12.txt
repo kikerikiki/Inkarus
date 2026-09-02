@@ -1,0 +1,19 @@
+# verworfen: Runde-2-Bestand — von der Runde-3-Weltordnung (5 Welten, neues Mechanik-Set) abgeloest
+# name: Ein Echo, zwei Jobs
+# par: 4
+# ink: 5
+# mechanics: plate, trapdoor, stack, dualuse
+##########
+#........#
+#........#
+#........#
+#S.......#
+####.....#
+####..#..#
+####.P#..#
+#..####D##
+#.E......#
+#.#......#
+#.#......#
+#.#......#
+##########

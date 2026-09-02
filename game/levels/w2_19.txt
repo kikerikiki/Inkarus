@@ -1,18 +1,13 @@
-# name: Der Turm im Wasser
-# par: 5
-# ink: 6
-# mechanics: puddle, stack, finale
+# name: Notiz im Treibsand
+# par: 4
+# ink: 4
+# wet: on
+# trap: 3,1
+# mechanics: note, sand, points, puddle, stack
 ##########
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#.....E..#
-#.....#..#
-#.....#..#
-#.....#..#
-#S...~#..#
+##So.a####
+####N##.E#
+####o.o.##
+####.oo.##
+####.~oo##
 ##########

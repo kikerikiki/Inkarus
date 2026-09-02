@@ -1,18 +1,13 @@
-# name: Treppe im Wasser
-# par: 3
-# ink: 4
-# mechanics: puddle, stack, trench
+# name: Pfad durch die Dornen
+# par: 1
+# ink: 2
+# wet: on
+# mechanics: spikes
 ##########
 #........#
 #........#
 #........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#S......E#
-####..####
-####..####
-####~~####
+#.......E#
+#.......##
+#S^^^^..##
 ##########

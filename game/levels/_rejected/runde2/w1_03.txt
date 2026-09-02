@@ -1,0 +1,19 @@
+# verworfen: Runde-2-Bestand — von der Runde-3-Weltordnung (5 Welten, neues Mechanik-Set) abgeloest
+# name: Türsteher
+# par: 1
+# ink: 2
+# mechanics: plate, door
+##########
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#.....#..#
+#.....#..#
+#S..P.D.E#
+##########

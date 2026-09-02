@@ -1,18 +1,11 @@
-# name: Regen ins Wasser
-# par: 3
-# ink: 4
-# mechanics: puddle, trapdoor, plate, stack
+# name: Stein aufs Gewicht
+# par: 1
+# ink: 2
+# wet: on
+# mechanics: scale, boulder, puddle
 ##########
-#........#
-#........#
-#........#
-#........#
-#........#
-#S.P.....#
-#####D####
-#........#
-#.....E..#
-#.....#..#
-#.....#..#
-#xxxx~#xx#
+#S.O.....#
+#####...E#
+#####.#..#
+#####<#~>#
 ##########

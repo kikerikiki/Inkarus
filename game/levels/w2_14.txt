@@ -1,18 +1,15 @@
-# name: Der Rückweg ist geflutet
-# par: 3
-# ink: 4
-# mechanics: puddle, trapdoor, plate
+# name: Sandkorn im Wind
+# par: 2
+# ink: 3
+# wet: on
+# wind: 1
+# mechanics: wind, sand
 ##########
 #........#
 #........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#S.P.....#
-######D###
-#........#
-#........#
-#E.~.~...#
+#.......E#
+#.......##
+#S..a...##
+####a#####
+####x#####
 ##########

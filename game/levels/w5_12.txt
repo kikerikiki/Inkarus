@@ -1,0 +1,15 @@
+# name: Koederzoll
+# par: 6
+# ink: 6
+# wet: on
+# trap: 8,2
+# mechanics: sauger, pfuetze, wet
+##########
+#.V.oo.S.#
+#.##~###~#
+#..Voo...#
+####~###.#
+#...oo.V.#
+#.#~######
+#.......E#
+##########

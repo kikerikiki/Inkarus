@@ -1,18 +1,12 @@
-# name: Wirf hinüber, geh zurück
-# par: 2
-# ink: 3
-# mechanics: puddle, trapdoor, plate, groups, throw
+# name: Leiter, Sand und Stein
+# par: 1
+# ink: 2
+# wet: on
+# mechanics: ladder, sand, boulder, plate, door, stack
 ##########
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#S.P.....#
-#####D####
-#.#......#
-#.#......#
-#EF...~Q.#
+#H.O..P..#
+#HS..D####
+#H..aa####
+#H.....E##
+#H......##
 ##########

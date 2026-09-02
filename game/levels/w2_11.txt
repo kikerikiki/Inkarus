@@ -1,18 +1,13 @@
-# name: Erst fluten, dann springen
-# par: 2
+# name: Gegen den Wind
+# par: 3
 # ink: 3
-# mechanics: puddle, order, drop
+# wet: on
+# wind: 1
+# mechanics: wind, puddle, points
 ##########
-#........#
-#........#
-#........#
-#........#
-#........#
-#S.......#
-####.....#
-#........#
-#........#
-#.......E#
+#.o.o.o..#
+#..o.o.o.#
+#..o..o.E#
 #.......##
-#...~...##
+#S.~..~.##
 ##########

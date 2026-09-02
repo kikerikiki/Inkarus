@@ -1,18 +1,14 @@
-# name: Die doppelte Mauer
+# name: Der Riss lohnt sich doch
 # par: 4
-# ink: 5
-# mechanics: stack, finale
+# ink: 4
+# trap: 3,3
+# wet: on
+# mechanics: pfuetze, punkte, rift
 ##########
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#...#..#.#
-#...#..#.#
-#S..#..#E#
+#......###
+#......R##
+#.ooo.o.##
+#S~#~#~#.#
+#######R##
+#######E##
 ##########

@@ -1,18 +1,10 @@
-# name: Ein Echo, zwei Jobs
-# par: 4
-# ink: 5
-# mechanics: plate, trapdoor, stack, dualuse
-##########
-#........#
-#........#
-#........#
-#S.......#
-####.....#
-####..#..#
-####.P#..#
-#..####D##
-#.E......#
-#.#......#
-#.#......#
-#.#......#
-##########
+# name: Druck von oben
+# par: 1
+# ink: 2
+# wet: on
+# mechanics: platte
+########
+#....#.#
+#....#.#
+#S.P.DE#
+########

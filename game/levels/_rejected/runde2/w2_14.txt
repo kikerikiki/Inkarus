@@ -1,0 +1,19 @@
+# verworfen: Runde-2-Bestand — von der Runde-3-Weltordnung (5 Welten, neues Mechanik-Set) abgeloest
+# name: Der Rückweg ist geflutet
+# par: 3
+# ink: 4
+# mechanics: puddle, trapdoor, plate
+##########
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#S.P.....#
+######D###
+#........#
+#........#
+#E.~.~...#
+##########

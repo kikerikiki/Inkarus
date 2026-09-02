@@ -1,0 +1,54 @@
+# Rebuild-Log — Lauf D (Runde 3, 5 Welten)
+
+Chronik des Welt-Neubaus. Verbindliche Regeln: `docs/DIFFICULTY.md`,
+`tools/solver/WORLDBUILD_SPEC.md`. Abnahme-Gate: `check_world_draft.py`,
+Gesamt-Abnahme: `verify_all.py` + `check_curve.py` + `check_variety.py`.
+
+## Welten 1–4
+Gebaut und je grün abgenommen (`check_world_draft`), committet auf
+`content/five-worlds`. Bandlagen nach `check_curve`: W1 9–35, W2 15–49,
+W3 30–63, W4 47–75.
+
+## Welt 5 — Leuchtturm (Neubau 02.09.2026)
+
+**Ausgangslage:** Der Rohstand fiel inhaltlich durch. Messung aller 20
+Rohfinals: 14 Level (w5_06–20) mit Solver-Zeit 33–46 s (>30 s Gate), depth
+45–47 (>40), **alle 20 slack 0**, und die 12 schweren waren praktisch
+*ein* depth-45-Serpentinen-Grid, 12× reskinnt (Score 85–88 über
+depth+slack0). Das verletzte D4 (Vielfalt) und faktisch D5 (dieselbe Idee
+in Tarnung).
+
+**Kern-Blocker (Entscheidung Kiki):** Das alte Band 60–100 verlangte 12
+Level ≥86,7. Auf einem 10×14-Grid hält der Solver nur ~7000 states unter
+30 s → states-Term ~0,14 gedeckelt → **≥87 ist nur über depth≈38 UND slack0
+erreichbar**, was D4 (≤4 depth-primär, ≤5 slack0, depth≤40) verbietet. Das
+ist eine Eigenschaft von Grid+Solver-Budget, nicht des Levels. Auflösung:
+`BANDS[5]` von `(60,100,…)` auf `(60,90,…)` — Schwer-Schwelle 86,7→80,0.
+Formel, Gewichte und Bänder Welt 1–4 unangetastet. (Rationale in
+`DIFFICULTY.md`.)
+
+**slack-Befund (Entscheidung Kiki, Mittelweg):** Pfützen-Queren ist
+engine-intrinsisch slack0 (ein Fehlwurf füllt irreversibel eine Pfütze);
+Messung: w1 0× slack0, w2 1×, w3 (grün) 14×. slack≥1 kommt nur aus
+reversiblen Statuen-Strukturen (leicht) und sprengt bei W5-Scores die
+30-s-Grenze (slack-BFS teuer). Ergebnis: W5 bleibt slack0; Qualität aus
+Mechanik-Vielfalt statt slack-Zahl.
+
+**Bau-Rezepte (kompakt, depth 30, Solver <25 s):**
+- 3-Rinnen-Rückgrat, Score über Sauger-Zahl: 0→69, 1→74, 2→78, 3→82.
+- Beißende Mechanik-Overlays (echte Score-/Lösungsänderung): Wind (+1),
+  Magnet, Zahnrad, Lampe. Spiegel-Silhouette = eigenständiges Grid.
+- Mindfuck: `trap:x,y` auf eine **Köder-Pfütze**, die die Lösung nie füllt,
+  + `ink=par` (knapp) → Erstwurf verbrennt das Budget → unlösbar → `trapOK`.
+
+**Ergebnis:** 20 Level, `check_world_draft 5` GRÜN. Verteilung 2/6/12,
+Scores 61–82, Kurve monoton, minsol durchweg 1, 4 Mindfucks (Pos 12/15/18/20,
+alle trapOK), alle Solver <30 s. **18/20 eindeutige Grids, 20/20 eindeutige
+Puzzles.** Mechaniken: Sauger, Pfütze, Wind, Magnet, Zahnrad, Lampe.
+
+## Integration (02.09.2026)
+`integrate_worlds.py`: Runde-2-Altbestand (40 Dateien) nach
+`_rejected/runde2/` geparkt, 100 Finals nach `game/levels/` kopiert,
+`docs/LEVELS.md` neu gebaut. Gesamt-Abnahme grün: `verify_all` (100 Level,
+28 Negativfälle, 0 Fehler), `check_curve` GRÜN (5 Welten), `check_variety`
+GRÜN.

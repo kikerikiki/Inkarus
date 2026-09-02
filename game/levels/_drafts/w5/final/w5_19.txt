@@ -1,19 +1,14 @@
-# name: Klebebucht
+# name: Dreifachzoll
 # par: 6
 # ink: 6
 # wet: on
-# mechanics: klebe, sauger, pfuetze, wet
+# mechanics: sauger, pfuetze, wet
 ##########
-#...oo.S.#
-#.##~###~#
-#.V.oot..#
-####~###.#
-#...oo...#
-#.#~######
-#...tV...#
-########.#
-#...oo...#
-#.#~######
-#..t.....#
-#.......E#
+#.S.oo.V.#
+#~###~##.#
+#...ooV..#
+#.###~####
+#.V.oo...#
+######~#.#
+#E.......#
 ##########

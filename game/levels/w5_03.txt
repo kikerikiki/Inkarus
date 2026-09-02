@@ -1,0 +1,14 @@
+# name: Schleusenrad
+# par: 4
+# ink: 5
+# wet: on
+# mechanics: sauger, zahnrad, pfuetze, wet
+##########
+#.S.oo.V.#
+#~###~##G#
+#...oo...#
+#.###~####
+#...oo...#
+######~#.#
+#E.......#
+##########

@@ -1,0 +1,14 @@
+# name: Magnetbucht
+# par: 6
+# ink: 6
+# wet: on
+# mechanics: sauger, magnet, pfuetze, wet
+##########
+#.S.oo.V.#
+#~###~##.#
+#...ooV.m#
+#.###~####
+#.V.oo...#
+######~#.#
+#E.......#
+##########

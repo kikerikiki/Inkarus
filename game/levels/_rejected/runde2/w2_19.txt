@@ -1,0 +1,19 @@
+# verworfen: Runde-2-Bestand — von der Runde-3-Weltordnung (5 Welten, neues Mechanik-Set) abgeloest
+# name: Der Turm im Wasser
+# par: 5
+# ink: 6
+# mechanics: puddle, stack, finale
+##########
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#.....E..#
+#.....#..#
+#.....#..#
+#.....#..#
+#S...~#..#
+##########

@@ -1,19 +1,14 @@
-# name: Presse an der Kaimauer
+# name: Leuchtfeuer
 # par: 6
 # ink: 6
 # wet: on
-# mechanics: presse, sauger, pfuetze, wet
-##########
-#zS.oo...#
+# mechanics: sauger, lamp, pfuetze, wet
+####l#####
+#.S.oo.V.#
 #~###~##.#
-#...oo.V.#
+#...ooV..#
 #.###~####
-#z..oo...#
+#.V.oo...#
 ######~#.#
-#...V....#
-#.########
-#z..oo...#
-######~#.#
-#........#
 #E.......#
 ##########

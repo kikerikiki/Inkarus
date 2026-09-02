@@ -1,19 +1,14 @@
-# name: Klebezoll
+# name: Versetzter Zoll
 # par: 5
 # ink: 6
 # wet: on
-# mechanics: sauger, klebe, pfuetze, wet
+# mechanics: sauger, pfuetze, wet
 ##########
-#.S.oo...#
+#.S.oo.V.#
 #~###~##.#
-#..toot..#
+#...oo...#
 #.###~####
-#...oo...#
+#.V.oo...#
 ######~#.#
-#..tV....#
-#.########
-#...oo...#
-######~#.#
-#........#
 #E.......#
 ##########

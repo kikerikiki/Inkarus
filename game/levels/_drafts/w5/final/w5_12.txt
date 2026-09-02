@@ -1,19 +1,15 @@
-# name: Magnetbucht
+# name: Koederzoll
 # par: 6
 # ink: 6
 # wet: on
-# mechanics: magnet, sauger, pfuetze, wet
+# trap: 8,2
+# mechanics: sauger, pfuetze, wet
 ##########
-#...oo.S.#
+#.V.oo.S.#
 #.##~###~#
-#.V.oom..#
+#..Voo...#
 ####~###.#
-#...oo...#
+#...oo.V.#
 #.#~######
-#....V...#
-########.#
-#...oo...#
-#.#~######
-#..m.....#
 #.......E#
 ##########

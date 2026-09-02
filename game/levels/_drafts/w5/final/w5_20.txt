@@ -1,20 +1,15 @@
 # name: Zwei Zoelle, ein Budget
-# par: 7
-# ink: 7
+# par: 6
+# ink: 6
 # wet: on
 # trap: 1,2
 # mechanics: sauger, pfuetze, wet
 ##########
-#.S.oo...#
+#.S.oo.V.#
 #~###~##.#
-#..Voo.V.#
+#...ooV..#
 #.###~####
-#...oo...#
+#.V.oo...#
 ######~#.#
-#...V....#
-#.########
-#...oo...#
-######~#.#
-#........#
 #E.......#
 ##########

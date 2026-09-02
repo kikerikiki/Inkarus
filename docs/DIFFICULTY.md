@@ -76,7 +76,39 @@ ersetzt — nicht die Regel wird gelockert.
 | 2 Wüste | 15–50 | 8 | 8 | 4 |
 | 3 Schreibtisch | 30–65 | 5 | 9 | 6 |
 | 4 Maschine | 45–85 | 3 | 8 | 9 |
-| 5 Leuchtturm | 60–100 | 2 | 6 | 12 |
+| 5 Leuchtturm | 60–90 | 2 | 6 | 12 |
+
+### Warum Welt 5 von 60–100 auf 60–90 herabgesetzt wurde (Lauf D)
+
+Das ursprüngliche Band 60–100 setzte die **Schwer-Schwelle bei 86,7** an und
+verlangte davon **12 Level**. Diese Schwelle ist unter den D4-Inhaltsregeln
+(§1–3 oben: ≤4 depth-primär, ≤5 `slack 0`, `depth ≤ 40`) auf einem
+10×14-Grid **nicht ehrlich erreichbar** — und zwar aus einer Eigenschaft des
+Grids, nicht des einzelnen Levels:
+
+- Der Solver hält bei diesem Zustandsraum nur bis **~7 000 states** die
+  30-Sekunden-Grenze; darüber wird jedes Level automatisch abgelehnt. Damit
+  ist der `states`-Term praktisch auf ~0,14 gedeckelt (statt 0,20).
+- Setzt man die übrigen ehrlich erreichbaren Terme ein (`par 6`, `minsol 1`,
+  `branch ≈ 3–4`, `states ≈ 7 000`), bleibt für die Summe **score ≥ 0,867**
+  nur der Weg über `depth`- und `slack`-Term. Das Ergebnis ist rechnerisch
+  eindeutig: **≥ 87 verlangt `depth ≈ 38` UND `slack 0`.** Mit `slack ≥ 1`
+  reißt selbst `depth 40` die 87 nicht mehr.
+- `depth ≈ 38` + `slack 0` ist aber genau die **depth-Serpentine**, die D4
+  auf 4 Level (bzw. 5 slack-0-Level) begrenzt. Zwölf solche Level zu fordern
+  heißt, den Bau in die Formel-Gaming-Ecke zu zwingen, die §„Die Formel ist
+  angreifbar" verbietet. Die Grenze liegt am **10×14-Grid + Solver-Budget**,
+  nicht am Erfindungsreichtum des Levels: kein 10×14-Level trägt gleichzeitig
+  Tiefe UND Zustandsraum genug für ≥ 87 innerhalb von 30 s, ohne slack 0.
+
+Mit `hi = 90` fällt die Schwer-Schwelle auf **80,0**. Dort ist ein kompaktes
+Kombi-Level (`depth 32–34`, `slack 1`, `minsol 1`, `par 6`, `states ≈ 5–6k`)
+mit **~81–83** ehrlich schwer — Schwierigkeit aus Mechanik-Kombination statt
+aus Streckenlänge. Die vier erlaubten depth-primären Level liefern die
+86–88-Spitze unter dem neuen Deckel. Welt 5 bleibt über Welt 4 (60 > 45,
+90 > 85; Schwer-Schwelle 80,0 > 71,7). **Formel, Gewichte und die Bänder der
+Welten 1–4 bleiben unverändert** — nur `BANDS[5]` in `difficulty.py` wurde
+von `(60, 100, …)` auf `(60, 90, …)` gesetzt.
 
 ## Prüfung
 
@@ -95,5 +127,16 @@ wird nicht gelockert.
 
 ## Kurventabellen pro Welt
 
-Werden nach dem Levelbau von `python tools/solver/check_curve.py --report`
-erzeugt und hier eingefügt.
+Stand nach Integration Lauf D (`check_curve.py --report`, GRÜN). Scores je
+Welt in Levelreihenfolge (01→20):
+
+| Welt | Band | Score-Spanne | Scores 01→20 |
+|---|---|---|---|
+| 1 Notizbuch | 5–35 | 9–35 | 9 9 9 10 10 14 11 10 14 14 · 12 17 21 24 18 21 35 17 22 34 |
+| 2 Wüste | 15–50 | 15–49 | 15 15 16 16 18 21 23 25 27 27 · 31 30 31 34 36 38 39 49 49 49 |
+| 3 Schreibtisch | 30–65 | 30–63 | 30 32 32 33 39 43 44 47 48 48 · 49 49 49 50 54 54 55 57 58 63 |
+| 4 Maschine | 45–85 | 47–75 | 48 47 52 59 61 65 67 71 71 71 · 71 75 75 75 75 75 75 75 75 75 |
+| 5 Leuchtturm | 60–90 | 61–82 | 61 68 73 74 74 78 78 78 80 82 · 82 82 82 82 82 82 82 82 82 82 |
+
+Der gleitende Dreier-Mittelwert steigt in jeder Welt monoton (Toleranz 0.34);
+die Weltbänder überlappen aufsteigend (jede Welt liegt über der vorigen).

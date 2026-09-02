@@ -1,18 +1,13 @@
-# name: Über Mauer und Meer
+# name: Der Sandschacht
 # par: 4
-# ink: 5
-# mechanics: puddle, stack, climb
+# ink: 4
+# wet: on
+# mechanics: puddle, wetpush, points, stack
 ##########
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#...#...E#
-#...#...##
-#S..#~~.##
+#S.o.....#
+####.###E#
+####..#.##
+####.....#
+####..oo.#
+####~#####
 ##########

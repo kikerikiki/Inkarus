@@ -1,18 +1,11 @@
-# name: Wasser blockt Sicht
-# par: 3
-# ink: 3
-# mechanics: puddle, plate, door, climb
+# name: Stein und Siegel
+# par: 1
+# ink: 2
+# wet: on
+# mechanics: boulder, plate, door, puddle
 ##########
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#....#..E#
-#....#..##
-#SP~.D..##
+##########
+#S.O.P####
+###D....E#
+###..~..##
 ##########

@@ -1,0 +1,19 @@
+# verworfen: Runde-2-Bestand — von der Runde-3-Weltordnung (5 Welten, neues Mechanik-Set) abgeloest
+# name: Tiefes Wasser
+# par: 2
+# ink: 3
+# mechanics: puddle, trench
+##########
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#S......E#
+####..####
+####~~####
+##########

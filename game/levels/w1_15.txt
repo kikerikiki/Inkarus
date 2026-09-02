@@ -1,18 +1,10 @@
-# name: Aussichtsturm
-# par: 3
-# ink: 4
-# mechanics: stack, vantage, plate, door
-##########
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#.....Q..#
-#.....##.#
-#......#.#
-#S.....FE#
-##########
+# name: Zwei Pfuetzen
+# par: 2
+# ink: 3
+# wet: on
+# mechanics: pfuetze, punkte, nass
+#########
+#......E#
+#.o.o.###
+#S~#~####
+#########

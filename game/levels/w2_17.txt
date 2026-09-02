@@ -1,18 +1,13 @@
-# name: Wasser ist eine Stufe
-# par: 2
-# ink: 3
-# mechanics: puddle, climb, recycle, mastery
+# name: Waagentreppe
+# par: 4
+# ink: 4
+# wet: on
+# trap: 3,1
+# mechanics: scale, points, puddle, stack
 ##########
-#........#
-#........#
-#........#
-#........#
-#........#
-#.......E#
-#.......##
-#.......##
-#.....####
-#....~####
-#...######
-#S..######
+##So.a####
+####.##.E#
+####o.o.##
+####.oo.##
+####<~>.##
 ##########

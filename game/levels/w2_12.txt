@@ -1,18 +1,12 @@
-# name: Du musst nicht hinüber
-# par: 2
-# ink: 3
-# mechanics: puddle, plate, door, throw
+# name: Stein auf die Platte
+# par: 1
+# ink: 2
+# wet: on
+# mechanics: boulder, plate, door
 ##########
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#S.......#
-###......#
-#ED......#
-###.~~P..#
+##########
+#S.O.P####
+##D####.E#
+##......##
+##......##
 ##########

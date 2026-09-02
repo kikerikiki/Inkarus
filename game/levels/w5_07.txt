@@ -1,0 +1,15 @@
+# name: Mole im Wind
+# par: 5
+# ink: 6
+# wet: on
+# wind: 1
+# mechanics: sauger, wind, pfuetze, wet
+##########
+#.V.oo.S.#
+#.##~###~#
+#..Voo...#
+####~###.#
+#...oo...#
+#.#~######
+#.......E#
+##########

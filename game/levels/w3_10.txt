@@ -1,0 +1,10 @@
+# name: Papier ueber Wasser
+# par: 3
+# ink: 4
+# wet: on
+# mechanics: puddle, paper, lamp
+##########
+#....l...#
+#..p.p.p.#
+#S~~~~~~E#
+##########

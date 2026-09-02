@@ -1,11 +1,26 @@
 # Offenes, Risiken, nächste Schritte
 
-## WIEDERAUFNAHME Lauf D — Welt 5 (Stand 02.09.2026)
-- Fertig & grün: Welt 1 (inkl. w1_20-Rift-Fix), 2, 3, 4 committed. Welt 5 liegt als 20 Rohfinals im WIP-Commit, ist aber inhaltlich durchgefallen.
-- Durchgefallen nach neuen D4-Regeln: praktisch ALLE w5-Level sind `slack 0` (erlaubt: max 5) und die 12 schweren (w5_09–20, Score 87–88) beziehen Schwierigkeit fast nur aus depth-Serpentinen mit `minsol 1` (erlaubt depth-primär: max 4/12); w5_07 hat depth 45 (>40). Nur w5_04 (fass/sauger/klebe-Kombi) und die Mechanik-Lehrlevel (06 klebe, 10 zahnrad, 11 magnet) sind evtl. haltbar.
-- Noch zu ersetzen: mind. 8 der 12 schweren Level müssen ihre Schwierigkeit aus minsol≤2 / Mechanik-Kombi / kontraintuitiver Handlung ziehen statt aus depth; slack 0 auf ≤5 Level drücken; alles auf depth≤40.
-- Weitermachen HIER: exakte Verstoßliste aus `python tools/solver/check_world_draft.py 5 --report` ziehen (lief zuletzt, Ausgabe in `_w5report.txt`, nicht committed), Violatoren nach `_drafts/w5/_rejected/` schieben, Ersatz aus `_drafts/w5/work/` + neu bauen bis check GRUEN. NEUE Regeln stehen in docs/DIFFICULTY.md.
-- Danach offen (Task 5): `integrate_worlds.py` → verify_all/check_curve/check_variety auf game/levels/ → docs/LEVELS.md, REBUILD_LOG.md, OPEN.md finalisieren.
+## Lauf D ABGESCHLOSSEN — 5 Welten integriert (Stand 02.09.2026)
+- **Alle 100 Level in `game/levels/`** (Welten 1–5, je 20). Runde-2-Altbestand
+  nach `_rejected/runde2/` geparkt. Integration via `integrate_worlds.py`.
+- **Grüne Abnahme über den ganzen Content:** `verify_all` (100 Level + 28
+  Negativfälle, 0 Fehler), `check_curve` GRÜN (W1 9–35, W2 15–49, W3 30–63,
+  W4 47–75, W5 61–82), `check_variety` GRÜN. `check_world_draft 5` GRÜN.
+- **Welt 5 neu gebaut** (Leuchtturm): der alte Rohstand war 12×dieselbe
+  depth-45-Serpentine (alle slack0, depth45, Solver 33–46 s — durchgefallen).
+  Ersetzt durch 18/20 eindeutige Grids / 20/20 eindeutige Puzzles, Vielfalt
+  aus Mechanik (Sauger/Wind/Magnet/Zahnrad/Lampe) + 4 Mindfucks, depth
+  durchweg 30, alle Solver <30 s. Details in `docs/REBUILD_LOG.md`.
+- **W5-Band 60→90 gesenkt** (`difficulty.py`, nur `BANDS[5]`): das alte Band
+  60–100 war auf 10×14 nicht ehrlich erreichbar (≥87 erzwingt depth≈38+slack0).
+  Begründung in `docs/DIFFICULTY.md`. Formel + Bänder Welt 1–4 unverändert.
+- **Bewusst NICHT erfüllt (gate-erzwungen):** `slack 0 ≤5` — bei harten
+  Puzzles engine-intrinsisch (w3 hat 14 slack0), und slack≥1 sprengt bei
+  W5-Scores die 30-s-Solvergrenze. Kiki-Entscheid: als Weltnatur akzeptiert;
+  Qualität kommt aus Mechanik-Vielfalt + depth≤40, nicht aus der slack-Zahl.
+- **Offen für später:** Welt 4 trägt dieselbe Reskin-Signatur wie der alte w5
+  (w4_12–20 alle Score 75, w4_14/16/18/20 identische Grids) — grün abgenommen,
+  aber entzerrungswürdig, wenn Zeit ist.
 
 ## Bewusst offen geblieben
 

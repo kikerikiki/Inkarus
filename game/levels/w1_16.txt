@@ -1,18 +1,11 @@
-# name: Statuenregen
-# par: 3
-# ink: 4
-# mechanics: trapdoor, plate, stack, order
+# name: Rift und Pfuetze
+# par: 2
+# ink: 3
+# wet: on
+# mechanics: rift, pfuetze, punkte
 ##########
-#........#
-#........#
-#........#
-#........#
-#........#
-#S.P.....#
-#####D####
-#........#
-#.....E..#
-#.....#..#
-#.....#..#
-#xxxx.#xx#
+#......###
+#..R..o.E#
+#.o...~###
+#S~#####R#
 ##########

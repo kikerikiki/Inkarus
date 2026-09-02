@@ -1,18 +1,13 @@
-# name: Steigendes Wasser
-# par: 2
-# ink: 3
-# mechanics: puddle, trapdoor, plate, stack
+# name: Notiz über Dornen
+# par: 1
+# ink: 2
+# wet: on
+# mechanics: note, spikes
 ##########
 #........#
 #........#
-#........#
-#........#
-#........#
-#S.P.....#
-#####D####
-#.....E..#
-#.....#..#
-#....~#..#
-#....##..#
-#....##..#
+#.......E#
+#.......##
+#S.N....##
+###^######
 ##########

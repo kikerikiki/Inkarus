@@ -1,15 +1,14 @@
-# name: Planken der Mole
-# par: 3
-# ink: 3
+# name: Schleusenrad
+# par: 4
+# ink: 5
 # wet: on
-# mechanics: pfuetze, wet
+# mechanics: sauger, zahnrad, pfuetze, wet
 ##########
-#.S......#
-#~###~##.#
-#........#
+#.S.oo.V.#
+#~###~##G#
+#...oo...#
 #.###~####
-#........#
+#...oo...#
 ######~#.#
-#........#
-#E########
+#E.......#
 ##########

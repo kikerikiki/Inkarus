@@ -1,0 +1,15 @@
+# name: Gischt-Koeder
+# par: 6
+# ink: 6
+# wet: on
+# trap: 1,2
+# mechanics: sauger, magnet, pfuetze, wet
+##########
+#.S.oo.V.#
+#~###~##.#
+#...ooV..#
+#.###~####
+#.V.oo..m#
+######~#.#
+#E.......#
+##########

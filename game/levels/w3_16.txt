@@ -1,0 +1,11 @@
+# name: Stempel neben der Leiter
+# par: 3
+# ink: 3
+# wet: on
+# mechanics: lamp, ladder, press
+##########
+#...l....#
+#H..#....#
+#H.z#....#
+#S~~~~..E#
+##########

@@ -1,0 +1,14 @@
+# name: Schleuse der langen Furt
+# par: 6
+# ink: 6
+# wet: on
+# mechanics: sauger, zahnrad, pfuetze, wet
+##########
+#.S.oo.V.#
+#~###~##G#
+#...ooV..#
+#.###~####
+#.V.oo...#
+######~#.#
+#E.......#
+##########

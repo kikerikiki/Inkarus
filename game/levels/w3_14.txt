@@ -1,0 +1,10 @@
+# name: Vier Pfuetzen
+# par: 3
+# ink: 4
+# wet: on
+# mechanics: puddle, coffee
+##########
+#........#
+#..c.c...#
+#S~~~~..E#
+##########

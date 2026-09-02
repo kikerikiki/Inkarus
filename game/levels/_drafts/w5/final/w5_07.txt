@@ -1,20 +1,15 @@
-# name: Der Magnet frisst mit
+# name: Mole im Wind
 # par: 5
 # ink: 6
 # wet: on
-# trap: 1,2
-# mechanics: magnet, sauger, klebe, pfuetze, wet
+# wind: 1
+# mechanics: sauger, wind, pfuetze, wet
 ##########
-#.S.oo...#
-#~###~##.#
-#..toot..#
-#.###~####
+#.V.oo.S.#
+#.##~###~#
+#..Voo...#
+####~###.#
 #...oo...#
-######~#.#
-#..mV....#
-#.########
-#...oo...#
-######~#.#
-#..t.....#
-#E.......#
+#.#~######
+#.......E#
 ##########

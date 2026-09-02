@@ -1,0 +1,12 @@
+# name: Durchschlag
+# par: 1
+# ink: 2
+# wet: on
+# mechanics: paper, plate
+##########
+#S....D.E#
+###p######
+###.######
+###.######
+###P######
+##########

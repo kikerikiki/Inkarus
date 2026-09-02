@@ -1,18 +1,13 @@
-# name: Mit einem einzigen Echo
-# par: 1
-# ink: 2
-# mechanics: climb, recycle, mastery
+# name: Die Stufe ins Leere
+# par: 4
+# ink: 4
+# trap: 3,3
+# wet: on
+# mechanics: pfuetze, punkte, nass
 ##########
-#........#
-#........#
-#........#
-#........#
-#........#
 #.......E#
-#.......##
-#.......##
-#.....####
-#.....####
-#...######
-#S..######
+#......###
+#.ooo.o.##
+#S~#~#~#.#
+#######~.#
 ##########

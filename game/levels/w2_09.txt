@@ -1,18 +1,12 @@
-# name: Opfere das Werkzeug
+# name: Leiter im Treibsand
 # par: 1
-# ink: 1
-# mechanics: puddle, plate, door, recycle
+# ink: 2
+# wet: on
+# mechanics: sand, ladder
 ##########
 #........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#...#....#
-#...#....#
-#SP.D.~.E#
+#..H....E#
+#..H#a####
+#..H.....#
+#S.H.....#
 ##########

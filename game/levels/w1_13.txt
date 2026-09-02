@@ -1,18 +1,12 @@
-# name: Alles muss mit
-# par: 3
-# ink: 3
-# mechanics: plate, door, recycle, stack
-##########
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#.......E#
-#...#...##
-#...#...##
-#PS.D...##
-##########
+# name: Die haengende Leiter
+# par: 1
+# ink: 2
+# wet: on
+# mechanics: leiter, punkte, nass
+#########
+#....HE.#
+#....H###
+#....H..#
+#....o..#
+#S......#
+#########

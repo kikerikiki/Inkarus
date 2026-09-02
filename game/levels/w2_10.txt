@@ -1,18 +1,12 @@
-# name: Nicht jede Pfütze will gefüllt werden
-# par: 1
-# ink: 2
-# mechanics: puddle, trap, climb
+# name: Erst die Tinte, dann du
+# par: 2
+# ink: 3
+# wet: on
+# mechanics: rift, sand
 ##########
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#....#...#
-#S...~..E#
+#S..R##.E#
+#####...##
+#####R..##
+#####a####
+#####x####
 ##########

@@ -1,18 +1,13 @@
-# name: Inkarus
-# par: 3
+# name: Das Sandtor
+# par: 4
 # ink: 4
-# mechanics: puddle, trapdoor, plate, groups, finale
+# wet: on
+# mechanics: sand, puddle, points, stack
+# trap: 3,1
 ##########
-#........#
-#........#
-#........#
-#........#
-#........#
-#S.P...Q.#
-#####D####
-#........#
-#........#
-#......#.#
-#......#.#
-#xxxx~.FE#
+##Soa.####
+####.##.E#
+####o.o.##
+####.oo.##
+####.~oo##
 ##########

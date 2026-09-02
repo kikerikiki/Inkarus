@@ -1,19 +1,15 @@
-# name: Doppelte Fahrrinne
+# name: Mit dem Strom
 # par: 6
 # ink: 6
 # wet: on
-# mechanics: klebe, sauger, pfuetze, wet
+# wind: 1
+# mechanics: sauger, wind, pfuetze, wet
 ##########
-#...oo.S.#
+#.V.oo.S.#
 #.##~###~#
-#.V.oot..#
+#..Voo...#
 ####~###.#
-#...oo...#
+#...oo.V.#
 #.#~######
-#..toV...#
-########.#
-#...oo...#
-#.#~######
-#........#
 #.......E#
 ##########

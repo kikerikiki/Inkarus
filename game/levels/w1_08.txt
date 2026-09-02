@@ -1,18 +1,9 @@
-# name: Wurf aus der Höhe
-# par: 2
-# ink: 3
-# mechanics: plate, door, groups, vantage
-##########
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#......#.#
-#..#..Q#.#
-#..#..##.#
-#SPD...FE#
-##########
+# name: Block und Platte
+# par: 1
+# ink: 2
+# mechanics: block, platte, punkte
+#########
+#...E...#
+#..###..#
+#SoB.P..#
+#########

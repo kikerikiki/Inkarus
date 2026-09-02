@@ -1,18 +1,13 @@
-# name: Unten links
-# par: 2
-# ink: 3
-# mechanics: trapdoor, plate, groups, recycle, stack
-##########
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#S.P.....#
-######D###
-#.E..#...#
-#.#..#...#
-#.#..F..Q#
-##########
+# name: Block und Tropfen
+# par: 1
+# ink: 2
+# wet: on
+# mechanics: block, punkte
+#########
+#.......#
+#...o...#
+#S.B..E##
+####.####
+####.####
+####.####
+#########

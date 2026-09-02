@@ -1,20 +1,14 @@
-# name: Koeder am Zoll
+# name: Unteres Rad
 # par: 6
 # ink: 6
 # wet: on
-# trap: 1,2
-# mechanics: sauger, pfuetze, wet
+# mechanics: sauger, zahnrad, pfuetze, wet
 ##########
-#.S.oo...#
+#.S.oo.V.#
 #~###~##.#
-#...oo.V.#
+#...ooV..#
 #.###~####
-#...oo...#
+#.V.oo..G#
 ######~#.#
-#...V....#
-#.########
-#...oo...#
-######~#.#
-#........#
 #E.......#
 ##########

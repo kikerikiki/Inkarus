@@ -1,18 +1,9 @@
-# name: Hohe Mauer, hoher Turm
-# par: 3
-# ink: 4
-# mechanics: stack, climb
+# name: Der Tintenfresser
+# par: 1
+# ink: 2
+# mechanics: fresser, punkte
 ##########
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#....#..E#
-#....#..##
-#S...#..##
+#...E....#
+#..###...#
+#So..k.o.#
 ##########

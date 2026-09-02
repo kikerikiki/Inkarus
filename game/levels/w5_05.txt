@@ -1,0 +1,15 @@
+# name: Zoll im Aufwind
+# par: 4
+# ink: 5
+# wet: on
+# wind: 1
+# mechanics: sauger, wind, pfuetze, wet
+##########
+#...oo.S.#
+#.##~###~#
+#..Voo...#
+####~###.#
+#...oo...#
+#.#~######
+#.......E#
+##########

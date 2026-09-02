@@ -1,18 +1,11 @@
-# name: Fallende Statuen drücken auch
-# par: 2
-# ink: 3
-# mechanics: trapdoor, plate, groups, chain
-##########
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#........#
-#S...P...#
-####.#D###
-####..Q#.#
-####..##.#
-####...FE#
-##########
+# name: Zwei Antworten
+# par: 1
+# ink: 2
+# wet: on
+# mechanics: pfuetze, punkte
+########
+#......#
+#.o#...#
+#S....E#
+###~####
+########

@@ -1,0 +1,19 @@
+# verworfen: Runde-2-Bestand — von der Runde-3-Weltordnung (5 Welten, neues Mechanik-Set) abgeloest
+# name: Nimm es wieder mit
+# par: 1
+# ink: 1
+# mechanics: plate, door, recycle
+##########
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#........#
+#....#..E#
+#....#..##
+#SP..D..##
+##########
