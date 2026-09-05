@@ -26,7 +26,7 @@ func _ready() -> void:
 	scroll.offset_left = 48
 	scroll.offset_right = -48
 	scroll.offset_top = 280
-	scroll.offset_bottom = -148
+	scroll.offset_bottom = -172
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
 	var box := VBoxContainer.new()
@@ -45,8 +45,8 @@ func _ready() -> void:
 	back.anchor_bottom = 1.0
 	back.offset_left = -120
 	back.offset_right = 120
-	back.offset_top = -120
-	back.offset_bottom = -24
+	back.offset_top = -144
+	back.offset_bottom = -48
 	back.pressed.connect(func() -> void:
 		SceneFade.change_scene("res://scenes/ui/title_screen.tscn"))
 	add_child(back)

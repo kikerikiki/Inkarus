@@ -16,6 +16,8 @@ func check(ok: bool, message: String) -> void:
 func tap(button: Control, touch: bool) -> void:
 	var pixel: Vector2 = root.get_final_transform() * (button.get_global_transform_with_canvas() * (button.size * 0.5))
 	check(Rect2(Vector2.ZERO, Vector2(root.size)).has_point(pixel), "Tap target inside rendered window")
+	var logical_rect := button.get_global_rect()
+	check(logical_rect.position.y >= 48 and logical_rect.end.y <= root.get_visible_rect().size.y - 48, "Control outside top/bottom gesture margins")
 	print("  visible center px=", pixel, " logical rect=", button.get_global_rect())
 	for down in [true, false]:
 		if touch:

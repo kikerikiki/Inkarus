@@ -48,7 +48,7 @@ func _ready() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
 	scroll.offset_top = 348
-	scroll.offset_bottom = -140
+	scroll.offset_bottom = -164
 	scroll.offset_left = 32
 	scroll.offset_right = -32
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -71,8 +71,8 @@ func _ready() -> void:
 	back.anchor_bottom = 1.0
 	back.offset_left = -120
 	back.offset_right = 120
-	back.offset_top = -120
-	back.offset_bottom = -24
+	back.offset_top = -144
+	back.offset_bottom = -48
 	back.pressed.connect(func() -> void:
 		SceneFade.change_scene("res://scenes/ui/world_select.tscn"))
 	add_child(back)
