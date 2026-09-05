@@ -16,6 +16,15 @@ func _init() -> void:
 	var failures := 0
 	var ids: Array = solutions.keys()
 	ids.sort()
+	var catalog := LevelCatalog.all_ids()
+	for id: String in catalog:
+		if not solutions.has(id):
+			print("FAIL %s: Solver-Lösung fehlt" % id)
+			failures += 1
+	for id: String in ids:
+		if not catalog.has(id):
+			print("FAIL %s: Lösung gehört nicht zum aktuellen Katalog" % id)
+			failures += 1
 	for id: String in ids:
 		var entry: Dictionary = solutions[id]
 		var data := LevelData.load_from_file("res://levels/%s.txt" % id)
@@ -47,7 +56,7 @@ func _init() -> void:
 		if not s.won:
 			print("FAIL %s: Lösung endet ohne Sieg" % id)
 			failures += 1
-		elif s.peak != int(entry["par"]):
+		elif s.peak != int(entry["par"]) or s.peak != data.par:
 			print("FAIL %s: peak %d != par %d" % [id, s.peak, entry["par"]])
 			failures += 1
 		else:

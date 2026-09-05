@@ -12,8 +12,9 @@ func _init() -> void:
 func _snap(name: String) -> void:
 	for i in 20:
 		await process_frame
-	var img := root.get_viewport().get_texture().get_image()
-	img.save_png("res://../tools/dev/flow_%s.png" % name)
+	if DisplayServer.get_name() != "headless":
+		var img := root.get_viewport().get_texture().get_image()
+		img.save_png("res://../build/flow_%s.png" % name)
 
 func _check(cond: bool, msg: String) -> void:
 	if cond:
@@ -28,6 +29,8 @@ func _scene_is(script_file: String) -> bool:
 
 func _run() -> void:
 	await process_frame
+	root.get_node("GameState").save_path = "res://../build/flow-progress.save"
+	root.get_node("GameState").progress = {}
 	change_scene_to_file("res://scenes/ui/title_screen.tscn")
 	await _snap("title")
 	_check(_scene_is("title_screen.gd"), "Titelbildschirm lädt")
@@ -35,6 +38,13 @@ func _run() -> void:
 	change_scene_to_file("res://scenes/ui/world_select.tscn")
 	await _snap("worlds")
 	_check(_scene_is("world_select.gd"), "Weltauswahl lädt")
+	var scroll: ScrollContainer = current_scene.get_node("WorldScroll")
+	var cards: VBoxContainer = scroll.get_node("WorldCards")
+	_check(cards.get_child_count() == 5, "Alle fünf Welten vorhanden")
+	scroll.ensure_control_visible(cards.get_child(4))
+	await process_frame
+	_check(scroll.scroll_vertical > 0, "Welt 5 lässt sich in den sichtbaren Bereich scrollen")
+	_check(scroll.get_global_rect().encloses(cards.get_child(4).get_global_rect()), "Letzte Welt vollständig sichtbar")
 
 	change_scene_to_file("res://scenes/ui/level_select.tscn")
 	await _snap("select")
@@ -49,19 +59,9 @@ func _run() -> void:
 	_check(_scene_is("puzzle_level.gd"), "Level lädt aus Auswahlpfad")
 	_check(current_scene.data.id == "w1_01", "w1_01 geladen")
 
-	# Referenzlösung w1_01: hinlaufen (Radius!), werfen, hochsteigen
+	# Aktueller Einstieg: Treppe durch einen Tap auf den Ausgang lösen.
 	var scene: Node = current_scene
-	scene._on_tap(scene.grid.cell_center(Vector2i(6, 12)))
-	for i in 400:
-		await process_frame
-		if not scene._busy:
-			break
-	scene._on_tap(scene.grid.cell_center(Vector2i(7, 11)))
-	for i in 200:
-		await process_frame
-		if not scene._busy:
-			break
-	scene._on_tap(scene.grid.cell_center(Vector2i(8, 10)))
+	scene._on_tap(scene.grid.cell_center(scene.data.exit_cell))
 	for i in 400:
 		await process_frame
 		if not scene._busy:
@@ -71,6 +71,32 @@ func _run() -> void:
 	_check(scene.state.won, "w1_01 per Taps gelöst")
 	_check(scene.win_overlay != null, "Sterne-Overlay sichtbar")
 	await _snap("win")
+
+	# Restart während eines langen Laufwegs darf keinen alten Zug fortsetzen.
+	scene.restart_level()
+	scene._on_tap(scene.grid.cell_center(scene.data.exit_cell))
+	await create_timer(0.04).timeout
+	scene.restart_level()
+	await create_timer(0.8).timeout
+	_check(scene.state.player == scene.data.spawn and not scene.state.won, "Neustart bricht Laufweg ab")
+	_check(scene.player_node.position == scene.grid.cell_center(scene.data.spawn), "Keine alte Animation verschiebt den Spieler")
+	_check(not scene._busy and scene.win_overlay == null, "Neustart bleibt eingabebereit ohne altes Siegfenster")
+
+	cls.set("next_level_path", "res://levels/w1_03.txt")
+	change_scene_to_file("res://scenes/puzzle/puzzle_level.tscn")
+	await _snap("echo")
+	scene = current_scene
+	scene._on_tap(scene.grid.cell_center(Vector2i(2, 3)))
+	await create_timer(0.04).timeout
+	scene.restart_level()
+	await create_timer(0.5).timeout
+	_check(scene.state.spent == 0 and scene.state.statues.is_empty(), "Neustart bricht Wurf ab und stellt Tinte wieder her")
+	_check(scene._effects.get_child_count() == 0, "Keine Wurfreste nach Neustart")
+	scene._on_tap(scene.grid.cell_center(Vector2i(2, 3)))
+	await create_timer(0.5).timeout
+	scene._on_tap(scene.grid.cell_center(scene.data.exit_cell))
+	await create_timer(0.8).timeout
+	_check(scene.state.won and scene.state.peak == 1, "Aktuelles Echo-Level nach Neustart per Taps lösbar")
 
 	change_scene_to_file("res://scenes/ui/settings_menu.tscn")
 	await _snap("settings")

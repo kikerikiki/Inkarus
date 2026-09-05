@@ -20,18 +20,20 @@ func _ready() -> void:
 	title.offset_top = 200
 	add_child(title)
 
+	var scroll := ScrollContainer.new()
+	scroll.name = "WorldScroll"
+	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
+	scroll.offset_left = 48
+	scroll.offset_right = -48
+	scroll.offset_top = 280
+	scroll.offset_bottom = -148
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
 	var box := VBoxContainer.new()
+	box.name = "WorldCards"
 	box.add_theme_constant_override("separation", 36)
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.anchor_left = 0.5
-	box.anchor_right = 0.5
-	box.anchor_top = 0.5
-	box.anchor_bottom = 0.5
-	box.offset_left = -220
-	box.offset_right = 220
-	box.offset_top = -360
-	box.offset_bottom = 360
-	add_child(box)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(box)
 
 	for w in LevelCatalog.worlds():
 		box.add_child(_card(w))

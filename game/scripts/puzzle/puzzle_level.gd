@@ -63,6 +63,10 @@ var _inkbar: MiniInkbar
 
 var _busy := false
 var _facing := 1
+var _run_id := 0
+var _action_tweens: Array[Tween] = []
+var _effects: Node2D
+var _player_scale := Vector2.ONE
 
 signal level_finished(peak: int, par: int)
 
@@ -93,11 +97,14 @@ func _build_scene() -> void:
 
 	player_node = Node2D.new()
 	player_sprite = _build_player_sprite()
+	_player_scale = player_sprite.scale
 	player_node.add_child(player_sprite)
 	_inkbar = MiniInkbar.new()
 	_inkbar.position = Vector2(0, PuzzleGrid.CELL_SIZE * 0.62)
 	player_node.add_child(_inkbar)
 	add_child(player_node)
+	_effects = Node2D.new()
+	add_child(_effects)
 
 	_build_ui()
 
@@ -413,7 +420,7 @@ func _on_ink_changed(spent: int, budget: int) -> void:
 	var frac := 0.0 if budget <= 0 else float(spent) / float(budget)
 	var alpha := maxf(lerpf(1.0, 0.4, frac), 0.35)  # nie unter 0.35 (C5)
 	var squeeze := lerpf(1.0, 0.88, frac)
-	var tw := create_tween()
+	var tw := _action_tween()
 	tw.set_parallel(true)
 	tw.tween_property(player_sprite, "modulate:a", alpha, 0.15)
 	tw.tween_property(player_sprite, "scale:x", absf(player_sprite.scale.y) * squeeze * -float(_facing), 0.15)
@@ -426,6 +433,15 @@ func restart_level() -> void:
 ## Deterministischer Reset ohne Szenenreload: Zustand neu aus den Leveldaten,
 ## alle dynamischen Nodes weg, fertig. Kein Ladebalken, keine Wartezeit.
 func _reset_state() -> void:
+	_run_id += 1
+	for tween in _action_tweens:
+		if tween.is_valid():
+			tween.kill()
+			# Wake suspended actions so their generation checks can release them.
+			tween.finished.emit()
+	_action_tweens.clear()
+	for effect in _effects.get_children():
+		effect.queue_free()
 	_busy = false
 	for n: Node in _obj_nodes.values():
 		n.queue_free()
@@ -439,6 +455,7 @@ func _reset_state() -> void:
 	state = PuzzleRules.initial_state(data)
 	player_node.position = grid.cell_center(state.player)
 	player_sprite.modulate = Color.WHITE
+	player_sprite.scale = _player_scale
 	_play_anim("idle")
 	_facing = 1
 	_apply_facing()
@@ -528,6 +545,7 @@ func _run_walk(moves: Array) -> void:
 
 ## Führt die Aktionsliste des Pathfindings aus: ["m", dx] oder ["c", dy].
 func _run_walk_async(moves: Array) -> void:
+	var run_id := _run_id
 	for action: Array in moves:
 		var ev: Array
 		if action[0] == "m":
@@ -540,6 +558,8 @@ func _run_walk_async(moves: Array) -> void:
 		if ev.is_empty():
 			break
 		await _animate_events(ev)
+		if run_id != _run_id:
+			return
 		if state.dead or state.won:
 			break
 	_busy = false
@@ -554,14 +574,20 @@ func _run_events(events: Array) -> void:
 	_run_events_async(events)
 
 func _run_events_async(events: Array) -> void:
+	var run_id := _run_id
 	await _animate_events(events)
+	if run_id != _run_id:
+		return
 	_busy = false
 	if state != null and not state.dead:
 		_play_anim("idle")
 	_sync_board()
 
 func _animate_events(events: Array) -> void:
+	var run_id := _run_id
 	for e: Dictionary in events:
+		if run_id != _run_id:
+			return
 		match e["t"]:
 			"step":
 				_play_anim("run")
@@ -579,6 +605,8 @@ func _animate_events(events: Array) -> void:
 				_play_anim("fall")
 				var cells: int = e["to"].y - e["from"].y
 				await _tween_player_to(e["to"], clampf(0.055 * maxi(cells, 1), 0.05, 0.3))
+				if run_id != _run_id:
+					return
 				_play_anim("land")
 			"throw":
 				await _animate_throw(e["from"], e["to"])
@@ -598,6 +626,8 @@ func _animate_events(events: Array) -> void:
 				await get_tree().create_timer(0.25).timeout
 			"suck":
 				await _animate_suck(e["from"])
+				if run_id != _run_id:
+					return
 				_update_budget_ui()
 			"ink_pickup", "ink_drain":
 				_update_budget_ui()
@@ -608,22 +638,32 @@ func _animate_events(events: Array) -> void:
 				_show_win()
 			_:
 				pass  # obj_fall/obj_gone/eaten/... deckt der Objekt-Resync ab
+		if run_id != _run_id:
+			return
 		_sync_board()
 
+## Restart cancels animation ownership as well as the logical action list.
+func _action_tween() -> Tween:
+	_action_tweens = _action_tweens.filter(func(t: Tween) -> bool: return t.is_valid())
+	var tween := create_tween()
+	_action_tweens.append(tween)
+	return tween
+
 func _tween_player_to(cell: Vector2i, dur: float) -> void:
-	var tw := create_tween()
+	var tw := _action_tween()
 	tw.tween_property(player_node, "position", grid.cell_center(cell), dur)
 	await tw.finished
 
 func _animate_throw(from: Vector2i, to: Vector2i) -> void:
+	var run_id := _run_id
 	# Pillar: das Echo entsteht sichtbar aus dem Player heraus. Squash am
 	# Player, Tintenbogen zum Ziel (~0.2 s), dort formt es sich.
 	_update_budget_ui()
-	var squash := create_tween()
+	var squash := _action_tween()
 	squash.tween_property(player_sprite, "scale:y", absf(player_sprite.scale.y) * 0.85, 0.06)
 	squash.tween_property(player_sprite, "scale:y", absf(player_sprite.scale.y), 0.08)
 	var blob := _make_blob()
-	add_child(blob)
+	_effects.add_child(blob)
 	var trail := _make_trail(Color(COLOR_INK, 0.55), 0.05, 0.1)
 	blob.add_child(trail)
 	var a := grid.cell_center(from)
@@ -631,36 +671,44 @@ func _animate_throw(from: Vector2i, to: Vector2i) -> void:
 	var mid := (a + b) * 0.5 + Vector2(0, -PuzzleGrid.CELL_SIZE * 1.2)
 	var fly := func(t: float) -> void:
 		blob.position = a.lerp(mid, t).lerp(mid.lerp(b, t), t)
-	var tw := create_tween()
+	var tw := _action_tween()
 	tw.tween_method(fly, 0.0, 1.0, 0.2)
 	await tw.finished
+	if run_id != _run_id:
+		return
 	_release_trail(trail)
 	blob.queue_free()
 
 func _animate_echo_fall(from: Vector2i, to: Vector2i) -> void:
+	var run_id := _run_id
 	var blob := _make_blob()
 	blob.position = grid.cell_center(from)
-	add_child(blob)
+	_effects.add_child(blob)
 	var cells := to.y - from.y
-	var tw := create_tween()
+	var tw := _action_tween()
 	tw.tween_property(blob, "position", grid.cell_center(to), clampf(0.045 * cells, 0.04, 0.25))
 	await tw.finished
+	if run_id != _run_id:
+		return
 	blob.queue_free()
 
 func _animate_suck(from: Vector2i) -> void:
+	var run_id := _run_id
 	# Pillar: sichtbarer Tintenstrom von der Statue zurück in den Player.
 	# Der Objekt-Node selbst verschwindet über den Resync; hier fliegt ein
 	# Geist-Klecks mit Trail zum Player.
 	var ghost := _make_blob()
 	ghost.position = grid.cell_center(from)
-	add_child(ghost)
+	_effects.add_child(ghost)
 	var trail := _make_trail(Color(COLOR_ACCENT, 0.5), 0.03, 0.06, load(TARGET_TEX))
 	ghost.add_child(trail)
-	var tw := create_tween()
+	var tw := _action_tween()
 	tw.set_parallel(true)
 	tw.tween_property(ghost, "position", player_node.position, 0.18)
 	tw.tween_property(ghost, "modulate:a", 0.3, 0.18)
 	await tw.finished
+	if run_id != _run_id:
+		return
 	_release_trail(trail)
 	ghost.queue_free()
 
@@ -690,7 +738,7 @@ func _make_trail(color: Color, scale_min: float, scale_max: float,
 
 ## Trail vom Träger lösen, ausklingen lassen, dann aufräumen.
 func _release_trail(trail: CPUParticles2D) -> void:
-	trail.reparent(self)
+	trail.reparent(_effects)
 	trail.emitting = false
 	get_tree().create_timer(0.4).timeout.connect(trail.queue_free)
 
@@ -797,10 +845,13 @@ func _make_object_node(kind: String) -> Node2D:
 	return n
 
 func _animate_death() -> void:
+	var run_id := _run_id
 	_play_anim("death")
-	var tw := create_tween()
+	var tw := _action_tween()
 	tw.tween_property(player_sprite, "modulate", Color(1, 0.3, 0.3, 0.6), 0.25)
 	await tw.finished
+	if run_id != _run_id:
+		return
 	# Sofortiger Reset — kein Game-Over-Screen, kein Szenenreload.
 	_reset_state()
 
@@ -878,11 +929,13 @@ func _build_win_overlay(stars: int) -> Control:
 	buttons.add_child(again)
 
 	var nxt := LevelCatalog.next_id(data.id)
-	var next_btn := UiKit.button("Weiter", Vector2(180, 92), 26)
-	next_btn.disabled = nxt == ""
+	var next_btn := UiKit.button("Welten" if nxt == "" else "Weiter", Vector2(180, 92), 26)
 	next_btn.pressed.connect(func() -> void:
+		if nxt == "":
+			SceneFade.change_scene("res://scenes/ui/world_select.tscn")
+			return
 		PuzzleLevelScene.next_level_path = LevelCatalog.path_for(nxt)
-		get_tree().reload_current_scene())
+		SceneFade.change_scene("res://scenes/puzzle/puzzle_level.tscn"))
 	buttons.add_child(next_btn)
 
 	# Kikis Playtest-Werkzeug: Feedback direkt vom Erfolgserlebnis aus.

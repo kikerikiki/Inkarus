@@ -4,6 +4,7 @@ extends Node
 ## Keine Zeiten, nirgends. Ein kaputtes Savefile wird still verworfen.
 
 const SAVE_PATH := "user://progress.save"
+var save_path: String = SAVE_PATH
 
 signal changed
 
@@ -55,20 +56,23 @@ func wipe() -> void:
 	changed.emit()
 
 func _save() -> void:
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(save_path, FileAccess.WRITE)
 	if f == null:
-		push_warning("Savefile nicht schreibbar: " + SAVE_PATH)
+		push_warning("Savefile nicht schreibbar: " + save_path)
 		return
 	f.store_string(JSON.stringify(progress))
 
 func _load() -> void:
 	progress = {}
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not FileAccess.file_exists(save_path):
 		return
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var f := FileAccess.open(save_path, FileAccess.READ)
 	if f == null:
 		return
-	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	var json := JSON.new()
+	if json.parse(f.get_as_text()) != OK:
+		return
+	var parsed: Variant = json.data
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return  # kaputtes Savefile: leer starten statt crashen
 	for key: Variant in (parsed as Dictionary).keys():

@@ -94,7 +94,13 @@ func _init() -> void:
 
 	# GameState übersteht ein kaputtes Savefile und behält beste Ergebnisse
 	var gs: Node = load("res://scripts/universally/game_state.gd").new()
-	var f := FileAccess.open("user://progress.save", FileAccess.WRITE)
+	gs.save_path = "res://../build/smoke-progress.save"
+	var f := FileAccess.open(gs.save_path, FileAccess.WRITE)
+	if f == null:
+		check(false, "Test-Savefile schreibbar")
+		gs.free()
+		quit(1)
+		return
 	f.store_string("{kaputt![")
 	f = null
 	gs._load()
