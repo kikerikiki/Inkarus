@@ -1,5 +1,15 @@
 # Rebuild-Log: Inkarus → Mobile-Puzzle-Prototyp
 
+## 05.09.2026 — Beginn Fertigstellung
+
+Branch `codex/finish-inkarus`: Projekt eingelesen, erste drei aktuelle Level
+im Spielfenster gelöst. Weltauswahl für fünf Welten scrollbar gemacht,
+Neustart gegen alte asynchrone Aktionen abgesichert, UI-Tests auf aktuelle
+Level umgestellt und Testspielstände isoliert. Alle 100 Solver-Lösungen
+neu exportiert und durch Godots Regeln geprüft: 100/100 bestanden.
+Android-Zwischenstand gebaut; Entwürfe aus dem Exportfilter ausgeschlossen.
+Befund, Entscheidungen und offene Arbeit: `docs/FINISHING.md`.
+
 Branch: `rebuild/puzzle-prototype`. `main` bleibt unangetastet.
 
 ## Phase 0 — Bestandsaufnahme und Sicherung

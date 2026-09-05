@@ -32,6 +32,18 @@ grüne Schwierigkeitsmetriken sind kein Qualitätsnachweis.
   der aktuellen Leveldatei ab.
 - Die 30-Sekunden-Abnahmegrenze in `verify_all.py` entfällt: Rechenzeit darf
   gemäß aktuellem Auftrag keine Gestaltung erzwingen. Laufzeit bleibt messbar.
+- Android-Export schließt Entwurfs- und Ausschussordner ausdrücklich aus;
+  zuvor waren 752 solcher Dateien im APK enthalten.
+
+## Prüfung dieses Zwischenstands
+
+- Solver-Lösungen für alle 100 aktuellen Level neu berechnet.
+- Replay durch die Godot-Regeln: 100/100 Siege mit korrektem par.
+- Smoke-Test einschließlich separatem Testspielstand: 0 Fehler.
+- UI-/Neustarttest headless und mit Vulkan-Fenster: 0 Fehler.
+- Android-Debug-APK: `build/inkarus-integration.apk`, arm64, signiert und
+  vom Exporter geprüft. Ein Zwischenstand, keine finale Qualitätsabnahme.
+- `adb devices`: kein Gerät angeschlossen; Installationstest bleibt offen.
 
 ## Noch zu erledigen
 

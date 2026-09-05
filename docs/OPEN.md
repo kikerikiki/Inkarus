@@ -1,5 +1,13 @@
 # Offenes, Risiken, nächste Schritte
 
+## Aktueller Arbeitsstand — 05.09.2026
+
+Die Fertigstellung läuft auf `codex/finish-inkarus`. Aktueller Befund,
+Korrekturen und Testnachweise stehen in [FINISHING.md](FINISHING.md).
+Der untenstehende Stand ist historische Dokumentation: Die Weltauswahl und
+Neustart-Unterbrechung wurden korrigiert, und der Replay deckt jetzt alle
+100 aktuellen Level ab. Die Content- und Geräteabnahme bleibt offen.
+
 ## Lauf D ABGESCHLOSSEN — 5 Welten integriert (Stand 02.09.2026)
 - **Alle 100 Level in `game/levels/`** (Welten 1–5, je 20). Runde-2-Altbestand
   nach `_rejected/runde2/` geparkt. Integration via `integrate_worlds.py`.

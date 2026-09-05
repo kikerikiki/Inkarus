@@ -11,12 +11,17 @@ const LevelData := preload("res://scripts/puzzle/puzzle_level_data.gd")
 const Rules := preload("res://scripts/puzzle/puzzle_rules.gd")
 
 func _init() -> void:
+	_run()
+
+func _run() -> void:
+	await process_frame  # Autoloads must exist before loading LevelCatalog.
 	var f := FileAccess.open("res://../tools/dev/solutions.json", FileAccess.READ)
 	var solutions: Dictionary = JSON.parse_string(f.get_as_text())
 	var failures := 0
 	var ids: Array = solutions.keys()
 	ids.sort()
-	var catalog := LevelCatalog.all_ids()
+	var catalog_script: GDScript = load("res://scripts/puzzle/level_catalog.gd")
+	var catalog: PackedStringArray = catalog_script.all_ids()
 	for id: String in catalog:
 		if not solutions.has(id):
 			print("FAIL %s: Solver-Lösung fehlt" % id)
