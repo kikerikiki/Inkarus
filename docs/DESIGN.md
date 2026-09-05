@@ -12,7 +12,7 @@ machen — und sie wieder in sich aufsaugt.
    und schmaler, je mehr von ihm in der Welt steckt; Alpha 1.0→0.35, nie
    unter 0.3, Tween 0,15 s über das `Ink.changed`-Signal).
 2. Ein Screen, ein Puzzle — kein Scrolling, Grid max. 10×14 Zellen à 72 px.
-3. Direkte Manipulation — alles ist ein Tap.
+3. Direkte Manipulation — Tap läuft, Ziehen bewegt Tinte.
 4. Denken statt Reflexe — das Spiel ist vollständig diskret, keine Zeit im
    Scoring, keine Timing-Fenster.
 5. Nulltoleranz beim Neustart — Reset ist Zustands-Neuaufbau, kein Reload.
@@ -21,17 +21,19 @@ machen — und sie wieder in sich aufsaugt.
 
 ## Steuerung (ein Daumen)
 
-Tap auf eine Zelle, Kontext entscheidet in dieser Reihenfolge:
+1. **Tippen** auf eine erreichbare Zelle läuft dorthin. Ein Tap verbraucht
+   oder holt niemals Tinte, auch innerhalb der Wurfreichweite.
+2. **Vom Ritter zum Ziel ziehen und loslassen** wirft. Live-Vorschau zeigt
+   Ziel, Landeposition und konkrete Ablehnungsgründe.
+3. **Vom Echo zurück zum Ritter ziehen** saugt, wenn Reichweite und Sicht
+   passen. Ein Tap auf eine trockene Statue läuft auf sie hinauf.
+4. Loslassen außerhalb des Feldes oder Abbruch durch das Betriebssystem
+   verändert nichts. Ablehnungen erklären den Grund und kosten nichts.
 
-1. **Statue** in Reichweite + Sichtlinie → zurücksaugen (Budget zurück).
-2. **Gültiges Wurfziel** → Echo dorthin werfen.
-3. **Erreichbare Zelle** → hinlaufen (Pathfinding über die Spielregeln;
-   führt nie in den Tod).
-4. Sonst: rotes Aufblitzen der Zelle, kostet nichts.
-
-Gültige Wurfziele werden permanent als dezente Punkte angezeigt und wandern
-mit dem Player mit. Restart-Button unten mittig, Menü oben links.
+Gültige Wurfziele erscheinen beim Ansetzen einer Wurfgeste. Restart unten
+mittig und Menü oben links halten Abstand zu den Displayrändern.
 Desktop-Zweitbelegung: A/D Schritt, R Restart.
+Entscheidung und Tests: [GESTURE_TEST.md](GESTURE_TEST.md).
 
 ## Die Regeln (verbindlich, vom Solver gespiegelt)
 
@@ -43,12 +45,14 @@ Sprung über Lücken. Tödliche Zellen sind nicht begehbar — hineinFALLEN töt
 per `radius:` änderbar) und in Sichtlinie (Bresenham, Endpunkte frei) sein.
 Kein direktes Ziel: Ausgang, tödliche Zellen, Druckplatten (Echos landen dort
 durch Fallen), der Player selbst. Das Echo fällt vom Ziel senkrecht, bis es
-aufliegt, und ist sofort tragfähig — die "nass"-Phase ist ein reiner
-Trocknungs-Effekt (Farbe/Scale ~0,7 s) ohne Gameplay-Bedeutung. Ein Wurf, der
+aufliegt. Ohne `wet: on` entsteht eine tragfähige Statue. Mit `wet: on`
+entsteht zunächst ein schiebbares, noch nicht besteigbares Echo; es trocknet
+nach `wet_actions` Aktionen (Lampe kann sofort trocknen). Blau/Tropfen zeigen
+nass, eine feste Figur mit geradem Sockel zeigt trocken. Ein Wurf, der
 den Ausgang blockieren, in einer tödlichen Zelle enden, aus dem Level fallen
 oder auf dem Player landen würde, ist ungültig (und wird nie angeboten).
 
-**Zurücksaugen.** Statue antippen: nur in Reichweite + Sichtlinie (gleiche
+**Zurücksaugen.** Echo zum Ritter ziehen: nur in Reichweite + Sichtlinie (gleiche
 Regeln wie Werfen). Budget kommt vollständig zurück. Das ist der wichtigste
 Komfort-Hebel — und ab Welt 1 Level 9 selbst Puzzle-Mechanik (Recycling).
 

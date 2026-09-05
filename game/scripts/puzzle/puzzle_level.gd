@@ -5,11 +5,8 @@ extends Node2D
 ## zur Laufzeit auf, übersetzt Taps in Regel-Aktionen und animiert die
 ## Ereignisliste, die PuzzleRules zurückgibt.
 ##
-## Tap-Kontext (in dieser Reihenfolge):
-##   1. Statue in Reichweite+Sichtlinie  -> zurücksaugen
-##   2. gültiges Wurfziel                -> Echo werfen
-##   3. erreichbare Zelle                -> hinlaufen (Pathfinding)
-##   4. sonst                            -> Ablehnungs-Feedback (rotes Aufblitzen)
+## Tap läuft. Ziehen vom Ritter wirft. Ziehen vom Echo zum Ritter saugt.
+## Keine Absicht wird aus der Reichweite des Zieles erraten.
 
 const COLOR_PAPER := Color(0.965, 0.945, 0.905)
 const COLOR_PAPER_LINE := Color(0.72, 0.78, 0.86, 0.35)
@@ -67,6 +64,9 @@ var _run_id := 0
 var _action_tweens: Array[Tween] = []
 var _effects: Node2D
 var _player_scale := Vector2.ONE
+var gesture := InkGesture.new()
+var feedback: Label
+var _feedback_tween: Tween
 
 signal level_finished(peak: int, par: int)
 
@@ -76,7 +76,7 @@ func _ready() -> void:
 	if data.error != "":
 		push_error("Levelfehler in %s: %s" % [path, data.error])
 		return
-	grid = PuzzleGrid.new(data.cols, data.rows)
+	grid = PuzzleGrid.new(data.cols, data.rows, get_viewport_rect().size)
 	_build_scene()
 	_reset_state()
 
@@ -183,13 +183,13 @@ func _build_background() -> void:
 		bg.modulate = theme_res.background_modulate
 		bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bg.size = Vector2(720, 1280)
+		bg.size = get_viewport_rect().size
 		add_child(bg)
 	else:
 		var solid := ColorRect.new()
 		solid.color = theme_res.background_modulate
 		solid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		solid.size = Vector2(720, 1280)
+		solid.size = get_viewport_rect().size
 		add_child(solid)
 
 	if theme_res.field_paper != null:
@@ -334,7 +334,7 @@ func _build_ui() -> void:
 	title.add_theme_color_override("font_color", COLOR_INK)
 	title.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.offset_top = 26
+	title.offset_top = 58
 	ui.add_child(title)
 
 	budget_label = Label.new()
@@ -342,12 +342,12 @@ func _build_ui() -> void:
 	budget_label.add_theme_color_override("font_color", Color(COLOR_INK, 0.55))
 	budget_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	budget_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	budget_label.offset_top = 70
+	budget_label.offset_top = 98
 	ui.add_child(budget_label)
 
 	var back := GlyphButton.new("menu")
 	back.custom_minimum_size = Vector2(84, 84)
-	back.position = Vector2(16, 16)
+	back.position = Vector2(16, 48)
 	back.pressed.connect(func() -> void:
 		SceneFade.change_scene("res://scenes/ui/level_select.tscn"))
 	ui.add_child(back)
@@ -360,10 +360,21 @@ func _build_ui() -> void:
 	restart.anchor_bottom = 1.0
 	restart.offset_left = -52
 	restart.offset_right = 52
-	restart.offset_top = -124
-	restart.offset_bottom = -20
+	restart.offset_top = -152
+	restart.offset_bottom = -48
 	restart.pressed.connect(restart_level)
 	ui.add_child(restart)
+	feedback = Label.new()
+	feedback.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	feedback.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	feedback.offset_top = -202
+	feedback.offset_bottom = -158
+	feedback.add_theme_font_size_override("font_size", 26)
+	feedback.add_theme_color_override("font_color", COLOR_INK)
+	feedback.add_theme_color_override("font_outline_color", COLOR_PAPER)
+	feedback.add_theme_constant_override("outline_size", 8)
+	ui.add_child(feedback)
 
 	Ink.changed.connect(_on_ink_changed)
 
@@ -433,6 +444,9 @@ func restart_level() -> void:
 ## Deterministischer Reset ohne Szenenreload: Zustand neu aus den Leveldaten,
 ## alle dynamischen Nodes weg, fertig. Kein Ladebalken, keine Wartezeit.
 func _reset_state() -> void:
+	gesture.clear()
+	if feedback != null:
+		feedback.text = ""
 	_run_id += 1
 	for tween in _action_tweens:
 		if tween.is_valid():
@@ -480,9 +494,43 @@ func _apply_facing() -> void:
 
 # ---------------------------------------------------------------- Input
 
+func _input(event: InputEvent) -> void:
+	# An owned gesture must also end over HUD controls or outside the board.
+	if gesture.finger == -1:
+		return
+	if event is InputEventScreenDrag and event.index == gesture.finger:
+		gesture.move(event.index, event.position)
+		_preview_gesture()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventScreenTouch and not event.pressed and event.index == gesture.finger:
+		var action := gesture.finish(event.index, event.position, event.canceled)
+		board.queue_redraw()
+		feedback.text = ""
+		if not _busy and not action.is_empty():
+			_finish_gesture(action)
+		get_viewport().set_input_as_handled()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		gesture.clear()
+		if feedback != null:
+			feedback.text = ""
+		if board != null:
+			board.queue_redraw()
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch and event.pressed:
-		_on_tap(event.position)
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			if not _busy and state != null and not state.won:
+				gesture.begin(event.index, event.position, grid, state)
+		else:
+			var action := gesture.finish(event.index, event.position, event.canceled)
+			board.queue_redraw()
+			if not _busy and not action.is_empty():
+				_finish_gesture(action)
+	elif event is InputEventScreenDrag:
+		gesture.move(event.index, event.position)
+		_preview_gesture()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		# Desktop-Zweitbelegung fürs Testen
 		if event.is_action("move_left"):
@@ -508,34 +556,98 @@ func _on_tap(screen_pos: Vector2) -> void:
 	var cell := grid.world_to_cell(screen_pos)
 	if not grid.in_bounds(cell):
 		return
-	# 1. Statue/nasses Echo zurücksaugen
-	if state.statues.has(cell) or state.wet.has(cell):
-		if PuzzleRules.can_suck(data, state, cell):
-			_face_towards(cell)
-			_run_events(PuzzleRules.apply_suck(data, state, cell))
-		else:
-			_reject(cell)
+	if cell == state.player:
+		_message("Ziehen: Tinte werfen")
 		return
-	# 2. Echo werfen
-	if not PuzzleRules.throw_outcome(data, state, cell).is_empty():
-		_face_towards(cell)
-		_run_events(PuzzleRules.apply_throw(data, state, cell))
-		return
-	# 3. Hinlaufen
+	# Tapping a solid statue means standing on it, never consuming it.
+	if state.statues.has(cell):
+		cell += Vector2i.UP
 	var moves := PuzzleRules.pathfind(data, state, cell)
 	if not moves.is_empty():
 		_run_walk(moves)
 		return
 	# 4. Ablehnung
-	_reject(cell)
+	_reject(cell, "Kein sicherer Weg")
+
+func _finish_gesture(action: Dictionary) -> void:
+	var cell := grid.world_to_cell(action.position)
+	if not grid.in_bounds(cell):
+		_message("Abgebrochen")
+		return
+	if action.kind == "walk":
+		_on_tap(action.position)
+		return
+	var source: Vector2i = action.source
+	var reason := _gesture_reason(action.kind, source, cell)
+	if reason != "":
+		_reject(cell, reason)
+		return
+	feedback.text = ""
+	_face_towards(cell if action.kind == "throw" else source)
+	if action.kind == "throw":
+		_run_events(PuzzleRules.apply_throw(data, state, cell))
+	else:
+		_run_events(PuzzleRules.apply_suck(data, state, source))
+
+func _gesture_reason(kind: String, source: Vector2i, target: Vector2i) -> String:
+	if kind == "throw":
+		if state.spent >= PuzzleRules.budget_of(data, state):
+			return "Keine Tinte – ein Echo zurückziehen"
+		if PuzzleRules.manhattan(state.player, target) > data.radius:
+			return "Zu weit"
+		if not PuzzleRules.line_of_sight(data, state, state.player, target):
+			return "Keine freie Sichtlinie"
+		if PuzzleRules.throw_outcome(data, state, target).is_empty():
+			if target == state.player:
+				return "Vom Ritter wegziehen"
+			if PuzzleRules.is_solid(data, state, target) or PuzzleRules.obj_at(state, target) != "":
+				return "Diese Stelle ist belegt"
+			if data.at(target) == "E":
+				return "Der Ausgang muss frei bleiben"
+			if data.has_placement_points and data.at(target) != "o" and data.at(target) != "~":
+				return "Hier trägt nur eine markierte Stelle Tinte"
+			return "Hier findet die Tinte keinen Halt"
+	else:
+		if target != state.player:
+			return "Zum Ritter zurückziehen"
+		if data.at(source) == "t":
+			return "Dieses Echo klebt fest"
+		if PuzzleRules.manhattan(state.player, source) > data.radius:
+			return "Echo zu weit entfernt"
+		if not PuzzleRules.line_of_sight(data, state, state.player, source):
+			return "Keine freie Sichtlinie"
+		if not PuzzleRules.can_suck(data, state, source):
+			return "Dieses Echo lässt sich nicht zurückholen"
+	return ""
+
+func _preview_gesture() -> void:
+	if gesture.finger == -1 or not gesture.dragged:
+		return
+	if gesture.intent == "walk":
+		return
+	var target := grid.world_to_cell(gesture.position)
+	var reason := "Abbrechen" if not grid.in_bounds(target) else _gesture_reason(gesture.intent, gesture.source, target)
+	_message(reason if reason != "" else ("Loslassen: werfen" if gesture.intent == "throw" else "Loslassen: zurückholen"), false)
+	board.queue_redraw()
+
+func _message(text: String, fade: bool = true) -> void:
+	if _feedback_tween != null:
+		_feedback_tween.kill()
+	feedback.text = text
+	feedback.modulate.a = 1.0
+	if fade:
+		_feedback_tween = create_tween()
+		_feedback_tween.tween_interval(1.8)
+		_feedback_tween.tween_property(feedback, "modulate:a", 0.0, 0.25)
 
 func _face_towards(cell: Vector2i) -> void:
 	if cell.x != state.player.x:
 		_facing = 1 if cell.x > state.player.x else -1
 		_apply_facing()
 
-func _reject(cell: Vector2i) -> void:
+func _reject(cell: Vector2i, reason: String = "Hier geht es nicht weiter") -> void:
 	board.flash_reject(cell)
+	_message(reason)
 
 # ---------------------------------------------------------------- Animation
 
@@ -825,7 +937,7 @@ func _make_object_node(kind: String) -> Node2D:
 			# nasses Echo: heller HalfEcho, bläulich — trocknet sichtbar via
 			# Resync (w-Node weg, s-Node da)
 			_fit_bottom(spr, load(STATUE_WET_TEX) as Texture2D, PuzzleGrid.CELL_SIZE * 0.85)
-			n.modulate = Color(0.55, 0.62, 0.9, 0.9)
+			spr.modulate = Color(0.30, 0.65, 0.95)
 		"b":
 			_fit_bottom(spr, load("res://textures/quirks/MoveAbleScribblew.png") as Texture2D,
 				PuzzleGrid.CELL_SIZE * 0.4)
@@ -842,7 +954,27 @@ func _make_object_node(kind: String) -> Node2D:
 				var ksc := PuzzleGrid.CELL_SIZE * 0.9 / float(ktex.get_height())
 				spr.scale = Vector2(ksc, ksc)
 	n.add_child(spr)
+	if kind == "s" or kind == "w":
+		var mark := EchoMark.new()
+		mark.wet = kind == "w"
+		n.add_child(mark)
 	return n
+
+## Shape as well as colour: liquid pool and drops versus a flat stone base.
+class EchoMark:
+	extends Node2D
+	var wet := false
+	func _draw() -> void:
+		if wet:
+			var blue := Color(0.12, 0.46, 0.74)
+			draw_arc(Vector2(0, 26), 23, 0, PI, 20, blue, 5, true)
+			for x in [-16, 0, 16]:
+				draw_line(Vector2(x, 23), Vector2(x, 34), blue, 4, true)
+				draw_circle(Vector2(x, 35), 4, blue)
+			draw_arc(Vector2(8, -9), 8, -PI, -PI * 0.4, 10, Color.WHITE, 3, true)
+		else:
+			draw_line(Vector2(-24, 32), Vector2(24, 32), COLOR_PAPER, 9, true)
+			draw_line(Vector2(-24, 32), Vector2(24, 32), COLOR_INK, 4, true)
 
 func _animate_death() -> void:
 	var run_id := _run_id
@@ -1037,12 +1169,27 @@ class Board:
 		var s := scene.state
 		if s == null:
 			return
+		var gesture := scene.gesture
+		if gesture.finger != -1 and gesture.dragged and gesture.intent != "walk":
+			var target := g.world_to_cell(gesture.position)
+			var valid := g.in_bounds(target) and scene._gesture_reason(gesture.intent, gesture.source, target) == ""
+			var color := PuzzleLevelScene.COLOR_ACCENT if valid else PuzzleLevelScene.COLOR_DANGER
+			var start := g.cell_center(gesture.source)
+			draw_line(start, gesture.position, Color(color, 0.75), 4, true)
+			if g.in_bounds(target):
+				draw_rect(g.cell_rect(target).grow(-5), color, false, 4)
+				if not valid:
+					var c := g.cell_center(target)
+					draw_line(c - Vector2(10, 10), c + Vector2(10, 10), color, 4, true)
+				if valid and gesture.intent == "throw":
+					var outcome := PuzzleRules.throw_outcome(scene.data, s, target)
+					draw_arc(g.cell_center(outcome.cell), 24, 0, TAU, 30, color, 3, true)
 		# Platzierungspunkte: dünne, ruhige Tintenringe
 		for p in scene.point_cells:
 			draw_arc(g.cell_center(p), 8.5, 0.0, TAU, 22,
 				Color(PuzzleLevelScene.COLOR_INK, 0.4), 1.8, true)
 		# Wurfziele: Ring mit Aufblüh-Animation
-		if not s.dead and not s.won:
+		if not s.dead and not s.won and gesture.finger != -1 and gesture.intent == "throw":
 			var radius := lerpf(4.5, 10.0, _bloom)
 			var alpha := lerpf(0.95, 0.6, _bloom)
 			for t in _targets:

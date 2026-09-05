@@ -1,5 +1,16 @@
 # Rebuild-Log: Inkarus → Mobile-Puzzle-Prototyp
 
+## 05.09.2026 — Getrennte Gesten, Geräteprüfpunkt vor Content
+
+Tap läuft, Ritter→Ziel ziehen wirft, Echo→Ritter ziehen saugt. Live-Vorschau,
+Abbruch ohne Kosten, unterschiedliche Fehlergründe und formbasierte
+Nass-/Trocken-Markierungen ergänzt. Spielfeld/Hintergrund auf tatsächliche
+Viewporthöhe ausgerichtet und Bedienelemente von Displayrändern eingerückt.
+Erste zehn Level in jedem der drei Formate über Input-Ereignisse mit
+Zustandsvergleich nach jeder Aktion geprüft; eigener Desktop-Durchgang
+Level 1–10 ohne unbeabsichtigte Tintenaktion. Keine Content-Änderungen vor
+Gerätefeedback. Vollständiger Stand: `docs/GESTURE_TEST.md`.
+
 ## 05.09.2026 — Beginn Fertigstellung
 
 Touch-Nachtrag: `emulate_mouse_from_touch=false` als Ursache nicht reagierender

@@ -7,6 +7,22 @@ extends SceneTree
 
 var failures := 0
 
+func _throw(scene: Node, target: Vector2i) -> void:
+	var start: Vector2 = scene.grid.cell_center(scene.state.player)
+	var end: Vector2 = scene.grid.cell_center(target)
+	var down := InputEventScreenTouch.new()
+	down.position = root.get_final_transform() * start
+	down.pressed = true
+	Input.parse_input_event(down)
+	await process_frame
+	var move := InputEventScreenDrag.new()
+	move.position = root.get_final_transform() * end
+	Input.parse_input_event(move)
+	await process_frame
+	var up := InputEventScreenTouch.new()
+	up.position = root.get_final_transform() * end
+	Input.parse_input_event(up)
+
 func _init() -> void:
 	_run()
 
@@ -87,13 +103,13 @@ func _run() -> void:
 	change_scene_to_file("res://scenes/puzzle/puzzle_level.tscn")
 	await _snap("echo")
 	scene = current_scene
-	scene._on_tap(scene.grid.cell_center(Vector2i(2, 3)))
+	await _throw(scene, Vector2i(2, 3))
 	await create_timer(0.04).timeout
 	scene.restart_level()
 	await create_timer(0.5).timeout
 	_check(scene.state.spent == 0 and scene.state.statues.is_empty(), "Neustart bricht Wurf ab und stellt Tinte wieder her")
 	_check(scene._effects.get_child_count() == 0, "Keine Wurfreste nach Neustart")
-	scene._on_tap(scene.grid.cell_center(Vector2i(2, 3)))
+	await _throw(scene, Vector2i(2, 3))
 	await create_timer(0.5).timeout
 	scene._on_tap(scene.grid.cell_center(scene.data.exit_cell))
 	await create_timer(0.8).timeout

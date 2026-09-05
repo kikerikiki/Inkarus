@@ -2,6 +2,10 @@
 
 Arbeitsbranch: `codex/finish-inkarus`.
 
+Aktueller Geräteprüfpunkt: **[GESTURE_TEST.md](GESTURE_TEST.md)**. Die bisherige
+Tap-Kontextsteuerung ist durch getrennte Lauf-/Wurf-/Saug-Gesten ersetzt.
+Vor Content-Änderungen wird dieser Build am Handy getestet.
+
 Touch-Nachtrag: Die Button-Eingabe auf Android ist korrigiert und bei
 16:9, 20:9 und 21:9 mit echten Input-Ereignissen geprüft. Samsung-Stichprobe
 und Reproduktionsanleitung: [TOUCH_TEST.md](TOUCH_TEST.md).

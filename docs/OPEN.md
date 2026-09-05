@@ -2,6 +2,10 @@
 
 ## Aktueller Arbeitsstand — 05.09.2026
 
+Neuester Stand: getrennte Gesten, Live-Vorschau und Randabstände im
+[Steuerungs-Testbuild](GESTURE_TEST.md). Der historische Tap-Konflikt unten
+ist im Code behoben; die Daumen-Abnahme dieses Builds steht aus.
+
 Die Fertigstellung läuft auf `codex/finish-inkarus`. Aktueller Befund,
 Korrekturen und Testnachweise stehen in [FINISHING.md](FINISHING.md).
 Der untenstehende Stand ist historische Dokumentation: Die Weltauswahl und
