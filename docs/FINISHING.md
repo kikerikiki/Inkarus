@@ -2,6 +2,10 @@
 
 Arbeitsbranch: `codex/finish-inkarus`.
 
+Touch-Nachtrag: Die Button-Eingabe auf Android ist korrigiert und bei
+16:9, 20:9 und 21:9 mit echten Input-Ereignissen geprüft. Samsung-Stichprobe
+und Reproduktionsanleitung: [TOUCH_TEST.md](TOUCH_TEST.md).
+
 ## Befund und Richtung
 
 Die ersten drei aktuellen Level im Desktop-Spiel per Maus als Touch-Ersatz

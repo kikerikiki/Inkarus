@@ -2,6 +2,14 @@
 
 ## 05.09.2026 — Beginn Fertigstellung
 
+Touch-Nachtrag: `emulate_mouse_from_touch=false` als Ursache nicht reagierender
+Buttons nachgewiesen (Maus trifft, Touch scheitert an gleicher Position in
+allen drei Formaten). Deaktivierung entfernt. Neuer gerenderter Input-Test
+für 16:9, 20:9, 21:9 prüft echte Aktionen einschließlich Navigation und
+Spielbuttons; 0 Fehler, alte Einstellung reproduziert 6 Fehler. APK auf
+Samsung SM-G998B (1440×3200) installiert; Spielen-Tap öffnet Weltauswahl.
+Details und Paketnamen-Unterschied: `docs/TOUCH_TEST.md`.
+
 Branch `codex/finish-inkarus`: Projekt eingelesen, erste drei aktuelle Level
 im Spielfenster gelöst. Weltauswahl für fünf Welten scrollbar gemacht,
 Neustart gegen alte asynchrone Aktionen abgesichert, UI-Tests auf aktuelle

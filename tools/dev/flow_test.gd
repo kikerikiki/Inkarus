@@ -1,7 +1,8 @@
 extends SceneTree
 
 ## UI-Flow-Test: Titel -> Level-Auswahl -> Level starten -> Tap ausführen.
-## Screenshots nach tools/dev/flow_*.png. Exit 0 nur wenn alles lädt.
+## Screenshots nach build/flow_*.png. Exit 0 nur wenn alles lädt.
+## Touch-Hit-Testing bei 16:9/20:9/21:9: zusätzlich touch_aspect_test.gd ausführen.
 ##   godot --path game --script res://../tools/dev/flow_test.gd
 
 var failures := 0
