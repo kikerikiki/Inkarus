@@ -1,9 +1,0 @@
-[gd_resource type="Resource" script_class="LevelRules" format=3 uid="uid://hgdypsk8sf5k"]
-
-[ext_resource type="Script" uid="uid://dxw1p6hj712ah" path="res://scripts/universally/level_rules.gd" id="1_enhi7"]
-
-[resource]
-script = ExtResource("1_enhi7")
-metadata/_custom_type_script = "uid://dxw1p6hj712ah"
-time_3 = 38.0
-time_2 = 60.0

@@ -26,7 +26,8 @@ def main() -> int:
     folder = sys.argv[1]
     cache = json.load(open(os.path.join(HERE, ".curve_cache.json"), encoding="utf-8"))
     ideas = {}
-    md = os.path.join(ROOT, "game", "levels", "_parked_worlds", "LEVELS_RUNDE3.md")
+    # Die geparkten Welten liegen seit Runde 6 im Archiv neben dem Repo.
+    md = os.path.join(ROOT, "..", "Inkarus_archiv", "game", "levels", "_parked_worlds", "LEVELS_RUNDE3.md")
     if not os.path.exists(md):
         md = os.path.join(ROOT, "docs", "LEVELS.md")
     for line in open(md, encoding="utf-8"):

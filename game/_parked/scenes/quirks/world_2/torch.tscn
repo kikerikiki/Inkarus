@@ -1,8 +1,0 @@
-[gd_scene format=3 uid="uid://cgsejx5bpsctf"]
-
-[ext_resource type="Texture2D" uid="uid://cqcluiibgikc0" path="res://textures/quirks/TorchTest.png" id="1_0p18y"]
-
-[node name="torch" type="Node2D" unique_id=569954952]
-
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=971425702]
-texture = ExtResource("1_0p18y")

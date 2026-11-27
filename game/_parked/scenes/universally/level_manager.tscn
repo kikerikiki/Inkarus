@@ -1,6 +1,0 @@
-[gd_scene format=3 uid="uid://cia251j3g8gny"]
-
-[ext_resource type="Script" uid="uid://bmmfpgex6ma1x" path="res://scripts/universally/level_manager.gd" id="1_06fa7"]
-
-[node name="LevelManager" type="Node" unique_id=700023837]
-script = ExtResource("1_06fa7")

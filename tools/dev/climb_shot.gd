@@ -5,7 +5,7 @@ extends SceneTree
 ## Spielt in w03_01 Raum 1: eine Stufe an der WAND hinauf, dann ein Echo
 ## werfen, warten, und am ECHO hinauf. Jede Bewegung wird in Einzelbildern
 ## festgehalten und zu einem Streifen zusammengesetzt:
-##   docs/screenshots/climb_wall.png, docs/screenshots/climb_echo.png
+##   build/shots/climb_wall.png, build/shots/climb_echo.png
 
 func _init() -> void:
 	_run()
@@ -38,6 +38,7 @@ func _record(scene: Node, action: Callable, count: int) -> Array:
 
 func _run() -> void:
 	await process_frame
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../build/shots"))
 	var gs: Node = root.get_node("GameState")
 	gs.save_path = "res://../build/shot-progress.save"
 	gs.progress = {}
@@ -53,7 +54,7 @@ func _run() -> void:
 	var at: Vector2 = scene.cell_screen(scene.state.player) * px
 	var region := Rect2i(int(at.x - 90), int(at.y - 150), 230, 230)
 	var wall := await _record(scene, func() -> void: scene.act_step(1), 8)
-	_strip(wall, region, "res://../docs/screenshots/climb_wall.png")
+	_strip(wall, region, "res://../build/shots/climb_wall.png")
 	# Echo an die Wand, zwei Schritte warten (nass), dann hinauf
 	var solution: Array = [["m", 1], ["m", 1]]
 	for a: Array in solution:
@@ -77,5 +78,5 @@ func _run() -> void:
 	at = scene.cell_screen(scene.state.player) * px
 	region = Rect2i(int(at.x - 90), int(at.y - 150), 230, 230)
 	var echo := await _record(scene, func() -> void: scene.act_step(1), 8)
-	_strip(echo, region, "res://../docs/screenshots/climb_echo.png")
+	_strip(echo, region, "res://../build/shots/climb_echo.png")
 	quit(0)

@@ -5,7 +5,7 @@ extends SceneTree
 ## verbraucht), trockenem und nassem Echo. Dazu Kontrastwerte gegen das
 ## Papier. Nur mit Fenster:
 ##   godot --path game --script res://../tools/dev/skin_check.gd
-## Ergebnis: docs/screenshots/skins_welt<n>.png und eine Tabelle auf stdout.
+## Ergebnis: build/shots/skins_welt<n>.png und eine Tabelle auf stdout.
 
 const ROOM := "res://levels/rooms/test_rooms_01.txt"
 # Mindestkontrast (WCAG-Verhältnis) gegen das Papier
@@ -30,6 +30,7 @@ func _contrast(a: Color, b: Color) -> float:
 
 func _run() -> void:
 	await process_frame
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../build/shots"))
 	var gs := root.get_node("GameState")
 	gs.save_path = "res://../build/skin-check.save"
 	gs.progress = {}
@@ -80,7 +81,7 @@ func _run() -> void:
 			sheet.blit_rect(crop, Rect2i(Vector2i.ZERO, crop.get_size()),
 				Vector2i(col * crop.get_width(), 0))
 			col += 1
-		sheet.save_png("res://../docs/screenshots/skins_welt%d.png" % world)
+		sheet.save_png("res://../build/shots/skins_welt%d.png" % world)
 	cls.theme_override_world = 0
 	print("== %d Kombinationen gehen unter ==" % failures)
 	quit(1 if failures > 0 else 0)

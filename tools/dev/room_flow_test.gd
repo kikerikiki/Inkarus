@@ -7,10 +7,10 @@ extends SceneTree
 ##
 ##   godot --headless --path game --script res://../tools/dev/room_flow_test.gd
 ## Mit Fenster (ohne --headless) entstehen zusätzlich die Screenshots unter
-## docs/screenshots/room_flow_*.png.
+## build/shots/room_flow_*.png.
 
 const LEVEL := "res://levels/test_rooms.level"
-const SHOTS := "res://../docs/screenshots/room_flow_%s.png"
+const SHOTS := "res://../build/shots/room_flow_%s.png"
 
 var failures := 0
 var scene: Node
@@ -117,7 +117,7 @@ func _run() -> void:
 	gs.save_path = "res://../build/room-flow-progress.save"
 	gs.progress = {}
 	gs.secrets = {}
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../docs/screenshots"))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../build/shots"))
 	root.size = Vector2i(360, 800)
 	await process_frame
 

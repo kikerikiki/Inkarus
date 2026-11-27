@@ -1,9 +1,0 @@
-# name: Block und Platte
-# par: 1
-# ink: 2
-# mechanics: block, platte, punkte
-#########
-#...E...#
-#..###..#
-#SoB.P..#
-#########

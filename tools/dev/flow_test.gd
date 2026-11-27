@@ -7,9 +7,9 @@ extends SceneTree
 ## Dazu: Buttons halten Abstand zu den Displayrändern, Neustart bricht
 ## laufende Aktionen ab.
 ##   godot --headless --path game --script res://../tools/dev/flow_test.gd
-## Mit Fenster entstehen die Screenshots unter docs/screenshots/.
+## Mit Fenster entstehen die Screenshots unter build/shots/.
 
-const SHOTS := "res://../docs/screenshots/%s.png"
+const SHOTS := "res://../build/shots/%s.png"
 
 var failures := 0
 var gs: Node
@@ -88,6 +88,7 @@ func level_idle(scene: Node) -> void:
 
 func _run() -> void:
 	await process_frame
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../build/shots"))
 	create_timer(240).timeout.connect(func() -> void:
 		print("  FAIL Zeitlimit")
 		quit(1))

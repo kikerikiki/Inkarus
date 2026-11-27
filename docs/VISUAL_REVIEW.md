@@ -3,10 +3,9 @@
 Alle 123 Räume im Startzustand, aufgenommen bei 360 × 800 (ein Handy im
 Hochformat, 20:9) und auf das Spielfeld zugeschnitten.
 
-- Vorher: `docs/screenshots/rooms/vorher_w<Welt>_<a|b>.png`, einzeln unter
-  `docs/screenshots/rooms/vorher/`
-- Nachher: `docs/screenshots/rooms/nachher_w<Welt>_<a|b>.png`, einzeln unter
-  `docs/screenshots/rooms/nachher/`
+- Nachher: `docs/screenshots/rooms/nachher_w<Welt>_<a|b>.jpg`
+- Die Vorher-Bögen und alle 246 Einzelbilder liegen seit Runde 6 im Archiv
+  neben dem Repo: `../Inkarus_archiv/docs/screenshots/rooms/`
 
 Ein Bogen zeigt ein Level pro Zeile (Bogen a: Level 1 bis 7, Bogen b: Level 8
 bis 13).

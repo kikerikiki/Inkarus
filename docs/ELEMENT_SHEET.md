@@ -10,9 +10,9 @@ sagen, wo.
 
 | Welt | Raum 1 (Läufe) | Raum 2 (Einzelstücke und Zustände) |
 |---|---|---|
-| 1 Notizbuch | ![](screenshots/elements/welt1_1.png) | ![](screenshots/elements/welt1_2.png) |
-| 2 Wüste | ![](screenshots/elements/welt2_1.png) | ![](screenshots/elements/welt2_2.png) |
-| 3 Schreibtisch | ![](screenshots/elements/welt3_1.png) | ![](screenshots/elements/welt3_2.png) |
+| 1 Notizbuch | ![](screenshots/elements/welt1_1.jpg) | ![](screenshots/elements/welt1_2.jpg) |
+| 2 Wüste | ![](screenshots/elements/welt2_1.jpg) | ![](screenshots/elements/welt2_2.jpg) |
+| 3 Schreibtisch | ![](screenshots/elements/welt3_1.jpg) | ![](screenshots/elements/welt3_2.jpg) |
 
 ## Raum 1: einzeln, als Lauf von drei Zellen, neben einer Wand
 

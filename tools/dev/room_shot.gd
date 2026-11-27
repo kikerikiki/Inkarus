@@ -2,13 +2,14 @@ extends SceneTree
 
 ## Bildschirmfotos der ersten Räume ausgewählter Level (nur mit Fenster):
 ##   godot --path game --script res://../tools/dev/room_shot.gd -- w03_03 w03_05
-## Ergebnis: docs/screenshots/room_<level>.png
+## Ergebnis: build/shots/room_<level>.png
 
 func _init() -> void:
 	_run()
 
 func _run() -> void:
 	await process_frame
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../build/shots"))
 	var gs: Node = root.get_node("GameState")
 	gs.save_path = "res://../build/shot-progress.save"
 	gs.progress = {}
@@ -20,6 +21,6 @@ func _run() -> void:
 		change_scene_to_file("res://scenes/puzzle/puzzle_level.tscn")
 		await create_timer(1.6).timeout
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png("res://../docs/screenshots/room_%s.png" % id)
+		root.get_texture().get_image().save_png("res://../build/shots/room_%s.png" % id)
 		print("Bild: room_", id)
 	quit(0)

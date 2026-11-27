@@ -4,8 +4,8 @@ extends SceneTree
 ##   godot --path game --script res://../tools/dev/contact_sheets.gd -- <marke>
 ## Pro Welt zwei Bögen (Level 1-7 und 8-13), ein Level pro Zeile, in der Größe
 ## eines Handys (360x800) aufgenommen und auf das Spielfeld zugeschnitten:
-##   docs/screenshots/rooms/<marke>_w<welt>_<a|b>.png
-## Dazu jeder Raum einzeln unter docs/screenshots/rooms/<marke>/<raum>.png.
+##   build/shots/rooms/<marke>_w<welt>_<a|b>.png
+## Dazu jeder Raum einzeln unter build/shots/rooms/<marke>/<raum>.png.
 
 const CROP := Rect2i(0, 150, 360, 520)
 const SCALE := 0.6
@@ -26,7 +26,7 @@ func _run() -> void:
 	var catalog: GDScript = load("res://scripts/puzzle/level_catalog.gd")
 	var manifest_cls: GDScript = load("res://scripts/puzzle/level_manifest.gd")
 	var level_script: GDScript = load("res://scripts/puzzle/puzzle_level.gd")
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../docs/screenshots/rooms/" + mark))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../build/shots/rooms/" + mark))
 	var tw := int(CROP.size.x * SCALE)
 	var th := int(CROP.size.y * SCALE)
 	for w in range(1, 4):
@@ -58,11 +58,11 @@ func _run() -> void:
 					var k := float(view.x) / 360.0
 					var crop := img.get_region(Rect2i(int(CROP.position.x * k), int(CROP.position.y * k),
 						int(CROP.size.x * k), int(CROP.size.y * k)))
-					crop.save_png("res://../docs/screenshots/rooms/%s/%s.png" % [mark, m.room_ids[i]])
+					crop.save_png("res://../build/shots/rooms/%s/%s.png" % [mark, m.room_ids[i]])
 					crop.resize(tw, th, Image.INTERPOLATE_LANCZOS)
 					sheet.blit_rect(crop, Rect2i(0, 0, tw, th), Vector2i(tw * i, th * row))
 				gs.clear_run(id)
-			var path := "res://../docs/screenshots/rooms/%s_w%d_%s.png" % [mark, w, "a" if half == 0 else "b"]
+			var path := "res://../build/shots/rooms/%s_w%d_%s.png" % [mark, w, "a" if half == 0 else "b"]
 			sheet.save_png(path)
 			print("Bogen: ", path)
 	quit(0)
