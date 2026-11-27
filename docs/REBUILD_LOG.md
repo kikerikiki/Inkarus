@@ -74,7 +74,7 @@ Auftrag: `agent_prompt` Runde 5, Teile A bis F. Branch `redo/rooms`.
 | `verify_all.py` | 123 Räume, 3 Testräume, 29 Negativfälle, 0 Fehler |
 | `parity_check.py` | grün, 19 Level |
 | `replay_all.gd` | 123 Räume, 0 Fehler |
-| `playthrough_all.gd` (Haupt-, Tropfen-, Geheimausgang-Lösung) | PLAYTHROUGH |
+| `playthrough_all.gd` (Haupt-, Tropfen-, Geheimausgang-Lösung) | 39 Level, 123 Räume, 2210 Aktionen über Eingabe-Ereignisse, 0 Fehler |
 | `story_test.gd` | 0 Fehler |
 | `flow_test.gd` bei 16:9, 20:9, 21:9 | 0 Fehler |
 | `smoke_test`, `room_flow_test`, `gesture_test`, `test_extras` | 0 Fehler |
