@@ -1,9 +1,0 @@
-# name: Druck auf der Platte
-# par: 1
-# ink: 2
-# mechanics: plate
-#########
-#.....#.#
-#.....#.#
-#S.P..DE#
-#########

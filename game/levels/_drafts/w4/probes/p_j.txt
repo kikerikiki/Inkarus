@@ -1,7 +1,0 @@
-# name: Probe Zahnluecke
-# par: 1
-# ink: 2
-# wet: on
-########
-#S..j.E#
-########

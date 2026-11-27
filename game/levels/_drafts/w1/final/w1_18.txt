@@ -1,9 +1,0 @@
-# name: Der Tintenfresser
-# par: 1
-# ink: 2
-# mechanics: fresser, punkte
-##########
-#...E....#
-#..###...#
-#So..k.o.#
-##########

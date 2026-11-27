@@ -8,3 +8,11 @@ build/
 Thumbs.db
 .DS_Store
 tools/solver/.curve_cache.json
+
+# Python
+__pycache__/
+
+# Entwürfe und Arbeitsreste (bleiben lokal, werden nicht versioniert)
+game/levels/_drafts/
+/_*.out
+/_w5*.txt

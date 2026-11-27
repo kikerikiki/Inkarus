@@ -42,7 +42,7 @@ project/assembly_name="Inkarus"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/Todo_Manager/plugin.cfg", "res://addons/coldrock-theme/plugin.cfg", "res://addons/coldrock-toolbox/plugin.cfg")
+enabled=PackedStringArray("res://addons/coldrock-theme/plugin.cfg", "res://addons/coldrock-toolbox/plugin.cfg")
 
 [gui]
 
