@@ -48,7 +48,7 @@ in `tools/solver/solver.py`. **Bei Regeländerungen beide anpassen und
 | `wet` | nein | `on`: geworfene Echos sind erst nass (D2). `forever`: nass, bis eine Lampe sie trocknet (Abschlusslevel Welt 3; im Bauplan `wetlock`). Default `off` |
 | `wet_actions` | nein | Aktionen bis ein nasses Echo trocknet (Default 2) |
 | `wind` | nein | `-1`/`1`: jedes geworfene Echo driftet 1 Zelle in Windrichtung |
-| `trap` | nein | `x,y`: der naheliegende erste Zug (Mindfuck-Check im Solver) |
+| `trap` | nein | `x,y`: der naheliegende erste Zug als Wurf auf die Zelle; `mx,y`: als Schritt in Richtung der Zelle. Im Pilot von Hand der erste Zug des Irrwegs; als Falle zählt nur „tot“ oder „unlösbar“ (`check_challenge.py`, `trap_kind`) |
 | `mechanics` | nein | Komma-Liste, rein dokumentarisch |
 | `note` | nein | Erklärkarte(n) dieses Raums, IDs aus `game/data/notes.json`, mit Komma getrennt. Im Einführungsraum einer Gefahr muss man an ihr sterben können (`check_rooms`, T2) |
 | `demo` | nein | `x,y`: beim ersten Betreten fällt ein Vorführ-Klecks von dieser Zelle. Reine Darstellung |

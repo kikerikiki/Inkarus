@@ -21,6 +21,12 @@ Zaehlt pro Raum ueber den VOLLEN Zustandsraum beim Tintenbudget des Raums
                     Stuerze in Toedliches / Wuerfe, die toeten (praktisch
                     immer der letzte Wurf, R2)
   hazard_share      Anteil der Zustaende, in denen ein SCHRITT toetet
+  route_danger      Zustaende entlang der Minimalloesung, in denen ein
+                    toedlicher SCHRITT moeglich ist: Fuehrt die Loesung an
+                    der Gefahr vorbei, oder steht die Gefahr nur im Raum?
+                    (gemessen an der Minimalloesung, die der Solver ausgibt;
+                    der Zielzustand zaehlt nicht mit)
+  solution          diese Minimalloesung als Aktionsfolge
   par, length, min_solutions wie in check_rooms
   dazu: size, cells, mechanics, ink, ink_eq_par, deadly_cells, can_die
 
@@ -111,6 +117,9 @@ def measure(text: str, rid: str) -> dict:
             break
     r.update(par=par, length=length, min_solutions=minsol,
              ink_eq_par=(par is not None and d.ink == par))
+    if par is None:
+        r["error"] = "unloesbar"
+        return r
 
     start = solver.start_state(d)
     index = {solver.key_of(start): 0}
@@ -136,10 +145,12 @@ def measure(text: str, rid: str) -> dict:
                 else:
                     step_kills = True
                 continue
-            if action[0] == "t" and bound_ink(nxt) > bound_ink(state):
-                out = solver.throw_outcome(d, state, action[1])
-                if out is None or out[0] not in ("fill", "jam"):
-                    lost += 1
+            # Tinte fuer immer weg, ohne dass sie etwas gebaut hat: gebundene
+            # Tinte steigt staerker als gefuellte Pfuetzen/Sand und gestopfte
+            # Zahnluecken (auch wenn ein Echo erst durch einen Sturz verschwindet).
+            built = (len(nxt[3]) - len(state[3])) + (len(nxt[6]) - len(state[6]))
+            if bound_ink(nxt) - bound_ink(state) > max(built, 0):
+                lost += 1
             if nxt[11]:
                 if solver.goal_main(d, nxt):
                     wins.append(i)
@@ -175,10 +186,48 @@ def measure(text: str, rid: str) -> dict:
         deadly_steps=deadly_actions - deadly_throws, deadly_throws=deadly_throws,
         hazard_share=round(hazard_states / n, 3),
         trap_kind=trap_kind(d, ink_max),
+        route_danger=route(d, par)[0], solution=route(d, par)[1],
         first_move_trap=(solver.check_trap(d, ink_max) if d.trap is not None else None),
         trap=list(d.trap) if d.trap is not None else None,
     )
     return r
+
+
+def step_kills(d, state) -> bool:
+    for dx in (-1, 1):
+        nxt = solver.apply_move(d, state, dx)
+        if nxt is not None and nxt[10]:
+            return True
+    for dy in (-1, 1):
+        nxt = solver.apply_climb(d, state, dy)
+        if nxt is not None and nxt[10]:
+            return True
+    return False
+
+
+def route(d, par):
+    """(route_danger, Loesung als Text) fuer die Minimalloesung des Solvers."""
+    actions = solver.trace_solution(d, par)
+    if actions is None:
+        return None, None
+    state = solver.start_state(d)
+    danger = 0
+    words = []
+    for a in actions:
+        danger += step_kills(d, state)
+        if a[0] == "m":
+            state = solver.apply_move(d, state, a[1])
+            words.append("R" if a[1] > 0 else "L")
+        elif a[0] == "c":
+            state = solver.apply_climb(d, state, a[1])
+            words.append("U" if a[1] < 0 else "D")
+        elif a[0] == "t":
+            state = solver.apply_throw(d, state, a[1])
+            words.append(f"T{a[1][0]},{a[1][1]}")
+        else:
+            state = solver.apply_suck(d, state, a[1])
+            words.append(f"S{a[1][0]},{a[1][1]}")
+    return danger, " ".join(words)
 
 
 def trap_kind(d, budget):
@@ -187,11 +236,12 @@ def trap_kind(d, budget):
     if d.trap is None:
         return None
     start = solver.start_state(d)
-    cand = solver.apply_throw(d, start, d.trap)
+    cand = None if getattr(d, "trap_step", False) else solver.apply_throw(d, start, d.trap)
     if cand is None:
+        step = (d.trap[0] > start[0][0]) - (d.trap[0] < start[0][0])
         for dx in (-1, 1):
             nxt = solver.apply_move(d, start, dx)
-            if nxt is not None and (nxt[0] == d.trap or nxt[10]):
+            if nxt is not None and (nxt[0] == d.trap or dx == step):
                 cand = nxt
                 break
     if cand is None:
@@ -241,6 +291,7 @@ def summary(rows: list) -> list:
             "no_deadly_step": sum(1 for r in rs if r["deadly_steps"] == 0),
             "deadly_steps_median": med("deadly_steps"),
             "hazard_share_median": round(med("hazard_share"), 3),
+            "route_danger_ge_2": sum(1 for r in rs if (r["route_danger"] or 0) >= 2),
         })
     return out
 

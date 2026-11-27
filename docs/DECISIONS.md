@@ -448,3 +448,32 @@ als ein paar Sekunden kostet der Versuch nicht.
 Unter Inky und oben im Bild steht die Tinte als Tropfenreihe: voll = noch in
 ihm, hohl = hergegeben. Das letzte Zeichen ist Inky selbst (ein kleiner
 Helm). Ist alles hergegeben, ist der Helm blass und rot gestrichelt umrandet.
+
+## Runde 6, Phase 3 (Pilot)
+
+### Räume entstehen vom Irrweg her
+Im Bauplan stehen unter der Ideenzeile drei Zeilen `! irrweg:`, `! gedanke:`,
+`! strafe:`. `mkrooms.py` schreibt sie als Kommentar ins Manifest
+(`# irrweg w01_05_01: …`), `levels.py` liest sie, das Spiel ignoriert sie.
+
+### `trap: mx,y` meint einen Schritt
+Ohne `m` prüft der Solver zuerst einen Wurf auf die Zelle. In w02_06_01 ist
+der erste Zug des Irrwegs aber der Sprung hinunter, und auf dieselbe Zelle
+wäre auch ein Wurf gültig. Als Falle zählt nur `trap_kind` „tot“ oder
+„unlösbar“; die mechanisch gesetzten Einträge der übrigen Räume zählen nicht.
+
+### Länge bis 16, W4 nur Warnung
+R2 erlaubt jetzt 4 bis 16 Aktionen (Zielwerte der Regie für Welt 2 und 3).
+W4 (höchstens 20 % der Räume ohne Spielraum) ist Warnung: Die Zielwerte
+verlangen ink == par, also das Gegenteil.
+
+### Der Abgrund in w01_05_03
+Ein offener Raumrand unter der Brücke. Vor dem Radiergummi kann in Welt 1
+sonst keine Tinte verloren gehen, und er ist das Gegenstück zur Pfütze: Sie
+behält, was man ihr gibt, er nicht.
+
+### Welt 3 ohne „tot“ im ersten Zug
+Ein erster Zug, der sofort tötet, geht ehrlich nur über eine Falltür unter
+dem Start. Das Muster tragen w01_05_02 (Wurf auf die Platte) und w02_06_02
+(Brocken auf die Platte). Für Welt 3 wäre es die dritte und vierte
+Wiederholung gewesen; der Zielwert ist deshalb verfehlt, nicht erschummelt.

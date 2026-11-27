@@ -50,6 +50,7 @@ class Level:
     wet_forever: bool = False  # wet: forever — trocknet nur im Lampenlicht
     wind: int = 0
     trap: tuple | None = None
+    trap_step: bool = False  # Header "trap: m4,1": der Zug ist ein Schritt
     mechanics: list = field(default_factory=list)
     cols: int = 0
     rows: int = 0
@@ -115,7 +116,10 @@ def parse(text: str, level_id: str) -> Level:
             elif key == "wind":
                 d.wind = int(value)
             elif key == "trap":
-                x, _, y = value.partition(",")
+                # "x,y": Wurf auf die Zelle (sonst Schritt dorthin);
+                # "mx,y": ausdruecklich der Schritt dorthin (Runde 6).
+                d.trap_step = value.strip().startswith("m")
+                x, _, y = value.strip().lstrip("m").partition(",")
                 d.trap = (int(x.strip()), int(y.strip()))
             elif key == "mechanics":
                 d.mechanics = [m.strip() for m in value.split(",")]
@@ -1197,11 +1201,13 @@ def check_trap(d: Level, budget):
         return None
     start = start_state(d)
     t = d.trap
-    cand = apply_throw(d, start, t)
+    cand = None if d.trap_step else apply_throw(d, start, t)
     if cand is None:
         # Trap kann auch ein Lauf-/Kletterziel sein: bester Zug dorthin
+        # der Schritt in Richtung der Zelle (auch wenn Inky danach faellt)
+        step = (t[0] > start[0][0]) - (t[0] < start[0][0])
         for action, nxt in successors(d, start, budget):
-            if action[0] == "m" and nxt[0] == t:
+            if action[0] == "m" and (nxt[0] == t or (d.trap_step and action[1] == step)):
                 cand = nxt
                 break
     if cand is None:

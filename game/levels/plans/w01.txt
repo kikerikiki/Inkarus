@@ -109,31 +109,38 @@
 ####Q##E#
 #########
 == w01_05 | Pfützen | normal
--- Tinte füllt die Pfütze, und dort bleibt sie.
-@ par 1 ink 2 note pfuetze demo 3,3 trap 2,1
-#######
-#S.####
-##.####
-##...E#
-###~###
-#######
--- Nicht füllen: über die Pfütze hinweg, dann holst du das Echo nach.
-@ par 1 ink 2 trap 3,3
+-- Zwei Pfützen, eine Stufe: Was die Pfütze nimmt, gibt sie nicht zurück.
+! irrweg: Der Spieler füllt die erste Pfütze vor seinen Füßen, dann die zweite, und steht ohne Tinte vor der hohen Kante.
+! gedanke: Gefüllt bleibt gefüllt. Die erste Pfütze lässt sich über den Sims umgehen, und die Stufe dafür holst du zurück.
+! strafe: Sackgasse vor der Kante; wer trotzdem wirft, löst sich auf.
+@ par 2 ink 2 note pfuetze demo 6,1 trap 3,3
 ##########
 #.......E#
 #..##...##
-#S..*...##
+#.S.....##
+###~##~###
+##########
+-- Du stehst auf einer Falltür über der Pfütze: Erst offen wird die Pfütze zum Boden.
+! irrweg: Der Spieler wirft sofort ein Echo auf die Platte, weil eine Platte nach einem Echo verlangt, und die Platte öffnet die Falltür unter ihm.
+! gedanke: Die Platte öffnet alles, was ihr gehört. Tritt erst zur Seite. Ist die Falltür offen, lässt sich die Pfütze darunter füllen, und die Grube ist der Weg nach unten.
+! strafe: Tod in der Pfütze.
+@ par 2 ink 2 trap 2,1
+##########
+#....#####
+#.P.S#####
+####D..E##
 ####~#####
 ##########
--- Das Echo von der Platte ist das einzige, das die Pfütze füllen kann.
-@ par 1 ink 1 trap 4,4
+-- Die Brücke ist eine Tür: Das Echo auf der Platte, das den Ausgang öffnet, reißt sie ein.
+! irrweg: Der Spieler legt zuerst ein Echo auf die Platte, die Brücke klappt weg, und er wirft das zweite Echo in den Abgrund, als wäre er eine Pfütze.
+! gedanke: Erst über die geschlossene Brücke gehen, dann von drüben auf die Platte werfen. Nur die Pfütze behält, was man ihr gibt.
+! strafe: Das Echo fällt aus dem Raum und ist verloren; wer in die Lücke läuft, stürzt ab.
+@ par 2 ink 2 trap 2,1
 ##########
-#####....#
-#####....#
-#....#...#
-#S.P.D..E#
-######~###
-##########
+#..*.#####
+#SP....DE#
+###D#~####
+###.######
 == w01_06 | Radiergummi | normal
 -- Der Radiergummi löscht, was hineinfällt: sieh zu und halte Abstand.
 @ par 1 ink 2 note radierer demo 1,1 trap 6,3

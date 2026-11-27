@@ -179,30 +179,42 @@
 #S...###
 ########
 == w03_08 | Ablage | normal
--- Zeitzünder durchs Fenster: erst die Lücke in der Wand, dann bleiben dir zwei Schritte.
-@ par 2 ink 2 wet trap 5,3
+-- Im Licht wird das Echo zur Stufe, im Schatten bleibt es nass: Über das Papier trägt dich nur das nasse.
+! irrweg: Der Spieler stopft zuerst die Zahnlücke, weil sie den Weg versperrt, und hat dahinter nur noch ein Echo für Stufe und Brücke.
+! gedanke: Die Lücke will dein Echo nicht: Steig über die Wand. Dahinter trägt eine trockene Stufe im Licht dich auf das nasse Echo über dem Papier.
+! strafe: Die Tinte in der Lücke ist gebunden: Sackgasse. Ein Echo, das auf dem Papier trocknet, bricht durch und fällt in die Dornen.
+@ par 2 ink 2 wet trap 3,4
 ##########
-#.#..#####
-#.j.*.####
-#P#S..DE##
-####D#####
-####.#####
-####~#####
+#.l..l...#
+#*......E#
+#..#...###
+#S.j...###
+######p###
+######^###
 ##########
--- Du stehst im Keller auf deinem eigenen Echo: saug es unter dir weg, die Lücke braucht es.
-@ par 1 ink 1 trap 4,1
+-- Papier trägt dich und den Block, aber kein trockenes Echo: Auf diese Platte gehört der Block.
+! irrweg: Der Spieler wirft von oben ein Echo auf die Platte, wie er es gelernt hat; es bricht durch das Papier.
+! gedanke: Die Platte liegt auf Papier. Nur der Block darf dorthin, und jede Tinte hat genau einen anderen Platz: zwei Pfützen, eine Lücke.
+! strafe: Das Echo ist verloren, das Papier unter der Platte gerissen: Der Block fände dort keinen Halt mehr.
+@ par 3 ink 3 trap 8,1
 ##########
-#S.....###
-####p#####
-###..j..E#
+####..S..#
+####.##..#
+#EjD..B.P#
+#####~#~p#
+########^#
 ##########
--- Die Brücke am Fleck holst du zurück, die Lücke gibt nichts her: hol sie, bevor du springst.
-@ par 1 ink 1 trap 3,1
+-- Zeitzünder: Nass drückt das Echo die Platte noch nicht. Du hast zwei Schritte, bis der Boden aufgeht.
+! irrweg: Der Spieler geht erst von der Falltür herunter und will von der sicheren Seite auf die Platte werfen; sie ist zu weit weg.
+! gedanke: Wirf von der Falltür aus und geh los: Zwei Schritte tragen dich hinüber, dann erst trocknet das Echo und öffnet Boden und Tür.
+! strafe: Wer beim Trocknen noch auf der Falltür steht, fällt in die Dornen.
+@ par 2 ink 2 wet trap m5,3
 ##########
-#S....####
-###c#.####
-###~#.####
-#####.j.E#
+#........#
+#......###
+#P..S...DE
+###DD#~###
+###^^#####
 ##########
 == w03_09 | Überstunden | normal
 -- Im Licht lässt sich nichts schieben: ein Echo am Fleck wirft den Schatten, den du brauchst.

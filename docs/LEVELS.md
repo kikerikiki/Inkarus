@@ -53,11 +53,11 @@ Tropfen: Raum 2 (kostet 8 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Tinte füllt die Pfütze, und dort bleibt sie. | 1 | 5 | pfuetze |
-| 2 | Nicht füllen: über die Pfütze hinweg, dann holst du das Echo nach. | 1 | 10 | pfuetze, saugen |
-| 3 | Das Echo von der Platte ist das einzige, das die Pfütze füllen kann. | 1 | 10 | pfuetze, platte, saugen |
+| 1 | Zwei Pfützen, eine Stufe: Was die Pfütze nimmt, gibt sie nicht zurück. | 2 | 12 | mehrfach, pfuetze, saugen |
+| 2 | Du stehst auf einer Falltür über der Pfütze: Erst offen wird die Pfütze zum Boden. | 2 | 7 | mehrfach, pfuetze, platte |
+| 3 | Die Brücke ist eine Tür: Das Echo auf der Platte, das den Ausgang öffnet, reißt sie ein. | 2 | 9 | mehrfach, pfuetze, platte |
 
-Tropfen: Raum 2 (kostet 1 Echo mehr).
+Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 
 ### w01_06 — Radiergummi
 
@@ -199,11 +199,11 @@ Tropfen: Raum 2 (kostet 2 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Zwei Echos reichen nicht bis zur hohen Kante: roll erst den Brocken hin, er ist die dritte Stufe. | 2 | 7 | boulder, mehrfach |
-| 2 | Der Brocken steht im Weg: lass ihn im Sand versinken, bevor du den Sand füllst. | 1 | 8 | boulder, sand |
-| 3 | Der Brocken liegt oben: nur er erreicht die Platte unter dem Überhang. | 1 | 10 | boulder, leiter, platte |
+| 1 | Der Brocken rollt, bis ihn etwas aufhält: Die Bremse muss liegen, bevor du hinuntersteigst. | 2 | 8 | boulder, mehrfach, pfuetze, platte, spikes |
+| 2 | Der Brocken liegt auf einer Falltür: Ein Echo auf der Platte daneben räumt ihn für dich weg. | 2 | 10 | boulder, mehrfach, platte, sand, saugen, spikes |
+| 3 | Der Brocken gehört auf die Platte hinter dir: Steig über ihn und schieb ihn zurück. | 2 | 13 | boulder, mehrfach, platte, sand, saugen, spikes |
 
-Tropfen: Raum 1 (kostet 2 Aktionen mehr).
+Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 
 ### w02_07 — Flugsand
 
@@ -355,9 +355,9 @@ Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Zeitzünder durchs Fenster: erst die Lücke in der Wand, dann bleiben dir zwei Schritte. | 2 | 6 | mehrfach, nass, pfuetze, platte, zahnluecke |
-| 2 | Du stehst im Keller auf deinem eigenen Echo: saug es unter dir weg, die Lücke braucht es. | 1 | 10 | papier, saugen, zahnluecke |
-| 3 | Die Brücke am Fleck holst du zurück, die Lücke gibt nichts her: hol sie, bevor du springst. | 1 | 10 | kaffee, pfuetze, saugen, zahnluecke |
+| 1 | Im Licht wird das Echo zur Stufe, im Schatten bleibt es nass: Über das Papier trägt dich nur das nasse. | 2 | 11 | lampe, mehrfach, nass, papier, saugen, spikes, zahnluecke |
+| 2 | Papier trägt dich und den Block, aber kein trockenes Echo: Auf diese Platte gehört der Block. | 3 | 14 | block, mehrfach, papier, pfuetze, platte, spikes, zahnluecke |
+| 3 | Zeitzünder: Nass drückt das Echo die Platte noch nicht. Du hast zwei Schritte, bis der Boden aufgeht. | 2 | 9 | mehrfach, nass, pfuetze, platte, spikes |
 
 Tropfen: Raum 1 (kostet 6 Aktionen mehr).
 

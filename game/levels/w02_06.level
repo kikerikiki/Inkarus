@@ -1,5 +1,14 @@
 # name: Geröll
 # type: normal
-w02_06_01 | Zwei Echos reichen nicht bis zur hohen Kante: roll erst den Brocken hin, er ist die dritte Stufe.
-w02_06_02 | Der Brocken steht im Weg: lass ihn im Sand versinken, bevor du den Sand füllst.
-w02_06_03 | Der Brocken liegt oben: nur er erreicht die Platte unter dem Überhang.
+w02_06_01 | Der Brocken rollt, bis ihn etwas aufhält: Die Bremse muss liegen, bevor du hinuntersteigst.
+# irrweg w02_06_01: Der Spieler springt zum Brocken hinunter und schiebt ihn zur Platte; er rollt darüber hinweg in die Dornen.
+# gedanke w02_06_01: Von unten ist der Brocken im Weg, von oben nicht. Wirf die Bremse durch die Lücke hinter die Platte, dann erst hinunter.
+# strafe w02_06_01: Von unten kommt kein Echo mehr an die Bremsstelle: Sackgasse. Durch die falsche Lücke fällt das Echo in die Dornen.
+w02_06_02 | Der Brocken liegt auf einer Falltür: Ein Echo auf der Platte daneben räumt ihn für dich weg.
+# irrweg w02_06_02: Der Spieler schiebt den Brocken an; er fällt auf die Platte, und die öffnet die Falltür, auf der der Spieler jetzt steht.
+# gedanke w02_06_02: Die Falltür unter dem Brocken ist das Werkzeug. Wirf ein Echo auf die Platte, der Brocken stürzt in die Dornen, dann hol das Echo zurück.
+# strafe w02_06_02: Tod in den Dornen.
+w02_06_03 | Der Brocken gehört auf die Platte hinter dir: Steig über ihn und schieb ihn zurück.
+# irrweg w02_06_03: Der Spieler schiebt den Brocken nach vorn, weil er im Weg liegt; er versinkt im Sand.
+# gedanke w02_06_03: Nicht weg mit ihm, sondern zurück. Ein Echo ist die Stufe über den Brocken, gefüllter Sand der einzige Boden dahinter.
+# strafe w02_06_03: Der Brocken ist verloren, die Tür im Boden bleibt zu: Sackgasse. Wer auf offenen Sand tritt, fällt in die Dornen.

@@ -9,7 +9,12 @@ Bauplan (Text):
     #S.....E#
     #########
     -- naechste Ideenzeile
+    ! irrweg: Der Spieler wird X versuchen, und das scheitert, weil Y.
+    ! gedanke: Erst wenn er Z begreift, geht es.
+    ! strafe: Was beim Irrweg passiert.
     ...
+Die "!"-Zeilen (Runde 6, Phase 3) wandern als Kommentar ins Manifest:
+"# irrweg <raum>: ...". Das Spiel ignoriert sie, levels.py liest sie.
 Jeder Block nach "--" ist ein Raum des Levels; "@"-Zeile traegt die Header.
 Aufruf: python tools/solver/mkrooms.py <bauplan.txt>
 """
@@ -28,9 +33,11 @@ def flush_level(level, rooms):
         return
     lid, name, ltype = level
     lines = [f"# name: {name}", f"# type: {ltype}"]
-    for i, (idea, head, grid) in enumerate(rooms, 1):
+    for i, (idea, head, grid, extra) in enumerate(rooms, 1):
         rid = f"{lid}_{i:02d}"
         lines.append(f"{rid} | {idea}")
+        for key, value in extra:
+            lines.append(f"# {key} {rid}: {value}")
         out = [f"# name: {name} {i}"]
         tokens = head.split()
         k = 0
@@ -70,9 +77,12 @@ def main() -> int:
         elif line.startswith("-- "):
             if cur:
                 rooms.append(tuple(cur))
-            cur = [line[3:].strip(), "", []]
+            cur = [line[3:].strip(), "", [], []]
         elif line.startswith("@ "):
             cur[1] = line[2:].strip()
+        elif line.startswith("! ") and cur is not None:
+            key, _, value = line[2:].partition(":")
+            cur[3].append((key.strip(), value.strip()))
         elif line.strip() and cur is not None:
             cur[2].append(line)
     if cur:

@@ -129,29 +129,39 @@
 ###<#>#.##
 ##########
 == w02_06 | Geröll | normal
--- Zwei Echos reichen nicht bis zur hohen Kante: roll erst den Brocken hin, er ist die dritte Stufe.
-@ par 2 ink 2 trap 3,3
-#########
-###...E.#
-###...###
-#.*...###
-#S.O..###
-#########
--- Der Brocken steht im Weg: lass ihn im Sand versinken, bevor du den Sand füllst.
-@ par 1 ink 1 trap 2,1
+-- Der Brocken rollt, bis ihn etwas aufhält: Die Bremse muss liegen, bevor du hinuntersteigst.
+! irrweg: Der Spieler springt zum Brocken hinunter und schiebt ihn zur Platte; er rollt darüber hinweg in die Dornen.
+! gedanke: Von unten ist der Brocken im Weg, von oben nicht. Wirf die Bremse durch die Lücke hinter die Platte, dann erst hinunter.
+! strafe: Von unten kommt kein Echo mehr an die Bremsstelle: Sackgasse. Durch die falsche Lücke fällt das Echo in die Dornen.
+@ par 2 ink 2 trap m4,1
 ##########
-#S.O....E#
-####a#####
-####.#####
-####.#####
+#....S...#
+####.##..#
+#E.D.OP.^#
+##~#######
 ##########
--- Der Brocken liegt oben: nur er erreicht die Platte unter dem Überhang.
-@ par 1 ink 1 trap 3,4
+-- Der Brocken liegt auf einer Falltür: Ein Echo auf der Platte daneben räumt ihn für dich weg.
+! irrweg: Der Spieler schiebt den Brocken an; er fällt auf die Platte, und die öffnet die Falltür, auf der der Spieler jetzt steht.
+! gedanke: Die Falltür unter dem Brocken ist das Werkzeug. Wirf ein Echo auf die Platte, der Brocken stürzt in die Dornen, dann hol das Echo zurück.
+! strafe: Tod in den Dornen.
+@ par 2 ink 2 trap m3,2
 ##########
-###.HO...#
-###.H##..#
-###.....##
-#ED.S...P#
+#....#####
+#.SO....E#
+###FQ#aa##
+###^##^^##
+##########
+-- Der Brocken gehört auf die Platte hinter dir: Steig über ihn und schieb ihn zurück.
+! irrweg: Der Spieler schiebt den Brocken nach vorn, weil er im Weg liegt; er versinkt im Sand.
+! gedanke: Nicht weg mit ihm, sondern zurück. Ein Echo ist die Stufe über den Brocken, gefüllter Sand der einzige Boden dahinter.
+! strafe: Der Brocken ist verloren, die Tür im Boden bleibt zu: Sackgasse. Wer auf offenen Sand tritt, fällt in die Dornen.
+@ par 2 ink 2 trap m4,2
+##########
+#*......##
+#P.SO....#
+#####aa#D#
+#####..#E#
+#####^^###
 ##########
 == w02_07 | Flugsand | normal
 -- Rückenwind: ziele vor die Schale, damit das Echo auf ihr landet.

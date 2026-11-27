@@ -6,7 +6,7 @@ verstoesst gegen sie. Ob ein Raum GUT ist, sagt dieser Test nicht.
 
 Pro Raum
   R1  parst, loesbar, par im Header == Solver, ink in {par, par+1}
-  R2  Minimalloesung 4 bis 12 Aktionen (Abschlusslevel bis 16)
+  R2  Minimalloesung 4 bis 16 Aktionen (seit Runde 6, Phase 3)
   R3  hoechstens 3 unterschiedliche Minimalloesungen
   R4  ohne Echos nicht loesbar (ausser Welt 1, Level 1 und 2)
 Pro Level
@@ -17,7 +17,8 @@ Pro Welt
   W1  11 normale Level, 1 Abschlusslevel, 1 Bonuslevel = 41 Raeume
   W2  genau ein geheimer Ausgang, in einem normalen Level, erreichbar
   W3  Ideenzeilen eindeutig
-  W4  slack 0 in hoechstens 20 % der Raeume
+  W4  slack 0 in hoechstens 20 % der Raeume (seit Runde 6, Phase 3 nur
+      WARNUNG: Die Zielwerte der Regie verlangen ink == par)
   W5  kein Mechanik-Set oefter als 4-mal (rooms_lib.technique_set)
   W6  Schwierigkeit steigt sanft: Mittel der Level 1-4 <= 5-8 <= 9-12
       (wie A1, A2, A5 und die Score-Vergleiche in A3 bis Ende Runde 6,
@@ -190,7 +191,7 @@ def main() -> int:
             for ch, cause in CAUSE_OF_CHAR.items():
                 if ch in grid and cause not in OWN:
                     fail(f"{rid}: D1 '{ch}' toetet mit '{cause}', dafuer gibt es keine eigene Todes-Animation")
-            longest = 16 if m.type == "boss" else 12
+            longest = 16  # Runde 6: Zielwerte bis 16 Aktionen (vorher 12, Abschluss 16)
             if not 4 <= r["shortest"] <= longest:
                 fail(f"{rid}: R2 Minimalloesung {r['shortest']} Aktionen (erlaubt 4 bis {longest})")
             if r["min_solutions"] > 3:
@@ -237,7 +238,7 @@ def main() -> int:
                 fail(f"Welt {w}: W3 Ideenzeile {n}-mal: {idea}")
         slack0 = [x[2] for x in wr if x[4]["slack"] == 0]
         if wr and len(slack0) > MAX_SLACK0 * len(wr):
-            fail(f"Welt {w}: W4 slack 0 in {len(slack0)} von {len(wr)} Raeumen "
+            warn(f"Welt {w}: W4 slack 0 in {len(slack0)} von {len(wr)} Raeumen "
                  f"(erlaubt {int(MAX_SLACK0 * len(wr))}): {slack0}")
         sets = Counter(rooms_lib.technique_set(x[3], x[4]) for x in wr)
         for s, n in sets.items():
