@@ -30,6 +30,7 @@ var win_overlay: Control
 var _feedback_tween: Tween
 var help_button: GlyphButton
 var card_box: VBoxContainer
+var rules_label: Label
 var pause_overlay: Control
 var _card_tween: Tween
 
@@ -52,6 +53,19 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 	budget_label.offset_top = 98
 	budget_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(budget_label)
+
+	# Abweichende Raumregeln (Wurfweite, Wind, Dauernass) stehen dauerhaft da.
+	rules_label = Label.new()
+	rules_label.name = "Rules"
+	rules_label.add_theme_font_size_override("font_size", 22)
+	rules_label.add_theme_color_override("font_color", PuzzleLevelScene.COLOR_ACCENT)
+	rules_label.add_theme_color_override("font_outline_color", PuzzleLevelScene.COLOR_PAPER)
+	rules_label.add_theme_constant_override("outline_size", 8)
+	rules_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	rules_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rules_label.offset_top = 164
+	rules_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(rules_label)
 
 	# Schmale Fortschrittsanzeige: Räume als Punkte, daneben der Tropfen (E2).
 	dots = RoomDots.new()
@@ -90,7 +104,7 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 	card_box.anchor_right = 0.5
 	card_box.offset_left = -NoteCard.CARD_SIZE.x * 0.5
 	card_box.offset_right = NoteCard.CARD_SIZE.x * 0.5
-	card_box.offset_top = 184
+	card_box.offset_top = 202
 	card_box.add_theme_constant_override("separation", 8)
 	card_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card_box.modulate.a = 0.0
@@ -153,6 +167,10 @@ func clear_message() -> void:
 
 # ---------------------------------------------------------------- Erklärkarten
 
+## Dauerhafte Ansage abweichender Raumregeln; leer = Standard.
+func set_rules(parts: PackedStringArray) -> void:
+	rules_label.text = "  ·  ".join(parts)
+
 func notes_visible() -> bool:
 	return card_box.get_child_count() > 0 and card_box.modulate.a > 0.5
 
@@ -170,10 +188,10 @@ func show_notes(ids: PackedStringArray) -> void:
 		card_box.modulate.a = 0.0
 		return
 	card_box.modulate.a = 0.0
-	card_box.position.y = 184 - 16
+	card_box.position.y = 202 - 16
 	_card_tween = create_tween().set_parallel(true)
 	_card_tween.tween_property(card_box, "modulate:a", 1.0, 0.18)
-	_card_tween.tween_property(card_box, "position:y", 184.0, 0.22) \
+	_card_tween.tween_property(card_box, "position:y", 202.0, 0.22) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func hide_notes() -> void:

@@ -7,13 +7,12 @@
 #*....###
 #S#######
 #########
--- Auf die Platte kannst du nicht werfen: schieb das nasse Echo unter das Dach, und hol es zurück, wenn du in der Tür stehst.
-@ par 1 ink 1 wet
-########
-##..####
-#P.SD.E#
-#####~##
-########
+-- Auf die Platte kannst du nicht werfen: schieb das nasse Echo unter das Dach, dort trocknet es.
+@ par 1 ink 1 wet note nassplatte
+#########
+###...###
+#P..S.DE#
+#########
 -- Zwei Punkte, zwei Aufgaben: ein Echo schiebst du unter das Dach, das andere an die Wand.
 @ par 2 ink 2 wet
 ##########

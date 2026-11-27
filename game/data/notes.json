@@ -139,7 +139,7 @@
     {
       "id": "presse",
       "title": "Presse",
-      "text": "Stampft bei jedem zweiten Schritt. Zähle mit."
+      "text": "Gestrichelt heißt: beim nächsten Schritt ist sie zu."
     },
     {
       "id": "kaffee",
@@ -155,6 +155,26 @@
       "id": "dauernass",
       "title": "Dauernass",
       "text": "Hier trocknet Tinte nur im Licht einer Lampe."
+    },
+    {
+      "id": "wurfweite",
+      "title": "Kurzer Arm",
+      "text": "Hier reicht dein Wurf nur zwei Felder weit."
+    },
+    {
+      "id": "wind_rechts",
+      "title": "Wind nach rechts",
+      "text": "Hier weht jeder Wurf ein Feld nach rechts."
+    },
+    {
+      "id": "wind_links",
+      "title": "Wind nach links",
+      "text": "Hier weht jeder Wurf ein Feld nach links."
+    },
+    {
+      "id": "nassplatte",
+      "title": "Nass auf der Platte",
+      "text": "Nasse Tinte drückt keine Platte. Erst trocken wirkt sie."
     }
   ]
 }

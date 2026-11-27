@@ -88,6 +88,8 @@ func _build_elements() -> void:
 		for c in data.cols:
 			var cell := Vector2i(c, r)
 			var ch := data.at(cell)
+			if r == data.rows - 1 and ch != "#":
+				_add_abyss(holder, cell)
 			match ch:
 				"x":
 					_add_element(holder, cell, "deadly", theme_res.deadly)
@@ -126,6 +128,32 @@ func _build_elements() -> void:
 						exit_node.setup(cell, grid.cell_top_left(cell), theme_res)
 					elif ch == "o" and data.has_placement_points:
 						point_cells.append(cell)
+
+## Offener Boden: Wer hier hinausfällt, stirbt. Unter jeder offenen Zelle der
+## untersten Reihe sitzt ein gezeichneter Abgrund (Risskante mit Zähnen).
+class AbyssMark:
+	extends Node2D
+	var cs: float
+	var seed_x := 0
+	func _draw() -> void:
+		var danger := Color(0.78, 0.22, 0.16)
+		draw_rect(Rect2(0, 0, cs, 18), Color(0.08, 0.07, 0.07, 0.9))
+		var pts := PackedVector2Array([Vector2(0, 0)])
+		var n := 6
+		for i in n:
+			var x1 := cs * (float(i) + 0.5) / float(n)
+			pts.append(Vector2(x1, -9.0 - 3.0 * WallPainter._h01(seed_x, i, 3)))
+			pts.append(Vector2(cs * float(i + 1) / float(n), 0))
+		draw_colored_polygon(pts, danger)
+		draw_polyline(pts, Color(0.08, 0.07, 0.07), 2.0, true)
+
+func _add_abyss(holder: Node2D, cell: Vector2i) -> void:
+	var mark := AbyssMark.new()
+	mark.cs = PuzzleGrid.CELL_SIZE
+	mark.seed_x = cell.x
+	mark.position = grid.cell_top_left(cell) + Vector2(0, PuzzleGrid.CELL_SIZE)
+	mark.z_index = 2
+	holder.add_child(mark)
 
 func _add_element(holder: Node2D, cell: Vector2i, kind: String, tex: Texture2D) -> void:
 	var spr := Sprite2D.new()

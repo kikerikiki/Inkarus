@@ -17,14 +17,16 @@ var _open := false      # L/z/G: Takt-Phase
 var _used := false      # i/V/N/p/j: Einmal-Bit
 var _near := false      # h: Player angrenzend
 var _pan_offset := 0    # </>: -1 oben, 0 home, +1 unten
+var _cone := -1         # l: Zellen, die der Lichtkegel gerade erreicht
+
+const DANGER := Color(0.78, 0.22, 0.16)
+const GOLD := Color(0.95, 0.78, 0.22)
+const COFFEE := Color(0.45, 0.27, 0.12)
 
 const SPRITES := {
 	"H": "res://textures/quirks/ladder.png",
 	"R": "res://textures/quirks/Rift.png",
 	"N": "res://textures/quirks/StickyNote.png",
-	"c": "res://textures/quirks/CoffeeStain.png",
-	"l": "res://textures/quirks/DeskLamp.png",
-	"z": "res://textures/quirks/Press_Piston.png",
 	"p": "res://textures/quirks/ThinPaper.png",
 	"i": "res://textures/quirks/InkBehälter.png",
 	"L": "res://textures/quirks/redlamp.png",
@@ -49,6 +51,8 @@ func setup(p_ch: String, p_cell: Vector2i, top_left: Vector2,
 			_spr.scale = Vector2(sc, sc)
 			_spr.position = Vector2(cs, cs) * 0.5
 		add_child(_spr)
+	if ch == "l":
+		_cone = _cone_cells(null)
 	queue_redraw()
 
 ## Zustandsabhängige Optik nachziehen.
@@ -91,6 +95,10 @@ func refresh(s: PuzzleState) -> void:
 			var sunk := s.filled.has(cell)
 			changed = sunk != _used
 			_used = sunk
+		"l":
+			var depth := _cone_cells(s)
+			changed = depth != _cone
+			_cone = depth
 		"<", ">":
 			var pans := PuzzleRules.scale_pans(data, s)
 			if not pans.is_empty():
@@ -117,10 +125,31 @@ func _draw() -> void:
 			if not _open:
 				draw_rect(Rect2(3, 3, cs - 6, cs - 6), Color(0.85, 0.2, 0.15, 0.35))
 		"z":
-			# Presse: Kolben oben (offen) oder unten (gestampft)
-			if _spr != null:
-				_spr.position = Vector2(cs * 0.5, cs * (0.22 if _open else 0.62))
-			draw_line(Vector2(4, 2), Vector2(cs - 4, 2), ink, 3.0, true)
+			# Presse. Zu (ungerader Takt): voller Stempel. Offen: leere Zelle
+			# mit gestricheltem Stempel — so steht da, was der NÄCHSTE Schritt
+			# bringt, und niemand muss zählen.
+			var box := Rect2(5, 5, cs - 10, cs - 10)
+			if _open:
+				_dashed_rect(box, Color(DANGER, 0.9), 3.0)
+				for i in 2:
+					var y0 := cs * (0.36 + 0.2 * float(i))
+					draw_polyline(PackedVector2Array([Vector2(cs * 0.34, y0),
+						Vector2(cs * 0.5, y0 + cs * 0.14), Vector2(cs * 0.66, y0)]),
+						Color(DANGER, 0.9), 3.0, true)
+			else:
+				draw_rect(box, Color(ink, 0.92))
+				draw_polyline(PackedVector2Array([Vector2(cs * 0.36, cs * 0.56),
+					Vector2(cs * 0.5, cs * 0.42), Vector2(cs * 0.64, cs * 0.56)]),
+					Color(1, 1, 1, 0.75), 3.0, true)
+			draw_line(Vector2(2, 3), Vector2(cs - 2, 3), ink, 3.0, true)
+		"c":
+			# Kaffeefleck: großer Ring mit Rand und zwei Spritzern.
+			draw_circle(center, cs * 0.36, Color(COFFEE, 0.28))
+			draw_arc(center, cs * 0.36, 0.0, TAU, 28, Color(COFFEE, 0.95), 4.0, true)
+			draw_arc(center + Vector2(_h(1), _h(2)) * 0.5, cs * 0.27, 0.4, TAU - 0.9, 22,
+				Color(COFFEE, 0.55), 2.0, true)
+			draw_circle(center + Vector2(cs * 0.34, cs * 0.3), cs * 0.05, Color(COFFEE, 0.8))
+			draw_circle(center + Vector2(-cs * 0.38, -cs * 0.26), cs * 0.035, Color(COFFEE, 0.8))
 		"G":
 			# Zahnrad: Kreis mit Zähnen; zu = Zähne im Weg (voll), offen = blass
 			var alpha := 0.35 if _open else 0.95
@@ -199,16 +228,21 @@ func _draw() -> void:
 				draw_line(Vector2(x0, y - 6 * 0.0 - 8), Vector2(x0 + dirx * 8.0, y - 8), Color(ink, 0.7), 2.0, true)
 				draw_line(Vector2(x0 + dirx * 8.0, y - 8), Vector2(x0 + dirx * 4.0, y - 13), Color(ink, 0.7), 2.0, true)
 		"l":
-			# Lampenkegel senkrecht nach unten (statisch bis zum Boden-Check
-			# beim Bau — Hindernisse ändern sich selten; dezent gehalten)
-			if _spr != null:
-				_spr.position = Vector2(cs * 0.5, cs * 0.35)
-			var depth := _cone_depth()
+			# Lampe: Schirm oben in der Zelle, darunter der Lichtkegel bis zum
+			# ersten Hindernis (folgt dem Zustand: ein Echo wirft Schatten).
+			var depth := float(maxi(_cone, 0)) * cs
 			if depth > 0.0:
 				draw_colored_polygon(PackedVector2Array([
-					Vector2(cs * 0.35, cs * 0.6), Vector2(cs * 0.65, cs * 0.6),
-					Vector2(cs * 0.85, cs * 0.6 + depth), Vector2(cs * 0.15, cs * 0.6 + depth),
-				]), Color(1.0, 0.95, 0.6, 0.18))
+					Vector2(cs * 0.3, cs * 0.62), Vector2(cs * 0.7, cs * 0.62),
+					Vector2(cs * 0.96, cs + depth), Vector2(cs * 0.04, cs + depth),
+				]), Color(GOLD, 0.34))
+				draw_line(Vector2(cs * 0.3, cs * 0.62), Vector2(cs * 0.04, cs + depth), Color(GOLD, 0.8), 2.0, true)
+				draw_line(Vector2(cs * 0.7, cs * 0.62), Vector2(cs * 0.96, cs + depth), Color(GOLD, 0.8), 2.0, true)
+			draw_line(Vector2(cs * 0.5, 0), Vector2(cs * 0.5, cs * 0.2), ink, 3.0, true)
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(cs * 0.36, cs * 0.2), Vector2(cs * 0.64, cs * 0.2),
+				Vector2(cs * 0.84, cs * 0.6), Vector2(cs * 0.16, cs * 0.6)]), Color(ink, 0.92))
+			draw_circle(Vector2(cs * 0.5, cs * 0.66), cs * 0.1, GOLD)
 		"<", ">":
 			# Waagschale: Plattformlinie auf aktueller Höhe + Aufhängung
 			var py2 := cs * 0.5 + float(_pan_offset) * cs
@@ -217,12 +251,26 @@ func _draw() -> void:
 		_:
 			pass
 
-func _cone_depth() -> float:
+## Zellen unter der Lampe, die das Licht erreicht (wie PuzzleRules._lamp_step:
+## bis zum ersten Festen; ein Echo in der Säule wird noch beleuchtet).
+func _cone_cells(s: PuzzleState) -> int:
 	if data == null:
-		return cs * 2.0
+		return 2
 	var depth := 0
 	var cur := cell + Vector2i(0, 1)
-	while data.in_bounds(cur) and data.at(cur) != "#" and depth < 12:
+	while data.in_bounds(cur) and depth < 14:
+		if s != null and (s.wet.has(cur) or s.statues.has(cur)):
+			return depth + 1
+		var solid := data.at(cur) == "#"
+		if s != null:
+			solid = PuzzleRules.is_solid(data, s, cur)
+		if solid:
+			break
 		depth += 1
 		cur += Vector2i(0, 1)
-	return float(depth) * cs
+	return depth
+
+func _dashed_rect(r: Rect2, col: Color, width: float) -> void:
+	var pts := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+	for i in 4:
+		draw_dashed_line(pts[i], pts[(i + 1) % 4], col, width, 9.0, true)

@@ -81,6 +81,8 @@ var _initial_key := ""
 var _undo: Array[PuzzleState] = []
 var _stars_before: Array = [false, false, false]
 
+var _announced_rules: PackedStringArray = PackedStringArray()
+
 func _ready() -> void:
 	var path := next_level_path if next_level_path != "" else fallback_level_path
 	manifest = LevelManifest.load_from_file(path)
@@ -303,20 +305,55 @@ func _enter_room(index: int) -> void:
 ## verschwinden mit der ersten Aktion und sind über das Fragezeichen
 ## jederzeit wieder da.
 func _introduce_room() -> void:
-	hud.help_button.visible = not data.notes.is_empty()
-	var fresh := false
+	var rules := rule_notes(data)
+	hud.set_rules(rule_labels(data))
+	hud.help_button.visible = not (data.notes.is_empty() and rules.is_empty())
+	var fresh := rules != _announced_rules
+	_announced_rules = rules
 	for id in data.notes:
 		fresh = fresh or not GameState.note_seen(id)
-	if not fresh:
+	if not fresh or (data.notes.is_empty() and rules.is_empty()):
 		hud.show_notes(PackedStringArray())
 		return
 	_show_notes()
 	if data.demo_cell.x >= 0:
 		anim.demo_fall(current_room(), data.demo_cell)
 
+## Karten für Raumregeln, die vom Standard abweichen. Sie hängen an den
+## Header-Werten, nicht an `note:`: kein Raum kann sie vergessen.
+static func rule_notes(d: PuzzleLevelData) -> PackedStringArray:
+	var out := PackedStringArray()
+	if d.radius != 3:
+		out.append("wurfweite")
+	if d.wind > 0:
+		out.append("wind_rechts")
+	elif d.wind < 0:
+		out.append("wind_links")
+	if d.wet_forever:
+		out.append("dauernass")
+	return out
+
+static func rule_labels(d: PuzzleLevelData) -> PackedStringArray:
+	var out := PackedStringArray()
+	if d.radius != 3:
+		out.append("Wurfweite %d" % d.radius)
+	if d.wind > 0:
+		out.append("Wind →")
+	elif d.wind < 0:
+		out.append("← Wind")
+	if d.wet_forever:
+		out.append("Dauernass")
+	elif d.wet_on and d.wet_actions != 2:
+		out.append("trocknet nach %d" % d.wet_actions)
+	return out
+
 func _show_notes() -> void:
-	hud.show_notes(data.notes)
-	for id in data.notes:
+	var ids := PackedStringArray(data.notes)
+	for id in rule_notes(data):
+		if not ids.has(id):
+			ids.append(id)
+	hud.show_notes(ids)
+	for id in ids:
 		GameState.mark_note(id)
 
 func _toggle_notes() -> void:
@@ -408,7 +445,7 @@ func undo() -> void:
 func on_death() -> void:
 	_reset_room()
 	# Im Einführungsraum einer Sache gestorben: die Karte kommt noch einmal.
-	if not data.notes.is_empty():
+	if not (data.notes.is_empty() and rule_notes(data).is_empty()):
 		_show_notes()
 
 func on_drop_collected() -> void:

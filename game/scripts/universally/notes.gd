@@ -134,13 +134,14 @@ static func draw_symbol(ci: CanvasItem, id: String, c: Vector2, s: float,
 				var x := (float(i) - 1.0) * h * 0.65
 				ci.draw_colored_polygon(PackedVector2Array([c + Vector2(x - h * 0.3, h * 0.6),
 					c + Vector2(x, -h * 0.6), c + Vector2(x + h * 0.3, h * 0.6)]), danger)
-		"wind":
+		"wind", "wind_rechts", "wind_links":
+			var dir := -1.0 if id == "wind_links" else 1.0
 			for i in 3:
 				var y := (float(i) - 1.0) * h * 0.55
 				var len := h * (0.9 if i == 1 else 0.6)
-				ci.draw_line(c + Vector2(-len, y), c + Vector2(len * 0.6, y), accent, w, true)
-				ci.draw_polyline(PackedVector2Array([c + Vector2(len * 0.2, y - h * 0.22),
-					c + Vector2(len * 0.6, y), c + Vector2(len * 0.2, y + h * 0.22)]), accent, w, true)
+				ci.draw_line(c + Vector2(-len * dir, y), c + Vector2(len * 0.6 * dir, y), accent, w, true)
+				ci.draw_polyline(PackedVector2Array([c + Vector2(len * 0.2 * dir, y - h * 0.22),
+					c + Vector2(len * 0.6 * dir, y), c + Vector2(len * 0.2 * dir, y + h * 0.22)]), accent, w, true)
 		"waage":
 			ci.draw_line(c + Vector2(0, -h * 0.8), c + Vector2(0, h * 0.8), ink, w, true)
 			ci.draw_line(c + Vector2(-h, -h * 0.5), c + Vector2(h, -h * 0.1), ink, w, true)
@@ -176,5 +177,15 @@ static func draw_symbol(ci: CanvasItem, id: String, c: Vector2, s: float,
 			ci.draw_rect(Rect2(c + Vector2(-h, -h * 0.6), Vector2(h * 0.7, h * 1.2)), ink)
 			ci.draw_rect(Rect2(c + Vector2(h * 0.3, -h * 0.6), Vector2(h * 0.7, h * 1.2)), ink)
 			ci.draw_rect(Rect2(c + Vector2(-h * 0.3, -h * 0.6), Vector2(h * 0.6, h * 1.2)), accent, false, w * 0.8)
+		"wurfweite":
+			ci.draw_circle(c + Vector2(-h * 0.8, 0), h * 0.26, ink)
+			for i in 2:
+				ci.draw_arc(c + Vector2(-h * 0.1 + float(i) * h * 0.7, 0), h * 0.22, 0.0, TAU, 16, accent, w, true)
+			ci.draw_line(c + Vector2(h * 1.0, -h * 0.6), c + Vector2(h * 1.0, h * 0.6), danger, w, true)
+		"nassplatte":
+			ci.draw_line(c + Vector2(-h * 0.9, h * 0.7), c + Vector2(h * 0.9, h * 0.7), accent, w * 1.6, true)
+			ci.draw_rect(Rect2(c + Vector2(-h * 0.45, -h * 0.35), Vector2(h * 0.9, h * 0.9)), Color(ink, 0.45))
+			ci.draw_rect(Rect2(c + Vector2(-h * 0.45, -h * 0.35), Vector2(h * 0.9, h * 0.9)), ink, false, w * 0.8)
+			PuzzleLevelScene.draw_drop(ci, c + Vector2(0, -h * 0.75), h * 0.28, accent, true)
 		_:
 			ci.draw_arc(c, h * 0.6, 0.0, TAU, 20, ink, w, true)
