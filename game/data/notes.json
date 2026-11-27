@@ -1,24 +1,170 @@
 {
   "_hinweis": "Alle Erklärkarten des Spiels. Ein Eintrag pro Mechanik oder Grundlage. text: höchstens 10 Wörter, Du-Form, konkret. Reihenfolge = Reihenfolge im Notizen-Bildschirm. Räume verweisen per Header `note: <id>`.",
   "notes": [
-    {"id": "laufen", "title": "Laufen", "text": "Tippe dorthin, wo Inky hingehen soll."},
-    {"id": "fallen", "title": "Fallen", "text": "Fallen tut nicht weh. Hohe Stufen brauchen Hilfe."},
-    {"id": "tropfen", "title": "Tintentropfen", "text": "In jedem Level liegt einer. Meist abseits."},
-    {"id": "sterne", "title": "Sterne", "text": "Geschafft, sparsam, Tropfen: drei Sterne pro Level."},
-    {"id": "werfen", "title": "Werfen", "text": "Zieh von Inky weg und lass los."},
-    {"id": "steigen", "title": "Echo", "text": "Ein Echo ist fest. Steig darauf."},
-    {"id": "saugen", "title": "Zurückholen", "text": "Zieh vom Echo zurück zu Inky."},
-    {"id": "budget", "title": "Tinte", "text": "Jedes Echo kostet Tinte. Inky wird blass."},
-    {"id": "undo", "title": "Zurück und Neustart", "text": "Unten links: ein Schritt zurück. Daneben: Raum neu."},
-    {"id": "platte", "title": "Platte und Tür", "text": "Die Tür ist offen, solange etwas daraufsteht."},
-    {"id": "pfuetze", "title": "Pfütze", "text": "Nicht hineinfallen. Wirf ein Echo hinein, um sie zu füllen."},
-    {"id": "radierer", "title": "Radiergummi", "text": "Löscht alles, was hineinfällt. Auch dich."},
-    {"id": "leiter", "title": "Leiter", "text": "Tippe auf eine Sprosse, um zu klettern."},
-    {"id": "block", "title": "Schiebeblock", "text": "Lauf dagegen, um ihn zu schieben."},
-    {"id": "punkte", "title": "Markierte Stelle", "text": "Hier hält Tinte nur an den Ringen."},
-    {"id": "riss", "title": "Riss", "text": "Wer hineingeht, kommt am anderen Riss heraus."},
-    {"id": "notiz", "title": "Notizzettel", "text": "Trägt dich genau einmal. Dann fällt er ab."},
-    {"id": "fass", "title": "Tintenfass", "text": "Gibt dir Tinte für ein weiteres Echo."},
-    {"id": "fresser", "title": "Tintenfresser", "text": "Frisst Echos auf seinem Weg. Berühre ihn nicht."}
+    {
+      "id": "laufen",
+      "title": "Laufen",
+      "text": "Tippe dorthin, wo Inky hingehen soll."
+    },
+    {
+      "id": "fallen",
+      "title": "Fallen",
+      "text": "Fallen tut nicht weh. Hohe Stufen brauchen Hilfe."
+    },
+    {
+      "id": "tropfen",
+      "title": "Tintentropfen",
+      "text": "In jedem Level liegt einer. Meist abseits."
+    },
+    {
+      "id": "sterne",
+      "title": "Sterne",
+      "text": "Geschafft, sparsam, Tropfen: drei Sterne pro Level."
+    },
+    {
+      "id": "werfen",
+      "title": "Werfen",
+      "text": "Zieh von Inky weg und lass los."
+    },
+    {
+      "id": "steigen",
+      "title": "Echo",
+      "text": "Ein Echo ist fest. Steig darauf."
+    },
+    {
+      "id": "saugen",
+      "title": "Zurückholen",
+      "text": "Zieh vom Echo zurück zu Inky."
+    },
+    {
+      "id": "budget",
+      "title": "Tinte",
+      "text": "Jedes Echo kostet Tinte. Inky wird blass."
+    },
+    {
+      "id": "undo",
+      "title": "Zurück und Neustart",
+      "text": "Unten links: ein Schritt zurück. Daneben: Raum neu."
+    },
+    {
+      "id": "platte",
+      "title": "Platte und Tür",
+      "text": "Die Tür ist offen, solange etwas daraufsteht."
+    },
+    {
+      "id": "pfuetze",
+      "title": "Pfütze",
+      "text": "Nicht hineinfallen. Wirf ein Echo hinein, um sie zu füllen."
+    },
+    {
+      "id": "radierer",
+      "title": "Radiergummi",
+      "text": "Löscht alles, was hineinfällt. Auch dich."
+    },
+    {
+      "id": "leiter",
+      "title": "Leiter",
+      "text": "Tippe auf eine Sprosse, um zu klettern."
+    },
+    {
+      "id": "block",
+      "title": "Schiebeblock",
+      "text": "Lauf dagegen, um ihn zu schieben."
+    },
+    {
+      "id": "punkte",
+      "title": "Markierte Stelle",
+      "text": "Hier hält Tinte nur an den Ringen."
+    },
+    {
+      "id": "riss",
+      "title": "Riss",
+      "text": "Wer hineingeht, kommt am anderen Riss heraus."
+    },
+    {
+      "id": "notiz",
+      "title": "Notizzettel",
+      "text": "Trägt dich genau einmal. Dann fällt er ab."
+    },
+    {
+      "id": "fass",
+      "title": "Tintenfass",
+      "text": "Gibt dir Tinte für ein weiteres Echo."
+    },
+    {
+      "id": "fresser",
+      "title": "Tintenfresser",
+      "text": "Frisst Echos auf seinem Weg. Berühre ihn nicht."
+    },
+    {
+      "id": "sand",
+      "title": "Sand",
+      "text": "Trägt nichts. Ein Echo darin macht ihn fest."
+    },
+    {
+      "id": "boulder",
+      "title": "Felsbrocken",
+      "text": "Einmal angestoßen, rollt er, bis etwas ihn aufhält."
+    },
+    {
+      "id": "spikes",
+      "title": "Dornen",
+      "text": "Du kannst hindurchlaufen. Hineinfallen darf nichts."
+    },
+    {
+      "id": "wind",
+      "title": "Wind",
+      "text": "Der Wind trägt jeden Wurf eine Zelle weiter."
+    },
+    {
+      "id": "waage",
+      "title": "Waage",
+      "text": "Die schwerere Schale sinkt, die andere steigt."
+    },
+    {
+      "id": "nass",
+      "title": "Nasse Tinte",
+      "text": "Frisch ist ein Echo nass: schiebbar, aber nicht besteigbar."
+    },
+    {
+      "id": "lampe",
+      "title": "Lampe",
+      "text": "Im Lichtkegel trocknet ein Echo sofort."
+    },
+    {
+      "id": "papier",
+      "title": "Dünnes Papier",
+      "text": "Trägt dich, bricht aber unter einem trockenen Echo."
+    },
+    {
+      "id": "presse",
+      "title": "Presse",
+      "text": "Stampft bei jedem zweiten Schritt. Zähle mit."
+    },
+    {
+      "id": "kaffee",
+      "title": "Kaffeefleck",
+      "text": "Hier bleibt Tinte kleben, statt zu fallen."
+    },
+    {
+      "id": "zahnrad",
+      "title": "Zahnrad",
+      "text": "Schließt jeden zweiten Schritt. Ein Echo verklemmt es."
+    },
+    {
+      "id": "zahnluecke",
+      "title": "Zahnlücke",
+      "text": "Ein Echo füllt sie für immer und öffnet den Weg."
+    },
+    {
+      "id": "sperrzone",
+      "title": "Sperrzone",
+      "text": "Nur nasse Tinte kommt hindurch. Du nicht."
+    },
+    {
+      "id": "sauger",
+      "title": "Tintensauger",
+      "text": "Kostet beim Betreten ein Echo."
+    }
   ]
 }

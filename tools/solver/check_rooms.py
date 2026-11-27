@@ -67,6 +67,10 @@ NOTE_OF_MECHANIC = {
     "platte": "platte", "pfuetze": "pfuetze", "radierer": "radierer",
     "leiter": "leiter", "block": "block", "punkte": "punkte", "rift": "riss",
     "notiz": "notiz", "fass": "fass", "fresser": "fresser",
+    "sand": "sand", "boulder": "boulder", "spikes": "spikes", "wind": "wind",
+    "waage": "waage", "nass": "nass", "lampe": "lampe", "papier": "papier",
+    "presse": "presse", "kaffee": "kaffee", "zahnrad": "zahnrad",
+    "zahnluecke": "zahnluecke", "sperrzone": "sperrzone", "sauger": "sauger",
 }
 NOTES_JSON = os.path.join(levels.ROOT, "game", "data", "notes.json")
 NOTE_IDS = set()
