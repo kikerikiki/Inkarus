@@ -11,6 +11,8 @@ signal restart_pressed
 signal again_pressed
 signal continue_pressed
 signal feedback_pressed
+signal help_pressed
+signal leave_pressed
 
 const STAR_GOALS := [
 	"Level geschafft",
@@ -26,6 +28,10 @@ var undo_button: GlyphButton
 var restart_button: GlyphButton
 var win_overlay: Control
 var _feedback_tween: Tween
+var help_button: GlyphButton
+var card_box: VBoxContainer
+var pause_overlay: Control
+var _card_tween: Tween
 
 func build(level_name: String, room_count: int, has_drop: bool) -> void:
 	title = Label.new()
@@ -63,6 +69,32 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 	back.position = Vector2(16, 48)
 	back.pressed.connect(func() -> void: menu_pressed.emit())
 	add_child(back)
+
+	# Fragezeichen: holt die Erklärkarte des Raums jederzeit zurück.
+	help_button = GlyphButton.new("help")
+	help_button.custom_minimum_size = Vector2(84, 84)
+	help_button.anchor_left = 1.0
+	help_button.anchor_right = 1.0
+	help_button.offset_left = -100
+	help_button.offset_right = -16
+	help_button.offset_top = 48
+	help_button.offset_bottom = 132
+	help_button.visible = false
+	help_button.pressed.connect(func() -> void: help_pressed.emit())
+	add_child(help_button)
+
+	# Erklärkarten liegen am oberen Rand über dem Raum und fressen keine Taps.
+	card_box = VBoxContainer.new()
+	card_box.name = "Cards"
+	card_box.anchor_left = 0.5
+	card_box.anchor_right = 0.5
+	card_box.offset_left = -NoteCard.CARD_SIZE.x * 0.5
+	card_box.offset_right = NoteCard.CARD_SIZE.x * 0.5
+	card_box.offset_top = 172
+	card_box.add_theme_constant_override("separation", 8)
+	card_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card_box.modulate.a = 0.0
+	add_child(card_box)
 
 	# Undo links, Restart rechts von der Mitte — beide im Daumenbogen.
 	undo_button = _bottom_button("undo", -116.0)
@@ -118,6 +150,81 @@ func message(text: String, fade: bool = true) -> void:
 func clear_message() -> void:
 	if feedback != null:
 		feedback.text = ""
+
+# ---------------------------------------------------------------- Erklärkarten
+
+func notes_visible() -> bool:
+	return card_box.get_child_count() > 0 and card_box.modulate.a > 0.5
+
+## Legt die Karten des Raums an den Rand. Blockiert nichts.
+func show_notes(ids: PackedStringArray) -> void:
+	for child in card_box.get_children():
+		card_box.remove_child(child)
+		child.queue_free()
+	for id in ids:
+		if Notes.has(id):
+			card_box.add_child(NoteCard.new(id))
+	if _card_tween != null:
+		_card_tween.kill()
+	if card_box.get_child_count() == 0:
+		card_box.modulate.a = 0.0
+		return
+	card_box.modulate.a = 0.0
+	card_box.position.y = 172 - 16
+	_card_tween = create_tween().set_parallel(true)
+	_card_tween.tween_property(card_box, "modulate:a", 1.0, 0.18)
+	_card_tween.tween_property(card_box, "position:y", 172.0, 0.22) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func hide_notes() -> void:
+	if card_box.get_child_count() == 0 or card_box.modulate.a == 0.0:
+		return
+	if _card_tween != null:
+		_card_tween.kill()
+	_card_tween = create_tween()
+	_card_tween.tween_property(card_box, "modulate:a", 0.0, 0.2)
+
+# ---------------------------------------------------------------- Pause
+
+func pause_open() -> bool:
+	return pause_overlay != null
+
+func close_pause() -> void:
+	if pause_overlay != null:
+		pause_overlay.queue_free()
+		pause_overlay = null
+
+## Pausemenü: Weiter, Notizen, Zur Karte. Der Raumzustand bleibt stehen —
+## das Spiel hat keine Zeit, die weiterlaufen könnte.
+func open_pause() -> void:
+	if pause_overlay != null:
+		return
+	var dim := ColorRect.new()
+	dim.color = Color(0.08, 0.07, 0.06, 0.55)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pause_overlay = dim
+	add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.add_child(center)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 22)
+	center.add_child(box)
+	var head := Label.new()
+	head.text = "Pause"
+	head.add_theme_font_size_override("font_size", 40)
+	head.add_theme_color_override("font_color", PuzzleLevelScene.COLOR_PAPER)
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(head)
+	var resume := UiKit.button("Weiter", Vector2(360, 104), 28, true)
+	resume.pressed.connect(close_pause)
+	box.add_child(resume)
+	var notes := UiKit.button("Notizen", Vector2(360, 96), 24)
+	notes.pressed.connect(func() -> void: add_child(NotesPanel.new()))
+	box.add_child(notes)
+	var leave := UiKit.button("Zur Karte", Vector2(360, 96), 24)
+	leave.pressed.connect(func() -> void: leave_pressed.emit())
+	box.add_child(leave)
 
 # ---------------------------------------------------------------- Level-Ende
 
@@ -274,6 +381,13 @@ class GlyphButton:
 				draw_arc(c, r, -PI * 0.35, PI * 1.25, 20, ink, 4.0, true)
 				_arrow_head(c + Vector2.from_angle(-PI * 0.35) * r,
 					Vector2.from_angle(-PI * 0.35 + PI * 0.5), ink)
+			"help":
+				draw_arc(c, 22.0, 0.0, TAU, 28, ink, 3.0, true)
+				var font := get_theme_default_font()
+				var fs := 34
+				var tsize := font.get_string_size("?", HORIZONTAL_ALIGNMENT_CENTER, -1, fs)
+				draw_string(font, c + Vector2(-tsize.x * 0.5, tsize.y * 0.32), "?",
+					HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
 			"undo":
 				# Bogen, der oben nach links zurückführt: "einen Schritt zurück"
 				var r := 15.0

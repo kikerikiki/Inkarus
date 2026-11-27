@@ -1,0 +1,124 @@
+class_name Notes
+extends RefCounted
+
+## Die Erklärkarten des Spiels. Alle Texte liegen zentral in
+## `res://data/notes.json` (ein Eintrag pro Mechanik oder Grundlage), nicht im
+## Code. Räume verweisen per Header `note: <id>` auf ihre Karte(n).
+## Hier außerdem: die kleinen gezeichneten Symbole der Karten.
+
+const PATH := "res://data/notes.json"
+const MAX_WORDS := 10
+
+static var _order: PackedStringArray = PackedStringArray()
+static var _by_id: Dictionary = {}
+
+static func _load() -> void:
+	if not _by_id.is_empty():
+		return
+	var f := FileAccess.open(PATH, FileAccess.READ)
+	if f == null:
+		push_error("Notizen nicht lesbar: " + PATH)
+		return
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("Notizen: kaputtes JSON")
+		return
+	for entry: Variant in (parsed as Dictionary).get("notes", []):
+		if typeof(entry) == TYPE_DICTIONARY and entry.has("id"):
+			_order.append(str(entry["id"]))
+			_by_id[str(entry["id"])] = entry
+
+static func ids() -> PackedStringArray:
+	_load()
+	return _order
+
+static func has(id: String) -> bool:
+	_load()
+	return _by_id.has(id)
+
+static func title(id: String) -> String:
+	_load()
+	return str((_by_id.get(id, {}) as Dictionary).get("title", id))
+
+static func text(id: String) -> String:
+	_load()
+	return str((_by_id.get(id, {}) as Dictionary).get("text", ""))
+
+## Symbol einer Karte: ein paar Tuschestriche, mittig in `c`, Größe `s`.
+static func draw_symbol(ci: CanvasItem, id: String, c: Vector2, s: float,
+		ink: Color, accent: Color, danger: Color) -> void:
+	var w := maxf(2.0, s * 0.09)
+	var h := s * 0.5
+	match id:
+		"laufen":
+			ci.draw_arc(c, h * 0.75, 0.0, TAU, 24, accent, w, true)
+			ci.draw_circle(c, h * 0.25, accent)
+		"fallen":
+			ci.draw_line(c + Vector2(0, -h), c + Vector2(0, h * 0.6), ink, w, true)
+			ci.draw_polyline(PackedVector2Array([c + Vector2(-h * 0.5, h * 0.1),
+				c + Vector2(0, h * 0.75), c + Vector2(h * 0.5, h * 0.1)]), ink, w, true)
+		"tropfen":
+			PuzzleLevelScene.draw_drop(ci, c, h * 0.8, accent, true)
+		"sterne":
+			var pts := PackedVector2Array()
+			for i in 10:
+				var r := h if i % 2 == 0 else h * 0.45
+				pts.append(c + Vector2.from_angle(-PI * 0.5 + TAU * float(i) / 10.0) * r)
+			ci.draw_colored_polygon(pts, Color(0.86, 0.66, 0.16))
+		"werfen":
+			ci.draw_circle(c + Vector2(-h * 0.8, h * 0.5), h * 0.28, ink)
+			ci.draw_arc(c + Vector2(0, h * 0.5), h * 0.8, PI, TAU, 16, accent, w, true)
+			ci.draw_circle(c + Vector2(h * 0.8, h * 0.5), h * 0.2, accent)
+		"steigen":
+			ci.draw_rect(Rect2(c + Vector2(-h * 0.1, 0), Vector2(h * 0.9, h * 0.9)), ink)
+			ci.draw_polyline(PackedVector2Array([c + Vector2(-h * 0.9, h * 0.9),
+				c + Vector2(-h * 0.9, -h * 0.2), c + Vector2(h * 0.3, -h * 0.2)]), accent, w, true)
+		"saugen":
+			ci.draw_circle(c + Vector2(h * 0.8, 0), h * 0.28, ink)
+			ci.draw_line(c + Vector2(h * 0.4, 0), c + Vector2(-h * 0.7, 0), accent, w, true)
+			ci.draw_polyline(PackedVector2Array([c + Vector2(-h * 0.3, -h * 0.35),
+				c + Vector2(-h * 0.75, 0), c + Vector2(-h * 0.3, h * 0.35)]), accent, w, true)
+		"budget":
+			for i in 3:
+				ci.draw_circle(c + Vector2((float(i) - 1.0) * h * 0.75, 0), h * 0.3,
+					Color(ink, 1.0 - 0.35 * float(i)))
+		"undo":
+			ci.draw_arc(c, h * 0.7, -PI * 0.5, PI * 0.5, 14, ink, w, true)
+			ci.draw_line(c + Vector2(0, -h * 0.7), c + Vector2(-h * 0.7, -h * 0.7), ink, w, true)
+			ci.draw_polyline(PackedVector2Array([c + Vector2(-h * 0.35, -h),
+				c + Vector2(-h * 0.75, -h * 0.7), c + Vector2(-h * 0.35, -h * 0.4)]), ink, w, true)
+		"platte":
+			ci.draw_line(c + Vector2(-h, h * 0.6), c + Vector2(-h * 0.1, h * 0.6), accent, w * 1.6, true)
+			ci.draw_rect(Rect2(c + Vector2(h * 0.3, -h * 0.8), Vector2(h * 0.6, h * 1.5)), ink, false, w)
+		"pfuetze":
+			ci.draw_arc(c + Vector2(0, -h * 0.2), h * 0.9, 0.15, PI - 0.15, 16, accent, w, true)
+			ci.draw_line(c + Vector2(-h * 0.85, -h * 0.05), c + Vector2(h * 0.85, -h * 0.05), accent, w, true)
+		"radierer":
+			ci.draw_rect(Rect2(c + Vector2(-h * 0.8, -h * 0.4), Vector2(h * 1.6, h * 0.8)), danger, false, w)
+			ci.draw_line(c + Vector2(-h * 0.2, -h * 0.4), c + Vector2(-h * 0.2, h * 0.4), danger, w, true)
+		"leiter":
+			ci.draw_line(c + Vector2(-h * 0.45, -h), c + Vector2(-h * 0.45, h), ink, w, true)
+			ci.draw_line(c + Vector2(h * 0.45, -h), c + Vector2(h * 0.45, h), ink, w, true)
+			for i in 3:
+				var y := (float(i) - 1.0) * h * 0.6
+				ci.draw_line(c + Vector2(-h * 0.45, y), c + Vector2(h * 0.45, y), ink, w, true)
+		"block":
+			ci.draw_rect(Rect2(c + Vector2(-h * 0.2, -h * 0.6), Vector2(h * 1.1, h * 1.1)), ink, false, w)
+			ci.draw_line(c + Vector2(-h, 0), c + Vector2(-h * 0.35, 0), accent, w, true)
+		"punkte":
+			ci.draw_arc(c, h * 0.55, 0.0, TAU, 20, ink, w * 0.8, true)
+		"riss":
+			ci.draw_polyline(PackedVector2Array([c + Vector2(h * 0.2, -h), c + Vector2(-h * 0.3, -h * 0.3),
+				c + Vector2(h * 0.25, h * 0.2), c + Vector2(-h * 0.15, h)]), accent, w, true)
+		"notiz":
+			ci.draw_rect(Rect2(c + Vector2(-h * 0.7, -h * 0.7), Vector2(h * 1.4, h * 1.4)),
+				Color(0.95, 0.85, 0.35))
+			ci.draw_rect(Rect2(c + Vector2(-h * 0.7, -h * 0.7), Vector2(h * 1.4, h * 1.4)), ink, false, w * 0.7)
+		"fass":
+			ci.draw_rect(Rect2(c + Vector2(-h * 0.55, -h * 0.3), Vector2(h * 1.1, h * 1.2)), ink)
+			ci.draw_rect(Rect2(c + Vector2(-h * 0.25, -h * 0.8), Vector2(h * 0.5, h * 0.5)), ink)
+		"fresser":
+			ci.draw_arc(c, h * 0.8, 0.5, TAU - 0.5, 20, danger, w, true)
+			ci.draw_circle(c + Vector2(-h * 0.1, -h * 0.35), h * 0.14, danger)
+		_:
+			ci.draw_arc(c, h * 0.6, 0.0, TAU, 20, ink, w, true)

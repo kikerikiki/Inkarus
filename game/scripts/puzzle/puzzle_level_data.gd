@@ -21,6 +21,12 @@ var mechanics: PackedStringArray = PackedStringArray()
 ## Zielzelle (Header `hint: throw 4,4`). Reine Darstellung, keine Regel.
 var hint_kind: String = ""
 var hint_cell: Vector2i = Vector2i(-1, -1)
+## Erklärkarten dieses Raums (Header `note: pfuetze` oder `note: a, b`), IDs
+## aus res://data/notes.json. Reine Darstellung.
+var notes: PackedStringArray = PackedStringArray()
+## Zeigen vor Sagen (Header `demo: x,y`): ein Probe-Klecks fällt beim Betreten
+## sichtbar von dieser Zelle. Reine Darstellung, verändert keinen Zustand.
+var demo_cell: Vector2i = Vector2i(-1, -1)
 var cols: int = 0
 var rows: int = 0
 var spawn: Vector2i = Vector2i(-1, -1)
@@ -71,6 +77,14 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 				"wet": d.wet_on = value == "on"
 				"wet_actions": d.wet_actions = int(value)
 				"wind": d.wind = int(value)
+				"note":
+					for n in value.split(","):
+						if n.strip_edges() != "":
+							d.notes.append(n.strip_edges())
+				"demo":
+					var dxy := value.split(",")
+					if dxy.size() == 2:
+						d.demo_cell = Vector2i(int(dxy[0]), int(dxy[1]))
 				"hint":
 					var parts := value.split(" ", false)
 					if parts.size() == 2 and parts[1].contains(","):

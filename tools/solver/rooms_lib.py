@@ -157,7 +157,7 @@ import os  # noqa: E402
 _HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE_PATH = os.path.join(_HERE, ".rooms_cache.json")
 # Bei jeder Aenderung an Regeln oder Kennzahlen erhoehen: verwirft den Cache.
-CACHE_VERSION = 4
+CACHE_VERSION = 6
 _cache = None
 
 
@@ -220,13 +220,15 @@ def room_metrics(path: str) -> dict:
     r["secret_actions"] = None
     r["uses_suck"] = False
     r["score"] = None
+    r["dead_ends"] = None
     if not r["error"] and r["solvable"]:
         d = solver.parse(text, room_id)
         r["actions"] = solver.trace_solution(d, r["par_solver"])
         r["uses_suck"] = any(a[0] == "s" for a in r["actions"])
         # slack misst, ob der Raum IM SPIEL verloren ist: also mit dem
         # echten Tintenbudget des Raums, nicht mit par.
-        r["slack"] = solver.metrics(d, d.ink, r["shortest"], {}, 0)["slack"]
+        r["slack"] = solver.metrics(d, r["ink_max"], r["shortest"], {}, 0)["slack"]
+        r["dead_ends"] = dead_ends(d, r["ink_max"])
         r["score"] = room_score(r["depth"], r["states"], r["branch"],
                                 r["min_solutions"], r["slack"], r["par_solver"])
         if r["drop_reachable"]:
@@ -245,10 +247,66 @@ def technique_set(text: str, metrics: dict) -> frozenset:
     reine Kern-Raeume nicht alle als dasselbe Set zaehlen:
       'saugen'   — die Minimalloesung holt ein Echo zurueck
       'mehrfach' — par >= 2 (mehrere Echos gleichzeitig in der Welt)
+      'laufen'   — par == 0 (der Raum braucht kein Echo)
     'geheim' (X) zaehlt nicht mit: der geheime Ausgang ist keine Mechanik."""
     mechs = set(mechanics_of(text)) - {"geheim"}
+    if (metrics.get("par_solver") or 0) == 0:
+        mechs.add("laufen")
     if metrics.get("uses_suck"):
         mechs.add("saugen")
     if (metrics.get("par_solver") or 0) >= 2:
         mechs.add("mehrfach")
     return frozenset(mechs)
+
+
+def dead_ends(d, budget, max_states=150_000):
+    """Zahl der erreichbaren Zustaende, aus denen der Raum (mit Budget
+    `budget`, ueber 'E') nicht mehr loesbar ist — Sackgassen. Tod zaehlt
+    nicht: der setzt den Raum zurueck. None = Zustandsraum zu gross.
+    Einfuehrungsraeume (Header `note:`) muessen 0 haben: Man darf sich dort
+    nicht festspielen koennen."""
+    import solver
+    from collections import deque
+    start = solver.start_state(d)
+    if start[10] or start[11]:
+        return 0
+    index = {solver.key_of(start): 0}
+    preds = [[]]
+    wins = set()
+    q = deque([start])
+    while q:
+        if len(index) > max_states:
+            return None
+        cur = q.popleft()
+        ci = index[solver.key_of(cur)]
+        for _a, nxt in solver.successors(d, cur, budget):
+            if nxt[11]:
+                if solver.goal_main(d, nxt):
+                    wins.add(ci)
+                continue
+            k = solver.key_of(nxt)
+            if k not in index:
+                index[k] = len(preds)
+                preds.append([])
+                q.append(nxt)
+            preds[index[k]].append(ci)
+    good = set(wins)
+    stack = list(wins)
+    while stack:
+        i = stack.pop()
+        for p in preds[i]:
+            if p not in good:
+                good.add(p)
+                stack.append(p)
+    return len(preds) - len(good)
+
+
+def mask_of(grid: list) -> list:
+    """Silhouette: nur Wand gegen Nicht-Wand."""
+    return ["".join("#" if ch == "#" else "." for ch in row) for row in grid]
+
+
+def silhouette_distance(a: list, b: list) -> float:
+    """Wie verschieden die FORM zweier Raeume ist (0 = gleiche Silhouette),
+    unabhaengig von Groesse, Lage und Spiegelung."""
+    return likeness(mask_of(a), mask_of(b))

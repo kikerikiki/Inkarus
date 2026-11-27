@@ -1198,11 +1198,15 @@ def solve(path: str, with_metrics=False) -> dict:
         "has_drop": d.drop_cell[0] >= 0, "drop_reachable": None,
         "drop_extra": None, "drop_par": None, "drop_len": None,
         "has_secret": d.secret_cell[0] >= 0, "secret_reachable": None,
-        "secret_par": None, "secret_len": None,
+        "secret_par": None, "secret_len": None, "ink_max": d.ink,
     }
     if d.error:
         return result
-    for budget in range(0, d.ink + 1):
+    # Tintenfaesser 'i' heben das Budget ueber ink hinaus: der Peak (und damit
+    # par) kann bis ink + Zahl der Faesser reichen.
+    ink_max = d.ink + sum(row.count("i") for row in d.lines)
+    result["ink_max"] = ink_max
+    for budget in range(0, ink_max + 1):
         length, dist, states = bfs(d, budget)
         if budget == 0:
             result["no_echo_solvable"] = length is not None
@@ -1233,9 +1237,10 @@ def _solve_extras(d: Level, result: dict) -> None:
     secret_reachable: es gibt mit dem ink des Raums eine Loesung ueber 'X'.
     """
     par, shortest = result["par_solver"], result["shortest"]
+    ink_max = result["ink_max"]
     if result["has_drop"]:
         result["drop_reachable"] = False
-        for budget in range(0, d.ink + 1):
+        for budget in range(0, ink_max + 1):
             length, _dist, _n = bfs(d, budget, collect=False, goal=goal_drop)
             if length is None:
                 continue
@@ -1246,7 +1251,7 @@ def _solve_extras(d: Level, result: dict) -> None:
             break
     if result["has_secret"]:
         result["secret_reachable"] = False
-        for budget in range(0, d.ink + 1):
+        for budget in range(0, ink_max + 1):
             length, _dist, _n = bfs(d, budget, collect=False, goal=goal_secret)
             if length is None:
                 continue

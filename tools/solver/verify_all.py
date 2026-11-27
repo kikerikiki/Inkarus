@@ -41,8 +41,8 @@ def check_room(path: str, tutorial: bool) -> tuple[list[str], dict]:
     problems = []
     if r["par_solver"] != r["par_header"]:
         problems.append(f"par: Header {r['par_header']} != Solver {r['par_solver']}")
-    if r["ink"] not in (r["par_solver"], r["par_solver"] + 1):
-        problems.append(f"ink {r['ink']} nicht in {{par, par+1}}")
+    if r["ink_max"] not in (r["par_solver"], r["par_solver"] + 1):
+        problems.append(f"ink {r['ink_max']} (mit Faessern) nicht in {{par, par+1}}")
     if r["min_solutions"] > 3:
         problems.append(f"{r['min_solutions']}+ Minimalloesungen (> 3)")
     if r["no_echo_solvable"] and not tutorial:

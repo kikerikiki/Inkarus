@@ -76,7 +76,7 @@ func _run() -> void:
 			var sd := _play(data, entry["drop_actions"])
 			if sd == null or not sd.won or not sd.drop or sd.player != data.exit_cell:
 				_fail("%s: Tropfen-Lösung sammelt den Tropfen nicht ein" % room_id)
-			elif sd.peak > data.ink:
+			elif sd.peak > Rules.budget_of(data, sd):
 				_fail("%s: Tropfen-Lösung braucht mehr Tinte als der Raum hat" % room_id)
 		if (data.secret_cell.x >= 0) != entry.has("secret_actions"):
 			_fail("%s: Lösung für den geheimen Ausgang fehlt oder ist überzählig" % room_id)

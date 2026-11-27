@@ -1,6 +1,7 @@
 # name: Platte und Tür 1
 # par: 1
 # ink: 2
+# note: platte
 #########
 #....#..#
 #S.P.D.E#

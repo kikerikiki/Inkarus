@@ -173,7 +173,9 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 	hud = LevelHud.new()
 	add_child(hud)
 	hud.build(level_name(), rooms.size(), _has_drop)
-	hud.menu_pressed.connect(_leave_to_map)
+	hud.menu_pressed.connect(hud.open_pause)
+	hud.leave_pressed.connect(_leave_to_map)
+	hud.help_pressed.connect(_toggle_notes)
 	hud.continue_pressed.connect(_leave_to_map)
 	hud.undo_pressed.connect(undo)
 	hud.restart_pressed.connect(restart_level)
@@ -288,7 +290,39 @@ func _enter_room(index: int) -> void:
 	hud.set_par(data.par)
 	sync_board()
 	_update_hud()
+	_introduce_room()
 	room_entered.emit(index)
+
+# ---------------------------------------------------------------- Tutorial
+
+## Erklärkarten des Raums: beim ERSTEN Betreten erscheinen sie von selbst
+## (und der Raum führt, wenn er eine `demo`-Zelle hat, seine Sache vor). Sie
+## verschwinden mit der ersten Aktion und sind über das Fragezeichen
+## jederzeit wieder da.
+func _introduce_room() -> void:
+	hud.help_button.visible = not data.notes.is_empty()
+	var fresh := false
+	for id in data.notes:
+		fresh = fresh or not GameState.note_seen(id)
+	if not fresh:
+		hud.show_notes(PackedStringArray())
+		return
+	_show_notes()
+	if data.demo_cell.x >= 0:
+		anim.demo_fall(current_room(), data.demo_cell)
+
+func _show_notes() -> void:
+	hud.show_notes(data.notes)
+	for id in data.notes:
+		GameState.mark_note(id)
+
+func _toggle_notes() -> void:
+	if hud.notes_visible():
+		hud.hide_notes()
+		return
+	_show_notes()
+	if data.demo_cell.x >= 0 and not _busy:
+		anim.demo_fall(current_room(), data.demo_cell)
 
 func _place_player() -> void:
 	player_node.position = cell_pos(state.player)
@@ -370,6 +404,9 @@ func undo() -> void:
 ## Vom Animator nach der Todesanimation: nur der aktuelle Raum beginnt neu.
 func on_death() -> void:
 	_reset_room()
+	# Im Einführungsraum einer Sache gestorben: die Karte kommt noch einmal.
+	if not data.notes.is_empty():
+		_show_notes()
 
 func on_drop_collected() -> void:
 	_update_hud()
@@ -399,6 +436,7 @@ func act_step(dx: int) -> void:
 ## Führt die Aktionsliste des Pathfindings aus: ["m", dx] oder ["c", dy].
 ## Ein Tap ist EINE rücknehmbare Aktion, egal wie viele Schritte er auslöst.
 func _hint_done(kind: String) -> void:
+	hud.hide_notes()
 	var room := current_room()
 	if room.hint != null:
 		room.hint.mark_done(kind)

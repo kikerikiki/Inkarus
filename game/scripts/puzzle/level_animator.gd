@@ -286,6 +286,53 @@ func room_transition(from_room: RoomView, to_room: RoomView, echoes: Array[Vecto
 	node.scale = Vector2.ONE
 	return true
 
+# ---------------------------------------------------------------- Vorführen
+
+## "Zeigen vor Sagen": Ein Probe-Klecks fällt von `cell` und zeigt, was mit
+## fallender Tinte passiert — im Radiergummi verschwindet er, in der Pfütze
+## versinkt er, auf Boden bleibt er kurz liegen. Reine Darstellung: Er gehört
+## nicht zum Regelzustand, kostet nichts und hält keine Eingabe auf.
+func demo_fall(room: RoomView, cell: Vector2i) -> void:
+	var data := room.data
+	var state := scene.state
+	var end := cell
+	var guard := 0
+	while guard < 20:
+		guard += 1
+		var ch := data.at(end)
+		if ch == "x" or ch == "^" or ch == "~" or ch == "a" or ch == "f":
+			break
+		var below := end + Vector2i.DOWN
+		if not data.in_bounds(below) or PuzzleRules.is_solid(data, state, below) \
+				or below == state.player:
+			break
+		end = below
+	var blob := _make_blob()
+	blob.modulate = Color(PuzzleLevelScene.COLOR_ACCENT, 0.0)
+	blob.position = room.cell_center(cell)
+	scene.effects.add_child(blob)
+	var cells := maxi(end.y - cell.y, 1)
+	var landing := data.at(end)
+	var tw := blob.create_tween()
+	tw.tween_interval(0.45)
+	tw.tween_property(blob, "modulate:a", 0.9, 0.12)
+	tw.tween_property(blob, "position", room.cell_center(end), 0.11 * float(cells)) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	if landing == "x" or landing == "^" or landing == "f":
+		# gelöscht: roter Blitz, weg
+		tw.tween_property(blob, "modulate", Color(PuzzleLevelScene.COLOR_DANGER, 1.0), 0.05)
+		tw.parallel().tween_property(blob, "scale", blob.scale * 2.2, 0.16)
+		tw.tween_property(blob, "modulate:a", 0.0, 0.14)
+	elif landing == "~" or landing == "a":
+		# versinkt
+		tw.tween_property(blob, "scale", blob.scale * Vector2(1.8, 0.3), 0.18)
+		tw.parallel().tween_property(blob, "modulate:a", 0.0, 0.25)
+	else:
+		tw.tween_property(blob, "scale", blob.scale * Vector2(1.5, 0.5), 0.08)
+		tw.tween_interval(0.5)
+		tw.tween_property(blob, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(blob.queue_free)
+
 # ---------------------------------------------------------------- Effekte
 
 ## Tinten-Trail hinter bewegten Objekten (Wurfbogen, Rücksaug-Strom).

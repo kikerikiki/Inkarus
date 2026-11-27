@@ -26,6 +26,14 @@ Ueber alles
   G2  jede Mechanik wird isoliert eingefuehrt: der erste Raum, in dem sie
       vorkommt, enthaelt keine andere Mechanik
   G3  Schwierigkeit steigt ueber die Welten deutlich (Weltmittel + 4)
+Tutorial und Form (Nachtrag Runde 4)
+  T1  Erklaerkarten existieren in game/data/notes.json, hoechstens 10 Woerter
+  T2  ein Raum mit Erklaerkarte hat keine Sackgasse (man kann sich nicht
+      festspielen; Tod setzt nur zurueck)
+  T3  jede Mechanik hat dort, wo sie zuerst vorkommt, ihre Erklaerkarte; der
+      erste Tropfen ebenso; die Grundlagen stehen in Welt 1, Level 1 bis 3
+  S1  zwei Raeume hintereinander haben nicht dieselbe Silhouette
+  S2  keine zwei Raeume einer Welt haben dieselbe Form
 
 Aufruf: python tools/solver/check_rooms.py [--report] [--partial]
   --report   Tabelle aller Raeume
@@ -48,6 +56,21 @@ MAX_SLACK0 = 0.20
 MAX_SET_USES = 4
 DUP_THRESHOLD = 0.15
 WORLD_STEP = 4.0
+# Silhouette (Wand gegen Nicht-Wand, ueber jede Lage und gespiegelt): Zwei
+# Raeume hintereinander muessen sich klar unterscheiden, zwei beliebige einer
+# Welt duerfen nicht dieselbe Form haben.
+CONSECUTIVE_SILHOUETTE = 0.40
+WORLD_SILHOUETTE = 0.20
+BASICS = ["laufen", "fallen", "werfen", "steigen", "saugen", "budget", "undo",
+          "tropfen", "sterne"]
+NOTE_OF_MECHANIC = {
+    "platte": "platte", "pfuetze": "pfuetze", "radierer": "radierer",
+    "leiter": "leiter", "block": "block", "punkte": "punkte", "rift": "riss",
+    "notiz": "notiz", "fass": "fass", "fresser": "fresser",
+}
+NOTES_JSON = os.path.join(levels.ROOT, "game", "data", "notes.json")
+NOTE_IDS = set()
+T2_EXEMPT = {"undo", "saugen"}
 
 
 def main() -> int:
@@ -58,6 +81,11 @@ def main() -> int:
     def fail(msg: str) -> None:
         problems.append(msg)
 
+    import json
+    for note in json.load(open(NOTES_JSON, encoding="utf-8"))["notes"]:
+        NOTE_IDS.add(note["id"])
+        if len(note["text"].split()) > 10:
+            fail(f"T1 Erklaerkarte '{note['id']}' hat mehr als 10 Woerter")
     manifests = levels.all_manifests()
     if not manifests:
         print("keine Level gefunden")
@@ -88,8 +116,20 @@ def main() -> int:
                 continue
             if r["par_solver"] != r["par_header"]:
                 fail(f"{rid}: R1 par Header {r['par_header']} != Solver {r['par_solver']}")
-            if r["ink"] not in (r["par_solver"], r["par_solver"] + 1):
-                fail(f"{rid}: R1 ink {r['ink']} nicht in {{par, par+1}}")
+            if r["ink_max"] not in (r["par_solver"], r["par_solver"] + 1):
+                fail(f"{rid}: R1 ink {r['ink_max']} (mit Faessern) nicht in {{par, par+1}}")
+            head = rooms_lib.header_of(text)
+            note_ids = [n.strip() for n in head.get("note", "").split(",") if n.strip()]
+            for n in note_ids:
+                if n not in NOTE_IDS:
+                    fail(f"{rid}: T1 unbekannte Erklaerkarte '{n}'")
+            # Ausnahmen (DECISIONS.md): Der Undo-Raum MUSS eine Sackgasse
+            # haben. Der Raum, der Zurueckholen lehrt, braucht dieselbe Tinte
+            # zweimal — wer sie beim zweiten Mal falsch ablegt und umkehrt,
+            # steht fest; das laesst sich nicht wegbauen.
+            if note_ids and not (set(note_ids) & T2_EXEMPT) and r["dead_ends"] != 0:
+                fail(f"{rid}: T2 Einfuehrungsraum hat {r['dead_ends']} Sackgassen-Zustaende "
+                     f"(man kann sich festspielen)")
             longest = 16 if m.type == "boss" else 12
             if not 4 <= r["shortest"] <= longest:
                 fail(f"{rid}: R2 Minimalloesung {r['shortest']} Aktionen (erlaubt 4 bis {longest})")
@@ -170,6 +210,43 @@ def main() -> int:
             diff = rooms_lib.difference(ga, gb)
             if diff < DUP_THRESHOLD:
                 fail(f"G1 Duplikat: {ida} und {idb} unterscheiden sich in {diff:.0%} der Zellen")
+    # S1/S2: Silhouetten
+    masks = [(x[2], x[0].world, rooms_lib.grid_of(x[3])) for x in rooms]
+    for i, (ida, wa, ga) in enumerate(masks):
+        for j in range(i):
+            idb, wb, gb = masks[j]
+            if wa != wb:
+                continue
+            dist = rooms_lib.silhouette_distance(ga, gb)
+            if j == i - 1 and dist < CONSECUTIVE_SILHOUETTE:
+                fail(f"S1 {idb} und {ida} folgen aufeinander und haben fast dieselbe "
+                     f"Silhouette ({dist:.0%}, verlangt {CONSECUTIVE_SILHOUETTE:.0%})")
+            elif dist < WORLD_SILHOUETTE:
+                fail(f"S2 {idb} und {ida} haben dieselbe Form ({dist:.0%}, "
+                     f"verlangt {WORLD_SILHOUETTE:.0%})")
+    # T3: Grundlagen und Mechaniken haben eine Erklaerkarte, wo sie zuerst vorkommen
+    noted: set[str] = set()
+    for (m, i, rid, text, r) in rooms:
+        head = rooms_lib.header_of(text)
+        here = {n.strip() for n in head.get("note", "").split(",") if n.strip()}
+        for mech in sorted(set(rooms_lib.mechanics_of(text)) - {"geheim"}):
+            card = NOTE_OF_MECHANIC.get(mech)
+            if card and card not in noted and card not in here:
+                fail(f"{rid}: T3 fuehrt '{mech}' ein, hat aber keine Erklaerkarte '{card}'")
+        if r.get("has_drop") and "tropfen" not in noted and "tropfen" not in here:
+            fail(f"{rid}: T3 erster Tropfen des Spiels ohne Erklaerkarte 'tropfen'")
+        noted |= here
+        for mech in rooms_lib.mechanics_of(text):
+            if NOTE_OF_MECHANIC.get(mech):
+                noted.add(NOTE_OF_MECHANIC[mech])
+    if not partial or 1 in worlds:
+        early = set()
+        for (m, i, rid, text, r) in rooms:
+            if m.world == 1 and m.number <= 3:
+                early |= {n.strip() for n in rooms_lib.header_of(text).get("note", "").split(",")}
+        for basic in BASICS:
+            if basic not in early:
+                fail(f"T3 Grundlage '{basic}' hat in Welt 1, Level 1 bis 3 keinen Raum")
     # G2: isolierte Einfuehrung
     seen: set[str] = set()
     for (m, i, rid, text, r) in rooms:

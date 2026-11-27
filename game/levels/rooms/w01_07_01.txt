@@ -1,6 +1,7 @@
 # name: Leitern 1
 # par: 1
 # ink: 2
+# note: leiter
 ########
 #...HE##
 #...H###

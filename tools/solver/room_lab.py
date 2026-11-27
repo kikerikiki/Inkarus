@@ -43,7 +43,7 @@ def main() -> int:
         flags = []
         if r["par_solver"] != r["par_header"]:
             flags.append(f"PAR-HEADER {r['par_header']}")
-        if r["ink"] not in (r["par_solver"], r["par_solver"] + 1):
+        if r["ink_max"] not in (r["par_solver"], r["par_solver"] + 1):
             flags.append("INK")
         if not 4 <= r["shortest"] <= 12:
             flags.append("LAENGE")
@@ -53,6 +53,8 @@ def main() -> int:
             flags.append("OHNE-ECHO")
         if r["slack"] == 0:
             flags.append("slack0")
+        if r.get("dead_ends"):
+            flags.append(f"sackgassen:{r['dead_ends']}")
         if r["has_drop"] and not r["drop_reachable"]:
             flags.append("TROPFEN-UNERREICHBAR")
         if r["has_drop"] and r["drop_reachable"] and not r["drop_extra"]:

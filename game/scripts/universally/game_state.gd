@@ -11,7 +11,7 @@ extends Node
 
 const SAVE_PATH := "user://progress.save"
 const SAVE_VERSION := 2
-const DEFAULT_SETTINGS := {"haptics": true, "volume": 0.8}
+const DEFAULT_SETTINGS := {"haptics": true, "volume": 0.8, "skin": "schwarz"}
 
 var save_path: String = SAVE_PATH
 
@@ -22,6 +22,8 @@ var progress: Dictionary = {}
 # "1" -> true: geheimer Ausgang der Welt gefunden (Bonuslevel sichtbar)
 var secrets: Dictionary = {}
 var settings: Dictionary = DEFAULT_SETTINGS.duplicate()
+# "pfuetze" -> true: Erklärkarte schon einmal gesehen (Notizen-Bildschirm)
+var notes: Dictionary = {}
 
 func _ready() -> void:
 	_load()
@@ -106,6 +108,17 @@ func mark_secret(world: int) -> void:
 func has_secret(world: int) -> bool:
 	return secrets.has(str(world))
 
+# ---------------------------------------------------------------- Notizen
+
+func note_seen(id: String) -> bool:
+	return notes.has(id)
+
+func mark_note(id: String) -> void:
+	if notes.has(id):
+		return
+	notes[id] = true
+	_save()
+
 # ---------------------------------------------------------------- Einstellungen
 
 func setting(key: String) -> Variant:
@@ -118,10 +131,12 @@ func set_setting(key: String, value: Variant) -> void:
 
 # ---------------------------------------------------------------- Datei
 
-## Löscht den Spielfortschritt. Einstellungen bleiben erhalten.
+## Löscht den Spielfortschritt samt gesehener Erklärkarten. Einstellungen
+## bleiben erhalten.
 func wipe() -> void:
 	progress = {}
 	secrets = {}
+	notes = {}
 	_save()
 	changed.emit()
 
@@ -132,12 +147,13 @@ func _save() -> void:
 		return
 	f.store_string(JSON.stringify({
 		"version": SAVE_VERSION, "levels": progress, "secrets": secrets,
-		"settings": settings,
+		"settings": settings, "notes": notes,
 	}))
 
 func _load() -> void:
 	progress = {}
 	secrets = {}
+	notes = {}
 	settings = DEFAULT_SETTINGS.duplicate()
 	if not FileAccess.file_exists(save_path):
 		return
@@ -163,6 +179,10 @@ func _load() -> void:
 	if typeof(found) == TYPE_DICTIONARY:
 		for key: Variant in (found as Dictionary).keys():
 			secrets[str(key)] = true
+	var seen: Variant = root.get("notes")
+	if typeof(seen) == TYPE_DICTIONARY:
+		for key: Variant in (seen as Dictionary).keys():
+			notes[str(key)] = true
 	var stored: Variant = root.get("settings")
 	if typeof(stored) == TYPE_DICTIONARY:
 		for key: String in DEFAULT_SETTINGS:
