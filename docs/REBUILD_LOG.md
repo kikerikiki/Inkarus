@@ -1,5 +1,59 @@
 # Rebuild-Log
 
+## Runde 4, Schritt 6 und Rest von Lauf G — Welt 2 und 3 (27.11.2026)
+
+Nach Kikis Freigabe. Branch `redo/rooms`, nichts auf `main`.
+
+**Gebaut**
+
+- **Welt 2, Wüste:** 13 Level, 41 Räume. Fünf Mechaniken mit Einführungsraum
+  und Erklärkarte: Sand, Felsbrocken, Dornen, Wind, Waage. Abschlusslevel
+  „Der Sandsturm“ mit Wind in jedem Raum. Geheimer Ausgang in `w02_01_02`.
+- **Welt 3, Schreibtisch:** 13 Level, 41 Räume. Sechs Mechaniken: nasse
+  Tinte, Papier, Kaffeefleck, Lampe, Presse, Zahnlücke. Abschlusslevel
+  „Abgabetermin“: Tinte trocknet nur im Licht. Geheimer Ausgang in
+  `w03_02_02`.
+- **Eine Regeländerung:** `wet: forever` (nasse Echos trocknen nicht von
+  selbst). In `puzzle_rules.gd` und `solver.py`, Paritäts-Level
+  `par_wet_forever`, Parität grün (19 Level).
+- **Abschlussmoment** pro Welt (Blatt über der Karte, einmalig), 12 neue
+  Kartensymbole, Erklärkarte „Dauernass“. `notes.json` hat jetzt 31 Karten.
+- **Werkzeuge:** `tools/dev/shape_check.py` (Formregeln ohne Solver),
+  `tools/dev/plan_edit.py` (Raumblöcke im Bauplan ersetzen),
+  `tools/dev/room_shot.gd` (Bildschirmfoto eines Levels).
+- **Build:** `build/inkarus-3-welten.apk` (44,9 MB, Debug, arm64), enthält
+  123 Raumdateien.
+
+**Review nach F6**
+
+- `ROOM_REVIEW_W2.md` und `ROOM_REVIEW_W3.md`: je sechs schwächste Räume
+  benannt und ersetzt, dazu je eine Liste „schwach, aber nicht ersetzt“.
+- Welt 3 war im ersten Entwurf leichter als Welt 2 (40,0 gegen 41,9). Rund
+  15 Räume umgebaut, Level 8 und 10 getauscht. Die Regel blieb, wie sie war.
+
+**Abnahme**
+
+| Prüfung | Ergebnis |
+|---|---|
+| `check_rooms.py` (ohne `--partial`) | 39 Level, 123 Räume, 0 Fehler |
+| Weltmittel | 35,4 / 41,9 / 46,2 |
+| `verify_all.py` | 123 Räume, 3 Testräume, 29 Negativfälle, 0 Fehler |
+| `parity_check.py` | grün, 19 Level |
+| `replay_all.gd` | 123 Räume, 0 Fehler |
+| `playthrough_all.gd` | 39 Level, 123 Räume, 2204 Aktionen über Eingabe-Ereignisse, 0 Fehler |
+| `flow_test.gd` (16:9, 20:9, 21:9, mit Abschlussmoment und Weltwechsel) | 0 Fehler |
+| `smoke_test.gd`, `room_flow_test.gd`, `gesture_test.gd`, `test_extras.py` | 0 Fehler |
+
+**Nicht getan**
+
+- Kein Gerätetest. Es war kein Gerät angeschlossen (`adb devices` leer).
+- Kein Ton, keine neue Grafik: Lampe, Presse, Kaffeefleck, Papier und
+  Zahnlücke benutzen die Darstellung aus Runde 3.
+- Der Abschluss von Welt 1 sagt weiterhin nicht an, dass die Reichweite dort
+  2 ist.
+- `skin_check.gd` ist für die Hintergründe von Welt 2 und 3 nicht neu
+  gelaufen.
+
 ## Nachtrag Runde 4 — Welt 1 als vollständiges Stück Spiel (27.11.2026)
 
 Schritte 1 bis 5 des Nachtrags. **Welt 2 und 3 sind nicht begonnen**; sie

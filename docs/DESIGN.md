@@ -4,8 +4,8 @@ Ein Puzzle-Spiel für Touch, Portrait, eine Hand. Der Spieler ist Inky, ein
 Tintenwesen, das Teile von sich selbst in die Welt wirft, um sie begehbar zu
 machen — und sie wieder in sich aufsaugt.
 
-Stand: Runde 4 mit Nachtrag. Welt 1 ist vollständig (13 Level, 41 Räume) mit
-Tutorials, Karte und Farben. Welt 2 und 3 sind noch nicht gebaut.
+Stand: Runde 4 mit Nachtrag, Schritt 6. Alle drei Welten sind gebaut: je 13
+Level und 41 Räume, zusammen 123 Räume, mit Tutorials, Karte und Farben.
 
 ## Pillars
 
@@ -39,8 +39,17 @@ fährt 0,35 s zum nächsten Raum, Inky tritt dort am Spawn ein.
 - Oben zeigt eine schmale Punktreihe die Räume des Levels und ob der Tropfen
   gefunden ist.
 
-Umfang (Lauf F): 3 Welten. Pro Welt 11 normale Level mit je 3 Räumen, ein
+Umfang: 3 Welten. Pro Welt 11 normale Level mit je 3 Räumen, ein
 Abschlusslevel mit 5 Räumen, ein Bonuslevel mit 3 Räumen.
+
+| Welt | Neue Mechaniken | Sonderregel im Abschlusslevel |
+|---|---|---|
+| 1 Notizbuch | Platte, Pfütze, Radiergummi, Leiter, Block, Punkte, Riss, Notiz, Tintenfass | Reichweite 2 statt 3 |
+| 2 Wüste | Sand, Felsbrocken, Dornen, Wind, Waage | Wind in jedem Raum |
+| 3 Schreibtisch | nasse Tinte, Papier, Kaffeefleck, Lampe, Presse, Zahnlücke | Tinte trocknet nur im Licht |
+
+Ist das Abschlusslevel einer Welt zum ersten Mal geschafft, erscheint einmal
+ein Blatt über der Karte („Welt geschafft!“) und die nächste Welt ist offen.
 
 ## Steuerung (ein Daumen)
 

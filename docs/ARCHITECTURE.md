@@ -105,7 +105,9 @@ Baupläne liegen unter `game/levels/plans/w<Welt>.txt` (ein Level pro
 Raumdateien. Danach `room_lab.py --trace` für einzelne Räume,
 `check_rooms.py --partial` für die unfertige Welt, `make_levels_md.py` für
 `docs/LEVELS.md`. Die Baupläne sind die Quelle; Raumdateien nicht von Hand
-ändern.
+ändern. `tools/dev/plan_edit.py <bauplan> <patch>` ersetzt einzelne
+Raumblöcke anhand ihrer Ideenzeile; `tools/dev/shape_check.py` prüft danach
+die Formregeln, bevor der Solver läuft.
 
 ### Solver: Ziele
 
@@ -181,15 +183,17 @@ sind gebaut, aber statisch; nur der aktuelle wird synchronisiert.
 | `tools/dev/smoke_test.gd` | Regeln, Tropfen, geheimer Ausgang, Savefile v2 |
 | `tools/dev/room_flow_test.gd` | Testlevel mit 3 Räumen nur über Touch-Ereignisse: Übergänge, Checkpoint, Puffer, Undo, Reset, Tod, Tropfen, `X`, Sterne. Mit Fenster: Screenshots |
 | `tools/dev/gesture_test.gd` | Gesten in drei Seitenverhältnissen, Zustand nach jeder Aktion |
-| `tools/dev/flow_test.gd` | Über Touch bei 16:9, 20:9, 21:9: Titel, Weltkarte, Levelkarte, Inky läuft, Erklärkarte, Pause, Notizen, Level-Ende, Rückkehr mit Sternen, Farben, Einstellungen; Buttons halten Randabstand. Mit Fenster: Screenshots |
+| `tools/dev/flow_test.gd` | Über Touch bei 16:9, 20:9, 21:9: Titel, Weltkarte, Levelkarte, Inky läuft, Erklärkarte, Pause, Notizen, Level-Ende, Rückkehr mit Sternen, Farben, Einstellungen, Abschlussmoment und Wechsel in Welt 2; Buttons halten Randabstand. Mit Fenster: Screenshots |
 | `tools/dev/skin_check.gd` | Kontrast jeder Farbe (voll, blass, nass) auf den drei Welt-Hintergründen (nur mit Fenster) |
 | `tools/dev/playthrough_all.gd` | JEDES Level in der echten Szene über Touch-Ereignisse: Hauptlösung, Tropfen-Lösung, geheimer Ausgang; Zustand nach jeder Aktion, Übergänge, Checkpoints, Sterne |
 | `tools/dev/replay_all.gd` | Solver-Lösungen jedes Raums (Haupt, Tropfen, geheim) gewinnen in den Spielregeln mit peak == par |
-| `tools/dev/parity_dump.gd` + `tools/solver/parity_check.py` | Godot-Regeln == Python-Solver, 18 Level × 80 LCG-Aktionen |
+| `tools/dev/parity_dump.gd` + `tools/solver/parity_check.py` | Godot-Regeln == Python-Solver, 19 Level × 80 LCG-Aktionen |
 | `tools/solver/verify_all.py` | Regeln pro Raum für alle Räume, Testräume und Negativfälle |
 | `tools/solver/check_rooms.py` | Regeln über Level und Welten: Raumzahl, Tropfen, geheimer Ausgang, Duplikate, Ideenzeilen, slack, Mechanik-Vielfalt, isolierte Einführung, Kurve |
 | `tools/solver/room_lab.py` | Werkbank: Kennzahlen, Lösungswege und ähnlichster Raum für einzelne Räume |
 | `tools/solver/test_extras.py` | Tropfen und geheimer Ausgang, positiv und negativ |
+| `tools/dev/shape_check.py [welt]` | Nur die Formregeln (Duplikate, Silhouetten), ohne Solver, in Sekunden |
+| `tools/dev/room_shot.gd -- <level>…` | Bildschirmfoto des ersten Raums eines Levels (nur mit Fenster) |
 
 Godot: `C:\Users\07080\Godot\current\Godot_v4.6.1-stable_win64.exe`. Nach
 neuen `class_name`-Scripts einmal `--headless --path game --import` laufen

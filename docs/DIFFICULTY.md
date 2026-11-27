@@ -67,3 +67,8 @@ dieselbe Serpentine).
 Welt 1 (41 Räume): Scores 13 bis 62, Mittel 35. Drittel-Mittel der Level
 1 bis 4, 5 bis 8 und 9 bis 12 steigen. slack 0 haben zwei Räume (w01_03_03 und
 w01_10_03), erlaubt wären acht.
+
+Welt 2 (41 Räume): Mittel 41,9. Welt 3 (41 Räume): Mittel 46,2. Der
+Abstand von Welt zu Welt ist 6,5 und 4,3 Punkte (verlangt sind 4). Welt 3
+lag im ersten Entwurf bei 40,0; was daran geändert wurde und warum das ein
+Risiko ist, steht in `DECISIONS.md` unter Schritt 6.

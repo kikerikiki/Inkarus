@@ -40,6 +40,7 @@ Lautstärke kommt aus Einstellungen → Lautstärke (`GameState.settings.volume`
 | `star` | Ein Stern erscheint im Level-Ende | Wird bis zu dreimal im Abstand von 0,16 s gespielt | 18 ms |
 | `secret` | Geheimer Ausgang gefunden | Darf geheimnisvoll sein | – |
 | `ui_tap` | Button in Menüs | Auch Probeton des Lautstärkereglers | – |
+| `world_done` | Abschlusslevel einer Welt zum ersten Mal geschafft | Größer als `level_clear`; einmal pro Welt | 40 ms |
 
 Die Haptik (Spalte rechts) hängt am selben Slot und ist in den Einstellungen
 abschaltbar. Im Auftrag verlangt waren Wurf-Landung, Einsaugen, Tod und

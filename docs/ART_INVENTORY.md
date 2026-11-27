@@ -241,3 +241,20 @@ gezeichnete Formen im Tusche-Stil bzw. Skript-Kompositionen):
 - **Platzierungspunkt 'o'** — Behelf: circle_05 dezent getönt; ein gezeichneter
   Kreidekreis/Tintenring wäre schöner.
 - **Restart-/Menü-Icons** — aktuell Font-Glyphen (↺, ≡); gezeichnete Tusche-Icons fehlen.
+
+## Schritt 6 (Welt 2 und 3): was am Bild auffällt
+
+Gesehen auf den Bildschirmfotos `docs/screenshots/room_w03_*.png`, nicht am
+Gerät.
+
+- **Kaffeefleck** ist ein kleiner brauner Klecks in einer sonst leeren Zelle
+  und leicht zu übersehen. Er ist in Welt 3 das, worauf man zielt.
+- **Presse** ist in der Bodenreihe nur ein kleines Zeichen. Dass sie stampft
+  und im Takt offen ist, sollte man ohne Karte sehen können.
+- **Offener Boden** (zwei Räume) ist einfach eine Lücke im Rand; es gibt kein
+  Zeichen für „hier fällst du hinaus“.
+- **Lichtkegel der Lampe** ist ein sehr blasses Gelb auf weißem Papier.
+- **Abschlussmoment**: ein schlichtes Blatt mit Text. Eine Zeichnung pro Welt
+  wäre der bessere Moment.
+- **Kartensymbole** für die zwölf neuen Erklärkarten sind wie die alten mit
+  ein paar Strichen gezeichnet.

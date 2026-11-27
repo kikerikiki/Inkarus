@@ -45,7 +45,7 @@ in `tools/solver/solver.py`. **Bei Regeländerungen beide anpassen und
 | `par` | ja | Minimale Echo-Anzahl laut Solver (Peak gleichzeitig verbraucht) |
 | `ink` | ja | Budget: maximale gleichzeitig verbrauchte Echos. par oder par+1 |
 | `radius` | nein | Wurf-/Saugreichweite in Manhattan-Zellen (Default 3) |
-| `wet` | nein | `on`: geworfene Echos sind erst nass (D2). Default `off` |
+| `wet` | nein | `on`: geworfene Echos sind erst nass (D2). `forever`: nass, bis eine Lampe sie trocknet (Abschlusslevel Welt 3; im Bauplan `wetlock`). Default `off` |
 | `wet_actions` | nein | Aktionen bis ein nasses Echo trocknet (Default 2) |
 | `wind` | nein | `-1`/`1`: jedes geworfene Echo driftet 1 Zelle in Windrichtung |
 | `trap` | nein | `x,y`: der naheliegende erste Zug (Mindfuck-Check im Solver) |

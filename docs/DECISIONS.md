@@ -219,3 +219,77 @@ Sobald die Welten Level haben, erscheint die echte Bedingung.
 „Zur Karte“ im Pausemenü lässt den erreichten Raum stehen. Beim nächsten
 Start öffnet das Level dort. Von Raum 1 beginnt es erst wieder nach dem
 Abschluss über „Nochmal“.
+
+## Schritt 6 (Welt 2 und 3)
+
+### Welt 3 benutzt sechs Mechaniken; Zahnrad, Sperrzone, Sauger und Magnet nicht
+Neu in Welt 3: nasse Tinte, Papier, Kaffeefleck, Lampe, Presse, Zahnlücke.
+**Grund:** Die Sperrzone tut in einem Raum mit nasser Tinte fast nichts
+(alles Geworfene ist nass und fällt hindurch); Zahnrad und Presse sind beide
+Takt-Mechaniken, eine reicht; Sauger und Magnet haben beim Probieren keinen
+Raum getragen. Ihre Erklärkarten habe ich aus `notes.json` entfernt. Welt 2
+benutzt wie verlangt Sand, Boulder, Waage, Wind und Spikes.
+
+### Sonderregel der Abschlusslevel
+Welt 2 („Der Sandsturm“): **Wind in jedem der fünf Räume.** Welt 3
+(„Abgabetermin“): **Tinte trocknet nicht von selbst, nur im Licht einer
+Lampe** (Header `wet: forever`). Beides prüft der Solver; für Welt 3 war
+eine Regeländerung nötig, sie steht in `puzzle_rules.gd` UND `solver.py`,
+mit eigenem Paritäts-Level (`par_wet_forever`). Der erste Raum hat die
+Erklärkarte „Dauernass“. Welt 1 bleibt bei Reichweite 2 und sagt es
+weiterhin nicht an.
+
+### Die Lampe darf zusammen mit nasser Tinte eingeführt werden (G2)
+G2 verlangt, dass der erste Raum einer Mechanik keine andere enthält. Die
+Lampe trocknet nur nasse Tinte; ohne `wet` tut sie nichts. `check_rooms`
+kennt deshalb `G2_REQUIRES = {"lampe": {"nass"}}`: Eine Mechanik darf mit
+ihrer Voraussetzung zusammen auftreten, wenn die Voraussetzung schon
+eingeführt ist. **Das ist eine Änderung an einer Prüfregel.** Ohne sie wäre
+die Lampe nicht baubar; ich nenne sie ausdrücklich, damit Kiki sie kippen
+kann. Für keine andere Mechanik gilt die Ausnahme.
+
+### Der Einführungsraum der Presse hat Wurfweite 2
+Drei Regeln stehen sich bei der Presse im Weg: der Raum darf nur die Presse
+enthalten (G2), er darf keine Sackgasse haben (T2), und er darf nicht ohne
+Echo lösbar sein. Ein Echo, das auf die Presse gerät, ist für immer weg.
+`w03_05_01` löst das über die Form: Das Echo wird als Stufe gebraucht,
+BEVOR die Presse erreichbar ist, und mit `radius: 2` lässt es sich von oben
+nicht zurückholen und weiterwerfen. Keine Regel wurde gelockert; die
+Wurfweite wird im Spiel aber nicht angezeigt.
+
+### Zwei Räume haben unten ein offenes Loch
+`w03_03_01` (Kaffeefleck) und `w03_05_01` (Presse). **Grund:** G2 verbietet
+dort Pfütze, Radiergummi und Dornen als Gefahr unter dem Fleck oder der
+Presse, und eine Grube ohne Tod wäre eine Sackgasse. „Aus dem Raum fallen“
+ist seit Runde 1 eine der zwei Todesarten; benutzt wird sie hier zum ersten
+Mal. Am Gerät prüfen, ob man das als Abgrund liest.
+
+### Welt 3 wurde nach dem ersten Entwurf schwerer gemacht, nicht die Regel leichter
+Der erste vollständige Entwurf von Welt 3 hatte ein Mittel von 40,0 und lag
+unter Welt 2 (41,9); G3 verlangt mindestens 4 Punkte mehr. Ich habe rund 15
+Räume umgebaut: Die meisten haben eine zweite Stufe bekommen, bei der
+dasselbe Echo noch einmal gebraucht wird (holen und neu werfen), oder ein
+zweites Echo, das für immer weg ist (Lücke, Pfütze). Level 8 und 10 haben
+die Plätze getauscht, damit die Kurve steigt. Stand: 46,2. **Risiko:** Das
+ist nah an dem, wovor D4 gewarnt hat. Ich habe keine Wege verlängert und
+keine Serpentinen gebaut; jede zweite Stufe hat einen eigenen Satz. Aber
+„erst das, was zurückkommt, dann das, was bleibt“ kommt in Welt 3 mehrfach
+vor (w03_02_02, w03_02_03, w03_06_02, w03_08_02, w03_08_03). Das steht auch in `ROOM_REVIEW_W3.md`.
+
+### Level 2 und 6 von Welt 2 haben einen Raum getauscht
+Der Raum „Der Brocken ist die dritte Stufe“ (zwei Echos, Reihenfolge zählt)
+lag zuerst in Level 2 und machte das erste Drittel schwerer als das zweite.
+Er liegt jetzt in Level 6; der leichtere Falltür-Raum ist in Level 2.
+
+### Abschlussmoment: ein Blatt über der Karte, einmal pro Welt
+Nach dem ersten Abschluss eines Abschlusslevels fliegen die Sterne an, dann
+erscheint ein Blatt: „Welt geschafft!“, Name, Sterne, „Die nächste Welt ist
+offen“, ein Button zur Weltkarte. Nach Welt 3: „Alle Welten geschafft!“.
+**Grund:** Der Auftrag will einen Moment, keinen Screen. Es gibt dafür
+keinen Ton und keine eigene Grafik (Slot `world_done`, siehe
+`SOUND_SLOTS.md`).
+
+### Die Formregeln haben in Welt 2 und 3 rund 60 Umbauten erzwungen
+Welt 3 hat viele kleine Räume; fast jede schlichte Form gab es in Welt 1
+oder 2 schon. `tools/dev/shape_check.py` prüft G1, S1 und S2 in Sekunden
+ohne Solver. Die Schwellen sind unverändert.

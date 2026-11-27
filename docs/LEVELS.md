@@ -3,7 +3,7 @@
 Erzeugt von `tools/solver/make_levels_md.py` aus den Manifesten und den
 Solver-Kennzahlen. Nicht von Hand ändern. Pro Raum: Ideenzeile, `par`
 (Echos der Minimallösung), Länge der Minimallösung in Aktionen, Mechaniken.
-Stand: 13 Level, 41 Räume.
+Stand: 39 Level, 123 Räume.
 
 ## Welt 1 — Notizbuch
 
@@ -140,3 +140,275 @@ Tropfen: Raum 5 (kostet 5 Aktionen mehr).
 | 3 | Unter der Leiter fehlen zwei Sprossen. | 2 | 8 | leiter, mehrfach |
 
 Tropfen: Raum 3 (kostet 6 Aktionen mehr).
+
+## Welt 2 — Wüste
+
+13 Level, 41 Räume.
+
+### w02_01 — Treibsand
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Sand trägt nichts: erst ein Echo darin macht ihn zu Boden. | 1 | 7 | sand |
+| 2 | Diesmal nicht füllen: der Sand ist deine Falltür nach unten. | 1 | 7 | sand |
+| 3 | Die Leiter führt hinauf, aber oben liegt Sand statt Boden. | 1 | 8 | leiter, sand |
+
+Tropfen: Raum 3 (kostet 3 Aktionen mehr). Geheimer Ausgang: Raum 2.
+
+### w02_02 — Felsbrocken
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Ein Stoß genügt: der Brocken rollt und fällt, bis ihn etwas aufhält. | 1 | 8 | boulder |
+| 2 | Fülle die flache Grube, damit der Brocken die tiefe erreicht. | 1 | 10 | boulder, saugen |
+| 3 | Der Brocken öffnet die Falltür: folge ihm in die Tiefe. | 1 | 8 | boulder, platte |
+
+Tropfen: Raum 2 (kostet 2 Aktionen mehr).
+
+### w02_03 — Dornen
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Durch Dornen läufst du hindurch, aber nichts darf hineinfallen. | 1 | 7 | spikes |
+| 2 | Der Brocken versperrt den Gang: stoß ihn in die Dornen, sie zerbrechen ihn. | 1 | 7 | boulder, spikes |
+| 3 | Zwei Sandfelder: unter dem einen warten Dornen, das andere ist der Weg nach unten. | 2 | 8 | mehrfach, sand, spikes |
+
+Tropfen: Raum 1 (kostet 2 Aktionen mehr).
+
+### w02_04 — Wüstenwind
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Der Wind trägt jeden Wurf eine Zelle weiter: ziele davor. | 1 | 6 | wind |
+| 2 | Gegenwind: stell dich selbst in den Weg, dann bleibt das Echo, wo du es hinwirfst. | 1 | 7 | wind |
+| 3 | Der Wind entscheidet, welches Sandfeld sich füllt. | 2 | 8 | mehrfach, sand, wind |
+
+Tropfen: Raum 2 (kostet 4 Aktionen mehr).
+
+### w02_05 — Waage
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Ein Echo auf der einen Schale hebt die andere, und dich mit ihr. | 1 | 6 | waage |
+| 2 | Diesmal bist du das Gewicht: deine Schale sinkt und bringt dich nach unten. | 1 | 10 | waage |
+| 3 | Der Brocken ist das Gewicht: er bleibt in der gesenkten Schale liegen. | 1 | 10 | boulder, saugen, waage |
+
+Tropfen: Raum 2 (kostet 6 Aktionen mehr).
+
+### w02_06 — Geröll
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Zwei Echos reichen nicht bis zur hohen Kante: roll erst den Brocken hin, er ist die dritte Stufe. | 2 | 7 | boulder, mehrfach |
+| 2 | Der Brocken steht im Weg: lass ihn im Sand versinken, bevor du den Sand füllst. | 1 | 8 | boulder, sand |
+| 3 | Der Brocken liegt oben: nur er erreicht die Platte unter dem Überhang. | 1 | 10 | boulder, leiter, platte |
+
+Tropfen: Raum 3 (kostet 4 Aktionen mehr).
+
+### w02_07 — Flugsand
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Rückenwind: ziele vor die Schale, damit das Echo auf ihr landet. | 1 | 7 | waage, wind |
+| 2 | Gegenwind über Dornen: stell dich hinein, dann hält dein Echo stand. | 1 | 8 | spikes, wind |
+| 3 | Der Wind weht das erste Echo in die Mulde: stell dich hinein, dann bleibt das zweite stehen. | 2 | 5 | mehrfach, wind |
+
+Tropfen: Raum 3 (kostet 2 Aktionen mehr).
+
+### w02_08 — Gleichgewicht
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Die gehobene Schale ist die fehlende Sprosse unter der Leiter. | 1 | 7 | leiter, waage |
+| 2 | Die Schale versperrt den Gang: beschwere die andere, dann gehst du darunter hindurch. | 1 | 7 | waage |
+| 3 | Ein Echo als Gewicht, ein zweites als Stufe: von oben reicht dein Arm nicht zurück. | 2 | 9 | mehrfach, waage |
+
+Tropfen: Raum 3 (kostet 2 Aktionen mehr).
+
+### w02_09 — Oase
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Die Pfütze füllst du, durch den Sand fällst du: jedes Loch will etwas anderes. | 1 | 9 | pfuetze, sand |
+| 2 | Von der Leiter aus trägt der Wind dein Echo in die Pfütze. | 1 | 9 | leiter, pfuetze, wind |
+| 3 | Durch die Dornen kommst du, über die Pfütze nicht: füllen, dann erst die Stufe. | 2 | 12 | mehrfach, pfuetze, spikes |
+
+Tropfen: Raum 2 (kostet 2 Aktionen mehr).
+
+### w02_10 — Karawane
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Unter dem Sand ist Platz für ein Echo: so kommst du hindurch und holst es wieder. | 1 | 10 | boulder, leiter, sand, saugen |
+| 2 | Rückenwind über die Platte hinweg: von hinten trägt der Wind dein Echo zurück auf sie. | 1 | 8 | platte, wind |
+| 3 | Ein Echo hebt dich auf den Sims, das zweite bleibt für die Pfütze dort oben. | 2 | 9 | mehrfach, pfuetze, waage |
+
+Tropfen: Raum 3 (kostet 2 Aktionen mehr).
+
+### w02_11 — Fata Morgana
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Wer den Sand füllt, dem fehlt unten ein Echo: der Turm steht dort in einem Loch. | 2 | 8 | mehrfach, sand |
+| 2 | Die Wand ist nur Sand: geh hindurch, und wirf nichts hinein. | 1 | 7 | sand |
+| 3 | Drei Löcher im Boden: eines tötet, eines führt in die Dornen, eines ist der Weg. | 2 | 9 | mehrfach, pfuetze, sand, spikes |
+
+Tropfen: Raum 1 (kostet 2 Aktionen mehr).
+
+### w02_12 — Der Sandsturm (Abschlusslevel)
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Gegenwind: wirf über den Sand hinaus, und stell dich für die Stufe selbst in den Wind. | 2 | 9 | mehrfach, sand, wind |
+| 2 | Der Wind verlängert deinen Arm: über die Pfützen hinweg bis auf die Platte. | 1 | 8 | pfuetze, platte, wind |
+| 3 | Eine Treppe gegen den Wind: jede Stufe hält nur, wenn hinter ihr schon etwas steht. | 3 | 10 | mehrfach, wind |
+| 4 | Die eine Schale hängt tief im Brunnen: lass dein Echo hineinfallen. | 1 | 7 | waage, wind |
+| 5 | Brocken, Schale, Leiter, Sand: der Wind hält dein Echo an der Leiter fest. | 1 | 11 | boulder, leiter, sand, saugen, waage, wind |
+
+Tropfen: Raum 4 (kostet 2 Aktionen mehr).
+
+### w02_13 — Spuren im Sand (Bonuslevel)
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Stoß den Brocken nie in die Dornen: steig über ihn hinweg und schieb von der anderen Seite. | 1 | 12 | boulder, saugen, spikes |
+| 2 | Der Brocken rollt über die Platte hinweg: stell ihm vorher ein Echo in den Weg. | 1 | 10 | boulder, platte |
+| 3 | Fülle den Sand, bevor du den Block darüberschiebst: er muss bis auf die Platte. | 1 | 7 | block, platte, sand |
+
+Tropfen: Raum 3 (kostet 2 Aktionen mehr).
+
+## Welt 3 — Schreibtisch
+
+13 Level, 41 Räume.
+
+### w03_01 — Nasse Tinte
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Frische Tinte ist nass: sie trägt dich erst nach zwei Schritten. | 1 | 7 | nass |
+| 2 | Auf die Platte kannst du nicht werfen: schieb das nasse Echo unter das Dach, und hol es zurück, wenn du in der Tür stehst. | 1 | 8 | nass, pfuetze, platte, saugen |
+| 3 | Zwei Punkte, zwei Aufgaben: ein Echo schiebst du unter das Dach, das andere an die Wand. | 2 | 9 | mehrfach, nass, platte, punkte |
+
+Tropfen: Raum 1 (kostet 2 Aktionen mehr).
+
+### w03_02 — Dünnes Papier
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Papier trägt dich, aber kein Echo: wirf deine Stufe erst dahinter. | 1 | 8 | papier |
+| 2 | Reiß das Papier mit Absicht ein: unten ist dein Echo erst die Stufe, dann füllt es die Pfütze. | 1 | 10 | papier, pfuetze, saugen |
+| 3 | Die Platte liegt unter dem Papier: brauch dein Echo erst als Stufe, und wirf es von oben hinab. | 1 | 10 | papier, platte, saugen |
+
+Tropfen: Raum 2 (kostet 2 Aktionen mehr). Geheimer Ausgang: Raum 2.
+
+### w03_03 — Kaffeefleck
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Am Kaffeefleck bleibt Tinte kleben: eine Brücke mitten in der Luft. | 1 | 7 | kaffee |
+| 2 | Erst klebt dein Echo als Brücke am Fleck, dann als halbe Treppe: hol es nach. | 2 | 11 | kaffee, mehrfach, pfuetze, saugen |
+| 3 | Die Platte ist eine Finte: der Fleck über ihr fängt jedes Echo ab, aber er ist die Stufe über die Tür. | 2 | 9 | kaffee, mehrfach, platte |
+
+Tropfen: Raum 1 (kostet 1 Echo mehr).
+
+### w03_04 — Schreibtischlampe
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Im Licht der Lampe trocknet Tinte sofort. | 1 | 7 | lampe, nass |
+| 2 | Im Licht wird dein Echo sofort fest: geh unter dem Dach hindurch und schieb es von der dunklen Seite. | 1 | 10 | lampe, nass, platte |
+| 3 | Im Schatten hält das Papier dein nasses Echo: schieb es ins Licht, dort bricht es durch. Unten ist es Stufe, dann Pfützenfüller. | 1 | 10 | lampe, nass, papier, pfuetze, punkte, saugen |
+
+Tropfen: Raum 3 (kostet 4 Aktionen mehr).
+
+### w03_05 — Presse
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Die Presse ist nur bei jedem zweiten Schritt ein Boden. | 1 | 7 | presse |
+| 2 | Du kommst im falschen Takt an: nur ein Wurf dreht ihn, Hin- und Herlaufen nicht. | 1 | 10 | pfuetze, presse, saugen |
+| 3 | Zwei Pressen im falschen Abstand: wirf deine Stufe von der Insel, das dreht den Takt. | 1 | 7 | pfuetze, presse |
+
+Tropfen: Raum 3 (kostet 2 Aktionen mehr).
+
+### w03_06 — Zahnlücke
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Die Lücke will ein Echo: gib es ihr, dann ist der Weg für immer frei. | 2 | 8 | mehrfach, zahnluecke |
+| 2 | Lücke und Pfütze geben nichts zurück: brauch dein Echo erst als Stufe und hol es wieder. | 2 | 11 | mehrfach, pfuetze, saugen, zahnluecke |
+| 3 | Zähl deine Tinte: der kurze Weg oben kostet zwei Echos für immer, und unten wartet noch die Pfütze. | 2 | 12 | mehrfach, pfuetze, zahnluecke |
+
+Tropfen: Raum 2 (kostet 4 Aktionen mehr).
+
+### w03_07 — Kleckse
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Tinte bleibt am Fleck kleben, ein Block nicht: er fällt auf die Platte, dein Echo ist erst Brücke, dann Stufe. | 1 | 10 | block, kaffee, platte, saugen |
+| 2 | Dein Echo am Fleck ist eine Brücke, auch für den Block: schieb ihn hinüber bis unter das Dach. | 1 | 9 | block, kaffee, pfuetze, platte |
+| 3 | Eine Treppe aus Flecken, aber nur zwei Echos: zieh die unterste Stufe nach. | 2 | 9 | kaffee, mehrfach, saugen |
+
+Tropfen: Raum 3 (kostet 2 Aktionen mehr).
+
+### w03_08 — Stempelkissen
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Auf der Leiter zählt jeder Tritt: steig eine Sprosse früher ab, sonst stimmt der Takt nicht. | 1 | 8 | leiter, pfuetze, presse |
+| 2 | Du stehst im Keller auf deinem eigenen Echo: saug es unter dir weg, die Lücke braucht es. | 1 | 10 | papier, saugen, zahnluecke |
+| 3 | Die Brücke am Fleck holst du zurück, die Lücke gibt nichts her: hol sie, bevor du springst. | 1 | 10 | kaffee, pfuetze, saugen, zahnluecke |
+
+Tropfen: Raum 1 (kostet 4 Aktionen mehr).
+
+### w03_09 — Überstunden
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Im Licht lässt sich nichts schieben: ein Echo am Fleck wirft den Schatten, den du brauchst. | 2 | 9 | kaffee, lampe, mehrfach, nass, platte |
+| 2 | Zeitzünder: nasse Tinte drückt die Platte erst, wenn sie trocken ist. Lauf über die Falltür. | 1 | 7 | nass, pfuetze, platte |
+| 3 | Im Licht zündet die Platte sofort: erst dein Schatten gibt dir die zwei Schritte. | 2 | 8 | kaffee, lampe, mehrfach, nass, pfuetze, platte |
+
+Tropfen: Raum 1 (kostet 3 Aktionen mehr).
+
+### w03_10 — Eselsohren
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Das erste Echo reißt das Papier und füllt das Loch, das zweite ist deine Stufe und danach für die Pfütze. | 2 | 10 | mehrfach, papier, pfuetze, saugen |
+| 2 | Der Block geht übers Papier, dein Echo nicht: schieb ihn bis auf die Platte unter dem Dach. | 1 | 8 | block, papier, pfuetze, platte |
+| 3 | Über das Papier bis auf die Platte: nass geschoben, bevor es trocknet und durchbricht. | 1 | 10 | nass, papier, pfuetze, platte |
+
+Tropfen: Raum 3 (kostet 4 Aktionen mehr).
+
+### w03_11 — Lochzange
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Diese Lücke ist der Boden: füll sie, und du fällst hindurch. | 2 | 9 | mehrfach, zahnluecke |
+| 2 | Dein Echo steckt in der Lücke fest: auf die Platte fällt der Block, und unten brauchst du ein zweites. | 2 | 6 | block, mehrfach, platte, zahnluecke |
+| 3 | Erst das Fenster, dann der Wurf hindurch auf die Platte: und unten wartet noch eine Stufe. | 3 | 8 | mehrfach, platte, zahnluecke |
+
+Tropfen: Raum 3 (kostet 8 Aktionen mehr).
+
+### w03_12 — Abgabetermin (Abschlusslevel)
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Hier trocknet nichts von selbst: nur unter der Lampe wird dein Echo zur Stufe. | 1 | 8 | lampe, nass |
+| 2 | Im Dunkeln bleibt dein Echo weich: hinauf kommst du nicht, aber hinüber. | 2 | 9 | lampe, mehrfach, nass |
+| 3 | Nasse Tinte bleibt auf dem Papier liegen: schieb sie hinüber ins Licht, das zweite Echo bleibt weich daneben. | 2 | 9 | lampe, mehrfach, nass, papier, pfuetze, punkte |
+| 4 | Über die Kante auf die Platte im Licht: bist du durch die Tür, hol es zurück für die Stufe unter der zweiten Lampe. | 1 | 10 | lampe, nass, platte, punkte, saugen |
+| 5 | Fernzünder: dein Schatten hält die Platte still, bis du ihn von drüben zurückholst. | 2 | 7 | kaffee, lampe, mehrfach, nass, pfuetze, platte, saugen |
+
+Tropfen: Raum 1 (kostet 2 Aktionen mehr).
+
+### w03_13 — Randnotizen (Bonuslevel)
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Die Falltür ist zwei Felder breit: stell dich auf sie, bevor du zündest. | 1 | 6 | nass, pfuetze, platte |
+| 2 | Licht über dem Papier: ohne Schatten bricht dein Echo durch, bevor es die Platte erreicht. | 2 | 9 | kaffee, lampe, mehrfach, nass, papier, pfuetze, platte |
+| 3 | Das Papier hält den Block aus, dein Echo nicht: er ist die Stufe, und über dein Echo steigst du auf ihn. | 1 | 9 | block, papier, pfuetze |
+
+Tropfen: Raum 2 (kostet 2 Aktionen mehr).
