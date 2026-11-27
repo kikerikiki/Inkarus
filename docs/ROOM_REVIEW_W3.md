@@ -60,3 +60,49 @@ kürzeste Lösung. Sechs Mechaniken sind neu in der Welt:
 nasse Tinte, Papier, Kaffeefleck, Lampe, Presse, Zahnlücke. Zahnrad,
 Sperrzone, Tintensauger und Magnet kommen nicht vor (Begründung in
 `DECISIONS.md`). Die Liste oben ist mein Urteil, kein Messwert.
+
+## Runde 5: der zweite Gedanke der verlängerten Räume (Teil A7)
+
+In Runde 4 hatte ich rund 15 Räume verlängert, damit Welt 3 über Welt 2
+liegt. Diese Regel ist entfallen. Für jeden Raum steht hier, ob die
+Verlängerung einen eigenen Gedanken hatte. Wo nicht, ist der Raum wieder kurz.
+
+| Raum (Stand Runde 4) | Zweiter Gedanke | Entscheidung |
+|---|---|---|
+| w03_01_02 Tür selbst aufhalten und Echo zurückholen | Ein Griff aus Welt 1, hier nur angehängt. | Zurückgebaut: nur noch „schieb das nasse Echo unter das Dach“. Der Raum trägt jetzt die Karte „Nass auf der Platte“. |
+| w03_01_03 Zwei Punkte, zwei Aufgaben | Ja: Die zwei Echos brauchen verschiedene Schubrichtungen, und man muss wählen, welches wohin gehört. | Bleibt. |
+| w03_02_02 Stufe, danach Pfütze füllen | Nein, dieselbe Tinte noch einmal ohne Entscheidung. | Zurückgebaut. |
+| w03_02_03 Erst Stufe, dann von oben aufs Papier | Ja, es ist der einzige Gedanke des Raums: Das Echo, das unten Stufe ist, muss von oben hinab. | Bleibt. |
+| w03_03_02 Brücke am Fleck, dann halbe Treppe | Nein, die Brücke war Raum 1 noch einmal. | Zurückgebaut auf „der Fleck spart eine Stufe“. |
+| w03_04_03 Durchs Papier, Stufe, Pfütze | Nein. | Zurückgebaut, die Pfütze ist weg. |
+| w03_06_02 Stufe, holen, Lücke, Pfütze | Nein, die Pfütze war nur ein zweiter Abnehmer. | Zurückgebaut auf Stufe, holen, Lücke. |
+| w03_07_01 Block durch den Fleck, Brücke, Stufe | Nein, die Stufe war angehängt. | Zurückgebaut. |
+| w03_10_01 Papier füllen, Stufe, Pfütze | Nein. | Zurückgebaut: zwei Echos, eines füllt das Loch im Papier, eines ist die Stufe. |
+| w03_11_02 Lücke unter dem Block, unten zweite Stufe | Nein. | Zurückgebaut. |
+| w03_11_03 Fenster, Wurf hindurch, unten Stufe | Nein. | Zurückgebaut auf zwei Echos. |
+| w03_12_03, w03_12_04 (altes Abschlusslevel) | – | Das Abschlusslevel ist in Runde 5 ganz neu gebaut. |
+
+Außerdem in Runde 5 ersetzt: **w03_08_01** („Auf der Leiter zählt jeder
+Tritt“). Seit die Presse zeigt, was der nächste Schritt bringt, blieb von
+dem Raum nichts als Zählen. An seiner Stelle steht „Zeitzünder durchs
+Fenster“. Die übrigen Presse-Räume (w03_05_02, w03_05_03) habe ich behalten:
+Ihr Gedanke ist nicht das Zählen, sondern dass nur Werfen und Zurückholen
+den Takt drehen, Hin- und Herlaufen nicht.
+
+## Runde 5: das neue Abschlusslevel
+
+| Raum | Einsicht | Gegen die Gewohnheit |
+|---|---|---|
+| 1 | Nasse Tinte bleibt auf dem Papier liegen: schieb sie hinüber ins Licht, das zweite Echo bleibt weich daneben. | Ein Echo, auf das man nicht steigen kann, absichtlich neben die Stufe legen. |
+| 2 | Im Dunkeln bleibt dein Echo weich: hinauf kommst du nicht, aber hinüber. | – |
+| 3 | Im Licht bleibt dein Echo stecken: wirf erst deinen Schatten an den Fleck, dann schieb das zweite hindurch. | Der erste Wurf geht scheinbar ins Leere, an die Decke. |
+| 4 | Jeder Wurf und jedes Zurückholen dreht den Takt: hol dein Echo auf der Insel und wirf es gleich voraus. | Das Echo nach vorn werfen, bevor man dort ist. Hier liegt der Fetzen; er kostet zwei Echos für immer. |
+| 5 | Dein Schatten hält die Platte still. Hol ihn von drüben zurück, lass das Echo im Licht trocknen, gib der Lücke eines und dem Licht ein letztes. | Etwas zurückholen, um etwas auszulösen; und am Ende drei Echos nicht zurückholen. |
+
+Raum 5 ist ohne ein im Lampenlicht getrocknetes, zurückgelassenes Echo
+nicht lösbar (`check_rooms`, Regel A4). Inky geht mit drei von drei Echos
+weniger hinaus, blasser als in jedem anderen Raum.
+
+**Schwäche:** Nach dem Solver-Wert steigen die Räume (45, 49, 52, 54, 71),
+aber der Sprung zu Raum 5 ist groß, und Raum 1 und 2 teilen sich einen
+Gedanken (weich neben fest).

@@ -163,11 +163,14 @@ func _draw_paper() -> void:
 			j += 1
 		var xa := float(i) * cs + 1.0
 		var xb := float(j) * cs - 1.0
-		draw_rect(Rect2(xa, 2, xb - xa, 9), PAPER)
-		_line(Vector2(xa, 2), Vector2(xb, 2), Color(ink, 0.85), 2.0, 5 + i)
-		_line(Vector2(xa, 11), Vector2(xb, 11), Color(ink, 0.5), 1.4, 9 + i)
+		draw_rect(Rect2(xa + 2, 5, xb - xa, 13), Color(0, 0, 0, 0.12))
+		draw_rect(Rect2(xa, 2, xb - xa, 13), PAPER)
+		_line(Vector2(xa, 2), Vector2(xb, 2), ink, 2.8, 5 + i)
+		_line(Vector2(xa, 15), Vector2(xb, 15), Color(ink, 0.8), 2.0, 9 + i)
+		draw_line(Vector2(xa, 2), Vector2(xa, 15), ink, 2.0, true)
+		draw_line(Vector2(xb, 2), Vector2(xb, 15), ink, 2.0, true)
 		var k := xa + 10.0
 		while k < xb - 6.0:
-			draw_line(Vector2(k, 5), Vector2(k + 8.0, 5), Color(0.45, 0.55, 0.75, 0.5), 1.0)
+			draw_line(Vector2(k, 8.5), Vector2(k + 8.0, 8.5), Color(0.35, 0.48, 0.75, 0.7), 1.6)
 			k += 16.0
 		i = j

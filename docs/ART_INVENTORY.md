@@ -258,3 +258,37 @@ Gerät.
   wäre der bessere Moment.
 - **Kartensymbole** für die zwölf neuen Erklärkarten sind wie die alten mit
   ein paar Strichen gezeichnet.
+
+## Runde 5: die 14 Bilder der Geschichte (liefert Kiki)
+
+Format hochkant, Richtwert 1080 x 1500 px (das Bild steht über einer
+Textzeile; die Szene skaliert es eingepasst). Solange eine Datei fehlt, zeigt
+`StorySequence` ein leeres Blatt mit der Beschreibung als Notiz. Kein Bild
+ist erfunden.
+
+| Datei | Folge | Bild | Textzeile |
+|---|---|---|---|
+| `game/textures/story/intro/01.png` | intro | Leere Heftseite, ein Tintenklecks fällt | Am Anfang war ein Klecks. |
+| `game/textures/story/intro/02.png` | intro | Der Klecks wird zu einem kleinen Ritter | Jemand machte einen Ritter daraus. |
+| `game/textures/story/intro/03.png` | intro | Der Ritter vor der Risskante der fehlenden Seite | Seine Geschichte hatte kein Ende. |
+| `game/textures/story/intro/04.png` | intro | Er schaut hinauf zu einem goldenen Leuchten | Aber weit oben war es hell. |
+| `game/textures/story/welt1/01.png` | welt1 | Inky am Rand des Hefts, Blick hinunter auf den Tisch | Das Heft war zu Ende. Der Weg nicht. |
+| `game/textures/story/welt1/02.png` | welt1 | Er klettert am Lesebändchen hinab | (keine) |
+| `game/textures/story/welt1/03.png` | welt1 | Er landet auf einer Postkarte mit Wüste | Unten wartete Sand. |
+| `game/textures/story/welt2/01.png` | welt2 | Ein dunkler Fleck in Helmform im Sand, Inky davor | Jemand war vor ihm hier. |
+| `game/textures/story/welt2/02.png` | welt2 | Inky blickt auf, das Leuchten ist größer | Das Licht war näher gekommen. |
+| `game/textures/story/welt2/03.png` | welt2 | Er betritt die Tischplatte, riesige Gegenstände | Und alles andere größer. |
+| `game/textures/story/finale/01.png` | finale | Inky unter der Lampe, am Schirm ein goldener Fleck in Ritterform | Der Erste war ganz hineingegangen. |
+| `game/textures/story/finale/02.png` | finale | Inky wirft ein Echo ins Licht | Inky gab nur ein Stück. |
+| `game/textures/story/finale/03.png` | finale | Das Echo trocknet zu einer beschriebenen Seite | Es trocknete. Und blieb. |
+| `game/textures/story/finale/04.png` | finale | Inky, blass, legt die Seite ins Heft | Ende. Diesmal von ihm selbst. |
+
+## Runde 5: was gezeichnet ist und was noch Sprite ist
+
+In der Engine gezeichnet (Tusche, pro Lauf ein Objekt): Leiter, Sand, Dornen,
+Papier. In der Engine gezeichnet (pro Zelle): Presse, Kaffeefleck, Lampe mit
+Lichtkegel, Zahnlücke, Waage, Pfütze, Tür und Falltür, Abgrund, Fetzen,
+Echo-Sockel, Helm-Fleck des Ersten. Weiter als Sprite aus früheren Runden:
+Radiergummi, Druckplatte, Ausgang, Block, Brocken, Riss, Zettel, Tintenfass,
+Inky und seine Echos. Bilder aller Elemente in allen drei Welt-Stilen:
+`docs/ELEMENT_SHEET.md`.

@@ -183,6 +183,7 @@ func _draw() -> void:
 		"N":
 			if _spr != null:
 				_spr.visible = not _used
+				_spr.modulate = Color(0.72, 0.84, 1.0)
 		"p":
 			if _spr != null:
 				_spr.visible = not _used
@@ -244,10 +245,14 @@ func _draw() -> void:
 				Vector2(cs * 0.84, cs * 0.6), Vector2(cs * 0.16, cs * 0.6)]), Color(ink, 0.92))
 			draw_circle(Vector2(cs * 0.5, cs * 0.66), cs * 0.1, GOLD)
 		"<", ">":
-			# Waagschale: Plattformlinie auf aktueller Höhe + Aufhängung
-			var py2 := cs * 0.5 + float(_pan_offset) * cs
-			draw_line(Vector2(4, py2), Vector2(cs - 4, py2), ink, 4.5, true)
-			draw_line(Vector2(cs * 0.5, py2), Vector2(cs * 0.5, py2 - cs * 0.4), Color(ink, 0.5), 2.0, true)
+			# Waagschale: eine flache Schale auf aktueller Höhe, an zwei
+			# Ketten aufgehängt. Sie ist der Boden der Zelle darüber.
+			var py2 := float(_pan_offset) * cs + 6.0
+			draw_colored_polygon(PackedVector2Array([Vector2(2, py2), Vector2(cs - 2, py2),
+				Vector2(cs - 12, py2 + 16), Vector2(12, py2 + 16)]), Color(ink, 0.9))
+			draw_line(Vector2(2, py2), Vector2(cs - 2, py2), ink, 4.0, true)
+			draw_line(Vector2(8, py2), Vector2(cs * 0.5, py2 - cs * 0.55), Color(ink, 0.6), 2.0, true)
+			draw_line(Vector2(cs - 8, py2), Vector2(cs * 0.5, py2 - cs * 0.55), Color(ink, 0.6), 2.0, true)
 		_:
 			pass
 

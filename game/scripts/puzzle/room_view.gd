@@ -322,9 +322,9 @@ func _fit_element(spr: Sprite2D, tex: Texture2D, kind: String, cell: Vector2i) -
 			spr.modulate = theme_res.deadly_modulate
 		"plate":
 			# flach am Zellboden
-			var sc := cs * 0.95 / ts.x
-			spr.scale = Vector2(sc, sc)
-			spr.position = center + Vector2(0, cs * 0.5 - ts.y * sc * 0.5)
+			var sc := cs * 0.98 / ts.x
+			spr.scale = Vector2(sc, sc * 1.6)
+			spr.position = center + Vector2(0, cs * 0.5 - ts.y * sc * 0.8)
 		_:
 			var sc := cs / maxf(ts.x, ts.y)
 			spr.scale = Vector2(sc, sc)
@@ -492,14 +492,9 @@ func _make_object_node(kind: String) -> Node2D:
 			spr.material = Skins.material(true)
 			n.add_child(_plinth(true))
 		"b":
-			_fit_bottom(spr, load("res://textures/quirks/MoveAbleScribblew.png") as Texture2D,
-				PuzzleGrid.CELL_SIZE * 0.4)
+			n.add_child(DrawnObject.new("block", theme_res.wall_ink))
 		"o":
-			var tex := load("res://textures/quirks/ink.png") as Texture2D
-			spr.texture = tex
-			if tex != null:
-				var sc := PuzzleGrid.CELL_SIZE * 0.85 / float(tex.get_height())
-				spr.scale = Vector2(sc, sc)
+			n.add_child(DrawnObject.new("boulder", theme_res.wall_ink))
 		"k":
 			var ktex := load("res://textures/quirks/InkEater.png") as Texture2D
 			spr.texture = ktex
@@ -512,6 +507,38 @@ func _make_object_node(kind: String) -> Node2D:
 		mark.wet = kind == "w"
 		n.add_child(mark)
 	return n
+
+## Schiebeblock und Felsbrocken, gezeichnet (Runde 5, F1). Der Block ist
+## eine Kiste, die die Zelle füllt; der Brocken ein runder Stein. Vorher war
+## der Brocken ein Tintenklecks und sah aus wie ein Tropfen.
+class DrawnObject:
+	extends Node2D
+	var kind := "block"
+	var ink := Color(0.10, 0.09, 0.08)
+	func _init(p_kind: String, p_ink: Color) -> void:
+		kind = p_kind
+		ink = p_ink
+	func _draw() -> void:
+		var cs := PuzzleGrid.CELL_SIZE
+		if kind == "block":
+			var r := Rect2(-cs * 0.43, -cs * 0.36, cs * 0.86, cs * 0.86)
+			draw_rect(r, Color(0.80, 0.72, 0.58))
+			draw_rect(r, ink, false, 3.5)
+			draw_line(r.position + Vector2(4, 4), r.end - Vector2(4, 4), Color(ink, 0.55), 2.5, true)
+			draw_line(Vector2(r.end.x - 4, r.position.y + 4), Vector2(r.position.x + 4, r.end.y - 4),
+				Color(ink, 0.55), 2.5, true)
+		else:
+			var c := Vector2(0, cs * 0.06)
+			var pts := PackedVector2Array()
+			for i in 14:
+				var a := TAU * float(i) / 14.0
+				pts.append(c + Vector2.from_angle(a) * cs * (0.40 + 0.035 * WallPainter._hs(i, 3, 31)))
+			draw_colored_polygon(pts, Color(0.55, 0.50, 0.44))
+			pts.append(pts[0])
+			draw_polyline(pts, ink, 3.5, true)
+			draw_polyline(PackedVector2Array([c + Vector2(-cs * 0.2, -cs * 0.12), c + Vector2(-cs * 0.02, cs * 0.02),
+				c + Vector2(-cs * 0.1, cs * 0.2)]), Color(ink, 0.6), 2.0, true)
+			draw_arc(c + Vector2(cs * 0.1, -cs * 0.1), cs * 0.14, -1.2, 0.3, 8, Color(1, 1, 1, 0.45), 2.5, true)
 
 ## Figur oben bündig in der Zelle (darunter steht der Sockel).
 static func _fit_top(spr: Sprite2D, tex: Texture2D, target_h: float) -> void:
@@ -855,8 +882,9 @@ class Board:
 		var g := room.grid
 		# Platzierungspunkte: dünne, ruhige Tintenringe
 		for p in room.point_cells:
-			draw_arc(g.cell_center(p), 8.5, 0.0, TAU, 22,
-				Color(PuzzleLevelScene.COLOR_INK, 0.4), 1.8, true)
+			draw_arc(g.cell_center(p), 12.0, 0.0, TAU, 26,
+				Color(PuzzleLevelScene.COLOR_INK, 0.7), 2.6, true)
+			draw_circle(g.cell_center(p), 2.6, Color(PuzzleLevelScene.COLOR_INK, 0.6))
 		if scene.rooms.size() <= scene.room_index or scene.current_room() != room:
 			return
 		var s := scene.state

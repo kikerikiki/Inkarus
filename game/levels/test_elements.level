@@ -1,0 +1,6 @@
+# name: Elemente
+# type: normal
+# note: Dev-Level fuer docs/ELEMENT_SHEET.md, nicht Teil des Spiels (kein w*-Name)
+test_elements_01 | Jedes Element einzeln, als Lauf und neben einer Wand.
+test_elements_02 | Elemente, die einen Zustand zeigen.
+test_elements_03 | Reserve.

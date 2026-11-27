@@ -293,3 +293,100 @@ keinen Ton und keine eigene Grafik (Slot `world_done`, siehe
 Welt 3 hat viele kleine Räume; fast jede schlichte Form gab es in Welt 1
 oder 2 schon. `tools/dev/shape_check.py` prüft G1, S1 und S2 in Sekunden
 ohne Solver. Die Schwellen sind unverändert.
+
+## Runde 5 (Geschichte, Fetzen, Finale, Optik)
+
+### Abweichende Raumregeln sagen sich selbst an
+Wurfweite, Wind und Dauernass hängen an den Header-Werten des Raums, nicht
+an `note:`. `PuzzleLevelScene.rule_notes` leitet daraus die Karte ab
+(„Kurzer Arm“, „Wind nach rechts/links“, „Dauernass“), das HUD zeigt die
+Regel dauerhaft unter den Raumpunkten. **Grund:** So kann kein Raum die
+Ansage vergessen, auch kein künftiger. Die Karte erscheint, wenn sich die
+Regel gegenüber dem vorigen Raum des Levels ändert; im Abschlusslevel also
+einmal, nicht fünfmal. `wet_actions` weicht in keinem der 123 Räume ab.
+
+### Die Presse zeigt den nächsten Schritt, nicht den Takt
+Offen: gestrichelter Stempel mit Pfeilen nach unten („beim nächsten Schritt
+ist sie zu“). Zu: voller Stempel mit Pfeil nach oben. **Grund:** Der Auftrag
+will, dass niemand zählt. Die Regel selbst ist unverändert. Ersetzt wurde
+nur w03_08_01, dessen einziger Reiz das Zählen war.
+
+### Offener Boden hat Zähne
+Unter jeder offenen Zelle der untersten Reihe sitzt eine rote Zackenkante.
+Betrifft w03_03_01 und w03_05_01.
+
+### Der sechste Skin ist Petrol, nicht mehr Altgold
+Gold ist für das Licht und die Sterne reserviert. Schwellen: 0, 12, 25, 45,
+70, 100 von 117 Sternen.
+
+### `drop_extra` gibt es nur im Solver
+Der Auftrag sagt „in Solver und Regeln“. Das Spiel kennt keine Prüfung, ob
+ein Tropfen verdient ist; es zählt ihn, wenn der Raum mit ihm verlassen
+wird. Verschärft ist deshalb `solver.py` (`placement_sets`, `drop_why`) und
+damit `check_rooms`. An `puzzle_rules.gd` ändert sich nichts, die Parität
+ist unberührt.
+
+### Was „Echos an anderen Stellen“ heißt
+Verglichen werden die Mengen der Zellen, an denen im Lauf einer Lösung Tinte
+abgelegt wurde: jede kürzeste Tropfen-Lösung gegen jede kürzeste
+Hauptlösung. Ein Tropfen ist verdient, wenn er mehr Echos braucht oder wenn
+keine kürzeste Tropfen-Lösung mit denselben Ablagestellen auskommt wie eine
+Hauptlösung. 21 Tropfen sind umgebaut; die meisten liegen jetzt eine Zelle
+über dem Boden und verlangen ein Echo darunter, das man danach zurückholt.
+**Schwäche:** Das ist verdient im Sinn der Regel, aber oft derselbe Griff.
+
+### Der erste Fetzen des Spiels braucht ein Echo
+In Welt 1, Level 1 gibt es noch kein Werfen. Ein verdienter Tropfen ist
+dort nur mit einem Echo möglich; man holt ihn also erst, wenn man aus
+Level 2 zurückkommt. Das Abschlusslevel von Welt 1 hat seinen Tropfen jetzt
+in Raum 4, w01_10_03 hat dafür ein Echo mehr Budget.
+
+### Drei Fetzen-Texte liegen in einem anderen Level
+Innerhalb der Welt getauscht, damit der Text zur Mechanik passt
+(`story.json`, Feld `order`): Welt 1 Texte 6 und 7 (Radiergummi liegt in
+Level 6), Welt 2 Texte 1 und 2 (Sand liegt in Level 1), Welt 3 Texte 1 und 2
+(nasse Tinte liegt in Level 1) sowie 5 und 6 (Presse liegt in Level 5). Die
+Texte 9 bis 13 liegen an ihrem Platz. Im Reiter „Geschichte“ stehen sie in
+der Reihenfolge der Texte, nicht der Level.
+
+### Gesehene Bildfolgen stehen bei den Notizen im Spielstand
+Schlüssel `seq:<name>` im vorhandenen Notizen-Feld. **Grund:** kein neues
+Feld im Savefile, alte Spielstände bleiben lesbar.
+
+### Kamera statt größerer Zellen
+Kleine Räume füllen den Bildschirm, weil die Kamera sie vergrößert (bis
+1,7-fach, Mindestrand 22 px). Die Zellgröße bleibt 72 px; Eingaben werden
+über `to_field` zurückgerechnet. **Grund:** `PuzzleGrid.CELL_SIZE` ist eine
+Konstante, die an 31 Stellen steht; ein Maßstab pro Raum hätte jede
+Zeichenroutine berührt.
+
+### Echos stehen auf einem Sockel
+Inky ist 80 % einer Zelle hoch. Ein Echo ist dieselbe Figur auf einem
+flachen Tintensockel; zusammen füllen sie die Zelle. **Grund:** Sonst
+schwebt Inky über einem kleineren Echo, auf dem er steht.
+
+### Der letzte Raum hat eine eigene Blässe
+In w03_12_05 fällt Inkys Deckkraft bis 0,24 statt 0,35. Der Raum endet mit
+drei von drei Echos im Raum (Platte im Licht, Lücke, Stufe im Licht). Ohne
+die Sonderstufe wäre er nicht blasser als jeder Raum, den man mit vollem
+Verbrauch verlässt.
+
+### Abschluss- und Bonuslevel: was dafür umgebaut wurde
+Die Regeln A1 bis A5 in `check_rooms` verlangen: Abschlusslevel am
+schwersten in der Welt, Bonuslevel über jedem normalen Level und darunter,
+das Finale über allem. Dafür sind neu: in Welt 1 drei Räume des
+Abschlusslevels und zwei des Bonuslevels, in Welt 2 ein Raum des
+Abschlusslevels, in Welt 3 das ganze Abschlusslevel und ein Raum des
+Bonuslevels. **Schwäche:** Das Abschlusslevel von Welt 1 (Mittel 53) ist
+damit schwerer als das von Welt 2 (52,6). Verlangt war nur der Vergleich
+innerhalb der Welt.
+
+### Bonuslevel drehen keine Regel um
+Der Auftrag erlaubt es („dürfen“). Ich habe es nicht getan: Der eigene
+Papier-Look ist gebaut, eine umgedrehte Regel hätte neue Räume und neue
+Solver-Fälle gebraucht.
+
+### Kein Zeichen-Skill benutzt
+Alle Elemente sind in der Engine gezeichnet (`element_run.gd`,
+`mech_cell.gd`). Ich habe keinen Skill installiert und keine SVG-Dateien
+angelegt.

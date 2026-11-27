@@ -324,3 +324,80 @@ func _pass() -> void:
 	change_scene_to_file("res://scenes/ui/world_map.tscn")
 	await wait(0.4)
 	check(current_scene.get_node_or_null("WorldDone") == null, "Der Abschlussmoment erscheint nur einmal")
+
+	# --- Runde 5: Fetzentext am Level-Ende
+	gs.complete_level("w01_02", false, true)
+	var lvl_script: GDScript = load("res://scripts/puzzle/puzzle_level.gd")
+	var story_cls: GDScript = load("res://scripts/universally/story.gd")
+	lvl_script.next_level_path = catalog.path_for("w01_02")
+	change_scene_to_file("res://scenes/puzzle/puzzle_level.tscn")
+	await wait(0.8)
+	var lv: Node = current_scene
+	lv.hud.show_level_end("Fetzen", [true, false, true] as Array[bool], [true, false, true] as Array[bool],
+		true, false, story_cls.scrap_text("w01_02"), false)
+	await wait(0.9)
+	var scrap_label: Node = lv.hud.win_overlay.find_child("ScrapText", true, false)
+	check(scrap_label != null and scrap_label.text.contains(story_cls.scrap_text("w01_02")),
+		"Das Level-Ende zeigt den Text des Fetzens in der Zeile des dritten Sterns")
+	await snap("level_end_scrap")
+
+	# --- Reiter „Geschichte“
+	gs.set_map_pos(1, "w01_02")
+	change_scene_to_file("res://scenes/ui/world_map.tscn")
+	await wait(0.4)
+	await press(button("Notizen"), "Notizen (Geschichte)")
+	await wait(0.2)
+	var tab_btn: Control = current_scene.find_child("Tab_geschichte", true, false)
+	await press(tab_btn, "Reiter Geschichte")
+	await wait(0.3)
+	check(current_scene.find_child("Scrap_w01_02", true, false) != null
+		and current_scene.find_child("Gap_w01_03", true, false) != null,
+		"Der Reiter zeigt gefundene Fetzen und Lücken")
+	check(current_scene.find_child("Seq_intro", true, false) != null, "Gesehene Bildfolgen stehen im Reiter")
+	await snap("story_tab")
+	await press(button("Zurück"), "Geschichte zurück")
+	await wait(0.2)
+
+	# --- Geheimer Ausgang: der Abzweig zeichnet sich nach
+	map = current_scene
+	var secret_level: String = map.canvas.bonus_from
+	check(secret_level != "", "Welt 1 hat ein Level mit geheimem Ausgang")
+	check(not map.canvas.bonus_visible(), "Vor dem Fund ist der Abzweig nicht da")
+	check(map.canvas.secret_hint_visible(), "Nach dem Abschlusslevel trägt der Knoten eine Risskante")
+	await snap("map_secret_hint")
+	gs.mark_secret(1)
+	map_script.pending_result = {"id": secret_level, "before": gs.star_flags(secret_level), "secret_new": true}
+	change_scene_to_file("res://scenes/ui/world_map.tscn")
+	await wait(0.9)
+	map = current_scene
+	check(map.canvas.bonus_visible() and map.canvas.bonus_progress < 1.0, "Der Abzweig zeichnet sich mit Tinte nach")
+	await wait(2.2)
+	check(map.canvas.bonus_progress >= 1.0 and not map.canvas.secret_hint_visible(),
+		"Danach steht der Bonusknoten da, die Risskante ist weg")
+	await snap("map_bonus")
+
+	# --- Finale: Bildfolge, dann Abspann
+	for wld in [2, 3]:
+		for id2: String in catalog.path_ids(wld):
+			if id2 != catalog.boss_of(3):
+				gs.complete_level(id2, false, false)
+	var last_boss: String = catalog.boss_of(3)
+	var before3: Array = gs.star_flags(last_boss)
+	gs.complete_level(last_boss, false, false)
+	map_script.pending_result = {"id": last_boss, "before": before3}
+	change_scene_to_file("res://scenes/ui/world_map.tscn")
+	await wait(3.4)
+	map = current_scene
+	var fin: Node = map.get_node_or_null("WorldDone")
+	check(fin != null and fin.sequence == "finale", "Nach dem Finale startet die Bildfolge finale")
+	if fin != null:
+		await wait(0.5)
+		await snap("story_finale")
+		await press(fin.find_child("Skip", true, false), "Finale überspringen")
+		await wait(1.2)
+		check(map.get_node_or_null("Credits") != null, "Danach kommt der Abspann")
+		await snap("credits")
+		var okb: Control = map.find_child("CreditsOk", true, false)
+		if okb != null:
+			await press(okb, "Abspann schließen")
+			await wait(0.3)
