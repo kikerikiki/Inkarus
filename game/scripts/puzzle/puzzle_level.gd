@@ -82,6 +82,7 @@ var _undo: Array[PuzzleState] = []
 var _stars_before: Array = [false, false, false]
 
 var _announced_rules: PackedStringArray = PackedStringArray()
+var _secret_new := false
 
 func _ready() -> void:
 	var path := next_level_path if next_level_path != "" else fallback_level_path
@@ -566,6 +567,7 @@ func _room_won(event: Dictionary) -> void:
 		run_secret = true
 		SoundBank.play("secret")
 		if manifest.id.begins_with("w"):
+			_secret_new = not GameState.has_secret(LevelCatalog.world_of(manifest.id))
 			GameState.mark_secret(LevelCatalog.world_of(manifest.id))
 	if room_index + 1 >= rooms.size():
 		_finish_level()
@@ -610,7 +612,8 @@ func _leave_to_map() -> void:
 ## Nach dem Level-Ende: zurück auf die Karte, die die neuen Sterne anfliegen
 ## lässt und Inky weiterschickt.
 func _continue_to_map() -> void:
-	WorldMap.pending_result = {"id": manifest.id, "before": _stars_before}
+	WorldMap.pending_result = {"id": manifest.id, "before": _stars_before,
+		"secret_new": _secret_new}
 	SceneFade.change_scene(WorldMap.SCENE)
 
 func _open_feedback() -> void:

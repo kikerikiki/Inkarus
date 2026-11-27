@@ -356,6 +356,18 @@ func _play_result() -> void:
 		canvas.ink_hold = ""
 		canvas.ink_progress = 1.0
 		canvas.queue_redraw()
+	if bool(result.get("secret_new", false)) and canvas.bonus_visible():
+		canvas.bonus_progress = 0.0
+		canvas.queue_redraw()
+		_center_on(canvas.bonus_from, true)
+		var tb := create_tween()
+		tb.tween_method(func(v: float) -> void:
+			canvas.bonus_progress = v
+			canvas.queue_redraw(), 0.0, 1.0, 0.9)
+		await tb.finished
+		SoundBank.play("secret")
+		canvas.bonus_progress = 1.0
+		canvas.queue_redraw()
 	_busy_intro = false
 	if nxt != "" and LevelCatalog.is_unlocked(nxt):
 		walk_to(nxt)
@@ -551,6 +563,7 @@ class MapCanvas:
 	var star_override: Dictionary = {}  # id -> [3 bool], während Sterne anfliegen
 	var ink_hold := ""                  # Segment zu diesem Level zeichnet sich gerade nach
 	var ink_progress := 1.0
+	var bonus_progress := 1.0           # Abzweig zum Bonuslevel zeichnet sich nach
 	var _press := Vector2.ZERO
 	var _pressed := false
 
@@ -648,11 +661,37 @@ class MapCanvas:
 				amount = ink_progress
 			_draw_segment(a, b, i, open, amount)
 		if bonus_visible():
-			_draw_segment(points[bonus_from], points[bonus_id], 99, true, 1.0)
+			_draw_segment(points[bonus_from], points[bonus_id], 99, true, bonus_progress)
 		for id: String in points:
-			if id == bonus_id and not bonus_visible():
+			if id == bonus_id and (not bonus_visible() or bonus_progress < 1.0):
 				continue
 			_draw_node(id)
+		if secret_hint_visible():
+			_draw_tear(points[bonus_from], _radius(bonus_from))
+
+	## Leiser Hinweis (Runde 5, Teil C): Ist das Abschlusslevel geschafft und
+	## der geheime Ausgang noch nicht gefunden, hat der Knoten des Levels mit
+	## dem Ausgang eine kleine Risskante. Kein Text, kein Pfeil.
+	func secret_hint_visible() -> bool:
+		if bonus_from == "" or not points.has(bonus_from) or GameState.has_secret(world):
+			return false
+		var boss := LevelCatalog.boss_of(world)
+		return boss != "" and GameState.is_solved(boss)
+
+	func _draw_tear(p: Vector2, r: float) -> void:
+		var ink := UiKit.COLOR_INK
+		var side := 1.0 if p.x < 360.0 else -1.0
+		var a0 := (-0.5 if side > 0.0 else PI - 0.5)
+		var pts := PackedVector2Array()
+		for k in 7:
+			var ang := a0 + 1.0 * float(k) / 6.0
+			var rr := r + (2.0 if k % 2 == 0 else 11.0)
+			pts.append(p + Vector2.from_angle(ang) * rr)
+		for k in 7:
+			var ang2 := a0 + 1.0 * float(6 - k) / 6.0
+			pts.append(p + Vector2.from_angle(ang2) * (r - 3.0))
+		draw_colored_polygon(pts, Color(0.93, 0.91, 0.86))
+		draw_polyline(pts.slice(0, 7), Color(ink, 0.75), 2.5, true)
 
 	func _curve(a: Vector2, b: Vector2, seed_i: int) -> PackedVector2Array:
 		var mid := a.lerp(b, 0.5) + Vector2(WallPainter._hs(seed_i, world, 3) * 46.0, 0)

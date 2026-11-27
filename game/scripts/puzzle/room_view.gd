@@ -570,11 +570,19 @@ class SecretHint:
 		ink = p_ink
 
 	func _draw() -> void:
+		# Eine verdächtige Stelle, kein Schild: die Zelle ist eine Spur
+		# anders schraffiert als ihre Umgebung, dazu drei Tintenspritzer.
+		var h := PuzzleGrid.CELL_SIZE * 0.5
+		var k := -h
+		while k < h:
+			draw_line(Vector2(maxf(-h, k), maxf(-h, -k)), Vector2(minf(h, k + h), minf(h, h - k)),
+				Color(ink, 0.10), 1.5, true)
+			k += 11.0
 		for i in 3:
 			var off := Vector2(WallPainter._hs(cell.x, cell.y, 40 + i),
 				WallPainter._hs(cell.x, cell.y, 50 + i)) * 14.0
-			draw_circle(off + Vector2(0, 18), 1.6 + WallPainter._h01(cell.x, cell.y, 60 + i) * 1.4,
-				Color(ink, 0.16))
+			draw_circle(off + Vector2(0, 18), 1.8 + WallPainter._h01(cell.x, cell.y, 60 + i) * 1.6,
+				Color(ink, 0.28))
 
 ## Ausgang: ParchmentOpen-Sprite in einem gezeichneten Tintenrahmen, mit
 ## dezentem Glühen, sobald er für den Player erreichbar ist, und einem
