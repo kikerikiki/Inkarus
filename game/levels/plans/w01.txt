@@ -57,7 +57,7 @@
 ##########
 == w01_03 | Tinte ist Budget | normal
 -- Zwei Echos übereinander sind ein Turm, und Inky wird blass.
-@ par 2 ink 2 note budget
+@ par 2 ink 2 note budget,letztes
 ######
 #....#
 #...E#

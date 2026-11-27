@@ -171,8 +171,6 @@ func gesture_reason(kind: String, source: Vector2i, target: Vector2i) -> String:
 	var data := scene.data
 	var state := scene.state
 	if kind == "throw":
-		if state.spent >= PuzzleRules.budget_of(data, state):
-			return "Keine Tinte – ein Echo zurückziehen"
 		if PuzzleRules.manhattan(state.player, target) > data.radius:
 			return "Zu weit"
 		if not PuzzleRules.line_of_sight(data, state, state.player, target):
@@ -209,5 +207,12 @@ func _preview() -> void:
 	var reason := "Abbrechen" if not scene.grid.in_bounds(target) \
 		else gesture_reason(gesture.intent, gesture.source, target)
 	var hint := "Loslassen: werfen" if gesture.intent == "throw" else "Loslassen: zurückholen"
+	if gesture.intent == "throw" and reason == "":
+		# Die Vorschau sagt ehrlich, was passiert. Sie verhindert nichts.
+		var outcome := PuzzleRules.throw_outcome(scene.data, scene.state, target)
+		if bool(outcome.get("dissolve", false)):
+			hint = "Das ist dein letztes Stück"
+		elif outcome.get("kind", "") == "lost":
+			hint = "Dieses Echo geht verloren"
 	scene.hud.message(reason if reason != "" else hint, false)
 	scene.redraw_board()

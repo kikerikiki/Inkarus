@@ -82,6 +82,14 @@ static func draw_symbol(ci: CanvasItem, id: String, c: Vector2, s: float,
 			for i in 3:
 				ci.draw_circle(c + Vector2((float(i) - 1.0) * h * 0.75, 0), h * 0.3,
 					Color(ink, 1.0 - 0.35 * float(i)))
+		"letztes":
+			# Inky selbst, rot gestrichelt umrandet: das letzte Stück
+			ci.draw_arc(c + Vector2(0, h * 0.1), h * 0.55, PI, TAU, 14, ink, w * 1.6, true)
+			ci.draw_line(c + Vector2(-h * 0.55, h * 0.1), c + Vector2(h * 0.55, h * 0.1), ink, w * 1.6, true)
+			var box := Rect2(c - Vector2(h * 0.9, h * 0.8), Vector2(h * 1.8, h * 1.5))
+			var q := [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]
+			for i in 4:
+				ci.draw_dashed_line(q[i], q[(i + 1) % 4], danger, w * 0.7, h * 0.3, true)
 		"undo":
 			ci.draw_arc(c, h * 0.7, -PI * 0.5, PI * 0.5, 14, ink, w, true)
 			ci.draw_line(c + Vector2(0, -h * 0.7), c + Vector2(-h * 0.7, -h * 0.7), ink, w, true)

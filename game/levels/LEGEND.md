@@ -50,7 +50,7 @@ in `tools/solver/solver.py`. **Bei Regeländerungen beide anpassen und
 | `wind` | nein | `-1`/`1`: jedes geworfene Echo driftet 1 Zelle in Windrichtung |
 | `trap` | nein | `x,y`: der naheliegende erste Zug (Mindfuck-Check im Solver) |
 | `mechanics` | nein | Komma-Liste, rein dokumentarisch |
-| `note` | nein | Erklärkarte(n) dieses Raums, IDs aus `game/data/notes.json`, mit Komma getrennt. Ein Raum mit `note` ist ein Einführungsraum und darf keine Sackgasse haben (außer `undo`, `saugen`) |
+| `note` | nein | Erklärkarte(n) dieses Raums, IDs aus `game/data/notes.json`, mit Komma getrennt. Im Einführungsraum einer Gefahr muss man an ihr sterben können (`check_rooms`, T2) |
 | `demo` | nein | `x,y`: beim ersten Betreten fällt ein Vorführ-Klecks von dieser Zelle. Reine Darstellung |
 | `hint` | nein | Textloser Gesten-Hinweis für Lehrräume: `throw x,y`, `suck x,y` oder `tap x,y`. Reine Darstellung, der Solver ignoriert ihn |
 
@@ -65,10 +65,10 @@ in `tools/solver/solver.py`. **Bei Regeländerungen beide anpassen und
 | `X` | Geheimer Ausgang (höchstens einer). Verhält sich wie `E`, ist im Spiel nicht markiert und schaltet das Bonuslevel der Welt frei. Zählt für `par` und alle Metriken nie als Lösung |
 | `*` | Tintentropfen, der Fetzen der letzten Seite (höchstens einer). Eingesammelt, wenn der Player die Zelle betritt oder hindurchfällt. Kein Einfluss auf Budget oder Regeln; Echos fallen hindurch. Zählt erst, wenn der Raum mit ihm verlassen wird |
 | `o` | Platzierungspunkt. Sobald mindestens ein `o` im Level ist, sind nur noch `o`-Zellen (und Pfützen) gültige Wurfziele |
-| `x` | tödliche Zelle (Radiergummi). Nicht begehbar, hineinfallen tötet, fallende Echos gehen verloren |
+| `x` | tödliche Zelle (Radiergummi). Begehbar: hineinlaufen und hineinfallen tötet. Echos, die hineingeworfen werden oder hineinfallen, gehen verloren (Tinte bleibt verbraucht) |
 | `P`/`Q` | Druckplatte Gruppe 1/2. Gedrückt, solange Player, Statue, Block oder Boulder darauf steht. Kein direktes Wurfziel |
 | `D`/`F` | Tür Gruppe 1/2. Fest, solange keine Platte der Gruppe gedrückt ist. Über einer Tür gehört ein Rahmen, sonst ist sie übersteigbar |
-| `~` | Pfütze. Für den Player tödlich (hineinfallen). Geworfene/fallende Tinte füllt sie dauerhaft zu festem Boden (Budget bleibt verbraucht) |
+| `~` | Pfütze. Für den Player tödlich (hineinlaufen oder hineinfallen). Geworfene/fallende Tinte füllt sie dauerhaft zu festem Boden (Budget bleibt verbraucht) |
 
 ## Nass und trocken (Header `wet: on`)
 

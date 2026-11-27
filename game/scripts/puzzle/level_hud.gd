@@ -31,6 +31,7 @@ var _feedback_tween: Tween
 var help_button: GlyphButton
 var card_box: VBoxContainer
 var rules_label: Label
+var ink_row: InkRow
 var pause_overlay: Control
 var _card_tween: Tween
 
@@ -53,6 +54,15 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 	budget_label.offset_top = 98
 	budget_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(budget_label)
+
+	# Tinte als Tropfenreihe, Inky selbst als letztes Zeichen (Runde 6, R2).
+	ink_row = InkRow.new()
+	ink_row.name = "InkRow"
+	ink_row.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	ink_row.offset_top = 196
+	ink_row.offset_bottom = 226
+	ink_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(ink_row)
 
 	# Abweichende Raumregeln (Wurfweite, Wind, Dauernass) stehen dauerhaft da.
 	rules_label = Label.new()
@@ -104,7 +114,7 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 	card_box.anchor_right = 0.5
 	card_box.offset_left = -NoteCard.CARD_SIZE.x * 0.5
 	card_box.offset_right = NoteCard.CARD_SIZE.x * 0.5
-	card_box.offset_top = 202
+	card_box.offset_top = 236
 	card_box.add_theme_constant_override("separation", 8)
 	card_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card_box.modulate.a = 0.0
@@ -167,6 +177,12 @@ func clear_message() -> void:
 
 # ---------------------------------------------------------------- Erklärkarten
 
+func set_ink(spent: int, budget: int) -> void:
+	if ink_row != null:
+		ink_row.spent = spent
+		ink_row.budget = budget
+		ink_row.queue_redraw()
+
 ## Dauerhafte Ansage abweichender Raumregeln; leer = Standard.
 func set_rules(parts: PackedStringArray) -> void:
 	rules_label.text = "  ·  ".join(parts)
@@ -188,10 +204,10 @@ func show_notes(ids: PackedStringArray) -> void:
 		card_box.modulate.a = 0.0
 		return
 	card_box.modulate.a = 0.0
-	card_box.position.y = 202 - 16
+	card_box.position.y = 236 - 16
 	_card_tween = create_tween().set_parallel(true)
 	_card_tween.tween_property(card_box, "modulate:a", 1.0, 0.18)
-	_card_tween.tween_property(card_box, "position:y", 202.0, 0.22) \
+	_card_tween.tween_property(card_box, "position:y", 236.0, 0.22) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func hide_notes() -> void:
@@ -475,3 +491,11 @@ class RoomDots:
 			var scale_f := lerpf(1.6, 1.0, _pop) if drop_found else 1.0
 			PuzzleLevelScene.draw_drop(self, dp, 10.0 * scale_f,
 				accent if drop_found else Color(ink, 0.4), drop_found)
+
+## Tintenreihe im HUD: Tropfen, am Ende Inky selbst.
+class InkRow:
+	extends Control
+	var spent := 0
+	var budget := 1
+	func _draw() -> void:
+		PuzzleLevelScene.draw_ink_row(self, size * 0.5, spent, budget, 1.7)

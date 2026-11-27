@@ -62,6 +62,16 @@ Raumregeln gesehen wird; ob die Platzhalter-Bildfolgen den Fluss stören. Die
 lokale `export_presets.cfg` ist nicht versioniert und braucht
 `permissions/vibrate=true` und `data/*.json` im `include_filter`.
 
+## Vor der Veröffentlichung
+
+- **Release-Build mit Größenmessung.** Solange getestet wird, bleibt das
+  Debug-Template (APK rund 31 MB, davon 27 MB Engine). Das Ziel heißt
+  „Spielinhalt unter 5 MB“. Vor einer Veröffentlichung ist ein Build mit
+  Release-Template fällig, dessen Größe gemessen und berichtet wird.
+- **Sperrzone, Tintenfresser, Lichtfalle** haben keine eigene
+  Todes-Animation. `check_rooms` (D1) verbietet sie in Räumen, bis sie eine
+  haben.
+
 ## Kiki muss liefern
 
 - **14 Story-Bilder** (siehe oben).

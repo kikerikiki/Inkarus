@@ -407,6 +407,7 @@ func _place_player() -> void:
 	player_sprite.modulate = Color(1, 1, 1, _ink_alpha())
 	player_sprite.scale = player_scale
 	play_anim("idle")
+	_update_tremble()
 
 ## Deterministischer Raum-Reset ohne Szenenreload: Zustand neu aus den
 ## Raumdaten, dynamische Nodes weg, fertig. Der Undo-Stapel bleibt, damit
@@ -689,8 +690,35 @@ func _ink_alpha() -> float:
 	# Im letzten Raum des Finales gibt Inky mehr von sich her als irgendwo
 	# sonst: Er geht blasser hinaus als in jedem anderen Raum (Runde 5, D).
 	if is_final_room():
-		return maxf(lerpf(1.0, 0.24, frac), 0.24)
+		return maxf(lerpf(1.0, 0.24, frac), 0.2)
+	# Runde 6, R2: Ist nur noch Inky selbst übrig, ist er fast durchsichtig.
+	if frac >= 1.0:
+		return 0.26
 	return maxf(lerpf(1.0, 0.4, frac), 0.35)
+
+## Nur noch Inky selbst übrig: der nächste Wurf löst ihn auf.
+func last_piece() -> bool:
+	return state != null and not state.dead and state.spent >= PuzzleRules.budget_of(data, state)
+
+var _tremble: Tween
+
+func stop_tremble() -> void:
+	if _tremble != null:
+		_tremble.kill()
+		_tremble = null
+	if player_sprite != null:
+		player_sprite.offset.x = 0.0
+
+func _update_tremble() -> void:
+	var want := last_piece()
+	if want and _tremble == null:
+		_tremble = create_tween().set_loops()
+		_tremble.tween_property(player_sprite, "offset:x", 5.0, 0.05)
+		_tremble.tween_property(player_sprite, "offset:x", -5.0, 0.07)
+		_tremble.tween_property(player_sprite, "offset:x", 0.0, 0.05)
+		_tremble.tween_interval(0.5)
+	elif not want:
+		stop_tremble()
 
 func is_final_room() -> bool:
 	return manifest != null and manifest.type == "boss" 		and LevelCatalog.world_of(manifest.id) == LevelCatalog.WORLD_COUNT 		and room_index == rooms.size() - 1
@@ -701,6 +729,8 @@ func is_final_room() -> bool:
 ## Ziel. Alpha 1.0..0.35, nie darunter; Tween 0.15 s.
 func _on_ink_changed(spent: int, budget: int) -> void:
 	_inkbar.update_value(spent, budget)
+	hud.set_ink(spent, budget)
+	_update_tremble()
 	var frac := 0.0 if budget <= 0 else float(spent) / float(budget)
 	var squeeze := lerpf(1.0, 0.88, frac)
 	var tw := anim.tween()
@@ -708,6 +738,34 @@ func _on_ink_changed(spent: int, budget: int) -> void:
 	tw.tween_property(player_sprite, "modulate:a", _ink_alpha(), 0.15)
 	tw.tween_property(player_sprite, "scale:x",
 		absf(player_scale.y) * squeeze * -float(_facing), 0.15)
+
+## Tintenreihe: Tropfen für die Echos, am Ende Inky selbst als kleiner Helm.
+## Ist alles hergegeben, ist der Helm rot gestrichelt umrandet: Der nächste
+## Wurf wäre er selbst.
+static func draw_ink_row(ci: CanvasItem, center: Vector2, spent: int, budget: int, k: float) -> void:
+	var n := maxi(budget, 0)
+	var step := 15.0 * k
+	var total := float(n) * step + 16.0 * k
+	var x := center.x - total * 0.5 + step * 0.5
+	for i in n:
+		var have := i < n - spent
+		draw_drop(ci, Vector2(x, center.y), 6.0 * k, COLOR_ACCENT if have else Color(COLOR_INK, 0.55), have)
+		x += step
+	var c := Vector2(x + 2.0 * k, center.y)
+	var r := 7.0 * k
+	var last := spent >= n
+	var pts := PackedVector2Array()
+	for i in 9:
+		pts.append(c + Vector2.from_angle(PI + PI * float(i) / 8.0) * r + Vector2(0, r * 0.2))
+	pts.append(c + Vector2(r, r * 0.9))
+	pts.append(c + Vector2(-r, r * 0.9))
+	ci.draw_colored_polygon(pts, Color(COLOR_INK, 0.45 if last else 0.95))
+	ci.draw_line(c + Vector2(-r * 0.55, r * 0.35), c + Vector2(r * 0.55, r * 0.35), COLOR_PAPER, 1.6 * k, true)
+	if last:
+		var box := Rect2(c - Vector2(r + 3.0 * k, r + 2.0 * k), Vector2(2.0 * r + 6.0 * k, 2.0 * r + 5.0 * k))
+		var q := [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]
+		for i in 4:
+			ci.draw_dashed_line(q[i], q[(i + 1) % 4], COLOR_DANGER, 1.6 * k, 4.0 * k, true)
 
 ## Tintentropfen-Form (Raum, HUD, Level-Ende): Spitze oben, runder Bauch.
 static func draw_drop(ci: CanvasItem, center: Vector2, r: float, color: Color,
@@ -736,31 +794,19 @@ static func draw_drop(ci: CanvasItem, center: Vector2, r: float, color: Color,
 ## ablesbar. Kein HUD-Balken oben.
 class MiniInkbar:
 	extends Node2D
-	const W := 54.0
-	const H := 13.0
-	var _frac := 1.0
-	var _frame: Texture2D
-	var _fill: Texture2D
+	## Die Tinte unter Inky als Tropfenreihe (Runde 6): ein Tropfen pro Echo,
+	## voll = noch in Inky, hohl = hergegeben. Am Ende der Reihe steht Inky
+	## selbst, anders gezeichnet: Er ist das letzte Stück.
+	var _spent := 0
+	var _budget := 1
 
 	func _ready() -> void:
-		_frame = load("res://textures/ui/inkbar.png")
-		_fill = load("res://textures/ui/inkbar_inside.png")
-		modulate = Color(1, 1, 1, 0.85)
-		queue_redraw()
+		modulate = Color(1, 1, 1, 0.9)
 
 	func update_value(spent: int, budget: int) -> void:
-		_frac = 1.0 if budget <= 0 else clampf(1.0 - float(spent) / float(budget), 0.0, 1.0)
+		_spent = spent
+		_budget = budget
 		queue_redraw()
 
 	func _draw() -> void:
-		var origin := Vector2(-W * 0.5, -H * 0.5)
-		if _frame == null or _fill == null:
-			draw_rect(Rect2(origin, Vector2(W * _frac, H)), Color(0.1, 0.09, 0.08, 0.8))
-			return
-		if _frac > 0.03:
-			var pad := Vector2(3.0, 2.5)
-			var inner_w := (W - pad.x * 2.0) * _frac
-			draw_texture_rect_region(_fill,
-				Rect2(origin + pad, Vector2(inner_w, H - pad.y * 2.0)),
-				Rect2(Vector2.ZERO, Vector2(_fill.get_width() * _frac, _fill.get_height())))
-		draw_texture_rect(_frame, Rect2(origin, Vector2(W, H)), false)
+		PuzzleLevelScene.draw_ink_row(self, Vector2.ZERO, _spent, _budget, 1.0)

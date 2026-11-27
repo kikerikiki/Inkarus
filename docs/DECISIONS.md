@@ -390,3 +390,42 @@ Solver-Fälle gebraucht.
 Alle Elemente sind in der Engine gezeichnet (`element_run.gd`,
 `mech_cell.gd`). Ich habe keinen Skill installiert und keine SVG-Dateien
 angelegt.
+
+## Runde 6 (Sterben können)
+
+### Dornen bleiben seitlich passierbar
+R1 nennt „Dornen“ in der Liste der tödlichen Zellen. Dornen waren aber nie
+gesperrt: Man läuft seit Welt 2 seitlich hindurch, nur Hineinfallen tötet,
+und genau das sagt ihre Karte. **Grund:** Seitlich tödliche Dornen machten
+acht Räume in Welt 2 unlösbar und nähmen der Mechanik ihren Witz (der Weg
+ist frei, der Sturz nicht). Die Todesart „Dornen“ gibt es über den Sturz.
+Als Frage an die Regie im Bericht zu Phase 1.
+
+### Presse und Lichtfalle: unten fest, oben tödlich
+Bei ungeradem Takt ist der Stempel unten und die Zelle fest; der Schritt
+bleibt ungültig, weil dort eine Wand ist, nicht weil er gefährlich wäre. Bei
+geradem Takt ist die Zelle offen, und wer hineingeht, wird mit diesem Schritt
+gestampft. **Grund:** So war die Regel immer; neu ist nur, dass der Schritt
+unter den offenen Stempel nicht mehr verweigert wird.
+
+### Die Wegsuche geht nie durch den Tod
+`pathfind` verwirft jeden Zwischenzustand, in dem Inky tot ist, und nimmt
+einen tödlichen Zustand nur an, wenn Inky genau auf der angetippten Zelle
+stirbt. Ein Tipp auf die Luft über einer Pfütze oder auf eine Zelle hinter
+ihr tut nichts („Kein sicherer Weg“). **Grund:** Der Tod in der Pfütze muss
+sich nach eigener Schuld anfühlen, nicht nach Fehleingabe.
+
+### Einführungsräume: der Tod ist echt
+T2 („keine Sackgasse im Einführungsraum“) ist ersetzt: Im Raum, der eine
+Gefahr einführt, muss man an ihr sterben können (`check_rooms` rechnet es
+nach), die Karte nennt den Tod, und `on_death` zeigt sie danach wieder.
+
+### Die Karte zum letzten Stück steht im Turm-Raum
+„Das letzte Stück“ hängt an w01_03_01 (zwei Echos, Budget zwei): Der dritte
+Wurf dort löst Inky auf, der Raum beginnt neu, die Karte kommt wieder. Mehr
+als ein paar Sekunden kostet der Versuch nicht.
+
+### Tintenreihe statt Balken
+Unter Inky und oben im Bild steht die Tinte als Tropfenreihe: voll = noch in
+ihm, hohl = hergegeben. Das letzte Zeichen ist Inky selbst (ein kleiner
+Helm). Ist alles hergegeben, ist der Helm blass und rot gestrichelt umrandet.

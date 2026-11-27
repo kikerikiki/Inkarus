@@ -906,7 +906,22 @@ class Board:
 					draw_line(c - Vector2(10, 10), c + Vector2(10, 10), color, 4, true)
 				if valid and gesture.intent == "throw":
 					var outcome := PuzzleRules.throw_outcome(room.data, s, target)
-					draw_arc(g.cell_center(outcome.cell), 24, 0, TAU, 30, color, 3, true)
+					var land := g.cell_center(outcome.cell)
+					if outcome.get("kind", "") == "lost":
+						# geht verloren: gestrichelter Ring mit Kreuz
+						var danger := PuzzleLevelScene.COLOR_DANGER
+						for k in 8:
+							draw_arc(land, 24, TAU * float(k) / 8.0, TAU * (float(k) + 0.55) / 8.0, 6, danger, 3, true)
+						draw_line(land - Vector2(11, 11), land + Vector2(11, 11), danger, 4, true)
+						draw_line(land + Vector2(11, -11), land + Vector2(-11, 11), danger, 4, true)
+					else:
+						draw_arc(land, 24, 0, TAU, 30, color, 3, true)
+					if bool(outcome.get("dissolve", false)):
+						# das letzte Stück: Inkys Umriss, gestrichelt
+						var me := g.cell_rect(s.player).grow(-8)
+						var q := [me.position, Vector2(me.end.x, me.position.y), me.end, Vector2(me.position.x, me.end.y)]
+						for k in 4:
+							draw_dashed_line(q[k], q[(k + 1) % 4], PuzzleLevelScene.COLOR_DANGER, 3.5, 9.0, true)
 		# Wurfziele: Ring mit Aufblüh-Animation
 		if not s.dead and not s.won and live and gesture.intent == "throw":
 			var radius := lerpf(4.5, 10.0, _bloom)

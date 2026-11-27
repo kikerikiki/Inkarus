@@ -136,8 +136,11 @@ func play(events: Array) -> Dictionary:
 				scene.update_budget_ui()
 			"drop":
 				scene.on_drop_collected()
+			"echo_lost":
+				_echo_lost(e["at"], str(e.get("why", "")))
+				await _wait(0.12)
 			"death":
-				await _death()
+				await _death(str(e.get("cause", "")))
 				return {}
 			"win":
 				won = e
@@ -301,16 +304,164 @@ func _stream_to_player(from_pos: Vector2, dur: float) -> Tween:
 			ghost.queue_free())
 	return tw
 
-func _death() -> void:
+## Todes-Animationen (Runde 6, R1/R2). Jede Todesart hat ihre eigene, kurze,
+## lesbare Bewegung; danach setzt der Raum sofort zurück. Eigene Animation
+## haben die Arten, die im Spiel vorkommen: Pfütze, Radiergummi, Dornen,
+## Presse, Abgrund und Auflösen. Alles andere zeigt die allgemeine.
+const DEATH_OWN := ["puddle", "eraser", "spikes", "press", "abyss", "dissolve"]
+
+func _death(cause: String = "") -> void:
 	var my_run := run_id
-	scene.play_anim("death")
+	var spr := scene.player_sprite
+	var node := scene.player_node
+	var base := scene.player_scale
+	var sx := signf(spr.scale.x) if spr.scale.x != 0.0 else 1.0
+	var cs := PuzzleGrid.CELL_SIZE
+	scene.stop_tremble()
 	var tw := tween()
-	tw.tween_property(scene.player_sprite, "modulate", Color(1, 0.3, 0.3, 0.6), 0.25)
+	match cause:
+		"puddle":
+			# In der Pfütze zerfließen: Inky sinkt ein, wird breit und blau.
+			tw.tween_property(spr, "scale", Vector2(absf(base.x) * 1.7 * sx, absf(base.y) * 0.12), 0.32) \
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.parallel().tween_property(node, "position:y", node.position.y + cs * 0.38, 0.32)
+			tw.parallel().tween_property(spr, "modulate", Color(0.45, 0.62, 0.9, 0.0), 0.36)
+			_ring(node.position + Vector2(0, cs * 0.3), Color(0.45, 0.62, 0.78), 0.34)
+		"eraser":
+			# Ausradiert: Strich für Strich weg, es bleiben Krümel.
+			for i in 3:
+				tw.tween_property(node, "position:x", node.position.x + (6.0 if i % 2 == 0 else -6.0), 0.05)
+				tw.parallel().tween_property(spr, "modulate:a", maxf(0.0, spr.modulate.a * (0.6 - 0.25 * float(i))), 0.05)
+			tw.tween_property(spr, "modulate:a", 0.0, 0.08)
+			_burst(node.position, Color(0.75, 0.72, 0.68), 9, cs * 0.35, 0.3, 3.0)
+		"spikes":
+			# An Dornen zerplatzen: kurz prall, dann Tropfen in alle Richtungen.
+			tw.tween_property(spr, "scale", Vector2(absf(base.x) * 1.3 * sx, absf(base.y) * 1.3), 0.07)
+			tw.tween_property(spr, "modulate:a", 0.0, 0.04)
+			tw.tween_callback(func() -> void:
+				_burst(node.position, Skins.color(), 12, cs * 0.75, 0.3, 5.0))
+			tw.tween_interval(0.24)
+		"press":
+			# Gestampft: platt auf den Boden der Zelle, ein Fleck bleibt.
+			tw.tween_property(spr, "scale", Vector2(absf(base.x) * 1.6 * sx, absf(base.y) * 0.08), 0.06)
+			tw.parallel().tween_property(node, "position:y", node.position.y + cs * 0.42, 0.06)
+			tw.tween_interval(0.16)
+			tw.tween_property(spr, "modulate:a", 0.0, 0.12)
+		"abyss":
+			# Aus dem Raum gefallen: kleiner werden und nach unten verschwinden.
+			scene.play_anim("fall")
+			tw.tween_property(node, "position:y", node.position.y + cs * 1.6, 0.3) \
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.parallel().tween_property(spr, "scale", Vector2(absf(base.x) * 0.5 * sx, absf(base.y) * 0.5), 0.3)
+			tw.parallel().tween_property(spr, "modulate:a", 0.0, 0.3)
+		"dissolve":
+			# Alles hergegeben: Inky hält einen Atemzug still, dann löst er
+			# sich von oben nach unten in Tropfen auf, die aufsteigen und
+			# verblassen. Zurück bleibt ein blasser Umriss, der nachgibt.
+			tw.tween_property(spr, "modulate:a", 0.5, 0.08)
+			tw.tween_interval(0.1)
+			tw.tween_callback(func() -> void:
+				_rise(node.position, Skins.color(), 16, cs))
+			tw.tween_property(spr, "scale", Vector2(absf(base.x) * 0.82 * sx, absf(base.y) * 1.12), 0.2)
+			tw.parallel().tween_property(spr, "modulate:a", 0.12, 0.2)
+			tw.tween_property(spr, "scale", Vector2(absf(base.x) * 0.5 * sx, absf(base.y) * 0.2), 0.22) \
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.parallel().tween_property(node, "position:y", node.position.y + cs * 0.36, 0.22)
+			tw.parallel().tween_property(spr, "modulate:a", 0.0, 0.22)
+		_:
+			scene.play_anim("death")
+			tw.tween_property(spr, "modulate", Color(1, 0.3, 0.3, 0.6), 0.25)
+	last_death = cause
 	await tw.finished
 	if my_run != run_id:
 		return
 	# Sofortiger Raum-Reset — kein Game-Over-Screen, kein Szenenreload.
 	scene.on_death()
+
+## Zuletzt gespielte Todesart (für den death_test).
+var last_death := ""
+
+## Ein Echo geht verloren (R3): es verpufft dort, wo es verschwindet.
+func _echo_lost(cell: Vector2i, why: String) -> void:
+	var at := scene.cell_pos(cell)
+	var col := Color(0.75, 0.72, 0.68) if why == "eraser" else Skins.color()
+	_burst(at, col, 7, PuzzleGrid.CELL_SIZE * 0.45, 0.26, 3.5)
+	_cross(at)
+
+func _dot(at: Vector2, col: Color, r: float) -> Node2D:
+	var d := InkDot.new()
+	d.color = col
+	d.radius = r
+	d.position = at
+	d.z_index = 25
+	scene.effects.add_child(d)
+	return d
+
+## Tropfen fliegen vom Punkt weg und verblassen.
+func _burst(at: Vector2, col: Color, count: int, reach: float, dur: float, r: float) -> void:
+	for i in count:
+		var ang := TAU * float(i) / float(count) + 0.3
+		var d := _dot(at, col, r * (0.7 + 0.6 * WallPainter._h01(i, count, 3)))
+		var tw := d.create_tween().set_parallel(true)
+		tw.tween_property(d, "position", at + Vector2.from_angle(ang) * reach * (0.6 + 0.4 * WallPainter._h01(i, 7, count)), dur) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(d, "modulate:a", 0.0, dur)
+		tw.chain().tween_callback(d.queue_free)
+
+## Tropfen steigen aus Inkys Umriss auf (Auflösen).
+func _rise(at: Vector2, col: Color, count: int, cs: float) -> void:
+	for i in count:
+		var off := Vector2((WallPainter._h01(i, 5, 11) - 0.5) * cs * 0.5,
+			(WallPainter._h01(i, 9, 13) - 0.6) * cs * 0.7)
+		var d := _dot(at + off, col, 2.5 + 2.5 * WallPainter._h01(i, 2, 17))
+		d.modulate.a = 0.85
+		var tw := d.create_tween().set_parallel(true)
+		var delay := 0.02 * float(i)
+		tw.tween_property(d, "position:y", d.position.y - cs * (0.5 + 0.6 * WallPainter._h01(i, 3, 19)), 0.5).set_delay(delay)
+		tw.tween_property(d, "position:x", d.position.x + (WallPainter._h01(i, 4, 23) - 0.5) * 18.0, 0.5).set_delay(delay)
+		tw.tween_property(d, "modulate:a", 0.0, 0.42).set_delay(delay + 0.08)
+		tw.chain().tween_callback(d.queue_free)
+
+func _ring(at: Vector2, col: Color, dur: float) -> void:
+	var ring := InkDot.new()
+	ring.color = col
+	ring.radius = 10.0
+	ring.hollow = true
+	ring.position = at
+	ring.z_index = 24
+	scene.effects.add_child(ring)
+	var tw := ring.create_tween().set_parallel(true)
+	tw.tween_property(ring, "scale", Vector2(3.4, 1.2), dur)
+	tw.tween_property(ring, "modulate:a", 0.0, dur)
+	tw.chain().tween_callback(ring.queue_free)
+
+func _cross(at: Vector2) -> void:
+	var x := InkDot.new()
+	x.color = PuzzleLevelScene.COLOR_DANGER
+	x.radius = 11.0
+	x.cross = true
+	x.position = at
+	x.z_index = 26
+	scene.effects.add_child(x)
+	var tw := x.create_tween()
+	tw.tween_interval(0.18)
+	tw.tween_property(x, "modulate:a", 0.0, 0.22)
+	tw.tween_callback(x.queue_free)
+
+class InkDot:
+	extends Node2D
+	var color := Color.BLACK
+	var radius := 3.0
+	var hollow := false
+	var cross := false
+	func _draw() -> void:
+		if cross:
+			draw_line(Vector2(-radius, -radius), Vector2(radius, radius), color, 4.0, true)
+			draw_line(Vector2(radius, -radius), Vector2(-radius, radius), color, 4.0, true)
+		elif hollow:
+			draw_arc(Vector2.ZERO, radius, 0.0, TAU, 24, color, 2.5, true)
+		else:
+			draw_circle(Vector2.ZERO, radius, color)
 
 # ---------------------------------------------------------------- Raumwechsel
 

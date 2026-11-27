@@ -36,7 +36,7 @@ Erzählt wird fast ohne Text:
 1. **Das Echo ist ein Teil von dir.** Echos entstehen sichtbar aus dem Player
    (Wurfbogen), kehren sichtbar zurück (Saugstrom), und das Budget ist am
    Player selbst ablesbar: Er wird blasser und schmaler, je mehr von ihm in
-   der Welt steckt (Alpha 1,0 bis 0,35, nie darunter).
+   der Welt steckt (Alpha 1,0 bis 0,35; ist nur noch Inky selbst übrig, 0,26, und er zittert).
 2. **Ein Raum, ein Gedanke.** Ein Raum trägt genau eine Idee, passt ohne
    Scrollen auf den Bildschirm (maximal 10×14 Zellen à 72 px) und ist in 4 bis
    12 Aktionen lösbar.
@@ -47,7 +47,9 @@ Erzählt wird fast ohne Text:
    keine Timing-Fenster.
 6. **Fehler kosten Sekunden, nie Minuten.** Undo, Checkpoint an jedem
    Raumübergang, sofortiger Raum-Reset.
-7. **Tinte ist Budget, nicht Leben.**
+7. **Tinte ist dein Körper. Gib nicht alles her.** Das Spiel verhindert
+   keinen Fehler mehr: Tödliches ist betretbar, schlechte Würfe sind
+   erlaubt, und wer ohne Tinte wirft, wirft sich selbst (Runde 6).
 
 ## Level, Räume, Checkpoints
 
@@ -103,17 +105,39 @@ Gestenentscheidung und Nachweise: [GESTURE_TEST.md](GESTURE_TEST.md).
 
 **Bewegung.** Zellweise links/rechts. Stufen von genau 1 Zelle hoch
 (Zielzelle fest, Kopffreiheit). Fallen beliebig tief, ohne Schaden. Kein
-Sprung über Lücken. Tödliche Zellen sind nicht begehbar — hineinFALLEN tötet.
+Sprung über Lücken. **Tödliche Zellen sind begehbar und töten** (Runde 6,
+R1): ungefüllte Pfütze, Radiergummi, Sperrzone, der Tintenfresser, die
+Presse und die Lichtfalle im Stempeltakt. Dornen bleiben seitlich
+passierbar und töten nur, was hineinfällt. Die Wegsuche führt nie DURCH
+Tödliches: Ein Tipp auf eine sichere Zelle, die nur über den Tod erreichbar
+wäre, tut nichts („Kein sicherer Weg“). Nur ein Tipp direkt AUF die tödliche
+Zelle (oder ein Tastenschritt) geht hinein; steht Inky nicht daneben, läuft
+er hin und macht den letzten Schritt mit.
 
 **Werfen.** Das Ziel muss frei, in Manhattan-Reichweite (Standard 3, pro Raum
 per `radius:` änderbar) und in Sichtlinie (Bresenham, Endpunkte frei) sein.
-Kein direktes Ziel: Ausgang, geheimer Ausgang, tödliche Zellen, Druckplatten
-(Echos landen dort durch Fallen), der Player selbst. Das Echo fällt vom Ziel
+Kein direktes Ziel: Ausgang, geheimer Ausgang, Druckplatten (Echos landen
+dort durch Fallen), der Player selbst. Das Echo fällt vom Ziel
 senkrecht, bis es aufliegt. Ohne `wet: on` entsteht eine tragfähige Statue.
 Mit `wet: on` entsteht zunächst ein schiebbares, nicht besteigbares Echo, das
-nach `wet_actions` Aktionen trocknet. Ein Wurf, der einen Ausgang blockieren,
-in einer tödlichen Zelle enden, aus dem Raum fallen oder auf dem Player
-landen würde, ist ungültig und wird nie angeboten.
+nach `wet_actions` Aktionen trocknet. Ein Wurf, der einen Ausgang blockieren
+oder auf dem Player landen würde, ist ungültig.
+
+**Schlechte Würfe sind erlaubt** (Runde 6, R3). Ein Echo, das auf dem
+Radiergummi oder den Dornen landet, in etwas Tödliches oder aus dem Raum
+fällt, ist verloren, und seine Tinte ist für diesen Raum verbraucht. Die
+Vorschau zeigt den Landepunkt ehrlich mit einem roten Kreuz („Dieses Echo
+geht verloren“), sie verhindert nichts. Auch ein verlorener Wurf ist eine
+Aktion und dreht den Takt.
+
+**Der letzte Wurf** (Runde 6, R2). Ein Wurf ohne verfügbare Tinte ist
+gültig: Das Echo landet, dann löst Inky sich auf. `ink` und `par` behalten
+ihre Bedeutung, der Solver wirft nie über das Budget. Ist nur noch Inky
+selbst übrig, ist er fast durchsichtig und zittert leicht, die Wurfvorschau
+umrandet ihn gestrichelt („Das ist dein letztes Stück“). Kein Dialog, keine
+Sperre. Die Tinte steht als Tropfenreihe unter Inky und oben im Bild; das
+letzte Zeichen der Reihe ist Inky selbst. Wer ohne verfügbare Tinte in den
+Tintensauger läuft, löst sich ebenfalls auf.
 
 **Zurücksaugen.** Nur in Reichweite und Sichtlinie (gleiche Regeln wie
 Werfen). Das Budget kommt vollständig zurück.
@@ -125,7 +149,7 @@ Sichtlinien, unterliegen der Schwerkraft.
 offen, solange eine Platte gedrückt ist oder jemand in der Türzelle steht.
 Türen im Boden sind Falltüren.
 
-**Pfützen.** Für den Player tödlich (hineinfallen). Ein Echo füllt sie
+**Pfützen.** Für den Player tödlich (hineinlaufen oder hineinfallen). Ein Echo füllt sie
 dauerhaft zu festem Boden; das Budget bleibt verbraucht.
 
 **Tintentropfen (`*`), der Fetzen.** Genau einer pro Level. Eingesammelt, wenn Inky die
@@ -139,9 +163,13 @@ bloßer Umweg zählt nicht (Solver: `drop_reachable`, `drop_extra`).
 normalen Level. Beendet den Raum wie `E`, schaltet das Bonuslevel der Welt
 frei. Zählt für par und Metriken nie als Lösung.
 
-**Tod.** Genau zwei Todesarten: tödliche Zelle (durch Fallen erreicht) und
-aus dem Raum fallen. 0,25 s Flackern, dann sofortiger Raum-Reset. Kein
-Game-Over-Screen. Der tödliche Zug bleibt per Undo rücknehmbar.
+**Tod.** Sterben ist ein gültiger Zug. Jede Todesart, die im Spiel vorkommt,
+hat ihre eigene kurze Animation (unter 0,6 s): in der Pfütze zerfließen,
+ausradiert werden, an Dornen zerplatzen, von der Presse gestampft, in den
+Abgrund fallen, sich auflösen. Danach sofortiger Raum-Reset, kein
+Game-Over-Screen. Der tödliche Zug bleibt per Undo rücknehmbar. Sperrzone,
+Tintenfresser und Lichtfalle haben nur die allgemeine Animation und dürfen
+in keinem Raum stehen, bis sie eine eigene haben (`check_rooms`, D1).
 
 **Schwerkraft-Auflösung.** Nach jeder Aktion bis zum Fixpunkt; Türzustände
 wirken sofort. Alle weiteren Mechaniken: `game/levels/LEGEND.md`.
@@ -184,7 +212,10 @@ Definition die Solver-Minimallösung des Raums, `ink` ist `par` oder `par+1`.
 ## Lernen
 
 Jede Mechanik und jede Falle hat einen Einführungsraum: klein, nur diese
-eine Sache, ohne Sackgasse. Beim ersten Betreten liegt eine Erklärkarte am
+eine Sache. Im Einführungsraum einer Gefahr ist der Tod angesagt und echt:
+Die Karte nennt ihn, man kann dort an ihr sterben, und nach dem ersten Tod
+kommt die Karte wieder (`check_rooms`, T2). Die frühere Regel „keine
+Sackgasse im Einführungsraum“ gilt seit Runde 6 nicht mehr. Beim ersten Betreten liegt eine Erklärkarte am
 oberen Rand (Symbol, Name, ein Satz mit höchstens 10 Wörtern). Sie
 verschwindet mit der ersten Aktion und kommt über das Fragezeichen zurück.
 Alle gesehenen Karten stehen unter „Notizen“. Wo Tinte von selbst etwas

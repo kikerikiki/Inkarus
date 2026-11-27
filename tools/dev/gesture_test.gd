@@ -130,8 +130,10 @@ func _run() -> void:
 		check(scene.state.spent == 0 and scene.state.statues.is_empty(), "Echo-to-player drag recalls exactly one echo")
 		# Budget, distance and occlusion have distinct explanations.
 		scene.state.spent = rules.budget_of(scene.data, scene.state)
+		scene.anim.last_death = ""
 		await drag(from, target)
-		check(scene.feedback.text.begins_with("Keine Tinte"), "Budget rejection explains itself")
+		await idle()
+		check(scene.anim.last_death == "dissolve", "Throwing the last piece is allowed and dissolves Inky")
 		scene.restart_level()
 		await drag(from, scene.cell_screen(Vector2i(7, 1)))
 		check(scene.feedback.text == "Zu weit", "Distance rejection explains itself")

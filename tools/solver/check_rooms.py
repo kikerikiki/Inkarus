@@ -28,8 +28,13 @@ Ueber alles
   G3  (entfallen mit Runde 5)
 Tutorial und Form (Nachtrag Runde 4)
   T1  Erklaerkarten existieren in game/data/notes.json, hoechstens 10 Woerter
-  T2  ein Raum mit Erklaerkarte hat keine Sackgasse (man kann sich nicht
-      festspielen; Tod setzt nur zurueck)
+  T2  (Runde 6) Im Einfuehrungsraum einer Gefahr ist der Tod angesagt und
+      echt: Der Raum traegt die Karte der Gefahr, und man KANN dort an ihr
+      sterben (danach kommt die Karte wieder). Die alte Regel "keine
+      Sackgasse im Einfuehrungsraum" ist entfallen.
+  D1  jede toedliche Mechanik in einem Raum hat eine eigene Todes-Animation
+      (level_animator.gd, DEATH_OWN); Sperrzone, Tintenfresser und
+      Lichtfalle haben keine und duerfen deshalb in keinem Raum stehen
   T3  jede Mechanik hat dort, wo sie zuerst vorkommt, ihre Erklaerkarte; der
       erste Tropfen ebenso; die Grundlagen stehen in Welt 1, Level 1 bis 3
   S1  zwei Raeume hintereinander haben nicht dieselbe Silhouette
@@ -74,9 +79,44 @@ NOTE_OF_MECHANIC = {
 }
 NOTES_JSON = os.path.join(levels.ROOT, "game", "data", "notes.json")
 NOTE_IDS = set()
-T2_EXEMPT = {"undo", "saugen"}
+# Karten, die eine Gefahr einfuehren: In ihrem Raum muss man sterben koennen.
+HAZARD_NOTES = {"pfuetze", "radierer", "spikes", "presse", "fresser",
+                "sperrzone", "letztes"}
+# Todesart je Zellzeichen (puzzle_rules.gd, cause_at). Fuer D1.
+CAUSE_OF_CHAR = {"~": "puddle", "x": "eraser", "^": "spikes", "z": "press",
+                 "f": "zone", "k": "eater", "L": "light", "V": "dissolve"}
+
+
+def death_own() -> set:
+    """Todesarten mit eigener Animation, direkt aus dem Animator gelesen."""
+    import re
+    src = open(os.path.join(levels.ROOT, "game", "scripts", "puzzle",
+                            "level_animator.gd"), encoding="utf-8").read()
+    m = re.search(r"const DEATH_OWN := \[([^\]]*)\]", src)
+    return set(re.findall(r'"(\w+)"', m.group(1))) if m else set()
+
+
+def can_die(text: str, rid: str) -> bool:
+    """Gibt es im Raum einen erreichbaren toedlichen Zug? (alle Aktionen,
+    auch Wuerfe ueber das Budget)"""
+    import solver
+    d = solver.parse(text, rid)
+    start = solver.start_state(d)
+    seen = {solver.key_of(start)}
+    todo = [start]
+    while todo and len(seen) < 20000:
+        state = todo.pop()
+        for _a, nxt in solver.all_actions(d, state):
+            if nxt[10]:
+                return True
+            k = solver.key_of(nxt)
+            if k not in seen:
+                seen.add(k)
+                todo.append(nxt)
+    return False
 # Mechaniken, die nur zusammen mit einer anderen etwas tun.
 G2_REQUIRES = {"lampe": {"nass"}}
+OWN = death_own()
 
 
 def main() -> int:
@@ -129,13 +169,17 @@ def main() -> int:
             for n in note_ids:
                 if n not in NOTE_IDS:
                     fail(f"{rid}: T1 unbekannte Erklaerkarte '{n}'")
-            # Ausnahmen (DECISIONS.md): Der Undo-Raum MUSS eine Sackgasse
-            # haben. Der Raum, der Zurueckholen lehrt, braucht dieselbe Tinte
-            # zweimal — wer sie beim zweiten Mal falsch ablegt und umkehrt,
-            # steht fest; das laesst sich nicht wegbauen.
-            if note_ids and not (set(note_ids) & T2_EXEMPT) and r["dead_ends"] != 0:
-                fail(f"{rid}: T2 Einfuehrungsraum hat {r['dead_ends']} Sackgassen-Zustaende "
-                     f"(man kann sich festspielen)")
+            # T2 (Runde 6): Wo eine Gefahr eingefuehrt wird, ist der Tod
+            # echt. Die Karte sagt ihn an; nach dem ersten Tod kommt sie
+            # wieder (puzzle_level.gd, on_death).
+            hazard = sorted(set(note_ids) & HAZARD_NOTES)
+            if hazard and not can_die(text, rid):
+                fail(f"{rid}: T2 fuehrt {hazard} ein, aber man kann hier nicht sterben")
+            # D1: keine toedliche Mechanik ohne eigene Todes-Animation
+            grid = "".join(ln for ln in text.splitlines() if not ln.startswith("#"))
+            for ch, cause in CAUSE_OF_CHAR.items():
+                if ch in grid and cause not in OWN:
+                    fail(f"{rid}: D1 '{ch}' toetet mit '{cause}', dafuer gibt es keine eigene Todes-Animation")
             longest = 16 if m.type == "boss" else 12
             if not 4 <= r["shortest"] <= longest:
                 fail(f"{rid}: R2 Minimalloesung {r['shortest']} Aktionen (erlaubt 4 bis {longest})")

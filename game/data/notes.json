@@ -42,6 +42,11 @@
       "text": "Jedes Echo kostet Tinte. Inky wird blass."
     },
     {
+      "id": "letztes",
+      "title": "Das letzte Stück",
+      "text": "Ohne Tinte wirfst du dich selbst: Inky löst sich auf."
+    },
+    {
       "id": "undo",
       "title": "Zurück und Neustart",
       "text": "Unten links: ein Schritt zurück. Daneben: Raum neu."
@@ -54,12 +59,12 @@
     {
       "id": "pfuetze",
       "title": "Pfütze",
-      "text": "Nicht hineinfallen. Wirf ein Echo hinein, um sie zu füllen."
+      "text": "Hineinlaufen oder hineinfallen tötet. Ein Echo füllt sie."
     },
     {
       "id": "radierer",
       "title": "Radiergummi",
-      "text": "Löscht alles, was hineinfällt. Auch dich."
+      "text": "Löscht alles, was ihn berührt: dich und jedes Echo."
     },
     {
       "id": "leiter",
@@ -139,7 +144,7 @@
     {
       "id": "presse",
       "title": "Presse",
-      "text": "Gestrichelt heißt: beim nächsten Schritt ist sie zu."
+      "text": "Gestrichelt heißt: Der nächste Schritt hinein zerdrückt dich."
     },
     {
       "id": "kaffee",
