@@ -283,3 +283,36 @@ func _pass() -> void:
 		"Inky trägt die Farbe im Level")
 	await snap("level_skin")
 	gs.settings["skin"] = "schwarz"
+
+	# --- Abschlussmoment und Weltwechsel
+	var catalog: GDScript = load("res://scripts/puzzle/level_catalog.gd")
+	var map_script: GDScript = load("res://scripts/ui/world_map.gd")
+	var boss: String = catalog.boss_of(1)
+	for id: String in catalog.path_ids(1):
+		if id != boss:
+			gs.complete_level(id, false, false)
+	var before: Array = gs.star_flags(boss)
+	gs.complete_level(boss, false, false)
+	map_script.pending_result = {"id": boss, "before": before}
+	change_scene_to_file("res://scenes/ui/world_map.tscn")
+	await wait(3.2)
+	map = current_scene
+	var done: Node = map.get_node_or_null("WorldDone")
+	check(done != null, "Nach dem Abschlusslevel erscheint der Abschlussmoment")
+	await snap("world_done")
+	if done != null:
+		await press(done.find_child("WorldDoneOk", true, false), "Abschluss: Weltkarte")
+		await wait(0.4)
+		check(map.overview, "Der Abschlussmoment führt auf die Weltkarte")
+		var wc2: Control = map.world_canvas
+		await tap_at(wc2.get_global_transform_with_canvas() * wc2.center_of(2))
+		await wait(1.6)
+		if map.overview:
+			await tap_at(wc2.get_global_transform_with_canvas() * wc2.center_of(2))
+			await wait(1.0)
+		check(not map.overview and map.world == 2, "Welt 2 ist offen und lässt sich betreten")
+		check(map.current_id == "w02_01", "Inky steht auf dem ersten Level von Welt 2")
+		await snap("map_world2")
+	change_scene_to_file("res://scenes/ui/world_map.tscn")
+	await wait(0.4)
+	check(current_scene.get_node_or_null("WorldDone") == null, "Der Abschlussmoment erscheint nur einmal")

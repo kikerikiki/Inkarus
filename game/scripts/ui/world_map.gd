@@ -361,6 +361,79 @@ func _play_result() -> void:
 		walk_to(nxt)
 	elif LevelCatalog.type_of(id) == "boss":
 		hint.text = "Welt geschafft!"
+		if not bool(before[0]):
+			_show_world_done(world)
+
+# ---------------------------------------------------------------- Abschluss
+
+## Abschlussmoment einer Welt: einmal, direkt nachdem das Abschlusslevel zum
+## ersten Mal geschafft ist. Kein eigener Screen, ein Blatt über der Karte.
+func _show_world_done(w: int) -> void:
+	if has_node("WorldDone"):
+		return
+	var last := w >= LevelCatalog.WORLD_COUNT 		or LevelCatalog.ids_for_world(w + 1).is_empty()
+	var shade := ColorRect.new()
+	shade.name = "WorldDone"
+	shade.color = Color(UiKit.COLOR_INK, 0.0)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.z_index = 20
+	add_child(shade)
+	var sheet := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = UiKit.COLOR_PAPER
+	sb.border_color = UiKit.COLOR_INK
+	sb.set_border_width_all(4)
+	sb.set_corner_radius_all(18)
+	sb.set_content_margin_all(34)
+	sheet.add_theme_stylebox_override("panel", sb)
+	sheet.anchor_left = 0.5
+	sheet.anchor_right = 0.5
+	sheet.anchor_top = 0.5
+	sheet.anchor_bottom = 0.5
+	sheet.offset_left = -300
+	sheet.offset_right = 300
+	sheet.offset_top = -250
+	sheet.offset_bottom = 250
+	shade.add_child(sheet)
+	var col := VBoxContainer.new()
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", 22)
+	sheet.add_child(col)
+	var stars := WorldInfo.stars_of(w)
+	var lines: Array = [
+		["Alle Welten geschafft!" if last else "Welt geschafft!", 40, 1.0],
+		[WorldInfo.name_of(w), 30, 0.8],
+		["%d von %d Sternen" % [stars.x, stars.y], 24, 0.7],
+	]
+	if last:
+		lines.append(["Inky ist am Ende des Schreibtischs angekommen.
+Offene Sterne und Tropfen warten noch.", 22, 0.7])
+	else:
+		lines.append(["Die nächste Welt ist offen: %s." % WorldInfo.name_of(w + 1), 24, 0.85])
+	for line: Array in lines:
+		var label := Label.new()
+		label.text = str(line[0])
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.add_theme_font_size_override("font_size", int(line[1]))
+		label.add_theme_color_override("font_color", Color(UiKit.COLOR_INK, float(line[2])))
+		col.add_child(label)
+	var ok := UiKit.button("Weltkarte" if not last else "Weiter", Vector2(260, 100), 28, true)
+	ok.name = "WorldDoneOk"
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(ok)
+	ok.pressed.connect(func() -> void:
+		shade.queue_free()
+		if not last:
+			_show_overview(true))
+	sheet.pivot_offset = Vector2(300, 250)
+	sheet.scale = Vector2(0.8, 0.8)
+	sheet.modulate.a = 0.0
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(shade, "color:a", 0.45, 0.25)
+	tw.tween_property(sheet, "modulate:a", 1.0, 0.25)
+	tw.tween_property(sheet, "scale", Vector2.ONE, 0.3) 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	SoundBank.play("world_done")
 
 func _fly_star(id: String, slot: int) -> void:
 	var star := MapCanvas.Star.new()

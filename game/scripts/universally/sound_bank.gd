@@ -34,6 +34,7 @@ const SLOTS := {
 	"star": "Ein Stern erscheint im Level-Ende",
 	"secret": "Geheimer Ausgang gefunden",
 	"ui_tap": "Button in Menüs",
+	"world_done": "Abschlusslevel einer Welt zum ersten Mal geschafft",
 }
 
 ## Regel-Ereignis -> Slot. Alles andere bleibt stumm.
@@ -47,7 +48,7 @@ const EVENT_SLOTS := {
 ## Haptik in Millisekunden pro Slot (nur die im Auftrag genannten Momente).
 const HAPTICS := {
 	"echo_land": 12, "fill": 12, "suck": 10, "death": 45, "star": 18,
-	"drop": 22, "room_clear": 16,
+	"drop": 22, "room_clear": 16, "world_done": 40,
 }
 
 var _streams: Dictionary = {}

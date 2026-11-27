@@ -120,5 +120,61 @@ static func draw_symbol(ci: CanvasItem, id: String, c: Vector2, s: float,
 		"fresser":
 			ci.draw_arc(c, h * 0.8, 0.5, TAU - 0.5, 20, danger, w, true)
 			ci.draw_circle(c + Vector2(-h * 0.1, -h * 0.35), h * 0.14, danger)
+		"sand":
+			for i in 3:
+				for j in 2:
+					ci.draw_circle(c + Vector2((float(i) - 1.0) * h * 0.6, (float(j) - 0.5) * h * 0.6),
+						h * 0.12, Color(0.78, 0.6, 0.3))
+			ci.draw_line(c + Vector2(-h, h * 0.8), c + Vector2(h, h * 0.8), ink, w, true)
+		"boulder":
+			ci.draw_circle(c, h * 0.7, ink)
+			ci.draw_line(c + Vector2(-h, h * 0.75), c + Vector2(h, h * 0.75), ink, w * 0.7, true)
+		"spikes":
+			for i in 3:
+				var x := (float(i) - 1.0) * h * 0.65
+				ci.draw_colored_polygon(PackedVector2Array([c + Vector2(x - h * 0.3, h * 0.6),
+					c + Vector2(x, -h * 0.6), c + Vector2(x + h * 0.3, h * 0.6)]), danger)
+		"wind":
+			for i in 3:
+				var y := (float(i) - 1.0) * h * 0.55
+				var len := h * (0.9 if i == 1 else 0.6)
+				ci.draw_line(c + Vector2(-len, y), c + Vector2(len * 0.6, y), accent, w, true)
+				ci.draw_polyline(PackedVector2Array([c + Vector2(len * 0.2, y - h * 0.22),
+					c + Vector2(len * 0.6, y), c + Vector2(len * 0.2, y + h * 0.22)]), accent, w, true)
+		"waage":
+			ci.draw_line(c + Vector2(0, -h * 0.8), c + Vector2(0, h * 0.8), ink, w, true)
+			ci.draw_line(c + Vector2(-h, -h * 0.5), c + Vector2(h, -h * 0.1), ink, w, true)
+			ci.draw_line(c + Vector2(-h * 1.1, -h * 0.2), c + Vector2(-h * 0.5, -h * 0.2), accent, w * 1.4, true)
+			ci.draw_line(c + Vector2(h * 0.5, h * 0.2), c + Vector2(h * 1.1, h * 0.2), accent, w * 1.4, true)
+		"nass", "dauernass":
+			ci.draw_rect(Rect2(c + Vector2(-h * 0.55, -h * 0.55), Vector2(h * 1.1, h * 1.1)),
+				Color(ink, 0.45))
+			ci.draw_rect(Rect2(c + Vector2(-h * 0.55, -h * 0.55), Vector2(h * 1.1, h * 1.1)), ink, false, w * 0.8)
+			PuzzleLevelScene.draw_drop(ci, c + Vector2(h * 0.75, h * 0.6), h * 0.3, accent, true)
+			if id == "dauernass":
+				ci.draw_line(c + Vector2(-h * 0.9, -h * 0.9), c + Vector2(-h * 0.5, -h * 0.9),
+					Color(0.9, 0.75, 0.2), w * 1.5, true)
+		"lampe":
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-h * 0.3, -h * 0.7),
+				c + Vector2(h * 0.3, -h * 0.7), c + Vector2(h * 0.8, h * 0.8), c + Vector2(-h * 0.8, h * 0.8)]),
+				Color(0.95, 0.85, 0.35, 0.55))
+			ci.draw_line(c + Vector2(-h * 0.4, -h * 0.75), c + Vector2(h * 0.4, -h * 0.75), ink, w * 1.4, true)
+		"papier":
+			ci.draw_line(c + Vector2(-h, 0), c + Vector2(-h * 0.15, 0), ink, w * 0.7, true)
+			ci.draw_line(c + Vector2(h * 0.15, 0), c + Vector2(h, 0), ink, w * 0.7, true)
+			ci.draw_polyline(PackedVector2Array([c + Vector2(-h * 0.15, 0), c + Vector2(0, h * 0.3),
+				c + Vector2(h * 0.15, 0)]), danger, w * 0.7, true)
+		"presse":
+			ci.draw_rect(Rect2(c + Vector2(-h * 0.6, -h), Vector2(h * 1.2, h * 0.9)), ink)
+			ci.draw_line(c + Vector2(-h * 0.9, h * 0.8), c + Vector2(h * 0.9, h * 0.8), ink, w, true)
+			ci.draw_polyline(PackedVector2Array([c + Vector2(-h * 0.3, h * 0.2), c + Vector2(0, h * 0.55),
+				c + Vector2(h * 0.3, h * 0.2)]), danger, w, true)
+		"kaffee":
+			ci.draw_arc(c, h * 0.65, 0.0, TAU, 24, Color(0.45, 0.28, 0.14), w * 1.5, true)
+			ci.draw_circle(c, h * 0.25, ink)
+		"zahnluecke":
+			ci.draw_rect(Rect2(c + Vector2(-h, -h * 0.6), Vector2(h * 0.7, h * 1.2)), ink)
+			ci.draw_rect(Rect2(c + Vector2(h * 0.3, -h * 0.6), Vector2(h * 0.7, h * 1.2)), ink)
+			ci.draw_rect(Rect2(c + Vector2(-h * 0.3, -h * 0.6), Vector2(h * 0.6, h * 1.2)), accent, false, w * 0.8)
 		_:
 			ci.draw_arc(c, h * 0.6, 0.0, TAU, 20, ink, w, true)
