@@ -90,7 +90,7 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 	card_box.anchor_right = 0.5
 	card_box.offset_left = -NoteCard.CARD_SIZE.x * 0.5
 	card_box.offset_right = NoteCard.CARD_SIZE.x * 0.5
-	card_box.offset_top = 172
+	card_box.offset_top = 184
 	card_box.add_theme_constant_override("separation", 8)
 	card_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card_box.modulate.a = 0.0
@@ -170,10 +170,10 @@ func show_notes(ids: PackedStringArray) -> void:
 		card_box.modulate.a = 0.0
 		return
 	card_box.modulate.a = 0.0
-	card_box.position.y = 172 - 16
+	card_box.position.y = 184 - 16
 	_card_tween = create_tween().set_parallel(true)
 	_card_tween.tween_property(card_box, "modulate:a", 1.0, 0.18)
-	_card_tween.tween_property(card_box, "position:y", 172.0, 0.22) \
+	_card_tween.tween_property(card_box, "position:y", 184.0, 0.22) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func hide_notes() -> void:

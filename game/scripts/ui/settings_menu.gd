@@ -8,6 +8,9 @@ const COLOR_PAPER := Color(0.965, 0.945, 0.905)
 const COLOR_INK := Color(0.10, 0.09, 0.08)
 const BG_TEX := "res://textures/bg/NotebookBackground.png"
 
+## Wohin "Zurück" führt (Titel oder Karte).
+static var return_scene := "res://scenes/ui/title_screen.tscn"
+
 var _confirm_armed := false
 var wipe_btn: Button
 var haptics_btn: Button
@@ -81,7 +84,7 @@ func _ready() -> void:
 
 	var back := UiKit.button("Zurück", Vector2(360, 96), 24)
 	back.pressed.connect(func() -> void:
-		SceneFade.change_scene("res://scenes/ui/title_screen.tscn"))
+		SceneFade.change_scene(return_scene))
 	box.add_child(back)
 
 func _on_wipe() -> void:

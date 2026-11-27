@@ -1,0 +1,11 @@
+{
+  "_hinweis": "Inkys Farben. Freischaltung nur über Gesamtsterne (stars). Ein Skin darf später zusätzlich `anim_dir` (eigene Sprite-Strips wie textures/player/anim) tragen — dann ist es eine andere Form, ohne dass der Code sich ändert.",
+  "skins": [
+    {"id": "schwarz", "name": "Tusche", "color": "1a1714", "stars": 0},
+    {"id": "nachtblau", "name": "Nachtblau", "color": "2148b0", "stars": 6},
+    {"id": "rot", "name": "Siegellack", "color": "b3261f", "stars": 12},
+    {"id": "gruen", "name": "Tannengrün", "color": "22763f", "stars": 20},
+    {"id": "violett", "name": "Veilchen", "color": "7a37b0", "stars": 28},
+    {"id": "gold", "name": "Altgold", "color": "a8780a", "stars": 36}
+  ]
+}

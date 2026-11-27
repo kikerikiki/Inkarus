@@ -79,6 +79,7 @@ var _has_drop := false
 var _initial_key := ""
 # Undo (E3): Zustands-Schnappschüsse vor jeder Aktion, bis zum Raumanfang.
 var _undo: Array[PuzzleState] = []
+var _stars_before: Array = [false, false, false]
 
 func _ready() -> void:
 	var path := next_level_path if next_level_path != "" else fallback_level_path
@@ -176,7 +177,7 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 	hud.menu_pressed.connect(hud.open_pause)
 	hud.leave_pressed.connect(_leave_to_map)
 	hud.help_pressed.connect(_toggle_notes)
-	hud.continue_pressed.connect(_leave_to_map)
+	hud.continue_pressed.connect(_continue_to_map)
 	hud.undo_pressed.connect(undo)
 	hud.restart_pressed.connect(restart_level)
 	hud.again_pressed.connect(replay_level)
@@ -214,7 +215,8 @@ func _build_player_sprite() -> AnimatedSprite2D:
 	var spr := AnimatedSprite2D.new()
 	var frame_h := 0.0
 	var char_h := 0.0
-	var meta_file := FileAccess.open(ANIM_DIR + "/meta.json", FileAccess.READ)
+	var anim_dir := Skins.anim_dir()
+	var meta_file := FileAccess.open(anim_dir + "/meta.json", FileAccess.READ)
 	if meta_file != null:
 		var meta: Variant = JSON.parse_string(meta_file.get_as_text())
 		if typeof(meta) == TYPE_DICTIONARY:
@@ -225,7 +227,7 @@ func _build_player_sprite() -> AnimatedSprite2D:
 			var sf := SpriteFrames.new()
 			for anim_name: String in (meta["anims"] as Dictionary):
 				var info: Dictionary = meta["anims"][anim_name]
-				var tex := load("%s/%s.png" % [ANIM_DIR, anim_name]) as Texture2D
+				var tex := load("%s/%s.png" % [anim_dir, anim_name]) as Texture2D
 				if tex == null:
 					continue
 				sf.add_animation(anim_name)
@@ -257,6 +259,7 @@ func _build_player_sprite() -> AnimatedSprite2D:
 	spr.animation_finished.connect(func() -> void:
 		if spr.animation != "death":
 			play_anim("idle"))
+	spr.material = Skins.material()
 	spr.play("idle")
 	return spr
 
@@ -557,13 +560,20 @@ func _finish_level() -> void:
 		room.exit_node.pulse()
 	SoundBank.play("level_clear")
 	var kept := GameState.star_flags(manifest.id)
+	_stars_before = kept
 	var flags := GameState.complete_level(manifest.id, run_thrifty, run_drop)
 	level_finished.emit(flags)
 	_update_hud()
 	hud.show_level_end(level_name(), flags, kept, _has_drop, run_secret)
 
 func _leave_to_map() -> void:
-	SceneFade.change_scene("res://scenes/ui/level_select.tscn")
+	SceneFade.change_scene(WorldMap.SCENE)
+
+## Nach dem Level-Ende: zurück auf die Karte, die die neuen Sterne anfliegen
+## lässt und Inky weiterschickt.
+func _continue_to_map() -> void:
+	WorldMap.pending_result = {"id": manifest.id, "before": _stars_before}
+	SceneFade.change_scene(WorldMap.SCENE)
 
 func _open_feedback() -> void:
 	var menu: Control = load("res://scenes/ui/feedback_menu.tscn").instantiate()

@@ -180,7 +180,7 @@ func _throw(from: Vector2i, to: Vector2i) -> void:
 	squash.tween_property(spr, "scale:y", base, 0.08)
 	var blob := _make_blob()
 	scene.effects.add_child(blob)
-	var trail := _make_trail(Color(PuzzleLevelScene.COLOR_INK, 0.55), 0.05, 0.1)
+	var trail := _make_trail(Color(Skins.color(), 0.6), 0.05, 0.1)
 	blob.add_child(trail)
 	var a := scene.cell_pos(from)
 	var b := scene.cell_pos(to)
@@ -223,7 +223,7 @@ func _stream_to_player(from_pos: Vector2, dur: float) -> Tween:
 	var ghost := _make_blob()
 	ghost.position = from_pos
 	scene.effects.add_child(ghost)
-	var trail := _make_trail(Color(PuzzleLevelScene.COLOR_ACCENT, 0.5), 0.03, 0.06, load(TARGET_TEX))
+	var trail := _make_trail(Color(Skins.color(), 0.55), 0.03, 0.06, load(TARGET_TEX))
 	ghost.add_child(trail)
 	var tw := tween()
 	tw.set_parallel(true)
@@ -308,6 +308,7 @@ func demo_fall(room: RoomView, cell: Vector2i) -> void:
 			break
 		end = below
 	var blob := _make_blob()
+	blob.material = null  # Probe-Klecks: Akzentblau, nicht die Skin-Farbe
 	blob.modulate = Color(PuzzleLevelScene.COLOR_ACCENT, 0.0)
 	blob.position = room.cell_center(cell)
 	scene.effects.add_child(blob)
@@ -377,4 +378,5 @@ func _make_blob() -> Sprite2D:
 	if tex != null:
 		var sc := 30.0 / float(tex.get_height())
 		blob.scale = Vector2(sc, sc)
+	blob.material = Skins.material()
 	return blob

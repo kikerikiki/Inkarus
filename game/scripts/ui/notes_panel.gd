@@ -8,7 +8,8 @@ extends Control
 signal closed
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# Im Baum gesetzt: Anker UND Abstände, sonst bleibt die Größe 0.
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
 	bg.color = Color(0.93, 0.91, 0.86, 0.98)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)

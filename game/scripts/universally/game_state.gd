@@ -22,6 +22,8 @@ var progress: Dictionary = {}
 # "1" -> true: geheimer Ausgang der Welt gefunden (Bonuslevel sichtbar)
 var secrets: Dictionary = {}
 var settings: Dictionary = DEFAULT_SETTINGS.duplicate()
+# Wo Inky auf der Karte steht: {"world": int, "level": String}
+var map_pos: Dictionary = {}
 # "pfuetze" -> true: Erklärkarte schon einmal gesehen (Notizen-Bildschirm)
 var notes: Dictionary = {}
 
@@ -108,6 +110,12 @@ func mark_secret(world: int) -> void:
 func has_secret(world: int) -> bool:
 	return secrets.has(str(world))
 
+# ---------------------------------------------------------------- Karte
+
+func set_map_pos(world: int, level_id: String) -> void:
+	map_pos = {"world": world, "level": level_id}
+	_save()
+
 # ---------------------------------------------------------------- Notizen
 
 func note_seen(id: String) -> bool:
@@ -137,6 +145,7 @@ func wipe() -> void:
 	progress = {}
 	secrets = {}
 	notes = {}
+	map_pos = {}
 	_save()
 	changed.emit()
 
@@ -147,13 +156,14 @@ func _save() -> void:
 		return
 	f.store_string(JSON.stringify({
 		"version": SAVE_VERSION, "levels": progress, "secrets": secrets,
-		"settings": settings, "notes": notes,
+		"settings": settings, "notes": notes, "map": map_pos,
 	}))
 
 func _load() -> void:
 	progress = {}
 	secrets = {}
 	notes = {}
+	map_pos = {}
 	settings = DEFAULT_SETTINGS.duplicate()
 	if not FileAccess.file_exists(save_path):
 		return
@@ -179,6 +189,10 @@ func _load() -> void:
 	if typeof(found) == TYPE_DICTIONARY:
 		for key: Variant in (found as Dictionary).keys():
 			secrets[str(key)] = true
+	var pos: Variant = root.get("map")
+	if typeof(pos) == TYPE_DICTIONARY and (pos as Dictionary).has("level"):
+		map_pos = {"world": int((pos as Dictionary).get("world", 1)),
+			"level": str((pos as Dictionary)["level"])}
 	var seen: Variant = root.get("notes")
 	if typeof(seen) == TYPE_DICTIONARY:
 		for key: Variant in (seen as Dictionary).keys():

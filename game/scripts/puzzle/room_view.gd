@@ -302,11 +302,14 @@ func _make_object_node(kind: String) -> Node2D:
 	match kind:
 		"s":
 			_fit_bottom(spr, load(STATUE_TEX) as Texture2D, PuzzleGrid.CELL_SIZE * 0.95)
+			spr.material = Skins.material()
 		"w":
 			# nasses Echo: heller HalfEcho, bläulich — trocknet sichtbar via
 			# Resync (w-Node weg, s-Node da)
+			# Nass: aufgehellte Skin-Farbe, dazu Tropfen und blauer Rand
+			# (EchoMark) — der Unterschied trägt über Form UND Helligkeit.
 			_fit_bottom(spr, load(STATUE_WET_TEX) as Texture2D, PuzzleGrid.CELL_SIZE * 0.85)
-			spr.modulate = Color(0.30, 0.65, 0.95)
+			spr.material = Skins.material(true)
 		"b":
 			_fit_bottom(spr, load("res://textures/quirks/MoveAbleScribblew.png") as Texture2D,
 				PuzzleGrid.CELL_SIZE * 0.4)
@@ -355,7 +358,7 @@ class EchoMark:
 			draw_arc(Vector2(8, -9), 8, -PI, -PI * 0.4, 10, Color.WHITE, 3, true)
 		else:
 			draw_line(Vector2(-24, 32), Vector2(24, 32), PuzzleLevelScene.COLOR_PAPER, 9, true)
-			draw_line(Vector2(-24, 32), Vector2(24, 32), PuzzleLevelScene.COLOR_INK, 4, true)
+			draw_line(Vector2(-24, 32), Vector2(24, 32), Skins.color(), 4, true)
 
 ## Tintentropfen '*': gezeichneter Tropfen im Akzentblau, der ruhig schwebt.
 ## Eingesammelt: springt kurz auf und verschwindet.

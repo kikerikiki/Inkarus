@@ -43,10 +43,11 @@ func _ready() -> void:
 
 	var play := UiKit.button("Spielen", Vector2(360, 128), 40, true)
 	play.pressed.connect(func() -> void:
-		SceneFade.change_scene("res://scenes/ui/world_select.tscn"))
+		SceneFade.change_scene(WorldMap.SCENE))
 	box.add_child(play)
 
 	var settings := UiKit.button("Einstellungen", Vector2(360, 104), 26)
 	settings.pressed.connect(func() -> void:
+		SettingsMenu.return_scene = "res://scenes/ui/title_screen.tscn"
 		SceneFade.change_scene("res://scenes/ui/settings_menu.tscn"))
 	box.add_child(settings)
