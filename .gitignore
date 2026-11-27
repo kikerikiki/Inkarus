@@ -16,3 +16,4 @@ __pycache__/
 game/levels/_drafts/
 /_*.out
 /_w5*.txt
+tools/solver/.rooms_cache.json
