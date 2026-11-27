@@ -1,0 +1,11 @@
+# name: Schreibtischlampe 1
+# par: 1
+# ink: 1
+# wet: on
+# note: lampe
+#########
+###l#####
+#E..#####
+###.....#
+###....S#
+#########

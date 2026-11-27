@@ -47,6 +47,7 @@ class Level:
     radius: int = 3
     wet_on: bool = False
     wet_actions: int = 2
+    wet_forever: bool = False  # wet: forever — trocknet nur im Lampenlicht
     wind: int = 0
     trap: tuple | None = None
     mechanics: list = field(default_factory=list)
@@ -107,7 +108,8 @@ def parse(text: str, level_id: str) -> Level:
             elif key == "radius":
                 d.radius = int(value)
             elif key == "wet":
-                d.wet_on = value == "on"
+                d.wet_on = value in ("on", "forever")
+                d.wet_forever = value == "forever"
             elif key == "wet_actions":
                 d.wet_actions = int(value)
             elif key == "wind":
@@ -512,6 +514,8 @@ def end_of_action(d: Level, w: W):
 
 
 def _dry_step(d: Level, w: W):
+    if d.wet_forever:
+        return  # Abschlusslevel Welt 3: nur die Lampe trocknet
     for cell in list(w.wet.keys()):
         w.wet[cell] -= 1
         if w.wet[cell] <= 0:

@@ -75,6 +75,8 @@ NOTE_OF_MECHANIC = {
 NOTES_JSON = os.path.join(levels.ROOT, "game", "data", "notes.json")
 NOTE_IDS = set()
 T2_EXEMPT = {"undo", "saugen"}
+# Mechaniken, die nur zusammen mit einer anderen etwas tun.
+G2_REQUIRES = {"lampe": {"nass"}}
 
 
 def main() -> int:
@@ -256,9 +258,17 @@ def main() -> int:
     for (m, i, rid, text, r) in rooms:
         mechs = set(rooms_lib.mechanics_of(text)) - {"geheim"}
         new = mechs - seen
-        if new and len(mechs) > 1:
-            fail(f"{rid}: G2 fuehrt {sorted(new)} ein, enthaelt aber auch {sorted(mechs - new)}"
-                 if len(new) == 1 else f"{rid}: G2 fuehrt mehrere Mechaniken zugleich ein: {sorted(new)}")
+        # Eine Mechanik, die ohne eine andere nichts tut, darf mit ihr
+        # zusammen eingefuehrt werden, wenn die andere schon bekannt ist
+        # (die Lampe trocknet nur nasse Tinte). Siehe DECISIONS.md.
+        allowed = set()
+        for n in new:
+            allowed |= G2_REQUIRES.get(n, set()) & seen
+        rest = mechs - new - allowed
+        if len(new) > 1:
+            fail(f"{rid}: G2 fuehrt mehrere Mechaniken zugleich ein: {sorted(new)}")
+        elif new and rest:
+            fail(f"{rid}: G2 fuehrt {sorted(new)} ein, enthaelt aber auch {sorted(rest)}")
         seen |= mechs
     # G3: Welten
     if not partial:

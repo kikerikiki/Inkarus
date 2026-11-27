@@ -39,6 +39,9 @@ def flush_level(level, rooms):
             if key == "wet":
                 out.append("# wet: on")
                 k += 1
+            elif key == "wetlock":
+                out.append("# wet: forever")
+                k += 1
             elif key == "hint":
                 out.append(f"# hint: {tokens[k + 1]} {tokens[k + 2]}")
                 k += 3

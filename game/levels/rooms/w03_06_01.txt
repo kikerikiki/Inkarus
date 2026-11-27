@@ -1,0 +1,9 @@
+# name: Zahnlücke 1
+# par: 2
+# ink: 2
+# note: zahnluecke
+########
+#..E...#
+####...#
+#S.j...#
+########

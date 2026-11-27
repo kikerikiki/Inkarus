@@ -1,0 +1,11 @@
+# name: Abgabetermin 5
+# par: 2
+# ink: 2
+# wet: forever
+########
+#l######
+#cS..DE#
+#.#D####
+#P#.####
+###~####
+########

@@ -1,0 +1,10 @@
+# name: Paritaet Nass fuer immer
+# par: 0
+# ink: 3
+# wet: forever
+#########
+#..l...E#
+#.......#
+#S..p.P.#
+####.####
+#########

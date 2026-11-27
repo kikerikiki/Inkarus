@@ -140,7 +140,7 @@ def mechanics_of(text: str) -> frozenset:
     grid = grid_of(text)
     head = header_of(text)
     mechs = {MECHANIC_OF[ch] for row in grid for ch in row if ch in MECHANIC_OF}
-    if head.get("wet") == "on":
+    if head.get("wet") in ("on", "forever"):
         mechs.add("nass")
     if head.get("wind", "0") not in ("0", ""):
         mechs.add("wind")
@@ -157,7 +157,7 @@ import os  # noqa: E402
 _HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE_PATH = os.path.join(_HERE, ".rooms_cache.json")
 # Bei jeder Aenderung an Regeln oder Kennzahlen erhoehen: verwirft den Cache.
-CACHE_VERSION = 6
+CACHE_VERSION = 7
 _cache = None
 
 

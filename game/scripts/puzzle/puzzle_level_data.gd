@@ -14,6 +14,8 @@ var par: int = 0
 var ink: int = 0
 var radius: int = 3
 var wet_on: bool = false
+## wet: forever — nasse Echos trocknen nur im Lampenlicht (Abschlusslevel Welt 3).
+var wet_forever: bool = false
 var wet_actions: int = 2
 var wind: int = 0
 var mechanics: PackedStringArray = PackedStringArray()
@@ -74,7 +76,9 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 				"par": d.par = int(value)
 				"ink": d.ink = int(value)
 				"radius": d.radius = int(value)
-				"wet": d.wet_on = value == "on"
+				"wet":
+					d.wet_on = value == "on" or value == "forever"
+					d.wet_forever = value == "forever"
 				"wet_actions": d.wet_actions = int(value)
 				"wind": d.wind = int(value)
 				"note":

@@ -288,6 +288,8 @@ static func end_of_action(data: PuzzleLevelData, s: PuzzleState, events: Array) 
 			"secret": s.player == data.secret_cell})
 
 static func _dry_step(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
+	if data.wet_forever:
+		return  # nur die Lampe trocknet
 	for cell: Vector2i in s.wet.keys():
 		s.wet[cell] -= 1
 		if s.wet[cell] <= 0:

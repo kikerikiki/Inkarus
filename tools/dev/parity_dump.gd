@@ -30,6 +30,7 @@ const LEVELS := [
 	"res://../tools/solver/parity/par_scale.txt",
 	"res://../tools/solver/parity/par_lamp.txt",
 	"res://../tools/solver/parity/par_drop.txt",
+	"res://../tools/solver/parity/par_wet_forever.txt",
 ]
 const STEPS := 80
 
