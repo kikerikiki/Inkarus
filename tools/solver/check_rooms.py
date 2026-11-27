@@ -25,7 +25,7 @@ Ueber alles
       (auch gespiegelt) sind eines zu viel
   G2  jede Mechanik wird isoliert eingefuehrt: der erste Raum, in dem sie
       vorkommt, enthaelt keine andere Mechanik
-  G3  Schwierigkeit steigt ueber die Welten deutlich (Weltmittel + 4)
+  G3  (entfallen mit Runde 5)
 Tutorial und Form (Nachtrag Runde 4)
   T1  Erklaerkarten existieren in game/data/notes.json, hoechstens 10 Woerter
   T2  ein Raum mit Erklaerkarte hat keine Sackgasse (man kann sich nicht
@@ -270,13 +270,8 @@ def main() -> int:
         elif new and rest:
             fail(f"{rid}: G2 fuehrt {sorted(new)} ein, enthaelt aber auch {sorted(rest)}")
         seen |= mechs
-    # G3: Welten
-    if not partial:
-        ws = sorted(world_means)
-        for a, b in zip(ws, ws[1:]):
-            if world_means[b] < world_means[a] + WORLD_STEP:
-                fail(f"G3 Welt {b} (Mittel {world_means[b]:.1f}) liegt nicht deutlich ueber "
-                     f"Welt {a} ({world_means[a]:.1f})")
+    # G3 (Weltmittel + 4) ist mit Runde 5 entfallen: Qualitaet schlaegt Kurve.
+    # An seiner Stelle stehen die Abschlusslevel-Regeln B1/B2 weiter unten.
 
     if report:
         print(f"{'Raum':<12} {'par':>3} {'ink':>3} {'Lae':>3} {'min':>3} {'sl':>2} {'sc':>3} "

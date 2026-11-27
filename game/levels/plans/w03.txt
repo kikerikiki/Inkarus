@@ -30,14 +30,15 @@
 #S.....###
 ###p######
 ##########
--- Reiß das Papier mit Absicht ein: unten ist dein Echo erst die Stufe, dann füllt es die Pfütze.
+-- Reiß das Papier mit Absicht ein: dein Echo fällt hindurch und ist unten deine Stufe.
 @ par 1 ink 1
 ##########
+#...######
 #S......X#
 #####p####
-#####...E#
-####..#~##
-####*.####
+####...E##
+####..####
+####..####
 ##########
 -- Die Platte liegt unter dem Papier: brauch dein Echo erst als Stufe, und wirf es von oben hinab.
 @ par 1 ink 1
@@ -54,16 +55,14 @@
 #S.....E#
 ####c####
 ####.####
--- Erst klebt dein Echo als Brücke am Fleck, dann als halbe Treppe: hol es nach.
+-- Mit dem Fleck sparst du eine Stufe: er hält dein Echo auf halber Höhe.
 @ par 2 ink 2
-##########
-######..E#
-#####..###
-####..c###
-#S.....###
-##c#######
-##~#######
-##########
+#######
+#...E.#
+#...###
+#..c###
+#S..###
+#######
 -- Die Platte ist eine Finte: der Fleck über ihr fängt jedes Echo ab, aber er ist die Stufe über die Tür.
 @ par 2 ink 2
 ##########
@@ -87,16 +86,16 @@
 ###.#..###
 #S..P..DE#
 ##########
--- Im Schatten hält das Papier dein nasses Echo: schieb es ins Licht, dort bricht es durch. Unten ist es Stufe, dann Pfützenfüller.
+-- Im Schatten hält das Papier dein nasses Echo: schieb es ins Licht, dort bricht es durch.
 @ par 1 ink 1 wet
-##########
-#....l...#
-#S.o.....#
-####pp####
-####....E#
-####..#~##
-###*..####
-##########
+#########
+#....l..#
+#S.o....#
+####pp###
+####...E#
+####..###
+####..###
+#########
 == w03_05 | Presse | normal
 -- Die Presse ist nur bei jedem zweiten Schritt ein Boden.
 @ par 1 ink 1 radius 2 note presse
@@ -132,12 +131,12 @@
 ####...#
 #S.j...#
 ########
--- Lücke und Pfütze geben nichts zurück: brauch dein Echo erst als Stufe und hol es wieder.
-@ par 2 ink 2
+-- Die Lücke gibt nichts zurück: brauch dein Echo erst als Stufe, hol es, und gib es ihr zuletzt.
+@ par 1 ink 1
 ##########
-#.....####
-#.....j.E#
-#*...##~##
+#.....#.E#
+#.....j.##
+#....#####
 #S...#####
 ##########
 -- Zähl deine Tinte: der kurze Weg oben kostet zwei Echos für immer, und unten wartet noch die Pfütze.
@@ -151,15 +150,15 @@
 ####~###
 ########
 == w03_07 | Kleckse | normal
--- Tinte bleibt am Fleck kleben, ein Block nicht: er fällt auf die Platte, dein Echo ist erst Brücke, dann Stufe.
+-- Tinte bleibt am Fleck kleben, ein Block nicht: lass ihn auf die Platte fallen.
 @ par 1 ink 1
 ##########
-######..E#
-#....#..##
-#SB..D..##
-###c######
-###.######
-###P######
+#...######
+#.....#..#
+#S.B..D.E#
+####c#####
+####.#####
+###.P.####
 ##########
 -- Dein Echo am Fleck ist eine Brücke, auch für den Block: schieb ihn hinüber bis unter das Dach.
 @ par 1 ink 1
@@ -179,15 +178,17 @@
 #..c*###
 #S...###
 ########
-== w03_08 | Stempelkissen | normal
--- Auf der Leiter zählt jeder Tritt: steig eine Sprosse früher ab, sonst stimmt der Takt nicht.
-@ par 1 ink 1
-#########
-#*H....E#
-#.H#z####
-#...~####
-#S..#####
-#########
+== w03_08 | Ablage | normal
+-- Zeitzünder durchs Fenster: erst die Lücke in der Wand, dann bleiben dir zwei Schritte.
+@ par 2 ink 2 wet
+##########
+#.#..#####
+#.j...####
+#P#S..DE##
+####D#####
+####.#####
+####~#####
+##########
 -- Du stehst im Keller auf deinem eigenen Echo: saug es unter dir weg, die Lücke braucht es.
 @ par 1 ink 1
 ##########
@@ -233,11 +234,11 @@
 ####~#####
 ##########
 == w03_10 | Eselsohren | normal
--- Das erste Echo reißt das Papier und füllt das Loch, das zweite ist deine Stufe und danach für die Pfütze.
+-- Das erste Echo reißt das Papier und füllt das Loch, erst das zweite ist deine Stufe.
 @ par 2 ink 2
 #########
-###....E#
-###..#~##
+#.....E.#
+#....####
 #S...####
 ####p####
 #########
@@ -269,26 +270,23 @@
 ####...#
 ####...#
 ########
--- Dein Echo steckt in der Lücke fest: auf die Platte fällt der Block, und unten brauchst du ein zweites.
-@ par 2 ink 2
+-- Dein Echo steckt in der Lücke fest: auf die Platte darunter fällt der Block.
+@ par 1 ink 1
 #########
 #....####
 #..SB...#
 ##D##j###
-##.E#P###
-##.######
-#..######
+##.##P###
+##..E####
 #########
--- Erst das Fenster, dann der Wurf hindurch auf die Platte: und unten wartet noch eine Stufe.
-@ par 3 ink 3
+-- Erst das Fenster, dann der Wurf hindurch: die Lücke sitzt in der Wand vor der Platte.
+@ par 2 ink 2
 ##########
 #....#...#
 #....j...#
-#.S..#P.*#
+#.S..#P..#
 ##D#######
 ##.E######
-##.#######
-#..#######
 ##########
 == w03_12 | Abgabetermin | boss
 -- Hier trocknet nichts von selbst: nur unter der Lampe wird dein Echo zur Stufe.

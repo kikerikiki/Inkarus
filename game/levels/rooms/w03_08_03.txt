@@ -1,4 +1,4 @@
-# name: Stempelkissen 3
+# name: Ablage 3
 # par: 1
 # ink: 1
 ##########
