@@ -43,7 +43,13 @@ func _ready() -> void:
 
 	var play := UiKit.button("Spielen", Vector2(360, 128), 40, true)
 	play.pressed.connect(func() -> void:
-		SceneFade.change_scene(WorldMap.SCENE))
+		# Beim ersten Start erzählt die Bildfolge „intro“, wer Inky ist.
+		if Story.seen("intro"):
+			SceneFade.change_scene(WorldMap.SCENE)
+		else:
+			StorySequence.pending = "intro"
+			StorySequence.next_scene = WorldMap.SCENE
+			SceneFade.change_scene("res://scenes/ui/story_sequence.tscn"))
 	box.add_child(play)
 
 	var settings := UiKit.button("Einstellungen", Vector2(360, 104), 26)

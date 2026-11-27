@@ -220,7 +220,7 @@ func refresh_elements(state: PuzzleState) -> void:
 	for cell: Vector2i in _mechs:
 		(_mechs[cell] as MechCell).refresh(state)
 	if drop_node != null:
-		drop_node.set_collected(state.drop)
+		drop_node.set_collected(state.drop, grid.cell_center(state.player))
 	if exit_node != null:
 		var reachable := state.won or state.player == data.exit_cell \
 			or not PuzzleRules.pathfind(data, state, data.exit_cell).is_empty()
@@ -392,6 +392,9 @@ class EchoMark:
 ## Eingesammelt: springt kurz auf und verschwindet.
 class DropCell:
 	extends Node2D
+	## Der Tropfen ist ein Fetzen der herausgerissenen Seite (Runde 5): er
+	## bleibt als Tropfen lesbar und trägt eine kleine Papierecke. Beim
+	## Einsammeln flattert das Papier zu Inky.
 	var _collected := false
 	var _home := Vector2.ZERO
 
@@ -399,28 +402,60 @@ class DropCell:
 		_home = center
 		position = center
 		var bob := create_tween().set_loops()
-		bob.tween_property(self, "position:y", center.y - 4.0, 0.9) \
-			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		bob.tween_property(self, "position:y", center.y + 2.0, 0.9) \
-			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		bob.tween_property(self, "position:y", center.y - 4.0, 0.9) 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		bob.tween_property(self, "position:y", center.y + 2.0, 0.9) 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
-	func set_collected(value: bool) -> void:
+	func set_collected(value: bool, target: Vector2 = Vector2.INF) -> void:
 		if _collected == value:
 			return
 		_collected = value
 		if value:
 			var tw := create_tween().set_parallel(true)
-			tw.tween_property(self, "scale", Vector2(1.7, 1.7), 0.18) \
-				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.tween_property(self, "scale", Vector2(1.7, 1.7), 0.18) 				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			tw.tween_property(self, "modulate:a", 0.0, 0.18)
+			if target != Vector2.INF and get_parent() != null:
+				var scrap := ScrapFlutter.new()
+				scrap.position = _home
+				scrap.z_index = 30
+				get_parent().add_child(scrap)
+				scrap.fly_to(target)
 		else:
 			# Undo oder Reset: der Tropfen liegt wieder da
 			scale = Vector2.ONE
 			modulate.a = 1.0
 
 	func _draw() -> void:
+		draw_scrap(self, Vector2(3, 5), 17.0, 0.35)
 		PuzzleLevelScene.draw_drop(self, Vector2.ZERO, 15.0,
 			PuzzleLevelScene.COLOR_ACCENT, true)
+
+	## Ein kleines Stück Papier mit Risskante (links oben gerissen).
+	static func draw_scrap(ci: CanvasItem, c: Vector2, r: float, tilt: float) -> void:
+		var raw := [Vector2(-0.9, -0.5), Vector2(-0.55, -0.85), Vector2(-0.2, -0.6),
+			Vector2(0.15, -0.95), Vector2(0.95, -0.7), Vector2(1.0, 0.9), Vector2(-0.8, 1.0)]
+		var pts := PackedVector2Array()
+		for v: Vector2 in raw:
+			pts.append(c + (v * r).rotated(tilt))
+		ci.draw_colored_polygon(pts, Color(0.985, 0.97, 0.92))
+		pts.append(pts[0])
+		ci.draw_polyline(pts, Color(0.10, 0.09, 0.08, 0.8), 1.6, true)
+		for k in 2:
+			var y := 0.25 + 0.35 * float(k)
+			ci.draw_line(c + (Vector2(-0.5, y) * r).rotated(tilt), c + (Vector2(0.65, y) * r).rotated(tilt),
+				Color(0.10, 0.09, 0.08, 0.35), 1.2, true)
+
+## Das Papierstück, das beim Einsammeln eines Fetzens zu Inky flattert.
+class ScrapFlutter:
+	extends Node2D
+	func fly_to(target: Vector2) -> void:
+		var tw := create_tween().set_parallel(true)
+		tw.tween_property(self, "position", target, 0.5) 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_property(self, "rotation", 2.6, 0.5)
+		tw.tween_property(self, "scale", Vector2(0.5, 0.5), 0.5)
+		tw.tween_property(self, "modulate:a", 0.0, 0.18).set_delay(0.36)
+		tw.chain().tween_callback(queue_free)
+	func _draw() -> void:
+		DropCell.draw_scrap(self, Vector2.ZERO, 20.0, 0.2)
 
 ## Textloser Gesten-Hinweis für die Lehrräume von Welt 1 (F3: ohne jeden
 ## Text verständlich). Ein gezeichneter Fingerring wandert in einer Schleife
