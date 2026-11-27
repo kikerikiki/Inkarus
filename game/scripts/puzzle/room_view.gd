@@ -23,6 +23,7 @@ var board: Board
 var wall_painter: WallPainter
 var exit_node: ExitCell
 var drop_node: DropCell
+var _runs: Array[ElementRun] = []
 # Zustandsbehaftete Element-Sprites: {"cell", "kind", "sprite"}
 var _elements: Array[Dictionary] = []
 var _puddles: Dictionary = {}   # Vector2i -> PuddleCell
@@ -84,6 +85,7 @@ func _build_elements() -> void:
 	var holder := Node2D.new()
 	holder.name = "Elements"
 	add_child(holder)
+	var run_cells: Dictionary = {}
 	for r in data.rows:
 		for c in data.cols:
 			var cell := Vector2i(c, r)
@@ -105,7 +107,12 @@ func _build_elements() -> void:
 					holder.add_child(door)
 					door.setup(cell, grid.cell_top_left(cell), theme_res, data)
 					_doors[cell] = door
-				"i", "V", "H", "L", "R", "N", "a", "^", "c", "l", "z", "p", \
+				"H", "a", "^", "p":
+					# zusammenhängende Läufe werden unten als EIN Objekt gezeichnet
+					if not run_cells.has(ch):
+						run_cells[ch] = [] as Array[Vector2i]
+					(run_cells[ch] as Array[Vector2i]).append(cell)
+				"i", "V", "L", "R", "N", "c", "l", "z", \
 				"f", "G", "j", "m", "h", "t", "[", "]", "<", ">":
 					var mech := MechCell.new()
 					holder.add_child(mech)
@@ -128,6 +135,15 @@ func _build_elements() -> void:
 						exit_node.setup(cell, grid.cell_top_left(cell), theme_res)
 					elif ch == "o" and data.has_placement_points:
 						point_cells.append(cell)
+	_build_runs(holder, run_cells)
+
+func _build_runs(holder: Node2D, run_cells: Dictionary) -> void:
+	for ch: String in run_cells:
+		for run: Array[Vector2i] in ElementRun.runs_of(ch, run_cells[ch]):
+			var node := ElementRun.new()
+			holder.add_child(node)
+			node.setup(ch, run, grid, theme_res, data)
+			_runs.append(node)
 
 ## Offener Boden: Wer hier hinausfällt, stirbt. Unter jeder offenen Zelle der
 ## untersten Reihe sitzt ein gezeichneter Abgrund (Risskante mit Zähnen).
@@ -202,6 +218,9 @@ func sync(state: PuzzleState, show_targets: bool) -> void:
 
 ## Zustandsabhängige Texturen nachziehen (Tür, Platte, Pfütze, Tropfen).
 func refresh_elements(state: PuzzleState) -> void:
+	if state != null:
+		for run in _runs:
+			run.refresh(state)
 	if state == null:
 		return
 	for e in _elements:
