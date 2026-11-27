@@ -34,8 +34,9 @@ Branch `redo/rooms`, 27.11.2026. Ausgangspunkt: Commit 1536df8.
 - **Screenshots:** alle Doku-Bilder als JPG (Qualität 80, längste Seite
   höchstens 1280 px), Verweise in drei Markdown-Dateien nachgezogen.
   Testläufe schreiben nach `build/shots/`.
-- **`git gc --prune=now`** gelaufen, keine losen Objekte mehr. Geschichte
-  nicht umgeschrieben.
+- **`git gc --prune=now`** gelaufen, Geschichte nicht umgeschrieben.
+  `game/.godot/` (367 MB) ist nur Import-Cache und darf jederzeit gelöscht
+  werden; Godot baut ihn neu.
 - **Angesehen:** Titel, Weltkarte, Levelkarte Welt 1 und 2, je ein Raum aus
   allen drei Welten (im Paket: `phase0_check.jpg`). Nichts fehlt.
 
@@ -57,14 +58,12 @@ Branch `redo/rooms`, 27.11.2026. Ausgangspunkt: Commit 1536df8.
 
 1. **`game/levels/plans/` bleibt im Repo.** Die Baupläne sind die Quelle der
    123 Räume; ohne sie kann Phase 3 keinen Raum ändern. 60 KB.
-2. **Wurzel-Reste archiviert statt gelöscht**, nach dem Grundsatz „nichts
-   geht verloren“. 20 KB.
-3. **Alte APKs und Logs in `build/` gelöscht, nicht archiviert.** Sieben APKs
+2. **Alte APKs und Logs in `build/` gelöscht, nicht archiviert.** Sieben APKs
    zu je 45 MB hätten das Archiv vervierfacht; `build/` war nie versioniert.
    `build/samsung-*.png` habe ich liegen lassen: Sie sind nicht von mir.
-4. **`ink.png` und `circle_01.png` nicht verkleinert.** Tintenbogen und
+3. **`ink.png` und `circle_01.png` nicht verkleinert.** Tintenbogen und
    Saug-Partikel skalieren mit festen Faktoren auf die Texturgröße. 130 KB.
-5. **Die drei Dev-Level sind weiter im APK** (wenige KB). Sie auszuschließen
+4. **Die drei Dev-Level sind weiter im APK** (wenige KB). Sie auszuschließen
    wäre eine Änderung an der lokalen, nicht versionierten
    `export_presets.cfg`.
 
@@ -78,14 +77,7 @@ Branch `redo/rooms`, 27.11.2026. Ausgangspunkt: Commit 1536df8.
 3. **Archiv sichern:** Es ist kein Git-Repo und liegt nur lokal.
    *Vorschlag:* Kiki kopiert `C:\dev\Inkarus_archiv\` einmal auf ein anderes
    Laufwerk.
-4. **`game/.godot/` (367 MB):** darf jederzeit gelöscht werden, Godot baut
-   den Ordner beim nächsten Start neu. *Vorschlag:* nur löschen, wenn Platz
-   fehlt.
-5. **Übergabepaket:** enthält Bericht, `game/levels/`, `tools/solver/`,
-   `puzzle_rules.gd`, `docs/LEVELS.md` und den Prüfbogen. `challenge.json`
-   gibt es ab Phase 2; Kontaktbögen geänderter Räume fehlen, weil Phase 0
-   keinen Raum geändert hat.
-6. **Phase 1, R1 „in den Fresser hinein“ und Lichtfalle:** Fresser,
+4. **Phase 1, R1 „in den Fresser hinein“ und Lichtfalle:** Fresser,
    Lichtfalle, Sperrzone, Zahnrad und Sauger kommen in keinem der 123 Räume
    vor. *Vorschlag:* Regeln und Tests für alle bauen wie verlangt, eigene
    Todes-Animationen aber nur für die sechs Arten, die im Spiel auftreten
