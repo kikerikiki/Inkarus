@@ -21,8 +21,7 @@ Branch `redo/rooms`, 27.11.2026. Ausgangspunkt: Commit 1536df8.
   `game/_parked`, die Wurzel-Reste, 246 Einzelbilder der Räume, die sechs
   Vorher-Bögen, 16 PNGs aus `tools/dev/`, 77 Texturen ohne Verweis, die
   Themes `world_4` und `world_5`.
-- **Zweites `REBUILD_LOG.md`:** an `docs/REBUILD_LOG.md` angehängt, in der
-  Wurzel gelöscht.
+- **Zweites `REBUILD_LOG.md`:** an `docs/REBUILD_LOG.md` angehängt.
 - **Texturen exakt ermittelt:** `tools/dev/texture_usage.py` durchsucht
   Szenen, Scripts, Themes und Daten und kennt die zur Laufzeit
   zusammengesetzten Pfade (Skin-Strips aus `meta.json`, Story-Bilder). 41 von
@@ -52,7 +51,7 @@ Branch `redo/rooms`, 27.11.2026. Ausgangspunkt: Commit 1536df8.
   0,4 MB). Alle Inhalte des Spiels zusammen sind 2,9 MB; der größte ist ein
   Hintergrund mit 0,35 MB. Die 20 größten Einträge: `build/apk_top20.txt`.
   Unter 30 MB geht es nur mit dem Release-Template.
-- **`.git` ist 110 MB, nicht 106.** Der Rest ist Bildgeschichte.
+- **`.git` ist 110 MB, nicht 106** (Bildgeschichte).
 
 ## 3. Abweichungen vom Plan
 
@@ -63,9 +62,7 @@ Branch `redo/rooms`, 27.11.2026. Ausgangspunkt: Commit 1536df8.
    `build/samsung-*.png` habe ich liegen lassen: Sie sind nicht von mir.
 3. **`ink.png` und `circle_01.png` nicht verkleinert.** Tintenbogen und
    Saug-Partikel skalieren mit festen Faktoren auf die Texturgröße. 130 KB.
-4. **Die drei Dev-Level sind weiter im APK** (wenige KB). Sie auszuschließen
-   wäre eine Änderung an der lokalen, nicht versionierten
-   `export_presets.cfg`.
+4. **Die drei Dev-Level sind weiter im APK** (wenige KB, lokale Export-Datei).
 
 ## 4. Fragen an die Regie
 
