@@ -192,9 +192,39 @@ sind gebaut, aber statisch; nur der aktuelle wird synchronisiert.
 | `tools/solver/check_rooms.py` | Regeln über Level und Welten: Raumzahl, Tropfen, geheimer Ausgang, Duplikate, Ideenzeilen, slack, Mechanik-Vielfalt, isolierte Einführung, Kurve |
 | `tools/solver/room_lab.py` | Werkbank: Kennzahlen, Lösungswege und ähnlichster Raum für einzelne Räume |
 | `tools/solver/test_extras.py` | Tropfen und geheimer Ausgang, positiv und negativ |
+| `tools/dev/story_test.gd` | 39 Fetzen mit Text an der richtigen Stelle im Reiter „Geschichte“; vier Bildfolgen starten zum richtigen Zeitpunkt, sind überspringbar und wieder abspielbar |
+| `tools/dev/drop_lab.py <raum>…` | Wo ein verdienter Tropfen liegen kann (probiert jede leere Zelle) |
+| `tools/dev/set_drop.py <raum> x,y` | Setzt den Tropfen eines Levels im Bauplan |
+| `tools/dev/contact_sheets.gd -- <marke>` | Kontaktbögen aller 123 Räume (nur mit Fenster) |
+| `tools/dev/element_sheet.gd` | Die Element-Räume im Stil jeder Welt (nur mit Fenster) |
+| `tools/dev/climb_shot.gd` | Bildstreifen der Kletter-Animation (nur mit Fenster) |
 | `tools/dev/shape_check.py [welt]` | Nur die Formregeln (Duplikate, Silhouetten), ohne Solver, in Sekunden |
 | `tools/dev/room_shot.gd -- <level>…` | Bildschirmfoto des ersten Raums eines Levels (nur mit Fenster) |
 
 Godot: `C:\Users\07080\Godot\current\Godot_v4.6.1-stable_win64.exe`. Nach
 neuen `class_name`-Scripts einmal `--headless --path game --import` laufen
 lassen.
+
+## Runde 5: was dazugekommen ist
+
+- **`Story`** (`scripts/universally/story.gd`) liest `data/story.json`:
+  Fetzen-Texte, ihre Zuordnung zu Leveln, die Bildfolgen. Ein Fetzen ist
+  gefunden, wenn der dritte Stern des Levels verdient ist.
+- **`StorySequence`** (`scripts/ui/story_sequence.gd`, Szene
+  `scenes/ui/story_sequence.tscn`): Bildfolge als eigene Szene (`pending`,
+  `next_scene`) oder als Overlay (`StorySequence.play`). Fehlende Bilder
+  werden als Platzhalter mit Beschreibung gezeichnet.
+- **`NotesPanel`** hat zwei Reiter: Karten und Geschichte (`TornPage`).
+- **`ElementRun`** (`scripts/puzzle/element_run.gd`) zeichnet Leiter, Sand,
+  Dornen und Papier je Lauf als ein Objekt. `MechCell` zeichnet Presse,
+  Kaffeefleck, Lampe und Waage; `RoomView` den Abgrund, den Fetzen, Block,
+  Brocken, Echo-Sockel und den Helm-Fleck.
+- **Kamera:** `RoomView.zoom` (aus `fit_zoom`), `PuzzleLevelScene.apply_camera`,
+  `to_field` und `to_screen`. Der Raum-Container wird um die Bildschirmmitte
+  skaliert; `grid` rechnet weiter in unvergrößerten Feldkoordinaten. Tests
+  tippen über `scene.cell_screen(cell)`.
+- **Raumregeln:** `PuzzleLevelScene.rule_notes` und `rule_labels` leiten aus
+  `radius`, `wind` und `wet_forever` Karte und HUD-Zeile ab.
+- **Solver:** `placement_sets` und das verschärfte `drop_extra`
+  (`drop_why`). `check_rooms` hat die Regeln A1 bis A5 für Abschluss- und
+  Bonuslevel; G3 ist entfallen.

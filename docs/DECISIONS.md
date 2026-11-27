@@ -331,7 +331,7 @@ Verglichen werden die Mengen der Zellen, an denen im Lauf einer Lösung Tinte
 abgelegt wurde: jede kürzeste Tropfen-Lösung gegen jede kürzeste
 Hauptlösung. Ein Tropfen ist verdient, wenn er mehr Echos braucht oder wenn
 keine kürzeste Tropfen-Lösung mit denselben Ablagestellen auskommt wie eine
-Hauptlösung. 21 Tropfen sind umgebaut; die meisten liegen jetzt eine Zelle
+Hauptlösung. Rund 20 Tropfen sind umgebaut; die meisten liegen jetzt eine Zelle
 über dem Boden und verlangen ein Echo darunter, das man danach zurückholt.
 **Schwäche:** Das ist verdient im Sinn der Regel, aber oft derselbe Griff.
 

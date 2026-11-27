@@ -48,7 +48,10 @@ Pro Welt:
   Level 5 bis 8, dieses nicht über dem der Level 9 bis 12. Das Bonuslevel
   zählt nicht mit.
 
-Über die Welten: Das Weltmittel steigt um mindestens 4 Punkte.
+Über die Welten gibt es seit Runde 5 keine Regel mehr (Qualität schlägt
+Kurve). Stattdessen: Jedes Abschlusslevel ist das schwerste Level seiner Welt,
+das von Welt 3 das schwerste des Spiels; Bonuslevel liegen über jedem
+normalen Level ihrer Welt und unter dem Abschlusslevel (Regeln A1 bis A5).
 
 Tutorial und Form (Nachtrag):
 

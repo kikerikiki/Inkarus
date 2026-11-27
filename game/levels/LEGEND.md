@@ -63,7 +63,7 @@ in `tools/solver/solver.py`. **Bei Regeländerungen beide anpassen und
 | `S` | Spawnpunkt Player (genau einer) |
 | `E` | Ausgang (genau einer). Kein Echo darf hinein oder hindurchfallen |
 | `X` | Geheimer Ausgang (höchstens einer). Verhält sich wie `E`, ist im Spiel nicht markiert und schaltet das Bonuslevel der Welt frei. Zählt für `par` und alle Metriken nie als Lösung |
-| `*` | Tintentropfen (höchstens einer). Eingesammelt, wenn der Player die Zelle betritt oder hindurchfällt. Kein Einfluss auf Budget oder Regeln; Echos fallen hindurch. Zählt erst, wenn der Raum mit ihm verlassen wird |
+| `*` | Tintentropfen, der Fetzen der letzten Seite (höchstens einer). Eingesammelt, wenn der Player die Zelle betritt oder hindurchfällt. Kein Einfluss auf Budget oder Regeln; Echos fallen hindurch. Zählt erst, wenn der Raum mit ihm verlassen wird |
 | `o` | Platzierungspunkt. Sobald mindestens ein `o` im Level ist, sind nur noch `o`-Zellen (und Pfützen) gültige Wurfziele |
 | `x` | tödliche Zelle (Radiergummi). Nicht begehbar, hineinfallen tötet, fallende Echos gehen verloren |
 | `P`/`Q` | Druckplatte Gruppe 1/2. Gedrückt, solange Player, Statue, Block oder Boulder darauf steht. Kein direktes Wurfziel |

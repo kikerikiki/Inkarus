@@ -49,7 +49,9 @@ def check_room(path: str, tutorial: bool) -> tuple[list[str], dict]:
         problems.append("ohne Echos loesbar")
     if r["has_drop"] and not r["drop_reachable"]:
         problems.append("Tropfen nicht erreichbar")
-    elif r["has_drop"] and not r["drop_extra"]:
+    elif r["has_drop"] and not r["drop_extra"]             and not os.path.basename(path).startswith("test_"):
+        # Die Dev-Raeume (test_*) pruefen das Einsammeln, nicht den Inhalt:
+        # ihr Tropfen darf ein Umweg sein. Fuer Spielraeume gilt B2 streng.
         problems.append("Tropfen liegt auf dem Weg")
     if r["has_secret"] and not r["secret_reachable"]:
         problems.append("geheimer Ausgang nicht erreichbar")

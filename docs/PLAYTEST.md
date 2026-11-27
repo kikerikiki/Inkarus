@@ -1,7 +1,7 @@
 # Spieltest — Checkliste für Kiki
 
-Build: `build/inkarus-3-welten.apk` (arm64, Debug, Paket `dev.kiki.inkarus`).
-Installieren: `adb install -r build/inkarus-3-welten.apk`. Enthält alle drei
+Build: `build/inkarus-story.apk` (arm64, Debug, Paket `dev.kiki.inkarus`).
+Installieren: `adb install -r build/inkarus-story.apk`. Enthält alle drei
 Welten (39 Level, 123 Räume).
 
 Alles im Build ist maschinell über Touch-Ereignisse geprüft. **Kein Mensch
@@ -88,6 +88,42 @@ Spielgefühl am wenigsten sicher bin, in dieser Reihenfolge.
    trocknet; der erste Raum zeigt die Karte „Dauernass“. Reicht das?
 8. **Länge.** Viele Räume von Welt 3 brauchen dasselbe Echo zweimal. Fühlt
    sich das wie ein zweiter Gedanke an oder wie Arbeit?
+
+## Runde 5: Geschichte, Fetzen, geheime Ausgänge, Finale
+
+1. **Die Bildfolgen sind Platzhalter.** Jedes Bild ist ein leeres Blatt mit
+   der Beschreibung. Stimmt der Rhythmus (Tap geht weiter, „Überspringen“
+   unten)? Stimmen die vier Zeitpunkte?
+2. **Der erste Fetzen (Welt 1, Level 1)** ist ohne Echo nicht zu holen, und
+   Werfen lernt man erst in Level 2. Ärgert das, oder holt man ihn später
+   gern?
+3. **Fetzen sind jetzt schwerer.** Die meisten liegen eine Zelle über dem
+   Boden: Echo darunter, hinauf, Echo zurückholen. Ist das verdient oder nur
+   derselbe Griff 30-mal?
+4. **Der Text am Level-Ende** steht in der Zeile des dritten Sterns. Liest
+   man ihn, oder tippt man „Weiter“? Im Bonuslevel steht er größer.
+5. **Reiter „Geschichte“.** Setzt sich die Seite sichtbar zusammen? Sind
+   die Lücken („~ ~ ~ Level 4 ~ ~ ~“) verständlich?
+6. **Geheime Ausgänge.** Die Zelle ist eine Spur anders schraffiert und hat
+   drei Tintenspritzer. Nach dem Abschlusslevel trägt der Knoten des Levels
+   auf der Karte eine kleine Risskante. Zu deutlich, zu versteckt?
+7. **Bonuslevel** spielen auf einem vergilbten Blatt mit Risskanten. Sie
+   drehen keine Regel um.
+8. **Das Finale (Welt 3, Level 12).** Fünf Räume, in jedem bleibt Tinte
+   nass, bis eine Lampe sie trocknet. Raum 5 braucht drei Echos, die alle
+   zurückbleiben; Inky geht sehr blass hinaus. Ist Raum 5 lösbar, ohne zu
+   raten? Er ist nach dem Solver mit Abstand der schwerste Raum des Spiels.
+9. **Abschlusslevel von Welt 1** ist jetzt deutlich schwerer (drei neue
+   Räume, zwei mit dem Riss). Zu schwer für die erste Welt?
+10. **Die Presse** zeigt gestrichelt, dass sie beim nächsten Schritt zu ist.
+    Versteht man das ohne die Karte?
+11. **Klettern.** Inky greift an die Kante und zieht sich hoch; an einem
+    Echo fließt er hinauf. Sieht das nach Mühe aus oder nach Ruckeln? Er ist
+    jetzt kleiner als eine Zelle, Echos stehen auf einem Sockel.
+12. **Größe der Räume.** Kleine Räume werden vergrößert. Trifft der Daumen
+    noch, wenn ein Raum 1,7-fach vergrößert ist und der nächste nicht?
+13. **Angesagte Regeln.** „Wurfweite 2“, „Wind →“, „Dauernass“ stehen unter
+    den Raumpunkten. Sieht man das, überlagert es etwas?
 
 ## Was ich wissen möchte
 

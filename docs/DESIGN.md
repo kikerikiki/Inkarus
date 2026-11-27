@@ -4,8 +4,32 @@ Ein Puzzle-Spiel für Touch, Portrait, eine Hand. Der Spieler ist Inky, ein
 Tintenwesen, das Teile von sich selbst in die Welt wirft, um sie begehbar zu
 machen — und sie wieder in sich aufsaugt.
 
-Stand: Runde 4 mit Nachtrag, Schritt 6. Alle drei Welten sind gebaut: je 13
-Level und 41 Räume, zusammen 123 Räume, mit Tutorials, Karte und Farben.
+Stand: Runde 5. Drei Welten, je 13 Level und 41 Räume, zusammen 123 Räume,
+mit Tutorials, Karte, Farben und einer Geschichte.
+
+## Die Geschichte
+
+Inky ist ein Tintenritter in einem Notizbuch. Seine Geschichte hat kein Ende,
+weil jemand die letzte Seite herausgerissen hat. Weit oben sieht er ein
+goldenes Leuchten und macht sich auf den Weg: durch das Heft, über eine
+Postkarte aus der Wüste, auf den Schreibtisch. Das Leuchten ist die Lampe,
+und Licht trocknet Tinte. Vor ihm ist schon ein Ritter ganz hineingegangen.
+Inky wirft am Ende nur ein Stück von sich ins Licht; es trocknet, bleibt und
+wird zur fehlenden Seite.
+
+Erzählt wird fast ohne Text:
+
+- **Fetzen.** Der versteckte Tropfen jedes Levels ist ein Fetzen der
+  herausgerissenen Seite. Am Level-Ende steht sein Text in der Zeile des
+  dritten Sterns; unter „Notizen → Geschichte“ setzt sich pro Welt eine Seite
+  zusammen. Texte: `game/data/story.json`.
+- **Vier Bildfolgen** (`StorySequence`): vor dem ersten Level und nach jedem
+  Abschlusslevel. Tap geht weiter, ein Knopf überspringt. Nach der letzten
+  folgt ein Abspann.
+- **Das Licht auf der Karte** wächst mit jedem geschafften Level. Gold gehört
+  dem Licht und den Sternen, sonst nichts.
+- **Der Erste** taucht ab Welt 2 als dunkler Fleck in Helmform in einzelnen
+  Wandflächen auf, in Welt 3 mit goldenem Rand.
 
 ## Pillars
 
@@ -44,12 +68,16 @@ Abschlusslevel mit 5 Räumen, ein Bonuslevel mit 3 Räumen.
 
 | Welt | Neue Mechaniken | Sonderregel im Abschlusslevel |
 |---|---|---|
-| 1 Notizbuch | Platte, Pfütze, Radiergummi, Leiter, Block, Punkte, Riss, Notiz, Tintenfass | Reichweite 2 statt 3 |
+| 1 Notizbuch | Platte, Pfütze, Radiergummi, Leiter, Block, Punkte, Riss, Notiz, Tintenfass | Reichweite 2 statt 3 (wird angesagt) |
 | 2 Wüste | Sand, Felsbrocken, Dornen, Wind, Waage | Wind in jedem Raum |
 | 3 Schreibtisch | nasse Tinte, Papier, Kaffeefleck, Lampe, Presse, Zahnlücke | Tinte trocknet nur im Licht |
 
-Ist das Abschlusslevel einer Welt zum ersten Mal geschafft, erscheint einmal
-ein Blatt über der Karte („Welt geschafft!“) und die nächste Welt ist offen.
+Ist das Abschlusslevel einer Welt zum ersten Mal geschafft, erzählt eine
+Bildfolge den Übergang, und die nächste Welt ist offen. Jedes Abschlusslevel
+ist das schwerste Level seiner Welt, das von Welt 3 das schwerste des Spiels;
+Bonuslevel liegen über jedem normalen Level und unter dem Abschlusslevel. Weicht eine
+Raumregel vom Standard ab (Wurfweite, Wind, Dauernass), steht sie dauerhaft
+im HUD und eine Karte sagt sie beim Betreten an.
 
 ## Steuerung (ein Daumen)
 
@@ -100,11 +128,12 @@ Türen im Boden sind Falltüren.
 **Pfützen.** Für den Player tödlich (hineinfallen). Ein Echo füllt sie
 dauerhaft zu festem Boden; das Budget bleibt verbraucht.
 
-**Tintentropfen (`*`).** Genau einer pro Level. Eingesammelt, wenn Inky die
+**Tintentropfen (`*`), der Fetzen.** Genau einer pro Level. Eingesammelt, wenn Inky die
 Zelle betritt oder hindurchfällt. Kein Einfluss auf Budget oder Regeln. Er
 zählt erst, wenn sein Raum mit ihm verlassen wird: Tod, Reset und Undo legen
-ihn zurück. Er liegt sichtbar, aber unbequem — er verlangt eine andere Lösung
-als die naheliegende (Solver: `drop_reachable`, `drop_extra`).
+ihn zurück. Er liegt sichtbar, aber er muss verdient sein: Seine kürzeste Lösung braucht
+mehr Echos als die Hauptlösung oder legt Tinte an anderen Stellen ab. Ein
+bloßer Umweg zählt nicht (Solver: `drop_reachable`, `drop_extra`).
 
 **Geheimer Ausgang (`X`).** Genau einer pro Welt, unmarkiert, in einem
 normalen Level. Beendet den Raum wie `E`, schaltet das Bonuslevel der Welt
@@ -137,6 +166,13 @@ Definition die Solver-Minimallösung des Raums, `ink` ist `par` oder `par+1`.
   Regelzustand ändert sich sofort, die Animation folgt.
 - Schritt 0,09 s, bei Laufwegen pro weiterem Schritt 7 ms schneller bis
   0,058 s. Wurf 0,2 s. Saugen 0,18 s. Fall beschleunigt, Landung staucht.
+- **Klettern:** Eine Stufe von einer Zelle bleibt begehbar. Inky greift an
+  die Kante, zieht sich hoch und richtet sich auf (0,23 s); an einem eigenen
+  Echo fließt er als Tintenstrang hinauf. Vor einer zwei Zellen hohen Wand
+  streckt er sich und gibt auf. Inky ist 80 % einer Zelle hoch; Echos
+  stehen auf einem Sockel.
+- **Kamera:** Kleine Räume werden vergrößert, bis sie den Bildschirm nutzen
+  (höchstens 1,7-fach).
 - Ein Echo staucht beim Aufsetzen und federt nach. Inky schaut in
   Wurfrichtung.
 - **Raum geschafft** ist ein Moment unter 0,5 s (Puls am Ausgang, Punkt

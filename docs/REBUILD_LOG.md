@@ -1,5 +1,96 @@
 # Rebuild-Log
 
+## Runde 5 — Geschichte, Fetzen, geheime Level, ein neues Finale (27.11.2026)
+
+Auftrag: `agent_prompt` Runde 5, Teile A bis F. Branch `redo/rooms`.
+
+**Teil A, Reparaturen**
+
+- Abweichende Raumregeln (Wurfweite, Wind, Dauernass) stehen dauerhaft im
+  HUD und werden per Karte angesagt; abgeleitet aus den Headern.
+  `wet_actions` weicht in keinem Raum ab.
+- Neue Karte „Nass auf der Platte“ in w03_01_02.
+- Die Presse zeigt, was der nächste Schritt bringt. w03_08_01 (nur Zählen)
+  ersetzt.
+- Kaffeefleck, Presse, Lichtkegel neu und größer gezeichnet; offener Boden
+  hat eine rote Zackenkante.
+- Skin-Kontrast auf allen drei Hintergründen geprüft (18 Kombinationen, keine
+  geht unter). Schwellen 0, 12, 25, 45, 70, 100. Altgold ist jetzt Petrol.
+- Von den verlängerten Räumen in Welt 3 sind neun zurückgebaut, zwei
+  geblieben (`ROOM_REVIEW_W3.md`). Die Regel „Weltmittel + 4“ ist entfallen.
+
+**Teil B, Fetzen**
+
+- `game/data/story.json` mit den 39 Texten, wörtlich. Drei Tausche innerhalb
+  einer Welt, damit Text und Mechanik zusammenpassen (`DECISIONS.md`).
+- Tropfen mit Papierecke; beim Einsammeln flattert Papier zu Inky; der Text
+  steht am Level-Ende beim dritten Stern; Reiter „Geschichte“ mit einer
+  zerrissenen Seite pro Welt.
+- `drop_extra` verschärft (nur im Solver, das Spiel hat keine solche
+  Prüfung). Rund 20 Tropfen umgebaut, kein Tropfen ist mehr ein bloßer Umweg.
+
+**Teil C, geheime Level**
+
+- Jede Welt hat genau einen geheimen Ausgang, erreichbar (geprüft).
+- Die Zelle ist eine verdächtige Stelle (andere Schraffur, Spritzer); nach
+  dem Abschlusslevel trägt der Knoten auf der Karte eine Risskante; der
+  Abzweig zeichnet sich beim Fund mit Tinte nach.
+- Bonuslevel spielen auf einem vergilbten Blatt mit Risskanten und sind
+  schwerer als jedes normale Level ihrer Welt, leichter als das
+  Abschlusslevel. Ihr Fetzen steht am Level-Ende größer.
+
+**Teil D, Finale**
+
+- Abschlusslevel von Welt 3 neu: fünf Räume, Mittel 54,2, das schwerste
+  Level des Spiels. Raum 5 ist ohne ein im Licht getrocknetes,
+  zurückgelassenes Echo nicht lösbar; der Tropfen liegt in Raum 4.
+- Abschlusslevel Welt 1: drei Räume neu (Mittel 53,0). Welt 2: ein Raum
+  erweitert (52,6). Bonuslevel Welt 1: zwei Räume neu.
+
+**Teil E, Bildfolgen, Karte, Titel**
+
+- `StorySequence` mit vier Folgen und 14 Platzhaltern (kein Bild erfunden);
+  Abspann nach dem Finale; alle 14 Bilder in `ART_INVENTORY.md`.
+- Goldenes Leuchten auf Welt- und Levelkarte, wächst mit dem Fortschritt.
+  Helm-Fleck des Ersten ab Welt 2, Level 4, in jedem dritten Level.
+- Titelbild füllt die obere Hälfte und läuft mit einer Tintenkante aus.
+
+**Teil F, Optik**
+
+- Leiter, Sand, Dornen, Papier je Lauf ein Objekt; Block, Brocken, Waage,
+  Platte, Punkte neu gezeichnet. `docs/ELEMENT_SHEET.md`.
+- Klettern: greifen, hochziehen, aufrichten (0,23 s); am Echo fließt Inky
+  hinauf; vor zu hohen Wänden streckt er sich. Inky 80 % einer Zelle, Echos
+  auf einem Sockel. Bildstreifen: `docs/screenshots/climb_wall.png`,
+  `climb_echo.png`.
+- Die Kamera vergrößert kleine Räume bis 1,7-fach.
+- Kontaktbögen aller 123 Räume vorher und nachher, `docs/VISUAL_REVIEW.md`.
+
+**Abnahme**
+
+| Prüfung | Ergebnis |
+|---|---|
+| `check_rooms.py` (ohne `--partial`, mit A1 bis A5 und verschärftem Tropfen) | 39 Level, 123 Räume, 0 Fehler |
+| `verify_all.py` | 123 Räume, 3 Testräume, 29 Negativfälle, 0 Fehler |
+| `parity_check.py` | grün, 19 Level |
+| `replay_all.gd` | 123 Räume, 0 Fehler |
+| `playthrough_all.gd` (Haupt-, Tropfen-, Geheimausgang-Lösung) | PLAYTHROUGH |
+| `story_test.gd` | 0 Fehler |
+| `flow_test.gd` bei 16:9, 20:9, 21:9 | 0 Fehler |
+| `smoke_test`, `room_flow_test`, `gesture_test`, `test_extras` | 0 Fehler |
+
+**Nicht getan oder nur teilweise**
+
+- Kein Gerätetest (kein Gerät angeschlossen).
+- Bonuslevel drehen keine Regel um.
+- Sichtprüfung: nach Kontaktbögen und einer festen Regel bewertet, kein Raum
+  wurde wegen seiner Form umgebaut, keine Randkritzeleien.
+- `ELEMENT_SHEET.md` zeigt zwei Bilder pro Welt statt eines pro Element;
+  Türen und Falltüren sind weiter pro Zelle gezeichnet; sechs Elemente sind
+  weiter Sprites.
+- Kein Zeichen-Skill, keine SVG-Dateien.
+- Die geheimen Ausgänge selbst sind dieselben wie in Runde 4.
+
 ## Runde 4, Schritt 6 und Rest von Lauf G — Welt 2 und 3 (27.11.2026)
 
 Nach Kikis Freigabe. Branch `redo/rooms`, nichts auf `main`.
