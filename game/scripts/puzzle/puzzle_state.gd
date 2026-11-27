@@ -18,6 +18,7 @@ var spent: int = 0             # aktuell verbrauchtes Budget
 var peak: int = 0              # höchster gleichzeitiger Verbrauch (Sterne)
 var drop: bool = false         # Tintentropfen dieses Raums eingesammelt
 var dead: bool = false
+var cause: String = ""        # woran gestorben (nur Darstellung, nicht im Schlüssel)
 var won: bool = false
 
 static func used_key(cell: Vector2i, tag: String) -> String:
@@ -38,6 +39,7 @@ func clone() -> PuzzleState:
 	s.peak = peak
 	s.drop = drop
 	s.dead = dead
+	s.cause = cause
 	s.won = won
 	return s
 

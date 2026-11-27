@@ -329,10 +329,7 @@ def is_solid(d: Level, w: W, cell):
     if ch == "G":
         return not gear_open(d, w, cell)
     if ch == "V":
-        # Sauger ohne verfuegbares Budget: gesperrt
-        if (cell, "V") not in w.used and w.spent >= budget_of(d, w.used):
-            return True
-        return False
+        return False  # Runde 6: betretbar; ohne Tinte loest sich Inky auf
     dg = door_group(ch)
     if dg >= 0:
         if plate_pressed(d, w, dg):
@@ -363,16 +360,20 @@ def is_lethal_for_player(d: Level, w: W, cell):
     return False
 
 
-def blocks_player_walk(d: Level, w: W, cell):
-    """Zellen, in die der Player nicht LAUFEN darf (kein Tod durch Taps)."""
-    ch = d.at(cell)
+def walk_kills(d: Level, w: W, cell):
+    """Runde 6, R1: Toedliches ist betretbar. Wer in eine toedliche Zelle
+    (ungefuellte Pfuetze, Radiergummi, Sperrzone) oder in den Fresser LAEUFT,
+    stirbt dort. Dornen bleiben seitlich passierbar (toedlich nur im Fall)."""
     if is_lethal_for_player(d, w, cell):
         return True
-    if ch == "a" and cell not in w.filled:
-        return False  # Sand: betretbar, aber er faellt durch (settle)
     for (pos, _dir) in w.eaters:
         if pos == cell:
-            return True  # in den Eater laufen gibt es nicht
+            return True
+    return False
+
+
+def blocks_player_walk(d: Level, w: W, cell):
+    """Seit Runde 6 blockt nichts Toedliches mehr den Schritt."""
     return False
 
 
@@ -464,25 +465,25 @@ def drop_object(d: Level, w: W, cell, kind, wet_timer=0, throw_probe=False):
         if throw_probe and is_exit_char(ch):
             return ("invalid", None)
         if ch == "^" or ch == "x":
-            return ("invalid", None) if throw_probe else ("gone", None)
+            return ("gone", pos)
         if ch == "~" and pos not in w.filled:
             if ink:
                 w.filled.add(pos)
                 return ("fill", pos)
-            return ("gone", None)  # Block/Boulder versinkt spurlos
+            return ("gone", pos)  # Block/Boulder versinkt spurlos
         if ch == "a" and pos not in w.filled:
             if ink:
                 w.filled.add(pos)
                 return ("fill", pos)
-            return ("gone", None)
+            return ("gone", pos)
         if ch == "f" and kind == "s":
             # Sperrzone loescht trockene Tinte; Nasses passiert/ruht
-            return ("invalid", None) if throw_probe else ("gone", None)
+            return ("gone", pos)
         if ink and ch == "c":
             break  # Kaffeefleck: Tinte bleibt kleben
         below = (pos[0], pos[1] + 1)
         if not d.in_bounds(below):
-            return ("invalid", None) if throw_probe else ("gone", None)
+            return ("gone", pos)
         if below == w.player:
             if throw_probe:
                 return ("invalid", None)
@@ -749,9 +750,10 @@ def apply_move(d: Level, state, dx):
             drop_object(d, w, target, kind, timer)
         w.player = t
     elif not is_solid(d, w, t):
-        if blocks_player_walk(d, w, t):
-            return None
         w.player = t
+        if walk_kills(d, w, t):
+            w.dead = True
+            return w.freeze()
         if d.at(t) == "R":
             partner = d.rift_partner(t)
             if partner is not None and not is_solid(d, w, partner) \
@@ -764,13 +766,15 @@ def apply_move(d: Level, state, dx):
             return None
         if t in w.wet:
             return None  # auf ein nasses Echo steigt man nicht
-        if is_solid(d, w, above) or is_solid(d, w, t_up) \
-                or blocks_player_walk(d, w, t_up):
+        if is_solid(d, w, above) or is_solid(d, w, t_up):
             return None
         w.player = t_up
+        if walk_kills(d, w, t_up):
+            w.dead = True
+            return w.freeze()
     _enter_cell_effects(d, w)
     if w.dead:
-        return None
+        return w.freeze()
     end_of_action(d, w)
     return w.freeze()
 
@@ -785,9 +789,12 @@ def apply_climb(d: Level, state, dy):
         return None
     if not (on_ladder(d, w.player) or on_ladder(d, t)):
         return None
-    if is_solid(d, w, t) or blocks_player_walk(d, w, t):
+    if is_solid(d, w, t):
         return None
     w.player = t
+    if walk_kills(d, w, t):
+        w.dead = True
+        return w.freeze()
     if d.at(t) == "R":
         partner = d.rift_partner(t)
         if partner is not None and not is_solid(d, w, partner) \
@@ -795,7 +802,7 @@ def apply_climb(d: Level, state, dy):
             w.player = partner
     _enter_cell_effects(d, w)
     if w.dead:
-        return None
+        return w.freeze()
     end_of_action(d, w)
     return w.freeze()
 
@@ -809,7 +816,8 @@ def _enter_cell_effects(d: Level, w: W):
         w.used.add((cell, "i"))
     elif ch == "V" and (cell, "V") not in w.used:
         if w.spent >= budget_of(d, w.used):
-            return  # sollte durch is_solid nie passieren
+            w.dead = True  # R2: nichts mehr herzugeben -> Inky loest sich auf
+            return
         w.used.add((cell, "V"))
         w.spent += 1
 
@@ -833,9 +841,14 @@ def _roll_boulder(d: Level, w: W, start, dx):
 
 
 def throw_outcome(d: Level, state, t):
-    """None = ungueltig, sonst ('fill'|'rest'|'jam', zelle, entry)."""
+    """None = ungueltig, sonst ('fill'|'rest'|'jam'|'lost', zelle, entry).
+    Runde 6: Ein Wurf ohne verfuegbare Tinte ist gueltig und toetet (R2,
+    siehe apply_throw); ein Wurf, der nichts hinterlaesst, ist gueltig und
+    kostet die Tinte fuer immer ('lost', R3). Ungueltig bleiben nur echte
+    Regelgrenzen: Reichweite, Sichtlinie, festes oder besetztes Ziel,
+    Ausgang, Platte, eigene Zelle, Punkte-Regel."""
     w = W(state)
-    if w.dead or w.won or w.spent >= budget_of(d, w.used):
+    if w.dead or w.won:
         return None
     if not d.in_bounds(t) or t == w.player:
         return None
@@ -849,7 +862,7 @@ def throw_outcome(d: Level, state, t):
         return ("jam", t, t)
     if is_solid(d, w, t) or _obj_at(w, t) is not None:
         return None
-    if is_exit_char(ch) or ch in ("x", "^"):
+    if is_exit_char(ch):
         return None
     if plate_group(ch) >= 0:
         return None
@@ -876,9 +889,10 @@ def throw_outcome(d: Level, state, t):
     status, rest = drop_object(d, probe, entry, kind, timer, throw_probe=True)
     if status == "fill":
         return ("fill", rest, entry)
+    if status == "gone":
+        return ("lost", rest, entry)
     if status != "rest":
-        # invalid/gone: ein Wurf, der nichts hinterlaesst, ist kein Zug
-        return None
+        return None  # Ausgang beruehrt oder Landung auf dem Player
     return ("rest", rest, entry)
 
 
@@ -888,6 +902,7 @@ def apply_throw(d: Level, state, t):
         return None
     w = W(state)
     kind, cell, entry = out
+    dissolve = w.spent >= budget_of(d, w.used)
     w.spent += 1
     if kind == "jam":
         w.used.add((cell, "j"))
@@ -897,6 +912,10 @@ def apply_throw(d: Level, state, t):
         okind = "w" if d.wet_on else "s"
         timer = d.wet_actions + 1 if d.wet_on else 0
         drop_object(d, w, entry, okind, timer)
+    # kind == "lost": nichts bleibt, die Tinte ist fuer immer verbraucht
+    if dissolve:
+        w.dead = True  # R2: das letzte Stueck geworfen
+        return w.freeze()
     end_of_action(d, w)
     return w.freeze()
 
@@ -950,6 +969,34 @@ def successors(d: Level, state, budget_cap=None):
                 keep(("t", (c, r)), apply_throw(d, state, (c, r)))
     for t in list(statues) + [cell for (cell, _tm) in wet]:
         keep(("s", t), apply_suck(d, state, t))
+    return out
+
+
+def all_actions(d: Level, state):
+    """ALLE gueltigen Aktionen mit Folgezustand, auch die toedlichen
+    (Runde 6: fuer den Paritaetscheck und check_challenge)."""
+    out = []
+    if state[10] or state[11]:
+        return out
+    for dx in (-1, 1):
+        nxt = apply_move(d, state, dx)
+        if nxt is not None:
+            out.append((("m", dx), nxt))
+    for dy in (-1, 1):
+        nxt = apply_climb(d, state, dy)
+        if nxt is not None:
+            out.append((("c", dy), nxt))
+    for r in range(d.rows):
+        for c in range(d.cols):
+            nxt = apply_throw(d, state, (c, r))
+            if nxt is not None:
+                out.append((("t", (c, r)), nxt))
+    statues, wet = state[1], state[2]
+    for t in sorted(statues, key=lambda p: (p[1], p[0])) \
+            + sorted((cell for (cell, _tm) in wet), key=lambda p: (p[1], p[0])):
+        nxt = apply_suck(d, state, t)
+        if nxt is not None:
+            out.append((("s", t), nxt))
     return out
 
 

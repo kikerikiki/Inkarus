@@ -158,10 +158,7 @@ static func is_solid(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> b
 	if ch == "G":
 		return not gear_open(data, s, cell)
 	if ch == "V":
-		if not s.used.has(PuzzleState.used_key(cell, "V")) \
-				and s.spent >= budget_of(data, s):
-			return true
-		return false
+		return false  # Runde 6: betretbar; ohne Tinte löst sich Inky auf
 	var dg := _door_group(ch)
 	if dg >= 0:
 		if plate_pressed(data, s, dg):
@@ -179,14 +176,36 @@ static func is_lethal_for_player(data: PuzzleLevelData, s: PuzzleState, cell: Ve
 		return true
 	return ch == "~" and not s.filled.has(cell)
 
-## Zellen, in die der Player nicht LAUFEN darf (kein Tod durch Taps).
-static func blocks_player_walk(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> bool:
+## Runde 6, R1: Tödliches ist betretbar. Wer in eine tödliche Zelle
+## (ungefüllte Pfütze, Radiergummi, Sperrzone) oder in den Fresser LÄUFT,
+## stirbt dort. Dornen bleiben seitlich passierbar (tödlich nur im Fall).
+static func walk_kills(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> bool:
 	if is_lethal_for_player(data, s, cell):
 		return true
 	for e: Array in s.eaters:
 		if e[0] == cell:
 			return true
 	return false
+
+## Woran man in dieser Zelle stirbt (für die Todes-Animation).
+static func cause_at(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> String:
+	for e: Array in s.eaters:
+		if e[0] == cell:
+			return "eater"
+	match data.at(cell):
+		"~": return "puddle"
+		"x": return "eraser"
+		"^": return "spikes"
+		"f": return "zone"
+		"z": return "press"
+		"L": return "light"
+	return "abyss"
+
+## Tod im laufenden Zug: Zustand markieren und das Ereignis anhängen.
+static func _die(s: PuzzleState, events: Array, cause: String) -> void:
+	s.dead = true
+	s.cause = cause
+	events.append({"t": "death", "at": s.player, "cause": cause})
 
 static func manhattan(a: Vector2i, b: Vector2i) -> int:
 	return absi(a.x - b.x) + absi(a.y - b.y)
@@ -239,24 +258,24 @@ static func drop_object(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 		if throw_probe and is_exit_char(ch):
 			return {"status": "invalid"}
 		if ch == "^" or ch == "x":
-			return {"status": "invalid"} if throw_probe else {"status": "gone"}
+			return {"status": "gone", "cell": pos}
 		if ch == "~" and not s.filled.has(pos):
 			if ink:
 				s.filled[pos] = true
 				return {"status": "fill", "cell": pos}
-			return {"status": "gone"}
+			return {"status": "gone", "cell": pos}
 		if ch == "a" and not s.filled.has(pos):
 			if ink:
 				s.filled[pos] = true
 				return {"status": "fill", "cell": pos}
-			return {"status": "gone"}
+			return {"status": "gone", "cell": pos}
 		if ch == "f" and kind == "s":
-			return {"status": "invalid"} if throw_probe else {"status": "gone"}
+			return {"status": "gone", "cell": pos}
 		if ink and ch == "c":
 			break
 		var below := pos + DOWN
 		if not data.in_bounds(below):
-			return {"status": "invalid"} if throw_probe else {"status": "gone"}
+			return {"status": "gone", "cell": pos}
 		if below == s.player:
 			if throw_probe:
 				return {"status": "invalid"}
@@ -278,7 +297,9 @@ static func end_of_action(data: PuzzleLevelData, s: PuzzleState, events: Array) 
 	_press_step(data, s, events)
 	settle(data, s, events)
 	if s.dead:
-		events.append({"t": "death", "at": s.player})
+		if s.cause == "":
+			s.cause = cause_at(data, s, s.player)
+		events.append({"t": "death", "at": s.player, "cause": s.cause})
 		return
 	_lamp_step(data, s, events)
 	_note_step(data, s, events)
@@ -323,6 +344,7 @@ static func _eater_step(data: PuzzleLevelData, s: PuzzleState, events: Array) ->
 				break
 			if target == s.player:
 				s.dead = true
+				s.cause = "eater"
 				new_eaters.append([target, dir_try])
 				moved = true
 				break
@@ -403,6 +425,7 @@ static func _press_step(data: PuzzleLevelData, s: PuzzleState, events: Array) ->
 				events.append({"t": "obj_gone", "at": cell})
 			if s.player == cell:
 				s.dead = true
+				s.cause = "press" if ch == "z" else "light"
 
 static func _lamp_step(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
 	for lamp in data.lamps:
@@ -503,6 +526,7 @@ static func settle(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void
 			var below := s.player + DOWN
 			if not data.in_bounds(below):
 				s.dead = true
+				s.cause = "abyss"
 				events.append({"t": "fall", "from": from, "to": s.player})
 				return
 			if is_solid(data, s, below):
@@ -520,6 +544,7 @@ static func settle(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void
 					pch = data.at(s.player)
 			if pch == "^" or is_lethal_for_player(data, s, s.player):
 				s.dead = true
+				s.cause = cause_at(data, s, s.player)
 				events.append({"t": "fall", "from": from, "to": s.player})
 				return
 		if moved:
@@ -541,6 +566,7 @@ static func _enter_cell_effects(data: PuzzleLevelData, s: PuzzleState, events: A
 		events.append({"t": "ink_pickup", "at": cell})
 	elif ch == "V" and not s.used.has(PuzzleState.used_key(cell, "V")):
 		if s.spent >= budget_of(data, s):
+			_die(s, events, "dissolve")  # R2: nichts mehr herzugeben
 			return
 		s.used[PuzzleState.used_key(cell, "V")] = true
 		s.spent += 1
@@ -591,10 +617,12 @@ static func apply_move(data: PuzzleLevelData, s: PuzzleState, dx: int) -> Array:
 		s.player = t
 		events.append({"t": "step", "from": from, "to": t})
 	elif not is_solid(data, s, t):
-		if blocks_player_walk(data, s, t):
-			return []
+		var why := cause_at(data, s, t) if walk_kills(data, s, t) else ""
 		s.player = t
 		events.append({"t": "step", "from": from, "to": t})
+		if why != "":
+			_die(s, events, why)
+			return events
 		if data.at(t) == "R":
 			var partner := data.rift_partner(t)
 			if partner.x >= 0 and not is_solid(data, s, partner) \
@@ -608,14 +636,17 @@ static func apply_move(data: PuzzleLevelData, s: PuzzleState, dx: int) -> Array:
 			return []
 		if s.wet.has(t):
 			return []  # auf ein nasses Echo steigt man nicht
-		if is_solid(data, s, above) or is_solid(data, s, t_up) \
-				or blocks_player_walk(data, s, t_up):
+		if is_solid(data, s, above) or is_solid(data, s, t_up):
 			return []
+		var why_up := cause_at(data, s, t_up) if walk_kills(data, s, t_up) else ""
 		s.player = t_up
 		events.append({"t": "step_up", "from": from, "to": t_up})
+		if why_up != "":
+			_die(s, events, why_up)
+			return events
 	_enter_cell_effects(data, s, events)
 	if s.dead:
-		return []
+		return events
 	end_of_action(data, s, events)
 	return events
 
@@ -630,10 +661,14 @@ static func apply_climb(data: PuzzleLevelData, s: PuzzleState, dy: int) -> Array
 		return []
 	if not (on_ladder(data, from) or on_ladder(data, t)):
 		return []
-	if is_solid(data, s, t) or blocks_player_walk(data, s, t):
+	if is_solid(data, s, t):
 		return []
+	var why := cause_at(data, s, t) if walk_kills(data, s, t) else ""
 	s.player = t
 	events.append({"t": "climb", "from": from, "to": t})
+	if why != "":
+		_die(s, events, why)
+		return events
 	if data.at(t) == "R":
 		var partner := data.rift_partner(t)
 		if partner.x >= 0 and not is_solid(data, s, partner) \
@@ -642,17 +677,27 @@ static func apply_climb(data: PuzzleLevelData, s: PuzzleState, dy: int) -> Array
 			s.player = partner
 	_enter_cell_effects(data, s, events)
 	if s.dead:
-		return []
+		return events
 	end_of_action(data, s, events)
 	return events
 
 # ---------------------------------------------------------------- Werfen
 
-## {} = ungültig, sonst {"kind": "fill"|"rest"|"jam", "cell", "target"}.
+## {} = ungültig, sonst {"kind": "fill"|"rest"|"jam"|"lost", "cell",
+## "target", "entry", "dissolve"}.
+## Runde 6: Ein Wurf ohne verfügbare Tinte ist gültig und tötet (R2,
+## "dissolve"); ein Wurf, der nichts hinterlässt, ist gültig und kostet die
+## Tinte für immer ("lost", R3). Ungültig bleiben nur echte Regelgrenzen:
+## Reichweite, Sichtlinie, festes oder besetztes Ziel, Ausgang, Platte, eigene
+## Zelle, Punkte-Regel.
 static func throw_outcome(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> Dictionary:
+	var out := _throw_outcome(data, s, t)
+	if not out.is_empty():
+		out["dissolve"] = s.spent >= budget_of(data, s)
+	return out
+
+static func _throw_outcome(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> Dictionary:
 	if s.dead or s.won:
-		return {}
-	if s.spent >= budget_of(data, s):
 		return {}
 	if not data.in_bounds(t) or t == s.player:
 		return {}
@@ -665,7 +710,7 @@ static func throw_outcome(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) ->
 		return {"kind": "jam", "cell": t, "target": t}
 	if is_solid(data, s, t) or obj_at(s, t) != "":
 		return {}
-	if is_exit_char(ch) or ch == "x" or ch == "^":
+	if is_exit_char(ch):
 		return {}
 	if _plate_group(ch) >= 0:
 		return {}
@@ -692,8 +737,10 @@ static func throw_outcome(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) ->
 	var res := drop_object(data, probe, entry, okind, timer, true)
 	if res["status"] == "fill":
 		return {"kind": "fill", "cell": res["cell"], "target": t, "entry": entry}
+	if res["status"] == "gone":
+		return {"kind": "lost", "cell": res.get("cell", entry), "target": t, "entry": entry}
 	if res["status"] != "rest":
-		return {}
+		return {}  # Ausgang berührt oder Landung auf dem Player
 	return {"kind": "rest", "cell": res["cell"], "target": t, "entry": entry}
 
 static func apply_throw(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> Array:
@@ -723,6 +770,15 @@ static func apply_throw(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> A
 			if rest != entry:
 				events.append({"t": "echo_fall", "from": entry, "to": rest})
 			events.append({"t": "statue", "at": rest, "wet": data.wet_on})
+		"lost":
+			# R3: Das Echo geht verloren, die Tinte bleibt für immer verbraucht.
+			var lcell: Vector2i = outcome["cell"]
+			if lcell != entry:
+				events.append({"t": "echo_fall", "from": entry, "to": lcell})
+			events.append({"t": "echo_lost", "at": lcell, "why": cause_at(data, s, lcell)})
+	if bool(outcome.get("dissolve", false)):
+		_die(s, events, "dissolve")  # R2: das letzte Stück geworfen
+		return events
 	end_of_action(data, s, events)
 	return events
 
@@ -767,7 +823,7 @@ static func pathfind(data: PuzzleLevelData, s: PuzzleState, target: Vector2i) ->
 		return []
 	if not data.in_bounds(target):
 		return []
-	if blocks_player_walk(data, s, target) or is_solid(data, s, target):
+	if is_solid(data, s, target):
 		return []
 	if s.player == target:
 		return []
@@ -789,10 +845,16 @@ static func pathfind(data: PuzzleLevelData, s: PuzzleState, target: Vector2i) ->
 				ev = apply_move(data, nx, action[1])
 			else:
 				ev = apply_climb(data, nx, action[1])
-			if ev.is_empty() or nx.dead:
+			if ev.is_empty():
 				continue
 			var npath := path.duplicate()
 			npath.append(action)
+			if nx.dead:
+				# R1: Der Weg führt nie DURCH Tödliches. Nur wer direkt auf
+				# die tödliche Zelle tippt, geht den letzten Schritt mit.
+				if nx.player == target:
+					return npath
+				continue
 			if nx.player == target:
 				return npath
 			if nx.won:

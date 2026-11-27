@@ -118,17 +118,41 @@ def trace(d) -> list[str]:
     return keys
 
 
+def trace_all(d) -> list[str]:
+    """Zweite Spur (Runde 6): ALLE gueltigen Aktionen, auch die toedlichen.
+    Stirbt Inky, steht der Zustand mit '|tot' in der Spur und es geht vom
+    Start weiter. Exakt wie _trace_all in parity_dump.gd."""
+    state = solver.start_state(d)
+    keys = [key_of(state)]
+    lcg = 4242
+    for _ in range(STEPS):
+        if state[10] or state[11]:
+            state = solver.start_state(d)
+            keys.append(key_of(state))
+        actions = solver.all_actions(d, state)
+        if not actions:
+            break
+        lcg = (lcg * 1103515245 + 12345) % 2147483648
+        _action, state = actions[lcg % len(actions)]
+        keys.append(key_of(state) + ("|tot" if state[10] else ""))
+    return keys
+
+
 def main() -> int:
     with open(TRACE, encoding="utf-8") as f:
         godot_traces = json.load(f)
     failures = 0
+    jobs = []
     for level_id, path in LEVEL_DIRS.items():
+        jobs.append((level_id, path, False))
+        jobs.append((level_id + "#toedlich", path, True))
+    for level_id, path, deadly in jobs:
         d = solver.parse(open(path, encoding="utf-8").read(), level_id)
         if d.error:
             print(f"{level_id}: PARSE-FEHLER {d.error}")
             failures += 1
             continue
-        py = trace(d)
+        py = trace_all(d) if deadly else trace(d)
         gd = godot_traces.get(level_id)
         if gd is None:
             print(f"{level_id}: fehlt im Godot-Dump")
