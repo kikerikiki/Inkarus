@@ -21,6 +21,7 @@ config/icon="res://icon.svg"
 GameState="*res://scripts/universally/game_state.gd"
 Ink="*res://scripts/universally/ink_manager.gd"
 SceneFade="*res://scripts/universally/scene_fade.gd"
+SoundBank="*res://scripts/universally/sound_bank.gd"
 
 [coldrock]
 

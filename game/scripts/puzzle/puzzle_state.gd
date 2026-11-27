@@ -16,6 +16,7 @@ var eaters: Array = []         # [[Vector2i, dir], ...]
 var tick: int = 0              # Aktionszähler (Takt = tick % 2)
 var spent: int = 0             # aktuell verbrauchtes Budget
 var peak: int = 0              # höchster gleichzeitiger Verbrauch (Sterne)
+var drop: bool = false         # Tintentropfen dieses Raums eingesammelt
 var dead: bool = false
 var won: bool = false
 
@@ -35,6 +36,7 @@ func clone() -> PuzzleState:
 	s.tick = tick
 	s.spent = spent
 	s.peak = peak
+	s.drop = drop
 	s.dead = dead
 	s.won = won
 	return s
@@ -60,5 +62,5 @@ func key() -> String:
 	for e: Array in eaters:
 		ea.append("%s:%d" % [e[0], e[1]])
 	ea.sort()
-	return "%s|%s|%s|%s|%s|%s|%s|%s|%d|%d" % [
-		player, st, we, fi, bl, bo, us, ea, tick % 2, spent]
+	return "%s|%s|%s|%s|%s|%s|%s|%s|%d|%d|%d" % [
+		player, st, we, fi, bl, bo, us, ea, tick % 2, spent, int(drop)]

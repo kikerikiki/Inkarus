@@ -21,15 +21,6 @@ extends RefCounted
 const UP := Vector2i(0, -1)
 const DOWN := Vector2i(0, 1)
 
-# ---------------------------------------------------------------- Scoring
-
-static func stars_for(echoes_used: int, par: int) -> int:
-	if echoes_used <= par:
-		return 3
-	if echoes_used <= par + 1:
-		return 2
-	return 1
-
 # ---------------------------------------------------------------- Grundlagen
 
 static func initial_state(data: PuzzleLevelData) -> PuzzleState:
@@ -42,10 +33,26 @@ static func initial_state(data: PuzzleLevelData) -> PuzzleState:
 	for cell in data.start_eaters:
 		s.eaters.append([cell, 1])
 	var events: Array = []
+	_collect_drop(data, s, events)
 	settle(data, s, events)
-	if not s.dead and s.player == data.exit_cell:
+	if not s.dead and at_exit(data, s.player):
 		s.won = true
 	return s
+
+## Ausgang 'E' oder geheimer Ausgang 'X' — beide beenden den Raum.
+static func is_exit_char(ch: String) -> bool:
+	return ch == "E" or ch == "X"
+
+static func at_exit(data: PuzzleLevelData, cell: Vector2i) -> bool:
+	return cell == data.exit_cell or cell == data.secret_cell
+
+## Tintentropfen '*': eingesammelt, sobald der Player die Zelle betritt oder
+## hindurchfällt. Kein Einfluss auf Budget oder Regeln.
+static func _collect_drop(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
+	if s.drop or s.player != data.drop_cell:
+		return
+	s.drop = true
+	events.append({"t": "drop", "at": s.player})
 
 static func _door_group(ch: String) -> int:
 	if ch == "D": return 0
@@ -229,7 +236,7 @@ static func drop_object(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 				events.append({"t": "obj_teleport", "from": pos, "to": partner})
 				pos = partner
 				ch = data.at(pos)
-		if throw_probe and ch == "E":
+		if throw_probe and is_exit_char(ch):
 			return {"status": "invalid"}
 		if ch == "^" or ch == "x":
 			return {"status": "invalid"} if throw_probe else {"status": "gone"}
@@ -275,9 +282,10 @@ static func end_of_action(data: PuzzleLevelData, s: PuzzleState, events: Array) 
 		return
 	_lamp_step(data, s, events)
 	_note_step(data, s, events)
-	if not s.dead and s.player == data.exit_cell:
+	if not s.dead and at_exit(data, s.player):
 		s.won = true
-		events.append({"t": "win", "at": s.player})
+		events.append({"t": "win", "at": s.player,
+			"secret": s.player == data.secret_cell})
 
 static func _dry_step(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
 	for cell: Vector2i in s.wet.keys():
@@ -486,6 +494,7 @@ static func settle(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void
 		# Player fallen lassen
 		var from := s.player
 		var moved := false
+		var drop_ev: Array = []  # hinter dem fall-Ereignis einsortiert
 		while true:
 			if on_ladder(data, s.player):
 				break
@@ -498,6 +507,7 @@ static func settle(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void
 				break
 			s.player = below
 			moved = true
+			_collect_drop(data, s, drop_ev)
 			var pch := data.at(s.player)
 			if pch == "R":
 				var partner := data.rift_partner(s.player)
@@ -512,6 +522,7 @@ static func settle(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void
 				return
 		if moved:
 			events.append({"t": "fall", "from": from, "to": s.player})
+		events.append_array(drop_ev)
 		changed = changed or moved
 		if not changed:
 			return
@@ -522,6 +533,7 @@ static func settle(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void
 static func _enter_cell_effects(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
 	var cell := s.player
 	var ch := data.at(cell)
+	_collect_drop(data, s, events)
 	if ch == "i" and not s.used.has(PuzzleState.used_key(cell, "i")):
 		s.used[PuzzleState.used_key(cell, "i")] = true
 		events.append({"t": "ink_pickup", "at": cell})
@@ -651,7 +663,7 @@ static func throw_outcome(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) ->
 		return {"kind": "jam", "cell": t, "target": t}
 	if is_solid(data, s, t) or obj_at(s, t) != "":
 		return {}
-	if ch == "E" or ch == "x" or ch == "^":
+	if is_exit_char(ch) or ch == "x" or ch == "^":
 		return {}
 	if _plate_group(ch) >= 0:
 		return {}
@@ -666,7 +678,7 @@ static func throw_outcome(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) ->
 	if data.wind != 0:
 		var drift := t + Vector2i(data.wind, 0)
 		if data.in_bounds(drift) and not is_solid(data, s, drift) \
-				and obj_at(s, drift) == "" and data.at(drift) != "E" \
+				and obj_at(s, drift) == "" and not is_exit_char(data.at(drift)) \
 				and drift != s.player:
 			entry = drift
 	var ech := data.at(entry)

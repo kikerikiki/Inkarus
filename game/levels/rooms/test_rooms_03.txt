@@ -1,0 +1,10 @@
+# name: Testraum 3
+# par: 1
+# ink: 1
+# mechanics: plate, door, trapdoor
+########
+#....#.#
+#S.P.DE#
+#D######
+#~######
+########

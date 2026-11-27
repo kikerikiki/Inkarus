@@ -1,48 +1,67 @@
 extends Node
 
-## Autoload "GameState": Fortschritt pro Level — Sterne und beste Echo-Anzahl.
-## Keine Zeiten, nirgends. Ein kaputtes Savefile wird still verworfen.
+## Autoload "GameState": Fortschritt pro Level, Einstellungen, Funde.
+## Keine Zeiten, nirgends.
+##
+## Savefile Version 2 (Runde 4). Ältere oder kaputte Dateien werden still
+## verworfen, nicht migriert. Pro Level:
+##   done / thrifty / drop  — die drei Sterne, einzeln und unabhängig
+##   room                   — höchster erreichter Raum des laufenden Durchgangs
+##   run_thrifty / run_drop — Zwischenstand dieses Durchgangs (für Wiedereinstieg)
 
 const SAVE_PATH := "user://progress.save"
+const SAVE_VERSION := 2
+const DEFAULT_SETTINGS := {"haptics": true, "volume": 0.8}
+
 var save_path: String = SAVE_PATH
 
 signal changed
 
-# "w1_04" -> {"stars": int, "best_echoes": int}
+# "w01_04" -> {"done", "thrifty", "drop", "room", "run_thrifty", "run_drop"}
 var progress: Dictionary = {}
+# "1" -> true: geheimer Ausgang der Welt gefunden (Bonuslevel sichtbar)
+var secrets: Dictionary = {}
+var settings: Dictionary = DEFAULT_SETTINGS.duplicate()
 
 func _ready() -> void:
 	_load()
 
-func get_stars(level_id: String) -> int:
-	var entry: Variant = progress.get(level_id)
-	if typeof(entry) != TYPE_DICTIONARY:
-		return 0
-	return clampi(int((entry as Dictionary).get("stars", 0)), 0, 3)
+# ---------------------------------------------------------------- Sterne
 
-## -1 = noch nie gelöst.
-func get_best_echoes(level_id: String) -> int:
+func _entry(level_id: String) -> Dictionary:
 	var entry: Variant = progress.get(level_id)
-	if typeof(entry) != TYPE_DICTIONARY:
-		return -1
-	return int((entry as Dictionary).get("best_echoes", -1))
+	return entry if typeof(entry) == TYPE_DICTIONARY else {}
+
+## [geschafft, sparsam, Tropfen]
+func star_flags(level_id: String) -> Array[bool]:
+	var e := _entry(level_id)
+	return [bool(e.get("done", false)), bool(e.get("thrifty", false)),
+		bool(e.get("drop", false))]
+
+func get_stars(level_id: String) -> int:
+	var n := 0
+	for flag in star_flags(level_id):
+		if flag:
+			n += 1
+	return n
 
 func is_solved(level_id: String) -> bool:
-	return get_stars(level_id) > 0
+	return bool(_entry(level_id).get("done", false))
 
-## Trägt ein Levelergebnis ein (bestes Ergebnis zählt) und liefert die
-## Sterne DIESES Durchgangs zurück.
-func complete_level(level_id: String, echoes_used: int, par: int) -> int:
-	var stars := PuzzleRules.stars_for(echoes_used, par)
-	var entry: Variant = progress.get(level_id)
-	var d: Dictionary = entry if typeof(entry) == TYPE_DICTIONARY else {}
-	d["stars"] = maxi(int(d.get("stars", 0)), stars)
-	var best := int(d.get("best_echoes", -1))
-	d["best_echoes"] = echoes_used if best < 0 else mini(best, echoes_used)
-	progress[level_id] = d
+## Trägt einen abgeschlossenen Durchgang ein. Jeder Stern bleibt, sobald er
+## einmal verdient wurde. Rückgabe: die Sterne DIESES Durchgangs.
+func complete_level(level_id: String, thrifty: bool, drop: bool) -> Array[bool]:
+	var e := _entry(level_id)
+	e["done"] = true
+	e["thrifty"] = bool(e.get("thrifty", false)) or thrifty
+	e["drop"] = bool(e.get("drop", false)) or drop
+	e["room"] = 0
+	e["run_thrifty"] = true
+	e["run_drop"] = false
+	progress[level_id] = e
 	_save()
 	changed.emit()
-	return stars
+	return [true, thrifty, drop]
 
 func total_stars() -> int:
 	var total := 0
@@ -50,8 +69,59 @@ func total_stars() -> int:
 		total += get_stars(id)
 	return total
 
+# ---------------------------------------------------------------- Durchgang
+
+## Zwischenstand des laufenden Durchgangs: {"room", "thrifty", "drop"}.
+func get_run(level_id: String) -> Dictionary:
+	var e := _entry(level_id)
+	return {
+		"room": maxi(0, int(e.get("room", 0))),
+		"thrifty": bool(e.get("run_thrifty", true)),
+		"drop": bool(e.get("run_drop", false)),
+	}
+
+## Checkpoint: Raum `room` erreicht, mit dem Zwischenstand der Sterne.
+func save_run(level_id: String, room: int, thrifty: bool, drop: bool) -> void:
+	var e := _entry(level_id)
+	e["room"] = room
+	e["run_thrifty"] = thrifty
+	e["run_drop"] = drop
+	progress[level_id] = e
+	_save()
+
+func clear_run(level_id: String) -> void:
+	if not progress.has(level_id):
+		return
+	save_run(level_id, 0, true, false)
+
+# ---------------------------------------------------------------- Funde
+
+func mark_secret(world: int) -> void:
+	if secrets.has(str(world)):
+		return
+	secrets[str(world)] = true
+	_save()
+	changed.emit()
+
+func has_secret(world: int) -> bool:
+	return secrets.has(str(world))
+
+# ---------------------------------------------------------------- Einstellungen
+
+func setting(key: String) -> Variant:
+	return settings.get(key, DEFAULT_SETTINGS.get(key))
+
+func set_setting(key: String, value: Variant) -> void:
+	settings[key] = value
+	_save()
+	changed.emit()
+
+# ---------------------------------------------------------------- Datei
+
+## Löscht den Spielfortschritt. Einstellungen bleiben erhalten.
 func wipe() -> void:
 	progress = {}
+	secrets = {}
 	_save()
 	changed.emit()
 
@@ -60,10 +130,15 @@ func _save() -> void:
 	if f == null:
 		push_warning("Savefile nicht schreibbar: " + save_path)
 		return
-	f.store_string(JSON.stringify(progress))
+	f.store_string(JSON.stringify({
+		"version": SAVE_VERSION, "levels": progress, "secrets": secrets,
+		"settings": settings,
+	}))
 
 func _load() -> void:
 	progress = {}
+	secrets = {}
+	settings = DEFAULT_SETTINGS.duplicate()
 	if not FileAccess.file_exists(save_path):
 		return
 	var f := FileAccess.open(save_path, FileAccess.READ)
@@ -75,7 +150,22 @@ func _load() -> void:
 	var parsed: Variant = json.data
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return  # kaputtes Savefile: leer starten statt crashen
-	for key: Variant in (parsed as Dictionary).keys():
-		var value: Variant = (parsed as Dictionary)[key]
-		if typeof(key) == TYPE_STRING and typeof(value) == TYPE_DICTIONARY:
-			progress[key] = value
+	var root: Dictionary = parsed
+	if int(root.get("version", 0)) != SAVE_VERSION:
+		return  # alter Spielstand: verwerfen, nicht migrieren
+	var levels: Variant = root.get("levels")
+	if typeof(levels) == TYPE_DICTIONARY:
+		for key: Variant in (levels as Dictionary).keys():
+			var value: Variant = (levels as Dictionary)[key]
+			if typeof(key) == TYPE_STRING and typeof(value) == TYPE_DICTIONARY:
+				progress[key] = value
+	var found: Variant = root.get("secrets")
+	if typeof(found) == TYPE_DICTIONARY:
+		for key: Variant in (found as Dictionary).keys():
+			secrets[str(key)] = true
+	var stored: Variant = root.get("settings")
+	if typeof(stored) == TYPE_DICTIONARY:
+		for key: String in DEFAULT_SETTINGS:
+			if (stored as Dictionary).has(key) \
+					and typeof((stored as Dictionary)[key]) == typeof(DEFAULT_SETTINGS[key]):
+				settings[key] = (stored as Dictionary)[key]

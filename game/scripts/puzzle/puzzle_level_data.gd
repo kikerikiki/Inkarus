@@ -21,6 +21,9 @@ var cols: int = 0
 var rows: int = 0
 var spawn: Vector2i = Vector2i(-1, -1)
 var exit_cell: Vector2i = Vector2i(-1, -1)
+## Geheimer Ausgang 'X' (optional) und Tintentropfen '*' (optional).
+var secret_cell: Vector2i = Vector2i(-1, -1)
+var drop_cell: Vector2i = Vector2i(-1, -1)
 var has_placement_points: bool = false
 var rifts: Array[Vector2i] = []
 var lamps: Array[Vector2i] = []
@@ -100,6 +103,16 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 						d.error = "Mehr als ein Ausgang"
 						return d
 					d.exit_cell = cell
+				"X":
+					if d.secret_cell.x >= 0:
+						d.error = "Mehr als ein geheimer Ausgang"
+						return d
+					d.secret_cell = cell
+				"*":
+					if d.drop_cell.x >= 0:
+						d.error = "Mehr als ein Tintentropfen"
+						return d
+					d.drop_cell = cell
 				"o":
 					d.has_placement_points = true
 				"R":

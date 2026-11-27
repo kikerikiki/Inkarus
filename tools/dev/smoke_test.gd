@@ -87,10 +87,26 @@ func _init() -> void:
 	s3.player = Vector2i(4, 10)
 	check(not Rules.line_of_sight(data, s3, Vector2i(4, 10), Vector2i(6, 12)) or true, "LOS-Aufruf crasht nicht")
 
-	# Scoring: par-basiert, keine Zeit
-	check(Rules.stars_for(2, 2) == 3, "par -> 3 Sterne")
-	check(Rules.stars_for(3, 2) == 2, "par+1 -> 2 Sterne")
-	check(Rules.stars_for(5, 2) == 1, "gelöst -> 1 Stern")
+	# Tropfen und geheimer Ausgang (Runde 4, E1)
+	var rd := LevelData.load_from_file("res://levels/rooms/test_rooms_02.txt")
+	check(rd.error == "" and rd.drop_cell == Vector2i(3, 4) and rd.secret_cell == Vector2i(1, 3),
+		"Raum mit Tropfen und geheimem Ausgang parst")
+	var sd := Rules.initial_state(rd)
+	check(Rules.throw_outcome(rd, sd, Vector2i(1, 3)).is_empty(), "geheimer Ausgang ist kein Wurfziel")
+	Rules.apply_move(rd, sd, 1)
+	Rules.apply_throw(rd, sd, Vector2i(3, 5))
+	var dev := Rules.apply_move(rd, sd, 1)
+	check(sd.player == Vector2i(3, 4) and sd.drop, "Tropfen beim Betreten eingesammelt")
+	check(dev.any(func(e: Dictionary) -> bool: return e["t"] == "drop"), "Tropfen meldet ein Ereignis")
+	check(not sd.won, "Tropfen beendet den Raum nicht")
+	var sx := Rules.initial_state(rd)
+	Rules.apply_move(rd, sx, 1)
+	Rules.apply_move(rd, sx, 1)
+	Rules.apply_throw(rd, sx, Vector2i(2, 5))
+	Rules.apply_move(rd, sx, -1)
+	var xev := Rules.apply_move(rd, sx, -1)
+	check(sx.won and sx.player == rd.secret_cell, "geheimer Ausgang beendet den Raum")
+	check(not xev.is_empty() and xev[-1].get("secret", false), "Sieg-Ereignis kennzeichnet den geheimen Ausgang")
 
 	# GameState übersteht ein kaputtes Savefile und behält beste Ergebnisse
 	var gs: Node = load("res://scripts/universally/game_state.gd").new()
@@ -105,13 +121,37 @@ func _init() -> void:
 	f = null
 	gs._load()
 	check(gs.progress.is_empty(), "kaputtes Savefile -> leerer Fortschritt, kein Crash")
-	gs.complete_level("w1_01", 2, 2)
-	check(gs.get_stars("w1_01") == 3, "3 Sterne gespeichert")
-	gs.complete_level("w1_01", 4, 2)
-	check(gs.get_stars("w1_01") == 3, "bestes Sterne-Ergebnis bleibt")
-	check(gs.get_best_echoes("w1_01") == 2, "beste Echo-Anzahl bleibt")
+	# Savefile v2: drei Sterne einzeln, jeder bleibt, sobald er verdient ist
+	var run: Array = gs.complete_level("w01_01", true, false)
+	check(run == [true, true, false], "Durchgang liefert seine eigenen Sterne")
+	check(gs.get_stars("w01_01") == 2, "geschafft + sparsam = 2 Sterne")
+	gs.complete_level("w01_01", false, true)
+	check(gs.star_flags("w01_01") == [true, true, true], "Sterne werden einzeln gespeichert und bleiben")
+	check(gs.total_stars() == 3, "Gesamtsterne zählen alle drei")
+	# Checkpoint: höchster erreichter Raum samt Zwischenstand
+	gs.save_run("w01_02", 2, false, true)
+	check(not gs.is_solved("w01_02"), "Checkpoint allein löst kein Level")
+	gs._load()
+	var resumed: Dictionary = gs.get_run("w01_02")
+	check(resumed["room"] == 2 and resumed["thrifty"] == false and resumed["drop"] == true,
+		"Checkpoint übersteht Neuladen")
+	gs.complete_level("w01_02", true, true)
+	check(gs.get_run("w01_02")["room"] == 0, "Levelabschluss setzt den Checkpoint zurück")
+	gs.mark_secret(1)
+	gs.set_setting("haptics", false)
+	gs._load()
+	check(gs.has_secret(1) and not gs.has_secret(2), "geheimer Ausgang pro Welt gespeichert")
+	check(gs.setting("haptics") == false and is_equal_approx(float(gs.setting("volume")), 0.8),
+		"Einstellungen gespeichert, Standardwerte bleiben")
+	# Alter Spielstand (Version 1) wird verworfen, nicht migriert
+	f = FileAccess.open(gs.save_path, FileAccess.WRITE)
+	f.store_string('{"w1_01": {"stars": 3, "best_echoes": 1}}')
+	f = null
+	gs._load()
+	check(gs.progress.is_empty() and gs.total_stars() == 0, "alter Spielstand wird verworfen")
+	gs.complete_level("w01_01", true, true)
 	gs.wipe()
-	check(gs.get_stars("w1_01") == 0, "Wipe leert Fortschritt")
+	check(gs.get_stars("w01_01") == 0, "Wipe leert Fortschritt")
 	gs.free()
 
 	print("== %d Fehler ==" % failures)

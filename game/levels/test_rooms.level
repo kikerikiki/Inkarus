@@ -1,0 +1,6 @@
+# name: Testreise
+# type: normal
+# note: Dev-Level fuer room_flow_test, nicht Teil des Spiels (kein w*-Name)
+test_rooms_01 | Ein Echo ist eine Stufe.
+test_rooms_02 | Die Pfütze trägt erst, wenn Tinte in ihr liegt.
+test_rooms_03 | Erst vom Fallgitter gehen, dann die Platte beschweren.

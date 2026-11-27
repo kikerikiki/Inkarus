@@ -6,7 +6,8 @@ aendert sie auch hier — sonst luegt der Solver. Paritaet: parity_check.py.
 
 Zustand (Tupel, alles hashbar):
   (player, statues, wet, filled, blocks, boulders, used, eaters, tick,
-   spent, dead, won)
+   spent, dead, won, drop)
+  - drop:    Tintentropfen '*' dieses Raums eingesammelt (Index 12)
   - statues: frozenset Zellen (trockene Statuen)
   - wet:     frozenset (Zelle, Restaktionen) — nasse Echos (D2)
   - filled:  frozenset gefuellter Pfuetzen-/Sandzellen
@@ -54,6 +55,8 @@ class Level:
     lines: list = field(default_factory=list)
     spawn: tuple = (-1, -1)
     exit_cell: tuple = (-1, -1)
+    secret_cell: tuple = (-1, -1)   # geheimer Ausgang 'X' (optional)
+    drop_cell: tuple = (-1, -1)     # Tintentropfen '*' (optional)
     has_o: bool = False
     rifts: list = field(default_factory=list)
     lamps: list = field(default_factory=list)
@@ -145,6 +148,16 @@ def parse(text: str, level_id: str) -> Level:
                     d.error = "mehr als ein Exit"
                     return d
                 d.exit_cell = cell
+            elif ch == "X":
+                if d.secret_cell[0] >= 0:
+                    d.error = "mehr als ein geheimer Ausgang"
+                    return d
+                d.secret_cell = cell
+            elif ch == "*":
+                if d.drop_cell[0] >= 0:
+                    d.error = "mehr als ein Tintentropfen"
+                    return d
+                d.drop_cell = cell
             elif ch == "o":
                 d.has_o = True
             elif ch == "R":
@@ -166,7 +179,7 @@ def parse(text: str, level_id: str) -> Level:
             elif ch == "k":
                 eaters.append((cell, 1))
                 chars[c] = "."
-            elif ch not in ".#xPQDF~iVHLRNa^clzpfGjmht[]<>":
+            elif ch not in ".#xPQDF~iVHLRNa^clzpfGjmht[]<>":  # '*', 'X' oben
                 d.error = f"unbekanntes Zeichen '{ch}' bei {c},{r}"
                 return d
         d.lines.append("".join(chars))
@@ -188,14 +201,24 @@ def parse(text: str, level_id: str) -> Level:
 
 def initial_state(d: Level):
     return (d.spawn, frozenset(), frozenset(), frozenset(), d.start_blocks,
-            d.start_boulders, frozenset(), d.start_eaters, 0, 0, False, False)
+            d.start_boulders, frozenset(), d.start_eaters, 0, 0, False, False,
+            False)
 
 
 def key_of(state):
     (player, statues, wet, filled, blocks, boulders, used, eaters, tick,
-     spent, dead, won) = state
+     spent, dead, won, drop) = state
     return (player, statues, wet, filled, blocks, boulders, used, eaters,
-            tick % 2, spent)
+            tick % 2, spent, drop)
+
+
+def is_exit_char(ch):
+    """Ausgang 'E' oder geheimer Ausgang 'X' — beide beenden den Raum."""
+    return ch == "E" or ch == "X"
+
+
+def at_exit(d, cell):
+    return cell == d.exit_cell or cell == d.secret_cell
 
 
 def door_group(ch):
@@ -218,11 +241,11 @@ class W:
     """Arbeitszustand (mutabel) waehrend einer Aktion."""
 
     __slots__ = ("player", "statues", "wet", "filled", "blocks", "boulders",
-                 "used", "eaters", "tick", "spent", "dead", "won")
+                 "used", "eaters", "tick", "spent", "dead", "won", "drop")
 
     def __init__(self, state):
         (self.player, statues, wet, filled, blocks, boulders, used, eaters,
-         self.tick, self.spent, self.dead, self.won) = state
+         self.tick, self.spent, self.dead, self.won, self.drop) = state
         self.statues = set(statues)
         self.wet = dict(wet)
         self.filled = set(filled)
@@ -236,7 +259,12 @@ class W:
                 frozenset(self.wet.items()), frozenset(self.filled),
                 frozenset(self.blocks), frozenset(self.boulders),
                 frozenset(self.used), tuple(sorted(self.eaters)),
-                self.tick, self.spent, self.dead, self.won)
+                self.tick, self.spent, self.dead, self.won, self.drop)
+
+    def collect_drop(self, d):
+        """Tintentropfen '*': eingesammelt beim Betreten oder Hindurchfallen."""
+        if not self.drop and self.player == d.drop_cell:
+            self.drop = True
 
 
 # ---------------------------------------------------------------- Abfragen
@@ -431,7 +459,7 @@ def drop_object(d: Level, w: W, cell, kind, wet_timer=0, throw_probe=False):
                     and partner != w.player and not is_solid(d, w, partner):
                 pos = partner
                 ch = d.at(pos)
-        if throw_probe and ch == "E":
+        if throw_probe and is_exit_char(ch):
             return ("invalid", None)
         if ch == "^" or ch == "x":
             return ("invalid", None) if throw_probe else ("gone", None)
@@ -479,7 +507,7 @@ def end_of_action(d: Level, w: W):
         return
     _lamp_step(d, w)
     _note_step(d, w)
-    if not w.dead and w.player == d.exit_cell:
+    if not w.dead and at_exit(d, w.player):
         w.won = True
 
 
@@ -675,6 +703,7 @@ def settle(d: Level, w: W):
                 break
             w.player = below
             moved = True
+            w.collect_drop(d)
             pch = d.at(w.player)
             if pch == "R":
                 partner = d.rift_partner(w.player)
@@ -771,6 +800,7 @@ def _enter_cell_effects(d: Level, w: W):
     """Betreten-Effekte: Tintenfass, Tintensauger."""
     cell = w.player
     ch = d.at(cell)
+    w.collect_drop(d)
     if ch == "i" and (cell, "i") not in w.used:
         w.used.add((cell, "i"))
     elif ch == "V" and (cell, "V") not in w.used:
@@ -815,7 +845,7 @@ def throw_outcome(d: Level, state, t):
         return ("jam", t, t)
     if is_solid(d, w, t) or _obj_at(w, t) is not None:
         return None
-    if ch in ("E", "x", "^"):
+    if is_exit_char(ch) or ch in ("x", "^"):
         return None
     if plate_group(ch) >= 0:
         return None
@@ -830,7 +860,7 @@ def throw_outcome(d: Level, state, t):
     if d.wind != 0:
         drift = (t[0] + d.wind, t[1])
         if d.in_bounds(drift) and not is_solid(d, w, drift) \
-                and _obj_at(w, drift) is None and d.at(drift) not in ("E",) \
+                and _obj_at(w, drift) is None and not is_exit_char(d.at(drift)) \
                 and drift != w.player:
             entry = drift
     ech = d.at(entry)
@@ -909,7 +939,7 @@ def successors(d: Level, state, budget_cap=None):
     for dy in (-1, 1):
         keep(("c", dy), apply_climb(d, state, dy))
     (player, statues, wet, filled, blocks, boulders, used, eaters, tick,
-     spent, dead, won) = state
+     spent, dead, won, _drop) = state
     if spent < cap:
         for r in range(d.rows):
             for c in range(d.cols):
@@ -921,18 +951,44 @@ def successors(d: Level, state, budget_cap=None):
 
 def start_state(d: Level):
     w = W(initial_state(d))
+    w.collect_drop(d)
     settle(d, w)
-    if not w.dead and w.player == d.exit_cell:
+    if not w.dead and at_exit(d, w.player):
         w.won = True
     return w.freeze()
 
 
-def bfs(d: Level, budget, max_states=400_000, collect=True):
+# ---------------------------------------------------------------- Ziele
+#
+# Ein gewonnener Zustand (won) ist immer terminal. Welche Siege als Loesung
+# ZAEHLEN, bestimmt das Ziel: Der normale Ausgang 'E' definiert par, Laenge
+# und alle Metriken; 'X' und der Tropfen haben eigene Suchen.
+
+def goal_main(d, state):
+    """Raum ueber den normalen Ausgang 'E' beendet."""
+    return state[11] and state[0] == d.exit_cell
+
+
+def goal_secret(d, state):
+    """Raum ueber den geheimen Ausgang 'X' beendet."""
+    return state[11] and state[0] == d.secret_cell
+
+
+def goal_drop(d, state):
+    """Raum ueber 'E' beendet UND den Tropfen eingesammelt. Bewusst nur
+    'E': drop_extra vergleicht mit der Minimalloesung ueber 'E'. Im Spiel
+    zaehlt ein Tropfen auch dann, wenn man ueber 'X' geht."""
+    return state[11] and state[12] and state[0] == d.exit_cell
+
+
+def bfs(d: Level, budget, max_states=400_000, collect=True, goal=goal_main):
     start = start_state(d)
     if start[10]:
         return None, {}, 0
     if start[11]:
-        return 0, {key_of(start): 0}, 1
+        if goal(d, start):
+            return 0, {key_of(start): 0}, 1
+        return None, {}, 1
     dist = {key_of(start): 0}
     q = deque([start])
     best = None
@@ -945,7 +1001,7 @@ def bfs(d: Level, budget, max_states=400_000, collect=True):
             continue
         for _, nxt in successors(d, state, budget):
             if nxt[11]:
-                if best is None:
+                if best is None and goal(d, nxt):
                     best = dcur + 1
                 continue
             k = key_of(nxt)
@@ -956,7 +1012,7 @@ def bfs(d: Level, budget, max_states=400_000, collect=True):
 
 
 def count_min_solutions(d: Level, budget, length, dist, cap=4,
-                        max_visits=200_000):
+                        max_visits=200_000, goal=goal_main):
     start = start_state(d)
     signatures = set()
     visits = 0
@@ -967,10 +1023,11 @@ def count_min_solutions(d: Level, budget, length, dist, cap=4,
             return
         visits += 1
         for _action, nxt in successors(d, state, budget):
-            if nxt[11] and depth + 1 == length:
-                signatures.add((nxt[1], nxt[2], nxt[3]))
-                if len(signatures) >= cap:
-                    return
+            if nxt[11]:
+                if depth + 1 == length and goal(d, nxt):
+                    signatures.add((nxt[1], nxt[2], nxt[3]))
+                    if len(signatures) >= cap:
+                        return
                 continue
             if depth + 1 >= length:
                 continue
@@ -981,12 +1038,12 @@ def count_min_solutions(d: Level, budget, length, dist, cap=4,
     return len(signatures)
 
 
-def trace_solution(d: Level, budget):
+def trace_solution(d: Level, budget, goal=goal_main):
     start = start_state(d)
     if start[10]:
         return None
     if start[11]:
-        return []
+        return [] if goal(d, start) else None
     dist = {key_of(start): (0, None, None)}
     q = deque([start])
     while q:
@@ -994,6 +1051,8 @@ def trace_solution(d: Level, budget):
         dcur = dist[key_of(state)][0]
         for action, nxt in successors(d, state, budget):
             if nxt[11]:
+                if not goal(d, nxt):
+                    continue
                 path = [action]
                 k = key_of(state)
                 while k is not None:
@@ -1057,9 +1116,10 @@ def metrics(d: Level, budget, length, dist, states):
             "slack": slack}
 
 
-def _solvable_from(d: Level, state, budget, max_states=120_000):
+def _solvable_from(d: Level, state, budget, max_states=120_000,
+                   goal=goal_main):
     if state[11]:
-        return True
+        return goal(d, state)
     dist = {key_of(state)}
     q = deque([state])
     while q:
@@ -1068,7 +1128,9 @@ def _solvable_from(d: Level, state, budget, max_states=120_000):
         cur = q.popleft()
         for _a, nxt in successors(d, cur, budget):
             if nxt[11]:
-                return True
+                if goal(d, nxt):
+                    return True
+                continue
             k = key_of(nxt)
             if k not in dist:
                 dist.add(k)
@@ -1100,7 +1162,8 @@ def check_trap(d: Level, budget):
         and trap_len >= base_len + 1  # 1 Trap-Zug + >=2 Umweg
 
 
-def _shortest_from(d: Level, state, budget, max_states=200_000):
+def _shortest_from(d: Level, state, budget, max_states=200_000,
+                   goal=goal_main):
     dist = {key_of(state): 0}
     q = deque([state])
     while q:
@@ -1110,7 +1173,9 @@ def _shortest_from(d: Level, state, budget, max_states=200_000):
         dc = dist[key_of(cur)]
         for _a, nxt in successors(d, cur, budget):
             if nxt[11]:
-                return dc + 1
+                if goal(d, nxt):
+                    return dc + 1
+                continue
             k = key_of(nxt)
             if k not in dist:
                 dist[k] = dc + 1
@@ -1130,6 +1195,10 @@ def solve(path: str, with_metrics=False) -> dict:
         "radius": d.radius, "error": d.error, "solvable": False,
         "par_solver": None, "shortest": None, "min_solutions": None,
         "no_echo_solvable": None, "trap_ok": None,
+        "has_drop": d.drop_cell[0] >= 0, "drop_reachable": None,
+        "drop_extra": None, "drop_par": None, "drop_len": None,
+        "has_secret": d.secret_cell[0] >= 0, "secret_reachable": None,
+        "secret_par": None, "secret_len": None,
     }
     if d.error:
         return result
@@ -1147,7 +1216,44 @@ def solve(path: str, with_metrics=False) -> dict:
             if with_metrics:
                 result.update(metrics(d, budget, length, dist, states))
             break
+    if result["solvable"]:
+        _solve_extras(d, result)
     return result
+
+
+def _solve_extras(d: Level, result: dict) -> None:
+    """Tropfen '*' und geheimer Ausgang 'X' (Runde 4, E1).
+
+    drop_reachable: es gibt mit dem ink des Raums eine Loesung, die den
+      Tropfen einsammelt.
+    drop_extra: der Tropfen kostet gegenueber der Minimalloesung mindestens
+      ein zusaetzliches Echo (drop_par > par) oder mindestens 2 zusaetzliche
+      Aktionen (kuerzeste Tropfen-Loesung bei Budget par >= kuerzeste + 2).
+      Ein Tropfen, der auf dem Weg liegt, ist kein Fund.
+    secret_reachable: es gibt mit dem ink des Raums eine Loesung ueber 'X'.
+    """
+    par, shortest = result["par_solver"], result["shortest"]
+    if result["has_drop"]:
+        result["drop_reachable"] = False
+        for budget in range(0, d.ink + 1):
+            length, _dist, _n = bfs(d, budget, collect=False, goal=goal_drop)
+            if length is None:
+                continue
+            result["drop_reachable"] = True
+            result["drop_par"] = budget
+            result["drop_len"] = length
+            result["drop_extra"] = budget > par or length >= shortest + 2
+            break
+    if result["has_secret"]:
+        result["secret_reachable"] = False
+        for budget in range(0, d.ink + 1):
+            length, _dist, _n = bfs(d, budget, collect=False, goal=goal_secret)
+            if length is None:
+                continue
+            result["secret_reachable"] = True
+            result["secret_par"] = budget
+            result["secret_len"] = length
+            break
 
 
 def main():
@@ -1177,6 +1283,13 @@ def main():
                   f"Minimalloesungen={r['min_solutions']}"
                   f"{'+' if r['min_solutions'] >= 4 else ''}  "
                   f"ohne Echos loesbar={r['no_echo_solvable']}{extra}")
+            if r["has_drop"]:
+                print(f"    Tropfen: erreichbar={r['drop_reachable']}  "
+                      f"par={r['drop_par']}  Laenge={r['drop_len']}  "
+                      f"extra={r['drop_extra']}")
+            if r["has_secret"]:
+                print(f"    Geheimer Ausgang: erreichbar={r['secret_reachable']}  "
+                      f"par={r['secret_par']}  Laenge={r['secret_len']}")
     sys.exit(0)
 
 

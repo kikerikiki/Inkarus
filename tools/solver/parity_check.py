@@ -29,7 +29,7 @@ for neg in ["neg1_walled_exit", "neg2_tower_budget", "neg3_door_no_plate",
     LEVEL_DIRS[neg] = os.path.join(ROOT, "tools", "solver", "negative", neg + ".txt")
 for par in ["par_wet", "par_ladder", "par_blocks", "par_takt", "par_rift_wind",
             "par_belt_magnet", "par_sand", "par_items", "par_eater",
-            "par_scale", "par_lamp"]:
+            "par_scale", "par_lamp", "par_drop"]:
     LEVEL_DIRS[par] = os.path.join(ROOT, "tools", "solver", "parity", par + ".txt")
 
 STEPS = 80
@@ -50,7 +50,7 @@ def arr_str(items) -> str:
 
 def key_of(state) -> str:
     (player, statues, wet, filled, blocks, boulders, used, eaters, tick,
-     spent, dead, won) = state
+     spent, dead, won, drop) = state
     st = arr(v2(c) for c in sorted(statues))
     we = arr_str(sorted(f"{v2(c)}:{t}" for (c, t) in wet))
     fi = arr(v2(c) for c in sorted(filled))
@@ -58,7 +58,8 @@ def key_of(state) -> str:
     bo = arr(v2(c) for c in sorted(boulders))
     us = arr_str(sorted(f"{c[0]},{c[1]}|{tag}" for (c, tag) in used))
     ea = arr_str(sorted(f"{v2(pos)}:{d}" for (pos, d) in eaters))
-    return f"{v2(player)}|{st}|{we}|{fi}|{bl}|{bo}|{us}|{ea}|{tick % 2}|{spent}"
+    return (f"{v2(player)}|{st}|{we}|{fi}|{bl}|{bo}|{us}|{ea}|{tick % 2}|{spent}"
+            f"|{int(drop)}")
 
 
 def enumerate_actions(d, state):
@@ -72,7 +73,7 @@ def enumerate_actions(d, state):
         if nxt is not None and not nxt[10]:
             out.append(("c", dy))
     (player, statues, wet, filled, blocks, boulders, used, eaters, tick,
-     spent, dead, won) = state
+     spent, dead, won, drop) = state
     if spent < solver.budget_of(d, used):
         for r in range(d.rows):
             for c in range(d.cols):

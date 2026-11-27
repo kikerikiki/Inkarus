@@ -1,12 +1,17 @@
 class_name LevelCatalog
 extends RefCounted
 
-## Liste und Reihenfolge aller Level. Level heißen w<Welt>_<Nr>.txt
-## (Nr zweistellig), damit die String-Sortierung die Spielreihenfolge ist.
+## Liste und Reihenfolge aller Level. Ein Level ist ein Manifest
+## `w<Welt>_<Nr>.level` (Räume: siehe LevelManifest). Welt und Nummer sind
+## zweistellig, damit die String-Sortierung die Spielreihenfolge ist.
+##
+## Übergang Lauf E -> F: Solange der Altbestand `w<Welt>_<Nr>.txt` noch im
+## Levelordner liegt, zählt jede dieser Dateien als Level mit einem Raum.
 
 const LEVELS_DIR := "res://levels"
 
 static var _cache: PackedStringArray = PackedStringArray()
+static var _is_manifest: Dictionary = {}
 
 static func all_ids() -> PackedStringArray:
 	if not _cache.is_empty():
@@ -17,13 +22,19 @@ static func all_ids() -> PackedStringArray:
 	for file in dir.get_files():
 		# Exportierte Builds listen Textressourcen u. U. mit ".remap"-Suffix
 		var name := file.trim_suffix(".remap")
-		if name.begins_with("w") and name.ends_with(".txt"):
+		if not name.begins_with("w"):
+			continue
+		if name.ends_with(".level"):
+			_is_manifest[name.get_basename()] = true
+			_cache.append(name.get_basename())
+		elif name.ends_with(".txt"):
 			_cache.append(name.get_basename())
 	_cache.sort()
 	return _cache
 
 static func path_for(id: String) -> String:
-	return LEVELS_DIR + "/" + id + ".txt"
+	all_ids()
+	return LEVELS_DIR + "/" + id + (".level" if _is_manifest.has(id) else ".txt")
 
 static func world_of(id: String) -> int:
 	return int(id.substr(1, id.find("_") - 1))

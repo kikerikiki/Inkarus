@@ -1,0 +1,11 @@
+# name: Testraum 2
+# par: 1
+# ink: 2
+# mechanics: puddle, drop, secret
+##########
+#........#
+#........#
+#X.......#
+##.*...###
+#S..~...E#
+##########

@@ -1,0 +1,185 @@
+class_name LevelInput
+extends Node
+
+## Eingabe und Gesten der Level-Szene (E4-Aufteilung).
+## Tap läuft. Ziehen vom Ritter wirft. Ziehen vom Echo zum Ritter saugt.
+## Keine Absicht wird aus der Reichweite des Zieles erraten.
+##
+## Input-Puffer (E3): Eine Eingabe, die während einer laufenden Animation
+## fertig wird, wird vorgemerkt und direkt danach ausgeführt. Höchstens eine;
+## die jüngste gewinnt.
+
+var scene: PuzzleLevelScene
+var gesture := InkGesture.new()
+var _buffered: Dictionary = {}
+
+func has_buffered() -> bool:
+	return not _buffered.is_empty()
+
+func clear() -> void:
+	gesture.clear()
+	_buffered = {}
+
+## Von der Szene aufgerufen, sobald sie wieder Eingaben annimmt.
+func on_idle() -> void:
+	if gesture.finger != -1:
+		gesture.classify(scene.grid, scene.state)
+		_preview()
+	if _buffered.is_empty():
+		return
+	var raw := _buffered
+	_buffered = {}
+	_execute(raw)
+
+# ---------------------------------------------------------------- Ereignisse
+
+func _input(event: InputEvent) -> void:
+	# Eine begonnene Geste endet auch über HUD-Controls oder außerhalb des Feldes.
+	if gesture.finger == -1:
+		return
+	if event is InputEventScreenDrag and event.index == gesture.finger:
+		gesture.move(event.index, event.position)
+		_preview()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventScreenTouch and not event.pressed and event.index == gesture.finger:
+		_release(event)
+		get_viewport().set_input_as_handled()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		gesture.clear()
+		if scene != null and scene.hud != null:
+			scene.hud.clear_message()
+			scene.redraw_board()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if scene.state == null or scene.level_done:
+		return
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			gesture.begin(event.index, event.position)
+			if not scene.is_busy():
+				gesture.classify(scene.grid, scene.state)
+		else:
+			_release(event)
+	elif event is InputEventScreenDrag:
+		gesture.move(event.index, event.position)
+		_preview()
+	elif event is InputEventKey and event.pressed and not event.echo:
+		# Desktop-Zweitbelegung fürs Testen
+		if event.is_action("move_left"):
+			scene.act_step(-1)
+		elif event.is_action("move_right"):
+			scene.act_step(1)
+		elif event.keycode == KEY_R:
+			scene.restart_level()
+		elif event.keycode == KEY_Z or event.keycode == KEY_BACKSPACE:
+			scene.undo()
+
+func _release(event: InputEventScreenTouch) -> void:
+	var raw := gesture.finish(event.index, event.position, event.canceled)
+	scene.redraw_board()
+	scene.hud.clear_message()
+	if raw.is_empty():
+		return
+	if scene.is_busy():
+		_buffered = raw
+		scene.anim.hurry()
+		return
+	_execute(raw)
+
+# ---------------------------------------------------------------- Ausführung
+
+## Tap auf eine Bildschirmposition (auch von Tests benutzt).
+func tap(screen_pos: Vector2) -> void:
+	var raw := {"origin": screen_pos, "position": screen_pos, "dragged": false}
+	if scene.is_busy():
+		_buffered = raw
+		scene.anim.hurry()
+		return
+	_execute(raw)
+
+func _execute(raw: Dictionary) -> void:
+	if scene.state == null or scene.level_done or scene.state.won or scene.state.dead:
+		return
+	var action := InkGesture.resolve(raw, scene.grid, scene.state)
+	if action.is_empty():
+		return
+	var cell := scene.grid.world_to_cell(action["position"])
+	if not scene.grid.in_bounds(cell):
+		if action["kind"] != "walk":
+			scene.hud.message("Abgebrochen")
+		return
+	if action["kind"] == "walk":
+		_walk(cell)
+		return
+	var source: Vector2i = action["source"]
+	var reason := gesture_reason(action["kind"], source, cell)
+	if reason != "":
+		scene.reject(cell, reason)
+		return
+	scene.hud.clear_message()
+	if action["kind"] == "throw":
+		scene.act_throw(cell)
+	else:
+		scene.act_suck(source)
+
+func _walk(cell: Vector2i) -> void:
+	var state := scene.state
+	if cell == state.player:
+		scene.hud.message("Ziehen: Tinte werfen")
+		return
+	# Tap auf eine feste Statue heißt: hinaufsteigen, nie: einsaugen.
+	if state.statues.has(cell):
+		cell += Vector2i.UP
+	var moves := PuzzleRules.pathfind(scene.data, state, cell)
+	if moves.is_empty():
+		scene.reject(cell, "Kein sicherer Weg")
+		return
+	scene.act_walk(moves)
+
+## Warum eine Wurf-/Sauggeste nicht geht — "" heißt: sie geht.
+func gesture_reason(kind: String, source: Vector2i, target: Vector2i) -> String:
+	var data := scene.data
+	var state := scene.state
+	if kind == "throw":
+		if state.spent >= PuzzleRules.budget_of(data, state):
+			return "Keine Tinte – ein Echo zurückziehen"
+		if PuzzleRules.manhattan(state.player, target) > data.radius:
+			return "Zu weit"
+		if not PuzzleRules.line_of_sight(data, state, state.player, target):
+			return "Keine freie Sichtlinie"
+		if PuzzleRules.throw_outcome(data, state, target).is_empty():
+			if target == state.player:
+				return "Vom Ritter wegziehen"
+			if PuzzleRules.is_solid(data, state, target) or PuzzleRules.obj_at(state, target) != "":
+				return "Diese Stelle ist belegt"
+			if data.at(target) == "E":
+				return "Der Ausgang muss frei bleiben"
+			if data.has_placement_points and data.at(target) != "o" and data.at(target) != "~":
+				return "Hier trägt nur eine markierte Stelle Tinte"
+			return "Hier findet die Tinte keinen Halt"
+	else:
+		if target != state.player:
+			return "Zum Ritter zurückziehen"
+		if data.at(source) == "t":
+			return "Dieses Echo klebt fest"
+		if PuzzleRules.manhattan(state.player, source) > data.radius:
+			return "Echo zu weit entfernt"
+		if not PuzzleRules.line_of_sight(data, state, state.player, source):
+			return "Keine freie Sichtlinie"
+		if not PuzzleRules.can_suck(data, state, source):
+			return "Dieses Echo lässt sich nicht zurückholen"
+	return ""
+
+## Live-Vorschau während des Ziehens (nur wenn der Zustand feststeht).
+func _preview() -> void:
+	if gesture.finger == -1 or not gesture.dragged or gesture.intent == "" \
+			or gesture.intent == "walk" or scene.is_busy():
+		return
+	var target := scene.grid.world_to_cell(gesture.position)
+	var reason := "Abbrechen" if not scene.grid.in_bounds(target) \
+		else gesture_reason(gesture.intent, gesture.source, target)
+	var hint := "Loslassen: werfen" if gesture.intent == "throw" else "Loslassen: zurückholen"
+	scene.hud.message(reason if reason != "" else hint, false)
+	scene.redraw_board()
