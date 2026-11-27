@@ -9,7 +9,7 @@ func _init() -> void:
 	_run()
 
 func _tap(scene: Node, cell: Vector2i) -> void:
-	scene._on_tap(scene.grid.cell_center(cell))
+	scene._on_tap(scene.cell_screen(cell))
 	for i in 600:
 		await process_frame
 		if not scene._busy:

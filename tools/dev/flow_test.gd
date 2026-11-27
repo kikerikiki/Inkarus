@@ -162,13 +162,13 @@ func _pass() -> void:
 	check(gs.note_seen("laufen"), "Gesehene Karte ist gemerkt")
 	check(level.hud.help_button.visible, "Fragezeichen-Knopf ist da")
 	await snap("note_card")
-	await tap_at(level.grid.cell_center(level.data.exit_cell))
+	await tap_at(level.cell_screen(level.data.exit_cell))
 	await wait(0.4)
 	check(not level.hud.notes_visible(), "Karte verschwindet mit der ersten Aktion")
 	await level_idle(level)
 	check(level.room_index == 1, "Raum 1 geschafft")
 	check(level.hud.notes_visible(), "Raum 2 zeigt seine eigene Karte")
-	await tap_at(level.grid.cell_center(level.data.exit_cell))
+	await tap_at(level.cell_screen(level.data.exit_cell))
 	await level_idle(level)
 	check(level.room_index == 2, "Raum 2 geschafft")
 	# Karte wegtippen und über das Fragezeichen zurückholen, ohne Spielzug
@@ -204,7 +204,7 @@ func _pass() -> void:
 	check(not level.hud.pause_open() and level.room_index == 2, "Weiter schließt die Pause, der Raum steht noch")
 
 	# --- Neustart bricht einen laufenden Laufweg ab
-	await tap_at(level.grid.cell_center(level.data.exit_cell))
+	await tap_at(level.cell_screen(level.data.exit_cell))
 	await wait(0.04)
 	level.restart_level()
 	await wait(0.6)
@@ -212,7 +212,7 @@ func _pass() -> void:
 		"Neustart bricht den Laufweg ab")
 
 	# --- Level-Ende und Rückkehr zur Karte
-	await tap_at(level.grid.cell_center(level.data.exit_cell))
+	await tap_at(level.cell_screen(level.data.exit_cell))
 	await level_idle(level)
 	await wait(0.8)
 	check(level.level_done and level.win_overlay != null, "Level geschafft: Level-Ende sichtbar")

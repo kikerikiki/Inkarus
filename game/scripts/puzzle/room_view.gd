@@ -24,6 +24,20 @@ var wall_painter: WallPainter
 var exit_node: ExitCell
 var drop_node: DropCell
 var _runs: Array[ElementRun] = []
+## Vergrößerung, mit der die Kamera diesen Raum zeigt (Runde 5, F4): kleine
+## Räume füllen den Bildschirm, statt winzig in der Seite zu sitzen.
+var zoom := 1.0
+
+const ZOOM_MAX := 1.7
+const SIDE_MARGIN := 22.0     # fester Mindestrand links und rechts
+const TOP_RESERVED := 250.0   # Titel, Punkte, Regelzeile
+const BOTTOM_RESERVED := 215.0  # Undo, Restart, Meldungen
+
+static func fit_zoom(cols: int, rows: int, view: Vector2) -> float:
+	var cs := PuzzleGrid.CELL_SIZE
+	var by_w := (view.x - 2.0 * SIDE_MARGIN) / (float(cols) * cs)
+	var by_h := (view.y - TOP_RESERVED - BOTTOM_RESERVED) / (float(rows) * cs)
+	return clampf(minf(by_w, by_h), 1.0, ZOOM_MAX)
 # Zustandsbehaftete Element-Sprites: {"cell", "kind", "sprite"}
 var _elements: Array[Dictionary] = []
 var _puddles: Dictionary = {}   # Vector2i -> PuddleCell
@@ -43,6 +57,7 @@ func setup(p_scene: PuzzleLevelScene, p_index: int, p_data: PuzzleLevelData,
 	data = p_data
 	theme_res = p_theme
 	grid = PuzzleGrid.new(data.cols, data.rows, viewport_size)
+	zoom = fit_zoom(data.cols, data.rows, viewport_size)
 	_build_paper()
 	wall_painter = WallPainter.new()
 	add_child(wall_painter)

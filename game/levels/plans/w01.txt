@@ -23,8 +23,8 @@
 -- Links oder rechts: der Tropfen liegt abseits des Ausgangs.
 @ par 0 ink 1 note tropfen,sterne
 ##########
-#*...#####
-##...#####
+#....#####
+##..*#####
 ###S....##
 #######.##
 #######E.#
@@ -63,14 +63,14 @@
 #...E#
 #...##
 #...##
-#S#*##
+#S#.##
 ######
 -- Wer springt, bevor er sein Echo zurückholt, kommt nicht weiter: nimm den Schritt zurück.
 @ par 1 ink 1 note undo
 #########
 #.......#
 #.......#
-#...#..E#
+#*..#..E#
 #S..#..##
 #####..##
 #########
@@ -169,8 +169,8 @@
 ########
 #...HE##
 #...H###
-#..*H###
-#......#
+#...H###
+#.*....#
 #S.....#
 ########
 -- Die Leiter bringt dich hinauf, aber nicht hinüber.
@@ -259,14 +259,14 @@
 ##N######
 ##.....E#
 ####..###
-#####*###
+#####.###
 #########
 -- Schieb den Block durch den Riss: er landet auf der Platte, die du nicht erreichst.
-@ par 1 ink 1
+@ par 1 ink 2
 ##########
 ######R###
 ######P###
-#.o...####
+#.o*..####
 #R.BS.D.E#
 ##.#######
 ##########
@@ -332,7 +332,7 @@
 @ par 2 ink 1 radius 2
 ##########
 #####...E#
-#i.##...##
+#i.##.*.##
 ##S.....##
 ####NNN.##
 ####xxx###
@@ -340,7 +340,7 @@
 -- Der Block fällt von oben auf die Platte, du nimmst die Leiter.
 @ par 1 ink 1 radius 2
 ##########
-#*HB..####
+#.HB..####
 #.H##.####
 #.H##.####
 #......###

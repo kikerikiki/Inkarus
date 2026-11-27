@@ -35,13 +35,13 @@ func touch(at: Vector2, down: bool, index := 0) -> void:
 	await process_frame
 
 func tap(cell: Vector2i) -> void:
-	var at: Vector2 = scene.grid.cell_center(cell)
+	var at: Vector2 = scene.cell_screen(cell)
 	await touch(at, true)
 	await touch(at, false)
 
 func drag(from_cell: Vector2i, to_cell: Vector2i) -> void:
-	var from: Vector2 = scene.grid.cell_center(from_cell)
-	var to: Vector2 = scene.grid.cell_center(to_cell)
+	var from: Vector2 = scene.cell_screen(from_cell)
+	var to: Vector2 = scene.cell_screen(to_cell)
 	await touch(from, true)
 	var e := InputEventScreenDrag.new()
 	e.position = root.get_final_transform() * to
@@ -86,7 +86,7 @@ func load_level() -> void:
 	scene = current_scene
 
 func camera_on(index: int) -> bool:
-	return scene.world.position.is_equal_approx(-scene.rooms[index].position)
+	return scene.world.position.is_equal_approx(scene.camera_pos(index))
 
 # ---------------------------------------------------------------- Räume lösen
 
@@ -191,7 +191,7 @@ func _run() -> void:
 		if scene._transitioning:
 			break
 	check(scene._transitioning, "Raumwechsel läuft")
-	var ahead: Vector2 = scene.rooms[2].grid.cell_center(Vector2i(2, 2))
+	var ahead: Vector2 = scene.to_screen(scene.rooms[2].grid.cell_center(Vector2i(2, 2)))
 	await touch(ahead, true)
 	await touch(ahead, false)
 	await idle()

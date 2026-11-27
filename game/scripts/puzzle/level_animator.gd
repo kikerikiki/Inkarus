@@ -272,8 +272,10 @@ func room_transition(from_room: RoomView, to_room: RoomView, echoes: Array[Vecto
 	enter.call()
 	node.position = to_room.cell_center(scene.state.player)
 	var pan := tween()
-	pan.tween_property(scene.world, "position", -to_room.position, CAMERA_TIME) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	var to_index := scene.rooms.find(to_room)
+	scene.zoom = to_room.zoom
+	pan.tween_property(scene.world, "position", scene.camera_pos(to_index), CAMERA_TIME) 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	pan.parallel().tween_property(scene.world, "scale", Vector2(to_room.zoom, to_room.zoom), CAMERA_TIME) 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	# Inky tritt ein, während die Kamera ausläuft.
 	pan.parallel().tween_callback(func() -> void:
 		node.visible = true).set_delay(CAMERA_TIME - 0.12)

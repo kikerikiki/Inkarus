@@ -105,7 +105,7 @@ func _ready() -> void:
 	if start > 0:
 		run_thrifty = run["thrifty"]
 		run_drop = run["drop"]
-	world.position = -rooms[start].position
+	apply_camera(start)
 	_enter_room(start)
 	_place_player()
 
@@ -120,6 +120,36 @@ func current_room() -> RoomView:
 
 func is_busy() -> bool:
 	return _busy
+
+## Kamera (Runde 5, F4): Der Raum-Container wird um die Bildschirmmitte
+## vergrößert, sodass der aktuelle Raum den Bildschirm nutzt. `zoom` ist die
+## Vergrößerung des aktuellen Raums; Eingaben werden über `to_field`
+## zurückgerechnet, Raumkoordinaten bleiben, wie sie waren.
+var zoom := 1.0
+
+func camera_pos(index: int) -> Vector2:
+	var z := rooms[index].zoom
+	var center := get_viewport_rect().size * 0.5
+	return center * (1.0 - z) - rooms[index].position * z
+
+func apply_camera(index: int) -> void:
+	zoom = rooms[index].zoom
+	world.scale = Vector2(zoom, zoom)
+	world.position = camera_pos(index)
+
+## Bildschirmposition -> Feldkoordinate (die Koordinaten von `grid`).
+func to_field(screen: Vector2) -> Vector2:
+	var center := get_viewport_rect().size * 0.5
+	return center + (screen - center) / zoom
+
+## Feldkoordinate -> Bildschirmposition.
+func to_screen(field: Vector2) -> Vector2:
+	var center := get_viewport_rect().size * 0.5
+	return center + (field - center) * zoom
+
+## Bildschirmposition der Mitte einer Zelle des aktuellen Raums (für Tests).
+func cell_screen(cell: Vector2i) -> Vector2:
+	return to_screen(grid.cell_center(cell))
 
 ## Weltposition einer Zelle des aktuellen Raums (für Player und Effekte).
 func cell_pos(cell: Vector2i) -> Vector2:
@@ -415,7 +445,7 @@ func replay_level() -> void:
 	run_secret = false
 	GameState.clear_run(manifest.id)
 	anim.cancel()
-	world.position = -rooms[0].position
+	apply_camera(0)
 	_enter_room(0)
 	_reset_room()
 

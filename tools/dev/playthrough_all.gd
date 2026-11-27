@@ -44,13 +44,13 @@ func touch(at: Vector2, down: bool) -> void:
 	await process_frame
 
 func tap(cell: Vector2i) -> void:
-	var at: Vector2 = scene.grid.cell_center(cell)
+	var at: Vector2 = scene.cell_screen(cell)
 	await touch(at, true)
 	await touch(at, false)
 
 func drag(from_cell: Vector2i, to_cell: Vector2i) -> void:
-	var from: Vector2 = scene.grid.cell_center(from_cell)
-	var to: Vector2 = scene.grid.cell_center(to_cell)
+	var from: Vector2 = scene.cell_screen(from_cell)
+	var to: Vector2 = scene.cell_screen(to_cell)
 	await touch(from, true)
 	var e := InputEventScreenDrag.new()
 	e.position = root.get_final_transform() * to

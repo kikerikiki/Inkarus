@@ -69,23 +69,23 @@ func _run() -> void:
 			await load_level(id)
 			for action: Array in solutions[id].actions:
 				var expected = scene.state.clone()
-				var from: Vector2 = scene.grid.cell_center(scene.state.player)
+				var from: Vector2 = scene.cell_screen(scene.state.player)
 				var target: Vector2i
 				match action[0]:
 					"t":
 						target = Vector2i(action[1][0], action[1][1])
 						rules.apply_throw(scene.data, expected, target)
-						await drag(from, scene.grid.cell_center(target))
+						await drag(from, scene.cell_screen(target))
 					"s":
 						target = Vector2i(action[1][0], action[1][1])
 						rules.apply_suck(scene.data, expected, target)
-						await drag(scene.grid.cell_center(target), from)
+						await drag(scene.cell_screen(target), from)
 					"m", "c":
 						if action[0] == "m":
 							rules.apply_move(scene.data, expected, int(action[1]))
 						else:
 							rules.apply_climb(scene.data, expected, int(action[1]))
-						var at: Vector2 = scene.grid.cell_center(expected.player)
+						var at: Vector2 = scene.cell_screen(expected.player)
 						await touch(at, true)
 						await touch(at, false)
 				await idle()
@@ -93,8 +93,8 @@ func _run() -> void:
 			check(scene.state.won, "%d %s solved through gestures" % [height, id])
 		await load_level("w01_02_03")
 		var initial: String = scene.state.key()
-		var from: Vector2 = scene.grid.cell_center(scene.state.player)
-		var target: Vector2 = scene.grid.cell_center(Vector2i(2, 4))
+		var from: Vector2 = scene.cell_screen(scene.state.player)
+		var target: Vector2 = scene.cell_screen(Vector2i(2, 4))
 		await touch(target, true)
 		await touch(target + Vector2(3, 3), false)
 		await idle()
@@ -133,10 +133,10 @@ func _run() -> void:
 		await drag(from, target)
 		check(scene.feedback.text.begins_with("Keine Tinte"), "Budget rejection explains itself")
 		scene.restart_level()
-		await drag(from, scene.grid.cell_center(Vector2i(7, 1)))
+		await drag(from, scene.cell_screen(Vector2i(7, 1)))
 		check(scene.feedback.text == "Zu weit", "Distance rejection explains itself")
 		scene.data.radius = 20
-		await drag(from, scene.grid.cell_center(Vector2i(4, 6)))
+		await drag(from, scene.cell_screen(Vector2i(4, 6)))
 		check(scene.feedback.text == "Keine freie Sichtlinie", "Occlusion rejection explains itself")
 		scene.data.radius = 3
 		scene.data.wet_on = true

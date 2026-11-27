@@ -271,7 +271,105 @@ def main() -> int:
             fail(f"{rid}: G2 fuehrt {sorted(new)} ein, enthaelt aber auch {sorted(rest)}")
         seen |= mechs
     # G3 (Weltmittel + 4) ist mit Runde 5 entfallen: Qualitaet schlaegt Kurve.
-    # An seiner Stelle stehen die Abschlusslevel-Regeln B1/B2 weiter unten.
+    # An seiner Stelle (Runde 5, Teil C und D):
+    #   A1  jedes Abschlusslevel ist das schwerste Level seiner Welt
+    #   A2  das Abschlusslevel von Welt 3 ist das schwerste Level des Spiels
+    #   A3  Finale: kein Raum leichter als der mittlere Raum von Welt 3, Raum 5
+    #       der schwerste, hoechstens 2 Raeume mit slack 0, Tropfen in Raum 4,
+    #       jede Mechanik der Welt kommt vor
+    #   A4  Finale Raum 5: ohne ein im Lampenlicht getrocknetes, zurueck-
+    #       gelassenes Echo gibt es keine Loesung
+    #   A5  jedes Bonuslevel ist schwerer als jedes normale Level seiner Welt
+    #       und leichter als das Abschlusslevel
+    if not partial:
+        import statistics
+        means = {}      # level id -> Mittel
+        kind = {}
+        by_level = {}
+        for (m, i, rid, text, r) in rooms:
+            if r["error"] or not r["solvable"]:
+                continue
+            by_level.setdefault(m.id, []).append((i, rid, text, r))
+            kind[m.id] = (m.world, m.type)
+        for lid, rs in by_level.items():
+            means[lid] = sum(x[3]["score"] for x in rs) / len(rs)
+        for w in sorted({k[0] for k in kind.values()}):
+            ids = [lid for lid in means if kind[lid][0] == w]
+            boss = [lid for lid in ids if kind[lid][1] == "boss"]
+            bonus = [lid for lid in ids if kind[lid][1] == "bonus"]
+            normal = [lid for lid in ids if kind[lid][1] == "normal"]
+            if boss:
+                b = boss[0]
+                for lid in ids:
+                    if lid != b and means[lid] >= means[b]:
+                        fail(f"A1 {b} (Mittel {means[b]:.1f}) ist nicht das schwerste Level "
+                             f"von Welt {w}: {lid} hat {means[lid]:.1f}")
+            if bonus and boss:
+                bo = bonus[0]
+                for lid in normal:
+                    if means[lid] >= means[bo]:
+                        fail(f"A5 Bonuslevel {bo} (Mittel {means[bo]:.1f}) liegt nicht ueber "
+                             f"{lid} ({means[lid]:.1f})")
+        last = max({k[0] for k in kind.values()})
+        finale = [lid for lid in means if kind[lid] == (last, "boss")]
+        if finale:
+            f = finale[0]
+            for lid in means:
+                if lid != f and means[lid] >= means[f]:
+                    fail(f"A2 Finale {f} (Mittel {means[f]:.1f}) ist nicht das schwerste Level "
+                         f"des Spiels: {lid} hat {means[lid]:.1f}")
+            world_scores = [x[4]["score"] for x in rooms
+                            if x[0].world == last and not x[4]["error"] and x[4]["solvable"]]
+            median = statistics.median(world_scores)
+            frs = sorted(by_level[f])
+            for (i, rid, text, r) in frs:
+                if r["score"] < median:
+                    fail(f"A3 {rid} (Score {r['score']}) ist leichter als der mittlere Raum "
+                         f"von Welt {last} ({median:.0f})")
+            top = max(x[3]["score"] for x in frs)
+            if frs[-1][3]["score"] < top:
+                fail(f"A3 {frs[-1][1]} ist nicht der schwerste Raum des Finales "
+                     f"({frs[-1][3]['score']} gegen {top})")
+            if sum(1 for x in frs if x[3]["slack"] == 0) > 2:
+                fail(f"A3 {f}: mehr als 2 Raeume mit slack 0")
+            if len(frs) >= 4 and not frs[3][3]["has_drop"]:
+                fail(f"A3 {f}: der Tropfen liegt nicht in Raum 4")
+            seen_mechs = set()
+            for (i, rid, text, r) in frs:
+                seen_mechs |= set(rooms_lib.mechanics_of(text))
+            world_mechs = set()
+            for x in rooms:
+                if x[0].world == last and x[0].type == "normal" and x[0].number <= 6 and x[1] == 0:
+                    world_mechs |= set(rooms_lib.mechanics_of(x[3]))
+            missing = sorted(world_mechs - seen_mechs - {"geheim"})
+            if missing:
+                fail(f"A3 {f}: Mechaniken der Welt fehlen im Finale: {missing}")
+            import solver
+            path5 = os.path.join(levels.ROOT, "game", "levels", "rooms", frs[-1][1] + ".txt")
+            d5 = solver.parse(open(path5, encoding="utf-8").read(), frs[-1][1])
+
+            def lit_cells(state):
+                w5 = solver.W(state)
+                out = set()
+                for lamp in d5.lamps:
+                    cur = (lamp[0], lamp[1] + 1)
+                    while d5.in_bounds(cur):
+                        out.add(cur)
+                        if cur in w5.statues or cur in w5.wet or solver.is_solid(d5, w5, cur):
+                            break
+                        cur = (cur[0], cur[1] + 1)
+                return out
+
+            def goal_without(dd, state):
+                return solver.goal_main(dd, state) and not (set(state[1]) & lit_cells(state))
+
+            for budget in range(0, frs[-1][3]["ink_max"] + 1):
+                length, _d, _n = solver.bfs(d5, budget, collect=False, goal=goal_without)
+                if length is not None:
+                    fail(f"A4 {frs[-1][1]}: loesbar, ohne dass ein Echo im Licht trocknet und bleibt "
+                         f"(Budget {budget}, Laenge {length})")
+                    break
+
 
     if report:
         print(f"{'Raum':<12} {'par':>3} {'ink':>3} {'Lae':>3} {'min':>3} {'sl':>2} {'sc':>3} "

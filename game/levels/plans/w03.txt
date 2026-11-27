@@ -4,13 +4,13 @@
 #########
 #..#...E#
 #..#..###
-#*....###
+#.....###
 #S#######
 #########
 -- Auf die Platte kannst du nicht werfen: schieb das nasse Echo unter das Dach, dort trocknet es.
 @ par 1 ink 1 wet note nassplatte
 #########
-###...###
+###*..###
 #P..S.DE#
 #########
 -- Zwei Punkte, zwei Aufgaben: ein Echo schiebst du unter das Dach, das andere an die Wand.
@@ -25,7 +25,7 @@
 @ par 1 ink 2 note papier
 ##########
 #...######
-#.......E#
+#....*..E#
 #......###
 #S.....###
 ###p######
@@ -76,7 +76,7 @@
 #########
 ###l#####
 #E..#####
-###.....#
+###....*#
 ###....S#
 #########
 -- Im Licht wird dein Echo sofort fest: geh unter dem Dach hindurch und schieb es von der dunklen Seite.
@@ -118,8 +118,8 @@
 @ par 1 ink 1
 ##########
 ####....E#
-###.....##
-#*S.....##
+###..*..##
+#.S.....##
 ###z##z###
 ###~##~###
 ##########
@@ -136,7 +136,7 @@
 ##########
 #.....#.E#
 #.....j.##
-#....#####
+#.*..#####
 #S...#####
 ##########
 -- Zähl deine Tinte: der kurze Weg oben kostet zwei Echos für immer, und unten wartet noch die Pfütze.
@@ -183,7 +183,7 @@
 @ par 2 ink 2 wet
 ##########
 #.#..#####
-#.j...####
+#.j.*.####
 #P#S..DE##
 ####D#####
 ####.#####
@@ -267,7 +267,7 @@
 #S.....#
 #####j##
 ##E....#
-####...#
+####..*#
 ####...#
 ########
 -- Dein Echo steckt in der Lücke fest: auf die Platte darunter fällt der Block.
@@ -289,16 +289,8 @@
 ##.E######
 ##########
 == w03_12 | Abgabetermin | boss
--- Hier trocknet nichts von selbst: nur unter der Lampe wird dein Echo zur Stufe.
-@ par 1 ink 1 wetlock note dauernass
-##########
-#S.####l##
-##.####.E#
-##......##
-#*......##
-##########
 -- Im Dunkeln bleibt dein Echo weich: hinauf kommst du nicht, aber hinüber.
-@ par 2 ink 2 wetlock
+@ par 2 ink 2 wetlock note dauernass
 ##########
 #####l####
 #####.####
@@ -316,23 +308,32 @@
 ####pp####
 ####~~####
 ##########
--- Über die Kante auf die Platte im Licht: bist du durch die Tür, hol es zurück für die Stufe unter der zweiten Lampe.
-@ par 1 ink 1 wetlock
+-- Im Licht bleibt dein Echo stecken: wirf erst deinen Schatten an den Fleck, dann schieb das zweite hindurch.
+@ par 2 ink 2 wetlock
 ##########
 ###l###l##
-#So.###.E#
-###..#..##
-###P.D.o##
+###o###.E#
+##.c##..##
+#So.....##
 ##########
--- Fernzünder: dein Schatten hält die Platte still, bis du ihn von drüben zurückholst.
+-- Jeder Wurf und jedes Zurückholen dreht den Takt: hol dein Echo auf der Insel und wirf es gleich voraus.
+@ par 1 ink 2 wetlock
+##########
+#S.....###
+###z#z.j.#
+###~#~j#.#
+######*.E#
+#######~##
+##########
+-- Dein Schatten hält die Platte still. Hol ihn von drüben zurück, lass das Echo im Licht trocknen, und gib der Lücke den Rest.
 @ par 2 ink 2 wetlock
-########
-#l######
-#cS..DE#
-#.#D####
-#P#.####
-###~####
-########
+#########
+#l#######
+#cS..DjE#
+#.#D#####
+#P#.#####
+###~#####
+#########
 == w03_13 | Randnotizen | bonus
 -- Die Falltür ist zwei Felder breit: stell dich auf sie, bevor du zündest.
 @ par 1 ink 1 wet
@@ -348,8 +349,8 @@
 ##########
 #######l##
 #######c##
-###.....##
-###*S...P#
+###..*..##
+###.S...P#
 ####D##p##
 ####.##~##
 ####.E####

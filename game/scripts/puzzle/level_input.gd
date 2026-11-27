@@ -38,7 +38,7 @@ func _input(event: InputEvent) -> void:
 	if gesture.finger == -1:
 		return
 	if event is InputEventScreenDrag and event.index == gesture.finger:
-		gesture.move(event.index, event.position)
+		gesture.move(event.index, scene.to_field(event.position))
 		_preview()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventScreenTouch and not event.pressed and event.index == gesture.finger:
@@ -57,13 +57,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			gesture.begin(event.index, event.position)
+			gesture.begin(event.index, scene.to_field(event.position))
 			if not scene.is_busy():
 				gesture.classify(scene.grid, scene.state)
 		else:
 			_release(event)
 	elif event is InputEventScreenDrag:
-		gesture.move(event.index, event.position)
+		gesture.move(event.index, scene.to_field(event.position))
 		_preview()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		# Desktop-Zweitbelegung fürs Testen
@@ -77,7 +77,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			scene.undo()
 
 func _release(event: InputEventScreenTouch) -> void:
-	var raw := gesture.finish(event.index, event.position, event.canceled)
+	var raw := gesture.finish(event.index, scene.to_field(event.position), event.canceled)
 	scene.redraw_board()
 	scene.hud.clear_message()
 	if raw.is_empty():
@@ -92,7 +92,8 @@ func _release(event: InputEventScreenTouch) -> void:
 
 ## Tap auf eine Bildschirmposition (auch von Tests benutzt).
 func tap(screen_pos: Vector2) -> void:
-	var raw := {"origin": screen_pos, "position": screen_pos, "dragged": false}
+	var at := scene.to_field(screen_pos)
+	var raw := {"origin": at, "position": at, "dragged": false}
 	if scene.is_busy():
 		_buffered = raw
 		scene.anim.hurry()

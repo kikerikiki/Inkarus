@@ -12,7 +12,7 @@
 #########
 #S.....X#
 ###a#####
-###....E#
+###.*..E#
 ###...###
 ###...###
 #########
@@ -21,7 +21,7 @@
 ########
 #.H...E#
 #.Ha####
-#.H*####
+#.H.####
 #SH.####
 ########
 == w02_02 | Felsbrocken | normal
@@ -113,8 +113,8 @@
 -- Diesmal bist du das Gewicht: deine Schale sinkt und bringt dich nach unten.
 @ par 1 ink 1
 #########
-#.......#
-#...S..*#
+#..*....#
+#...S...#
 #.<###>##
 #.#######
 #......E#
@@ -134,7 +134,7 @@
 #########
 ###...E.#
 ###...###
-#.....###
+#.*...###
 #S.O..###
 #########
 -- Der Brocken steht im Weg: lass ihn im Sand versinken, bevor du den Sand füllst.
@@ -149,7 +149,7 @@
 @ par 1 ink 1
 ##########
 ###.HO...#
-###.H##*.#
+###.H##..#
 ###.....##
 #ED.S...P#
 ##########
@@ -174,9 +174,9 @@
 #######
 #.....#
 #E....#
-##....#
+##..*.#
 ##..S.#
-###*###
+###.###
 #######
 == w02_08 | Gleichgewicht | normal
 -- Die gehobene Schale ist die fehlende Sprosse unter der Leiter.
@@ -198,7 +198,7 @@
 @ par 2 ink 2
 ##########
 #.......E#
-#.....*.##
+#....*..##
 #.......##
 #....#####
 #S...#####
@@ -217,7 +217,7 @@
 #########
 #SH######
 ##H######
-#*H....E#
+#.H....E#
 ####~####
 #########
 -- Durch die Dornen kommst du, über die Pfütze nicht: füllen, dann erst die Stufe.
@@ -226,7 +226,7 @@
 #S.^^..#
 ######.#
 #E.....#
-##.....#
+##..*..#
 ##.....#
 ####~###
 ########
@@ -245,14 +245,14 @@
 @ par 1 ink 1 wind 1
 ##########
 #.....####
-#..P.#...#
+#..P.#.*.#
 #S.#.D..E#
 ##########
 -- Ein Echo hebt dich auf den Sims, das zweite bleibt für die Pfütze dort oben.
 @ par 2 ink 2
 ##########
 ####....E#
-#..*.#~###
+#....#~###
 #S...#####
 ##<#>#####
 ##########
@@ -263,9 +263,9 @@
 #S..######
 ###a######
 ###....E##
+###.*..###
 ###....###
-###....###
-######*###
+######.###
 ##########
 -- Die Wand ist nur Sand: geh hindurch, und wirf nichts hinein.
 @ par 1 ink 2
