@@ -3,21 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bo7ugfh7vherd"
-path.s3tc="res://.godot/imported/EndOfLvlUI.png-977b958658c912a28778aceb197b5bd5.s3tc.ctex"
-path.etc2="res://.godot/imported/EndOfLvlUI.png-977b958658c912a28778aceb197b5bd5.etc2.ctex"
+path="res://.godot/imported/EndOfLvlUI.png-977b958658c912a28778aceb197b5bd5.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://textures/ui/EndOfLvlUI.png"
-dest_files=["res://.godot/imported/EndOfLvlUI.png-977b958658c912a28778aceb197b5bd5.s3tc.ctex", "res://.godot/imported/EndOfLvlUI.png-977b958658c912a28778aceb197b5bd5.etc2.ctex"]
+dest_files=["res://.godot/imported/EndOfLvlUI.png-977b958658c912a28778aceb197b5bd5.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,21 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://up3tcw7jvxt1"
-path.s3tc="res://.godot/imported/ink.png-3b10e9dc914f76d98c810839922109b8.s3tc.ctex"
-path.etc2="res://.godot/imported/ink.png-3b10e9dc914f76d98c810839922109b8.etc2.ctex"
+path="res://.godot/imported/ink.png-3b10e9dc914f76d98c810839922109b8.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://textures/quirks/ink.png"
-dest_files=["res://.godot/imported/ink.png-3b10e9dc914f76d98c810839922109b8.s3tc.ctex", "res://.godot/imported/ink.png-3b10e9dc914f76d98c810839922109b8.etc2.ctex"]
+dest_files=["res://.godot/imported/ink.png-3b10e9dc914f76d98c810839922109b8.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

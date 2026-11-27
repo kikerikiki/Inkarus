@@ -3,21 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://gl1jfeymkl6i"
-path.s3tc="res://.godot/imported/InkBehälter.png-541e06f7ad9e6e4a59e193ec7b6f0472.s3tc.ctex"
-path.etc2="res://.godot/imported/InkBehälter.png-541e06f7ad9e6e4a59e193ec7b6f0472.etc2.ctex"
+path="res://.godot/imported/InkBehälter.png-541e06f7ad9e6e4a59e193ec7b6f0472.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://textures/quirks/InkBehälter.png"
-dest_files=["res://.godot/imported/InkBehälter.png-541e06f7ad9e6e4a59e193ec7b6f0472.s3tc.ctex", "res://.godot/imported/InkBehälter.png-541e06f7ad9e6e4a59e193ec7b6f0472.etc2.ctex"]
+dest_files=["res://.godot/imported/InkBehälter.png-541e06f7ad9e6e4a59e193ec7b6f0472.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

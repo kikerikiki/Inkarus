@@ -3,21 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c6hh7l35b8i6v"
-path.s3tc="res://.godot/imported/REDACTED_Platform.png-b6f0aba4e068a4e6c5ae1065365e1ae8.s3tc.ctex"
-path.etc2="res://.godot/imported/REDACTED_Platform.png-b6f0aba4e068a4e6c5ae1065365e1ae8.etc2.ctex"
+path="res://.godot/imported/REDACTED_Platform.png-b6f0aba4e068a4e6c5ae1065365e1ae8.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://textures/quirks/REDACTED_Platform.png"
-dest_files=["res://.godot/imported/REDACTED_Platform.png-b6f0aba4e068a4e6c5ae1065365e1ae8.s3tc.ctex", "res://.godot/imported/REDACTED_Platform.png-b6f0aba4e068a4e6c5ae1065365e1ae8.etc2.ctex"]
+dest_files=["res://.godot/imported/REDACTED_Platform.png-b6f0aba4e068a4e6c5ae1065365e1ae8.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

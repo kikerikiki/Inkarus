@@ -17,3 +17,6 @@ game/levels/_drafts/
 /_*.out
 /_w5*.txt
 tools/solver/.rooms_cache.json
+
+# Uebergabepakete fuer die Regie (Runde 6)
+handoff/

@@ -3,21 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bdwj8cnw7r502"
-path.s3tc="res://.godot/imported/flacheInkPlat.png-75ea0808d8924b75bc24fdecf1df75cb.s3tc.ctex"
-path.etc2="res://.godot/imported/flacheInkPlat.png-75ea0808d8924b75bc24fdecf1df75cb.etc2.ctex"
+path="res://.godot/imported/flacheInkPlat.png-75ea0808d8924b75bc24fdecf1df75cb.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://textures/quirks/flacheInkPlat.png"
-dest_files=["res://.godot/imported/flacheInkPlat.png-75ea0808d8924b75bc24fdecf1df75cb.s3tc.ctex", "res://.godot/imported/flacheInkPlat.png-75ea0808d8924b75bc24fdecf1df75cb.etc2.ctex"]
+dest_files=["res://.godot/imported/flacheInkPlat.png-75ea0808d8924b75bc24fdecf1df75cb.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
