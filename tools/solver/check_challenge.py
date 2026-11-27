@@ -74,6 +74,7 @@ TARGETS = {
     3: dict(min_states=300, median_states=550, deadly=1.0, rd2=1.0, traps=1.0,
             lost=2 / 3, dead_ends=0.25, par_at=3, par_count=1, ink_eq=1.0, length=(8, 16)),
 }
+HAZARD_NOTES = {"pfuetze", "radierer", "spikes", "presse", "fresser", "sperrzone", "lichtfalle"}
 MAX_FIRST_MOVE_DEATHS = 2  # pro Welt: erster Zug, der sofort toetet
 MAX_STATES = 400_000
 OUT = os.path.join(HERE, "challenge.json")
@@ -135,6 +136,7 @@ def measure(text: str, rid: str) -> dict:
         "mechanics": sorted(rooms_lib.mechanics_of(text)),
         "ink": d.ink, "error": d.error, "has_drop": has_drop,
         "heights": heights_of(grid), "teaching": "note:" in text,
+        "notes": [n.strip() for n in rooms_lib.header_of(text).get("note", "").split(",") if n.strip()],
         "deadly_cells": sum(row.count(ch) for row in grid for ch in DEADLY_CELLS),
     }
     if d.error:
@@ -352,7 +354,8 @@ def targets(rows: list) -> list:
             counted = rs[1:]
             if rs[0]["par"] < 1:
                 miss.append("Lehrraum par 0")
-            if rs[0]["deadly_steps"] == 0:
+            # "man kann an ihr sterben" gilt, wenn der Raum eine GEFAHR lehrt
+            if set(rs[0]["notes"]) & HAZARD_NOTES and rs[0]["deadly_steps"] == 0:
                 miss.append("Lehrraum toetet nicht")
         k = len(counted)
         need = lambda frac: max(1, round(frac * k))  # noqa: E731  ("2 von 3" bei 2 Raeumen: 1)
