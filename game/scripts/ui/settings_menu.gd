@@ -1,8 +1,8 @@
 class_name SettingsMenu
 extends Control
 
-## Einstellungen, reduziert auf das, was der Prototyp braucht:
-## Fortschritt löschen (mit Bestätigung) und zurück.
+## Einstellungen: Vibration an/aus, Lautstärke, Fortschritt löschen (mit
+## Bestätigung) und zurück. Werte liegen in GameState.settings.
 
 const COLOR_PAPER := Color(0.965, 0.945, 0.905)
 const COLOR_INK := Color(0.10, 0.09, 0.08)
@@ -10,6 +10,11 @@ const BG_TEX := "res://textures/bg/NotebookBackground.png"
 
 var _confirm_armed := false
 var wipe_btn: Button
+var haptics_btn: Button
+var volume_slider: HSlider
+
+func _refresh_haptics() -> void:
+	haptics_btn.text = "Vibration: an" if bool(GameState.setting("haptics")) else "Vibration: aus"
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -32,8 +37,8 @@ func _ready() -> void:
 	box.anchor_bottom = 0.5
 	box.offset_left = -180
 	box.offset_right = 180
-	box.offset_top = -120
-	box.offset_bottom = 120
+	box.offset_top = -250
+	box.offset_bottom = 250
 	add_child(box)
 
 	var stars := Label.new()
@@ -41,6 +46,34 @@ func _ready() -> void:
 	stars.add_theme_font_size_override("font_size", 24)
 	stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(stars)
+
+	haptics_btn = UiKit.button("", Vector2(360, 96), 24)
+	haptics_btn.pressed.connect(func() -> void:
+		GameState.set_setting("haptics", not bool(GameState.setting("haptics")))
+		_refresh_haptics()
+		SoundBank.play("star"))  # kurzer Probe-Puls, wenn eingeschaltet
+	box.add_child(haptics_btn)
+	_refresh_haptics()
+
+	var volume_label := Label.new()
+	volume_label.text = "Lautstärke"
+	volume_label.add_theme_font_size_override("font_size", 24)
+	volume_label.add_theme_color_override("font_color", COLOR_INK)
+	volume_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(volume_label)
+	volume_slider = HSlider.new()
+	volume_slider.name = "Volume"
+	volume_slider.min_value = 0.0
+	volume_slider.max_value = 1.0
+	volume_slider.step = 0.05
+	volume_slider.value = float(GameState.setting("volume"))
+	volume_slider.custom_minimum_size = Vector2(360, 64)
+	volume_slider.focus_mode = Control.FOCUS_NONE
+	# Erst beim Loslassen speichern und einen Probeton spielen
+	volume_slider.drag_ended.connect(func(_changed: bool) -> void:
+		GameState.set_setting("volume", volume_slider.value)
+		SoundBank.play("ui_tap"))
+	box.add_child(volume_slider)
 
 	wipe_btn = UiKit.button("Fortschritt löschen", Vector2(360, 96), 24)
 	wipe_btn.pressed.connect(_on_wipe)

@@ -375,7 +375,9 @@ func on_drop_collected() -> void:
 	_update_hud()
 
 func _update_hud() -> void:
-	hud.dots.set_state(room_index, run_drop or (state != null and state.drop))
+	# Nach dem Level-Ende sind alle Räume gefüllt.
+	hud.dots.set_state(rooms.size() if level_done else room_index,
+		run_drop or (state != null and state.drop))
 	hud.set_undo_available(not _undo.is_empty())
 
 # ---------------------------------------------------------------- Aktionen
@@ -509,6 +511,7 @@ func _finish_level() -> void:
 	var kept := GameState.star_flags(manifest.id)
 	var flags := GameState.complete_level(manifest.id, run_thrifty, run_drop)
 	level_finished.emit(flags)
+	_update_hud()
 	hud.show_level_end(level_name(), flags, kept, _has_drop, run_secret)
 
 func _leave_to_map() -> void:

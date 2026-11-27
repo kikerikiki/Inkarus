@@ -1,0 +1,56 @@
+# Ton-Slots
+
+Es gibt noch **keine Audio-Assets**. Das Spiel ist vollständig verdrahtet:
+`SoundBank` (Autoload, `game/scripts/universally/sound_bank.gd`) kennt die
+Slots unten und spielt eine Datei, sobald sie existiert. Leere Slots bleiben
+stumm.
+
+## So liefert Kiki einen Ton
+
+1. Datei als `game/audio/sfx/<slot>.ogg` ablegen (oder `.wav`). Der Dateiname
+   ist exakt der Slot-Name aus der Tabelle.
+2. Godot einmal öffnen (Import). Fertig, kein Code nötig.
+3. `game/export_presets.cfg`: `audio/sfx/*` ist durch `all_resources`
+   bereits im Export.
+
+Lautstärke kommt aus Einstellungen → Lautstärke (`GameState.settings.volume`,
+0 bis 1). Bis zu 6 Töne gleichzeitig.
+
+## Slots
+
+| Slot | Wann | Hinweis für die Vertonung | Haptik |
+|---|---|---|---|
+| `step` | Ein Schritt, auch Leiter | Sehr kurz (unter 80 ms), wird bei Laufwegen dicht hintereinander gespielt | – |
+| `step_up` | Stufe hinauf | Etwas höher als `step` | – |
+| `land` | Inky landet nach einem Fall | Weich, kein Schmerzlaut | – |
+| `throw` | Tinte löst sich von Inky | Kurzes Schnalzen, der Bogen dauert 0,2 s | – |
+| `echo_land` | Ein Echo setzt auf und wird fest | Der befriedigendste Ton des Spiels: nass, dann fest | 12 ms |
+| `fill` | Tinte füllt Pfütze oder Sand | Gluckern, 0,25 s | 12 ms |
+| `suck` | Ein Echo fließt zurück | Umgekehrter Wurf, 0,18 s | 10 ms |
+| `push` | Block, Boulder, nasses Echo geschoben | Schaben | – |
+| `echo_lost` | Echo zerstört (Presse, Magnet, Spikes, Fresser) | Reißen, deutlich als Verlust lesbar | – |
+| `dried` | Nasses Echo trocknet | Leises Knistern | – |
+| `reject` | Abgelehnte Eingabe | Dumpf, nicht strafend | – |
+| `undo` | Aktion zurückgenommen | Kurzes Zurückspulen | – |
+| `restart` | Raum neu gestartet | Papierwischen | – |
+| `death` | Inky stirbt | Unter 0,3 s, danach sofort Reset | 45 ms |
+| `drop` | Tintentropfen eingesammelt | Heller Einzelton | 22 ms |
+| `room_clear` | Raum geschafft | Unter 0,5 s, läuft in die Kamerafahrt | 16 ms |
+| `level_clear` | Level geschafft | Kleine Fanfare, unter 1,5 s | – |
+| `star` | Ein Stern erscheint im Level-Ende | Wird bis zu dreimal im Abstand von 0,16 s gespielt | 18 ms |
+| `secret` | Geheimer Ausgang gefunden | Darf geheimnisvoll sein | – |
+| `ui_tap` | Button in Menüs | Auch Probeton des Lautstärkereglers | – |
+
+Die Haptik (Spalte rechts) hängt am selben Slot und ist in den Einstellungen
+abschaltbar. Im Auftrag verlangt waren Wurf-Landung, Einsaugen, Tod und
+Stern; Tropfen und Raum geschafft sind dazugekommen (siehe `DECISIONS.md`).
+
+## Einhängepunkt
+
+Die Regeln liefern pro Aktion eine Ereignisliste. `LevelAnimator.play` ruft
+für jedes Ereignis `SoundBank.event(<typ>)` auf; die Zuordnung Ereignis →
+Slot steht in `SoundBank.EVENT_SLOTS`. Alles, was kein Regelereignis ist
+(Undo, Reset, Raum und Level geschafft, Ablehnung, Stern), ruft
+`SoundBank.play(<slot>)` direkt.
+
+Musik und Ambiente sind nicht vorgesehen und haben keinen Slot.

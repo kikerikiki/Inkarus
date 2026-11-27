@@ -14,7 +14,7 @@ signal feedback_pressed
 
 const STAR_GOALS := [
 	"Level geschafft",
-	"Sparsam: jeder Raum mit höchstens so vielen Echos wie das Ziel",
+	"Sparsam: in keinem Raum mehr Echos als das Ziel",
 	"Tintentropfen gefunden",
 ]
 

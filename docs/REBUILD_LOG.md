@@ -1,4 +1,52 @@
-# Rebuild-Log — Lauf D (Runde 3, 5 Welten)
+# Rebuild-Log
+
+## Runde 4, Lauf E — Fundament und Feel (27.11.2026, Branch `redo/rooms`)
+
+**Gebaut**
+
+- **Räume statt Einzelscreens.** Level sind Manifeste (`*.level`) mit
+  Raumliste und Ideenzeile; Räume liegen unter `game/levels/rooms/`. Alle
+  Räume eines Levels stehen nebeneinander, die Kamera zeigt einen. Übergang:
+  Echos fließen zurück, 0,35 s Kamerafahrt, Inky tritt am Spawn ein.
+- **Tintentropfen `*` und geheimer Ausgang `X`** in `puzzle_rules.gd` und
+  `solver.py`, mit Parität (`par_drop`), Negativfall (`neg_secret_only`) und
+  `test_extras.py` (12 Fälle). Solver liefert `drop_reachable`, `drop_extra`,
+  `secret_reachable`.
+- **Savefile Version 2:** drei Sterne einzeln (geschafft, sparsam, Tropfen),
+  höchster erreichter Raum samt Zwischenstand, Funde, Einstellungen. Alte
+  Spielstände werden verworfen.
+- **Undo** (beliebig oft, auch nach Tod und Reset), **Input-Puffer** (eine
+  vorgemerkte Aktion, Animation läuft dann schneller), Checkpoint an jedem
+  Raumübergang, Wiedereinstieg im höchsten Raum.
+- **Feel:** Laufwege beschleunigen, Fall beschleunigt und staucht bei der
+  Landung, Echos federn beim Aufsetzen nach, Inky schaut in Wurfrichtung,
+  Raum geschafft als Moment unter 0,5 s, Level-Ende mit drei einzeln
+  erscheinenden Sternen und ihrem Ziel.
+- **`SoundBank`** mit 20 benannten Slots und Haptik; Einstellungen für
+  Vibration und Lautstärke. Keine Audio-Assets erfunden (`SOUND_SLOTS.md`).
+- **`puzzle_level.gd` aufgeteilt** (1263 Zeilen → Szene rund 600 mit Player-Aufbau, `room_view`,
+  `level_input`, `level_animator`, `level_hud`).
+- **Aufgeräumt:** `coldrock-api3`, `coldrock-race`, `Todo_Manager` entfernt
+  (nichts referenzierte sie). Entwürfe und `__pycache__` aus dem Tracking,
+  `.gitignore` nachgezogen. Keine uncommitteten Entwürfe gelöscht.
+
+**Abnahme**
+
+- `room_flow_test`: Testlevel (3 Räume, Tropfen, geheimer Ausgang) nur über
+  Touch-Ereignisse, zwei Durchgänge, 43 Prüfungen, 0 Fehler.
+- `parity_check` GRÜN (18 Level), `smoke_test`, `gesture_test`, `flow_test`,
+  `touch_aspect_test`, `replay_all` (100/100), `verify_all` (100 Level,
+  29 Negativfälle), `test_extras`: alle 0 Fehler.
+- Screenshots: `docs/screenshots/room_flow_room1..3.png`,
+  `room_flow_level_end.png`, `room_flow_level_end_secret.png`.
+
+**Abweichungen** stehen mit Begründung in `DECISIONS.md` (Lauf E).
+
+**Offen** steht in `OPEN.md`.
+
+---
+
+# Lauf D (Runde 3, 5 Welten)
 
 Chronik des Welt-Neubaus. Verbindliche Regeln: `docs/DIFFICULTY.md`,
 `tools/solver/WORLDBUILD_SPEC.md`. Abnahme-Gate: `check_world_draft.py`,

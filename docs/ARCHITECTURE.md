@@ -3,95 +3,155 @@
 ## Überblick
 
 ```
-game/levels/*.txt          Level als Text (Format: game/levels/LEGEND.md)
+game/levels/*.level        Level-Manifest: Name, Typ, Räume mit Ideenzeile
+game/levels/rooms/*.txt    Ein Raum als Text (Format: game/levels/LEGEND.md)
 game/scripts/puzzle/
-  puzzle_grid.gd           Zelle <-> Weltkoordinate. Einzige Stelle, die rechnet.
-  puzzle_level_data.gd     Parser: Textdatei -> PuzzleLevelData (statisch)
-  puzzle_state.gd          Dynamischer Zustand (Player, Statuen, Pfützen, Budget)
+  puzzle_grid.gd           Zelle <-> Koordinate. Einzige Stelle, die rechnet.
+  puzzle_level_data.gd     Parser: Raumdatei -> PuzzleLevelData (statisch)
+  puzzle_state.gd          Dynamischer Raumzustand (Player, Echos, Budget, Tropfen)
   puzzle_rules.gd          DIE SPIELREGELN. Pure statische Funktionen, kein Node.
-  puzzle_level.gd          Das eine Level-Script: Aufbau, Input, Animation, UI.
-  level_catalog.gd         Levelliste, Reihenfolge, Unlock-Logik.
-game/scripts/ui/           Titel, Level-Auswahl, Einstellungen (code-gebaut)
-game/scripts/universally/  Autoloads GameState + Ink, Feedback-Formular
-tools/solver/              Python-Spiegel der Regeln, verify_all, Negativtests
-tools/dev/                 Godot-Testrunner (Smoke, Flow, Replay, Parität, Screenshots)
+  level_manifest.gd        Parser: Manifest -> Raumliste
+  level_catalog.gd         Levelliste, Reihenfolge, Unlock-Logik
+  puzzle_level.gd          Level-Szene: Ablauf, Räume, Undo, Checkpoints, Sterne
+  room_view.gd             Darstellung EINES Raums (Wände, Elemente, Objekte, Overlay)
+  level_input.gd           Gesten, Vorschau, Ablehnungsgründe, Input-Puffer
+  ink_gesture.gd           Reiner Gestenerkenner
+  level_animator.gd        Ereignisliste -> Tweens, Raumwechsel, Effekte
+  level_hud.gd             Titel, Raum-Punkte, Buttons, Level-Ende
+  wall_painter.gd, puddle_cell.gd, door_cell.gd, mech_cell.gd, world_theme.gd
+                           Prozedurale Optik pro Welt (game/themes/world_*.tres)
+game/scripts/ui/           Titel, Level-/Weltauswahl, Einstellungen (code-gebaut)
+game/scripts/universally/  Autoloads GameState, Ink, SceneFade, SoundBank
+tools/solver/              Python-Spiegel der Regeln, Prüfwerkzeuge
+tools/dev/                 Godot-Testrunner
 game/_parked/              Alles Alte, per .gdignore für Godot unsichtbar
 ```
 
-## Wie ein Level geladen wird
+## Wie ein Level läuft
 
-1. Level-Auswahl setzt `PuzzleLevelScene.next_level_path` und wechselt zur
-   Szene `scenes/puzzle/puzzle_level.tscn` (nur ein Root-Node mit Script).
-2. `_ready` parst die Textdatei zu `PuzzleLevelData` (unveränderlich:
-   Zellen, Spawn, Exit, par, ink, radius).
-3. `_build_scene` erzeugt alles zur Laufzeit: `Board` (ein Node2D, das das
-   komplette Terrain in einem `_draw` zeichnet), Player-Sprite, UI-Layer.
-4. `_reset_state` erzeugt einen frischen `PuzzleState` — das ist auch der
-   komplette Level-Reset (kein Szenenreload; Statue-Nodes weg, Zustand neu,
-   fertig — deterministisch und unter einer Frame-Zeit).
+1. Die Auswahl setzt `PuzzleLevelScene.next_level_path` (ein `.level`-Manifest;
+   eine einzelne Raumdatei gilt als Level mit einem Raum) und wechselt zu
+   `scenes/puzzle/puzzle_level.tscn`.
+2. `_ready` lädt das Manifest und alle Raumdateien und baut **alle Räume
+   nebeneinander** als `RoomView` in einen Container `world`. Abstand:
+   Bildschirmbreite + 96 px. Die „Kamera“ ist die Verschiebung von `world`.
+   Dadurch sind Raum-lokale Koordinaten exakt Bildschirmkoordinaten, sobald
+   die Kamera auf dem Raum steht — Eingabe und Tests rechnen nichts um.
+3. `data`, `grid`, `state` der Szene zeigen immer auf den aktuellen Raum.
+4. `GameState.get_run` liefert den Checkpoint: Das Level öffnet im höchsten
+   erreichten Raum.
+
+### Eine Aktion
+
+```
+Touch -> LevelInput (Geste deuten, Grund prüfen)
+      -> PuzzleLevelScene.act_walk / act_throw / act_suck
+           Schnappschuss auf den Undo-Stapel
+           PuzzleRules.apply_* verändert den Zustand SOFORT, liefert Ereignisse
+      -> LevelAnimator.play(Ereignisse)   (rein kosmetisch, abbrechbar)
+      -> _finish_action: Raum geschafft? sonst vorgemerkte Eingabe ausführen
+```
+
+- **Undo** ist ein Stapel von `PuzzleState`-Klonen, einer pro Eingabe. Reset
+  und Tod leeren ihn nicht. `peak` gehört zum Zustand, daher beeinflusst Undo
+  keine Sterne.
+- **Input-Puffer:** Ist die Szene beschäftigt, merkt `LevelInput` die
+  Rohdaten der Geste vor (höchstens eine) und ruft `anim.hurry()`. Gedeutet
+  wird sie erst beim Ausführen gegen den dann gültigen Zustand.
+- **Abbruch:** `LevelAnimator.cancel()` erhöht `run_id`, beendet alle Tweens
+  und räumt Effekte weg. Jede Coroutine prüft `run_id` nach jedem `await`.
+
+### Raum geschafft
+
+`_room_won` schreibt die Sterne des Durchgangs fort (`run_thrifty`,
+`run_drop`, `run_secret`), speichert den Checkpoint (`GameState.save_run`) und
+ruft `LevelAnimator.room_transition`. Im letzten Raum folgt `_finish_level`:
+`GameState.complete_level` und das Level-Ende im HUD.
 
 ## Der Regel-Kern (das Wichtigste)
 
 `puzzle_rules.gd` enthält alle Mechanik als pure Funktionen über
-`(PuzzleLevelData, PuzzleState)`: `apply_move`, `apply_throw`, `apply_suck`,
-`throw_outcome`, `can_suck`, `settle` (Schwerkraft-Fixpunkt),
-`line_of_sight`, `pathfind`, `valid_throw_targets`, `stars_for`.
+`(PuzzleLevelData, PuzzleState)`: `apply_move`, `apply_climb`, `apply_throw`,
+`apply_suck`, `throw_outcome`, `can_suck`, `settle`, `line_of_sight`,
+`pathfind`, `valid_throw_targets`.
 
 Jede `apply_*`-Funktion mutiert den Zustand und gibt eine **Ereignisliste**
-zurück (`step`, `fall`, `throw`, `echo_fall`, `statue`, `fill`,
-`statue_fall`, `statue_lost`, `suck`, `death`, `win`). Die Szene spielt diese
-Liste sequenziell mit Tweens ab und fasst sonst nichts an. Leere Liste =
-ungültige Aktion, Zustand unverändert.
+zurück (`step`, `fall`, `throw`, `echo_fall`, `statue`, `fill`, `suck`,
+`drop`, `death`, `win` …). Leere Liste = ungültige Aktion, Zustand
+unverändert. Das `win`-Ereignis trägt `secret: true`, wenn der Raum über `X`
+verlassen wurde.
 
 **Der Python-Solver (`tools/solver/solver.py`) spiegelt dieses Modul 1:1.**
 Wer eine Regel ändert:
 
-1. `puzzle_rules.gd` UND `solver.py` ändern (die Kommentare markieren die
-   Paare).
-2. Paritätscheck laufen lassen:
-   `godot --headless --path game --script res://../tools/dev/parity_dump.gd`
+1. `puzzle_rules.gd` UND `solver.py` ändern.
+2. Paritätscheck:
+   `godot --headless --path game --script res://../tools/dev/parity_dump.gd`,
    dann `python tools/solver/parity_check.py` — muss GRÜN sein.
-3. `bash tools/solver/verify_all.sh` — alle 40 Level müssen grün bleiben
-   (par-Werte können sich legitim ändern; dann Header + docs/LEVELS.md
-   nachziehen).
+3. `python tools/solver/verify_all.py` und `python tools/solver/test_extras.py`.
 4. `tools/dev/replay_all.gd` — die Solver-Lösungen müssen im Spiel gewinnen.
+
+### Solver: Ziele
+
+Ein gewonnener Zustand ist immer terminal. Welche Siege als Lösung zählen,
+bestimmt ein Ziel-Prädikat:
+
+| Ziel | Bedeutung | Ergebnisfelder |
+|---|---|---|
+| `goal_main` | Raum über `E` beendet | `par_solver`, `shortest`, `min_solutions`, Metriken |
+| `goal_drop` | über `E` beendet UND Tropfen | `drop_reachable`, `drop_par`, `drop_len`, `drop_extra` |
+| `goal_secret` | über `X` beendet | `secret_reachable`, `secret_par`, `secret_len` |
+
+`drop_extra` ist wahr, wenn der Tropfen ein Echo mehr kostet (`drop_par > par`)
+oder mindestens 2 Aktionen mehr (`drop_len >= shortest + 2` bei Budget par).
 
 ## Eine neue Mechanik ergänzen (Kochrezept)
 
 1. Zeichen in `LEGEND.md` definieren, Parser (`puzzle_level_data.gd` und
-   `solver.py::parse`) um das Zeichen erweitern.
-2. Regeln an den zentralen Stellen einbauen — meist `is_solid`, `is_lethal`,
-   `throw_outcome`, `settle` — in beiden Implementierungen.
-3. Rendering: ein Zweig in `Board._draw_cell` (Papier/Tinte-Look: eine
-   Grundfarbe, Akzentblau, Gefahrenrot).
-4. Falls die Mechanik eigene Ereignisse braucht: Event-Typ definieren,
-   in `_animate_events` einen Zweig ergänzen.
-5. Paritätscheck + Negativlevel + mindestens ein Level, das NUR die neue
-   Mechanik zeigt (Progressionsregel: isoliert einführen).
+   `solver.py::parse`) erweitern.
+2. Regeln an den zentralen Stellen einbauen — meist `is_solid`,
+   `is_lethal_for_player`, `throw_outcome`, `drop_object`, `settle` — in
+   beiden Implementierungen.
+3. Rendering: ein Zweig in `RoomView._build_elements` bzw. `MechCell`
+   (Papier-und-Tusche-Look: eine Grundfarbe, Akzentblau, Gefahrenrot).
+4. Eigene Ereignisse: Typ definieren, in `LevelAnimator.play` einen Zweig
+   ergänzen, in `SoundBank.EVENT_SLOTS` einen Slot zuordnen.
+5. Paritätslevel unter `tools/solver/parity/`, Negativtest, und mindestens
+   ein Raum, der NUR die neue Mechanik zeigt (isoliert einführen).
 
 ## Autoloads
 
-- `GameState`: `{level_id: {stars, best_echoes}}` als JSON in
-  `user://progress.save`; kaputte Dateien werden verworfen.
-- `Ink`: schmaler Signal-Hub (`changed(spent, budget)`), der das
-  Player-Visual und das HUD-Label füttert. Keine Spiellogik.
+- `GameState`: Savefile Version 2 (`user://progress.save`, JSON). Pro Level
+  die drei Sterne einzeln, der höchste erreichte Raum und der Zwischenstand
+  des Durchgangs; dazu Funde (geheimer Ausgang pro Welt) und Einstellungen.
+  Andere Versionen und kaputte Dateien werden verworfen, nicht migriert.
+- `Ink`: schmaler Signal-Hub (`changed(spent, budget)`) für Player-Visual und
+  Mini-Inkbar. Keine Spiellogik.
+- `SceneFade`: 0,1 s Tinten-Blende bei Szenenwechseln.
+- `SoundBank`: benannte Ton-Slots und Haptik, siehe `SOUND_SLOTS.md`.
 
 ## Performance-Modell
 
-Es gibt keinen Level-Loop: kein `_process`, keine Physik, keine Allokationen
-pro Frame. Alles ist ereignisgetrieben — das Board zeichnet nur nach
-Zustandsänderungen neu (`queue_redraw`), Animationen sind Tweens. Der
-teuerste Aufruf ist `valid_throw_targets` (~140 Fallsimulationen) und läuft
-nur nach Aktionen, nicht pro Frame. 60 fps sind damit strukturell gesichert,
-nicht erkämpft.
+Kein `_process`, keine Physik, keine Allokationen pro Frame. Alles ist
+ereignisgetrieben: Overlays zeichnen nur nach Zustandsänderungen neu,
+Animationen sind Tweens. Der teuerste Aufruf ist `valid_throw_targets`
+(~140 Fallsimulationen) und läuft nur nach Aktionen. Alle Räume eines Levels
+sind gebaut, aber statisch; nur der aktuelle wird synchronisiert.
 
 ## Tests (alle headless-fähig)
 
 | Runner | Prüft |
 |---|---|
-| `tools/dev/smoke_test.gd` | Regeln: Referenzlösung Testlevel, Budget, Saugen, Scoring, Savefile-Robustheit |
-| `tools/dev/replay_all.gd` | Alle 40 Solver-Lösungen gewinnen im Spiel mit peak == par |
-| `tools/dev/flow_test.gd` | UI-Fluss Titel → Auswahl → Level → Sieg → Einstellungen (+ Screenshots) |
-| `tools/dev/parity_dump.gd` + `tools/solver/parity_check.py` | Godot-Regeln == Python-Solver, 6 Level × 80 LCG-Aktionen |
-| `tools/solver/verify_all.sh` | Auftragskriterien für alle Level + 5 Negativfälle |
-| `tools/dev/screenshot.gd` (`++ res://levels/<id>.txt`) | Visueller Check einzelner Level |
+| `tools/dev/smoke_test.gd` | Regeln, Tropfen, geheimer Ausgang, Savefile v2 |
+| `tools/dev/room_flow_test.gd` | Testlevel mit 3 Räumen nur über Touch-Ereignisse: Übergänge, Checkpoint, Puffer, Undo, Reset, Tod, Tropfen, `X`, Sterne. Mit Fenster: Screenshots |
+| `tools/dev/gesture_test.gd` | Gesten in drei Seitenverhältnissen, Zustand nach jeder Aktion |
+| `tools/dev/flow_test.gd` | UI-Fluss Titel → Auswahl → Level → Ende → Einstellungen, Neustart-Abbruch |
+| `tools/dev/touch_aspect_test.gd` | Buttons per Touch bei 16:9, 20:9, 21:9 (nur mit Fenster) |
+| `tools/dev/replay_all.gd` | Solver-Lösungen gewinnen im Spiel mit peak == par |
+| `tools/dev/parity_dump.gd` + `tools/solver/parity_check.py` | Godot-Regeln == Python-Solver, 18 Level × 80 LCG-Aktionen |
+| `tools/solver/verify_all.py` | Auftragskriterien für alle Level + Negativfälle |
+| `tools/solver/test_extras.py` | Tropfen und geheimer Ausgang, positiv und negativ |
+
+Godot: `C:\Users\07080\Godot\current\Godot_v4.6.1-stable_win64.exe`. Nach
+neuen `class_name`-Scripts einmal `--headless --path game --import` laufen
+lassen.

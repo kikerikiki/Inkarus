@@ -1,100 +1,143 @@
-# Inkarus — Design (finale Regeln)
+# Inkarus — Design
 
 Ein Puzzle-Spiel für Touch, Portrait, eine Hand. Der Spieler ist Inky, ein
 Tintenwesen, das Teile von sich selbst in die Welt wirft, um sie begehbar zu
 machen — und sie wieder in sich aufsaugt.
 
+Stand: Runde 4, Lauf E (Räume, Checkpoints, Undo). Content für drei Welten
+folgt in Lauf F, Weltkarte und Skins in Lauf G.
+
 ## Pillars
 
-1. **Das Echo ist ein Teil von dir** (oberster Pillar, Nachtrag): Echos
-   entstehen sichtbar aus dem Player (Wurfbogen), kehren sichtbar zurück
-   (Saugstrom), und das Budget ist am Player selbst ablesbar (er wird blasser
-   und schmaler, je mehr von ihm in der Welt steckt; Alpha 1.0→0.35, nie
-   unter 0.3, Tween 0,15 s über das `Ink.changed`-Signal).
-2. Ein Screen, ein Puzzle — kein Scrolling, Grid max. 10×14 Zellen à 72 px.
-3. Direkte Manipulation — Tap läuft, Ziehen bewegt Tinte.
-4. Denken statt Reflexe — das Spiel ist vollständig diskret, keine Zeit im
-   Scoring, keine Timing-Fenster.
-5. Nulltoleranz beim Neustart — Reset ist Zustands-Neuaufbau, kein Reload.
-6. Tinte ist Budget, nicht Leben.
-7. Unterbrechbar — Menü-Button immer da, kein laufender Zustand geht verloren.
+1. **Das Echo ist ein Teil von dir.** Echos entstehen sichtbar aus dem Player
+   (Wurfbogen), kehren sichtbar zurück (Saugstrom), und das Budget ist am
+   Player selbst ablesbar: Er wird blasser und schmaler, je mehr von ihm in
+   der Welt steckt (Alpha 1,0 bis 0,35, nie darunter).
+2. **Ein Raum, ein Gedanke.** Ein Raum trägt genau eine Idee, passt ohne
+   Scrollen auf den Bildschirm (maximal 10×14 Zellen à 72 px) und ist in 4 bis
+   12 Aktionen lösbar.
+3. **Ein Level ist eine kleine Reise.** Drei Räume, die aufeinander aufbauen:
+   zeigen, umdrehen, kombinieren.
+4. **Direkte Manipulation, ein Daumen.** Tap läuft, Ziehen bewegt Tinte.
+5. **Denken statt Reflexe.** Vollständig diskret, keine Zeit im Scoring,
+   keine Timing-Fenster.
+6. **Fehler kosten Sekunden, nie Minuten.** Undo, Checkpoint an jedem
+   Raumübergang, sofortiger Raum-Reset.
+7. **Tinte ist Budget, nicht Leben.**
+
+## Level, Räume, Checkpoints
+
+Ein Level ist eine Strecke aus Räumen. Am Handy ist immer genau ein Raum
+sichtbar. Erreicht Inky den Ausgang, fließen die Echos zurück, die Kamera
+fährt 0,35 s zum nächsten Raum, Inky tritt dort am Spawn ein.
+
+- **Jeder Raumübergang ist ein Checkpoint.** Die Tinte ist wieder voll; jeder
+  Raum hat eigenes `par` und `ink` und ist einzeln vom Solver geprüft.
+- **Tod und Reset betreffen nur den aktuellen Raum.**
+- **App verlassen und zurückkommen** öffnet das Level im höchsten erreichten
+  Raum, mit dem Zwischenstand der Sterne.
+- Oben zeigt eine schmale Punktreihe die Räume des Levels und ob der Tropfen
+  gefunden ist.
+
+Umfang (Lauf F): 3 Welten. Pro Welt 11 normale Level mit je 3 Räumen, ein
+Abschlusslevel mit 5 Räumen, ein Bonuslevel mit 3 Räumen.
 
 ## Steuerung (ein Daumen)
 
 1. **Tippen** auf eine erreichbare Zelle läuft dorthin. Ein Tap verbraucht
    oder holt niemals Tinte, auch innerhalb der Wurfreichweite.
-2. **Vom Ritter zum Ziel ziehen und loslassen** wirft. Live-Vorschau zeigt
-   Ziel, Landeposition und konkrete Ablehnungsgründe.
+2. **Vom Ritter zum Ziel ziehen und loslassen** wirft. Die Live-Vorschau
+   zeigt Ziel, Landeposition und den konkreten Ablehnungsgrund.
 3. **Vom Echo zurück zum Ritter ziehen** saugt, wenn Reichweite und Sicht
    passen. Ein Tap auf eine trockene Statue läuft auf sie hinauf.
 4. Loslassen außerhalb des Feldes oder Abbruch durch das Betriebssystem
    verändert nichts. Ablehnungen erklären den Grund und kosten nichts.
+5. **Undo** (unten links der Mitte) nimmt die letzte Aktion zurück, beliebig
+   oft bis zum Raumanfang, auch nach einem Tod oder einem Reset. **Restart**
+   (rechts daneben) setzt den Raum zurück.
+6. **Eingaben gehen nie verloren.** Eine Eingabe während einer Animation oder
+   Kamerafahrt wird vorgemerkt (höchstens eine) und direkt danach ausgeführt;
+   die laufende Animation spielt dann schneller zu Ende.
 
-Gültige Wurfziele erscheinen beim Ansetzen einer Wurfgeste. Restart unten
-mittig und Menü oben links halten Abstand zu den Displayrändern.
-Desktop-Zweitbelegung: A/D Schritt, R Restart.
-Entscheidung und Tests: [GESTURE_TEST.md](GESTURE_TEST.md).
+Desktop-Zweitbelegung: A/D Schritt, R Restart, Z Undo.
+Gestenentscheidung und Nachweise: [GESTURE_TEST.md](GESTURE_TEST.md).
 
 ## Die Regeln (verbindlich, vom Solver gespiegelt)
 
 **Bewegung.** Zellweise links/rechts. Stufen von genau 1 Zelle hoch
-(Ziel-Zelle fest + Kopffreiheit). Fallen beliebig tief, ohne Schaden. Kein
+(Zielzelle fest, Kopffreiheit). Fallen beliebig tief, ohne Schaden. Kein
 Sprung über Lücken. Tödliche Zellen sind nicht begehbar — hineinFALLEN tötet.
 
-**Werfen.** Ziel muss frei, in Manhattan-Reichweite (Standard 3, pro Level
+**Werfen.** Das Ziel muss frei, in Manhattan-Reichweite (Standard 3, pro Raum
 per `radius:` änderbar) und in Sichtlinie (Bresenham, Endpunkte frei) sein.
-Kein direktes Ziel: Ausgang, tödliche Zellen, Druckplatten (Echos landen dort
-durch Fallen), der Player selbst. Das Echo fällt vom Ziel senkrecht, bis es
-aufliegt. Ohne `wet: on` entsteht eine tragfähige Statue. Mit `wet: on`
-entsteht zunächst ein schiebbares, noch nicht besteigbares Echo; es trocknet
-nach `wet_actions` Aktionen (Lampe kann sofort trocknen). Blau/Tropfen zeigen
-nass, eine feste Figur mit geradem Sockel zeigt trocken. Ein Wurf, der
-den Ausgang blockieren, in einer tödlichen Zelle enden, aus dem Level fallen
-oder auf dem Player landen würde, ist ungültig (und wird nie angeboten).
+Kein direktes Ziel: Ausgang, geheimer Ausgang, tödliche Zellen, Druckplatten
+(Echos landen dort durch Fallen), der Player selbst. Das Echo fällt vom Ziel
+senkrecht, bis es aufliegt. Ohne `wet: on` entsteht eine tragfähige Statue.
+Mit `wet: on` entsteht zunächst ein schiebbares, nicht besteigbares Echo, das
+nach `wet_actions` Aktionen trocknet. Ein Wurf, der einen Ausgang blockieren,
+in einer tödlichen Zelle enden, aus dem Raum fallen oder auf dem Player
+landen würde, ist ungültig und wird nie angeboten.
 
-**Zurücksaugen.** Echo zum Ritter ziehen: nur in Reichweite + Sichtlinie (gleiche
-Regeln wie Werfen). Budget kommt vollständig zurück. Das ist der wichtigste
-Komfort-Hebel — und ab Welt 1 Level 9 selbst Puzzle-Mechanik (Recycling).
+**Zurücksaugen.** Nur in Reichweite und Sichtlinie (gleiche Regeln wie
+Werfen). Das Budget kommt vollständig zurück.
 
 **Statuen.** Fest, begehbar, stapelbar, drücken Druckplatten, blockieren
-Sichtlinien, unterliegen der Schwerkraft: verschwindet die Stütze, fallen sie
-(in Wasser: füllen es; in tödliche Zellen oder aus dem Level: verloren,
-Budget bleibt verbraucht).
+Sichtlinien, unterliegen der Schwerkraft.
 
-**Platten und Türen.** Zwei Gruppen: `P`→`D`, `Q`→`F`. Eine Platte ist
-gedrückt, solange Player oder Statue darauf steht. Türen der Gruppe sind
-offen, solange irgendeine Platte gedrückt ist — oder solange jemand in der
-Türzelle steht (kein Quetschen, keine dritte Todesart). Türen im Boden sind
-Falltüren. Türen brauchen 2 Zellen Rahmen, sonst sind sie übersteigbar —
-das ist keine Regel, sondern Levelbau-Wissen (der Solver deckt Verstöße auf).
+**Platten und Türen.** Zwei Gruppen: `P`→`D`, `Q`→`F`. Türen der Gruppe sind
+offen, solange eine Platte gedrückt ist oder jemand in der Türzelle steht.
+Türen im Boden sind Falltüren.
 
-**Pfützen (Welt 2).** Für den Player tödlich (hineinfallen). Ein Echo, das
-hineingerät — geworfen oder gefallen — füllt die Pfütze dauerhaft zu festem
-Boden. Das Budget bleibt für immer verbraucht; gefüllte Pfützen blocken wie
-Wände, auch Sichtlinien.
+**Pfützen.** Für den Player tödlich (hineinfallen). Ein Echo füllt sie
+dauerhaft zu festem Boden; das Budget bleibt verbraucht.
 
-**Tod und Neustart.** Genau zwei Todesarten: tödliche Zelle (durch Fallen
-erreicht) und aus dem Level fallen. Tod = 0,1 s Flackern + sofortiger
-Zustands-Reset (Positionen, Echos, Budget, Schalter). Kein Game-Over-Screen.
+**Tintentropfen (`*`).** Genau einer pro Level. Eingesammelt, wenn Inky die
+Zelle betritt oder hindurchfällt. Kein Einfluss auf Budget oder Regeln. Er
+zählt erst, wenn sein Raum mit ihm verlassen wird: Tod, Reset und Undo legen
+ihn zurück. Er liegt sichtbar, aber unbequem — er verlangt eine andere Lösung
+als die naheliegende (Solver: `drop_reachable`, `drop_extra`).
 
-**Schwerkraft-Auflösung.** Nach jeder Aktion bis zum Fixpunkt: Statuen von
-unten nach oben, dann der Player; Türzustände wirken sofort (Kettenreaktionen
-wie "Platte gedrückt → Falltür öffnet → Statue fällt → nächste Platte" sind
-gewollt und solver-verifiziert).
+**Geheimer Ausgang (`X`).** Genau einer pro Welt, unmarkiert, in einem
+normalen Level. Beendet den Raum wie `E`, schaltet das Bonuslevel der Welt
+frei. Zählt für par und Metriken nie als Lösung.
 
-## Scoring
+**Tod.** Genau zwei Todesarten: tödliche Zelle (durch Fallen erreicht) und
+aus dem Raum fallen. 0,25 s Flackern, dann sofortiger Raum-Reset. Kein
+Game-Over-Screen. Der tödliche Zug bleibt per Undo rücknehmbar.
 
-- 3 Sterne: mit par gelöst. 2 Sterne: par+1. 1 Stern: gelöst.
-- Gemessen wird der **Peak gleichzeitig verbrauchter Echos** eines
-  Durchgangs (Opfer zählen dauerhaft, Zurücksaugen senkt den aktuellen
-  Verbrauch, aber nie den Peak). Tod setzt den Zähler zurück.
-- Zeit wird nirgends gemessen, gespeichert oder bewertet.
-- `ink` (Budget) ist par oder par+1 — mit vollem Budget ist daher praktisch
-  immer mindestens 2 Sterne drin; die 1-Stern-Stufe existiert als Boden.
-- par ist per Definition die Solver-Minimallösung (`verify_all` erzwingt das).
+**Schwerkraft-Auflösung.** Nach jeder Aktion bis zum Fixpunkt; Türzustände
+wirken sofort. Alle weiteren Mechaniken: `game/levels/LEGEND.md`.
+
+## Sterne
+
+Drei Sterne, drei verschiedene Ziele. Sie sind unabhängig voneinander, werden
+einzeln gespeichert und bleiben, sobald sie einmal verdient sind.
+
+1. **Geschafft.** Das Level wurde beendet.
+2. **Sparsam.** In jedem Raum des Durchgangs war der Peak gleichzeitig
+   verbrauchter Echos höchstens `par`. Zurücksaugen senkt den aktuellen
+   Verbrauch, nie den Peak. Undo und Reset nehmen den Peak mit zurück.
+3. **Tropfen.** Der versteckte Tintentropfen wurde eingesammelt.
+
+Zeit wird nirgends gemessen, gespeichert oder bewertet. `par` ist per
+Definition die Solver-Minimallösung des Raums, `ink` ist `par` oder `par+1`.
+
+## Spielgefühl
+
+- Jede Eingabe hat innerhalb eines Frames eine sichtbare Antwort: Der
+  Regelzustand ändert sich sofort, die Animation folgt.
+- Schritt 0,09 s, bei Laufwegen pro weiterem Schritt 7 ms schneller bis
+  0,058 s. Wurf 0,2 s. Saugen 0,18 s. Fall beschleunigt, Landung staucht.
+- Ein Echo staucht beim Aufsetzen und federt nach. Inky schaut in
+  Wurfrichtung.
+- **Raum geschafft** ist ein Moment unter 0,5 s (Puls am Ausgang, Punkt
+  springt auf, Kamerafahrt), kein Overlay.
+- **Level geschafft** zeigt die drei Sterne nacheinander mit ihrem Ziel.
+- Haptik bei Wurf-Landung, Einsaugen, Tod, Stern, Tropfen, Raum geschafft;
+  abschaltbar. Ton-Slots: [SOUND_SLOTS.md](SOUND_SLOTS.md).
 
 ## Balance-Stellschrauben
 
-Pro Level im Header: `par`, `ink`, `radius`. Global in `PuzzleGrid.CELL_SIZE`
-und den Animationszeiten in `puzzle_level.gd` (Schritt 0,09 s, Wurf 0,2 s,
-Saugen 0,18 s). Fortschritt: erstes Level jeder Welt frei, danach linear.
+Pro Raum im Header: `par`, `ink`, `radius`. Global `PuzzleGrid.CELL_SIZE` und
+die Zeiten in `level_animator.gd`. Fortschritt: erstes Level jeder Welt frei,
+danach linear.

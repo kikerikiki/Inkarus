@@ -1,8 +1,37 @@
-# Level-Dateiformat
+# Level- und Raumformat
 
-Eine `.txt` pro Level unter `game/levels/`. Header-Zeilen beginnen mit `#` und
-sind `key: value`. Danach kommt das Grid, ein Zeichen pro Zelle, maximal
-10 breit und 14 hoch (Portrait). Alle Grid-Zeilen müssen gleich lang sein.
+Ein **Level** ist eine Strecke aus Räumen. Ein **Raum** ist eine Textdatei.
+
+## Level-Manifest
+
+`game/levels/w<Welt>_<Level>.level`, Welt und Level zweistellig
+(`w01_03.level`). Header-Zeilen `# key: value`, danach eine Zeile pro Raum:
+Raum-ID, senkrechter Strich, **Ideenzeile** (die eine Idee des Raums in einem
+Satz).
+
+```
+# name: Erste Schritte
+# type: normal
+w01_03_01 | Ein Echo ist eine Stufe.
+w01_03_02 | Die Stufe steht auf der falschen Seite.
+w01_03_03 | Die Stufe muss erst eine Tür aufhalten.
+```
+
+| Key | Pflicht | Bedeutung |
+|---|---|---|
+| `name` | ja | Name des Raums (im Spiel steht der Levelname oben) |
+| `type` | nein | `normal` (3 Räume, Default), `boss` (Abschlusslevel, 5 Räume), `bonus` (3 Räume, über den geheimen Ausgang) |
+
+Pro Level liegt genau ein Tintentropfen `*` in irgendeinem Raum. Pro Welt hat
+genau ein normales Level einen geheimen Ausgang `X`.
+
+## Raumdatei
+
+`game/levels/rooms/w<Welt>_<Level>_<Raum>.txt`, alles zweistellig
+(`w01_03_02.txt`). Header-Zeilen beginnen mit `#` und sind `key: value`.
+Danach kommt das Grid, ein Zeichen pro Zelle, maximal 10 breit und 14 hoch
+(Portrait). Alle Grid-Zeilen müssen gleich lang sein. Jeder Raum hat eigenes
+`par` und `ink`; an jedem Raumübergang wird die Tinte aufgefüllt.
 
 Verbindlich implementiert in `game/scripts/puzzle/puzzle_rules.gd`, gespiegelt
 in `tools/solver/solver.py`. **Bei Regeländerungen beide anpassen und
@@ -12,7 +41,7 @@ in `tools/solver/solver.py`. **Bei Regeländerungen beide anpassen und
 
 | Key | Pflicht | Bedeutung |
 |---|---|---|
-| `name` | ja | Anzeigename des Levels |
+| `name` | ja | Name des Raums (im Spiel steht der Levelname oben) |
 | `par` | ja | Minimale Echo-Anzahl laut Solver (Peak gleichzeitig verbraucht) |
 | `ink` | ja | Budget: maximale gleichzeitig verbrauchte Echos. par oder par+1 |
 | `radius` | nein | Wurf-/Saugreichweite in Manhattan-Zellen (Default 3) |
@@ -30,6 +59,8 @@ in `tools/solver/solver.py`. **Bei Regeländerungen beide anpassen und
 | `#` | Wand (fest) |
 | `S` | Spawnpunkt Player (genau einer) |
 | `E` | Ausgang (genau einer). Kein Echo darf hinein oder hindurchfallen |
+| `X` | Geheimer Ausgang (höchstens einer). Verhält sich wie `E`, ist im Spiel nicht markiert und schaltet das Bonuslevel der Welt frei. Zählt für `par` und alle Metriken nie als Lösung |
+| `*` | Tintentropfen (höchstens einer). Eingesammelt, wenn der Player die Zelle betritt oder hindurchfällt. Kein Einfluss auf Budget oder Regeln; Echos fallen hindurch. Zählt erst, wenn der Raum mit ihm verlassen wird |
 | `o` | Platzierungspunkt. Sobald mindestens ein `o` im Level ist, sind nur noch `o`-Zellen (und Pfützen) gültige Wurfziele |
 | `x` | tödliche Zelle (Radiergummi). Nicht begehbar, hineinfallen tötet, fallende Echos gehen verloren |
 | `P`/`Q` | Druckplatte Gruppe 1/2. Gedrückt, solange Player, Statue, Block oder Boulder darauf steht. Kein direktes Wurfziel |
