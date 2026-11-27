@@ -1,7 +1,6 @@
 # Runde 6, Phase 0: Aufräumen
 
 Branch `redo/rooms`, 27.11.2026. Ausgangspunkt: Commit 1536df8.
-
 ## 1. Was fertig ist
 
 | Was | vorher | nachher |
@@ -36,8 +35,7 @@ Branch `redo/rooms`, 27.11.2026. Ausgangspunkt: Commit 1536df8.
 - **`git gc --prune=now`** gelaufen, Geschichte nicht umgeschrieben.
   `game/.godot/` (367 MB) ist nur Import-Cache und darf jederzeit gelöscht
   werden; Godot baut ihn neu.
-- **Angesehen:** Titel, Weltkarte, Levelkarte Welt 1 und 2, je ein Raum aus
-  allen drei Welten (im Paket: `phase0_check.jpg`). Nichts fehlt.
+- **Angesehen:** Titel, beide Karten, je ein Raum pro Welt (`phase0_check.jpg`).
 
 **Tests nach dem Aufräumen, alle grün:** `check_rooms` (39 Level, 123 Räume),
 `verify_all`, Parität (19 Level), `replay_all` (123 Räume), `playthrough_all`
