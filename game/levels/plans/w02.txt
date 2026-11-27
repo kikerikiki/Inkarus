@@ -293,13 +293,15 @@
 ##.#######
 ##.#######
 ##########
--- Der Wind verlängert deinen Arm: über die Pfützen hinweg bis auf die Platte.
-@ par 1 ink 1 wind 1
+-- Der Wind verlängert deinen Arm: über die Pfützen hinweg bis auf die Platte, und unten wartet noch eine Stufe.
+@ par 2 ink 2 wind 1
 ##########
 #S......P#
 ###D#~~~##
 ###.#~~~##
 ###...E###
+###..#####
+###..#####
 ##########
 -- Eine Treppe gegen den Wind: jede Stufe hält nur, wenn hinter ihr schon etwas steht.
 @ par 3 ink 3 wind 1

@@ -300,34 +300,31 @@
 #S.##.#.##
 ##########
 == w01_12 | Die letzte Seite | boss
--- Enge: die Leiter endet neben der Pfütze, und dein Arm reicht nur zwei Zellen.
-@ par 1 ink 2 radius 2
-########
-#SH#####
-##H#####
-##H#####
-##H...E#
-###~####
-########
--- Der Block stürzt in den Schacht, das Echo vom Punkt hinterher: erst dann springst du.
+-- Zwei Kanten, zwei Echos: von oben reicht dein kurzer Arm nicht mehr zurück.
+@ par 2 ink 2 radius 2
+##########
+#E...#####
+####..####
+###....###
+#...######
+#S..######
+##########
+-- Dein Arm ist kurz, der Riss nicht: er trägt dein Echo auf die Platte, das zweite wird hinter der Tür zur Stufe.
+@ par 2 ink 2 radius 2
+##########
+####R#####
+#R.#P#..E#
+#..###..##
+#S...D..##
+##########
+-- Diesmal gehst du selbst durch den Riss: nur von drüben reicht dein Arm bis über die Platte.
 @ par 1 ink 1 radius 2
-#########
-#S.B....#
-#####o..#
-#####...#
-#####..E#
-#####.###
-#####.###
-#####.###
-#########
--- Das Echo geht durch den Riss, wohin du nicht kommst.
-@ par 1 ink 1 radius 2
-#########
-#####R###
-#.R##P###
-#....####
-#S....DE#
-#########
+##########
+####....##
+####R..P##
+##########
+#S.R..D.E#
+##########
 -- Über die Zettel kommst du nur einmal: nimm das Fass vorher mit.
 @ par 2 ink 1 radius 2
 ##########
@@ -347,13 +344,6 @@
 #So..P.DE#
 ##########
 == w01_13 | Randnotizen | bonus
--- Unter der Leiter liegt der Radiergummi: die Stufe steht daneben.
-@ par 1 ink 2
-#########
-#...HE###
-#...H####
-#S..x####
-#########
 -- Öffne die Tür erst, wenn du die Falltür über dem Radiergummi hinter dir hast.
 @ par 1 ink 1
 #########
@@ -363,6 +353,14 @@
 ###...###
 ###xxx###
 #########
+-- Zwei Echos reichen nicht bis zur hohen Kante: schieb erst den Block hin, er ist die dritte Stufe.
+@ par 2 ink 2
+##########
+#.#....E.#
+#.##...###
+#......###
+#SB....###
+##########
 -- Unter der Leiter fehlen zwei Sprossen.
 @ par 2 ink 2
 ########

@@ -140,7 +140,7 @@ func run_level(id: String, variant: String) -> void:
 	for i in count:
 		var room_id: String = scene.manifest.room_ids[i]
 		check(scene.room_index == i, "%s: Kamera steht nicht auf Raum %d" % [id, i + 1])
-		check(scene.world.position.is_equal_approx(-scene.rooms[i].position),
+		check(scene.world.position.is_equal_approx(scene.camera_pos(i)),
 			"%s: Kamera nicht eingerastet" % room_id)
 		check(scene.state.spent == 0 and scene.state.statues.is_empty(),
 			"%s: Raum beginnt nicht frisch" % room_id)

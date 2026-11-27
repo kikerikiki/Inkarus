@@ -154,7 +154,7 @@
 @ par 1 ink 1
 ##########
 #...######
-#.....#..#
+#...#.#..#
 #S.B..D.E#
 ####c#####
 ####.#####
@@ -237,8 +237,8 @@
 -- Das erste Echo reißt das Papier und füllt das Loch, erst das zweite ist deine Stufe.
 @ par 2 ink 2
 #########
-#.....E.#
-#....####
+#.#...E.#
+#.#..####
 #S...####
 ####p####
 #########
@@ -289,17 +289,8 @@
 ##.E######
 ##########
 == w03_12 | Abgabetermin | boss
--- Im Dunkeln bleibt dein Echo weich: hinauf kommst du nicht, aber hinüber.
-@ par 2 ink 2 wetlock note dauernass
-##########
-#####l####
-#####.####
-#.......E#
-#......###
-#S.....###
-##########
 -- Nasse Tinte bleibt auf dem Papier liegen: schieb sie hinüber ins Licht, das zweite Echo bleibt weich daneben.
-@ par 2 ink 2 wetlock
+@ par 2 ink 2 wetlock note dauernass
 ##########
 ######l###
 ######..E#
@@ -307,6 +298,15 @@
 #So....o##
 ####pp####
 ####~~####
+##########
+-- Im Dunkeln bleibt dein Echo weich: hinauf kommst du nicht, aber hinüber.
+@ par 2 ink 2 wetlock
+##########
+#####l####
+#####.####
+#.......E#
+#......###
+#S.....###
 ##########
 -- Im Licht bleibt dein Echo stecken: wirf erst deinen Schatten an den Fleck, dann schieb das zweite hindurch.
 @ par 2 ink 2 wetlock
@@ -325,25 +325,27 @@
 ######*.E#
 #######~##
 ##########
--- Dein Schatten hält die Platte still. Hol ihn von drüben zurück, lass das Echo im Licht trocknen, und gib der Lücke den Rest.
-@ par 2 ink 2 wetlock
-#########
-#l#######
-#cS..DjE#
-#.#D#####
-#P#.#####
-###~#####
-#########
+-- Dein Schatten hält die Platte still. Hol ihn von drüben zurück, lass das Echo im Licht trocknen, gib der Lücke eines und dem Licht ein letztes.
+@ par 3 ink 3 wetlock
+##########
+#l#####l##
+#.####..E#
+#.####..##
+#cS..Dj.##
+#.#D######
+#P#.######
+###~######
+##########
 == w03_13 | Randnotizen | bonus
 -- Die Falltür ist zwei Felder breit: stell dich auf sie, bevor du zündest.
 @ par 1 ink 1 wet
-#########
-#..######
-#PS...DE#
-###DD####
-###..####
-###~~####
-#########
+##########
+#..#######
+#PS....DE#
+###DD#####
+###..#####
+###~~#####
+##########
 -- Licht über dem Papier: ohne Schatten bricht dein Echo durch, bevor es die Platte erreicht.
 @ par 2 ink 2 wet
 ##########
