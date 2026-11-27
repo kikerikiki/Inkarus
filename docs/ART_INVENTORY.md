@@ -1,5 +1,30 @@
 # Art-Inventur — alle 108 PNGs unter `game/textures/`
 
+## Nachtrag Runde 4 (Karte, Erklärkarten, Farben)
+
+**Fehlt als Artwork, im Spiel durch Gezeichnetes ersetzt:**
+
+| Was | Behelf im Spiel | Wo |
+|---|---|---|
+| Landschaft der Levelkarte je Welt (Notizbuch, Wüste, Schreibtisch) | Hintergrund der Welt plus Tuschestriche am Wegrand: Büroklammer, Stern, Spirale / Düne, Kaktus / Kaffeering, Bleistift | `world_map.gd::_draw_decor` |
+| Level-Knoten, besonderer Knoten fürs Abschlusslevel, Bonus-Knoten | gezeichnete Kreise mit Nummer, Doppelring mit Zacken, Tropfen | `world_map.gd::_draw_node` |
+| Weltkarte: drei Welten als zusammenhängende Karte | drei Papierblätter mit Eselsohr und einem Strich-Emblem, verbunden durch einen Tuschepfad | `world_map.gd::OverviewCanvas` |
+| Symbole der 19 Erklärkarten | je ein paar Tuschestriche | `notes.gd::draw_symbol` |
+| Zettel der Erklärkarte | gezeichnetes Papier mit Klebestreifen | `note_card.gd` |
+| Fragezeichen-, Undo-, Menü-, Restart-Knopf | gezeichnete Glyphen | `level_hud.gd::GlyphButton` |
+| Sterne (Karte, fliegender Stern) | gezeichneter fünfzackiger Stern in Gold | `world_map.gd` |
+
+Im Level-Ende steht weiterhin `textures/ui/pokal fin.png` für die drei
+Sterne; auf der Karte sind es gezeichnete Sterne. Das ist uneinheitlich und
+wartet auf eine Entscheidung (Pokal oder Stern).
+
+**Nicht mehr benutzt seit Runde 4:** `other/NotebookTrials.png`,
+`other/AncientScrolls.png` und `other_elements/levelbutton.png` (alte Welt-
+und Levelauswahl). Bleiben als Reserve im Repo.
+
+**Farben:** keine neuen Grafiken. Die schwarzen Inky-Grafiken werden per
+`shaders/ink_tint.gdshader` eingefärbt.
+
 ## Nachtrag Runde 3, Lauf C (Branch `art/ink-painter`)
 
 **Die Wände werden jetzt in der Engine gezeichnet, nicht mehr komponiert.**

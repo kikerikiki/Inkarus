@@ -60,11 +60,6 @@ Der Auftrag nennt Wurf-Landung, Einsaugen, Tod, Stern. Tropfen und Raum
 geschafft bekamen ebenfalls einen kurzen Puls. In den Einstellungen
 abschaltbar. Am Gerät prüfen, ob es zu viel ist.
 
-### „Weiter“ führt bis Lauf G in die Level-Auswahl
-Die Karte entsteht in Lauf G. Bis dahin führt das Level-Ende in die
-bestehende Auswahl statt direkt ins nächste Level, wie es der Auftrag für die
-Karte vorsieht.
-
 ## Lauf F
 
 ### Alle 100 alten Level sind geparkt, nicht nur Welt 4 und 5
@@ -107,25 +102,17 @@ Minimallösung holt ein Echo zurück) und `mehrfach` (par ≥ 2). Beides ist
 prüfbar und nicht vom Levelbauer deklariert. Der geheime Ausgang zählt nicht
 als Mechanik.
 
-### Welt 1 ohne Tintenfass, Riss, Fresser und Notiz
-„Erste Extras“ in Welt 1 sind Radiergummi, Leiter, Schiebeblock und
-Platzierungspunkte. Das Tintenfass erhöht das Budget über `ink` hinaus; damit
-passt `par` nicht mehr zu „ink ist par oder par+1“, und es macht Räume
-leichter statt interessanter. Die Notiz hatte in der Sichtung keinen Raum, in
-dem ihr „genau einmal“ etwas bedeutet.
-
 ### Platzierungspunkte kommen erst in Level 9
 Runde 3 brauchte `o` in 17 von 20 Leveln der Welt 1, damit die Lösung
-eindeutig war. Jetzt sorgt die Geometrie dafür, und `o` ist eine eigene Idee
-(„der Punkt ist ein Ziel, kein Standort“).
+eindeutig war. Jetzt sorgt die Geometrie dafür, und `o` ist eine eigene Idee.
 
 ### Textlose Gesten-Hinweise in den Lehrräumen
 Header `hint: throw|suck|tap x,y`. Ein gezeichneter Fingerring führt die
 Geste in einer Schleife vor und verschwindet, sobald sie einmal gelungen ist.
-**Grund:** „Welt 1 muss ohne jeden Text verständlich sein“ — Ziehen vom
-Ritter ist keine Geste, auf die man von allein kommt. Reine Darstellung, der
+**Grund:** Ziehen vom Ritter ist keine Geste, auf die man von allein kommt.
+Seit dem Nachtrag ergänzen die Erklärkarten den Ring, sie ersetzen ihn nicht. Reine Darstellung, der
 Solver ignoriert den Header. Verwendet in w01_01_01 (tippen), w01_02_01
-(werfen), w01_02_02 (zurückholen).
+(werfen), w01_02_03 (zurückholen).
 
 ### Tap auf Block, Boulder oder nasses Echo schiebt
 Ein Tap auf etwas Schiebbares läuft hin und einmal dagegen. Vorher wurde er
@@ -133,6 +120,102 @@ abgelehnt, weil die Zelle belegt ist. **Grund:** Es ist die naheliegende
 Geste, und ohne sie wäre Schieben nur über die Nachbarzelle dahinter
 auszulösen. Keine Regeländerung.
 
-### Vorgemerkt für das Abschlusslevel von Welt 1: Reichweite 2
-Besonderheit, die vom Solver prüfbar bleibt und keinen neuen Code braucht
-(`radius: 2` im Raum-Header). Noch nicht gebaut; Begründung folgt mit G2.
+## Nachtrag (Tutorials, Skins, Karte)
+
+### Abschlusslevel von Welt 1: Reichweite 2 statt 3
+Jeder Raum von `w01_12` hat `radius: 2`. **Grund:** Die Besonderheit bleibt
+vom Solver prüfbar, braucht keinen neuen Code und verändert, wie jeder
+bekannte Griff funktioniert: Eine Stufe für eine zwei Zellen hohe Mauer lässt
+sich von oben nicht mehr zurückholen. **Schwäche:** Im Spiel wird das
+nirgends angesagt; nur die Ideenzeile nennt es. Am Gerät prüfen.
+
+### „Nicht in eine Sackgasse spielbar“ als Test, mit zwei Ausnahmen
+Für jeden Raum mit Erklärkarte berechnet `check_rooms` alle erreichbaren
+Zustände und verlangt, dass aus jedem der Ausgang erreichbar bleibt (T2).
+Tod zählt nicht, er setzt nur zurück. Zwei Karten sind ausgenommen:
+
+- **`undo`**: Der Raum soll in die Sackgasse führen, sonst gibt es nichts
+  zurückzunehmen.
+- **`saugen`**: Zurückholen lehren heißt, dieselbe Tinte zweimal zu
+  brauchen. Wer sie beim zweiten Mal an eine Stelle wirft, die er danach
+  verlässt, steht fest. Ich habe vier Bauformen probiert; jede hatte diesen
+  Rückweg. Der Raum hat 8 Sackgassen-Zustände unter 79, alle hinter einem
+  absichtlichen Fehlwurf nach dem Zurückholen.
+
+**Folge für den Bau:** Einführungsräume benutzen nur Formen, in denen kein
+Echo außer Reichweite geraten kann: getreppte Gruben (nach links immer
+verlassbar) und Mauern, auf deren Kante nur der Ausgang liegt.
+
+### Der Einführungsraum des Radiergummis hat ihn neben dem Weg
+Jede Fassung mit dem Radiergummi auf dem Weg hatte Sackgassen. Der Raum
+lehrt deshalb über Karte und Vorführ-Klecks; die Aufgabe selbst ist eine
+einzelne Stufe. Steht als Schwäche in `ROOM_REVIEW_W1.md`.
+
+### „Zeigen vor Sagen“ ist ein Vorführ-Klecks, kein vorplatziertes Objekt
+Header `demo: x,y`: Ein blauer Probe-Klecks fällt von der Zelle und zeigt,
+was mit fallender Tinte geschieht (gelöscht, versunken, liegen geblieben).
+**Grund:** Ein echtes vorplatziertes Echo wäre ein neuer Startzustand in
+Regeln UND Solver. Der Klecks ist reine Darstellung und gehört nicht zum
+Regelzustand. Verwendet für Pfütze und Radiergummi. Für Platte, Leiter,
+Block, Riss, Notiz und Fass gibt es nichts, was ohne Zutun des Spielers
+passieren könnte; dort lehren Karte und Raum.
+
+### Silhouetten-Regel: 40 % hintereinander, 20 % in der Welt
+Silhouette = Wand gegen Nicht-Wand, verglichen über jede Lage und
+gespiegelt, bezogen auf alle Zellen, die in mindestens einem Raum offen
+sind. Zwei Räume hintereinander müssen sich in mindestens 40 % davon
+unterscheiden (S1), zwei beliebige der Welt in mindestens 20 % (S2). Die
+Schwellen stammen aus der Verteilung der ersten Fassung (Median 46 %) und
+sind von mir gesetzt, nicht aus dem Auftrag. Sie haben rund 25 Umbauten
+erzwungen. Ob 40 % am Gerät als „andere Form“ wirkt, ist ungetestet.
+
+### Drei Techniken zählen zum Mechanik-Set
+Zu `saugen` und `mehrfach` kommt `laufen` (par 0). Sonst zählten die
+Lauf-Räume aus Level 1 als dasselbe Set wie die ersten Echo-Räume.
+
+### Tintenfass, Riss und Notiz sind in Welt 1, der Fresser nicht
+Das Tintenfass trägt „zwei Echos zugleich, Tinte für eines“, der Riss
+„wohin du nicht kommst“ (auch für Echo und Block), die Notiz „tritt
+herunter, dann ist dort ein Loch“. Für das Fass rechnet der Solver jetzt
+`ink` plus Zahl der Fässer als Budget. **Der Fresser fehlt:** Er bewegt sich
+bei jeder Aktion und tötet bei Berührung. Ich habe keinen kleinen Raum
+gefunden, in dem man ihn gefahrlos kennenlernt und der zugleich eine Aufgabe
+ist. Er bleibt in Regeln und Solver.
+
+### Einfärben per Shader, nicht per Modulation
+Inkys Grafiken sind schwarz; Modulation multipliziert und lässt Schwarz
+schwarz. `shaders/ink_tint.gdshader` ersetzt dunkle Pixel durch die
+Skin-Farbe. Das ist die „Einfärbung“ aus dem Nachtrag, kein Detail-Shader.
+Nasse Echos sind dieselbe Farbe, um 45 % aufgehellt, mit dem blauen
+Tropfenrand; vorher waren sie fest blau.
+
+### Kein Skin wurde verworfen, fünf Farben wurden aufgehellt
+`skin_check.gd` misst für jede Farbe auf jedem der drei Hintergründe den
+Kontrast gegen das Papier: voll mindestens 3,0, blass (Alpha 0,4) mindestens
+1,45, nass mindestens 1,6. Alle 18 Kombinationen bestehen. Die ersten
+Farbwerte waren so dunkel, dass sie auf dem Bildschirm wie Schwarz aussahen;
+ich habe alle fünf aufgehellt. Altgold liegt mit 3,6 am nächsten an der
+Schwelle.
+
+### Karte: eine Szene, zwei Ansichten, alles gezeichnet
+Es gibt kein Karten-Artwork. Pfad, Knoten, Sterne, Weltblätter und die
+Details am Wegrand (Büroklammer, Stern, Spirale; Düne, Kaktus; Kaffeering,
+Bleistift) sind Tuschestriche auf dem Hintergrund der Welt. Was als echtes
+Artwork fehlt, steht in `ART_INVENTORY.md`.
+
+### Der erste Tap läuft hin, der zweite startet
+Ein Tap auf einen anderen Knoten lässt Inky laufen. Ein Tap auf den Knoten,
+auf dem er steht, oder auf „Start“ beginnt das Level. Ein Tap während des
+Laufens überspringt nur die Bewegung und startet nichts. **Grund:** So
+verlangt es der Nachtrag; und ein versehentlicher Tap beim Scrollen startet
+kein Level.
+
+### Welt 2 und 3 stehen auf der Weltkarte als „noch nicht gebaut“
+Sichtbar und blass, aber mit einer ehrlichen Bedingung statt „nach
+Abschluss von Welt 1“ — denn auch danach gäbe es dort nichts zu spielen.
+Sobald die Welten Level haben, erscheint die echte Bedingung.
+
+### Verlassen eines Levels über die Pause behält den Checkpoint
+„Zur Karte“ im Pausemenü lässt den erreichten Raum stehen. Beim nächsten
+Start öffnet das Level dort. Von Raum 1 beginnt es erst wieder nach dem
+Abschluss über „Nochmal“.

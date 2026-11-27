@@ -1,71 +1,74 @@
 # Offen
 
-Stand: Runde 4, Lauf E abgenommen, **Lauf F begonnen und nicht fertig**
-(27.11.2026), Branch `redo/rooms`. Hier steht nur, was wirklich offen ist.
-Erledigtes steht in `REBUILD_LOG.md`, Begründungen in `DECISIONS.md`.
+Stand: Nachtrag zu Runde 4, Schritte 1 bis 5 fertig (27.11.2026), Branch
+`redo/rooms`. **Hier wird angehalten: Welt 2 und 3 beginnen erst nach Kikis
+Freigabe.** Erledigtes steht in `REBUILD_LOG.md`, Begründungen in
+`DECISIONS.md`, die Fragen für den Gerätetest in `PLAYTEST.md`.
 
-## Lauf F: 90 von 123 Räumen fehlen
+## Wartet auf Kiki
 
-Gebaut und über Touch-Ereignisse durchgespielt sind Welt 1, Level 1 bis 11
-(33 Räume). Es fehlen:
+1. **Gerätetest von Welt 1.** `build/inkarus-w1-komplett.apk` installieren
+   und nach `PLAYTEST.md` spielen. Es war kein Gerät angeschlossen; nichts
+   in diesem Build ist am Handy gelaufen.
+2. **Freigabe für Welt 2 und 3.**
+3. **Drei Entscheidungen**, die ich getroffen habe und die du kippen kannst:
+   - Der Raum, der Zurückholen lehrt, darf Sackgassen haben (wie der
+     Undo-Raum). Siehe `DECISIONS.md`, „Nicht in eine Sackgasse spielbar“.
+   - Der Fresser kommt in Welt 1 nicht vor.
+   - Die Silhouetten-Schwellen (40 % hintereinander, 20 % in der Welt)
+     stammen von mir.
 
-1. **Welt 1 fertig machen (8 Räume).** Abschlusslevel `w01_12` (5 Räume, alle
-   Mechaniken der Welt, vorgemerkte Besonderheit: Reichweite 2), Bonuslevel
-   `w01_13` (3 Räume), der geheime Ausgang `X` in einem normalen Level.
-2. **Selbstkritik Welt 1 (F6).** `docs/ROOM_REVIEW_W1.md`: die 6 schwächsten
-   Räume benennen und ersetzen. Kandidaten stehen im `REBUILD_LOG.md`.
-3. **Welt 2 Wüste (41 Räume)** und **Welt 3 Schreibtisch (41 Räume)**, jeweils
-   mit Selbstkritik. Ideen aus dem Bestand: `ROOM_POOL.md`, Abschnitt „Was
-   daraus folgt“.
-4. **Abnahme:** `check_rooms.py` ohne `--partial` grün, `LEVELS.md` neu
-   erzeugen.
+## Schritt 6 (nach Freigabe)
 
-Im Spiel gibt es deshalb im Moment nur eine Welt mit 11 Leveln. Die
-Weltauswahl zeigt eine einzige Karte.
+- **Welt 2 Wüste und Welt 3 Schreibtisch**, je 41 Räume, mit Erklärkarte und
+  Einführungsraum für jede neue Mechanik (Sand, Boulder, Waage, Wind, Spikes;
+  nass und trocken, Lampe, Papier, Presse, Kaffee und Ausgewähltes aus den
+  geparkten Welten) und mit der Silhouetten-Regel. Ideen: `ROOM_POOL.md`.
+  `notes.json` braucht dafür rund zwölf weitere Karten.
+- **Rest von Lauf G:** Abschlussmoment pro Welt, Feinschliff der Texte,
+  finales APK.
 
-**Bekannte Schwäche der fertigen Räume:** Viele sind „Kasten mit einem
-Element“ und sehen sich ähnlich, auch wenn die Aufgabe verschieden ist
-(`room_lab.py` zeigt den ähnlichsten Raum an). Die Duplikatregel ist erfüllt;
-ob Welt 1 beim Spielen abwechslungsreich WIRKT, ist nicht belegt.
+Bis dahin zeigt die Weltkarte Welt 2 und 3 blass als „noch nicht gebaut“.
+`check_rooms.py` ist grün, prüft aber nur eine Welt; die Regel „Schwierigkeit
+steigt über die Welten“ hat noch nichts zu vergleichen.
 
-## Lauf G: nicht begonnen
+## Bekannte Schwächen in Welt 1
 
-Weltkarte als Pfad, Abschlussmoment, Skins, Feinschliff der Texte, APK. Bis
-dahin führt „Weiter“ im Level-Ende in die alte Level-Auswahl, und ein
-gefundener geheimer Ausgang wird gespeichert, aber nirgends angezeigt.
+Ausführlich in `ROOM_REVIEW_W1.md`. Kurz:
+
+- Der Einführungsraum des Radiergummis hat ihn neben dem Weg.
+- w01_12_01 und w01_11_03 sind schwach und nicht ersetzt.
+- Drei Tropfen sind eher Umweg als andere Lösung.
+- Das Abschlusslevel sagt nirgends an, dass die Reichweite dort 2 ist.
+- Es gibt keinen Abschlussmoment für die Welt, nur den Hinweis „Welt
+  geschafft!“ auf der Karte.
 
 ## Nicht am Gerät geprüft
 
-Alles ist über echte Touch-Ereignisse maschinell geprüft, aber kein Mensch
-hat es am Handy gespielt. Seit Lauf E gibt es **kein neues APK**. Unsicher
-bin ich bei:
-
-- **Tempo.** Schritt 0,09 s mit Beschleunigung auf 0,058 s, Kamerafahrt
-  0,35 s, 1,7-fach bei vorgemerkter Eingabe.
-- **Gesten-Hinweise.** Ob der wandernde Ring als „zieh hier“ gelesen wird,
-  weiß ich nicht. Davon hängt ab, ob Level 2 ohne Text funktioniert.
-- **Undo neben Restart.** Beide unten, 24 px Abstand.
-- **Haptik.** Dauern (10 bis 45 ms) sind geschätzt. Die lokale
-  `export_presets.cfg` ist nicht versioniert und braucht
-  `permissions/vibrate=true` wie die Vorlage.
-- **Raum-Punkte oben.** Klein und nahe an der Statusleiste.
-- **Tintenspritzer am geheimen Ausgang.** Noch in keinem echten Raum zu sehen.
+Alles. Besonders unsicher: ob die Wurf-Geste aus Karte und Fingerring
+verstanden wird, ob die Erklärkarte gelesen wird, bevor sie verschwindet,
+Tempo, Undo neben Restart, Haptik, Lesbarkeit der Farben im Freien. Die
+lokale `export_presets.cfg` ist nicht versioniert und braucht
+`permissions/vibrate=true` und `data/*.json` im `include_filter` wie die
+Vorlage.
 
 ## Kiki muss liefern
 
 - **Ton.** 20 Slots, alle leer: `SOUND_SLOTS.md`.
-- **Grafik.** Unverändert `ART_INVENTORY.md`. Die Weltkarten-Bilder entfallen
-  mit Lauf G.
+- **Grafik.** Karte, Knoten, Symbole und Sterne sind gezeichnete Behelfe:
+  `ART_INVENTORY.md`, Abschnitt Nachtrag Runde 4. Offen ist auch, ob im
+  Level-Ende Pokale oder Sterne stehen sollen; im Moment Pokale dort, Sterne
+  auf der Karte.
 
 ## Bekannte Schwächen im Code
 
-- `touch_aspect_test.gd` läuft nur mit Fenster, nicht headless.
 - Es gibt kein Redo.
-- Wird ein Level mitten im Durchgang über das Menü verlassen, bleibt der
-  Checkpoint bestehen. Von Raum 1 beginnt es erst wieder nach dem Abschluss
-  und „Nochmal“. Die Karte in Lauf G braucht dafür eine Entscheidung.
-- Die Level-Auswahl stammt aus Runde 3 (Raster aus Kacheln) und zeigt die
-  drei Sterne nur als Anzahl.
+- „Zur Karte“ im Pausemenü behält den Checkpoint; ein Level beginnt erst
+  nach dem Abschluss über „Nochmal“ wieder in Raum 1.
+- Einstellungen sind aus dem Pausemenü nicht erreichbar, nur von Titel und
+  Karte.
+- `skin_check.gd` und die Screenshots von `flow_test.gd` brauchen ein
+  Fenster.
+- Die Karte nimmt rund 2 Sekunden keine Eingabe an, während Sterne anfliegen.
 - `FINISHING.md`, `GESTURE_TEST.md`, `TOUCH_TEST.md`, `QUIRK_MAPPING.md` und
-  `INVENTORY.md` sind Protokolle früherer Runden und beschreiben nicht den
-  heutigen Stand.
+  `INVENTORY.md` sind Protokolle früherer Runden.

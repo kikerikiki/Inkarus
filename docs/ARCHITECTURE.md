@@ -20,8 +20,12 @@ game/scripts/puzzle/
   level_hud.gd             Titel, Raum-Punkte, Buttons, Level-Ende
   wall_painter.gd, puddle_cell.gd, door_cell.gd, mech_cell.gd, world_theme.gd
                            Prozedurale Optik pro Welt (game/themes/world_*.tres)
-game/scripts/ui/           Titel, Level-/Weltauswahl, Einstellungen (code-gebaut)
-game/scripts/universally/  Autoloads GameState, Ink, SceneFade, SoundBank
+game/data/notes.json       Alle Erklärkarten (ein Eintrag pro Mechanik oder Grundlage)
+game/data/skins.json       Inkys Farben und ihre Sterne-Schwellen
+game/scripts/ui/           Titel, Karte (world_map), Farben (skin_select),
+                           Notizen (notes_panel, note_card), Einstellungen
+game/scripts/universally/  Autoloads GameState, Ink, SceneFade, SoundBank;
+                           dazu Notes und Skins (statisch)
 tools/solver/              Python-Spiegel der Regeln, Prüfwerkzeuge
 tools/dev/                 Godot-Testrunner
 game/_parked/              Alles Alte, per .gdignore für Godot unsichtbar
@@ -131,6 +135,26 @@ oder mindestens 2 Aktionen mehr (`drop_len >= shortest + 2` bei Budget par).
 5. Paritätslevel unter `tools/solver/parity/`, Negativtest, und mindestens
    ein Raum, der NUR die neue Mechanik zeigt (isoliert einführen).
 
+## Karte, Erklärkarten, Farben
+
+- **Karte** (`world_map.gd`, eine Szene): `MapCanvas` zeichnet die Levelkarte
+  einer Welt (Pfad, Knoten, Sterne, Wegrand) in einem `ScrollContainer`,
+  `OverviewCanvas` die Weltkarte. Inky ist ein `AnimatedSprite2D`
+  (`InkySprite.build`) in der gewählten Farbe. Das Level-Ende übergibt
+  `WorldMap.pending_result = {"id", "before"}`; die Karte lässt dann die
+  neuen Sterne anfliegen und Inky weitergehen. Freischaltung:
+  `LevelCatalog.is_unlocked` (Hauptpfad linear, Bonus über den geheimen
+  Ausgang) und `world_unlocked` (nach dem Abschlusslevel der vorigen Welt).
+- **Erklärkarten:** Texte in `data/notes.json`, Zugriff über `Notes`. Ein
+  Raum nennt seine Karten im Header `note:`. `PuzzleLevelScene._introduce_room`
+  zeigt sie beim ersten Betreten (gemerkt in `GameState.notes`),
+  `LevelHud` hält Karte, Fragezeichen-Knopf und Pausemenü.
+- **Farben:** `Skins` liest `data/skins.json` und liefert pro Farbe ein
+  `ShaderMaterial` (`shaders/ink_tint.gdshader`). Player, Echos und
+  Tintenkleckse hängen es an; nasse Echos bekommen die aufgehellte Variante.
+  Ein Skin darf `anim_dir` tragen (eigene Sprite-Strips): dann ist es eine
+  andere Form, ohne Codeänderung.
+
 ## Autoloads
 
 - `GameState`: Savefile Version 2 (`user://progress.save`, JSON). Pro Level
@@ -157,8 +181,8 @@ sind gebaut, aber statisch; nur der aktuelle wird synchronisiert.
 | `tools/dev/smoke_test.gd` | Regeln, Tropfen, geheimer Ausgang, Savefile v2 |
 | `tools/dev/room_flow_test.gd` | Testlevel mit 3 Räumen nur über Touch-Ereignisse: Übergänge, Checkpoint, Puffer, Undo, Reset, Tod, Tropfen, `X`, Sterne. Mit Fenster: Screenshots |
 | `tools/dev/gesture_test.gd` | Gesten in drei Seitenverhältnissen, Zustand nach jeder Aktion |
-| `tools/dev/flow_test.gd` | UI-Fluss Titel → Auswahl → Level → Ende → Einstellungen, Neustart-Abbruch |
-| `tools/dev/touch_aspect_test.gd` | Buttons per Touch bei 16:9, 20:9, 21:9 (nur mit Fenster) |
+| `tools/dev/flow_test.gd` | Über Touch bei 16:9, 20:9, 21:9: Titel, Weltkarte, Levelkarte, Inky läuft, Erklärkarte, Pause, Notizen, Level-Ende, Rückkehr mit Sternen, Farben, Einstellungen; Buttons halten Randabstand. Mit Fenster: Screenshots |
+| `tools/dev/skin_check.gd` | Kontrast jeder Farbe (voll, blass, nass) auf den drei Welt-Hintergründen (nur mit Fenster) |
 | `tools/dev/playthrough_all.gd` | JEDES Level in der echten Szene über Touch-Ereignisse: Hauptlösung, Tropfen-Lösung, geheimer Ausgang; Zustand nach jeder Aktion, Übergänge, Checkpoints, Sterne |
 | `tools/dev/replay_all.gd` | Solver-Lösungen jedes Raums (Haupt, Tropfen, geheim) gewinnen in den Spielregeln mit peak == par |
 | `tools/dev/parity_dump.gd` + `tools/solver/parity_check.py` | Godot-Regeln == Python-Solver, 18 Level × 80 LCG-Aktionen |

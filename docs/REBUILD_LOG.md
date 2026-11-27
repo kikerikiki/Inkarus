@@ -1,53 +1,67 @@
 # Rebuild-Log
 
-## Runde 4, Lauf F — Content (begonnen 27.11.2026, NICHT abgeschlossen)
+## Nachtrag Runde 4 — Welt 1 als vollständiges Stück Spiel (27.11.2026)
 
-**Stand: 33 von 123 Räumen.** Welt 1, Level 1 bis 11. Es fehlen in Welt 1 das
-Abschlusslevel (5 Räume), das Bonuslevel (3 Räume) und der geheime Ausgang;
-Welt 2 und Welt 3 sind nicht begonnen. Die Abnahme von Lauf F ist damit
-nicht erreicht.
+Schritte 1 bis 5 des Nachtrags. **Welt 2 und 3 sind nicht begonnen**; sie
+warten auf Kikis Freigabe.
 
 **Gebaut**
 
-- **F1 Sichtung:** `docs/ROOM_POOL.md` — alle 100 Bestandslevel, 48
-  eigenständige Raster, 37 Kandidaten. Alle 100 Level und die
-  Runde-3-Werkzeuge sind geparkt.
-- **Werkzeuge:** `check_rooms.py` (Regeln aus F2 bis F5 als Tests),
-  `verify_all.py` und `export_solutions.py` auf Räume umgestellt,
-  `room_lab.py` (Werkbank), `mkrooms.py` (Baupläne unter
-  `game/levels/plans/` → Manifeste und Raumdateien), `make_levels_md.py`.
-- **`playthrough_all.gd`:** spielt jedes Level in der echten Szene über
-  Touch-Ereignisse, Hauptlösung und Tropfen-Lösung, mit Zustandsvergleich
-  nach jeder Aktion.
-- **Welt 1, Level 1 bis 11:** Erste Schritte, Ein Teil von dir, Türme und
-  Treppen, Platte und Tür, Pfützen, Radiergummi, Leitern, Schiebeblöcke,
-  Markierte Stellen, Kreuz und quer, Reinschrift. Jedes Level: zeigen,
-  umdrehen, kombinieren; ein Tropfen. Ideenzeilen: `docs/LEVELS.md`.
-- **Textlose Gesten-Hinweise** (`hint:`-Header) für Tippen, Werfen,
-  Zurückholen. **Tap auf Schiebbares** schiebt.
+- **Tutorial-Gerüst.** Erklärkarten (Zettel mit Symbol, Name, ein Satz) aus
+  einer zentralen Datei `game/data/notes.json`, 19 Einträge. Eine Karte
+  erscheint beim ersten Betreten ihres Raums am oberen Rand, verschwindet
+  mit der ersten Aktion und kommt über den Fragezeichen-Knopf zurück; nach
+  einem Tod im Einführungsraum erscheint sie von selbst. Gesehene Karten
+  stehen im Savefile. Bildschirm „Notizen“ aus dem neuen Pausemenü und von
+  der Karte. Vorführ-Klecks (`demo:`-Header) für Pfütze und Radiergummi.
+- **Welt 1 neu aufgebaut und fertig: 13 Level, 41 Räume.** Level 1 bis 3
+  lehren die Grundlagen je einen Raum pro Schritt (Laufen, Fallen, Tropfen
+  und Sterne, Werfen, Steigen, Zurückholen, Tintenbudget, Undo). Danach je
+  ein Level für Platte, Pfütze, Radiergummi, Leiter, Block, Punkte, Riss und
+  Notiz, Tintenfass. Abschlusslevel mit 5 Räumen und Reichweite 2,
+  Bonuslevel mit 3 Räumen, geheimer Ausgang in w01_07_02.
+- **Prüfregeln erweitert** (`check_rooms.py`): T1 bis T3 (Erklärkarten
+  vorhanden, Einführungsräume ohne Sackgasse, Karte bei jeder ersten
+  Mechanik) und S1/S2 (Silhouetten). Der Solver rechnet Tintenfässer zum
+  Budget.
+- **Selbstkritik:** `docs/ROOM_REVIEW_W1.md`, sechs Räume ersetzt.
+- **Farben.** Sechs Farbvarianten über einen Einfärbe-Shader; Player, Echos,
+  Wurfbogen und Saugstrom tragen sie. Freischaltung über Gesamtsterne (0, 6,
+  12, 20, 28, 36), eigener Auswahlbildschirm.
+- **Karte.** Weltkarte und Levelkarte in einer Szene, alles gezeichnet. Inky
+  läuft den Pfad entlang, ein zweiter Tap überspringt, Start über Knopf oder
+  zweiten Tap. Nach einem Level fliegen die neuen Sterne an den Knoten, der
+  Pfad zeichnet sich nach, Inky geht weiter. Die alte Welt- und
+  Levelauswahl ist entfernt.
 
 **Geprüft (alles 0 Fehler)**
 
-- `verify_all`: 33 Räume, 3 Testräume, 29 Negativfälle. `test_extras`.
-  `parity_check` GRÜN (18 Level).
-- `replay_all`: 33 Räume, Haupt- und Tropfen-Lösungen in den Spielregeln.
-- `playthrough_all`: 11 Level, je zwei Durchgänge, 549 Aktionen über
-  Touch-Ereignisse, keine per Taste.
-- `smoke_test`, `flow_test`, `room_flow_test`, `gesture_test`,
-  `touch_aspect_test`.
+- `check_rooms.py` OHNE `--partial`: 13 Level, 41 Räume.
+- `verify_all` (41 Räume, 3 Testräume, 29 Negativfälle), `test_extras`,
+  `parity_check` GRÜN (18 Level), `replay_all` (41 Räume).
+- `playthrough_all`: 13 Level, je Haupt- und Tropfen-Durchgang, dazu der
+  geheime Ausgang; 684 Aktionen über Touch-Ereignisse, keine per Taste.
+- `flow_test` bei 16:9, 20:9 und 21:9: Titel, Weltkarte, Levelkarte, Inky
+  läuft, Erklärkarte, Pause, Notizen, Level-Ende, Rückkehr mit Sternen, Farbe
+  wechseln, Einstellungen.
+- `smoke_test`, `room_flow_test`, `gesture_test`.
+- `skin_check`: 18 Kombinationen aus Farbe und Welt-Hintergrund über den
+  Kontrastschwellen.
+- APK `build/inkarus-w1-komplett.apk`, 44,9 MB, arm64: 41 Räume, keine
+  Entwürfe, keine geparkten Welten.
 
-**Nicht grün:** `check_rooms.py` ohne `--partial` (Welt unvollständig, kein
-geheimer Ausgang, Welten 2 und 3 fehlen). Mit `--partial` bleibt ein Fehler:
-Die Kurve fällt im letzten Drittel (33,8 / 39,8 / 37,4), weil das
-Abschlusslevel noch fehlt und Level 9 leicht ist.
+**Nur am Desktop geprüft:** alles. Auf einem Gerät installiert und gespielt
+wurde nichts. Die Screenshots stammen aus einem 360×800-Fenster.
 
-**Noch nicht gemacht:** F6 für Welt 1 (die 6 schwächsten Räume benennen und
-ersetzen). Vorgemerkte Kandidaten aus dem Bau: w01_09_01 (4 Aktionen, kaum
-eine Entscheidung), w01_11_03 und w01_09_02 (beide „Grube füllen, zurückholen,
-wieder füllen“ wie w01_02_03), w01_10_01 (die Leiter ist Kulisse), w01_04_02
-(4 Aktionen), w01_05_03 (dasselbe Muster wie w01_04_03).
+**Abweichungen:** `DECISIONS.md`, Abschnitt Nachtrag.
+**Offen:** `OPEN.md`. **Für den Gerätetest:** `PLAYTEST.md`.
 
-**Abweichungen:** `DECISIONS.md`, Abschnitt Lauf F.
+## Runde 4, Lauf F — erster Anlauf (27.11.2026, überholt)
+
+Der erste Stand von Welt 1 (33 Räume, Level 1 bis 11) ist durch den Nachtrag
+ersetzt. Geblieben sind die Sichtung `ROOM_POOL.md`, das Parken der 100
+alten Level und die Werkzeuge (`check_rooms`, `verify_all`, `room_lab`,
+`mkrooms`, `playthrough_all`).
 
 ## Runde 4, Lauf E — Fundament und Feel (27.11.2026, Branch `redo/rooms`)
 

@@ -50,6 +50,13 @@ Pro Welt:
 
 Über die Welten: Das Weltmittel steigt um mindestens 4 Punkte.
 
+Tutorial und Form (Nachtrag):
+
+- **T2:** Ein Raum mit Erklärkarte hat keinen erreichbaren Zustand, aus dem
+  der Ausgang nicht mehr erreichbar ist (Ausnahmen `undo`, `saugen`).
+- **S1/S2:** Zwei Räume hintereinander unterscheiden sich in mindestens 40 %
+  ihrer Silhouette, zwei beliebige einer Welt in mindestens 20 %.
+
 Es gibt keine Bänder und keine Sollverteilung mehr. Sie haben in Runde 3
 dazu geführt, dass Level auf Zahlen hin gebaut wurden (Welt 5: zwölfmal
 dieselbe Serpentine).
@@ -57,6 +64,6 @@ dieselbe Serpentine).
 ## Stand
 
 `python tools/solver/check_rooms.py --report` druckt die aktuelle Tabelle.
-Welt 1, Level 1 bis 11 (33 Räume): Scores 13 bis 62, Mittel 37. Drittel-Mittel
-33,8 / 39,8 / 37,4 — das letzte Drittel ist ohne das Abschlusslevel noch
-unvollständig und liegt deshalb unter dem mittleren.
+Welt 1 (41 Räume): Scores 13 bis 62, Mittel 35. Drittel-Mittel der Level
+1 bis 4, 5 bis 8 und 9 bis 12 steigen. slack 0 haben zwei Räume (w01_03_03 und
+w01_10_03), erlaubt wären acht.

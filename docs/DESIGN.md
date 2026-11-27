@@ -4,8 +4,8 @@ Ein Puzzle-Spiel für Touch, Portrait, eine Hand. Der Spieler ist Inky, ein
 Tintenwesen, das Teile von sich selbst in die Welt wirft, um sie begehbar zu
 machen — und sie wieder in sich aufsaugt.
 
-Stand: Runde 4, Lauf E (Räume, Checkpoints, Undo). Content für drei Welten
-folgt in Lauf F, Weltkarte und Skins in Lauf G.
+Stand: Runde 4 mit Nachtrag. Welt 1 ist vollständig (13 Level, 41 Räume) mit
+Tutorials, Karte und Farben. Welt 2 und 3 sind noch nicht gebaut.
 
 ## Pillars
 
@@ -135,6 +135,28 @@ Definition die Solver-Minimallösung des Raums, `ink` ist `par` oder `par+1`.
 - **Level geschafft** zeigt die drei Sterne nacheinander mit ihrem Ziel.
 - Haptik bei Wurf-Landung, Einsaugen, Tod, Stern, Tropfen, Raum geschafft;
   abschaltbar. Ton-Slots: [SOUND_SLOTS.md](SOUND_SLOTS.md).
+
+## Lernen
+
+Jede Mechanik und jede Falle hat einen Einführungsraum: klein, nur diese
+eine Sache, ohne Sackgasse. Beim ersten Betreten liegt eine Erklärkarte am
+oberen Rand (Symbol, Name, ein Satz mit höchstens 10 Wörtern). Sie
+verschwindet mit der ersten Aktion und kommt über das Fragezeichen zurück.
+Alle gesehenen Karten stehen unter „Notizen“. Wo Tinte von selbst etwas
+zeigen kann (Pfütze, Radiergummi), fällt zuerst ein Vorführ-Klecks. Die
+Grundlagen stehen in den ersten drei Leveln, je ein Raum pro Schritt.
+
+## Karte und Farben
+
+Zwischen den Leveln steht Inky auf einer gezeichneten Karte. Ein Tap auf
+einen Knoten lässt ihn dorthin laufen, ein zweiter Tap oder „Start“ beginnt
+das Level. Nach einem Level fliegen die neuen Sterne an ihren Knoten und
+Inky geht einen Schritt weiter. Die Weltkarte zeigt alle Welten; die nächste
+öffnet nach dem Abschlusslevel. Der Abzweig zum Bonuslevel erscheint erst
+mit dem geheimen Ausgang.
+
+Sterne schalten Farben für Inky frei (sechs, über Gesamtsterne). Echos,
+Wurfbogen und Saugstrom tragen die Farbe mit.
 
 ## Balance-Stellschrauben
 

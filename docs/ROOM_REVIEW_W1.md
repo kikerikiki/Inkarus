@@ -30,9 +30,10 @@ Diese Räume habe ich nicht ersetzt, obwohl sie nicht überzeugen:
   Reichweite spielt keine Rolle, weil der Wurf ohnehin eine Zelle weit geht.
 - **w01_11_03**. Fünf Schritte in fester Reihenfolge sind eine Liste, kein
   Gedanke. Elf Aktionen.
-- **w01_03_03** hat slack 0: Wer zuerst in die Grube läuft, steht fest.
-  Das ist der einzige Raum der Welt mit slack 0 und kommt direkt nach dem
-  Undo-Raum, aber es bleibt eine Falle beim ersten Schritt.
+- **w01_03_03** und **w01_10_03** haben slack 0: Der erste falsche Zug
+  (in die Grube laufen, den Block zu früh schieben) verliert den Raum. Der
+  erste kommt direkt nach dem Undo-Raum, aber es bleibt eine Falle beim
+  ersten Schritt.
 - **Vier Aktionen** haben w01_02_02, w01_04_02, w01_06_01 und w01_09_01. Als
   Einführungsräume ist das gewollt, als Rätsel sind sie keine.
 
