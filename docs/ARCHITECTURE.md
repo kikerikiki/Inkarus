@@ -89,7 +89,19 @@ Wer eine Regel ändert:
    `godot --headless --path game --script res://../tools/dev/parity_dump.gd`,
    dann `python tools/solver/parity_check.py` — muss GRÜN sein.
 3. `python tools/solver/verify_all.py` und `python tools/solver/test_extras.py`.
-4. `tools/dev/replay_all.gd` — die Solver-Lösungen müssen im Spiel gewinnen.
+4. `python tools/solver/export_solutions.py`, dann `tools/dev/replay_all.gd`
+   und `tools/dev/playthrough_all.gd` — die Solver-Lösungen müssen in den
+   Regeln und in der Szene gewinnen.
+
+## Räume bauen
+
+Baupläne liegen unter `game/levels/plans/w<Welt>.txt` (ein Level pro
+`==`-Block, ein Raum pro `--`-Block mit Ideenzeile, `@`-Zeile für die Header).
+`python tools/solver/mkrooms.py <bauplan>` schreibt daraus Manifeste und
+Raumdateien. Danach `room_lab.py --trace` für einzelne Räume,
+`check_rooms.py --partial` für die unfertige Welt, `make_levels_md.py` für
+`docs/LEVELS.md`. Die Baupläne sind die Quelle; Raumdateien nicht von Hand
+ändern.
 
 ### Solver: Ziele
 
@@ -147,9 +159,12 @@ sind gebaut, aber statisch; nur der aktuelle wird synchronisiert.
 | `tools/dev/gesture_test.gd` | Gesten in drei Seitenverhältnissen, Zustand nach jeder Aktion |
 | `tools/dev/flow_test.gd` | UI-Fluss Titel → Auswahl → Level → Ende → Einstellungen, Neustart-Abbruch |
 | `tools/dev/touch_aspect_test.gd` | Buttons per Touch bei 16:9, 20:9, 21:9 (nur mit Fenster) |
-| `tools/dev/replay_all.gd` | Solver-Lösungen gewinnen im Spiel mit peak == par |
+| `tools/dev/playthrough_all.gd` | JEDES Level in der echten Szene über Touch-Ereignisse: Hauptlösung, Tropfen-Lösung, geheimer Ausgang; Zustand nach jeder Aktion, Übergänge, Checkpoints, Sterne |
+| `tools/dev/replay_all.gd` | Solver-Lösungen jedes Raums (Haupt, Tropfen, geheim) gewinnen in den Spielregeln mit peak == par |
 | `tools/dev/parity_dump.gd` + `tools/solver/parity_check.py` | Godot-Regeln == Python-Solver, 18 Level × 80 LCG-Aktionen |
-| `tools/solver/verify_all.py` | Auftragskriterien für alle Level + Negativfälle |
+| `tools/solver/verify_all.py` | Regeln pro Raum für alle Räume, Testräume und Negativfälle |
+| `tools/solver/check_rooms.py` | Regeln über Level und Welten: Raumzahl, Tropfen, geheimer Ausgang, Duplikate, Ideenzeilen, slack, Mechanik-Vielfalt, isolierte Einführung, Kurve |
+| `tools/solver/room_lab.py` | Werkbank: Kennzahlen, Lösungswege und ähnlichster Raum für einzelne Räume |
 | `tools/solver/test_extras.py` | Tropfen und geheimer Ausgang, positiv und negativ |
 
 Godot: `C:\Users\07080\Godot\current\Godot_v4.6.1-stable_win64.exe`. Nach

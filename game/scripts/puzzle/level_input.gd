@@ -129,6 +129,12 @@ func _walk(cell: Vector2i) -> void:
 	if cell == state.player:
 		scene.hud.message("Ziehen: Tinte werfen")
 		return
+	# Tap auf etwas Schiebbares (Block, Boulder, nasses Echo) heißt: hingehen
+	# und einmal dagegen laufen.
+	var kind := PuzzleRules.obj_at(state, cell)
+	if kind == "b" or kind == "o" or kind == "w":
+		_push(cell)
+		return
 	# Tap auf eine feste Statue heißt: hinaufsteigen, nie: einsaugen.
 	if state.statues.has(cell):
 		cell += Vector2i.UP
@@ -136,6 +142,27 @@ func _walk(cell: Vector2i) -> void:
 	if moves.is_empty():
 		scene.reject(cell, "Kein sicherer Weg")
 		return
+	scene.act_walk(moves)
+
+func _push(cell: Vector2i) -> void:
+	var state := scene.state
+	var dir := signi(cell.x - state.player.x)
+	var approach := cell - Vector2i(dir, 0)
+	var moves: Array = []
+	if dir == 0:
+		scene.reject(cell, "Von der Seite schieben")
+		return
+	if approach != state.player:
+		moves = PuzzleRules.pathfind(scene.data, state, approach)
+		if moves.is_empty():
+			scene.reject(cell, "Kein sicherer Weg")
+			return
+	else:
+		var probe := state.clone()
+		if PuzzleRules.apply_move(scene.data, probe, dir).is_empty():
+			scene.reject(cell, "Lässt sich nicht weiterschieben")
+			return
+	moves.append(["m", dir])
 	scene.act_walk(moves)
 
 ## Warum eine Wurf-/Sauggeste nicht geht — "" heißt: sie geht.

@@ -59,14 +59,80 @@ def _diff(a: list, b: list) -> float:
     return sum(1 for ra, rb in zip(a, b) for ca, cb in zip(ra, rb) if ca != cb) / cells
 
 
-def difference(a: list, b: list) -> float:
-    """Anteil abweichender Zellen (0..1), Minimum aus direkt und gespiegelt.
-    Spawn und Tropfen zaehlen als leer. Verschieden grosse Raster gelten als
-    voellig verschieden (1.0)."""
-    if len(a) != len(b) or len(a[0]) != len(b[0]):
+def _trim(grid: list) -> list:
+    """Schneidet reine Wandzeilen und -spalten am Rand ab und legt genau
+    einen Wandring um den Inhalt. Macht Raeume vergleichbar, die sich nur in
+    der Wanddicke oder Lage im Raster unterscheiden."""
+    rows = [r for r in grid]
+    while len(rows) > 1 and set(rows[0]) == {"#"}:
+        rows.pop(0)
+    while len(rows) > 1 and set(rows[-1]) == {"#"}:
+        rows.pop()
+    while len(rows[0]) > 1 and all(r[0] == "#" for r in rows):
+        rows = [r[1:] for r in rows]
+    while len(rows[0]) > 1 and all(r[-1] == "#" for r in rows):
+        rows = [r[:-1] for r in rows]
+    width = len(rows[0]) + 2
+    return ["#" * width] + ["#" + r + "#" for r in rows] + ["#" * width]
+
+
+def _same_size_diff(na: list, nb: list) -> float:
+    if len(na) != len(nb) or len(na[0]) != len(nb[0]):
         return 1.0
-    na, nb = _norm(a), _norm(b)
     return min(_diff(na, nb), _diff(na, _mirror(nb)))
+
+
+def difference(a: list, b: list) -> float:
+    """Anteil abweichender Zellen (0..1) — die Duplikatregel aus dem Auftrag:
+    unter 15 % gilt als Duplikat, auch gespiegelt. Spawn und Tropfen zaehlen
+    als leer.
+
+    Verglichen wird das Raster, wie es ist, UND das auf den Inhalt
+    zugeschnittene Raster (_trim): Ein Raum wird nicht dadurch neu, dass er
+    eine Wandspalte mehr hat oder im Raster verschoben ist. Raster, die auch
+    zugeschnitten verschieden gross sind, gelten als verschieden."""
+    na, nb = _norm(a), _norm(b)
+    return min(_same_size_diff(na, nb), _same_size_diff(_trim(na), _trim(nb)))
+
+
+def likeness(a: list, b: list) -> float:
+    """Wie aehnlich zwei Raeume AUSSEHEN (0 = gleich, 1 = nichts gemeinsam),
+    unabhaengig von Groesse und Lage: abweichende Zellen im Verhaeltnis zu
+    allen Zellen, die in mindestens einem Raster keine Wand sind, ueber jede
+    Verschiebung und gespiegelt. Kein Test, sondern ein Hinweis fuer die
+    Selbstkritik (room_lab, ROOM_REVIEW): kleine Werte heissen "sieht aus
+    wie", nicht "ist ein Duplikat"."""
+    na, nb = _norm(a), _norm(b)
+    height = max(len(na), len(nb))
+    width = max(len(na[0]), len(nb[0]))
+
+    def place(grid):
+        h, w = len(grid), len(grid[0])
+        out = []
+        for dy in range(height - h + 1):
+            for dx in range(width - w + 1):
+                rows = ["#" * width] * dy
+                rows += ["#" * dx + row + "#" * (width - w - dx) for row in grid]
+                rows += ["#" * width] * (height - h - dy)
+                out.append(rows)
+        return out
+
+    def content_diff(x, y):
+        differ = content = 0
+        for rx, ry in zip(x, y):
+            for cx, cy in zip(rx, ry):
+                if cx != "#" or cy != "#":
+                    content += 1
+                    differ += cx != cy
+        return differ / content if content else 0.0
+
+    best = 1.0
+    pa = place(na)
+    for cand in (nb, _mirror(nb)):
+        for pb in place(cand):
+            for qa in pa:
+                best = min(best, content_diff(qa, pb))
+    return best
 
 
 def mechanics_of(text: str) -> frozenset:
@@ -91,7 +157,7 @@ import os  # noqa: E402
 _HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE_PATH = os.path.join(_HERE, ".rooms_cache.json")
 # Bei jeder Aenderung an Regeln oder Kennzahlen erhoehen: verwirft den Cache.
-CACHE_VERSION = 3
+CACHE_VERSION = 4
 _cache = None
 
 
@@ -158,6 +224,9 @@ def room_metrics(path: str) -> dict:
         d = solver.parse(text, room_id)
         r["actions"] = solver.trace_solution(d, r["par_solver"])
         r["uses_suck"] = any(a[0] == "s" for a in r["actions"])
+        # slack misst, ob der Raum IM SPIEL verloren ist: also mit dem
+        # echten Tintenbudget des Raums, nicht mit par.
+        r["slack"] = solver.metrics(d, d.ink, r["shortest"], {}, 0)["slack"]
         r["score"] = room_score(r["depth"], r["states"], r["branch"],
                                 r["min_solutions"], r["slack"], r["par_solver"])
         if r["drop_reachable"]:

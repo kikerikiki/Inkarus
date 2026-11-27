@@ -33,6 +33,7 @@ var point_cells: Array[Vector2i] = []
 var _obj_nodes: Dictionary = {}
 var _eater_nodes: Array = []
 var _objects: Node2D
+var hint: GestureHint
 
 func setup(p_scene: PuzzleLevelScene, p_index: int, p_data: PuzzleLevelData,
 		p_theme: WorldTheme, viewport_size: Vector2) -> void:
@@ -53,6 +54,10 @@ func setup(p_scene: PuzzleLevelScene, p_index: int, p_data: PuzzleLevelData,
 	_objects = Node2D.new()
 	_objects.name = "Objects"
 	add_child(_objects)
+	if data.hint_kind != "":
+		hint = GestureHint.new()
+		hint.room = self
+		add_child(hint)
 
 func cell_center(cell: Vector2i) -> Vector2:
 	return position + grid.cell_center(cell)
@@ -164,6 +169,8 @@ func sync(state: PuzzleState, show_targets: bool) -> void:
 	board.queue_redraw()
 	refresh_elements(state)
 	sync_objects(state)
+	if hint != null:
+		hint.refresh(state, scene.current_room() == self and show_targets)
 
 ## Zustandsabhängige Texturen nachziehen (Tür, Platte, Pfütze, Tropfen).
 func refresh_elements(state: PuzzleState) -> void:
@@ -383,6 +390,88 @@ class DropCell:
 	func _draw() -> void:
 		PuzzleLevelScene.draw_drop(self, Vector2.ZERO, 15.0,
 			PuzzleLevelScene.COLOR_ACCENT, true)
+
+## Textloser Gesten-Hinweis für die Lehrräume von Welt 1 (F3: ohne jeden
+## Text verständlich). Ein gezeichneter Fingerring wandert in einer Schleife
+## vor, was zu tun ist:
+##   throw — vom Ritter zur Zielzelle ziehen (solange noch kein Echo steht)
+##   suck  — vom Echo zum Ritter ziehen (sobald die Tinte aufgebraucht ist)
+##   tap   — auf die Zielzelle tippen
+## Der Hinweis verschwindet, sobald die Geste einmal gelungen ist.
+class GestureHint:
+	extends Node2D
+	var room: RoomView
+	var done := false
+	var _from := Vector2.ZERO
+	var _to := Vector2.ZERO
+	var _t := 0.0
+	var _loop: Tween
+
+	func mark_done(kind: String) -> void:
+		if kind == room.data.hint_kind:
+			done = true
+			_stop()
+
+	func refresh(state: PuzzleState, active: bool) -> void:
+		var kind := room.data.hint_kind
+		var show := active and not done and state != null and not state.dead and not state.won
+		if show and kind == "throw":
+			show = state.spent == 0
+			_from = room.grid.cell_center(state.player)
+			_to = room.grid.cell_center(room.data.hint_cell)
+		elif show and kind == "suck":
+			var echoes := state.statues.keys()
+			show = not echoes.is_empty() 				and state.spent >= PuzzleRules.budget_of(room.data, state) 				and PuzzleRules.can_suck(room.data, state, echoes[0])
+			if show:
+				_from = room.grid.cell_center(echoes[0])
+				_to = room.grid.cell_center(state.player)
+		elif show:
+			show = state.player != room.data.hint_cell
+			_from = room.grid.cell_center(room.data.hint_cell)
+			_to = _from
+		if not show:
+			_stop()
+			return
+		if _loop == null:
+			_t = 0.0
+			_loop = create_tween().set_loops()
+			_loop.tween_interval(0.9)
+			_loop.tween_method(_set_t, 0.0, 1.0, 0.9) 				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			_loop.tween_interval(0.35)
+			_loop.tween_callback(_set_t.bind(0.0))
+		queue_redraw()
+
+	func _set_t(v: float) -> void:
+		_t = v
+		queue_redraw()
+
+	func _stop() -> void:
+		if _loop != null:
+			_loop.kill()
+			_loop = null
+		_t = 0.0
+		queue_redraw()
+
+	func _draw() -> void:
+		if _loop == null:
+			return
+		var accent := PuzzleLevelScene.COLOR_ACCENT
+		if _from == _to:
+			# Tippen: ein Ring zieht sich auf die Zelle zusammen
+			var r := lerpf(34.0, 14.0, _t)
+			draw_arc(_to, r, 0.0, TAU, 28, Color(accent, 0.25 + 0.55 * _t), 3.0, true)
+			draw_circle(_to, 5.0, Color(accent, 0.5))
+			return
+		var pos := _from.lerp(_to, _t)
+		# gepunktete Spur bis zur aktuellen Fingerposition
+		var n := 9
+		for i in n:
+			var f := float(i) / float(n - 1)
+			if f <= _t:
+				draw_circle(_from.lerp(_to, f), 3.0, Color(accent, 0.45))
+		draw_arc(_from, 20.0, 0.0, TAU, 24, Color(accent, 0.35), 2.0, true)
+		draw_arc(pos, 17.0, 0.0, TAU, 24, Color(accent, 0.9), 3.5, true)
+		draw_circle(pos, 6.0, Color(accent, 0.6))
 
 ## Kaum sichtbarer Spritzer am geheimen Ausgang.
 class SecretHint:

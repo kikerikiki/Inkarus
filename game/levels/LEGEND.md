@@ -50,6 +50,7 @@ in `tools/solver/solver.py`. **Bei Regeländerungen beide anpassen und
 | `wind` | nein | `-1`/`1`: jedes geworfene Echo driftet 1 Zelle in Windrichtung |
 | `trap` | nein | `x,y`: der naheliegende erste Zug (Mindfuck-Check im Solver) |
 | `mechanics` | nein | Komma-Liste, rein dokumentarisch |
+| `hint` | nein | Textloser Gesten-Hinweis für Lehrräume: `throw x,y`, `suck x,y` oder `tap x,y`. Reine Darstellung, der Solver ignoriert ihn |
 
 ## Zellzeichen — Kern
 

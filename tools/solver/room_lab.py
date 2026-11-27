@@ -68,6 +68,24 @@ def main() -> int:
             print(f"    Tropfen: par {r['drop_par']} Laenge {r['drop_len']}")
         if r["has_secret"]:
             print(f"    X: par {r['secret_par']} Laenge {r['secret_len']}")
+        # Duplikatregel (< 15 %) und "sieht aus wie" (Hinweis, kein Test)
+        import glob
+        mine = rooms_lib.grid_of(text)
+        dup, look = [], []
+        for other in glob.glob(os.path.join(os.path.dirname(path), "w*.txt")):
+            if os.path.basename(other) == os.path.basename(path):
+                continue
+            og = rooms_lib.grid_of(open(other, encoding="utf-8").read())
+            name = os.path.basename(other)[:-4]
+            d = rooms_lib.difference(mine, og)
+            if d < 0.15:
+                dup.append(f"{name} {d:.0%}")
+            look.append((rooms_lib.likeness(mine, og), name))
+        look.sort()
+        if dup:
+            print("    DUPLIKAT: " + ", ".join(dup))
+        if look:
+            print("    sieht aus wie: " + ", ".join(f"{n} {v:.0%}" for v, n in look[:2]))
         if trace:
             print("    Weg:    ", fmt(r["actions"]))
             if r["drop_actions"]:

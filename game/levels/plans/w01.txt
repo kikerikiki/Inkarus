@@ -1,0 +1,290 @@
+== w01_01 | Erste Schritte | normal
+-- Eine Stufe von einer Zelle steigt Inky von selbst.
+@ par 0 ink 1 hint tap 6,1
+########
+#.....E#
+#....###
+#...####
+#S.#####
+########
+-- Fallen ist gratis, egal wie tief.
+@ par 0 ink 1
+########
+#S...###
+####.###
+####.###
+#E...###
+########
+-- Links oder rechts: der Tropfen liegt abseits des Ausgangs.
+@ par 0 ink 1
+#########
+#.......#
+#*.....E#
+##.S.####
+#########
+== w01_02 | Ein Teil von dir | normal
+-- Ein Echo ist eine Stufe.
+@ par 1 ink 2 hint throw 2,5
+########
+#......#
+#......#
+#E.....#
+##....##
+##...S##
+########
+-- Ein Echo, zwei Mauern: hol es dir zurück.
+@ par 1 ink 1 hint suck 2,4
+##########
+#........#
+#.......E#
+#..##..###
+#S.##..###
+##########
+-- Dasselbe Echo füllt erst die Grube und wird dann zur Stufe.
+@ par 1 ink 1
+##########
+#........#
+#*......E#
+##.....###
+##S....###
+####.#####
+####.#####
+##########
+== w01_03 | Türme und Treppen | normal
+-- Zwei Echos übereinander sind ein Turm.
+@ par 2 ink 3
+#######
+#.....#
+#....E#
+#...###
+#...###
+#S#*###
+#######
+-- Ohne Vorsprung braucht die Treppe drei Echos.
+@ par 3 ink 4
+######
+#...E#
+#...##
+#...##
+#S..##
+######
+-- Erst Grube, dann Turm: dieselbe Tinte muss zweimal arbeiten.
+@ par 2 ink 2
+##########
+#........#
+#.......E#
+#......###
+#......###
+#S...#.###
+###.######
+###.######
+##########
+== w01_04 | Platte und Tür | normal
+-- Die Tür bleibt nur offen, solange etwas auf der Platte steht.
+@ par 1 ink 2
+#########
+#....#..#
+#S.P.D.E#
+#########
+-- Diesmal soll der Boden aufgehen: die Platte öffnet die Falltür unter dir.
+@ par 1 ink 1
+#########
+#......*#
+#......##
+#S.P...##
+####D####
+####.####
+####E####
+#########
+-- Das Echo hält erst die Tür auf und wird dahinter zur Stufe.
+@ par 1 ink 1
+##########
+#....#..E#
+#....#..##
+#S.P.D..##
+##########
+== w01_05 | Pfützen | normal
+-- Tinte füllt die Pfütze, und dort bleibt sie.
+@ par 1 ink 2
+#########
+#S......#
+###.....#
+###....E#
+#####~###
+#########
+-- Nicht füllen: über die Pfütze hinweg, dann holst du das Echo nach.
+@ par 1 ink 2
+##########
+#.......E#
+#..##...##
+#S..*...##
+####~#####
+##########
+-- Das Echo von der Platte ist das einzige, das die Pfütze füllen kann.
+@ par 1 ink 1
+##########
+#....#...#
+#S.P.D..E#
+######~###
+##########
+== w01_06 | Radiergummi | normal
+-- Über dem Radiergummi hält keine Tinte: die Stufe steht davor, der Weg führt obenherum.
+@ par 1 ink 2
+#########
+#.......#
+#..###E.#
+#S....###
+###xxx###
+#########
+-- Über den Radiergummi kommt nichts: diesmal führt der Weg untendurch.
+@ par 1 ink 2
+##########
+#.....*..#
+#S..x..E.#
+###..#####
+###.######
+###.######
+##########
+-- Öffne die Tür erst, wenn du die Falltür über dem Radiergummi hinter dir hast.
+@ par 1 ink 1
+##########
+#......#.#
+#S.P...DE#
+####D#####
+####x#####
+##########
+== w01_07 | Leitern | normal
+-- Die Leiter hängt zu hoch: ein Echo ist die fehlende Sprosse.
+@ par 1 ink 2
+########
+#...HE##
+#...H###
+#..*H###
+#......#
+#S.....#
+########
+-- Die Leiter bringt dich hinauf, aber nicht hinüber.
+@ par 1 ink 2
+########
+#.H..E.#
+#.H.####
+#.H.####
+#.H#####
+#S.#####
+########
+-- Die Platte liegt oben, die Tür unten: wirf von der Leiter.
+@ par 1 ink 1
+########
+#...####
+#H.P####
+#H######
+#HS..DE#
+########
+== w01_08 | Schiebeblöcke | normal
+-- Der Block füllt die tiefe Grube nur zur Hälfte: den Rest gibst du dazu.
+@ par 1 ink 2
+#########
+#.......#
+#S.B...E#
+#####.###
+#####.###
+#####.###
+#########
+-- Erst die Grube füllen, sonst verschluckt sie den Block.
+@ par 1 ink 1
+##########
+#......#.#
+#P.B.S.DE#
+##.#######
+##########
+-- Der Block ist die untere Hälfte des Turms.
+@ par 2 ink 2
+##########
+#.*......#
+#E.......#
+####.....#
+####.....#
+####..B.S#
+##########
+== w01_09 | Markierte Stellen | normal
+-- Tinte hält hier nur an den markierten Stellen.
+@ par 1 ink 1
+#########
+#.......#
+#...E*..#
+#..###..#
+#So...o.#
+#########
+-- Der Punkt ist ein Ziel, kein Standort: das Echo fällt von dort.
+@ par 1 ink 1
+##########
+#...o...E#
+#.......##
+#S.....o##
+####.#####
+####.#####
+##########
+-- Wo kein Punkt ist, muss der Block die Platte drücken.
+@ par 1 ink 1
+##########
+#SB..#...#
+###..#...#
+###P.D.oE#
+#######.##
+#######.##
+##########
+== w01_10 | Kreuz und quer | normal
+-- Die Leiter endet neben der Pfütze: fülle sie, bevor du absteigst.
+@ par 1 ink 2
+########
+#SH#####
+##H#####
+##H#####
+##H...E#
+###~####
+########
+-- Auch ohne Punkt nimmt die Pfütze Tinte immer an.
+@ par 2 ink 2
+##########
+#S....o.E#
+###~##.###
+######.###
+##########
+-- Unter der Leiter liegt der Radiergummi: die Stufe steht daneben.
+@ par 1 ink 2
+#########
+#....HE##
+#....H###
+#...*H###
+#....H###
+#S...x###
+#########
+== w01_11 | Reinschrift | normal
+-- Erst füllen, dann daraufstellen: die Pfütze liegt genau vor der Mauer.
+@ par 2 ink 2
+########
+#......#
+#....E.#
+#....###
+#S...###
+####~###
+########
+-- Unter der Leiter fehlen zwei Sprossen.
+@ par 2 ink 2
+########
+##EH...#
+###H...#
+###H...#
+###..*.#
+###....#
+###.#.S#
+########
+-- Ein Echo, zwei Gruben: die Punkte hängen darüber.
+@ par 1 ink 1
+##########
+#..o..o..#
+#S......E#
+###.##.###
+###.##.###
+##########
+

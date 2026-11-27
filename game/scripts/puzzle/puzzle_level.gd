@@ -398,7 +398,13 @@ func act_step(dx: int) -> void:
 
 ## Führt die Aktionsliste des Pathfindings aus: ["m", dx] oder ["c", dy].
 ## Ein Tap ist EINE rücknehmbare Aktion, egal wie viele Schritte er auslöst.
+func _hint_done(kind: String) -> void:
+	var room := current_room()
+	if room.hint != null:
+		room.hint.mark_done(kind)
+
 func act_walk(moves: Array) -> void:
+	_hint_done("tap")
 	_undo.append(state.clone())
 	_busy = true
 	_walk_async(moves)
@@ -432,12 +438,16 @@ func _walk_async(moves: Array) -> void:
 func act_throw(cell: Vector2i) -> void:
 	var snapshot := state.clone()
 	var events := PuzzleRules.apply_throw(data, state, cell)
+	if not events.is_empty():
+		_hint_done("throw")
 	_run_events(snapshot, events)
 
 func act_suck(cell: Vector2i) -> void:
 	var snapshot := state.clone()
 	set_facing(signi(cell.x - state.player.x))
 	var events := PuzzleRules.apply_suck(data, state, cell)
+	if not events.is_empty():
+		_hint_done("suck")
 	_run_events(snapshot, events)
 
 func _run_events(snapshot: PuzzleState, events: Array) -> void:

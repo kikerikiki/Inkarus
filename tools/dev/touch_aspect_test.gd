@@ -49,18 +49,22 @@ func named_button(label: String) -> Button:
 	return null
 
 func touch_navigation() -> void:
+	# Jeder Durchlauf beginnt ohne Checkpoint, sonst öffnet das Level im
+	# zuletzt erreichten Raum.
+	root.get_node("GameState").progress = {}
 	var scroll: ScrollContainer = current_scene.get_node("WorldScroll")
 	var cards: VBoxContainer = scroll.get_node("WorldCards")
-	scroll.ensure_control_visible(cards.get_child(4))
+	var last_card: Control = cards.get_child(cards.get_child_count() - 1)
+	scroll.ensure_control_visible(last_card)
 	await process_frame
-	await press(cards.get_child(4), "Welt 5")
+	await press(last_card, "Letzte Welt")
 	check(current_scene.get_script().resource_path.ends_with("level_select.gd"), "World card opens level selection")
 	await press(named_button("Zurück"), "Levelauswahl zurück")
 	scroll = current_scene.get_node("WorldScroll")
 	cards = scroll.get_node("WorldCards")
 	await press(cards.get_child(0), "Welt 1")
 	await tap(current_scene.grid.get_child(0), true)
-	check(current_scene.data.id == "w1_01", "Level tile opens requested puzzle")
+	check(current_scene.manifest.id == "w01_01", "Level tile opens requested puzzle")
 	var scene: Node = current_scene
 	var point: Vector2 = root.get_final_transform() * scene.grid.cell_center(scene.data.exit_cell)
 	for down in [true, false]:
@@ -69,10 +73,8 @@ func touch_navigation() -> void:
 		event.pressed = down
 		Input.parse_input_event(event)
 		await process_frame
-	await create_timer(1.0).timeout
-	check(scene.state.won, "Board touch at rendered exit solves puzzle")
-	await press(named_button("Nochmal"), "Sieg nochmal")
-	check(not scene.state.won, "Replay resets puzzle")
+	await create_timer(1.6).timeout
+	check(scene.room_index == 1, "Board touch at rendered exit solves the room")
 	var glyphs := scene.find_children("*", "Button", true, false)
 	for button: Button in glyphs:
 		if button.get("glyph") == "restart":

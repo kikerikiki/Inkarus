@@ -17,6 +17,10 @@ var wet_on: bool = false
 var wet_actions: int = 2
 var wind: int = 0
 var mechanics: PackedStringArray = PackedStringArray()
+## Textloser Gesten-Hinweis für Lehrräume: "throw" | "suck" | "tap" und die
+## Zielzelle (Header `hint: throw 4,4`). Reine Darstellung, keine Regel.
+var hint_kind: String = ""
+var hint_cell: Vector2i = Vector2i(-1, -1)
 var cols: int = 0
 var rows: int = 0
 var spawn: Vector2i = Vector2i(-1, -1)
@@ -67,6 +71,12 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 				"wet": d.wet_on = value == "on"
 				"wet_actions": d.wet_actions = int(value)
 				"wind": d.wind = int(value)
+				"hint":
+					var parts := value.split(" ", false)
+					if parts.size() == 2 and parts[1].contains(","):
+						d.hint_kind = parts[0]
+						var xy := parts[1].split(",")
+						d.hint_cell = Vector2i(int(xy[0]), int(xy[1]))
 				"mechanics":
 					for m in value.split(","):
 						d.mechanics.append(m.strip_edges())

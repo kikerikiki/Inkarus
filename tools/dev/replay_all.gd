@@ -1,70 +1,88 @@
 extends SceneTree
 
-## Der maschinelle "Durchgang durch alle 40 Level": spielt die vom Python-
-## Solver exportierten Lösungen (tools/dev/solutions.json) durch die ECHTEN
-## Spielregeln (PuzzleRules) nach und prüft Sieg und peak == par.
-## Damit ist für jedes ausgelieferte Level belegt: die Regeln des Spiels
-## akzeptieren die Solver-Lösung 1:1.
+## Spielt die vom Python-Solver exportierten Lösungen (tools/dev/solutions.json)
+## für JEDEN Raum des Spiels durch die ECHTEN Spielregeln (PuzzleRules):
+##   Hauptlösung  — Sieg über 'E' mit peak == par
+##   Tropfen      — Sieg über 'E' mit eingesammeltem Tropfen
+##   geheim       — Sieg über 'X'
+## Damit ist für jeden ausgelieferten Raum belegt: Das Spiel akzeptiert die
+## Solver-Lösung 1:1. Exit 0 nur, wenn Katalog und Lösungen deckungsgleich sind.
 ##   godot --headless --path game --script res://../tools/dev/replay_all.gd
 
 const LevelData := preload("res://scripts/puzzle/puzzle_level_data.gd")
 const Rules := preload("res://scripts/puzzle/puzzle_rules.gd")
 
+var failures := 0
+
 func _init() -> void:
 	_run()
 
+func _fail(msg: String) -> void:
+	print("FAIL ", msg)
+	failures += 1
+
+func _play(data: PuzzleLevelData, actions: Array) -> PuzzleState:
+	var s := Rules.initial_state(data)
+	for action: Array in actions:
+		var ev: Array = []
+		match action[0]:
+			"m": ev = Rules.apply_move(data, s, int(action[1]))
+			"c": ev = Rules.apply_climb(data, s, int(action[1]))
+			"t": ev = Rules.apply_throw(data, s, Vector2i(int(action[1][0]), int(action[1][1])))
+			"s": ev = Rules.apply_suck(data, s, Vector2i(int(action[1][0]), int(action[1][1])))
+		if ev.is_empty() or s.dead:
+			return null
+	return s
+
 func _run() -> void:
-	await process_frame  # Autoloads must exist before loading LevelCatalog.
+	await process_frame  # Autoloads müssen existieren, bevor der Katalog lädt.
 	var f := FileAccess.open("res://../tools/dev/solutions.json", FileAccess.READ)
 	var solutions: Dictionary = JSON.parse_string(f.get_as_text())
-	var failures := 0
-	var ids: Array = solutions.keys()
-	ids.sort()
 	var catalog_script: GDScript = load("res://scripts/puzzle/level_catalog.gd")
-	var catalog: PackedStringArray = catalog_script.all_ids()
-	for id: String in catalog:
-		if not solutions.has(id):
-			print("FAIL %s: Solver-Lösung fehlt" % id)
-			failures += 1
-	for id: String in ids:
-		if not catalog.has(id):
-			print("FAIL %s: Lösung gehört nicht zum aktuellen Katalog" % id)
-			failures += 1
-	for id: String in ids:
-		var entry: Dictionary = solutions[id]
-		var data := LevelData.load_from_file("res://levels/%s.txt" % id)
+	var manifest_script: GDScript = load("res://scripts/puzzle/level_manifest.gd")
+	var rooms: Dictionary = {}  # Raum-ID -> Pfad
+	for id: String in catalog_script.all_ids():
+		var m = manifest_script.load_from_file(catalog_script.path_for(id))
+		if m.error != "":
+			_fail("%s: %s" % [id, m.error])
+			continue
+		for i in m.room_ids.size():
+			rooms[m.room_ids[i]] = m.room_paths[i]
+	for room_id: String in rooms:
+		if not solutions.has(room_id):
+			_fail("%s: Solver-Lösung fehlt" % room_id)
+	var played := 0
+	var ids: Array = rooms.keys()
+	ids.sort()
+	for room_id: String in ids:
+		if not solutions.has(room_id):
+			continue
+		var entry: Dictionary = solutions[room_id]
+		var data := LevelData.load_from_file(rooms[room_id])
 		if data.error != "":
-			print("FAIL %s: %s" % [id, data.error])
-			failures += 1
+			_fail("%s: %s" % [room_id, data.error])
 			continue
-		var s := Rules.initial_state(data)  # settelt bereits
-		var ok := true
-		for action: Array in entry["actions"]:
-			var kind: String = action[0]
-			var ev: Array = []
-			match kind:
-				"m":
-					ev = Rules.apply_move(data, s, int(action[1]))
-				"c":
-					ev = Rules.apply_climb(data, s, int(action[1]))
-				"t":
-					ev = Rules.apply_throw(data, s, Vector2i(int(action[1][0]), int(action[1][1])))
-				"s":
-					ev = Rules.apply_suck(data, s, Vector2i(int(action[1][0]), int(action[1][1])))
-			if ev.is_empty() or s.dead:
-				ok = false
-				print("FAIL %s: Aktion %s abgelehnt oder tödlich" % [id, action])
-				break
-		if not ok:
-			failures += 1
-			continue
-		if not s.won:
-			print("FAIL %s: Lösung endet ohne Sieg" % id)
-			failures += 1
+		played += 1
+		var s := _play(data, entry["actions"])
+		if s == null:
+			_fail("%s: Lösung abgelehnt oder tödlich" % room_id)
+		elif not s.won or s.player != data.exit_cell:
+			_fail("%s: Lösung endet nicht am Ausgang" % room_id)
 		elif s.peak != int(entry["par"]) or s.peak != data.par:
-			print("FAIL %s: peak %d != par %d" % [id, s.peak, entry["par"]])
-			failures += 1
-		else:
-			print("OK   %s  (par %d, %d Aktionen)" % [id, s.peak, entry["actions"].size()])
-	print("== %d/%d Level bestanden ==" % [ids.size() - failures, ids.size()])
-	quit(1 if failures > 0 else 0)
+			_fail("%s: peak %d != par %d (Header %d)" % [room_id, s.peak, entry["par"], data.par])
+		if (data.drop_cell.x >= 0) != entry.has("drop_actions"):
+			_fail("%s: Tropfen-Lösung fehlt oder ist überzählig" % room_id)
+		elif entry.has("drop_actions"):
+			var sd := _play(data, entry["drop_actions"])
+			if sd == null or not sd.won or not sd.drop or sd.player != data.exit_cell:
+				_fail("%s: Tropfen-Lösung sammelt den Tropfen nicht ein" % room_id)
+			elif sd.peak > data.ink:
+				_fail("%s: Tropfen-Lösung braucht mehr Tinte als der Raum hat" % room_id)
+		if (data.secret_cell.x >= 0) != entry.has("secret_actions"):
+			_fail("%s: Lösung für den geheimen Ausgang fehlt oder ist überzählig" % room_id)
+		elif entry.has("secret_actions"):
+			var sx := _play(data, entry["secret_actions"])
+			if sx == null or not sx.won or sx.player != data.secret_cell:
+				_fail("%s: Lösung erreicht den geheimen Ausgang nicht" % room_id)
+	print("== %d Räume gespielt, %d Fehler ==" % [played, failures])
+	quit(1 if failures > 0 or played == 0 else 0)

@@ -1,0 +1,5 @@
+# name: Schiebeblöcke
+# type: normal
+w01_08_01 | Der Block füllt die tiefe Grube nur zur Hälfte: den Rest gibst du dazu.
+w01_08_02 | Erst die Grube füllen, sonst verschluckt sie den Block.
+w01_08_03 | Der Block ist die untere Hälfte des Turms.

@@ -44,7 +44,7 @@ func snap(label: String) -> void:
 
 func load_level(id: String) -> void:
 	var cls: GDScript = load("res://scripts/puzzle/puzzle_level.gd")
-	cls.next_level_path = "res://levels/%s.txt" % id
+	cls.next_level_path = "res://levels/rooms/%s.txt" % id
 	change_scene_to_file("res://scenes/puzzle/puzzle_level.tscn")
 	await process_frame
 	await process_frame
@@ -61,8 +61,11 @@ func _run() -> void:
 		root.size = Vector2i(360, height)
 		await process_frame
 		# Every action has a separate expected state, not just a final win.
-		for number in range(1, 11):
-			var id := "w1_%02d" % number
+		# The first ten rooms of world 1, each loaded as a single-room level.
+		var room_ids: Array = solutions.keys().filter(
+			func(k: String) -> bool: return k.begins_with("w01_"))
+		room_ids.sort()
+		for id: String in room_ids.slice(0, 10):
 			await load_level(id)
 			for action: Array in solutions[id].actions:
 				var expected = scene.state.clone()
@@ -88,10 +91,10 @@ func _run() -> void:
 				await idle()
 				check(scene.state.key() == expected.key(), "%d %s intended %s, no extra action" % [height, id, action])
 			check(scene.state.won, "%d %s solved through gestures" % [height, id])
-		await load_level("w1_03")
+		await load_level("w01_02_02")
 		var initial: String = scene.state.key()
 		var from: Vector2 = scene.grid.cell_center(scene.state.player)
-		var target: Vector2 = scene.grid.cell_center(Vector2i(2, 3))
+		var target: Vector2 = scene.grid.cell_center(Vector2i(2, 4))
 		await touch(target, true)
 		await touch(target + Vector2(3, 3), false)
 		await idle()
@@ -133,7 +136,7 @@ func _run() -> void:
 		await drag(from, scene.grid.cell_center(Vector2i(7, 1)))
 		check(scene.feedback.text == "Zu weit", "Distance rejection explains itself")
 		scene.data.radius = 20
-		await drag(from, scene.grid.cell_center(Vector2i(4, 1)))
+		await drag(from, scene.grid.cell_center(Vector2i(5, 4)))
 		check(scene.feedback.text == "Keine freie Sichtlinie", "Occlusion rejection explains itself")
 		scene.data.radius = 3
 		scene.data.wet_on = true
