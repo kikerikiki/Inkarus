@@ -82,6 +82,16 @@ func cell_center(cell: Vector2i) -> Vector2:
 # ---------------------------------------------------------------- Aufbau
 
 func _build_paper() -> void:
+	var is_bonus := scene != null and scene.manifest != null and scene.manifest.type == "bonus"
+	if is_bonus:
+		# Bonuslevel spielen auf der herausgerissenen Seite selbst: ein
+		# vergilbtes Blatt mit Risskanten rundum statt des sauberen Feldes.
+		var m := PuzzleGrid.CELL_SIZE * 0.35
+		var torn := TornSheet.new()
+		torn.rect = Rect2(grid.cell_top_left(Vector2i.ZERO) - Vector2(m, m),
+			Vector2(data.cols, data.rows) * PuzzleGrid.CELL_SIZE + Vector2(m, m) * 2.0)
+		add_child(torn)
+		return
 	if theme_res.field_paper == null:
 		return
 	var paper := TextureRect.new()
@@ -94,6 +104,46 @@ func _build_paper() -> void:
 	paper.size = Vector2(data.cols, data.rows) * PuzzleGrid.CELL_SIZE + Vector2(margin, margin) * 2.0
 	paper.clip_contents = true
 	add_child(paper)
+
+## Das Blatt eines Bonuslevels: die herausgerissene letzte Seite.
+class TornSheet:
+	extends Node2D
+	var rect := Rect2()
+	func _draw() -> void:
+		var pts := PackedVector2Array()
+		var step := 22.0
+		var x := rect.position.x
+		var i := 0
+		while x < rect.end.x:
+			pts.append(Vector2(x, rect.position.y - 4.0 - 12.0 * WallPainter._h01(i, 1, 21)))
+			x += step
+			i += 1
+		var y := rect.position.y
+		while y < rect.end.y:
+			pts.append(Vector2(rect.end.x + 3.0 + 9.0 * WallPainter._h01(i, 2, 22), y))
+			y += step
+			i += 1
+		x = rect.end.x
+		while x > rect.position.x:
+			pts.append(Vector2(x, rect.end.y + 4.0 + 12.0 * WallPainter._h01(i, 3, 23)))
+			x -= step
+			i += 1
+		y = rect.end.y
+		while y > rect.position.y:
+			pts.append(Vector2(rect.position.x - 3.0 - 9.0 * WallPainter._h01(i, 4, 24), y))
+			y -= step
+			i += 1
+		var shadow := PackedVector2Array()
+		for p in pts:
+			shadow.append(p + Vector2(7, 9))
+		draw_colored_polygon(shadow, Color(0, 0, 0, 0.16))
+		draw_colored_polygon(pts, Color(0.975, 0.94, 0.83))
+		var ly := rect.position.y + 30.0
+		while ly < rect.end.y - 10.0:
+			draw_line(Vector2(rect.position.x + 8, ly), Vector2(rect.end.x - 8, ly), Color(0.5, 0.6, 0.78, 0.25), 1.5)
+			ly += 36.0
+		pts.append(pts[0])
+		draw_polyline(pts, Color(0.35, 0.27, 0.16, 0.75), 2.0, true)
 
 ## Jedes Spielelement bekommt sein Sprite aus dem WorldTheme. Sprites werden
 ## in die Zelle eingepasst — die Zellgröße richtet sich nie nach der Grafik.

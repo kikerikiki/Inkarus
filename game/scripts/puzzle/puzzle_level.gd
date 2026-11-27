@@ -686,7 +686,14 @@ func update_budget_ui() -> void:
 
 func _ink_alpha() -> float:
 	var frac := 0.0 if Ink.budget <= 0 else float(Ink.spent) / float(Ink.budget)
+	# Im letzten Raum des Finales gibt Inky mehr von sich her als irgendwo
+	# sonst: Er geht blasser hinaus als in jedem anderen Raum (Runde 5, D).
+	if is_final_room():
+		return maxf(lerpf(1.0, 0.24, frac), 0.24)
 	return maxf(lerpf(1.0, 0.4, frac), 0.35)
+
+func is_final_room() -> bool:
+	return manifest != null and manifest.type == "boss" 		and LevelCatalog.world_of(manifest.id) == LevelCatalog.WORLD_COUNT 		and room_index == rooms.size() - 1
 
 ## Vom Ink-Signal getrieben (Pillar: Budget am Player selbst — er wird blasser
 ## und leicht schmaler, je mehr von ihm in der Welt steckt). Die Mini-Inkbar
