@@ -101,21 +101,22 @@
 ####.####
 ####E####
 #########
--- Das Echo hält erst die Tür auf und füllt dahinter die Grube.
+-- Lass dein Echo durch die Falltür fallen: die zweite Platte liegt darunter.
 @ par 1 ink 1
-##########
-#....#...#
-#S.P.D..E#
-######.###
-######.###
-##########
+#########
+#SP...F.#
+####D##.#
+####Q##E#
+#########
 == w01_05 | Pfützen | normal
 -- Tinte füllt die Pfütze, und dort bleibt sie.
-@ par 1 ink 2 note pfuetze demo 4,1
-##########
-#S......E#
-####~#####
-##########
+@ par 1 ink 2 note pfuetze demo 3,3
+#######
+#S.####
+##.####
+##...E#
+###~###
+#######
 -- Nicht füllen: über die Pfütze hinweg, dann holst du das Echo nach.
 @ par 1 ink 2
 ##########
@@ -124,14 +125,15 @@
 #S..*...##
 ####~#####
 ##########
--- Erst füllen, dann daraufstellen: die Pfütze liegt genau vor der Mauer.
-@ par 2 ink 2
-#######
-#....E#
-#...###
-#S..###
-###~###
-#######
+-- Das Echo von der Platte ist das einzige, das die Pfütze füllen kann.
+@ par 1 ink 1
+##########
+#####....#
+#####....#
+#....#...#
+#S.P.D..E#
+######~###
+##########
 == w01_06 | Radiergummi | normal
 -- Der Radiergummi löscht, was hineinfällt: sieh zu und halte Abstand.
 @ par 1 ink 2 note radierer demo 1,1
@@ -235,12 +237,12 @@
 ###.###
 ###.###
 #######
--- Wo kein Punkt ist, muss der Block die Platte drücken.
-@ par 1 ink 1
+-- Auch ohne Punkt nimmt die Pfütze Tinte immer an.
+@ par 2 ink 2
 ##########
-#SB..#..E#
-###..#..##
-###P.D.o##
+#S....o.E#
+###~##.###
+######.###
 ##########
 == w01_10 | Fundstücke | normal
 -- Wer in den Riss tritt, steht am anderen Riss.
@@ -257,15 +259,16 @@
 ##N######
 ##.....E#
 ####..###
-#####.###
+#####*###
 #########
--- Das Echo geht durch den Riss, wohin du nicht kommst.
+-- Schieb den Block durch den Riss: er landet auf der Platte, die du nicht erreichst.
 @ par 1 ink 1
 ##########
 ######R###
-#..R##P###
-#*....####
-#S.....DE#
+######P###
+#.o...####
+#R.BS.D.E#
+##.#######
 ##########
 == w01_11 | Tintenfässer | normal
 -- Zwei Echos zugleich, Tinte für eines: hol dir erst das Fass.
@@ -317,14 +320,14 @@
 #####.###
 #####.###
 #########
--- Die Platte öffnet die Tür, der Riss dahinter führt in die verschlossene Kammer.
+-- Das Echo geht durch den Riss, wohin du nicht kommst.
 @ par 1 ink 1 radius 2
-##########
-#R.E######
-##########
-#....#...#
-#S.P.D.R.#
-##########
+#########
+#####R###
+#.R##P###
+#....####
+#S....DE#
+#########
 -- Über die Zettel kommst du nur einmal: nimm das Fass vorher mit.
 @ par 2 ink 1 radius 2
 ##########
@@ -344,13 +347,12 @@
 #So..P.DE#
 ##########
 == w01_13 | Randnotizen | bonus
--- Hinunter ist gratis, hinauf kostet es drei Echos.
-@ par 3 ink 3
+-- Unter der Leiter liegt der Radiergummi: die Stufe steht daneben.
+@ par 1 ink 2
 #########
-#S.....E#
-##....###
-##....###
-##....###
+#...HE###
+#...H####
+#S..x####
 #########
 -- Öffne die Tür erst, wenn du die Falltür über dem Radiergummi hinter dir hast.
 @ par 1 ink 1
@@ -358,7 +360,8 @@
 #.....#.#
 #S.P..DE#
 ####D####
-####x####
+###...###
+###xxx###
 #########
 -- Unter der Leiter fehlen zwei Sprossen.
 @ par 2 ink 2

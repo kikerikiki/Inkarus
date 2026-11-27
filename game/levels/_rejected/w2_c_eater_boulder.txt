@@ -1,0 +1,12 @@
+# verworfen: ohne Echos loesbar (par 0) und Eater ohne Funktion — Idee traegt nicht
+# name: Der Fresser mag keine Steine
+# par: 0
+# ink: 2
+# wet: on
+# mechanics: eater, boulder, plate, door, ladder
+##########
+#..OS....#
+##H#####.#
+##H###E.D#
+##P.k##..#
+##########

@@ -1,0 +1,14 @@
+# verworfen: Ausgang schwebend, nach Fix Score ausserhalb Band
+# name: Treppe aus Tinte
+# par: 3
+# ink: 4
+# mechanics: punkte
+#########
+#.......#
+#....o.E#
+#....#.##
+#...o#.##
+#...##.##
+#..o##.##
+#S.##..##
+#########

@@ -45,7 +45,7 @@ Tropfen: Raum 1 (kostet 2 Aktionen mehr).
 |---|---|---|---|---|
 | 1 | Die Tür bleibt nur offen, solange etwas auf der Platte steht. | 1 | 7 | platte |
 | 2 | Diesmal soll der Boden aufgehen: die Platte öffnet die Falltür unter dir. | 1 | 4 | platte |
-| 3 | Das Echo hält erst die Tür auf und füllt dahinter die Grube. | 1 | 10 | platte, saugen |
+| 3 | Lass dein Echo durch die Falltür fallen: die zweite Platte liegt darunter. | 1 | 7 | platte |
 
 Tropfen: Raum 2 (kostet 8 Aktionen mehr).
 
@@ -53,9 +53,9 @@ Tropfen: Raum 2 (kostet 8 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Tinte füllt die Pfütze, und dort bleibt sie. | 1 | 8 | pfuetze |
+| 1 | Tinte füllt die Pfütze, und dort bleibt sie. | 1 | 5 | pfuetze |
 | 2 | Nicht füllen: über die Pfütze hinweg, dann holst du das Echo nach. | 1 | 10 | pfuetze, saugen |
-| 3 | Erst füllen, dann daraufstellen: die Pfütze liegt genau vor der Mauer. | 2 | 6 | mehrfach, pfuetze |
+| 3 | Das Echo von der Platte ist das einzige, das die Pfütze füllen kann. | 1 | 10 | pfuetze, platte, saugen |
 
 Tropfen: Raum 2 (kostet 1 Echo mehr).
 
@@ -95,7 +95,7 @@ Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 |---|---|---|---|---|
 | 1 | Tinte hält hier nur an den markierten Stellen. | 1 | 4 | punkte |
 | 2 | Der Punkt hängt über dem Schacht: wirf von oben, bevor du springst. | 1 | 5 | punkte |
-| 3 | Wo kein Punkt ist, muss der Block die Platte drücken. | 1 | 8 | block, platte, punkte |
+| 3 | Auch ohne Punkt nimmt die Pfütze Tinte immer an. | 2 | 9 | mehrfach, pfuetze, punkte |
 
 Tropfen: Raum 1 (kostet 8 Aktionen mehr).
 
@@ -105,9 +105,9 @@ Tropfen: Raum 1 (kostet 8 Aktionen mehr).
 |---|---|---|---|---|
 | 1 | Wer in den Riss tritt, steht am anderen Riss. | 1 | 6 | rift |
 | 2 | Tritt auf den Zettel, tritt herunter: dann ist dort ein Loch. | 1 | 9 | notiz |
-| 3 | Das Echo geht durch den Riss, wohin du nicht kommst. | 1 | 8 | platte, rift |
+| 3 | Schieb den Block durch den Riss: er landet auf der Platte, die du nicht erreichst. | 1 | 9 | block, platte, punkte, rift |
 
-Tropfen: Raum 3 (kostet 4 Aktionen mehr).
+Tropfen: Raum 2 (kostet 2 Aktionen mehr).
 
 ### w01_11 — Tintenfässer
 
@@ -125,7 +125,7 @@ Tropfen: Raum 3 (kostet 8 Aktionen mehr).
 |---|---|---|---|---|
 | 1 | Enge: die Leiter endet neben der Pfütze, und dein Arm reicht nur zwei Zellen. | 1 | 9 | leiter, pfuetze |
 | 2 | Der Block stürzt in den Schacht, das Echo vom Punkt hinterher: erst dann springst du. | 1 | 7 | block, punkte |
-| 3 | Die Platte öffnet die Tür, der Riss dahinter führt in die verschlossene Kammer. | 1 | 9 | platte, rift |
+| 3 | Das Echo geht durch den Riss, wohin du nicht kommst. | 1 | 7 | platte, rift |
 | 4 | Über die Zettel kommst du nur einmal: nimm das Fass vorher mit. | 2 | 10 | fass, mehrfach, notiz, radierer |
 | 5 | Der Block fällt von oben auf die Platte, du nimmst die Leiter. | 1 | 11 | block, leiter, platte, punkte |
 
@@ -135,7 +135,7 @@ Tropfen: Raum 5 (kostet 5 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Hinunter ist gratis, hinauf kostet es drei Echos. | 3 | 9 | mehrfach |
+| 1 | Unter der Leiter liegt der Radiergummi: die Stufe steht daneben. | 1 | 5 | leiter, radierer |
 | 2 | Öffne die Tür erst, wenn du die Falltür über dem Radiergummi hinter dir hast. | 1 | 7 | platte, radierer |
 | 3 | Unter der Leiter fehlen zwei Sprossen. | 2 | 8 | leiter, mehrfach |
 

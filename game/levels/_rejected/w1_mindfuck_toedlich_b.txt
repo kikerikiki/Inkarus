@@ -1,0 +1,12 @@
+# verworfen: toedliche Trap erzwingt slack 0 -> Score 47, ausserhalb Band 5..35
+# name: Vier Pfuetzen
+# par: 4
+# ink: 4
+# mechanics: pfuetze, punkte
+##########
+#.......##
+#.o.o.o.##
+#S~#~#~#.#
+#######..#
+#######E##
+##########

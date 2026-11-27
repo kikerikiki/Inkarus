@@ -1,0 +1,12 @@
+# verworfen: Ausgang ohne Boden darunter - Player faellt durch, unloesbar
+# name: Die haengende Leiter
+# par: 1
+# ink: 2
+# mechanics: leiter, punkte
+#########
+#....HE.#
+#....H###
+#....H..#
+#....o..#
+#S......#
+#########

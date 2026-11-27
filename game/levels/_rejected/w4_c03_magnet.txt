@@ -1,0 +1,13 @@
+# name: Magnetkran
+# verworfen: Vorgänger-Kandidat, Parse-Fehler (kein Spawn S)
+# par: 0
+# ink: 4
+# wet: on
+# mechanics: magnet, sand, puddle, ladder
+##########
+#m..o....#
+#E.##..#H#
+##......H#
+##a##~####
+##x#######
+##########

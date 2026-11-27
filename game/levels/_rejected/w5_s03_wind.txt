@@ -1,0 +1,21 @@
+# verworfen: Solver 51s > 30s-Budget, minsol nicht zaehlbar (0) — zu offen
+# name: Gischtwind
+# par: 5
+# ink: 5
+# wet: on
+# wind: 1
+# mechanics: wind, pfuetze, wet
+##########
+#.S......#
+#~####~#.#
+#........#
+#.##~#####
+#........#
+#####~##.#
+#........#
+#.#~######
+#........#
+######~#.#
+#........#
+#E########
+##########

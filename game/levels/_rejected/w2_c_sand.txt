@@ -1,0 +1,13 @@
+# verworfen: Duplikat des Sand-Lehrlevels (t_sand, jetzt w2_01), nur x statt Spikes unten
+# name: Treibsand
+# par: 1
+# ink: 2
+# wet: on
+# mechanics: sand
+##########
+#........#
+#........#
+#S..a..E.#
+####a#####
+####x#####
+##########

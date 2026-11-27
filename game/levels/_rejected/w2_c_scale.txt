@@ -1,0 +1,12 @@
+# verworfen: identisch mit t_scale (jetzt w2_02)
+# name: Die Waage
+# par: 1
+# ink: 2
+# wet: on
+# mechanics: scale
+##########
+##.....E##
+##.....###
+##.S...###
+##<###>###
+##########

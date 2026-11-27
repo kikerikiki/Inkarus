@@ -1,0 +1,11 @@
+# verworfen: unloesbar, Ausgang ohne festen Boden darunter
+# name: Der Tintenfresser
+# par: 1
+# ink: 2
+# mechanics: fresser, punkte
+##########
+#......#E#
+#......#.#
+#..o...###
+#S...k...#
+##########

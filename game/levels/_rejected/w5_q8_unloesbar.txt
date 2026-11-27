@@ -1,0 +1,20 @@
+# verworfen: unloesbar mit ink=6 — Presse/Sperrzone blockiert den einzigen Korridor
+# name: Sperrzone am Kai
+# par: 6
+# ink: 6
+# wet: on
+# mechanics: sperrzone, sauger, pfuetze, wet
+##########
+#.S.oo...#
+#~###~##.#
+#...oof..#
+#.###~####
+#...oo...#
+######~#.#
+#...V....#
+#.########
+#...oo...#
+######~#.#
+#..f.....#
+#E.......#
+##########

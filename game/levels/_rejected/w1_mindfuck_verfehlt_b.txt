@@ -1,0 +1,13 @@
+# verworfen: check_trap VERFEHLT: Umweg kuerzer als base_len+1
+# name: Die verlockende Pfuetze
+# par: 4
+# ink: 4
+# trap: 8,5
+# mechanics: pfuetze, punkte
+##########
+#.......E#
+#......###
+#.o.o.o.##
+#S~#~#~#.#
+#####.~~.#
+##########
