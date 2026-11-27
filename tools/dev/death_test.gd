@@ -15,6 +15,7 @@ const CASES := {
 	"pfuetze": ["######\n#S..E#\n###~##\n######", 1, [2, 1], ["tap", 3, 2], "puddle"],
 	"radiergummi": ["#######\n#S.x.E#\n#######", 1, [2, 1], ["tap", 3, 1], "eraser"],
 	"dornen": ["#######\n#S...E#\n###.###\n###^###\n#######", 1, [2, 1], ["tap", 3, 3], "spikes"],
+	"dornen_seite": ["#######\n#S.^.E#\n#######", 1, [2, 1], ["tap", 3, 1], "spikes"],
 	"presse": ["########\n#S..z.E#\n########", 1, [3, 1], ["tap", 4, 1], "press"],
 	"abgrund": ["#######\n#S...E#\n###.###", 1, [2, 1], ["tap", 3, 2], "abyss"],
 	"aufloesen": ["########\n#......#\n#S....E#\n########", 1, [2, 2], ["throw", 4, 2, 3, 2], "dissolve"],
@@ -90,6 +91,7 @@ func _run() -> void:
 	await process_frame
 	root.get_node("GameState").save_path = "res://../build/death-progress.save"
 	create_timer(240).timeout.connect(func() -> void: quit(1))
+	root.get_node("GameState").wipe()
 	root.size = Vector2i(360, 800)
 	await process_frame
 
@@ -118,6 +120,14 @@ func _run() -> void:
 		check(scene.player_node.visible and scene.player_sprite.modulate.a > 0.2
 			and is_equal_approx(absf(scene.player_sprite.scale.y), absf(scene.player_scale.y)),
 			"%s: Inky steht wieder ganz da" % name)
+		# Das erste Auflösen überhaupt bringt die Karte „Das letzte Stück“,
+		# egal in welchem Raum; das zweite (Sauger) nicht mehr.
+		if name == "aufloesen":
+			for i in 30:
+				await process_frame
+			check(scene.hud.notes_visible(), "aufloesen: Karte 'Das letzte Stück' erscheint nach dem ersten Auflösen")
+		if name == "sauger":
+			check(not scene.hud.notes_visible(), "sauger: beim zweiten Auflösen keine Karte mehr")
 		await key(KEY_Z)
 		check(scene.state.key() == before, "%s: Undo stellt den Zustand vor dem Tod wieder her" % name)
 

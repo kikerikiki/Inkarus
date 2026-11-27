@@ -1,6 +1,7 @@
 # name: Schiebeblöcke 2
 # par: 1
 # ink: 1
+# trap: 6,2
 ##########
 #......#.#
 #P.B.S.DE#

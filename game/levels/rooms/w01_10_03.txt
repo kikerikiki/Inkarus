@@ -1,6 +1,7 @@
 # name: Fundstücke 3
 # par: 1
 # ink: 2
+# trap: 2,3
 ##########
 ######R###
 ######P###

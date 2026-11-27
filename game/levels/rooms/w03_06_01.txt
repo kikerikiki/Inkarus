@@ -2,6 +2,7 @@
 # par: 2
 # ink: 2
 # note: zahnluecke
+# trap: 3,3
 ########
 #..E...#
 ####...#

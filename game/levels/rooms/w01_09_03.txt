@@ -1,6 +1,7 @@
 # name: Markierte Stellen 3
 # par: 2
 # ink: 2
+# trap: 2,1
 ##########
 #S....o.E#
 ###~##.###

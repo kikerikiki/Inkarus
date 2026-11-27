@@ -3,6 +3,7 @@
 # ink: 2
 # wet: forever
 # note: dauernass
+# trap: 2,4
 ##########
 ######l###
 ######..E#

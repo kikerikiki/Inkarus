@@ -1,6 +1,7 @@
 # name: Leitern 3
 # par: 1
 # ink: 1
+# trap: 4,4
 ########
 #...####
 #H.P####

@@ -122,7 +122,13 @@ spikes = lvl("""
 #S^.E#
 ######
 """)
-check("- Dornen seitlich betreten toetet nicht (nur Hineinfallen)", alive(run(spikes, [R])))
+check("+ Dornen seitlich betreten toetet", dead(run(spikes, [R])))
+check("- ein Echo auf den Dornen... gibt es nicht: der Wurf geht verloren, Dornen bleiben toedlich",
+      dead(run(lvl("""
+######
+#S^.E#
+######
+""", ink=2), [("t", (2, 1)), R])))
 check("- Presse unten (ungerader Takt) ist fest: Schritt ungueltig, kein Tod", run(press, [R, R]) is None)
 check("- die Loesungssuche liefert nie einen toten Zustand",
       all(not n[DEAD] for d in (puddle, eraser, zone, press, pit)

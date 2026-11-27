@@ -383,8 +383,14 @@ static func rule_labels(d: PuzzleLevelData) -> PackedStringArray:
 		out.append("trocknet nach %d" % d.wet_actions)
 	return out
 
-func _show_notes() -> void:
+## Merker im Spielstand: Inky hat sich schon einmal aufgelöst.
+const DISSOLVED_FLAG := "_aufgeloest"
+
+func _show_notes(extra := PackedStringArray()) -> void:
 	var ids := PackedStringArray(data.notes)
+	for id in extra:
+		if not ids.has(id):
+			ids.append(id)
 	for id in rule_notes(data):
 		if not ids.has(id):
 			ids.append(id)
@@ -481,6 +487,12 @@ func undo() -> void:
 ## Vom Animator nach der Todesanimation: nur der aktuelle Raum beginnt neu.
 func on_death() -> void:
 	_reset_room()
+	# Das erste Auflösen überhaupt: Die Karte „Das letzte Stück“ kommt noch
+	# einmal, egal in welchem Raum (Regie zu Runde 6, Phase 1).
+	if anim.last_death == "dissolve" and not GameState.note_seen(DISSOLVED_FLAG):
+		GameState.mark_note(DISSOLVED_FLAG)
+		_show_notes(PackedStringArray(["letztes"]))
+		return
 	# Im Einführungsraum einer Sache gestorben: die Karte kommt noch einmal.
 	if not (data.notes.is_empty() and rule_notes(data).is_empty()):
 		_show_notes()

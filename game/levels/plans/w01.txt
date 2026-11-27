@@ -86,13 +86,13 @@
 ##########
 == w01_04 | Platte und Tür | normal
 -- Die Tür bleibt nur offen, solange etwas auf der Platte steht.
-@ par 1 ink 2 note platte
+@ par 1 ink 2 note platte trap 4,2
 #########
 #....#..#
 #S.P.D.E#
 #########
 -- Diesmal soll der Boden aufgehen: die Platte öffnet die Falltür unter dir.
-@ par 1 ink 1
+@ par 1 ink 1 trap 4,3
 #########
 #......*#
 #......##
@@ -102,7 +102,7 @@
 ####E####
 #########
 -- Lass dein Echo durch die Falltür fallen: die zweite Platte liegt darunter.
-@ par 1 ink 1
+@ par 1 ink 1 trap 4,1
 #########
 #SP...F.#
 ####D##.#
@@ -110,7 +110,7 @@
 #########
 == w01_05 | Pfützen | normal
 -- Tinte füllt die Pfütze, und dort bleibt sie.
-@ par 1 ink 2 note pfuetze demo 3,3
+@ par 1 ink 2 note pfuetze demo 3,3 trap 2,1
 #######
 #S.####
 ##.####
@@ -118,7 +118,7 @@
 ###~###
 #######
 -- Nicht füllen: über die Pfütze hinweg, dann holst du das Echo nach.
-@ par 1 ink 2
+@ par 1 ink 2 trap 3,3
 ##########
 #.......E#
 #..##...##
@@ -126,7 +126,7 @@
 ####~#####
 ##########
 -- Das Echo von der Platte ist das einzige, das die Pfütze füllen kann.
-@ par 1 ink 1
+@ par 1 ink 1 trap 4,4
 ##########
 #####....#
 #####....#
@@ -136,7 +136,7 @@
 ##########
 == w01_06 | Radiergummi | normal
 -- Der Radiergummi löscht, was hineinfällt: sieh zu und halte Abstand.
-@ par 1 ink 2 note radierer demo 1,1
+@ par 1 ink 2 note radierer demo 1,1 trap 6,3
 #########
 #......E#
 #......##
@@ -145,7 +145,7 @@
 #x#######
 #########
 -- Über dem Radiergummi hält keine Tinte: die Stufe steht davor, der Weg führt obenherum.
-@ par 1 ink 2
+@ par 1 ink 2 trap 2,3
 ########
 #......#
 #..##E.#
@@ -154,7 +154,7 @@
 ###xx###
 ########
 -- Über den Radiergummi kommt nichts: diesmal führt der Weg untendurch.
-@ par 1 ink 2
+@ par 1 ink 2 trap 2,3
 ##########
 #........#
 #......*.#
@@ -165,7 +165,7 @@
 ##########
 == w01_07 | Leitern | normal
 -- Die Leiter hängt zu hoch: ein Echo ist die fehlende Sprosse.
-@ par 1 ink 2 note leiter
+@ par 1 ink 2 note leiter trap 4,5
 ########
 #...HE##
 #...H###
@@ -174,7 +174,7 @@
 #S.....#
 ########
 -- Die Leiter bringt dich hinauf, aber nicht hinüber.
-@ par 1 ink 2
+@ par 1 ink 2 trap 2,7
 #######
 #H..E.#
 #H.####
@@ -185,7 +185,7 @@
 #S#####
 #######
 -- Die Platte liegt oben, die Tür unten: wirf von der Leiter.
-@ par 1 ink 1
+@ par 1 ink 1 trap 4,4
 ########
 #...####
 #H.P####
@@ -194,7 +194,7 @@
 ########
 == w01_08 | Schiebeblöcke | normal
 -- Der Block füllt die Grube, das Echo bleibt dir für die Stufe.
-@ par 1 ink 2 note block
+@ par 1 ink 2 note block trap 2,3
 ##########
 ######..E#
 ######..##
@@ -203,14 +203,14 @@
 #####.####
 ##########
 -- Erst die Grube füllen, sonst verschluckt sie den Block.
-@ par 1 ink 1
+@ par 1 ink 1 trap 6,2
 ##########
 #......#.#
 #P.B.S.DE#
 ##.#######
 ##########
 -- Der Block ist die untere Hälfte des Turms.
-@ par 2 ink 2
+@ par 2 ink 2 trap 5,4
 #########
 #.*.....#
 #E......#
@@ -220,7 +220,7 @@
 #########
 == w01_09 | Markierte Stellen | normal
 -- Tinte hält hier nur an den markierten Stellen.
-@ par 1 ink 1 note punkte
+@ par 1 ink 1 note punkte trap 2,4
 #########
 #..###..#
 #E.###..#
@@ -228,7 +228,7 @@
 ##o.S..o#
 #########
 -- Der Punkt hängt über dem Schacht: wirf von oben, bevor du springst.
-@ par 1 ink 1
+@ par 1 ink 1 trap 3,1
 #######
 #S.o###
 ###.###
@@ -238,7 +238,7 @@
 ###.###
 #######
 -- Auch ohne Punkt nimmt die Pfütze Tinte immer an.
-@ par 2 ink 2
+@ par 2 ink 2 trap 2,1
 ##########
 #S....o.E#
 ###~##.###
@@ -246,14 +246,14 @@
 ##########
 == w01_10 | Fundstücke | normal
 -- Wer in den Riss tritt, steht am anderen Riss.
-@ par 1 ink 1 note riss
+@ par 1 ink 1 note riss trap 4,1
 ##########
 #S....R#R#
 ###..###.#
 ####.###E#
 ##########
 -- Tritt auf den Zettel, tritt herunter: dann ist dort ein Loch.
-@ par 1 ink 2 note notiz
+@ par 1 ink 2 note notiz trap 2,1
 #########
 #S.######
 ##N######
@@ -262,7 +262,7 @@
 #####.###
 #########
 -- Schieb den Block durch den Riss: er landet auf der Platte, die du nicht erreichst.
-@ par 1 ink 2
+@ par 1 ink 2 trap 2,3
 ##########
 ######R###
 ######P###
@@ -272,7 +272,7 @@
 ##########
 == w01_11 | Tintenfässer | normal
 -- Zwei Echos zugleich, Tinte für eines: hol dir erst das Fass.
-@ par 2 ink 1 note fass
+@ par 2 ink 1 note fass trap 4,4
 ##########
 ###......#
 ###E.....#
@@ -281,7 +281,7 @@
 ####.#####
 ##########
 -- Die Pfütze schluckt ein Echo für immer: das Fass ersetzt es.
-@ par 2 ink 1
+@ par 2 ink 1 trap 2,1
 #########
 #S.######
 ##.######
@@ -291,7 +291,7 @@
 ###~#####
 #########
 -- Stufe, Fass, zurückholen, springen, Turm: alles in der richtigen Reihenfolge.
-@ par 2 ink 1
+@ par 2 ink 1 trap 2,5
 ##########
 #........#
 #.......E#
@@ -301,7 +301,7 @@
 ##########
 == w01_12 | Die letzte Seite | boss
 -- Zwei Kanten, zwei Echos: von oben reicht dein kurzer Arm nicht mehr zurück.
-@ par 2 ink 2 radius 2
+@ par 2 ink 2 radius 2 trap 2,5
 ##########
 #E...#####
 ####..####
@@ -310,7 +310,7 @@
 #S..######
 ##########
 -- Dein Arm ist kurz, der Riss nicht: er trägt dein Echo auf die Platte, das zweite wird hinter der Tür zur Stufe.
-@ par 2 ink 2 radius 2
+@ par 2 ink 2 radius 2 trap 1,2
 ##########
 ####R#####
 #R.#P#..E#
@@ -318,7 +318,7 @@
 #S...D..##
 ##########
 -- Diesmal gehst du selbst durch den Riss: nur von drüben reicht dein Arm bis über die Platte.
-@ par 1 ink 1 radius 2
+@ par 1 ink 1 radius 2 trap 2,4
 ##########
 ####....##
 ####R..P##
@@ -326,7 +326,7 @@
 #S.R..D.E#
 ##########
 -- Über die Zettel kommst du nur einmal: nimm das Fass vorher mit.
-@ par 2 ink 1 radius 2
+@ par 2 ink 1 radius 2 trap 4,3
 ##########
 #####...E#
 #i.##.*.##
@@ -335,7 +335,7 @@
 ####xxx###
 ##########
 -- Der Block fällt von oben auf die Platte, du nimmst die Leiter.
-@ par 1 ink 1 radius 2
+@ par 1 ink 1 radius 2 trap 2,5
 ##########
 #.HB..####
 #.H##.####
@@ -345,7 +345,7 @@
 ##########
 == w01_13 | Randnotizen | bonus
 -- Öffne die Tür erst, wenn du die Falltür über dem Radiergummi hinter dir hast.
-@ par 1 ink 1
+@ par 1 ink 1 trap 4,2
 #########
 #.....#.#
 #S.P..DE#
@@ -354,7 +354,7 @@
 ###xxx###
 #########
 -- Zwei Echos reichen nicht bis zur hohen Kante: schieb erst den Block hin, er ist die dritte Stufe.
-@ par 2 ink 2
+@ par 2 ink 2 trap 2,3
 ##########
 #.#....E.#
 #.##...###
@@ -362,7 +362,7 @@
 #SB....###
 ##########
 -- Unter der Leiter fehlen zwei Sprossen.
-@ par 2 ink 2
+@ par 2 ink 2 trap 4,5
 ########
 ##EH...#
 ###H...#

@@ -3,6 +3,7 @@
 # ink: 2
 # note: pfuetze
 # demo: 3,3
+# trap: 2,1
 #######
 #S.####
 ##.####

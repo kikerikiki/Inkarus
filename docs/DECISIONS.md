@@ -400,6 +400,25 @@ und genau das sagt ihre Karte. **Grund:** Seitlich tödliche Dornen machten
 acht Räume in Welt 2 unlösbar und nähmen der Mechanik ihren Witz (der Weg
 ist frei, der Sturz nicht). Die Todesart „Dornen“ gibt es über den Sturz.
 Als Frage an die Regie im Bericht zu Phase 1.
+**Von der Regie abgelehnt (Antwort auf Phase 1):** Dornen töten immer, auch
+seitlich: Was tödlich aussieht, tötet. Vier Räume wurden dadurch unlösbar
+(w02_03_01, w02_03_02, w02_07_02, w02_09_03) und mit dem kleinsten Eingriff
+repariert (`tools/dev/spike_fix.py`): Die Dornen stehen jetzt neben dem Weg
+oder hängen an Wand und Decke. Phase 3 und 4 bauen die Räume neu.
+
+### Kurvenregeln sind bis Phase 4 Warnungen
+W6, A1, A2, A5 und die Score-Vergleiche in A3 melden `WARN`, nicht `FAIL`.
+**Grund (Regie):** Sie werden am Ende von Phase 4 mit neuen Zielwerten neu
+gefasst. Alle anderen Regeln bleiben Fehler.
+
+### Die offene Presse sagt „nicht drunter“
+Offen hängt der Stempel sichtbar oben, die Zelle darunter ist rot schraffiert
+mit Pfeilen nach unten. **Grund (Regie):** Die Presse war für Inky nie
+passierbar; die Zeichnung muss das sagen. Kandidat zum Streichen in Phase 3.
+
+### „Das letzte Stück“ kommt nach dem ersten Auflösen wieder
+Beim ersten Auflösen überhaupt (Merker `_aufgeloest` im Spielstand) zeigt
+`on_death` die Karte noch einmal, egal in welchem Raum.
 
 ### Presse und Lichtfalle: unten fest, oben tödlich
 Bei ungeradem Takt ist der Stempel unten und die Zelle fest; der Schritt

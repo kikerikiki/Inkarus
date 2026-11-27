@@ -3,6 +3,7 @@
 # ink: 2
 # note: radierer
 # demo: 1,1
+# trap: 6,3
 #########
 #......E#
 #......##

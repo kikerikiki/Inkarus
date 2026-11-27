@@ -53,18 +53,18 @@
 ######.###
 ##########
 == w02_03 | Dornen | normal
--- Durch Dornen läufst du hindurch, aber nichts darf hineinfallen.
-@ par 1 ink 2 note spikes demo 3,1
+-- Dornen töten, auch von der Seite. Bau deine Stufe auf der anderen Seite.
+@ par 1 ink 2 note spikes demo 1,1
 #########
 #......E#
-#.*....##
-#S.^^..##
+#...*..##
+#^^S...##
 #########
--- Der Brocken versperrt den Gang: stoß ihn in die Dornen, sie zerbrechen ihn.
+-- Der Brocken versperrt den Gang: stoß ihn in den Schacht. Vor dem Ausgang hängen Dornen, komm von unten.
 @ par 1 ink 1
 ##########
-#S.O^.####
-#####..E##
+#S.O..####
+#####.^E##
 #####..###
 #####..###
 ##########
@@ -79,7 +79,7 @@
 ##########
 == w02_04 | Wüstenwind | normal
 -- Der Wind trägt jeden Wurf eine Zelle weiter: ziele davor.
-@ par 1 ink 2 wind 1 note wind
+@ par 1 ink 2 wind 1 note wind trap 4,2
 ########
 #.....E#
 #S....##
@@ -87,14 +87,14 @@
 ####.###
 ########
 -- Gegenwind: stell dich selbst in den Weg, dann bleibt das Echo, wo du es hinwirfst.
-@ par 1 ink 2 wind -1
+@ par 1 ink 2 wind -1 trap 4,3
 #########
 ####...E#
 ####*..##
 #S.....##
 #########
 -- Der Wind entscheidet, welches Sandfeld sich füllt.
-@ par 2 ink 2 wind 1
+@ par 2 ink 2 wind 1 trap 4,1
 #########
 #S.....E#
 ###aa####
@@ -103,7 +103,7 @@
 #########
 == w02_05 | Waage | normal
 -- Ein Echo auf der einen Schale hebt die andere, und dich mit ihr.
-@ par 1 ink 1 note waage
+@ par 1 ink 1 note waage trap 4,3
 ##########
 #........#
 #....##..#
@@ -111,7 +111,7 @@
 ##<#>#####
 ##########
 -- Diesmal bist du das Gewicht: deine Schale sinkt und bringt dich nach unten.
-@ par 1 ink 1
+@ par 1 ink 1 trap 7,2
 #########
 #..*....#
 #...S...#
@@ -122,7 +122,7 @@
 ###.#####
 #########
 -- Der Brocken ist das Gewicht: er bleibt in der gesenkten Schale liegen.
-@ par 1 ink 1
+@ par 1 ink 1 trap 2,2
 ##########
 ####....E#
 #SO...#.##
@@ -130,7 +130,7 @@
 ##########
 == w02_06 | Geröll | normal
 -- Zwei Echos reichen nicht bis zur hohen Kante: roll erst den Brocken hin, er ist die dritte Stufe.
-@ par 2 ink 2
+@ par 2 ink 2 trap 3,3
 #########
 ###...E.#
 ###...###
@@ -138,7 +138,7 @@
 #S.O..###
 #########
 -- Der Brocken steht im Weg: lass ihn im Sand versinken, bevor du den Sand füllst.
-@ par 1 ink 1
+@ par 1 ink 1 trap 2,1
 ##########
 #S.O....E#
 ####a#####
@@ -146,7 +146,7 @@
 ####.#####
 ##########
 -- Der Brocken liegt oben: nur er erreicht die Platte unter dem Überhang.
-@ par 1 ink 1
+@ par 1 ink 1 trap 3,4
 ##########
 ###.HO...#
 ###.H##..#
@@ -155,22 +155,22 @@
 ##########
 == w02_07 | Flugsand | normal
 -- Rückenwind: ziele vor die Schale, damit das Echo auf ihr landet.
-@ par 1 ink 1 wind 1
+@ par 1 ink 1 wind 1 trap 4,3
 ##########
 ###....E.#
 ###....###
 #S.....###
 ###<##>###
 ##########
--- Gegenwind über Dornen: stell dich hinein, dann hält dein Echo stand.
-@ par 1 ink 1 wind -1
+-- Gegenwind an einer Dornenwand: ein Echo, das der Wind hineinträgt, ist verloren.
+@ par 1 ink 1 wind -1 trap 4,3
 ##########
-######..E#
-######..##
-#S...^^.##
+######^.E#
+######^.##
+#S......##
 ##########
 -- Der Wind weht das erste Echo in die Mulde: stell dich hinein, dann bleibt das zweite stehen.
-@ par 2 ink 2 wind 1
+@ par 2 ink 2 wind 1 trap 3,4
 #######
 #.....#
 #E....#
@@ -180,7 +180,7 @@
 #######
 == w02_08 | Gleichgewicht | normal
 -- Die gehobene Schale ist die fehlende Sprosse unter der Leiter.
-@ par 1 ink 1
+@ par 1 ink 1 trap 4,4
 #########
 ####.HE##
 ####.H###
@@ -189,13 +189,13 @@
 ###<#>###
 #########
 -- Die Schale versperrt den Gang: beschwere die andere, dann gehst du darunter hindurch.
-@ par 1 ink 1
+@ par 1 ink 1 trap 4,1
 #########
 #S...>.E#
 ##<######
 #########
 -- Ein Echo als Gewicht, ein zweites als Stufe: von oben reicht dein Arm nicht zurück.
-@ par 2 ink 2
+@ par 2 ink 2 trap 4,5
 ##########
 #.......E#
 #....*..##
@@ -206,33 +206,33 @@
 ##########
 == w02_09 | Oase | normal
 -- Die Pfütze füllst du, durch den Sand fällst du: jedes Loch will etwas anderes.
-@ par 1 ink 1
+@ par 1 ink 1 trap 2,1
 #######
 #S....#
 ###~#a#
 #E....#
 #######
 -- Von der Leiter aus trägt der Wind dein Echo in die Pfütze.
-@ par 1 ink 1 wind 1
+@ par 1 ink 1 wind 1 trap 2,3
 #########
 #SH######
 ##H######
 #.H....E#
 ####~####
 #########
--- Durch die Dornen kommst du, über die Pfütze nicht: füllen, dann erst die Stufe.
-@ par 2 ink 2
+-- Vor dem Ausgang hängen Dornen, davor liegt die Pfütze: füllen, dann die Stufe von unten.
+@ par 2 ink 2 trap 2,1
 ########
-#S.^^..#
+#S.....#
 ######.#
-#E.....#
+#E^^...#
 ##..*..#
 ##.....#
 ####~###
 ########
 == w02_10 | Karawane | normal
 -- Unter dem Sand ist Platz für ein Echo: so kommst du hindurch und holst es wieder.
-@ par 1 ink 2
+@ par 1 ink 2 trap 2,4
 #########
 ######HE#
 ######H##
@@ -242,14 +242,14 @@
 ####.####
 #########
 -- Rückenwind über die Platte hinweg: von hinten trägt der Wind dein Echo zurück auf sie.
-@ par 1 ink 1 wind 1
+@ par 1 ink 1 wind 1 trap 1,2
 ##########
 #.....####
 #..P.#.*.#
 #S.#.D..E#
 ##########
 -- Ein Echo hebt dich auf den Sims, das zweite bleibt für die Pfütze dort oben.
-@ par 2 ink 2
+@ par 2 ink 2 trap 4,3
 ##########
 ####....E#
 #....#~###
@@ -258,7 +258,7 @@
 ##########
 == w02_11 | Fata Morgana | normal
 -- Wer den Sand füllt, dem fehlt unten ein Echo: der Turm steht dort in einem Loch.
-@ par 2 ink 2
+@ par 2 ink 2 trap 3,1
 ##########
 #S..######
 ###a######
@@ -268,7 +268,7 @@
 ######.###
 ##########
 -- Die Wand ist nur Sand: geh hindurch, und wirf nichts hinein.
-@ par 1 ink 2
+@ par 1 ink 2 trap 3,2
 #########
 #S.######
 ##.a...E#
@@ -276,7 +276,7 @@
 ##.a.####
 #########
 -- Drei Löcher im Boden: eines tötet, eines führt in die Dornen, eines ist der Weg.
-@ par 2 ink 2
+@ par 2 ink 2 trap 3,1
 ##########
 #S.......#
 ###~#a#a##
@@ -284,7 +284,7 @@
 ##########
 == w02_12 | Der Sandsturm | boss
 -- Gegenwind: wirf über den Sand hinaus, und stell dich für die Stufe selbst in den Wind.
-@ par 2 ink 2 wind -1
+@ par 2 ink 2 wind -1 trap 4,3
 ##########
 #..###..E#
 #..###..##
@@ -294,7 +294,7 @@
 ##.#######
 ##########
 -- Der Wind verlängert deinen Arm: über die Pfützen hinweg bis auf die Platte, und unten wartet noch eine Stufe.
-@ par 2 ink 2 wind 1
+@ par 2 ink 2 wind 1 trap 4,1
 ##########
 #S......P#
 ###D#~~~##
@@ -304,7 +304,7 @@
 ###..#####
 ##########
 -- Eine Treppe gegen den Wind: jede Stufe hält nur, wenn hinter ihr schon etwas steht.
-@ par 3 ink 3 wind 1
+@ par 3 ink 3 wind 1 trap 5,4
 ##########
 #E..######
 ##..######
@@ -312,7 +312,7 @@
 ##......S#
 ##########
 -- Die eine Schale hängt tief im Brunnen: lass dein Echo hineinfallen.
-@ par 1 ink 1 wind -1
+@ par 1 ink 1 wind -1 trap 5,3
 ##########
 #.......E#
 #..*..####
@@ -322,7 +322,7 @@
 #<########
 ##########
 -- Brocken, Schale, Leiter, Sand: der Wind hält dein Echo an der Leiter fest.
-@ par 1 ink 1 wind -1
+@ par 1 ink 1 wind -1 trap 3,3
 ##########
 ###..H..E#
 ###..Ha###
@@ -332,7 +332,7 @@
 ##########
 == w02_13 | Spuren im Sand | bonus
 -- Stoß den Brocken nie in die Dornen: steig über ihn hinweg und schieb von der anderen Seite.
-@ par 1 ink 1
+@ par 1 ink 1 trap 6,2
 ##########
 #.....####
 #^.O.S..E#
@@ -341,7 +341,7 @@
 #######.##
 ##########
 -- Der Brocken rollt über die Platte hinweg: stell ihm vorher ein Echo in den Weg.
-@ par 1 ink 1
+@ par 1 ink 1 trap 6,1
 ##########
 #......S.#
 #.####.###
@@ -350,7 +350,7 @@
 ###.E#####
 ##########
 -- Fülle den Sand, bevor du den Block darüberschiebst: er muss bis auf die Platte.
-@ par 1 ink 1
+@ par 1 ink 1 trap 4,2
 #########
 #.#.*...#
 #EDS.B.P#

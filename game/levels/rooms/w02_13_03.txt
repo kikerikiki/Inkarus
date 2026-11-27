@@ -1,6 +1,7 @@
 # name: Spuren im Sand 3
 # par: 1
 # ink: 1
+# trap: 4,2
 #########
 #.#.*...#
 #EDS.B.P#

@@ -157,7 +157,7 @@ import os  # noqa: E402
 _HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE_PATH = os.path.join(_HERE, ".rooms_cache.json")
 # Bei jeder Aenderung an Regeln oder Kennzahlen erhoehen: verwirft den Cache.
-CACHE_VERSION = 9
+CACHE_VERSION = 10
 _cache = None
 
 
@@ -209,7 +209,10 @@ def room_metrics(path: str) -> dict:
     """
     import solver
     text = open(path, encoding="utf-8").read()
-    key = hashlib.sha1(text.encode("utf-8")).hexdigest()
+    # Der trap-Eintrag aendert keine Kennzahl dieses Caches (first_move_trap
+    # misst check_challenge): Er zaehlt nicht zum Schluessel.
+    keyed = "".join(ln for ln in text.splitlines(True) if not ln.startswith("# trap:"))
+    key = hashlib.sha1(keyed.encode("utf-8")).hexdigest()
     cache = _load_cache()
     if key in cache:
         return dict(cache[key], id=os.path.basename(path)[:-4])

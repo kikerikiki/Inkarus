@@ -1,6 +1,7 @@
 # name: Kleckse 2
 # par: 1
 # ink: 1
+# trap: 3,1
 ##########
 #.....####
 #SB...P###

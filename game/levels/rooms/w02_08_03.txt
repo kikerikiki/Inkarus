@@ -1,6 +1,7 @@
 # name: Gleichgewicht 3
 # par: 2
 # ink: 2
+# trap: 4,5
 ##########
 #.......E#
 #....*..##

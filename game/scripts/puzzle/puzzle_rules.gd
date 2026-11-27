@@ -180,7 +180,8 @@ static func is_lethal_for_player(data: PuzzleLevelData, s: PuzzleState, cell: Ve
 ## (ungefüllte Pfütze, Radiergummi, Sperrzone) oder in den Fresser LÄUFT,
 ## stirbt dort. Dornen bleiben seitlich passierbar (tödlich nur im Fall).
 static func walk_kills(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> bool:
-	if is_lethal_for_player(data, s, cell):
+	# Dornen töten immer, auch seitlich: was tödlich aussieht, tötet.
+	if data.at(cell) == "^" or is_lethal_for_player(data, s, cell):
 		return true
 	for e: Array in s.eaters:
 		if e[0] == cell:

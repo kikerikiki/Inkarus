@@ -91,7 +91,7 @@ beiden Zuständen.
 | `R` | Rift-Paar | Wer eine Rift-Zelle betritt oder hineinfällt, erscheint an der Partner-Rift (genau 2 pro Level) |
 | `N` | Sticky Note | Feste Plattform, trägt den Player genau einmal: verlässt er sie, verschwindet sie |
 | `a` | Sand | Trägt nichts — alles fällt hindurch; versunkene Tinte macht die Zelle zu festem Boden |
-| `^` | Spikes | Seitlich passierbar, aber tödlich für alles, was hineinfällt |
+| `^` | Spikes | Tödlich für Inky, auch seitlich betreten (Runde 6). Echos, Blöcke und Brocken, die hineingeworfen werden oder hineinfallen, gehen verloren |
 | `c` | Kaffeefleck | Geworfene/fallende Tinte bleibt hier kleben, statt zu fallen |
 | `l` | Lampe | Im Lichtkegel (senkrecht unter der Lampe bis zum ersten Hindernis) trocknet ein nasses Echo sofort |
 | `[` `]` | Förderband | Objekte AUF dem Band rutschen nach jeder Player-Aktion eine Zelle in Pfeilrichtung |

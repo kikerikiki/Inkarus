@@ -1,6 +1,7 @@
 # name: Eselsohren 1
 # par: 2
 # ink: 2
+# trap: 4,3
 #########
 #.#...E.#
 #.#..####

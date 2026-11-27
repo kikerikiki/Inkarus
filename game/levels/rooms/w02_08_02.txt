@@ -1,6 +1,7 @@
 # name: Gleichgewicht 2
 # par: 1
 # ink: 1
+# trap: 4,1
 #########
 #S...>.E#
 ##<######

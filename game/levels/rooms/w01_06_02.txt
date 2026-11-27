@@ -1,6 +1,7 @@
 # name: Radiergummi 2
 # par: 1
 # ink: 2
+# trap: 2,3
 ########
 #......#
 #..##E.#

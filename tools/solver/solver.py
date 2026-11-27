@@ -363,8 +363,9 @@ def is_lethal_for_player(d: Level, w: W, cell):
 def walk_kills(d: Level, w: W, cell):
     """Runde 6, R1: Toedliches ist betretbar. Wer in eine toedliche Zelle
     (ungefuellte Pfuetze, Radiergummi, Sperrzone) oder in den Fresser LAEUFT,
-    stirbt dort. Dornen bleiben seitlich passierbar (toedlich nur im Fall)."""
-    if is_lethal_for_player(d, w, cell):
+    stirbt dort. Dornen toeten immer, auch seitlich (Regie zu Phase 1: was
+    toedlich aussieht, toetet)."""
+    if d.at(cell) == "^" or is_lethal_for_player(d, w, cell):
         return True
     for (pos, _dir) in w.eaters:
         if pos == cell:

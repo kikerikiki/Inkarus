@@ -20,6 +20,8 @@ Pro Welt
   W4  slack 0 in hoechstens 20 % der Raeume
   W5  kein Mechanik-Set oefter als 4-mal (rooms_lib.technique_set)
   W6  Schwierigkeit steigt sanft: Mittel der Level 1-4 <= 5-8 <= 9-12
+      (wie A1, A2, A5 und die Score-Vergleiche in A3 bis Ende Runde 6,
+      Phase 4 nur WARNUNG)
 Ueber alles
   G1  keine Duplikate: zwei Raeume mit weniger als 15 % abweichenden Zellen
       (auch gespiegelt) sind eines zu viel
@@ -126,6 +128,14 @@ def main() -> int:
 
     def fail(msg: str) -> None:
         problems.append(msg)
+
+    # Kurvenregeln (W6, A1, A2, A5 und die Score-Vergleiche in A3) sind bis
+    # zum Ende von Runde 6, Phase 4 nur Warnungen: Sie werden dort mit den
+    # neuen Zielwerten neu gefasst (Regie zu Phase 1).
+    warnings: list[str] = []
+
+    def warn(msg: str) -> None:
+        warnings.append(msg)
 
     import json
     for note in json.load(open(NOTES_JSON, encoding="utf-8"))["notes"]:
@@ -250,7 +260,7 @@ def main() -> int:
             thirds.append(sum(vals) / len(vals) if vals else None)
         have = [t for t in thirds if t is not None]
         if any(b < a for a, b in zip(have, have[1:])):
-            fail(f"Welt {w}: W6 Schwierigkeit faellt: Drittel-Mittel "
+            warn(f"Welt {w}: W6 Schwierigkeit faellt: Drittel-Mittel "
                  + ", ".join(f"{t:.1f}" for t in have))
 
     # G1: Duplikate ueber alle Raeume
@@ -346,13 +356,13 @@ def main() -> int:
                 b = boss[0]
                 for lid in ids:
                     if lid != b and means[lid] >= means[b]:
-                        fail(f"A1 {b} (Mittel {means[b]:.1f}) ist nicht das schwerste Level "
+                        warn(f"A1 {b} (Mittel {means[b]:.1f}) ist nicht das schwerste Level "
                              f"von Welt {w}: {lid} hat {means[lid]:.1f}")
             if bonus and boss:
                 bo = bonus[0]
                 for lid in normal:
                     if means[lid] >= means[bo]:
-                        fail(f"A5 Bonuslevel {bo} (Mittel {means[bo]:.1f}) liegt nicht ueber "
+                        warn(f"A5 Bonuslevel {bo} (Mittel {means[bo]:.1f}) liegt nicht ueber "
                              f"{lid} ({means[lid]:.1f})")
         last = max({k[0] for k in kind.values()})
         finale = [lid for lid in means if kind[lid] == (last, "boss")]
@@ -360,7 +370,7 @@ def main() -> int:
             f = finale[0]
             for lid in means:
                 if lid != f and means[lid] >= means[f]:
-                    fail(f"A2 Finale {f} (Mittel {means[f]:.1f}) ist nicht das schwerste Level "
+                    warn(f"A2 Finale {f} (Mittel {means[f]:.1f}) ist nicht das schwerste Level "
                          f"des Spiels: {lid} hat {means[lid]:.1f}")
             world_scores = [x[4]["score"] for x in rooms
                             if x[0].world == last and not x[4]["error"] and x[4]["solvable"]]
@@ -368,11 +378,11 @@ def main() -> int:
             frs = sorted(by_level[f])
             for (i, rid, text, r) in frs:
                 if r["score"] < median:
-                    fail(f"A3 {rid} (Score {r['score']}) ist leichter als der mittlere Raum "
+                    warn(f"A3 {rid} (Score {r['score']}) ist leichter als der mittlere Raum "
                          f"von Welt {last} ({median:.0f})")
             top = max(x[3]["score"] for x in frs)
             if frs[-1][3]["score"] < top:
-                fail(f"A3 {frs[-1][1]} ist nicht der schwerste Raum des Finales "
+                warn(f"A3 {frs[-1][1]} ist nicht der schwerste Raum des Finales "
                      f"({frs[-1][3]['score']} gegen {top})")
             if sum(1 for x in frs if x[3]["slack"] == 0) > 2:
                 fail(f"A3 {f}: mehr als 2 Raeume mit slack 0")
@@ -434,9 +444,12 @@ def main() -> int:
         for w in sorted(world_means):
             print(f"Welt {w}: Mittel {world_means[w]:.1f}")
 
+    for p in warnings:
+        print("WARN", p)
     for p in problems:
         print("FAIL", p)
-    print(f"{len(manifests)} Level, {len(rooms)} Raeume, {len(problems)} Fehler"
+    print(f"{len(manifests)} Level, {len(rooms)} Raeume, {len(problems)} Fehler, "
+          f"{len(warnings)} Warnungen"
           + (" (PARTIAL: Vollstaendigkeit nicht geprueft)" if partial else ""))
     return 1 if problems else 0
 

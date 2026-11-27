@@ -1,6 +1,7 @@
 # name: Fata Morgana 1
 # par: 2
 # ink: 2
+# trap: 3,1
 ##########
 #S..######
 ###a######

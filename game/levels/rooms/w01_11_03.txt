@@ -1,6 +1,7 @@
 # name: Tintenfässer 3
 # par: 2
 # ink: 1
+# trap: 2,5
 ##########
 #........#
 #.......E#

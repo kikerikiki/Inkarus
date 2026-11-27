@@ -1,6 +1,7 @@
 # name: Schiebeblöcke 3
 # par: 2
 # ink: 2
+# trap: 5,4
 #########
 #.*.....#
 #E......#

@@ -127,12 +127,27 @@ func _draw() -> void:
 			# bringt, und niemand muss zählen.
 			var box := Rect2(5, 5, cs - 10, cs - 10)
 			if _open:
-				_dashed_rect(box, Color(DANGER, 0.9), 3.0)
+				# Offen heißt nicht frei: Der Stempel hängt sichtbar oben,
+				# darunter ist die Zelle rot schraffiert (Runde 6: nicht
+				# drunter, der nächste Schritt hinein zerdrückt).
+				var head := Rect2(5, 3, cs - 10, cs * 0.26)
+				draw_rect(head, Color(ink, 0.92))
+				draw_line(Vector2(cs * 0.5, 0), Vector2(cs * 0.5, 4), ink, 6.0)
+				var zone := Rect2(5, head.end.y + 3, cs - 10, cs - head.end.y - 8)
+				draw_rect(zone, Color(DANGER, 0.12))
+				var step := cs * 0.16
+				var k := -zone.size.y
+				while k < zone.size.x:
+					var a := Vector2(zone.position.x + maxf(k, 0.0), zone.position.y + maxf(-k, 0.0))
+					var e := minf(zone.size.x - maxf(k, 0.0), zone.size.y - maxf(-k, 0.0))
+					draw_line(a, a + Vector2(e, e), Color(DANGER, 0.55), 2.0, true)
+					k += step
+				_dashed_rect(zone, Color(DANGER, 0.9), 3.0)
 				for i in 2:
-					var y0 := cs * (0.36 + 0.2 * float(i))
+					var y0 := zone.position.y + zone.size.y * (0.18 + 0.36 * float(i))
 					draw_polyline(PackedVector2Array([Vector2(cs * 0.34, y0),
 						Vector2(cs * 0.5, y0 + cs * 0.14), Vector2(cs * 0.66, y0)]),
-						Color(DANGER, 0.9), 3.0, true)
+						Color(DANGER, 1.0), 4.0, true)
 			else:
 				draw_rect(box, Color(ink, 0.92))
 				draw_polyline(PackedVector2Array([Vector2(cs * 0.36, cs * 0.56),

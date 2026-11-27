@@ -169,8 +169,8 @@ Tropfen: Raum 2 (kostet 2 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Durch Dornen läufst du hindurch, aber nichts darf hineinfallen. | 1 | 7 | spikes |
-| 2 | Der Brocken versperrt den Gang: stoß ihn in die Dornen, sie zerbrechen ihn. | 1 | 7 | boulder, spikes |
+| 1 | Dornen töten, auch von der Seite. Bau deine Stufe auf der anderen Seite. | 1 | 5 | spikes |
+| 2 | Der Brocken versperrt den Gang: stoß ihn in den Schacht. Vor dem Ausgang hängen Dornen, komm von unten. | 1 | 7 | boulder, spikes |
 | 3 | Zwei Sandfelder: unter dem einen warten Dornen, das andere ist der Weg nach unten. | 2 | 8 | mehrfach, sand, spikes |
 
 Tropfen: Raum 1 (kostet 2 Aktionen mehr).
@@ -210,7 +210,7 @@ Tropfen: Raum 1 (kostet 2 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Rückenwind: ziele vor die Schale, damit das Echo auf ihr landet. | 1 | 7 | waage, wind |
-| 2 | Gegenwind über Dornen: stell dich hinein, dann hält dein Echo stand. | 1 | 8 | spikes, wind |
+| 2 | Gegenwind an einer Dornenwand: ein Echo, das der Wind hineinträgt, ist verloren. | 1 | 8 | spikes, wind |
 | 3 | Der Wind weht das erste Echo in die Mulde: stell dich hinein, dann bleibt das zweite stehen. | 2 | 5 | mehrfach, wind |
 
 Tropfen: Raum 3 (kostet 4 Aktionen mehr).
@@ -231,7 +231,7 @@ Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 |---|---|---|---|---|
 | 1 | Die Pfütze füllst du, durch den Sand fällst du: jedes Loch will etwas anderes. | 1 | 9 | pfuetze, sand |
 | 2 | Von der Leiter aus trägt der Wind dein Echo in die Pfütze. | 1 | 9 | leiter, pfuetze, wind |
-| 3 | Durch die Dornen kommst du, über die Pfütze nicht: füllen, dann erst die Stufe. | 2 | 12 | mehrfach, pfuetze, spikes |
+| 3 | Vor dem Ausgang hängen Dornen, davor liegt die Pfütze: füllen, dann die Stufe von unten. | 2 | 12 | mehrfach, pfuetze, spikes |
 
 Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 

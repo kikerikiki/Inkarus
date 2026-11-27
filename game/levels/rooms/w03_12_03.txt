@@ -2,6 +2,7 @@
 # par: 2
 # ink: 2
 # wet: forever
+# trap: 2,4
 ##########
 ###l###l##
 ###o###.E#

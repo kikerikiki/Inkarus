@@ -107,8 +107,7 @@ Gestenentscheidung und Nachweise: [GESTURE_TEST.md](GESTURE_TEST.md).
 (Zielzelle fest, Kopffreiheit). Fallen beliebig tief, ohne Schaden. Kein
 Sprung über Lücken. **Tödliche Zellen sind begehbar und töten** (Runde 6,
 R1): ungefüllte Pfütze, Radiergummi, Sperrzone, der Tintenfresser, die
-Presse und die Lichtfalle im Stempeltakt. Dornen bleiben seitlich
-passierbar und töten nur, was hineinfällt. Die Wegsuche führt nie DURCH
+Presse und die Lichtfalle im Stempeltakt, Dornen (auch seitlich). Die Wegsuche führt nie DURCH
 Tödliches: Ein Tipp auf eine sichere Zelle, die nur über den Tod erreichbar
 wäre, tut nichts („Kein sicherer Weg“). Nur ein Tipp direkt AUF die tödliche
 Zelle (oder ein Tastenschritt) geht hinein; steht Inky nicht daneben, läuft
