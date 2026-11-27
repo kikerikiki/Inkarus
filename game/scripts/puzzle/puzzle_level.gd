@@ -601,7 +601,8 @@ func _finish_level() -> void:
 	var flags := GameState.complete_level(manifest.id, run_thrifty, run_drop)
 	level_finished.emit(flags)
 	_update_hud()
-	hud.show_level_end(level_name(), flags, kept, _has_drop, run_secret)
+	hud.show_level_end(level_name(), flags, kept, _has_drop, run_secret,
+		Story.scrap_text(manifest.id), manifest.type == "bonus")
 
 func _leave_to_map() -> void:
 	SceneFade.change_scene(WorldMap.SCENE)

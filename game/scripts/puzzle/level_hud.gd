@@ -17,7 +17,7 @@ signal leave_pressed
 const STAR_GOALS := [
 	"Level geschafft",
 	"Sparsam: in keinem Raum mehr Echos als das Ziel",
-	"Tintentropfen gefunden",
+	"Fetzen der letzten Seite gefunden",
 ]
 
 var title: Label
@@ -255,7 +255,7 @@ func close_win_overlay() -> void:
 ## `flags` = [geschafft, sparsam, Tropfen] DIESES Durchgangs, `kept` = was
 ## aus früheren Durchgängen schon gespeichert ist.
 func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
-		has_drop: bool, secret_found: bool) -> void:
+		has_drop: bool, secret_found: bool, scrap: String = "", scrap_big: bool = false) -> void:
 	if win_overlay != null:
 		return
 	var dim := ColorRect.new()
@@ -310,12 +310,18 @@ func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
 		var goal := Label.new()
 		goal.text = STAR_GOALS[i]
 		if i == 2 and not has_drop:
-			goal.text = "Kein Tintentropfen in diesem Level"
+			goal.text = "Kein Fetzen in diesem Level"
+		elif i == 2 and (earned or before) and scrap != "":
+			# Der dritte Stern trägt den Text des Fetzens (Runde 5, B1).
+			goal.name = "ScrapText"
+			goal.text = "„%s“" % scrap
+			goal.add_theme_font_size_override("font_size", 28 if scrap_big else 22)
 		elif not earned and before:
 			goal.text += " (schon geschafft)"
 		goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		goal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		goal.add_theme_font_size_override("font_size", 22)
+		if not goal.has_theme_font_size_override("font_size"):
+			goal.add_theme_font_size_override("font_size", 22)
 		goal.add_theme_color_override("font_color",
 			Color(PuzzleLevelScene.COLOR_PAPER, 1.0 if earned else 0.6))
 		goal.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

@@ -1,0 +1,189 @@
+{
+  "_hinweis": "Die Geschichte. scraps: Fetzen der herausgerissenen Seite, pro Welt 13 Texte in fester Reihenfolge (Level 1 bis 11, Abschlusslevel 12, Bonuslevel 13). order: welcher Text in welchem Level liegt (Standard: Text n in Level n); Tausche nur innerhalb einer Welt, Texte 9 bis 13 bleiben. sequences: Bildfolgen, Bilder unter textures/story/<folge>/NN.png.",
+  "scraps": {
+    "1": [
+      "Heute habe ich einen kleinen Ritter gezeichnet. Aus einem Klecks.",
+      "Er besteht nur aus Tinte. Mehr hatte ich nicht.",
+      "Wenn er etwas von sich hergibt, wird er blass. Ich mag das an ihm.",
+      "Er holt sich immer alles zurück. Fast immer.",
+      "Ich habe ihm ein Schwert gegeben. Er benutzt es nie.",
+      "Über dem Heft ist es hell. Er schaut ständig hinauf.",
+      "Vor dem Radiergummi hat er Angst. Zu Recht.",
+      "Ich wollte ihm ein Ende schreiben. Mir fiel keines ein.",
+      "Er ist nicht mein erster Ritter. Das sage ich ihm nicht.",
+      "Die letzte Seite habe ich herausgerissen. Sie war nicht für ihn.",
+      "Heute stand er am Rand der Seite und sah hinunter.",
+      "Er ist aus dem Heft geklettert. Ich habe ihn nicht aufgehalten.",
+      "Auf der Rückseite, ganz klein: Geh nicht ins Licht. Es behält dich."
+    ],
+    "2": [
+      "Die Postkarte ist von einer Reise, die ich nie gemacht habe.",
+      "Sand merkt sich nichts. Was hineinfällt, ist weg.",
+      "Hier trocknet alles schneller. Er muss sich beeilen, ohne zu rennen.",
+      "Im Sand liegt ein dunkler Fleck. Er hat die Form eines Helms.",
+      "Der erste Ritter hieß nicht Inky. Er hatte keinen Namen.",
+      "Er war schneller als dieser hier. Und ungeduldiger.",
+      "Der Wind trägt Tinte fort. Der Erste hat das nie gelernt.",
+      "Auch er hat ständig hinaufgeschaut.",
+      "Ich habe ihm gesagt, er soll warten. Zeichnungen hören nicht zu.",
+      "Die Waage kippt zu dem, der mehr hergibt.",
+      "Am Rand der Karte beginnt der Tisch. Dahinter kommt nur noch Licht.",
+      "Der Erste ist hier nicht stehen geblieben. Dieser hier schon, kurz.",
+      "Ein Fetzen mit braunem Rand: Er ist einfach losgegangen. Ich habe zugesehen."
+    ],
+    "3": [
+      "Auf dem Tisch ist alles größer als er. Auch meine Fehler.",
+      "Frische Tinte trägt nichts. Sie braucht Zeit.",
+      "Der Kaffeefleck ist von der Nacht, in der ich die Seite herausriss.",
+      "Unter der Lampe trocknet Tinte sofort. Was trocken ist, bleibt.",
+      "Bleiben klingt schön. Es heißt aber auch: nie mehr bewegen.",
+      "Die Presse ist mein Locher. Für ihn ist sie ein Gewitter.",
+      "Der Erste ist bis ganz nach oben gekommen.",
+      "Er ist ins Licht gegangen. Ganz, mit allem.",
+      "Übrig blieb ein trockener Fleck auf dem Lampenschirm. Er glänzt golden.",
+      "Darum fehlt die Seite. Ich wollte nicht, dass es noch einmal so endet.",
+      "Jetzt steht wieder einer unter der Lampe. Er ist blasser als der Erste.",
+      "Wenn er klug ist, gibt er nur ein Stück her.",
+      "Die neue letzte Seite, in seiner Schrift: Ich bin geblieben. Aber nicht ganz."
+    ]
+  },
+  "order": {
+    "1": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "2": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "3": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ]
+  },
+  "sequences": {
+    "intro": {
+      "when": "vor dem ersten Level, beim ersten Start",
+      "frames": [
+        {
+          "image": "res://textures/story/intro/01.png",
+          "describe": "Leere Heftseite, ein Tintenklecks fällt",
+          "text": "Am Anfang war ein Klecks."
+        },
+        {
+          "image": "res://textures/story/intro/02.png",
+          "describe": "Der Klecks wird zu einem kleinen Ritter",
+          "text": "Jemand machte einen Ritter daraus."
+        },
+        {
+          "image": "res://textures/story/intro/03.png",
+          "describe": "Der Ritter vor der Risskante der fehlenden Seite",
+          "text": "Seine Geschichte hatte kein Ende."
+        },
+        {
+          "image": "res://textures/story/intro/04.png",
+          "describe": "Er schaut hinauf zu einem goldenen Leuchten",
+          "text": "Aber weit oben war es hell."
+        }
+      ]
+    },
+    "welt1": {
+      "when": "nach dem Abschlusslevel von Welt 1",
+      "frames": [
+        {
+          "image": "res://textures/story/welt1/01.png",
+          "describe": "Inky am Rand des Hefts, Blick hinunter auf den Tisch",
+          "text": "Das Heft war zu Ende. Der Weg nicht."
+        },
+        {
+          "image": "res://textures/story/welt1/02.png",
+          "describe": "Er klettert am Lesebändchen hinab",
+          "text": ""
+        },
+        {
+          "image": "res://textures/story/welt1/03.png",
+          "describe": "Er landet auf einer Postkarte mit Wüste",
+          "text": "Unten wartete Sand."
+        }
+      ]
+    },
+    "welt2": {
+      "when": "nach dem Abschlusslevel von Welt 2",
+      "frames": [
+        {
+          "image": "res://textures/story/welt2/01.png",
+          "describe": "Ein dunkler Fleck in Helmform im Sand, Inky davor",
+          "text": "Jemand war vor ihm hier."
+        },
+        {
+          "image": "res://textures/story/welt2/02.png",
+          "describe": "Inky blickt auf, das Leuchten ist größer",
+          "text": "Das Licht war näher gekommen."
+        },
+        {
+          "image": "res://textures/story/welt2/03.png",
+          "describe": "Er betritt die Tischplatte, riesige Gegenstände",
+          "text": "Und alles andere größer."
+        }
+      ]
+    },
+    "finale": {
+      "when": "nach dem Abschlusslevel von Welt 3",
+      "frames": [
+        {
+          "image": "res://textures/story/finale/01.png",
+          "describe": "Inky unter der Lampe, am Schirm ein goldener Fleck in Ritterform",
+          "text": "Der Erste war ganz hineingegangen."
+        },
+        {
+          "image": "res://textures/story/finale/02.png",
+          "describe": "Inky wirft ein Echo ins Licht",
+          "text": "Inky gab nur ein Stück."
+        },
+        {
+          "image": "res://textures/story/finale/03.png",
+          "describe": "Das Echo trocknet zu einer beschriebenen Seite",
+          "text": "Es trocknete. Und blieb."
+        },
+        {
+          "image": "res://textures/story/finale/04.png",
+          "describe": "Inky, blass, legt die Seite ins Heft",
+          "text": "Ende. Diesmal von ihm selbst."
+        }
+      ]
+    }
+  }
+}

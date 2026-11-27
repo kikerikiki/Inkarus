@@ -246,7 +246,7 @@ func _pass() -> void:
 	check(gs.setting("skin") == "schwarz" and current_scene.info.text.contains("Noch"),
 		"Gesperrte Farbe nennt die Schwelle: " + current_scene.info.text)
 	# genug Sterne für die zweite Farbe
-	for i in 3:
+	for i in 6:
 		gs.progress["x%d" % i] = {"done": true, "thrifty": true, "drop": false}
 	change_scene_to_file("res://scenes/ui/skin_select.tscn")
 	await wait(0.2)

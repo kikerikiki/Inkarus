@@ -1200,7 +1200,7 @@ def solve(path: str, with_metrics=False) -> dict:
         "par_solver": None, "shortest": None, "min_solutions": None,
         "no_echo_solvable": None, "trap_ok": None,
         "has_drop": d.drop_cell[0] >= 0, "drop_reachable": None,
-        "drop_extra": None, "drop_par": None, "drop_len": None,
+        "drop_extra": None, "drop_why": None, "drop_par": None, "drop_len": None,
         "has_secret": d.secret_cell[0] >= 0, "secret_reachable": None,
         "secret_par": None, "secret_len": None, "ink_max": d.ink,
     }
@@ -1229,15 +1229,57 @@ def solve(path: str, with_metrics=False) -> dict:
     return result
 
 
+def placement_sets(d: Level, budget, length, goal, cap=400, max_visits=300_000):
+    """Fuer ALLE Loesungen der Laenge `length` (Budget `budget`): die Menge der
+    Zellen, an denen im Lauf der Loesung Tinte abgelegt wurde (Ruhezelle
+    jedes Wurfs, auch gefuellte Pfuetzen und Luecken). Rueckgabe: Menge von
+    frozensets; None, wenn die Aufzaehlung abgebrochen wurde."""
+    _best, dist, _n = bfs(d, budget, collect=True, goal=goal)
+    start = start_state(d)
+    found = set()
+    visits = 0
+    aborted = False
+
+    def dfs(state, depth, placed):
+        nonlocal visits, aborted
+        if aborted:
+            return
+        visits += 1
+        if visits > max_visits or len(found) > cap:
+            aborted = True
+            return
+        for action, nxt in successors(d, state, budget):
+            here = placed
+            if action[0] == "t":
+                out = throw_outcome(d, state, action[1])
+                if out is not None:
+                    here = placed | {out[1]}
+            if nxt[11]:
+                if depth + 1 == length and goal(d, nxt):
+                    found.add(frozenset(here))
+                continue
+            if depth + 1 >= length:
+                continue
+            if dist.get(key_of(nxt)) == depth + 1:
+                dfs(nxt, depth + 1, here)
+
+    if start[11]:
+        return {frozenset()} if goal(d, start) else set()
+    dfs(start, 0, frozenset())
+    return None if aborted else found
+
+
 def _solve_extras(d: Level, result: dict) -> None:
-    """Tropfen '*' und geheimer Ausgang 'X' (Runde 4, E1).
+    """Tropfen '*' und geheimer Ausgang 'X' (Runde 4, E1; verschaerft Runde 5).
 
     drop_reachable: es gibt mit dem ink des Raums eine Loesung, die den
       Tropfen einsammelt.
-    drop_extra: der Tropfen kostet gegenueber der Minimalloesung mindestens
-      ein zusaetzliches Echo (drop_par > par) oder mindestens 2 zusaetzliche
-      Aktionen (kuerzeste Tropfen-Loesung bei Budget par >= kuerzeste + 2).
-      Ein Tropfen, der auf dem Weg liegt, ist kein Fund.
+    drop_extra (Runde 5, B2): Der Tropfen ist nur dann verdient, wenn seine
+      kuerzeste Loesung MEHR ECHOS braucht als die Hauptloesung
+      (drop_par > par) ODER Tinte AN ANDEREN STELLEN ablegt als jede
+      minimale Hauptloesung. Zusaetzliche Schritte allein zaehlen nicht:
+      ein Umweg ist kein Fund.
+    drop_why: 'echos' | 'stellen' | 'umweg' — der Grund fuer drop_extra.
     secret_reachable: es gibt mit dem ink des Raums eine Loesung ueber 'X'.
     """
     par, shortest = result["par_solver"], result["shortest"]
@@ -1251,7 +1293,17 @@ def _solve_extras(d: Level, result: dict) -> None:
             result["drop_reachable"] = True
             result["drop_par"] = budget
             result["drop_len"] = length
-            result["drop_extra"] = budget > par or length >= shortest + 2
+            if budget > par:
+                result["drop_extra"] = True
+                result["drop_why"] = "echos"
+            else:
+                main_sets = placement_sets(d, par, shortest, goal_main)
+                drop_sets = placement_sets(d, budget, length, goal_drop)
+                differs = (main_sets is not None and drop_sets is not None
+                           and bool(drop_sets)
+                           and all(ds not in main_sets for ds in drop_sets))
+                result["drop_extra"] = differs
+                result["drop_why"] = "stellen" if differs else "umweg"
             break
     if result["has_secret"]:
         result["secret_reachable"] = False

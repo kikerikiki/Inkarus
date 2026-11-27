@@ -59,14 +59,23 @@ CASES = [
 ########
 """, {"solvable": True, "par_solver": 0, "drop_reachable": True,
       "drop_par": 1, "drop_extra": True}),
-    ("Tropfen im Umweg: mindestens 2 Aktionen extra", """
+    ("Tropfen im Umweg zaehlt nicht mehr (Runde 5)", """
 # par: 0
 # ink: 1
 ########
 #*S...E#
 ########
 """, {"solvable": True, "drop_reachable": True, "drop_par": 0,
-      "drop_len": 6, "drop_extra": True}),
+      "drop_len": 6, "drop_extra": False}),
+    ("Tropfen verlangt ein Echo an anderer Stelle", """
+# par: 1
+# ink: 1
+########
+#...*.E#
+#....###
+#S...###
+########
+""", {"solvable": True, "par_solver": 1, "drop_reachable": True}),
     ("Tod mit Tropfen zaehlt nicht", """
 # par: 0
 # ink: 1
