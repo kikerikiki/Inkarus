@@ -147,24 +147,14 @@
       "text": "Hier bleibt Tinte kleben, statt zu fallen."
     },
     {
-      "id": "zahnrad",
-      "title": "Zahnrad",
-      "text": "Schließt jeden zweiten Schritt. Ein Echo verklemmt es."
-    },
-    {
       "id": "zahnluecke",
       "title": "Zahnlücke",
       "text": "Ein Echo füllt sie für immer und öffnet den Weg."
     },
     {
-      "id": "sperrzone",
-      "title": "Sperrzone",
-      "text": "Nur nasse Tinte kommt hindurch. Du nicht."
-    },
-    {
-      "id": "sauger",
-      "title": "Tintensauger",
-      "text": "Kostet beim Betreten ein Echo."
+      "id": "dauernass",
+      "title": "Dauernass",
+      "text": "Hier trocknet Tinte nur im Licht einer Lampe."
     }
   ]
 }
