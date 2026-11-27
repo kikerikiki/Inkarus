@@ -84,6 +84,9 @@ var _stars_before: Array = [false, false, false]
 var _announced_rules: PackedStringArray = PackedStringArray()
 var _secret_new := false
 
+## Höhe der Figur in Zellen (Echos stehen entsprechend auf einem Sockel).
+const INKY_HEIGHT := 0.8
+
 func _ready() -> void:
 	var path := next_level_path if next_level_path != "" else fallback_level_path
 	manifest = LevelManifest.load_from_file(path)
@@ -284,7 +287,9 @@ func _build_player_sprite() -> AnimatedSprite2D:
 		char_h = frame_h
 	# Die FIGUR (nicht der Frame samt Splatter-Rand) nimmt rund eine volle
 	# Zellhöhe ein — sie ist das einzige, was der Spieler verfolgt.
-	var sc := PuzzleGrid.CELL_SIZE * 1.0 / char_h
+	# Runde 5, F3: Die Figur ist 80 % einer Zelle hoch und steht auf dem
+	# Boden. Eine volle Zelle ist damit sichtbar größer als Inky.
+	var sc := PuzzleGrid.CELL_SIZE * INKY_HEIGHT / char_h
 	spr.scale = Vector2(sc, sc)
 	spr.position = Vector2(0, PuzzleGrid.CELL_SIZE * 0.5 - frame_h * sc * 0.5)
 	# Einmal-Animationen (jump/land) laufen in den Idle zurück; der Tod wird
@@ -496,6 +501,14 @@ func _on_tap(screen_pos: Vector2) -> void:
 
 func reject(cell: Vector2i, reason: String = "Hier geht es nicht weiter") -> void:
 	current_room().board.flash_reject(cell)
+	# Steht Inky vor einer Wand, die zwei Zellen hoch ist, streckt er sich
+	# kurz und gibt auf: Man sieht, dass es an der Höhe liegt.
+	if state != null and not _busy and cell.x != state.player.x:
+		var dir := 1 if cell.x > state.player.x else -1
+		var side := state.player + Vector2i(dir, 0)
+		if PuzzleRules.is_solid(data, state, side) \
+				and PuzzleRules.is_solid(data, state, side + Vector2i(0, -1)):
+			anim.strain(dir)
 	SoundBank.play("reject")
 	hud.message(reason)
 

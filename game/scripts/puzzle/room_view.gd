@@ -427,15 +427,20 @@ func _make_object_node(kind: String) -> Node2D:
 	var spr := Sprite2D.new()
 	match kind:
 		"s":
-			_fit_bottom(spr, load(STATUE_TEX) as Texture2D, PuzzleGrid.CELL_SIZE * 0.95)
+			# Die Figur ist so groß wie Inky (80 % der Zelle) und steht auf
+			# einem Tintensockel: zusammen füllt das Echo die Zelle, auf der
+			# Inky dann steht.
+			_fit_top(spr, load(STATUE_TEX) as Texture2D, PuzzleGrid.CELL_SIZE * 0.8)
 			spr.material = Skins.material()
+			n.add_child(_plinth(false))
 		"w":
 			# nasses Echo: heller HalfEcho, bläulich — trocknet sichtbar via
 			# Resync (w-Node weg, s-Node da)
 			# Nass: aufgehellte Skin-Farbe, dazu Tropfen und blauer Rand
 			# (EchoMark) — der Unterschied trägt über Form UND Helligkeit.
-			_fit_bottom(spr, load(STATUE_WET_TEX) as Texture2D, PuzzleGrid.CELL_SIZE * 0.85)
+			_fit_top(spr, load(STATUE_WET_TEX) as Texture2D, PuzzleGrid.CELL_SIZE * 0.72)
 			spr.material = Skins.material(true)
+			n.add_child(_plinth(true))
 		"b":
 			_fit_bottom(spr, load("res://textures/quirks/MoveAbleScribblew.png") as Texture2D,
 				PuzzleGrid.CELL_SIZE * 0.4)
@@ -457,6 +462,34 @@ func _make_object_node(kind: String) -> Node2D:
 		mark.wet = kind == "w"
 		n.add_child(mark)
 	return n
+
+## Figur oben bündig in der Zelle (darunter steht der Sockel).
+static func _fit_top(spr: Sprite2D, tex: Texture2D, target_h: float) -> void:
+	spr.texture = tex
+	if tex == null:
+		return
+	var sc := target_h / float(tex.get_height())
+	spr.scale = Vector2(sc, sc)
+	spr.position = Vector2(0, -PuzzleGrid.CELL_SIZE * 0.5 + target_h * 0.5 + 1.0)
+
+## Sockel eines Echos: ein flacher Tintenblock in Inkys Farbe.
+func _plinth(wet: bool) -> Node2D:
+	var p := Plinth.new()
+	p.wet = wet
+	return p
+
+class Plinth:
+	extends Node2D
+	var wet := false
+	func _draw() -> void:
+		var cs := PuzzleGrid.CELL_SIZE
+		var col := Skins.color()
+		if wet:
+			col = col.lerp(Color(0.75, 0.82, 0.95), 0.45)
+		var h := cs * (0.3 if wet else 0.22)
+		var r := Rect2(-cs * 0.4, cs * 0.5 - h, cs * 0.8, h)
+		draw_rect(r, Color(col, 0.95))
+		draw_rect(r, Color(0.08, 0.07, 0.07, 0.9), false, 2.5)
 
 ## Anker unten in der Zelle, damit Statue-Sprites bodenbündig stehen.
 static func _fit_bottom(spr: Sprite2D, tex: Texture2D, target_h: float) -> void:

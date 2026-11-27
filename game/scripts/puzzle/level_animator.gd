@@ -94,7 +94,7 @@ func play(events: Array) -> Dictionary:
 				_streak += 1
 			"step_up":
 				scene.play_anim("jump")
-				await _player_to(e["to"], 0.12)
+				await _climb(e["to"])
 			"climb":
 				scene.play_anim("jump")
 				await _player_to(e["to"], 0.11)
@@ -154,6 +154,71 @@ func _player_to(cell: Vector2i, dur: float, trans := Tween.TRANS_LINEAR,
 	tw.tween_property(scene.player_node, "position", scene.cell_pos(cell), dur) \
 		.set_trans(trans).set_ease(ease)
 	await tw.finished
+
+## Eine Stufe hinauf (Runde 5, F3). Keine Diagonale mehr: Inky greift an die
+## Kante, zieht sich hoch und richtet sich oben auf. Auf ein eigenes Echo
+## fließt er als Tintenstrang hinauf — es ist ein Teil von ihm. Höchstens
+## 0.25 s; die Regeln stehen längst fest, der Input-Puffer gilt weiter.
+const CLIMB_TIME := 0.23
+
+func _climb(to: Vector2i) -> void:
+	var my_run := run_id
+	var node := scene.player_node
+	var spr := scene.player_sprite
+	var start := node.position
+	var end := scene.cell_pos(to)
+	var dir := signf(end.x - start.x)
+	var cs := PuzzleGrid.CELL_SIZE
+	var base := scene.player_scale
+	var sx := signf(spr.scale.x) if spr.scale.x != 0.0 else 1.0
+	var below := to + Vector2i(0, 1)
+	var on_echo: bool = scene.state != null \
+		and (scene.state.statues.has(below) or scene.state.wet.has(below))
+	var tw := tween()
+	if on_echo:
+		# zerfließen, an der Tinte hinauf, oben wieder formen
+		var trail := _make_trail(Color(Skins.color(), 0.55), 0.06, 0.12)
+		node.add_child(trail)
+		tw.tween_property(spr, "scale", Vector2(absf(base.x) * 0.5 * sx, absf(base.y) * 1.3), 0.06)
+		tw.parallel().tween_property(node, "position", start + Vector2(dir * cs * 0.3, -cs * 0.25), 0.06)
+		tw.tween_property(node, "position", Vector2(start.x + dir * cs * 0.55, end.y), 0.09) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tw.tween_property(node, "position", end, 0.06)
+		tw.parallel().tween_property(spr, "scale", Vector2(absf(base.x) * sx, absf(base.y)), 0.08) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		await tw.finished
+		if is_instance_valid(trail):
+			_release_trail(trail)
+	else:
+		# greifen: an die Wand, Arme nach oben (strecken)
+		tw.tween_property(node, "position", start + Vector2(dir * cs * 0.2, 0), 0.05)
+		tw.parallel().tween_property(spr, "scale", Vector2(absf(base.x) * 0.9 * sx, absf(base.y) * 1.2), 0.05)
+		# hochziehen: senkrecht an der Kante entlang, kurz gestaucht
+		tw.tween_property(node, "position", Vector2(start.x + dir * cs * 0.3, end.y + cs * 0.12), 0.1) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(spr, "scale", Vector2(absf(base.x) * 1.08 * sx, absf(base.y) * 0.82), 0.1)
+		# aufrichten: auf die Fläche, zurück in die Form
+		tw.tween_property(node, "position", end, 0.08) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(spr, "scale", Vector2(absf(base.x) * sx, absf(base.y)), 0.08) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		await tw.finished
+	if my_run != run_id:
+		return
+	node.position = end
+
+## Zu hoch: Inky streckt sich an der Wand und gibt auf. Reine Geste, keine
+## Aktion.
+func strain(dir: int) -> void:
+	var spr := scene.player_sprite
+	var base := scene.player_scale
+	scene.set_facing(dir)
+	var sx := signf(spr.scale.x) if spr.scale.x != 0.0 else 1.0
+	var tw := tween()
+	tw.tween_property(spr, "scale", Vector2(absf(base.x) * 0.88 * sx, absf(base.y) * 1.24), 0.08)
+	tw.tween_property(spr, "scale", Vector2(absf(base.x) * 1.06 * sx, absf(base.y) * 0.9), 0.07)
+	tw.tween_property(spr, "scale", Vector2(absf(base.x) * sx, absf(base.y)), 0.08) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 ## Landung: kurz stauchen, zurückfedern. Tiefe Fälle stauchen stärker.
 ## Läuft nebenher und hält die nächste Aktion nicht auf.
