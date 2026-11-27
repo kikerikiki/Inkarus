@@ -17,6 +17,7 @@ deshalb schlaegt reine Leerzeilen-Segmentierung fehl). Vorgehen:
 Die Originale bleiben liegen und bleiben vom Export ausgeschlossen.
 Deterministisch: gleiche Eingabe -> gleiche Ausgabe.
 """
+import sys
 from pathlib import Path
 import json
 
@@ -25,7 +26,10 @@ from PIL import Image
 
 Image.MAX_IMAGE_PIXELS = None  # IDLE.png ist 94 MPx — bewusst zulassen
 
-SRC = Path("game/textures/sprites")
+# Die Quellsheets (IDLE.png mit 9728 x 9728 px und die anderen) liegen seit
+# Runde 6 im Archiv neben dem Repo. Anderer Ort: als erstes Argument angeben.
+#   python tools/dev/make_player_anim.py [../Inkarus_archiv/game/textures/sprites]
+SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("../Inkarus_archiv/game/textures/sprites")
 OUT = Path("game/textures/player/anim")
 CELL = 512
 TARGET_H = 96

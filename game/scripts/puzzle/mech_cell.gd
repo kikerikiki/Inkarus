@@ -24,14 +24,11 @@ const GOLD := Color(0.95, 0.78, 0.22)
 const COFFEE := Color(0.45, 0.27, 0.12)
 
 const SPRITES := {
-	"H": "res://textures/quirks/ladder.png",
 	"R": "res://textures/quirks/Rift.png",
 	"N": "res://textures/quirks/StickyNote.png",
-	"p": "res://textures/quirks/ThinPaper.png",
 	"i": "res://textures/quirks/InkBehälter.png",
 	"L": "res://textures/quirks/redlamp.png",
 	"h": "res://textures/quirks/REDACTED_Platform.png",
-	"^": "res://textures/quirks/Spikes.png",
 }
 
 func setup(p_ch: String, p_cell: Vector2i, top_left: Vector2,
