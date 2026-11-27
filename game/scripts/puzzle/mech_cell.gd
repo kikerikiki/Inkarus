@@ -211,7 +211,7 @@ func _draw() -> void:
 				k += step
 		"t":
 			# Klebestreifen: gelbes Band am Zellboden
-			draw_rect(Rect2(1, cs - 12, cs - 2, 10), Color(0.85, 0.75, 0.3, 0.7))
+			draw_rect(Rect2(1, cs - 12, cs - 2, 10), Color(0.62, 0.70, 0.78, 0.7))
 			draw_line(Vector2(1, cs - 12), Vector2(cs - 1, cs - 12), Color(ink, 0.5), 1.5, true)
 		"m":
 			# Magnet: Hufeisen

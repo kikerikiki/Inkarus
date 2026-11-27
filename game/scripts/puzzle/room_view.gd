@@ -48,6 +48,7 @@ func setup(p_scene: PuzzleLevelScene, p_index: int, p_data: PuzzleLevelData,
 	add_child(wall_painter)
 	wall_painter.setup(data, grid, theme_res)
 	_build_elements()
+	_build_trace()
 	board = Board.new()
 	board.scene = scene
 	board.room = self
@@ -136,6 +137,69 @@ func _build_elements() -> void:
 					elif ch == "o" and data.has_placement_points:
 						point_cells.append(cell)
 	_build_runs(holder, run_cells)
+
+## Der Erste als stumme Spur (Runde 5, E2): ab Welt 2, Level 4 liegt in
+## jedem dritten Level ein dunkler, trockener Fleck in Helmform, in Welt 3
+## mit goldenem Rand. Reine Dekoration mitten in einer Wandfläche (nie auf
+## oder neben einer Zelle, die man betreten kann), ohne Regel und ohne Solver.
+static func trace_level(level_id: String) -> bool:
+	var world := LevelCatalog.world_of(level_id)
+	var n := LevelCatalog.number_of(level_id)
+	if world == 2:
+		return n >= 4 and (n - 4) % 3 == 0
+	if world == 3:
+		return (n - 1) % 3 == 0
+	return false
+
+func _build_trace() -> void:
+	if scene == null or scene.manifest == null or index != 1:
+		return
+	if not trace_level(scene.manifest.id):
+		return
+	var best := Vector2i(-1, -1)
+	var best_score := -1.0
+	for r in range(1, data.rows - 1):
+		for c in range(1, data.cols - 1):
+			var cell := Vector2i(c, r)
+			var deep := true
+			for dy in range(-1, 2):
+				for dx in range(-1, 2):
+					if data.at(cell + Vector2i(dx, dy)) != "#":
+						deep = false
+			if deep:
+				var score := WallPainter._h01(c, r, 77)
+				if score > best_score:
+					best_score = score
+					best = cell
+	if best.x < 0:
+		return
+	var mark := HelmetStain.new()
+	mark.gold_rim = LevelCatalog.world_of(scene.manifest.id) == 3
+	mark.position = grid.cell_center(best)
+	mark.name = "FirstTrace"
+	add_child(mark)
+
+class HelmetStain:
+	extends Node2D
+	var gold_rim := false
+	func _draw() -> void:
+		var dark := Color(0.13, 0.11, 0.10, 0.82)
+		var r := PuzzleGrid.CELL_SIZE * 0.36
+		var pts := PackedVector2Array()
+		for i in 13:
+			var a := PI + PI * float(i) / 12.0
+			pts.append(Vector2.from_angle(a) * r + Vector2(0, -r * 0.1))
+		pts.append(Vector2(r * 1.05, r * 0.55))
+		pts.append(Vector2(r * 0.35, r * 0.75))
+		pts.append(Vector2(-r * 0.35, r * 0.75))
+		pts.append(Vector2(-r * 1.05, r * 0.55))
+		draw_colored_polygon(pts, dark)
+		draw_line(Vector2(-r * 0.6, r * 0.12), Vector2(r * 0.6, r * 0.12), Color(0.93, 0.91, 0.86, 0.55), 3.0, true)
+		draw_circle(Vector2(r * 0.9, r * 1.0), r * 0.12, dark)
+		draw_circle(Vector2(-r * 0.7, r * 1.15), r * 0.08, dark)
+		if gold_rim:
+			pts.append(pts[0])
+			draw_polyline(pts, Color(0.95, 0.78, 0.22, 0.9), 2.5, true)
 
 func _build_runs(holder: Node2D, run_cells: Dictionary) -> void:
 	for ch: String in run_cells:

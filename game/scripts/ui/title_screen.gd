@@ -13,21 +13,38 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
 	var backdrop := ColorRect.new()
-	backdrop.color = COLOR_INK_DEEP
+	backdrop.color = UiKit.COLOR_PAPER
 	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(backdrop)
 
+	# Das Titelbild füllt die obere Hälfte (auf die Höhe skaliert, mittig
+	# beschnitten: Logo und Inky bleiben sichtbar) und läuft nach unten mit
+	# einer gezeichneten Tintenkante ins Papier aus. Das Bild bleibt, wie es ist.
 	var art := TextureRect.new()
+	art.name = "Art"
 	art.texture = load(BG_TEX) as Texture2D
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# 720 breit -> 405 hoch, im oberen Drittel (unter der 15 %-Deko-Zone)
-	art.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	art.offset_top = 170
-	art.offset_bottom = 170 + 405
+	art.clip_contents = true
+	art.anchor_right = 1.0
 	add_child(art)
+
+	var edge := InkEdge.new()
+	edge.name = "InkEdge"
+	edge.anchor_right = 1.0
+	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(edge)
+	# Obere Hälfte, aber nie so hoch, dass der Schriftzug seitlich abgeschnitten
+	# wird (er nimmt die mittlere Hälfte der Bildbreite ein).
+	var fit := func() -> void:
+		var h := minf(size.y * 0.5, size.x * 0.92)
+		art.offset_bottom = h
+		edge.offset_top = h - 26.0
+		edge.offset_bottom = h + 120.0
+	fit.call()
+	resized.connect(fit)
 
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 26)
@@ -37,8 +54,8 @@ func _ready() -> void:
 	box.anchor_bottom = 1.0
 	box.offset_left = -180
 	box.offset_right = 180
-	box.offset_top = -400
-	box.offset_bottom = -110
+	box.offset_top = -420
+	box.offset_bottom = -130
 	add_child(box)
 
 	var play := UiKit.button("Spielen", Vector2(360, 128), 40, true)
@@ -57,3 +74,22 @@ func _ready() -> void:
 		SettingsMenu.return_scene = "res://scenes/ui/title_screen.tscn"
 		SceneFade.change_scene("res://scenes/ui/settings_menu.tscn"))
 	box.add_child(settings)
+
+## Die Unterkante des Titelbilds: Tusche, die ins Papier tropft.
+class InkEdge:
+	extends Control
+	func _draw() -> void:
+		var ink := Color(0.07, 0.065, 0.06)
+		var pts := PackedVector2Array([Vector2(0, 0), Vector2(size.x, 0)])
+		var n := 26
+		for i in range(n, -1, -1):
+			var x := size.x * float(i) / float(n)
+			var y := 30.0 + 14.0 * WallPainter._h01(i, 3, 1)
+			pts.append(Vector2(x, y))
+		draw_colored_polygon(pts, ink)
+		for i in 9:
+			var x := size.x * (0.06 + 0.11 * float(i)) + 12.0 * WallPainter._hs(i, 5, 2)
+			var len := 26.0 + 60.0 * WallPainter._h01(i, 7, 3)
+			var w := 7.0 + 6.0 * WallPainter._h01(i, 9, 4)
+			draw_line(Vector2(x, 26), Vector2(x, 30.0 + len), ink, w, true)
+			draw_circle(Vector2(x, 30.0 + len), w * 0.72, ink)

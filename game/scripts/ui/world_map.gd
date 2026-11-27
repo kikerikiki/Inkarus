@@ -376,6 +376,15 @@ func _play_result() -> void:
 		if not bool(before[0]):
 			_show_world_done(world)
 
+## Weiches goldenes Leuchten aus Ringen (kein Shader, deterministisch).
+static func draw_glow(ci: CanvasItem, c: Vector2, radius: float, strength: float) -> void:
+	var gold := Color(0.95, 0.78, 0.22)
+	var rings := 14
+	for i in rings:
+		var f := 1.0 - float(i) / float(rings)
+		ci.draw_circle(c, radius * f, Color(gold, strength * 0.16))
+	ci.draw_circle(c, radius * 0.14, Color(1.0, 0.93, 0.6, minf(1.0, strength * 1.6)))
+
 # ---------------------------------------------------------------- Abschluss
 
 ## Abschlussmoment einer Welt: einmal, direkt nachdem das Abschlusslevel zum
@@ -651,6 +660,7 @@ class MapCanvas:
 	func _draw() -> void:
 		var ink := UiKit.COLOR_INK
 		_draw_decor()
+		_draw_light()
 		# Pfad: geschaffte Strecke in Tusche, der Rest blass gestrichelt
 		for i in range(1, ids.size()):
 			var a: Vector2 = points[ids[i - 1]]
@@ -764,6 +774,19 @@ class MapCanvas:
 			draw_polyline(pts, color, 2.0, true)
 
 	## Ein paar Details am Wegrand, je Welt. Nur Striche — kein Artwork.
+	## Das goldene Leuchten am Ende des Weges (Runde 5, E2): von Anfang an
+	## da, mit jedem geschafften Level der Welt größer und kräftiger.
+	func _draw_light() -> void:
+		var boss := LevelCatalog.boss_of(world)
+		if boss == "" or not points.has(boss):
+			return
+		var done := 0
+		for id in ids:
+			if GameState.is_solved(id):
+				done += 1
+		var t := float(done) / maxf(1.0, float(ids.size()))
+		WorldMap.draw_glow(self, (points[boss] as Vector2) + Vector2(0, -120.0), 90.0 + 170.0 * t, 0.16 + 0.34 * t)
+
 	func _draw_decor() -> void:
 		var ink := Color(UiKit.COLOR_INK, 0.28)
 		var w := size.x
@@ -857,6 +880,16 @@ class OverviewCanvas:
 							return
 
 	func _draw() -> void:
+		var solved := 0
+		var all := 0
+		for w0 in range(1, LevelCatalog.WORLD_COUNT + 1):
+			for id0 in LevelCatalog.path_ids(w0):
+				all += 1
+				if GameState.is_solved(id0):
+					solved += 1
+		var t0 := float(solved) / maxf(1.0, float(all))
+		WorldMap.draw_glow(self, center_of(LevelCatalog.WORLD_COUNT) + Vector2(0, -150.0),
+			110.0 + 200.0 * t0, 0.18 + 0.36 * t0)
 		var ink := UiKit.COLOR_INK
 		var font := get_theme_default_font()
 		# Weg zwischen den Welten

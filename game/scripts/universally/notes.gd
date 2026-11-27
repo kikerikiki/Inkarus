@@ -112,7 +112,7 @@ static func draw_symbol(ci: CanvasItem, id: String, c: Vector2, s: float,
 				c + Vector2(h * 0.25, h * 0.2), c + Vector2(-h * 0.15, h)]), accent, w, true)
 		"notiz":
 			ci.draw_rect(Rect2(c + Vector2(-h * 0.7, -h * 0.7), Vector2(h * 1.4, h * 1.4)),
-				Color(0.95, 0.85, 0.35))
+				Color(0.78, 0.86, 0.93))
 			ci.draw_rect(Rect2(c + Vector2(-h * 0.7, -h * 0.7), Vector2(h * 1.4, h * 1.4)), ink, false, w * 0.7)
 		"fass":
 			ci.draw_rect(Rect2(c + Vector2(-h * 0.55, -h * 0.3), Vector2(h * 1.1, h * 1.2)), ink)
