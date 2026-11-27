@@ -1206,12 +1206,16 @@ def check_trap(d: Level, budget):
         # Trap kann auch ein Lauf-/Kletterziel sein: bester Zug dorthin
         # der Schritt in Richtung der Zelle (auch wenn Inky danach faellt)
         step = (t[0] > start[0][0]) - (t[0] < start[0][0])
-        for action, nxt in successors(d, start, budget):
-            if action[0] == "m" and (nxt[0] == t or (d.trap_step and action[1] == step)):
+        # apply_move statt successors: Der Schritt darf toeten (Runde 6).
+        for dx in (-1, 1):
+            nxt = apply_move(d, start, dx)
+            if nxt is not None and (nxt[0] == t or (d.trap_step and dx == step)):
                 cand = nxt
                 break
     if cand is None:
         return False
+    if cand[10]:
+        return True  # der Irrweg-Zug toetet
     if not _solvable_from(d, cand, budget):
         return True
     base_len, _dist, _n = bfs(d, budget, collect=False)

@@ -4,11 +4,14 @@ w03_08_01 | Im Licht wird das Echo zur Stufe, im Schatten bleibt es nass: Über 
 # irrweg w03_08_01: Der Spieler stopft zuerst die Zahnlücke, weil sie den Weg versperrt, und hat dahinter nur noch ein Echo für Stufe und Brücke.
 # gedanke w03_08_01: Die Lücke will dein Echo nicht: Steig über die Wand. Dahinter trägt eine trockene Stufe im Licht dich auf das nasse Echo über dem Papier.
 # strafe w03_08_01: Die Tinte in der Lücke ist gebunden: Sackgasse. Ein Echo, das auf dem Papier trocknet, bricht durch und fällt in die Dornen.
+# art w03_08_01: umdeutung
 w03_08_02 | Papier trägt dich und den Block, aber kein trockenes Echo: Auf diese Platte gehört der Block.
 # irrweg w03_08_02: Der Spieler wirft von oben ein Echo auf die Platte, wie er es gelernt hat; es bricht durch das Papier.
 # gedanke w03_08_02: Die Platte liegt auf Papier. Nur der Block darf dorthin, und jede Tinte hat genau einen anderen Platz: zwei Pfützen, eine Lücke.
 # strafe w03_08_02: Das Echo ist verloren, das Papier unter der Platte gerissen: Der Block fände dort keinen Halt mehr.
+# art w03_08_02: stoeren
 w03_08_03 | Zeitzünder: Nass drückt das Echo die Platte noch nicht. Du hast zwei Schritte, bis der Boden aufgeht.
 # irrweg w03_08_03: Der Spieler geht erst von der Falltür herunter und will von der sicheren Seite auf die Platte werfen; sie ist zu weit weg.
 # gedanke w03_08_03: Wirf von der Falltür aus und geh los: Zwei Schritte tragen dich hinüber, dann erst trocknet das Echo und öffnet Boden und Tür.
 # strafe w03_08_03: Wer beim Trocknen noch auf der Falltür steht, fällt in die Dornen.
+# art w03_08_03: zeit

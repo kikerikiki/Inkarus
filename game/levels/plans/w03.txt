@@ -183,6 +183,7 @@
 ! irrweg: Der Spieler stopft zuerst die Zahnlücke, weil sie den Weg versperrt, und hat dahinter nur noch ein Echo für Stufe und Brücke.
 ! gedanke: Die Lücke will dein Echo nicht: Steig über die Wand. Dahinter trägt eine trockene Stufe im Licht dich auf das nasse Echo über dem Papier.
 ! strafe: Die Tinte in der Lücke ist gebunden: Sackgasse. Ein Echo, das auf dem Papier trocknet, bricht durch und fällt in die Dornen.
+! art: umdeutung
 @ par 2 ink 2 wet trap 3,4
 ##########
 #.l..l...#
@@ -196,6 +197,7 @@
 ! irrweg: Der Spieler wirft von oben ein Echo auf die Platte, wie er es gelernt hat; es bricht durch das Papier.
 ! gedanke: Die Platte liegt auf Papier. Nur der Block darf dorthin, und jede Tinte hat genau einen anderen Platz: zwei Pfützen, eine Lücke.
 ! strafe: Das Echo ist verloren, das Papier unter der Platte gerissen: Der Block fände dort keinen Halt mehr.
+! art: stoeren
 @ par 3 ink 3 trap 8,1
 ##########
 ####..S..#
@@ -208,6 +210,7 @@
 ! irrweg: Der Spieler geht erst von der Falltür herunter und will von der sicheren Seite auf die Platte werfen; sie ist zu weit weg.
 ! gedanke: Wirf von der Falltür aus und geh los: Zwei Schritte tragen dich hinüber, dann erst trocknet das Echo und öffnet Boden und Tür.
 ! strafe: Wer beim Trocknen noch auf der Falltür steht, fällt in die Dornen.
+! art: zeit
 @ par 2 ink 2 wet trap m5,3
 ##########
 #........#

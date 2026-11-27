@@ -432,6 +432,18 @@ func sync_objects(state: PuzzleState, animate: bool = true) -> void:
 		_obj_nodes[key] = n
 		if animate:
 			_settle_bounce(n, kind)
+	# Zeitzünder ablesbar (Runde 6, F): Ein nasses Echo trägt so viele
+	# Tropfen, wie ihm Aktionen bleiben, bis es trocknet. Niemand zählt mit.
+	for cell: Vector2i in state.wet:
+		var wn: Node2D = _obj_nodes.get("w:%s" % cell)
+		if wn != null and wn.has_node("Mark"):
+			var m: EchoMark = wn.get_node("Mark")
+			var left := clampi(int(state.wet[cell]), 1, 3)
+			if data.wet_forever:
+				left = 3
+			if m.drops != left:
+				m.drops = left
+				m.queue_redraw()
 	# Ink Eater aus dem Zustand
 	while _eater_nodes.size() < state.eaters.size():
 		var en := _make_object_node("k")
@@ -504,6 +516,7 @@ func _make_object_node(kind: String) -> Node2D:
 	n.add_child(spr)
 	if kind == "s" or kind == "w":
 		var mark := EchoMark.new()
+		mark.name = "Mark"
 		mark.wet = kind == "w"
 		n.add_child(mark)
 	return n
@@ -584,13 +597,18 @@ static func _fit_bottom(spr: Sprite2D, tex: Texture2D, target_h: float) -> void:
 class EchoMark:
 	extends Node2D
 	var wet := false
+	## Restaktionen bis zum Trocknen (1 bis 3): so viele Tropfen hängen dran.
+	var drops := 3
 	func _draw() -> void:
 		if wet:
 			var blue := Color(0.12, 0.46, 0.74)
+			# Der letzte Tropfen ist rot: Mit der nächsten Aktion trocknet es.
+			var col := PuzzleLevelScene.COLOR_DANGER if drops <= 1 else blue
 			draw_arc(Vector2(0, 26), 23, 0, PI, 20, blue, 5, true)
-			for x in [-16, 0, 16]:
-				draw_line(Vector2(x, 23), Vector2(x, 34), blue, 4, true)
-				draw_circle(Vector2(x, 35), 4, blue)
+			var xs := [[0], [-10, 10], [-16, 0, 16]][clampi(drops, 1, 3) - 1]
+			for x in xs:
+				draw_line(Vector2(x, 23), Vector2(x, 34), col, 4, true)
+				draw_circle(Vector2(x, 35), 4.5, col)
 			draw_arc(Vector2(8, -9), 8, -PI, -PI * 0.4, 10, Color.WHITE, 3, true)
 		else:
 			draw_line(Vector2(-24, 32), Vector2(24, 32), PuzzleLevelScene.COLOR_PAPER, 9, true)

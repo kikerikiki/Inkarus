@@ -4,11 +4,14 @@ w01_05_01 | Zwei Pfützen, eine Stufe: Was die Pfütze nimmt, gibt sie nicht zur
 # irrweg w01_05_01: Der Spieler füllt die erste Pfütze vor seinen Füßen, dann die zweite, und steht ohne Tinte vor der hohen Kante.
 # gedanke w01_05_01: Gefüllt bleibt gefüllt. Die erste Pfütze lässt sich über den Sims umgehen, und die Stufe dafür holst du zurück.
 # strafe w01_05_01: Sackgasse vor der Kante; wer trotzdem wirft, löst sich auf.
+# art w01_05_01: knappheit
 w01_05_02 | Du stehst auf einer Falltür über der Pfütze: Erst offen wird die Pfütze zum Boden.
 # irrweg w01_05_02: Der Spieler wirft sofort ein Echo auf die Platte, weil eine Platte nach einem Echo verlangt, und die Platte öffnet die Falltür unter ihm.
 # gedanke w01_05_02: Die Platte öffnet alles, was ihr gehört. Tritt erst zur Seite. Ist die Falltür offen, lässt sich die Pfütze darunter füllen, und die Grube ist der Weg nach unten.
 # strafe w01_05_02: Tod in der Pfütze.
+# art w01_05_02: gefahr_als_werkzeug
 w01_05_03 | Die Brücke ist eine Tür: Das Echo auf der Platte, das den Ausgang öffnet, reißt sie ein.
 # irrweg w01_05_03: Der Spieler legt zuerst ein Echo auf die Platte, die Brücke klappt weg, und er wirft das zweite Echo in den Abgrund, als wäre er eine Pfütze.
 # gedanke w01_05_03: Erst über die geschlossene Brücke gehen, dann von drüben auf die Platte werfen. Nur die Pfütze behält, was man ihr gibt.
 # strafe w01_05_03: Das Echo fällt aus dem Raum und ist verloren; wer in die Lücke läuft, stürzt ab.
+# art w01_05_03: stoeren

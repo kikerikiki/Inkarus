@@ -72,7 +72,7 @@ def parse_manifest(path: str) -> Manifest:
                 m.name = value
             elif key == "type":
                 m.type = value
-            elif " " in key and key.split()[0] in ("irrweg", "gedanke", "strafe"):
+            elif " " in key and key.split()[0] in ("irrweg", "gedanke", "strafe", "art"):
                 # "# irrweg w01_05_01: ..." (Runde 6, Phase 3)
                 word, rid = key.split()[:2]
                 m.thoughts.setdefault(rid, {})[word] = value

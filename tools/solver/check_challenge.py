@@ -37,6 +37,8 @@ zaehlt nur gerade/ungerade).
 Aufruf:
   python tools/solver/check_challenge.py            Tabelle + challenge.json
   python tools/solver/check_challenge.py --summary  nur die Zusammenfassung
+  python tools/solver/check_challenge.py --targets [w01] [--alle]
+      Zielwerte der Regie pro Level (nur neu gebaute Level; --alle: alle)
   python tools/solver/check_challenge.py --root <checkout> [--no-json]
       misst einen anderen Stand des Repos mit DESSEN Regeln und Raeumen
       (Gegenprobe gegen einen alten Commit per git worktree)
@@ -60,6 +62,19 @@ import rooms_lib  # noqa: E402
 import solver  # noqa: E402
 
 DEADLY_CELLS = "x^~fkLz"
+SOLID_STATIC = "#DFjph"
+
+# Zielwerte der Regie (Antwort auf Phase 3). Zustaende OHNE Tropfen.
+# "x von 3" ist als Anteil gefasst und gilt fuer die gezaehlten Raeume.
+TARGETS = {
+    1: dict(min_states=100, median_states=160, deadly=2 / 3, rd2=2 / 3, traps=2 / 3,
+            lost=1 / 3, dead_ends=0.15, par_at=2, par_count=1, ink_eq=1 / 3, length=(6, 14)),
+    2: dict(min_states=200, median_states=400, deadly=1.0, rd2=2 / 3, traps=2 / 3,
+            lost=2 / 3, dead_ends=0.20, par_at=2, par_count=2, ink_eq=1.0, length=(8, 16)),
+    3: dict(min_states=300, median_states=550, deadly=1.0, rd2=1.0, traps=1.0,
+            lost=2 / 3, dead_ends=0.25, par_at=3, par_count=1, ink_eq=1.0, length=(8, 16)),
+}
+MAX_FIRST_MOVE_DEATHS = 2  # pro Welt: erster Zug, der sofort toetet
 MAX_STATES = 400_000
 OUT = os.path.join(HERE, "challenge.json")
 
@@ -94,7 +109,23 @@ def bound_ink(state):
     return state[9] - len(state[1]) - len(state[2])
 
 
+def heights_of(grid) -> int:
+    """Auf wie vielen verschiedenen Hoehen gibt es begehbaren Boden?
+    (freie Zelle ueber Wand, Tuer, Papier, Zahnluecke oder Platte)"""
+    ys = set()
+    for y in range(len(grid) - 1):
+        for x, ch in enumerate(grid[y]):
+            if ch not in SOLID_STATIC and ch not in "~a^x" and grid[y + 1][x] in SOLID_STATIC:
+                ys.add(y)
+    return len(ys)
+
+
 def measure(text: str, rid: str) -> dict:
+    # Der Tropfen zaehlt nicht mit (Regie zu Phase 3): Mit ihm haette jeder
+    # Raum rund doppelt so viele Zustaende, je nachdem, wo er liegt.
+    has_drop = any("*" in ln for ln in text.splitlines() if not ln.startswith("# "))
+    text = "\n".join(ln if ln.startswith("# ") else ln.replace("*", ".")
+                     for ln in text.split("\n"))
     d = solver.parse(text, rid)
     grid = rooms_lib.grid_of(text)
     r = {
@@ -102,7 +133,8 @@ def measure(text: str, rid: str) -> dict:
         "room": int(rid[7:9]), "size": f"{d.cols}x{d.rows}",
         "cells": sum(1 for row in grid for ch in row if ch != "#"),
         "mechanics": sorted(rooms_lib.mechanics_of(text)),
-        "ink": d.ink, "error": d.error,
+        "ink": d.ink, "error": d.error, "has_drop": has_drop,
+        "heights": heights_of(grid), "teaching": "note:" in text,
         "deadly_cells": sum(row.count(ch) for row in grid for ch in DEADLY_CELLS),
     }
     if d.error:
@@ -296,7 +328,85 @@ def summary(rows: list) -> list:
     return out
 
 
+def targets(rows: list) -> list:
+    """Zielwerte pro Level. Rueckgabe: Liste (level, [verfehlt...]).
+    Welt 1, Level 1 bis 3 sind ausgenommen (bleiben sanft). Raum 1 eines
+    Levels mit Erklaerkarte ist ein Lehrraum: Fuer ihn gilt nur par >= 1 und
+    dass man sterben kann; die Zielwerte gelten fuer die uebrigen Raeume."""
+    import math
+    out = []
+    by_level: dict = {}
+    for r in rows:
+        by_level.setdefault(r["id"][:6], []).append(r)
+    for lid in sorted(by_level):
+        rs = by_level[lid]
+        w, n = rs[0]["world"], rs[0]["level"]
+        if w == 1 and n <= 3:
+            continue
+        t, miss = TARGETS[w], []
+        if any(r.get("error") for r in rs):
+            out.append((lid, ["Fehler: " + ", ".join(r["id"] for r in rs if r.get("error"))]))
+            continue
+        counted = rs
+        if rs[0]["teaching"]:
+            counted = rs[1:]
+            if rs[0]["par"] < 1:
+                miss.append("Lehrraum par 0")
+            if rs[0]["deadly_steps"] == 0:
+                miss.append("Lehrraum toetet nicht")
+        k = len(counted)
+        need = lambda frac: max(1, round(frac * k))  # noqa: E731  ("2 von 3" bei 2 Raeumen: 1)
+        st = [r["states"] for r in counted]
+        if min(st) < t["min_states"]:
+            miss.append(f"Zustaende min {min(st)} < {t['min_states']}")
+        if statistics.median(st) < t["median_states"]:
+            miss.append(f"Zustaende Median {statistics.median(st):g} < {t['median_states']}")
+        cnt = lambda f: sum(1 for r in counted if f(r))  # noqa: E731
+        checks = [
+            ("toedliche Schritte", cnt(lambda r: r["deadly_steps"] > 0), need(t["deadly"])),
+            ("route_danger>=2", cnt(lambda r: (r["route_danger"] or 0) >= 2), need(t["rd2"])),
+            ("route_danger>=3", cnt(lambda r: (r["route_danger"] or 0) >= 3), 1),
+            ("Falle tot/unloesbar", cnt(lambda r: r["trap_kind"] in ("tot", "unloesbar")), need(t["traps"])),
+            ("verlierbare Tinte", cnt(lambda r: r["lost_ink_actions"] > 0), need(t["lost"])),
+            (f"par>={t['par_at']}", cnt(lambda r: r["par"] >= t["par_at"]), min(t["par_count"], k)),
+            ("ink==par", cnt(lambda r: r["ink_eq_par"]), need(t["ink_eq"])),
+        ]
+        for name, have, want in checks:
+            if have < want:
+                miss.append(f"{name} {have}/{k}, verlangt {want}")
+        de = statistics.median(r["dead_ends"] for r in counted)
+        if de < t["dead_ends"]:
+            miss.append(f"Sackgassen Median {de:.2f} < {t['dead_ends']}")
+        lo, hi = t["length"]
+        bad = [r["id"][-2:] for r in counted if not lo <= r["length"] <= hi]
+        if bad:
+            miss.append(f"Laenge ausserhalb {lo}-{hi}: Raum {','.join(bad)}")
+        many = [r["id"][-2:] for r in rs if r["min_solutions"] > 2]
+        if many:
+            miss.append(f"mehr als 2 Minimalloesungen: Raum {','.join(many)}")
+        if max(r["heights"] for r in rs) < 3:
+            miss.append("kein Raum mit Boden auf drei Hoehen")
+        out.append((lid, miss))
+    for w in sorted({r["world"] for r in rows}):
+        dead = [r["id"] for r in rows if r["world"] == w and r.get("trap_kind") == "tot"
+                and not (w == 1 and r["level"] <= 3) and r["id"][:6] in HAND_TRAPS]
+        if len(dead) > MAX_FIRST_MOVE_DEATHS:
+            out.append((f"Welt {w}", [f"erster Zug toetet in {len(dead)} Raeumen (hoechstens "
+                                      f"{MAX_FIRST_MOVE_DEATHS}): {', '.join(dead)}"]))
+    return out
+
+
+def hand_trap_levels() -> set:
+    """Level, deren Fallen von Hand gesetzt sind (sie haben Irrweg-Zeilen)."""
+    return {m.id for m in levels.all_manifests(os.path.join(ROOT, "game", "levels")) if m.thoughts}
+
+
+HAND_TRAPS: set = set()
+
+
 def main() -> int:
+    global HAND_TRAPS
+    HAND_TRAPS = hand_trap_levels()
     if "--room" in sys.argv:
         path = sys.argv[sys.argv.index("--room") + 1]
         r = measure(open(path, encoding="utf-8").read(), os.path.basename(path)[:-4])
@@ -315,13 +425,25 @@ def main() -> int:
                   f"{r['min_solutions']:>3} {r['states']:>6} {r['deadly_actions']:>6} {r['deadly_steps']:>5} "
                   f"{r['deadly_share']:>6.2f} {r['dead_ends']:>6.2f} {r['lost_ink_actions']:>5} "
                   f"{trap:<9}  {','.join(r['mechanics']) or 'kern'}")
+    if "--targets" in sys.argv:
+        # Nur Level, die schon vom Irrweg her gebaut sind (mit --alle: alle).
+        res = [(lid, miss) for lid, miss in targets(rows)
+               if "--alle" in sys.argv or lid in HAND_TRAPS or lid.startswith("Welt")]
+        only = [a for a in sys.argv[1:] if a.startswith("w0")]
+        if only:
+            res = [x for x in res if any(x[0].startswith(o) for o in only)]
+        print()
+        for lid, miss in res:
+            print(f"{lid}: " + ("getroffen" if not miss else "VERFEHLT  " + "; ".join(miss)))
+        bad = sum(1 for _l, miss in res if miss)
+        print(f"{len(res)} Level geprueft, {bad} mit verfehlten Zielwerten")
     summ = summary(rows)
     print()
     keys = [k for k in summ[0] if k != "world"]
     print(f"{'Kennzahl':<26}" + "".join(f"{'Welt ' + str(s['world']):>9}" for s in summ))
     for k in keys:
         print(f"{k:<26}" + "".join(f"{s[k]:>9}" for s in summ))
-    if "--no-json" not in sys.argv and "--root" not in sys.argv:
+    if "--no-json" not in sys.argv and "--root" not in sys.argv and "--room" not in sys.argv:
         with open(OUT, "w", encoding="utf-8", newline="\n") as f:
             json.dump({"summary": summ, "rooms": rows}, f, ensure_ascii=False, indent=1)
         print(f"\n{len(rows)} Raeume -> {OUT}")

@@ -113,6 +113,7 @@
 ! irrweg: Der Spieler füllt die erste Pfütze vor seinen Füßen, dann die zweite, und steht ohne Tinte vor der hohen Kante.
 ! gedanke: Gefüllt bleibt gefüllt. Die erste Pfütze lässt sich über den Sims umgehen, und die Stufe dafür holst du zurück.
 ! strafe: Sackgasse vor der Kante; wer trotzdem wirft, löst sich auf.
+! art: knappheit
 @ par 2 ink 2 note pfuetze demo 6,1 trap 3,3
 ##########
 #.......E#
@@ -124,6 +125,7 @@
 ! irrweg: Der Spieler wirft sofort ein Echo auf die Platte, weil eine Platte nach einem Echo verlangt, und die Platte öffnet die Falltür unter ihm.
 ! gedanke: Die Platte öffnet alles, was ihr gehört. Tritt erst zur Seite. Ist die Falltür offen, lässt sich die Pfütze darunter füllen, und die Grube ist der Weg nach unten.
 ! strafe: Tod in der Pfütze.
+! art: gefahr_als_werkzeug
 @ par 2 ink 2 trap 2,1
 ##########
 #....#####
@@ -135,6 +137,7 @@
 ! irrweg: Der Spieler legt zuerst ein Echo auf die Platte, die Brücke klappt weg, und er wirft das zweite Echo in den Abgrund, als wäre er eine Pfütze.
 ! gedanke: Erst über die geschlossene Brücke gehen, dann von drüben auf die Platte werfen. Nur die Pfütze behält, was man ihr gibt.
 ! strafe: Das Echo fällt aus dem Raum und ist verloren; wer in die Lücke läuft, stürzt ab.
+! art: stoeren
 @ par 2 ink 2 trap 2,1
 ##########
 #..*.#####

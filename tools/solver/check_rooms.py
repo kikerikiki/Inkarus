@@ -35,6 +35,13 @@ Tutorial und Form (Nachtrag Runde 4)
       echt: Der Raum traegt die Karte der Gefahr, und man KANN dort an ihr
       sterben (danach kommt die Karte wieder). Die alte Regel "keine
       Sackgasse im Einfuehrungsraum" ist entfallen.
+  I1  (Runde 6, Phase 4) Ein vom Irrweg her gebautes Level nennt fuer JEDEN
+      Raum im Manifest irrweg, gedanke, strafe und art; art ist eine aus ARTEN
+  I2  innerhalb eines Levels kommt keine Irrweg-Art zweimal vor (nie derselbe
+      Reflex zweimal)
+  I3  keine Irrweg-Art oefter als 8-mal pro Welt
+  I4  jedes Level ausser Welt 1, Level 1 bis 3 ist vom Irrweg her gebaut
+      (bis zum Ende von Phase 4 nur WARNUNG)
   D1  jede toedliche Mechanik in einem Raum hat eine eigene Todes-Animation
       (level_animator.gd, DEATH_OWN); Sperrzone, Tintenfresser und
       Lichtfalle haben keine und duerfen deshalb in keinem Raum stehen
@@ -119,6 +126,21 @@ def can_die(text: str, rid: str) -> bool:
     return False
 # Mechaniken, die nur zusammen mit einer anderen etwas tun.
 G2_REQUIRES = {"lampe": {"nass"}}
+# Irrweg-Arten (Runde 6, Phase 4, Regel A). Neue Arten hier eintragen.
+ARTEN = {
+    "reihenfolge": "Zwei Dinge sind zu tun, und nur eine Reihenfolge geht",
+    "nicht_zurueckholen": "Etwas nicht zurueckholen duerfen, obwohl man es gewohnt ist",
+    "opfern": "Etwas absichtlich opfern",
+    "gefahr_als_werkzeug": "Die Gefahr ist das Werkzeug",
+    "knappheit": "Die Tinte reicht genau, wenn man sie richtig einteilt",
+    "stoeren": "Zwei Mechaniken stoeren sich",
+    "umdeutung": "Eine Mechanik gegen ihren gelernten Zweck",
+    "sicherer_weg_falsch": "Der sichere Weg ist der falsche",
+    "zeit": "Zu frueh oder zu spaet: ein Zeitzuender",
+    "richtung": "Die falsche Seite oder Richtung",
+    "stuetze": "Die eigene Stuetze wegnehmen oder behalten",
+}
+MAX_ART_PER_WORLD = 8
 OWN = death_own()
 
 
@@ -444,6 +466,33 @@ def main() -> int:
                   f"{tset} | {m.ideas[i]}")
         for w in sorted(world_means):
             print(f"Welt {w}: Mittel {world_means[w]:.1f}")
+
+    # I1 bis I4: Irrweg-Angaben im Manifest
+    art_count: dict = {}
+    for m in manifests:
+        if not m.id.startswith("w0"):
+            continue
+        if not m.thoughts:
+            if not (m.world == 1 and m.number <= 3):
+                warn(f"{m.id}: I4 noch nicht vom Irrweg her gebaut (keine Irrweg-Zeilen im Manifest)")
+            continue
+        seen_art = {}
+        for rid in m.room_ids:
+            t = m.thoughts.get(rid, {})
+            for key in ("irrweg", "gedanke", "strafe", "art"):
+                if not t.get(key):
+                    fail(f"{rid}: I1 '{key}' fehlt im Manifest")
+            art = t.get("art", "")
+            if art and art not in ARTEN:
+                fail(f"{rid}: I1 unbekannte Irrweg-Art '{art}'")
+            if art in seen_art:
+                fail(f"{rid}: I2 Irrweg-Art '{art}' kommt im Level schon in {seen_art[art]} vor")
+            seen_art[art] = rid
+            if art:
+                art_count.setdefault((m.world, art), []).append(rid)
+    for (w, art), rids in sorted(art_count.items()):
+        if len(rids) > MAX_ART_PER_WORLD:
+            fail(f"Welt {w}: I3 Irrweg-Art '{art}' {len(rids)}-mal (hoechstens {MAX_ART_PER_WORLD})")
 
     for p in warnings:
         print("WARN", p)

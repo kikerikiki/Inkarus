@@ -12,6 +12,7 @@ Bauplan (Text):
     ! irrweg: Der Spieler wird X versuchen, und das scheitert, weil Y.
     ! gedanke: Erst wenn er Z begreift, geht es.
     ! strafe: Was beim Irrweg passiert.
+    ! art: reihenfolge        (Irrweg-Art, eine aus check_rooms.ARTEN)
     ...
 Die "!"-Zeilen (Runde 6, Phase 3) wandern als Kommentar ins Manifest:
 "# irrweg <raum>: ...". Das Spiel ignoriert sie, levels.py liest sie.
