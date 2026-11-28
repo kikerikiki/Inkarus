@@ -301,21 +301,19 @@
 ##P..#####
 ####D#####
 ####.#####
--- Bau den Turm von oben: Tinte, Block, Tinte, dann springst du darauf.
-! irrweg: Der Spieler schiebt den Block gleich in den Schacht, und er versinkt in der Pfütze am Grund. Oder er springt selbst hinunter.
-! gedanke: Unten gibt es keinen Punkt, und einen Block besteigt man nicht von der Seite. Alles fällt durch den einen Punkt: erst Tinte in die Pfütze, dann der Block, dann die zweite Tinte obenauf. Der Turm reicht bis zur Kante.
-! strafe: Ohne Block ist der Turm zu niedrig: Sackgasse im Schacht. Wer in die offene Pfütze springt, stirbt.
-! art: reihenfolge
-@ par 2 ink 2 trap m2,2
-#######
-#..o..#
-#SB...#
-###..E#
-###.###
-###.###
-###.###
-###~###
-#######
+-- Der Punkt hängt über dem Block: Dort landet dein Echo eine Stufe höher.
+! irrweg: Der Spieler läuft los und schiebt den Block in die Grube. Dort liegt er fest, und zwei Echos reichen nicht mehr bis zur hohen Kante.
+! gedanke: Tinte hält nur an den Punkten, aber sie fällt, bis etwas sie aufhält. Füll erst die Grube über den Block hinweg, schieb ihn unter den letzten Punkt und hol das Echo aus der Grube zurück: eines als Stufe davor, eines auf den Block.
+! strafe: Der Block in der Grube ist verloren: Sackgasse. Für Inky selbst gibt es hier keine Gefahr.
+! art: umdeutung
+@ par 2 ink 2 trap m2,4
+#########
+######.E#
+#####..##
+##.o.oo##
+#SB....##
+###.#####
+#########
 == w01_10 | Fundstücke | normal
 -- Wer in den Riss tritt, steht am anderen Riss.
 ! irrweg: Der Spieler sucht einen Weg um die Wand herum und baut Stufen, wo keine helfen.
@@ -342,18 +340,19 @@
 #S.#.####
 ####.####
 ####.####
--- Der andere Riss hängt über der Pfütze: Schick erst dein Echo hindurch.
-! irrweg: Der Spieler tritt in den Riss, wie er es gelernt hat, und fällt drüben in die Pfütze.
-! gedanke: Was in den Riss fällt, kommt drüben heraus, auch Tinte. Das Echo füllt die Pfütze, dann landest du auf festem Boden. Vom Zettel aus legst du die Stufe an die Kante.
-! strafe: Tod in der Pfütze. Drüben ist links der Abgrund, und der Zettel trägt nur einmal.
-! art: gefahr_als_werkzeug
-@ par 2 ink 2 trap m2,3
+-- Der andere Riss hängt über einem Loch: Schick deine Stufe voraus und hol sie oben zurück.
+! irrweg: Der Spieler tritt in den Riss, wie er es gelernt hat, und landet in einem Loch, aus dem kein Schritt herausführt.
+! gedanke: Was in den Riss fällt, kommt drüben heraus. Das Echo liegt dann im Loch, du landest darauf und steigst hinaus. Von oben holst du es zurück: Pfütze und Kante wollen beide Tinte.
+! strafe: Sackgasse im Loch. Wer die Stufe im Loch lässt, hat für die Kante keine Tinte; wer in die offene Pfütze tritt, stirbt.
+! art: reihenfolge
+@ par 2 ink 2 trap m2,5
 ##########
-#####R#.E#
+####R...E#
 ####....##
-#SR#....##
-####.~N###
-####.#.###
+####....##
+#..#.##~##
+#SR#.#####
+##########
 == w01_11 | Tintenfässer | normal
 -- Zwei Echos zugleich, Tinte für eines: hol dir erst das Fass.
 ! irrweg: Der Spieler wirft sein einziges Echo als Stufe und will ein zweites daraufsetzen: Dafür fehlt die Tinte.
@@ -460,20 +459,6 @@
 #.S..#..P#
 ######..##
 == w01_13 | Randnotizen | bonus
--- Durch den Riss in dieser Reihenfolge: erst Tinte, dann der Block, dann du.
-! irrweg: Der Spieler läuft los und schiebt den Block in den Riss: Drüben fällt er in die Pfütze und versinkt.
-! gedanke: Die Tinte muss zuerst hindurch, über den Block hinweg: Sie füllt die Pfütze. Dann trägt der Block dich auf halbe Höhe, und das zweite Echo füllt die Pfütze an der Kante.
-! strafe: Ohne Block kommst du drüben nicht auf die Kante: Sackgasse. Links der Insel ist der Abgrund, an der Kante die offene Pfütze.
-! art: reihenfolge
-@ par 2 ink 2 trap m2,5
-##########
-#####....#
-#####.R..#
-#####...E#
-##..#..~##
-#SBR#..###
-#####.~###
-#####.####
 -- Die Leiter ist Brücke und Wurfplatz: Von ihren Sprossen triffst du die Platte, über sie kommst du hinüber.
 ! irrweg: Der Spieler wirft ein Echo in die Lücke unter der Leiter, um sie zu füllen, und es fällt in den Abgrund.
 ! gedanke: Die Leiter trägt dich über die Lücke, du musst sie nicht füllen. Von oben auf der Leiter erreichst du die Platte über dem Gang; das zweite Echo ist die Stufe drüben.
@@ -487,6 +472,19 @@
 #..H.####
 #S.H.####
 ###.#####
+-- Die geschlossene Tür trägt dein Echo: Bau den Turm darauf und drück die Platte zuletzt.
+! irrweg: Der Spieler legt zuerst ein Echo auf die Platte, weil eine Platte ein Echo verlangt: Die Tür geht auf, dahinter ist der Abgrund, und für die hohe Kante fehlt der Boden.
+! gedanke: Solange die Tür zu ist, steht dein Echo auf ihr. Stufe davor, Echo auf die Tür, hinauf; oben holst du eines zurück und wirfst es auf die Platte.
+! strafe: Hinter der offenen Tür ist kein Boden: Ein Echo dorthin ist verloren; wer hindurchgeht, stürzt ab.
+! art: stuetze
+@ par 2 ink 2 trap 3,3
+##########
+#......DE#
+#.....####
+#.....####
+#S.P.D...#
+######.###
+######.###
 -- Auf diese Platte kommt kein Echo: Stell dich selbst darauf und lass die Falltür für dich arbeiten.
 ! irrweg: Der Spieler wirft ein Echo auf die Platte am Abgrund, weil eine Platte ein Echo verlangt, und der Radiergummi darüber löscht es. Mit einem Echo reicht es nicht mehr für die untere Platte und die Pfütze.
 ! gedanke: Du bist das Gewicht. Solange du auf der Platte stehst, fällt dein Wurf durch die offene Falltür auf die Platte darunter. Die öffnet den Boden am Start: Lass die Stufe dort stehen, sie fällt in die Pfütze und füllt sie.

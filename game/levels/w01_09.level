@@ -10,8 +10,8 @@ w01_09_02 | Der Punkt hängt über der Falltür: Wirf erst, wenn du von der Plat
 # gedanke w01_09_02: Solange etwas auf der Platte steht, ist der Punkt eine Falle. Einen Schritt weiter trägt die Falltür dein Echo. Von der Kante holst du es zurück, füllst die Pfütze und wirfst erst dann durch den anderen Punkt auf die Platte.
 # strafe w01_09_02: Verlorene Tinte: Für Pfütze und Platte reicht ein Echo nicht, Sackgasse. Wer bei offener Falltür weitergeht, stürzt ab; wer in die offene Pfütze tritt, stirbt.
 # art w01_09_02: stuetze
-w01_09_03 | Bau den Turm von oben: Tinte, Block, Tinte, dann springst du darauf.
-# irrweg w01_09_03: Der Spieler schiebt den Block gleich in den Schacht, und er versinkt in der Pfütze am Grund. Oder er springt selbst hinunter.
-# gedanke w01_09_03: Unten gibt es keinen Punkt, und einen Block besteigt man nicht von der Seite. Alles fällt durch den einen Punkt: erst Tinte in die Pfütze, dann der Block, dann die zweite Tinte obenauf. Der Turm reicht bis zur Kante.
-# strafe w01_09_03: Ohne Block ist der Turm zu niedrig: Sackgasse im Schacht. Wer in die offene Pfütze springt, stirbt.
-# art w01_09_03: reihenfolge
+w01_09_03 | Der Punkt hängt über dem Block: Dort landet dein Echo eine Stufe höher.
+# irrweg w01_09_03: Der Spieler läuft los und schiebt den Block in die Grube. Dort liegt er fest, und zwei Echos reichen nicht mehr bis zur hohen Kante.
+# gedanke w01_09_03: Tinte hält nur an den Punkten, aber sie fällt, bis etwas sie aufhält. Füll erst die Grube über den Block hinweg, schieb ihn unter den letzten Punkt und hol das Echo aus der Grube zurück: eines als Stufe davor, eines auf den Block.
+# strafe w01_09_03: Der Block in der Grube ist verloren: Sackgasse. Für Inky selbst gibt es hier keine Gefahr.
+# art w01_09_03: umdeutung

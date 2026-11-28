@@ -10,8 +10,8 @@ w01_10_02 | Der Zettel trägt dich genau einmal: Hol deine Stufe zurück, bevor 
 # gedanke w01_10_02: Hinter dir verschwindet der Zettel. Was du drüben brauchst, nimmst du vorher mit: Von der Kante aus erreichst du die Stufe noch.
 # strafe w01_10_02: Drüben reicht ein Echo nicht für Grube und Kante: Sackgasse. Wer zurückgeht, stürzt durch das Loch, wo der Zettel war; ein Echo auf dem Zettel fällt mit ihm.
 # art w01_10_02: zeit
-w01_10_03 | Der andere Riss hängt über der Pfütze: Schick erst dein Echo hindurch.
-# irrweg w01_10_03: Der Spieler tritt in den Riss, wie er es gelernt hat, und fällt drüben in die Pfütze.
-# gedanke w01_10_03: Was in den Riss fällt, kommt drüben heraus, auch Tinte. Das Echo füllt die Pfütze, dann landest du auf festem Boden. Vom Zettel aus legst du die Stufe an die Kante.
-# strafe w01_10_03: Tod in der Pfütze. Drüben ist links der Abgrund, und der Zettel trägt nur einmal.
-# art w01_10_03: gefahr_als_werkzeug
+w01_10_03 | Der andere Riss hängt über einem Loch: Schick deine Stufe voraus und hol sie oben zurück.
+# irrweg w01_10_03: Der Spieler tritt in den Riss, wie er es gelernt hat, und landet in einem Loch, aus dem kein Schritt herausführt.
+# gedanke w01_10_03: Was in den Riss fällt, kommt drüben heraus. Das Echo liegt dann im Loch, du landest darauf und steigst hinaus. Von oben holst du es zurück: Pfütze und Kante wollen beide Tinte.
+# strafe w01_10_03: Sackgasse im Loch. Wer die Stufe im Loch lässt, hat für die Kante keine Tinte; wer in die offene Pfütze tritt, stirbt.
+# art w01_10_03: reihenfolge

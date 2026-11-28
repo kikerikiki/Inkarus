@@ -1,15 +1,15 @@
 # name: Randnotizen
 # type: bonus
-w01_13_01 | Durch den Riss in dieser Reihenfolge: erst Tinte, dann der Block, dann du.
-# irrweg w01_13_01: Der Spieler läuft los und schiebt den Block in den Riss: Drüben fällt er in die Pfütze und versinkt.
-# gedanke w01_13_01: Die Tinte muss zuerst hindurch, über den Block hinweg: Sie füllt die Pfütze. Dann trägt der Block dich auf halbe Höhe, und das zweite Echo füllt die Pfütze an der Kante.
-# strafe w01_13_01: Ohne Block kommst du drüben nicht auf die Kante: Sackgasse. Links der Insel ist der Abgrund, an der Kante die offene Pfütze.
-# art w01_13_01: reihenfolge
-w01_13_02 | Die Leiter ist Brücke und Wurfplatz: Von ihren Sprossen triffst du die Platte, über sie kommst du hinüber.
-# irrweg w01_13_02: Der Spieler wirft ein Echo in die Lücke unter der Leiter, um sie zu füllen, und es fällt in den Abgrund.
-# gedanke w01_13_02: Die Leiter trägt dich über die Lücke, du musst sie nicht füllen. Von oben auf der Leiter erreichst du die Platte über dem Gang; das zweite Echo ist die Stufe drüben.
-# strafe w01_13_02: Die Tinte ist verloren, für Platte und Stufe reicht ein Echo nicht: Sackgasse. Wer von der untersten Sprosse absteigt, stürzt ab.
-# art w01_13_02: sicherer_weg_falsch
+w01_13_01 | Die Leiter ist Brücke und Wurfplatz: Von ihren Sprossen triffst du die Platte, über sie kommst du hinüber.
+# irrweg w01_13_01: Der Spieler wirft ein Echo in die Lücke unter der Leiter, um sie zu füllen, und es fällt in den Abgrund.
+# gedanke w01_13_01: Die Leiter trägt dich über die Lücke, du musst sie nicht füllen. Von oben auf der Leiter erreichst du die Platte über dem Gang; das zweite Echo ist die Stufe drüben.
+# strafe w01_13_01: Die Tinte ist verloren, für Platte und Stufe reicht ein Echo nicht: Sackgasse. Wer von der untersten Sprosse absteigt, stürzt ab.
+# art w01_13_01: sicherer_weg_falsch
+w01_13_02 | Die geschlossene Tür trägt dein Echo: Bau den Turm darauf und drück die Platte zuletzt.
+# irrweg w01_13_02: Der Spieler legt zuerst ein Echo auf die Platte, weil eine Platte ein Echo verlangt: Die Tür geht auf, dahinter ist der Abgrund, und für die hohe Kante fehlt der Boden.
+# gedanke w01_13_02: Solange die Tür zu ist, steht dein Echo auf ihr. Stufe davor, Echo auf die Tür, hinauf; oben holst du eines zurück und wirfst es auf die Platte.
+# strafe w01_13_02: Hinter der offenen Tür ist kein Boden: Ein Echo dorthin ist verloren; wer hindurchgeht, stürzt ab.
+# art w01_13_02: stuetze
 w01_13_03 | Auf diese Platte kommt kein Echo: Stell dich selbst darauf und lass die Falltür für dich arbeiten.
 # irrweg w01_13_03: Der Spieler wirft ein Echo auf die Platte am Abgrund, weil eine Platte ein Echo verlangt, und der Radiergummi darüber löscht es. Mit einem Echo reicht es nicht mehr für die untere Platte und die Pfütze.
 # gedanke w01_13_03: Du bist das Gewicht. Solange du auf der Platte stehst, fällt dein Wurf durch die offene Falltür auf die Platte darunter. Die öffnet den Boden am Start: Lass die Stufe dort stehen, sie fällt in die Pfütze und füllt sie.

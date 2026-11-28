@@ -95,7 +95,7 @@ Tropfen: Raum 2 (kostet 2 Aktionen mehr).
 |---|---|---|---|---|
 | 1 | Tinte hält hier nur an den markierten Stellen. | 1 | 4 | punkte |
 | 2 | Der Punkt hängt über der Falltür: Wirf erst, wenn du von der Platte herunter bist, und hol die Stufe, bevor sie fällt. | 2 | 11 | mehrfach, pfuetze, platte, punkte, saugen |
-| 3 | Bau den Turm von oben: Tinte, Block, Tinte, dann springst du darauf. | 2 | 6 | block, mehrfach, pfuetze, punkte |
+| 3 | Der Punkt hängt über dem Block: Dort landet dein Echo eine Stufe höher. | 2 | 12 | block, mehrfach, punkte, saugen |
 
 Tropfen: Raum 1 (kostet 8 Aktionen mehr).
 
@@ -105,7 +105,7 @@ Tropfen: Raum 1 (kostet 8 Aktionen mehr).
 |---|---|---|---|---|
 | 1 | Wer in den Riss tritt, steht am anderen Riss. | 1 | 6 | rift |
 | 2 | Der Zettel trägt dich genau einmal: Hol deine Stufe zurück, bevor du ihn betrittst. | 2 | 10 | mehrfach, notiz, saugen |
-| 3 | Der andere Riss hängt über der Pfütze: Schick erst dein Echo hindurch. | 2 | 6 | mehrfach, notiz, pfuetze, rift |
+| 3 | Der andere Riss hängt über einem Loch: Schick deine Stufe voraus und hol sie oben zurück. | 2 | 9 | mehrfach, pfuetze, rift, saugen |
 
 Tropfen: Raum 2 (kostet 6 Aktionen mehr).
 
@@ -135,8 +135,8 @@ Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Durch den Riss in dieser Reihenfolge: erst Tinte, dann der Block, dann du. | 2 | 6 | block, mehrfach, pfuetze, rift |
-| 2 | Die Leiter ist Brücke und Wurfplatz: Von ihren Sprossen triffst du die Platte, über sie kommst du hinüber. | 2 | 10 | leiter, mehrfach, platte |
+| 1 | Die Leiter ist Brücke und Wurfplatz: Von ihren Sprossen triffst du die Platte, über sie kommst du hinüber. | 2 | 10 | leiter, mehrfach, platte |
+| 2 | Die geschlossene Tür trägt dein Echo: Bau den Turm darauf und drück die Platte zuletzt. | 2 | 11 | mehrfach, platte, saugen |
 | 3 | Auf diese Platte kommt kein Echo: Stell dich selbst darauf und lass die Falltür für dich arbeiten. | 2 | 8 | mehrfach, pfuetze, platte, radierer |
 
 Tropfen: Raum 3 (kostet 4 Aktionen mehr).
