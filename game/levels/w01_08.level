@@ -1,5 +1,17 @@
 # name: Schiebeblöcke
 # type: normal
 w01_08_01 | Der Block füllt die Grube, das Echo bleibt dir für die Stufe.
-w01_08_02 | Erst die Grube füllen, sonst verschluckt sie den Block.
-w01_08_03 | Der Block ist die untere Hälfte des Turms.
+# irrweg w01_08_01: Der Spieler wirft ein Echo in die Grube, wie er es gewohnt ist, statt den Block hineinzuschieben.
+# gedanke w01_08_01: Der Block füllt die Grube von selbst. Das Echo bleibt frei für die Stufe.
+# strafe w01_08_01: Keine Gefahr: Mit zwei Echos geht auch der Umweg.
+# art w01_08_01: knappheit
+w01_08_02 | Nur der Block passt unter den Radiergummi auf die Platte: Füll erst die Pfütze, sonst versinkt er.
+# irrweg w01_08_02: Der Spieler schiebt den Block sofort zur Platte, und er versinkt in der Pfütze davor. Will er die Platte dann mit einem Echo drücken, wie in Level 4, löscht es der Radiergummi darüber.
+# gedanke w01_08_02: Auf diese Platte kommt kein Wurf. Erst die Pfütze füllen, über den Block hinweg, dann den Block hinüberschieben; die zweite Pfütze vor der Tür braucht das andere Echo.
+# strafe w01_08_02: Der Block ist weg, die Tür bleibt zu: Sackgasse. Das Echo im Radiergummi ist verloren; wer in eine offene Pfütze tritt, stirbt.
+# art w01_08_02: reihenfolge
+w01_08_03 | Diesmal steht der Block nur im Weg: Lass ihn in der Pfütze versinken.
+# irrweg w01_08_03: Der Spieler füllt zuerst die Pfütze, wie er es eben gelernt hat, und schiebt den Block hinüber: Im niedrigen Gang klemmt er vor der Kante.
+# gedanke w01_08_03: Nicht jeder Block wird gebraucht. Die Pfütze räumt ihn weg; danach füllst du sie und hast das zweite Echo für die Stufe.
+# strafe w01_08_03: Der Block versperrt den Gang für immer: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
+# art w01_08_03: gefahr_als_werkzeug

@@ -1,7 +1,27 @@
 # name: Die letzte Seite
 # type: boss
-w01_12_01 | Zwei Kanten, zwei Echos: von oben reicht dein kurzer Arm nicht mehr zurück.
-w01_12_02 | Dein Arm ist kurz, der Riss nicht: er trägt dein Echo auf die Platte, das zweite wird hinter der Tür zur Stufe.
-w01_12_03 | Diesmal gehst du selbst durch den Riss: nur von drüben reicht dein Arm bis über die Platte.
-w01_12_04 | Über die Zettel kommst du nur einmal: nimm das Fass vorher mit.
-w01_12_05 | Der Block fällt von oben auf die Platte, du nimmst die Leiter.
+w01_12_01 | Der Riss führt in eine Kammer ohne Ausweg: Stopf ihn mit dem Block von oben zu.
+# irrweg w01_12_01: Der Spieler tritt in den Riss, wie er es kennt, und steht in einer zugemauerten Kammer. Oder er stopft den Riss mit einem Echo, und drüben fehlt es ihm.
+# gedanke w01_12_01: Ein Riss nimmt nur auf, solange drüben Platz ist. Schieb den Block von oben hinein: Er verstopft die Kammer, und du gehst über den Riss wie über Boden. Beide Echos bleiben für Pfütze und Stufe.
+# strafe w01_12_01: Sackgasse in der Kammer. Mit einem Echo im Riss reicht die Tinte nicht für Pfütze und Stufe; wer in die Pfütze tritt, stirbt.
+# art w01_12_01: umdeutung
+w01_12_02 | Der Block bleibt auf der Platte liegen, dein Echo nicht: Schieb ihn durch die Tür in den Radiergummi.
+# irrweg w01_12_02: Der Spieler läuft los und schiebt den Block in die Mulde auf die Platte. Tür und Brücke gehen auf und nie wieder zu.
+# gedanke w01_12_02: Ein Block auf der Platte bleibt liegen, ein Echo nicht. Wirf das Echo über den Block in die Mulde, schieb den Block durch die offene Tür in die Lücke und hol das Echo aus dem Türrahmen zurück: Die Brücke schließt sich.
+# strafe w01_12_02: Die Brücke über dem Radiergummi bleibt offen: Sackgasse. Ein Echo in der Lücke ist gelöscht; wer hineintritt, auch.
+# art w01_12_02: gefahr_als_werkzeug
+w01_12_03 | Der Zettel trägt dein Echo, solange du ihn nicht selbst betrittst.
+# irrweg w01_12_03: Der Spieler geht einen Schritt auf die Kante zu und steht auf dem Zettel. Hinauf kommt er von dort nicht, und hinter ihm verschwindet der einzige Platz für die Stufe.
+# gedanke w01_12_03: Wirf die Stufe auf den Zettel und steig über sie, ohne ihn zu berühren. Oben holst du sie zurück: Zwei Pfützen wollen zwei Echos.
+# strafe w01_12_03: Unter dem Zettel ist der Abgrund: Sackgasse. Ein Echo, das unten stehen bleibt, fehlt bei der zweiten Pfütze; wer in eine offene Pfütze tritt, stirbt.
+# art w01_12_03: stuetze
+w01_12_04 | Die Platte öffnet die Brücke unter dir: Wirf erst, wenn du an der Leiter hängst, und nimm deine Stufe vorher mit.
+# irrweg w01_12_04: Der Spieler wirft von der Brücke aus auf die Platte, weil sie von dort in Reichweite ist, und die Brücke klappt unter ihm weg. Oder er wirft unter die Leiter, und das Echo fällt in den Abgrund.
+# gedanke w01_12_04: An der Leiter fällst du nicht. Stell die Stufe auf die Brücke, steig seitlich auf die Sprosse und hol die Stufe zurück, bevor die Platte den Boden öffnet. Oben füllt das zweite Echo die Pfütze.
+# strafe w01_12_04: Sturz in den Abgrund. Eine Stufe, die auf der Brücke stehen bleibt, fällt mit; ohne sie bleibt die Pfütze oben offen.
+# art w01_12_04: reihenfolge
+w01_12_05 | Von der Tür aus triffst du den Riss, aber sie geht unter dir auf: Wirf erst von der Kante.
+# irrweg w01_12_05: Der Spieler steht auf der Tür, sieht den Riss in Reichweite und wirft: Das Echo fällt drüben auf die Platte, die Tür klappt weg, und unter ihr ist nichts.
+# gedanke w01_12_05: Die geschlossene Tür ist deine Stufe nach oben. Leg von ihr aus das Echo auf den Absatz, steig hinauf und hol es zurück. Erst von der Kante füllst du die Pfütze und schickst das zweite Echo durch den Riss auf die Platte.
+# strafe w01_12_05: Sturz in den Abgrund. Wer von der Kante in den Riss tritt, sitzt drüben in der Nische fest; wer in die offene Pfütze tritt, stirbt.
+# art w01_12_05: stoeren

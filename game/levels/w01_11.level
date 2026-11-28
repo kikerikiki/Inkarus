@@ -1,5 +1,17 @@
 # name: Tintenfässer
 # type: normal
 w01_11_01 | Zwei Echos zugleich, Tinte für eines: hol dir erst das Fass.
-w01_11_02 | Die Pfütze schluckt ein Echo für immer: das Fass ersetzt es.
-w01_11_03 | Stufe, Fass, zurückholen, springen, Turm: alles in der richtigen Reihenfolge.
+# irrweg w01_11_01: Der Spieler wirft sein einziges Echo als Stufe und will ein zweites daraufsetzen: Dafür fehlt die Tinte.
+# gedanke w01_11_01: Das Fass gibt dir ein Stück Tinte dazu. Hol es zuerst.
+# strafe w01_11_01: Wer ohne Tinte wirft, löst sich auf.
+# art w01_11_01: knappheit
+w01_11_02 | Das Fass steht hinter dir: Hol es, bevor du den Zettel betrittst.
+# irrweg w01_11_02: Der Spieler geht nach vorn über den Zettel zum Ausgang und steht mit einem Echo vor Pfütze und Kante. Zurück zum Fass führt kein Weg mehr.
+# gedanke w01_11_02: Erst zurück und hinauf zum Fass; die Stufe dafür holst du von drüben wieder. Dann trägt dich der Zettel einmal, und zwei Echos reichen für Pfütze und Stufe.
+# strafe w01_11_02: Sackgasse auf der Insel zwischen Abgrund und Pfütze; wer ohne Tinte wirft, löst sich auf.
+# art w01_11_02: reihenfolge
+w01_11_03 | Das Fass in der Grube ist ein Köder: Zwei Echos reichen, wenn du die Stufe aus der ersten Grube zurückholst.
+# irrweg w01_11_03: Der Spieler zählt Grube, Pfütze und Kante, kommt auf drei Echos und holt zuerst das Fass: Aus dessen Grube kommt er nicht mehr heraus.
+# gedanke w01_11_03: Mehr Tinte brauchst du nicht. Das Echo in der ersten Grube ist nur eine Stufe: Von drüben holst du es zurück, dann reichen zwei für Pfütze und Kante.
+# strafe w01_11_03: Sackgasse in der Grube beim Fass, mit drei Tinten und ohne Weg; wer in die offene Pfütze tritt, stirbt.
+# art w01_11_03: sicherer_weg_falsch

@@ -1,5 +1,17 @@
 # name: Platte und Tür
 # type: normal
 w01_04_01 | Die Tür bleibt nur offen, solange etwas auf der Platte steht.
-w01_04_02 | Diesmal soll der Boden aufgehen: die Platte öffnet die Falltür unter dir.
-w01_04_03 | Lass dein Echo durch die Falltür fallen: die zweite Platte liegt darunter.
+# irrweg w01_04_01: Der Spieler läuft zur Tür, stellt sich selbst auf die Platte und sieht die Tür wieder zufallen, sobald er losgeht.
+# gedanke w01_04_01: Die Platte braucht ein Gewicht, das bleibt: Ein Echo hält die Tür offen, während du hindurchgehst.
+# strafe w01_04_01: Keine: Die Tür ist zu, bis das Echo liegt.
+# art w01_04_01: stuetze
+w01_04_02 | Diese Grube hat keinen Boden: Das Echo auf der Platte ist zugleich deine Stufe nach oben.
+# irrweg w01_04_02: Der Spieler füllt die Grube vor der Tür mit einem Echo, wie er es in Level 2 gelernt hat, und das Echo fällt aus dem Raum.
+# gedanke w01_04_02: Über den Abgrund führt nur der Sims. Das Echo auf der Platte öffnet die Tür und hebt dich auf den Sims; das zweite wirfst du in den Schacht, bevor du springst, und landest darauf.
+# strafe w01_04_02: Die Tinte ist verloren, mit einem Echo fehlt unten die Stufe zur Tür: Sackgasse. Wer in die Grube läuft oder neben dem Absatz hinuntertritt, stürzt ab.
+# art w01_04_02: knappheit
+w01_04_03 | Die geschlossene Tür ist eine Stufe, und sie darf unter dir aufgehen.
+# irrweg w01_04_03: Der Spieler stellt sein Echo als Stufe auf den Absatz vor der Tür und kommt nicht hinauf: Dort steht es zwei hoch. Die Platte hinter dem Abgrund trifft er von nirgends.
+# gedanke w01_04_03: Steig auf die Tür: Von dort legst du die Stufe auf den Absatz und triffst die Platte. Die Tür geht unter dir auf, du fällst nur in den Rahmen, und die Stufe bringt dich wieder hinaus.
+# strafe w01_04_03: Ein Wurf neben die Nische fällt in den Abgrund und ist verloren; wer aus dem offenen Türrahmen weitergeht, stürzt ab.
+# art w01_04_03: umdeutung

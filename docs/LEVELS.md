@@ -44,17 +44,17 @@ Tropfen: Raum 2 (kostet 4 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Die Tür bleibt nur offen, solange etwas auf der Platte steht. | 1 | 7 | platte |
-| 2 | Diesmal soll der Boden aufgehen: die Platte öffnet die Falltür unter dir. | 1 | 4 | platte |
-| 3 | Lass dein Echo durch die Falltür fallen: die zweite Platte liegt darunter. | 1 | 7 | platte |
+| 2 | Diese Grube hat keinen Boden: Das Echo auf der Platte ist zugleich deine Stufe nach oben. | 2 | 8 | mehrfach, platte |
+| 3 | Die geschlossene Tür ist eine Stufe, und sie darf unter dir aufgehen. | 2 | 9 | mehrfach, platte |
 
-Tropfen: Raum 2 (kostet 8 Aktionen mehr).
+Tropfen: Raum 2 (kostet 6 Aktionen mehr).
 
 ### w01_05 — Pfützen
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Zwei Pfützen, eine Stufe: Was die Pfütze nimmt, gibt sie nicht zurück. | 2 | 12 | mehrfach, pfuetze, saugen |
-| 2 | Du stehst auf einer Falltür über der Pfütze: Erst offen wird die Pfütze zum Boden. | 2 | 7 | mehrfach, pfuetze, platte |
+| 2 | Du stehst auf einer Falltür über der Pfütze: Erst offen wird die Pfütze zum Boden. | 2 | 10 | mehrfach, pfuetze, platte, saugen |
 | 3 | Die Brücke ist eine Tür: Das Echo auf der Platte, das den Ausgang öffnet, reißt sie ein. | 2 | 9 | mehrfach, pfuetze, platte |
 
 Tropfen: Raum 3 (kostet 4 Aktionen mehr).
@@ -64,38 +64,38 @@ Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Der Radiergummi löscht, was hineinfällt: sieh zu und halte Abstand. | 1 | 4 | radierer |
-| 2 | Über dem Radiergummi hält keine Tinte: die Stufe steht davor, der Weg führt obenherum. | 1 | 5 | radierer |
-| 3 | Über den Radiergummi kommt nichts: diesmal führt der Weg untendurch. | 1 | 8 | radierer |
+| 2 | Die Platte triffst du nur von oben, die Stufe nur von unten: Am Schacht klebt der Radiergummi. | 2 | 7 | mehrfach, platte, radierer |
+| 3 | Dein Echo liegt auf der Platte fest: Die zweite Platte lässt es in den Radiergummi fallen, und die Brücke schließt sich. | 2 | 8 | mehrfach, platte, radierer |
 
-Tropfen: Raum 3 (kostet 2 Aktionen mehr).
+Tropfen: Raum 2 (kostet 6 Aktionen mehr).
 
 ### w01_07 — Leitern
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Die Leiter hängt zu hoch: ein Echo ist die fehlende Sprosse. | 1 | 7 | leiter |
-| 2 | Die Leiter bringt dich hinauf, aber nicht hinüber. | 1 | 8 | leiter |
-| 3 | Die Platte liegt oben, die Tür unten: wirf von der Leiter. | 1 | 11 | leiter, platte |
+| 2 | Die Platte liegt tief im Leiterschacht: Dein Arm reicht nicht hin, aber dein Echo fällt. | 2 | 8 | leiter, mehrfach, pfuetze, platte |
+| 3 | Unter dieser Leiter ist kein Boden: Die Stufe gehört daneben, und von der Sprosse holst du sie zurück. | 2 | 9 | leiter, mehrfach, pfuetze, saugen |
 
-Tropfen: Raum 1 (kostet 2 Aktionen mehr). Geheimer Ausgang: Raum 2.
+Tropfen: Raum 1 (kostet 2 Aktionen mehr). Geheimer Ausgang: Raum 3.
 
 ### w01_08 — Schiebeblöcke
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Der Block füllt die Grube, das Echo bleibt dir für die Stufe. | 1 | 8 | block |
-| 2 | Erst die Grube füllen, sonst verschluckt sie den Block. | 1 | 8 | block, platte |
-| 3 | Der Block ist die untere Hälfte des Turms. | 2 | 10 | block, mehrfach |
+| 2 | Nur der Block passt unter den Radiergummi auf die Platte: Füll erst die Pfütze, sonst versinkt er. | 2 | 10 | block, mehrfach, pfuetze, platte, radierer |
+| 3 | Diesmal steht der Block nur im Weg: Lass ihn in der Pfütze versinken. | 2 | 8 | block, mehrfach, pfuetze |
 
-Tropfen: Raum 3 (kostet 2 Aktionen mehr).
+Tropfen: Raum 2 (kostet 2 Aktionen mehr).
 
 ### w01_09 — Markierte Stellen
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Tinte hält hier nur an den markierten Stellen. | 1 | 4 | punkte |
-| 2 | Der Punkt hängt über dem Schacht: wirf von oben, bevor du springst. | 1 | 5 | punkte |
-| 3 | Auch ohne Punkt nimmt die Pfütze Tinte immer an. | 2 | 9 | mehrfach, pfuetze, punkte |
+| 2 | Der Punkt hängt über der Falltür: Wirf erst, wenn du von der Platte herunter bist, und hol die Stufe, bevor sie fällt. | 2 | 11 | mehrfach, pfuetze, platte, punkte, saugen |
+| 3 | Bau den Turm von oben: Tinte, Block, Tinte, dann springst du darauf. | 2 | 6 | block, mehrfach, pfuetze, punkte |
 
 Tropfen: Raum 1 (kostet 8 Aktionen mehr).
 
@@ -104,42 +104,42 @@ Tropfen: Raum 1 (kostet 8 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Wer in den Riss tritt, steht am anderen Riss. | 1 | 6 | rift |
-| 2 | Tritt auf den Zettel, tritt herunter: dann ist dort ein Loch. | 1 | 9 | notiz |
-| 3 | Schieb den Block durch den Riss: er landet auf der Platte, die du nicht erreichst. | 1 | 9 | block, platte, punkte, rift |
+| 2 | Der Zettel trägt dich genau einmal: Hol deine Stufe zurück, bevor du ihn betrittst. | 2 | 10 | mehrfach, notiz, saugen |
+| 3 | Der andere Riss hängt über der Pfütze: Schick erst dein Echo hindurch. | 2 | 6 | mehrfach, notiz, pfuetze, rift |
 
-Tropfen: Raum 3 (kostet 1 Echo mehr).
+Tropfen: Raum 2 (kostet 6 Aktionen mehr).
 
 ### w01_11 — Tintenfässer
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Zwei Echos zugleich, Tinte für eines: hol dir erst das Fass. | 2 | 10 | fass, mehrfach |
-| 2 | Die Pfütze schluckt ein Echo für immer: das Fass ersetzt es. | 2 | 7 | fass, mehrfach, pfuetze |
-| 3 | Stufe, Fass, zurückholen, springen, Turm: alles in der richtigen Reihenfolge. | 2 | 11 | fass, mehrfach, saugen |
+| 2 | Das Fass steht hinter dir: Hol es, bevor du den Zettel betrittst. | 2 | 12 | fass, mehrfach, notiz, pfuetze, saugen |
+| 3 | Das Fass in der Grube ist ein Köder: Zwei Echos reichen, wenn du die Stufe aus der ersten Grube zurückholst. | 2 | 9 | fass, mehrfach, pfuetze, saugen |
 
-Tropfen: Raum 3 (kostet 8 Aktionen mehr).
+Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 
 ### w01_12 — Die letzte Seite (Abschlusslevel)
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Zwei Kanten, zwei Echos: von oben reicht dein kurzer Arm nicht mehr zurück. | 2 | 10 | mehrfach |
-| 2 | Dein Arm ist kurz, der Riss nicht: er trägt dein Echo auf die Platte, das zweite wird hinter der Tür zur Stufe. | 2 | 9 | mehrfach, platte, rift |
-| 3 | Diesmal gehst du selbst durch den Riss: nur von drüben reicht dein Arm bis über die Platte. | 1 | 12 | platte, rift |
-| 4 | Über die Zettel kommst du nur einmal: nimm das Fass vorher mit. | 2 | 10 | fass, mehrfach, notiz, radierer |
-| 5 | Der Block fällt von oben auf die Platte, du nimmst die Leiter. | 1 | 11 | block, leiter, platte, punkte |
+| 1 | Der Riss führt in eine Kammer ohne Ausweg: Stopf ihn mit dem Block von oben zu. | 2 | 11 | block, leiter, mehrfach, pfuetze, rift |
+| 2 | Der Block bleibt auf der Platte liegen, dein Echo nicht: Schieb ihn durch die Tür in den Radiergummi. | 1 | 10 | block, platte, radierer, saugen |
+| 3 | Der Zettel trägt dein Echo, solange du ihn nicht selbst betrittst. | 2 | 11 | mehrfach, notiz, pfuetze, saugen |
+| 4 | Die Platte öffnet die Brücke unter dir: Wirf erst, wenn du an der Leiter hängst, und nimm deine Stufe vorher mit. | 2 | 13 | leiter, mehrfach, pfuetze, platte, saugen |
+| 5 | Von der Tür aus triffst du den Riss, aber sie geht unter dir auf: Wirf erst von der Kante. | 2 | 13 | mehrfach, pfuetze, platte, rift, saugen |
 
-Tropfen: Raum 4 (kostet 2 Aktionen mehr).
+Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 
 ### w01_13 — Randnotizen (Bonuslevel)
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Öffne die Tür erst, wenn du die Falltür über dem Radiergummi hinter dir hast. | 1 | 7 | platte, radierer |
-| 2 | Zwei Echos reichen nicht bis zur hohen Kante: schieb erst den Block hin, er ist die dritte Stufe. | 2 | 10 | block, mehrfach |
-| 3 | Unter der Leiter fehlen zwei Sprossen. | 2 | 8 | leiter, mehrfach |
+| 1 | Durch den Riss in dieser Reihenfolge: erst Tinte, dann der Block, dann du. | 2 | 6 | block, mehrfach, pfuetze, rift |
+| 2 | Die Leiter ist Brücke und Wurfplatz: Von ihren Sprossen triffst du die Platte, über sie kommst du hinüber. | 2 | 10 | leiter, mehrfach, platte |
+| 3 | Auf diese Platte kommt kein Echo: Stell dich selbst darauf und lass die Falltür für dich arbeiten. | 2 | 8 | mehrfach, pfuetze, platte, radierer |
 
-Tropfen: Raum 3 (kostet 6 Aktionen mehr).
+Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 
 ## Welt 2 — Wüste
 

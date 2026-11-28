@@ -605,8 +605,8 @@ class EchoMark:
 			# Der letzte Tropfen ist rot: Mit der nächsten Aktion trocknet es.
 			var col := PuzzleLevelScene.COLOR_DANGER if drops <= 1 else blue
 			draw_arc(Vector2(0, 26), 23, 0, PI, 20, blue, 5, true)
-			var xs := [[0], [-10, 10], [-16, 0, 16]][clampi(drops, 1, 3) - 1]
-			for x in xs:
+			var xs: Array = [[0], [-10, 10], [-16, 0, 16]][clampi(drops, 1, 3) - 1]
+			for x: float in xs:
 				draw_line(Vector2(x, 23), Vector2(x, 34), col, 4, true)
 				draw_circle(Vector2(x, 35), 4.5, col)
 			draw_arc(Vector2(8, -9), 8, -PI, -PI * 0.4, 10, Color.WHITE, 3, true)

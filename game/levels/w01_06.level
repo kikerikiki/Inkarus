@@ -1,5 +1,17 @@
 # name: Radiergummi
 # type: normal
 w01_06_01 | Der Radiergummi löscht, was hineinfällt: sieh zu und halte Abstand.
-w01_06_02 | Über dem Radiergummi hält keine Tinte: die Stufe steht davor, der Weg führt obenherum.
-w01_06_03 | Über den Radiergummi kommt nichts: diesmal führt der Weg untendurch.
+# irrweg w01_06_01: Der Spieler probiert aus, was der Vorführ-Klecks zeigt, und wirft ein Echo in den Schacht mit dem Radiergummi.
+# gedanke w01_06_01: Was der Radiergummi berührt, ist weg, auch die Tinte dafür. Die Stufe gehört an die Kante rechts.
+# strafe w01_06_01: Das Echo ist gelöscht und kommt nicht zurück; wer in den Schacht tritt, wird ausradiert.
+# art w01_06_01: richtung
+w01_06_02 | Die Platte triffst du nur von oben, die Stufe nur von unten: Am Schacht klebt der Radiergummi.
+# irrweg w01_06_02: Der Spieler springt hinunter, weil unten Stufe, Tür und Ausgang liegen, und erreicht die Platte auf dem Sims nicht mehr. Oder er wirft beide Echos von oben, und das zweite fällt durch den Radiergummi.
+# gedanke w01_06_02: Von oben nur das Echo für die Platte. Die Stufe wirfst du erst unten, flach unter dem Radiergummi hindurch.
+# strafe w01_06_02: Unten ohne offene Tür: Sackgasse. Ein Echo, das durch den Radiergummi fällt, ist gelöscht.
+# art w01_06_02: reihenfolge
+w01_06_03 | Dein Echo liegt auf der Platte fest: Die zweite Platte lässt es in den Radiergummi fallen, und die Brücke schließt sich.
+# irrweg w01_06_03: Der Spieler geht durch die offene Tür, steht vor der aufgeklappten Brücke und wirft sein zweites Echo in die Lücke, als wäre sie eine Grube.
+# gedanke w01_06_03: Die Platte hält Tür und Brücke zugleich offen, und zurückholen kannst du das Echo von drüben nicht. Wirf das zweite auf die Platte hinter der Lücke: Sie öffnet die Falltür unter dem ersten. Es ist geopfert, die Brücke ist zu.
+# strafe w01_06_03: Das Echo in der Lücke ist gelöscht: Sackgasse. Wer gegen die geschlossene Tür läuft, steigt in den Radiergummi über ihr; wer in die Lücke tritt, fällt hinein.
+# art w01_06_03: opfern

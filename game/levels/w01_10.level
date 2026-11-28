@@ -1,5 +1,17 @@
 # name: Fundstücke
 # type: normal
 w01_10_01 | Wer in den Riss tritt, steht am anderen Riss.
-w01_10_02 | Tritt auf den Zettel, tritt herunter: dann ist dort ein Loch.
-w01_10_03 | Schieb den Block durch den Riss: er landet auf der Platte, die du nicht erreichst.
+# irrweg w01_10_01: Der Spieler sucht einen Weg um die Wand herum und baut Stufen, wo keine helfen.
+# gedanke w01_10_01: Der Riss ist der Weg: Wer hineintritt, steht am anderen.
+# strafe w01_10_01: Keine Gefahr, keine Sackgasse.
+# art w01_10_01: umdeutung
+w01_10_02 | Der Zettel trägt dich genau einmal: Hol deine Stufe zurück, bevor du ihn betrittst.
+# irrweg w01_10_02: Der Spieler steigt über sein Echo hinauf, geht über den Zettel und merkt drüben, dass er zwei Echos braucht: Das erste steht noch unten, und der Zettel ist weg.
+# gedanke w01_10_02: Hinter dir verschwindet der Zettel. Was du drüben brauchst, nimmst du vorher mit: Von der Kante aus erreichst du die Stufe noch.
+# strafe w01_10_02: Drüben reicht ein Echo nicht für Grube und Kante: Sackgasse. Wer zurückgeht, stürzt durch das Loch, wo der Zettel war; ein Echo auf dem Zettel fällt mit ihm.
+# art w01_10_02: zeit
+w01_10_03 | Der andere Riss hängt über der Pfütze: Schick erst dein Echo hindurch.
+# irrweg w01_10_03: Der Spieler tritt in den Riss, wie er es gelernt hat, und fällt drüben in die Pfütze.
+# gedanke w01_10_03: Was in den Riss fällt, kommt drüben heraus, auch Tinte. Das Echo füllt die Pfütze, dann landest du auf festem Boden. Vom Zettel aus legst du die Stufe an die Kante.
+# strafe w01_10_03: Tod in der Pfütze. Drüben ist links der Abgrund, und der Zettel trägt nur einmal.
+# art w01_10_03: gefahr_als_werkzeug

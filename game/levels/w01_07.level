@@ -1,5 +1,17 @@
 # name: Leitern
 # type: normal
 w01_07_01 | Die Leiter hängt zu hoch: ein Echo ist die fehlende Sprosse.
-w01_07_02 | Die Leiter bringt dich hinauf, aber nicht hinüber.
-w01_07_03 | Die Platte liegt oben, die Tür unten: wirf von der Leiter.
+# irrweg w01_07_01: Der Spieler tippt auf die Leiter und kommt nicht hinauf: Die unterste Sprosse hängt zu hoch.
+# gedanke w01_07_01: Ein Echo unter der Leiter ist die fehlende Sprosse.
+# strafe w01_07_01: Keine: Inky bleibt unten stehen.
+# art w01_07_01: stuetze
+w01_07_02 | Die Platte liegt tief im Leiterschacht: Dein Arm reicht nicht hin, aber dein Echo fällt.
+# irrweg w01_07_02: Der Spieler steigt die Leiter hinunter, um die Platte zu erreichen, lässt sich fallen und sitzt im Schacht fest: Die unterste Sprosse hängt zu hoch.
+# gedanke w01_07_02: Du musst nicht hinunter. Ein Echo, das du in den Schacht wirfst, fällt bis auf die Platte.
+# strafe w01_07_02: Sackgasse im Schacht; wer oben in die Grube mit der Pfütze läuft, stirbt.
+# art w01_07_02: umdeutung
+w01_07_03 | Unter dieser Leiter ist kein Boden: Die Stufe gehört daneben, und von der Sprosse holst du sie zurück.
+# irrweg w01_07_03: Der Spieler wirft ein Echo unter die Leiter, weil ein Echo die fehlende Sprosse ist, und es fällt in den Abgrund.
+# gedanke w01_07_03: Stell die Stufe neben das Loch und steig seitlich auf die Sprosse. Von dort holst du sie zurück: Drüben warten Pfütze und Kante, und beide wollen Tinte.
+# strafe w01_07_03: Die Tinte ist verloren, für Pfütze und Stufe reicht ein Echo nicht: Sackgasse. Wer unter die Leiter tritt, von der untersten Sprosse absteigt oder in die Pfütze läuft, stirbt.
+# art w01_07_03: richtung
