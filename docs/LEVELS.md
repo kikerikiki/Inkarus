@@ -149,19 +149,19 @@ Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Sand trägt nichts: erst ein Echo darin macht ihn zu Boden. | 1 | 7 | sand |
-| 2 | Diesmal nicht füllen: der Sand ist deine Falltür nach unten. | 1 | 7 | sand |
-| 3 | Die Leiter führt hinauf, aber oben liegt Sand statt Boden. | 1 | 8 | leiter, sand |
+| 1 | Sand trägt nichts: Erst ein Echo darin macht ihn zu Boden. | 1 | 7 | sand |
+| 2 | Diesmal nicht füllen: Der Sand ist deine Falltür nach unten. | 2 | 8 | mehrfach, pfuetze, sand |
+| 3 | Unter dem Sand wartet die Pfütze: Füll sie von der Leiter aus, bevor du springst. | 2 | 11 | leiter, mehrfach, pfuetze, sand |
 
-Tropfen: Raum 2 (kostet 1 Echo mehr). Geheimer Ausgang: Raum 2.
+Tropfen: Raum 2 (kostet 6 Aktionen mehr). Geheimer Ausgang: Raum 2.
 
 ### w02_02 — Felsbrocken
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Ein Stoß genügt: der Brocken rollt und fällt, bis ihn etwas aufhält. | 1 | 8 | boulder |
-| 2 | Fülle die flache Grube, damit der Brocken die tiefe erreicht. | 1 | 10 | boulder, saugen |
-| 3 | Der Brocken öffnet die Falltür: folge ihm in die Tiefe. | 1 | 8 | boulder, platte |
+| 1 | Ein Stoß genügt: Der Brocken rollt und fällt, bis ihn etwas aufhält. | 1 | 8 | boulder |
+| 2 | Im Wasser versinkt der Brocken: Füll die Pfütze über ihn hinweg, dann rollt er bis auf die Platte. | 2 | 10 | boulder, mehrfach, pfuetze, platte |
+| 3 | Die Falltür ist eine Weiche: Offen schickt sie den Brocken nach unten auf die zweite Platte. | 2 | 10 | boulder, mehrfach, pfuetze, platte, radierer |
 
 Tropfen: Raum 2 (kostet 2 Aktionen mehr).
 
@@ -169,37 +169,37 @@ Tropfen: Raum 2 (kostet 2 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Dornen töten, auch von der Seite. Bau deine Stufe auf der anderen Seite. | 1 | 5 | spikes |
-| 2 | Der Brocken versperrt den Gang: stoß ihn in den Schacht. Vor dem Ausgang hängen Dornen, komm von unten. | 1 | 7 | boulder, spikes |
-| 3 | Zwei Sandfelder: unter dem einen warten Dornen, das andere ist der Weg nach unten. | 2 | 8 | mehrfach, sand, spikes |
+| 1 | Dornen töten, auch von der Seite, und fressen jedes Echo: Geh über sie hinweg. | 1 | 7 | spikes |
+| 2 | Am Fuß der Kante stehen Dornen: Der Weg führt oben über den Sand. | 2 | 8 | mehrfach, sand, spikes |
+| 3 | Unter dem Dorn steigt niemand: Lass den Brocken liegen und geh von der Leiter über ihn hinweg. | 2 | 10 | boulder, leiter, mehrfach, pfuetze, spikes |
 
-Tropfen: Raum 1 (kostet 2 Aktionen mehr).
+Tropfen: Raum 1 (kostet 1 Echo mehr).
 
 ### w02_04 — Wüstenwind
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Der Wind trägt jeden Wurf eine Zelle weiter: ziele davor. | 1 | 6 | wind |
-| 2 | Gegenwind: stell dich selbst in den Weg, dann bleibt das Echo, wo du es hinwirfst. | 1 | 7 | wind |
-| 3 | Der Wind entscheidet, welches Sandfeld sich füllt. | 2 | 8 | mehrfach, sand, wind |
+| 1 | Der Wind trägt jeden Wurf eine Zelle weiter: Ziele davor. | 1 | 6 | wind |
+| 2 | Der Wind füllt das Feld dahinter: Tritt zurück, wenn du den nahen Sand treffen willst. | 2 | 8 | mehrfach, sand, spikes, wind |
+| 3 | Mit Rückenwind fliegt die Bremse über den Brocken: Leg sie, bevor du schiebst. | 2 | 11 | boulder, mehrfach, spikes, wind |
 
-Tropfen: Raum 2 (kostet 4 Aktionen mehr).
+Tropfen: Raum 2 (kostet 8 Aktionen mehr).
 
 ### w02_05 — Waage
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Ein Echo auf der einen Schale hebt die andere, und dich mit ihr. | 1 | 6 | waage |
-| 2 | Diesmal bist du das Gewicht: deine Schale sinkt und bringt dich nach unten. | 1 | 10 | waage |
-| 3 | Der Brocken ist das Gewicht: er bleibt in der gesenkten Schale liegen. | 1 | 10 | boulder, saugen, waage |
+| 2 | Du bist das Gewicht: Deine Schale sinkt und öffnet den Stollen. Der Brocken ist ein Köder. | 2 | 11 | boulder, mehrfach, pfuetze, waage |
+| 3 | Die gehobene Schale bringt dich in Wurfweite: Von ihr aus triffst du die Platte über den Dornen. | 2 | 13 | mehrfach, pfuetze, platte, saugen, spikes, waage |
 
-Tropfen: Raum 2 (kostet 2 Aktionen mehr).
+Tropfen: Raum 2 (kostet 4 Aktionen mehr).
 
 ### w02_06 — Geröll
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Der Brocken rollt, bis ihn etwas aufhält: Die Bremse muss liegen, bevor du hinuntersteigst. | 2 | 8 | boulder, mehrfach, pfuetze, platte, spikes |
+| 1 | Dein eigenes Gegengewicht hält dich oben: Hol es zurück, dann sinkt die Schale in den Stollen. | 2 | 14 | mehrfach, platte, saugen, spikes, waage |
 | 2 | Der Brocken liegt auf einer Falltür: Ein Echo auf der Platte daneben räumt ihn für dich weg. | 2 | 10 | boulder, mehrfach, platte, sand, saugen, spikes |
 | 3 | Der Brocken gehört auf die Platte hinter dir: Steig über ihn und schieb ihn zurück. | 2 | 13 | boulder, mehrfach, platte, sand, saugen, spikes |
 
@@ -209,61 +209,61 @@ Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Rückenwind: ziele vor die Schale, damit das Echo auf ihr landet. | 1 | 7 | waage, wind |
-| 2 | Gegenwind an einer Dornenwand: ein Echo, das der Wind hineinträgt, ist verloren. | 1 | 8 | spikes, wind |
-| 3 | Der Wind weht das erste Echo in die Mulde: stell dich hinein, dann bleibt das zweite stehen. | 2 | 5 | mehrfach, wind |
+| 1 | Gegenwind über den Dornen: Ziele hinter die Schale, dann trägt der Wind dein Echo auf sie. | 2 | 8 | mehrfach, pfuetze, spikes, waage, wind |
+| 2 | Gegenwind vor der Platte: Dein erstes Echo landet davor und wird dein Podest. | 2 | 13 | mehrfach, pfuetze, platte, saugen, wind |
+| 3 | Stell dich in den Sandhaufen: Dort hält dein Körper den Wind von der Stufe ab. | 2 | 11 | mehrfach, pfuetze, platte, sand, saugen, wind |
 
-Tropfen: Raum 3 (kostet 4 Aktionen mehr).
+Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 
 ### w02_08 — Gleichgewicht
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Die gehobene Schale ist die fehlende Sprosse unter der Leiter. | 1 | 7 | leiter, waage |
-| 2 | Die Schale versperrt den Gang: beschwere die andere, dann gehst du darunter hindurch. | 1 | 7 | waage |
-| 3 | Ein Echo als Gewicht, ein zweites als Stufe: von oben reicht dein Arm nicht zurück. | 2 | 9 | mehrfach, waage |
+| 1 | Unter dem Dorn darf die Schale nicht steigen: Leg dein Echo auf die eigene. | 2 | 10 | mehrfach, pfuetze, saugen, spikes, waage |
+| 2 | Die gehobene Schale ist eine Wand: Sie hält den Brocken genau auf der Platte an. | 2 | 10 | boulder, mehrfach, pfuetze, platte, saugen, waage |
+| 3 | Unter der Leiter liegt eine Schale: Deine Sprosse versinkt mit ihr, das Gewicht gehört gegenüber. | 2 | 8 | leiter, mehrfach, pfuetze, spikes, waage |
 
-Tropfen: Raum 3 (kostet 4 Aktionen mehr).
+Tropfen: Raum 1 (kostet 6 Aktionen mehr).
 
 ### w02_09 — Oase
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Die Pfütze füllst du, durch den Sand fällst du: jedes Loch will etwas anderes. | 1 | 9 | pfuetze, sand |
-| 2 | Von der Leiter aus trägt der Wind dein Echo in die Pfütze. | 1 | 9 | leiter, pfuetze, wind |
-| 3 | Vor dem Ausgang hängen Dornen, davor liegt die Pfütze: füllen, dann die Stufe von unten. | 2 | 12 | mehrfach, pfuetze, spikes |
+| 1 | Durch zwei Lagen Sand fällst du bis in die Dornen: Füll die untere, dann fängt sie dich auf halber Höhe. | 2 | 8 | mehrfach, pfuetze, sand, spikes |
+| 2 | Vom Boden trägt der Wind dein Echo in die Dornen: Von der Leiter aus trägt er es bis auf die Platte. | 2 | 12 | leiter, mehrfach, pfuetze, platte, saugen, spikes, wind |
+| 3 | Der Brocken ist der Sockel: Mit einem Echo davor und einem auf seinem Rücken wird er zur Treppe. | 2 | 11 | boulder, mehrfach, pfuetze, saugen |
 
-Tropfen: Raum 3 (kostet 2 Aktionen mehr).
+Tropfen: Raum 1 (kostet 4 Aktionen mehr).
 
 ### w02_10 — Karawane
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Unter dem Sand ist Platz für ein Echo: so kommst du hindurch und holst es wieder. | 1 | 10 | boulder, leiter, sand, saugen |
-| 2 | Rückenwind über die Platte hinweg: von hinten trägt der Wind dein Echo zurück auf sie. | 1 | 8 | platte, wind |
-| 3 | Ein Echo hebt dich auf den Sims, das zweite bleibt für die Pfütze dort oben. | 2 | 9 | mehrfach, pfuetze, waage |
+| 1 | Unter dem Sand ist Platz für ein Echo: Es trägt dich hindurch, und du holst es wieder. | 2 | 11 | mehrfach, pfuetze, sand, saugen |
+| 2 | Der Brocken ist ein Pfeiler: Tief im Spalt trägt er dein Echo, und das Echo trägt dich. | 2 | 11 | boulder, mehrfach, pfuetze, saugen |
+| 3 | Was die eine Schale senkt, hebt die andere in den Dorn: Hol dein Gewicht zurück, bevor du weitergehst. | 2 | 12 | mehrfach, pfuetze, saugen, spikes, waage |
 
-Tropfen: Raum 2 (kostet 2 Aktionen mehr).
+Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 
 ### w02_11 — Fata Morgana
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Wer den Sand füllt, dem fehlt unten ein Echo: der Turm steht dort in einem Loch. | 2 | 8 | mehrfach, sand |
-| 2 | Die Wand ist nur Sand: geh hindurch, und wirf nichts hinein. | 1 | 7 | sand |
-| 3 | Drei Löcher im Boden: eines tötet, eines führt in die Dornen, eines ist der Weg. | 2 | 9 | mehrfach, pfuetze, sand, spikes |
+| 1 | Gefüllter Sand schwebt: Füll nur die Stufen, auf die du trittst. | 3 | 9 | mehrfach, sand, spikes |
+| 2 | Der Wind nimmt dir das erste Echo: Lass ihn. Auf dem gefüllten Sand stehst du ihm dann selbst im Weg. | 2 | 10 | mehrfach, sand, saugen, spikes, wind |
+| 3 | Diesmal soll der Brocken versinken: Füll den Sand erst, wenn er weg ist. | 2 | 8 | boulder, mehrfach, sand, spikes |
 
-Tropfen: Raum 1 (kostet 2 Aktionen mehr).
+Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 
 ### w02_12 — Der Sandsturm (Abschlusslevel)
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Gegenwind: wirf über den Sand hinaus, und stell dich für die Stufe selbst in den Wind. | 2 | 9 | mehrfach, sand, wind |
-| 2 | Der Wind verlängert deinen Arm: über die Pfützen hinweg bis auf die Platte, und unten wartet noch eine Stufe. | 2 | 9 | mehrfach, pfuetze, platte, wind |
-| 3 | Eine Treppe gegen den Wind: jede Stufe hält nur, wenn hinter ihr schon etwas steht. | 3 | 10 | mehrfach, wind |
-| 4 | Die eine Schale hängt tief im Brunnen: lass dein Echo hineinfallen. | 1 | 7 | waage, wind |
-| 5 | Brocken, Schale, Leiter, Sand: der Wind hält dein Echo an der Leiter fest. | 1 | 11 | boulder, leiter, sand, saugen, waage, wind |
+| 1 | Rückenwind am Abgrund: Über der Platte trägt er dein Echo in die Dornen, über dir trägt er es in den Schacht. | 2 | 8 | leiter, mehrfach, pfuetze, platte, spikes, wind |
+| 2 | Der Wind verlängert deinen Arm: Über die Pfützen hinweg bis auf die Platte, und unten wartet noch eine Stufe. | 2 | 9 | mehrfach, pfuetze, platte, wind |
+| 3 | Eine Treppe gegen den Wind: Jede Stufe hält nur, wenn hinter ihr schon etwas steht. | 3 | 10 | mehrfach, pfuetze, saugen, spikes, wind |
+| 4 | Die eine Schale hängt tief im Brunnen unter dem Sand: Ziele durch ihn hindurch. | 2 | 9 | mehrfach, pfuetze, sand, waage, wind |
+| 5 | Sand, Brocken, Schale, Leiter: Der Wind trägt dein Echo über den Brocken in den Sand, und alles andere folgt. | 2 | 11 | boulder, leiter, mehrfach, pfuetze, sand, spikes, waage, wind |
 
 Tropfen: Raum 4 (kostet 2 Aktionen mehr).
 
@@ -271,11 +271,11 @@ Tropfen: Raum 4 (kostet 2 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Stoß den Brocken nie in die Dornen: steig über ihn hinweg und schieb von der anderen Seite. | 1 | 12 | boulder, saugen, spikes |
-| 2 | Der Brocken rollt über die Platte hinweg: stell ihm vorher ein Echo in den Weg. | 1 | 10 | boulder, platte |
-| 3 | Fülle den Sand, bevor du den Block darüberschiebst: er muss bis auf die Platte. | 1 | 7 | block, platte, sand |
+| 1 | Die Falltür ist erst Weiche, dann Brücke: Der Brocken fällt hindurch, du gehst darüber. | 2 | 10 | boulder, mehrfach, pfuetze, platte, radierer, saugen |
+| 2 | Der Brocken gehört auf die Schale hinter dir: Steig über ihn, schieb ihn zurück, und die vordere Schale wird zur Stufe. | 2 | 16 | boulder, mehrfach, pfuetze, saugen, waage |
+| 3 | Der Brocken rollt, bis ihn etwas aufhält: Die Bremse muss liegen, bevor du hinuntersteigst. | 2 | 8 | boulder, mehrfach, pfuetze, platte, spikes |
 
-Tropfen: Raum 3 (kostet 2 Aktionen mehr).
+Tropfen: Raum 3 (kostet 6 Aktionen mehr).
 
 ## Welt 3 — Schreibtisch
 

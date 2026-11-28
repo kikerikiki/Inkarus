@@ -1,5 +1,17 @@
 # name: Karawane
 # type: normal
-w02_10_01 | Unter dem Sand ist Platz für ein Echo: so kommst du hindurch und holst es wieder.
-w02_10_02 | Rückenwind über die Platte hinweg: von hinten trägt der Wind dein Echo zurück auf sie.
-w02_10_03 | Ein Echo hebt dich auf den Sims, das zweite bleibt für die Pfütze dort oben.
+w02_10_01 | Unter dem Sand ist Platz für ein Echo: Es trägt dich hindurch, und du holst es wieder.
+# irrweg w02_10_01: Der Spieler füllt den Sand, um hinüberzugehen. Die Tinte bleibt darin, und für die zwei Pfützen dahinter reicht ein Echo nicht.
+# gedanke w02_10_01: Ziele durch den Sand in den Hohlraum darunter. Dort ist dein Echo ein Boden, der dich im Sand auffängt, und von drüben holst du es zurück.
+# strafe w02_10_01: Gefüllter Sand gibt nichts zurück: Sackgasse. Wer ohne Echo in den Sand tritt, sitzt im Hohlraum fest; wer in die offene Pfütze tritt, stirbt.
+# art w02_10_01: knappheit
+w02_10_02 | Der Brocken ist ein Pfeiler: Tief im Spalt trägt er dein Echo, und das Echo trägt dich.
+# irrweg w02_10_02: Der Spieler stößt den Brocken in den Spalt und läuft hinterher, als wäre der Spalt nun gefüllt. Er ist noch zwei Felder tief, und unten sitzt er fest.
+# gedanke w02_10_02: Der Brocken füllt den Spalt nur zu einem Drittel. Wirf ein Echo auf seinen Rücken: Dann fehlt nur noch eine Stufe, du steigst hindurch und holst das Echo von drüben zurück. So bleiben beide für Pfütze und Stufe.
+# strafe w02_10_02: Sackgasse im Spalt. Wer in die offene Pfütze tritt, stirbt.
+# art w02_10_02: opfern
+w02_10_03 | Was die eine Schale senkt, hebt die andere in den Dorn: Hol dein Gewicht zurück, bevor du weitergehst.
+# irrweg w02_10_03: Der Spieler legt sein Echo auf die erste Schale, geht darüber auf den Absatz und läuft weiter. Die zweite Schale hängt jetzt gehoben unter dem Dorn; wer auf sie steigt, steht in ihm.
+# gedanke w02_10_03: Solange dein Echo links liegt, ist die rechte Schale eine Stufe in den Tod. Hol es vom Absatz aus zurück: Dann liegt sie flach, sinkt unter dir, und du steigst drüben wieder heraus. Beide Echos füllen die Pfützen.
+# strafe w02_10_03: Tod im Dorn. Ohne Echo auf der ersten Schale ist der Absatz aus ihrer Mulde zu hoch; wer in eine offene Pfütze tritt, stirbt.
+# art w02_10_03: stuetze

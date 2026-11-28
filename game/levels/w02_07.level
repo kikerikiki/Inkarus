@@ -1,5 +1,17 @@
 # name: Flugsand
 # type: normal
-w02_07_01 | Rückenwind: ziele vor die Schale, damit das Echo auf ihr landet.
-w02_07_02 | Gegenwind an einer Dornenwand: ein Echo, das der Wind hineinträgt, ist verloren.
-w02_07_03 | Der Wind weht das erste Echo in die Mulde: stell dich hinein, dann bleibt das zweite stehen.
+w02_07_01 | Gegenwind über den Dornen: Ziele hinter die Schale, dann trägt der Wind dein Echo auf sie.
+# irrweg w02_07_01: Der Spieler wirft auf die Schale jenseits der Dornen. Der Wind trägt das Echo ein Feld zurück, und es fällt in die Dornen davor.
+# gedanke w02_07_01: Gegen den Wind muss der Wurf weiter gehen als das Ziel: einen Schritt an die Kante, dann über die Schale hinaus zielen. Sie sinkt, deine Schale hebt dich zum Sims, und von dort füllt das zweite Echo die Pfütze am Grund des Schachts.
+# strafe w02_07_01: Das Echo ist verloren; für Schale und Pfütze reicht eines nicht: Sackgasse. Wer an der Kante weitergeht, fällt in die Dornen; wer in den Schacht springt, bevor die Pfütze gefüllt ist, stirbt.
+# art w02_07_01: richtung
+w02_07_02 | Gegenwind vor der Platte: Dein erstes Echo landet davor und wird dein Podest.
+# irrweg w02_07_02: Der Spieler wirft auf die Platte an der Wand, und der Wind trägt das Echo ein Feld zurück. Steht er selbst dort, fiele es ihm auf den Kopf: Der Wurf geht gar nicht.
+# gedanke w02_07_02: Das Echo vor der Platte ist kein Fehlwurf. Steig hinauf: Dort oben stehst du dem zweiten Wurf im Wind, und es fällt auf die Platte. Das Podest holst du zurück, es füllt die Pfütze hinter der Tür.
+# strafe w02_07_02: Keine Sackgasse, solange beide Echos zurückzuholen sind. Wer hinter der Tür in die offene Pfütze tritt, stirbt.
+# art w02_07_02: umdeutung
+w02_07_03 | Stell dich in den Sandhaufen: Dort hält dein Körper den Wind von der Stufe ab.
+# irrweg w02_07_03: Der Spieler wirft seine Stufe aus sicherem Abstand an den Fuß der Kante. Der Wind trägt sie ein Feld zurück in den Sandhaufen, und der behält sie.
+# gedanke w02_07_03: Der Haufen ist für dich nur Luft. Stell dich hinein, dann kann der Wind das Echo nicht an dir vorbeitragen, und es bleibt am Fuß der Kante stehen. Das andere Echo liegt auf der Platte; die Stufe holst du von oben zurück für die Pfütze.
+# strafe w02_07_03: Die Tinte im Sand ist gebunden, für Platte, Stufe und Pfütze reicht eine nicht: Sackgasse. Wer oben in die offene Pfütze tritt, stirbt.
+# art w02_07_03: sicherer_weg_falsch

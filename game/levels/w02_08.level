@@ -1,5 +1,17 @@
 # name: Gleichgewicht
 # type: normal
-w02_08_01 | Die gehobene Schale ist die fehlende Sprosse unter der Leiter.
-w02_08_02 | Die Schale versperrt den Gang: beschwere die andere, dann gehst du darunter hindurch.
-w02_08_03 | Ein Echo als Gewicht, ein zweites als Stufe: von oben reicht dein Arm nicht zurück.
+w02_08_01 | Unter dem Dorn darf die Schale nicht steigen: Leg dein Echo auf die eigene.
+# irrweg w02_08_01: Der Spieler legt sein Echo auf die linke Schale, wie er es gelernt hat. Die rechte hebt sich unter den Dorn, und wer auf sie steigt, steht in ihm.
+# gedanke w02_08_01: Hier gehört das Gewicht auf die Schale, über die du selbst gehst. Sie sinkt mit dem Echo, und sein Rücken liegt eben mit dem Boden: Von dort reicht ein Schritt auf den Absatz. Oben holst du es zurück, für Pfütze und Stufe.
+# strafe w02_08_01: Tod im Dorn. Ohne Echo sinkt die Schale unter dir, und aus der Mulde ist der Absatz zu hoch; wer oben in die offene Pfütze tritt, stirbt.
+# art w02_08_01: umdeutung
+w02_08_02 | Die gehobene Schale ist eine Wand: Sie hält den Brocken genau auf der Platte an.
+# irrweg w02_08_02: Der Spieler stößt den Brocken an. Er rollt über die Platte und beide Schalen hinweg bis an die Wand und bleibt auf der hinteren Schale liegen.
+# gedanke w02_08_02: Wirf erst ein Echo schräg über den Brocken auf die vordere Schale: Sie sinkt, die hintere hebt sich und steht dem Brocken im Weg. Er bleibt auf der Platte liegen, die Tür ist offen, und das Echo holst du zurück für die Pfützen.
+# strafe w02_08_02: Der Brocken liegt für immer neben der Platte. Ein Echo auf der Platte hält die Tür auf, aber für zwei Pfützen reicht eines nicht: Sackgasse. Wer in eine offene Pfütze tritt, stirbt.
+# art w02_08_02: reihenfolge
+w02_08_03 | Unter der Leiter liegt eine Schale: Deine Sprosse versinkt mit ihr, das Gewicht gehört gegenüber.
+# irrweg w02_08_03: Der Spieler wirft sein Echo unter die Leiter, weil ein Echo die fehlende Sprosse ist. Die Schale sinkt unter ihm, und die Sprosse liegt so tief wie zuvor der Boden.
+# gedanke w02_08_03: Die Schale selbst ist die Sprosse, wenn die andere schwerer ist. Das Echo gehört auf die linke Schale; die rechte hebt dich an die Leiter. Das zweite Echo füllt oben die Pfütze.
+# strafe w02_08_03: Keine Sackgasse: Die versunkene Sprosse lässt sich zurückholen. Wer von der gehobenen Schale nach rechts tritt, fällt in die Dornen; ein Echo dorthin ist verloren, und oben tötet die offene Pfütze.
+# art w02_08_03: stoeren

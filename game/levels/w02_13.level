@@ -1,5 +1,17 @@
 # name: Spuren im Sand
 # type: bonus
-w02_13_01 | Stoß den Brocken nie in die Dornen: steig über ihn hinweg und schieb von der anderen Seite.
-w02_13_02 | Der Brocken rollt über die Platte hinweg: stell ihm vorher ein Echo in den Weg.
-w02_13_03 | Fülle den Sand, bevor du den Block darüberschiebst: er muss bis auf die Platte.
+w02_13_01 | Die Falltür ist erst Weiche, dann Brücke: Der Brocken fällt hindurch, du gehst darüber.
+# irrweg w02_13_01: Der Spieler stößt den Brocken an. Er rollt über die geschlossene Falltür und versinkt in der Pfütze dahinter; unten fehlt dann der Sockel unter dem hohen Ausgang.
+# gedanke w02_13_01: Ein Echo auf der Platte öffnet die Falltür: Der Brocken fällt hindurch und rollt unten an die Wand unter dem Ausgang. Hol das Echo zurück, dann ist die Falltür wieder Boden. Füll die Pfütze, geh hinüber bis an das Loch, wirf dein Echo hinunter auf den Brocken und spring hinterher.
+# strafe w02_13_01: Ohne Brocken ist der Ausgang von unten drei Stufen hoch: Sackgasse. Ein zu kurz geworfenes Echo löscht der Radiergummi; wer hineintritt oder in die offene Pfütze läuft, stirbt.
+# art w02_13_01: zeit
+w02_13_02 | Der Brocken gehört auf die Schale hinter dir: Steig über ihn, schieb ihn zurück, und die vordere Schale wird zur Stufe.
+# irrweg w02_13_02: Der Spieler stößt den Brocken nach vorn. Er rollt bis an die Wand und bleibt auf der Schale unter dem Ausgang liegen: Sie hängt für immer unten.
+# gedanke w02_13_02: Die Schale unter dem Ausgang muss steigen, also gehört der Brocken auf die andere. Ein Echo ist die Stufe über ihn; hol es zurück, sonst hält es ihn auf. Von drüben rollt er zurück bis an die linke Wand. Dann stehen ein Echo, die gehobene Schale und ein zweites Echo darauf als Treppe.
+# strafe w02_13_02: Mit der Schale unten sind es drei Stufen bis zur Kante, und zwei Echos reichen nicht: Sackgasse. Wer oben in die offene Pfütze tritt, stirbt.
+# art w02_13_02: richtung
+w02_13_03 | Der Brocken rollt, bis ihn etwas aufhält: Die Bremse muss liegen, bevor du hinuntersteigst.
+# irrweg w02_13_03: Der Spieler springt zum Brocken hinunter und schiebt ihn zur Platte; er rollt darüber hinweg in die Dornen.
+# gedanke w02_13_03: Von unten ist der Brocken im Weg, von oben nicht. Wirf die Bremse durch die Lücke hinter die Platte, dann erst hinunter.
+# strafe w02_13_03: Von unten kommt kein Echo mehr an die Bremsstelle: Sackgasse. Durch die falsche Lücke fällt das Echo in die Dornen.
+# art w02_13_03: reihenfolge

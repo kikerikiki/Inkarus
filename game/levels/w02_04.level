@@ -1,5 +1,17 @@
 # name: Wüstenwind
 # type: normal
-w02_04_01 | Der Wind trägt jeden Wurf eine Zelle weiter: ziele davor.
-w02_04_02 | Gegenwind: stell dich selbst in den Weg, dann bleibt das Echo, wo du es hinwirfst.
-w02_04_03 | Der Wind entscheidet, welches Sandfeld sich füllt.
+w02_04_01 | Der Wind trägt jeden Wurf eine Zelle weiter: Ziele davor.
+# irrweg w02_04_01: Der Spieler wirft sein Echo auf das Loch in der Grube, und der Wind trägt es eine Zelle weiter auf den Rand.
+# gedanke w02_04_01: Der Wind verschiebt jeden Wurf um eine Zelle. Ziele eine Zelle davor.
+# strafe w02_04_01: Keine Gefahr: Das Echo lässt sich zurückholen.
+# art w02_04_01: richtung
+w02_04_02 | Der Wind füllt das Feld dahinter: Tritt zurück, wenn du den nahen Sand treffen willst.
+# irrweg w02_04_02: Der Spieler wirft auf den Sand über dem Dorn, der direkt vor ihm liegt. Der Wind trägt das Echo ein Feld weiter und füllt den Sand daneben: Das war der Weg nach unten.
+# gedanke w02_04_02: Was der Wind verschiebt, ziehst du vorher ab. Einen Schritt zurück und auf die eigene alte Stelle zielen: Dann füllt sich der nahe Sand, und der hintere bleibt deine Falltür. Unten steht die Stufe an der Wand; dort kann der Wind sie nicht weitertragen.
+# strafe w02_04_02: Der gefüllte Sand ist für immer zu: Sackgasse. Wer auf den offenen Sand über dem Dorn tritt oder unten nach links geht, stirbt.
+# art w02_04_02: stoeren
+w02_04_03 | Mit Rückenwind fliegt die Bremse über den Brocken: Leg sie, bevor du schiebst.
+# irrweg w02_04_03: Der Spieler stößt den Brocken an. Er rollt bis unter die Dornen an die Stufe zum Ausgang und bleibt dort liegen.
+# gedanke w02_04_03: Am Brocken vorbei wirfst du nicht, aber schräg über ihn hinweg, und der Wind trägt das Echo ein Feld weiter. Dort hält es den Brocken an, wo die Decke noch frei ist; mit dem zweiten Echo als Stufe gehst du über beide hinweg.
+# strafe w02_04_03: Unter den Dornen kommt niemand über den Brocken: Sackgasse, und wer es versucht, steigt in die Dornen. Ein Echo in die Dornen ist verloren.
+# art w02_04_03: reihenfolge

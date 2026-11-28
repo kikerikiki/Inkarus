@@ -1,5 +1,17 @@
 # name: Oase
 # type: normal
-w02_09_01 | Die Pfütze füllst du, durch den Sand fällst du: jedes Loch will etwas anderes.
-w02_09_02 | Von der Leiter aus trägt der Wind dein Echo in die Pfütze.
-w02_09_03 | Vor dem Ausgang hängen Dornen, davor liegt die Pfütze: füllen, dann die Stufe von unten.
+w02_09_01 | Durch zwei Lagen Sand fällst du bis in die Dornen: Füll die untere, dann fängt sie dich auf halber Höhe.
+# irrweg w02_09_01: Der Spieler wirft sein Echo von oben in den Schacht. Es bleibt in der obersten Lage stecken und verschließt ihn. Oder er springt hinein und fällt durch beide Lagen in die Dornen.
+# gedanke w02_09_01: Sand hält Tinte an der ersten Lage auf, aber dein Arm reicht hindurch. Ziele unter die obere Lage: Das Echo füllt die untere, und du landest auf ihr vor dem Gang. Das zweite füllt dort die Pfütze.
+# strafe w02_09_01: Der gefüllte Deckel ist für immer zu: Sackgasse. Sturz in die Dornen; wer im Gang in die offene Pfütze tritt, stirbt.
+# art w02_09_01: reihenfolge
+w02_09_02 | Vom Boden trägt der Wind dein Echo in die Dornen: Von der Leiter aus trägt er es bis auf die Platte.
+# irrweg w02_09_02: Der Spieler wirft vom Boden aus nach der Platte auf dem Pfeiler. Sie liegt zu hoch, und der Wind trägt das Echo über die Dornen, wo es hineinfällt.
+# gedanke w02_09_02: Der Wind verlängert deinen Arm um ein Feld, aber nur auf gleicher Höhe. Ein Echo ist die fehlende Sprosse; von oben auf der Leiter zielst du ein Feld vor die Platte. Die Sprosse holst du zurück, sie füllt die Pfütze hinter der Tür.
+# strafe w02_09_02: Das Echo in den Dornen ist verloren, für Sprosse und Platte reicht eines nicht: Sackgasse. Wer vom Start nach rechts geht, stirbt in den Dornen; hinter der Tür tötet die offene Pfütze.
+# art w02_09_02: richtung
+w02_09_03 | Der Brocken ist der Sockel: Mit einem Echo davor und einem auf seinem Rücken wird er zur Treppe.
+# irrweg w02_09_03: Der Spieler stößt den Brocken an die hohe Wand und stellt eine Stufe davor: Von ihr kommt er auf den Brocken, aber die Kante ist noch eine Stufe höher. Oder er baut seine Treppe ohne ihn, und zwei Echos reichen nicht für drei Stufen.
+# gedanke w02_09_03: Auf den Brocken selbst gehört das zweite Echo. Stufe davor, Echo auf seinen Rücken, hinauf; von oben holst du das obere zurück für die Pfütze.
+# strafe w02_09_03: Keine Sackgasse, solange beide Echos zurückzuholen sind. Wer oben in die offene Pfütze tritt, stirbt.
+# art w02_09_03: stuetze

@@ -1,5 +1,17 @@
 # name: Fata Morgana
 # type: normal
-w02_11_01 | Wer den Sand füllt, dem fehlt unten ein Echo: der Turm steht dort in einem Loch.
-w02_11_02 | Die Wand ist nur Sand: geh hindurch, und wirf nichts hinein.
-w02_11_03 | Drei Löcher im Boden: eines tötet, eines führt in die Dornen, eines ist der Weg.
+w02_11_01 | Gefüllter Sand schwebt: Füll nur die Stufen, auf die du trittst.
+# irrweg w02_11_01: Der Spieler füllt zuerst den Sand über den Dornen, weil dort der Boden fehlt. Die Tinte ist gebunden, und für die Treppe darüber und die Stufe oben reichen zwei Echos nicht mehr.
+# gedanke w02_11_01: Sand braucht keinen Boden unter sich. Der Haufen vorn und das Feld schräg darüber sind zwei Stufen; das Feld über den Dornen bleibt leer. Das dritte Echo ist oben die Stufe zum Ausgang.
+# strafe w02_11_01: Was im Sand steckt, kommt nicht zurück: Sackgasse. Wer in den leeren Sand über den Dornen tritt, fällt hinein.
+# art w02_11_01: umdeutung
+w02_11_02 | Der Wind nimmt dir das erste Echo: Lass ihn. Auf dem gefüllten Sand stehst du ihm dann selbst im Weg.
+# irrweg w02_11_02: Der Spieler will kein Echo an den Sand über den Dornen verlieren und sucht einen Wurf, der die Stufe gleich an den Fuß der Kante bringt. Der Gegenwind trägt jeden Wurf ein Feld zurück, über den Sand.
+# gedanke w02_11_02: Das erste Echo ist nicht verloren: Es füllt den Sand, und von dort hält dein Körper den Wind ab. Das zweite bleibt am Fuß der Kante stehen; von oben holst du es zurück als Stufe zum Ausgang.
+# strafe w02_11_02: Wer auf den offenen Sand tritt, fällt in die Dornen. Wer die Stufe unten stehen lässt, kommt oben nicht weiter.
+# art w02_11_02: opfern
+w02_11_03 | Diesmal soll der Brocken versinken: Füll den Sand erst, wenn er weg ist.
+# irrweg w02_11_03: Der Spieler füllt zuerst den Sand über den Brocken hinweg, wie er es bei der Pfütze gelernt hat. Der Brocken rollt darüber bis an die Kante und bleibt neben dem Dorn liegen.
+# gedanke w02_11_03: Hier ist der Brocken nur im Weg. Stoß ihn in den offenen Sand, dann füll den Sand und stell die Stufe an den Fuß der Kante, wo jetzt Platz ist.
+# strafe w02_11_03: Der Brocken versperrt den Fuß der Kante für immer: Sackgasse. Wer davor unter dem Dorn hinaufsteigt, stirbt; wer auf den offenen Sand tritt, fällt in die Dornen.
+# art w02_11_03: gefahr_als_werkzeug

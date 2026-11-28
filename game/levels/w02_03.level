@@ -1,5 +1,17 @@
 # name: Dornen
 # type: normal
-w02_03_01 | Dornen töten, auch von der Seite. Bau deine Stufe auf der anderen Seite.
-w02_03_02 | Der Brocken versperrt den Gang: stoß ihn in den Schacht. Vor dem Ausgang hängen Dornen, komm von unten.
-w02_03_03 | Zwei Sandfelder: unter dem einen warten Dornen, das andere ist der Weg nach unten.
+w02_03_01 | Dornen töten, auch von der Seite, und fressen jedes Echo: Geh über sie hinweg.
+# irrweg w02_03_01: Der Spieler wirft ein Echo in die Dornen, um sie zu füllen wie eine Pfütze, oder er läuft hinein.
+# gedanke w02_03_01: Dornen lassen sich nicht füllen. Eine Stufe bringt dich auf die Mauer über ihnen.
+# strafe w02_03_01: Das Echo ist verloren; wer die Dornen berührt, stirbt.
+# art w02_03_01: knappheit
+w02_03_02 | Am Fuß der Kante stehen Dornen: Der Weg führt oben über den Sand.
+# irrweg w02_03_02: Der Spieler springt hinunter, weil unten der Fuß der Kante liegt, und will dort seine Stufe hinstellen: Genau dort stehen die Dornen und fressen sie. Zurück nach oben führt kein Weg.
+# gedanke w02_03_02: Am Fuß der Kante ist kein Platz für eine Stufe. Bleib oben: Füll den Sand über den Dornen, geh hinüber und lass dich auf den Absatz fallen; dort steht die Stufe sicher.
+# strafe w02_03_02: Sackgasse am Grund; das Echo in den Dornen ist verloren, und wer hineintritt, stirbt. Wer oben auf den offenen Sand tritt oder vom Absatz zurücktritt, fällt in die Dornen.
+# art w02_03_02: richtung
+w02_03_03 | Unter dem Dorn steigt niemand: Lass den Brocken liegen und geh von der Leiter über ihn hinweg.
+# irrweg w02_03_03: Der Spieler stößt den Brocken an. Er rollt bis an die Stufe und bleibt genau unter dem Dorn liegen; wer dort über ihn steigen will, steigt in den Dorn.
+# gedanke w02_03_03: Der Brocken liegt gut, wo er ist. Von der Leiter aus trittst du auf seinen Rücken und gehst über ihn hinweg; beide Echos bleiben für die zwei Pfützen oben.
+# strafe w02_03_03: Der Brocken versperrt die Stufe für immer: Sackgasse. Wer unter dem Dorn hinaufsteigt oder in eine offene Pfütze tritt, stirbt.
+# art w02_03_03: stoeren

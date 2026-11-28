@@ -1,5 +1,9 @@
 == w02_01 | Treibsand | normal
--- Sand trägt nichts: erst ein Echo darin macht ihn zu Boden.
+-- Sand trägt nichts: Erst ein Echo darin macht ihn zu Boden.
+! irrweg: Der Spieler läuft los, als wäre der Sand Boden, und sinkt in die Mulde. Von dort unten ist die Kante zum Ausgang zu hoch.
+! gedanke: Sand trägt nichts, aber er behält Tinte. Ein Echo im Sand ist fester Boden.
+! strafe: Keine Gefahr: Aus der Mulde steigt Inky nach links wieder heraus.
+! art: stuetze
 @ par 1 ink 2 note sand demo 5,1
 ##########
 #........#
@@ -7,25 +11,39 @@
 #S....####
 #####a####
 ##########
--- Diesmal nicht füllen: der Sand ist deine Falltür nach unten.
-@ par 1 ink 2
+-- Diesmal nicht füllen: Der Sand ist deine Falltür nach unten.
+! irrweg: Der Spieler füllt den Sand, wie eben gelernt, und geht oben weiter. Der Gang endet in einer Nische, und nach unten führt kein Weg mehr.
+! gedanke: Was den Sand trägt, sperrt ihn auch zu. Lass ihn offen und fall hindurch: Unten warten Pfütze und Kante, und beide wollen Tinte.
+! strafe: Der gefüllte Sand bleibt für immer zu: Sackgasse. Wer unten in die offene Pfütze tritt, stirbt.
+! art: umdeutung
+@ par 2 ink 2 trap 3,1
+##########
+#S......X#
+###a######
+###.######
+#*.....E##
+##.....###
+##.....###
+#####~####
+-- Unter dem Sand wartet die Pfütze: Füll sie von der Leiter aus, bevor du springst.
+! irrweg: Der Spieler springt durch den Sand, wie eben gelernt, und landet in der Pfütze. Oder er wirft sein Echo von oben in den Schacht, um sie zu füllen: Es bleibt im Sand stecken und verschließt ihn.
+! gedanke: Durch Sand fällst nur du, Tinte nicht. Von der Leiter aus wirfst du unter dem Sand hindurch in die Pfütze; erst dann ist der Schacht dein Weg.
+! strafe: Tod in der Pfütze. Gefüllter Sand ist für immer zu: Sackgasse. Wer von der untersten Sprosse absteigt, stürzt ab; ein Echo dorthin ist verloren.
+! art: reihenfolge
+@ par 2 ink 2 trap 4,1
 #########
-#S.....X#
-###a#####
-###.*..E#
-###...###
-###...###
-#########
--- Die Leiter führt hinauf, aber oben liegt Sand statt Boden.
-@ par 1 ink 2
-########
-#.H...E#
-#.Ha####
-#.H.####
-#SH.####
-########
+#SH..####
+##H#.####
+##H#a..E#
+##.....##
+##.....##
+##.#~####
 == w02_02 | Felsbrocken | normal
--- Ein Stoß genügt: der Brocken rollt und fällt, bis ihn etwas aufhält.
+-- Ein Stoß genügt: Der Brocken rollt und fällt, bis ihn etwas aufhält.
+! irrweg: Der Spieler sucht einen Weg am Brocken vorbei, weil er den Gang versperrt: Es gibt keinen.
+! gedanke: Ein Stoß genügt. Der Brocken rollt, fällt in den tiefen Schacht und füllt ihn; über seinen Rücken führt der Weg.
+! strafe: Keine Gefahr.
+! art: richtung
 @ par 1 ink 2 note boulder
 ##########
 #SO.....E#
@@ -34,51 +52,77 @@
 #####.####
 #####.####
 ##########
--- Fülle die flache Grube, damit der Brocken die tiefe erreicht.
-@ par 1 ink 1
+-- Im Wasser versinkt der Brocken: Füll die Pfütze über ihn hinweg, dann rollt er bis auf die Platte.
+! irrweg: Der Spieler stößt den Brocken sofort an, wie eben gelernt, und er versinkt in der Pfütze vor der Platte.
+! gedanke: Wirf über den Brocken hinweg in die Pfütze. Dann rollt er über sie in die Mulde auf die Platte, und das zweite Echo bleibt für die Stufe hinter der Tür.
+! strafe: Der Brocken ist weg. Ein Echo auf der Platte hält die Tür auf, aber für Pfütze und Stufe reicht die Tinte dann nicht: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
+! art: reihenfolge
+@ par 2 ink 2 trap m3,2
 ##########
-#.*......#
-#S.O....E#
-####.#.###
-######.###
-######.###
+#.....*###
+#.SO...D.#
+####~P##.#
+######E..#
+#######..#
+#######..#
 ##########
--- Der Brocken öffnet die Falltür: folge ihm in die Tiefe.
-@ par 1 ink 1
+-- Die Falltür ist eine Weiche: Offen schickt sie den Brocken nach unten auf die zweite Platte.
+! irrweg: Der Spieler stößt den Brocken an. Er rollt über die geschlossene Falltür hinweg und versinkt in der Pfütze am Ende des Gangs.
+! gedanke: Erst ein Echo über den Radiergummi auf die Platte: Die Falltür geht auf, der Brocken fällt hindurch, rollt unten weiter in die Mulde und öffnet die Tür. Du springst hinterher; das zweite Echo füllt die Pfütze vor dem Ausgang.
+! strafe: Ohne Brocken bleibt die untere Tür zu: Sackgasse. Ein zu kurz geworfenes Echo löscht der Radiergummi; wer hineintritt oder in eine Pfütze läuft, stirbt.
+! art: umdeutung
+@ par 2 ink 2 trap m4,2
 ##########
-#SO...P###
-####D#####
-####....E#
-######.###
-######.###
+#........#
+#P.SO....#
+##x###D#~#
+#####....#
+#E..F....#
+##~#####Q#
 ##########
 == w02_03 | Dornen | normal
--- Dornen töten, auch von der Seite. Bau deine Stufe auf der anderen Seite.
-@ par 1 ink 2 note spikes demo 1,1
+-- Dornen töten, auch von der Seite, und fressen jedes Echo: Geh über sie hinweg.
+! irrweg: Der Spieler wirft ein Echo in die Dornen, um sie zu füllen wie eine Pfütze, oder er läuft hinein.
+! gedanke: Dornen lassen sich nicht füllen. Eine Stufe bringt dich auf die Mauer über ihnen.
+! strafe: Das Echo ist verloren; wer die Dornen berührt, stirbt.
+! art: knappheit
+@ par 1 ink 2 note spikes trap 3,3
 #########
-#......E#
-#...*..##
-#^^S...##
+#*.....E#
+#..######
+#S.^^^###
 #########
--- Der Brocken versperrt den Gang: stoß ihn in den Schacht. Vor dem Ausgang hängen Dornen, komm von unten.
-@ par 1 ink 1
+-- Am Fuß der Kante stehen Dornen: Der Weg führt oben über den Sand.
+! irrweg: Der Spieler springt hinunter, weil unten der Fuß der Kante liegt, und will dort seine Stufe hinstellen: Genau dort stehen die Dornen und fressen sie. Zurück nach oben führt kein Weg.
+! gedanke: Am Fuß der Kante ist kein Platz für eine Stufe. Bleib oben: Füll den Sand über den Dornen, geh hinüber und lass dich auf den Absatz fallen; dort steht die Stufe sicher.
+! strafe: Sackgasse am Grund; das Echo in den Dornen ist verloren, und wer hineintritt, stirbt. Wer oben auf den offenen Sand tritt oder vom Absatz zurücktritt, fällt in die Dornen.
+! art: richtung
+@ par 2 ink 2 trap m1,1
 ##########
-#S.O..####
-#####.^E##
-#####..###
-#####..###
+#.S......#
+#.###a..E#
+#.......##
+#.......##
+#.....####
+#....^####
 ##########
--- Zwei Sandfelder: unter dem einen warten Dornen, das andere ist der Weg nach unten.
-@ par 2 ink 2
+-- Unter dem Dorn steigt niemand: Lass den Brocken liegen und geh von der Leiter über ihn hinweg.
+! irrweg: Der Spieler stößt den Brocken an. Er rollt bis an die Stufe und bleibt genau unter dem Dorn liegen; wer dort über ihn steigen will, steigt in den Dorn.
+! gedanke: Der Brocken liegt gut, wo er ist. Von der Leiter aus trittst du auf seinen Rücken und gehst über ihn hinweg; beide Echos bleiben für die zwei Pfützen oben.
+! strafe: Der Brocken versperrt die Stufe für immer: Sackgasse. Wer unter dem Dorn hinaufsteigt oder in eine offene Pfütze tritt, stirbt.
+! art: stoeren
+@ par 2 ink 2 trap m2,3
 ##########
-#S.....###
-###a#a####
-###^#..E##
-#####..###
-#####..###
+#H.##....#
+#H..^...E#
+#SO..#~~##
 ##########
 == w02_04 | Wüstenwind | normal
--- Der Wind trägt jeden Wurf eine Zelle weiter: ziele davor.
+-- Der Wind trägt jeden Wurf eine Zelle weiter: Ziele davor.
+! irrweg: Der Spieler wirft sein Echo auf das Loch in der Grube, und der Wind trägt es eine Zelle weiter auf den Rand.
+! gedanke: Der Wind verschiebt jeden Wurf um eine Zelle. Ziele eine Zelle davor.
+! strafe: Keine Gefahr: Das Echo lässt sich zurückholen.
+! art: richtung
 @ par 1 ink 2 wind 1 note wind trap 4,2
 ########
 #.....E#
@@ -86,23 +130,37 @@
 ###..###
 ####.###
 ########
--- Gegenwind: stell dich selbst in den Weg, dann bleibt das Echo, wo du es hinwirfst.
-@ par 1 ink 2 wind -1 trap 4,3
-#########
-####...E#
-####*..##
-#S.....##
-#########
--- Der Wind entscheidet, welches Sandfeld sich füllt.
-@ par 2 ink 2 wind 1 trap 4,1
-#########
-#S.....E#
-###aa####
-###..####
-###..####
-#########
+-- Der Wind füllt das Feld dahinter: Tritt zurück, wenn du den nahen Sand treffen willst.
+! irrweg: Der Spieler wirft auf den Sand über dem Dorn, der direkt vor ihm liegt. Der Wind trägt das Echo ein Feld weiter und füllt den Sand daneben: Das war der Weg nach unten.
+! gedanke: Was der Wind verschiebt, ziehst du vorher ab. Einen Schritt zurück und auf die eigene alte Stelle zielen: Dann füllt sich der nahe Sand, und der hintere bleibt deine Falltür. Unten steht die Stufe an der Wand; dort kann der Wind sie nicht weitertragen.
+! strafe: Der gefüllte Sand ist für immer zu: Sackgasse. Wer auf den offenen Sand über dem Dorn tritt oder unten nach links geht, stirbt.
+! art: stoeren
+@ par 2 ink 2 wind 1 trap 6,3
+##########
+#*...#####
+###..#####
+##...S..##
+######aa##
+######...E
+######...#
+######^..#
+##########
+-- Mit Rückenwind fliegt die Bremse über den Brocken: Leg sie, bevor du schiebst.
+! irrweg: Der Spieler stößt den Brocken an. Er rollt bis unter die Dornen an die Stufe zum Ausgang und bleibt dort liegen.
+! gedanke: Am Brocken vorbei wirfst du nicht, aber schräg über ihn hinweg, und der Wind trägt das Echo ein Feld weiter. Dort hält es den Brocken an, wo die Decke noch frei ist; mit dem zweiten Echo als Stufe gehst du über beide hinweg.
+! strafe: Unter den Dornen kommt niemand über den Brocken: Sackgasse, und wer es versucht, steigt in die Dornen. Ein Echo in die Dornen ist verloren.
+! art: reihenfolge
+@ par 2 ink 2 wind 1 trap m2,3
+##########
+#.....^^E#
+#SO.....##
+##########
 == w02_05 | Waage | normal
 -- Ein Echo auf der einen Schale hebt die andere, und dich mit ihr.
+! irrweg: Der Spieler stellt sich auf die Schale vor der Mauer und will von dort hinauf: Sie sinkt unter ihm.
+! gedanke: Die schwerere Schale sinkt, die leichtere steigt. Das Echo gehört auf die andere Schale, dann ist deine die Stufe.
+! strafe: Keine Gefahr: Aus der gesenkten Schale steigt Inky wieder heraus.
+! art: stuetze
 @ par 1 ink 1 note waage trap 4,3
 ##########
 #........#
@@ -110,36 +168,49 @@
 #..S.##.E#
 ##<#>#####
 ##########
--- Diesmal bist du das Gewicht: deine Schale sinkt und bringt dich nach unten.
-@ par 1 ink 1 trap 7,2
-#########
-#..*....#
-#...S...#
-#.<###>##
-#.#######
-#......E#
-###.#####
-###.#####
-#########
--- Der Brocken ist das Gewicht: er bleibt in der gesenkten Schale liegen.
-@ par 1 ink 1 trap 2,2
+-- Du bist das Gewicht: Deine Schale sinkt und öffnet den Stollen. Der Brocken ist ein Köder.
+! irrweg: Der Spieler stößt den Brocken auf die linke Schale, weil eine Schale ein Gewicht verlangt. Er bleibt dort für immer liegen, und die rechte Schale hängt für immer oben.
+! gedanke: Nach unten kommst du nur, wenn die rechte Schale unter dir sinkt: Hinter ihr liegt der Stollen. Ein Gewicht, das du nicht zurückholen kannst, sperrt ihn zu. Die Echos brauchst du erst unten, für Pfütze und Stufe.
+! strafe: Der Stollen bleibt verschlossen: Sackgasse. Wer unten in die offene Pfütze tritt, stirbt.
+! art: nicht_zurueckholen
+@ par 2 ink 2 trap m2,2
 ##########
-####....E#
-#SO...#.##
-###<#>#.##
+#......*##
+#.OS...###
+#<####>.##
+##E...#.##
+###.....##
+###.....##
+#####~####
+-- Die gehobene Schale bringt dich in Wurfweite: Von ihr aus triffst du die Platte über den Dornen.
+! irrweg: Der Spieler wirft vom Boden aus nach der Platte. Sie liegt zu hoch und zu weit, und was davor herunterfällt, landet in den Dornen.
+! gedanke: Ein Echo auf der linken Schale hebt die rechte. Von dort oben reicht der Wurf bis über die Platte. Danach ist das Gewicht frei: Hol es zurück, es füllt die Pfütze hinter der Tür.
+! strafe: Ein Echo in den Dornen ist verloren, und für Platte und Pfütze reicht eines nicht: Sackgasse. Wer von der gehobenen Schale nach rechts tritt oder in die offene Pfütze läuft, stirbt.
+! art: umdeutung
+@ par 2 ink 2 trap 6,3
+##########
+#........#
+###.....P#
+E.DS....##
+#~##<#>.##
+#######^##
 ##########
 == w02_06 | Geröll | normal
--- Der Brocken rollt, bis ihn etwas aufhält: Die Bremse muss liegen, bevor du hinuntersteigst.
-! irrweg: Der Spieler springt zum Brocken hinunter und schiebt ihn zur Platte; er rollt darüber hinweg in die Dornen.
-! gedanke: Von unten ist der Brocken im Weg, von oben nicht. Wirf die Bremse durch die Lücke hinter die Platte, dann erst hinunter.
-! strafe: Von unten kommt kein Echo mehr an die Bremsstelle: Sackgasse. Durch die falsche Lücke fällt das Echo in die Dornen.
-! art: reihenfolge
-@ par 2 ink 2 trap m4,1
+-- Dein eigenes Gegengewicht hält dich oben: Hol es zurück, dann sinkt die Schale in den Stollen.
+! irrweg: Der Spieler tritt gleich auf die rechte Schale, sinkt und geht in den Stollen: Die Tür ist zu, und hinter ihm steigt die Schale wieder auf. Oder er lässt später sein Echo auf der linken Schale liegen und wundert sich, dass die rechte nicht mehr sinkt.
+! gedanke: Die Schale hebt dich zum Sims mit der Platte, solange das Echo gegenüber liegt, und sie senkt dich in den Stollen, sobald es weg ist. Erst die Platte von oben, dann das Gewicht zurückholen, dann sinken; unten ist es deine Stufe.
+! strafe: Sackgasse im Stollen vor der geschlossenen Tür. Solange das Gewicht liegt, trägt dich die Schale nicht hinunter. Wer unten sein Echo in den Dorn wirft, hat keine Stufe mehr; wer dort nach links tritt, stirbt.
+! art: stuetze
+@ par 2 ink 2 trap 2,4
 ##########
-#....S...#
-####.##..#
-#E.D.OP.^#
-##~#######
+#.......##
+#......P##
+#....#####
+#..S.#####
+##<#>.D.##
+#######..E
+#######..#
+######^..#
 ##########
 -- Der Brocken liegt auf einer Falltür: Ein Echo auf der Platte daneben räumt ihn für dich weg.
 ! irrweg: Der Spieler schiebt den Brocken an; er fällt auf die Platte, und die öffnet die Falltür, auf der der Spieler jetzt steht.
@@ -167,146 +238,229 @@
 #####^^###
 ##########
 == w02_07 | Flugsand | normal
--- Rückenwind: ziele vor die Schale, damit das Echo auf ihr landet.
-@ par 1 ink 1 wind 1 trap 4,3
+-- Gegenwind über den Dornen: Ziele hinter die Schale, dann trägt der Wind dein Echo auf sie.
+! irrweg: Der Spieler wirft auf die Schale jenseits der Dornen. Der Wind trägt das Echo ein Feld zurück, und es fällt in die Dornen davor.
+! gedanke: Gegen den Wind muss der Wurf weiter gehen als das Ziel: einen Schritt an die Kante, dann über die Schale hinaus zielen. Sie sinkt, deine Schale hebt dich zum Sims, und von dort füllt das zweite Echo die Pfütze am Grund des Schachts.
+! strafe: Das Echo ist verloren; für Schale und Pfütze reicht eines nicht: Sackgasse. Wer an der Kante weitergeht, fällt in die Dornen; wer in den Schacht springt, bevor die Pfütze gefüllt ist, stirbt.
+! art: richtung
+@ par 2 ink 2 wind -1 trap 7,5
 ##########
-###....E.#
-###....###
-#S.....###
-###<##>###
+#........#
+#........#
+#........#
+#.#......#
+#.#.S....#
+#.#<##^>^#
+#.E#######
+#~########
 ##########
--- Gegenwind an einer Dornenwand: ein Echo, das der Wind hineinträgt, ist verloren.
-@ par 1 ink 1 wind -1 trap 4,3
+-- Gegenwind vor der Platte: Dein erstes Echo landet davor und wird dein Podest.
+! irrweg: Der Spieler wirft auf die Platte an der Wand, und der Wind trägt das Echo ein Feld zurück. Steht er selbst dort, fiele es ihm auf den Kopf: Der Wurf geht gar nicht.
+! gedanke: Das Echo vor der Platte ist kein Fehlwurf. Steig hinauf: Dort oben stehst du dem zweiten Wurf im Wind, und es fällt auf die Platte. Das Podest holst du zurück, es füllt die Pfütze hinter der Tür.
+! strafe: Keine Sackgasse, solange beide Echos zurückzuholen sind. Wer hinter der Tür in die offene Pfütze tritt, stirbt.
+! art: umdeutung
+@ par 2 ink 2 wind -1 trap 6,3
+#########
+#....####
+###.....#
+E.DS...P#
+#~#######
+#########
+-- Stell dich in den Sandhaufen: Dort hält dein Körper den Wind von der Stufe ab.
+! irrweg: Der Spieler wirft seine Stufe aus sicherem Abstand an den Fuß der Kante. Der Wind trägt sie ein Feld zurück in den Sandhaufen, und der behält sie.
+! gedanke: Der Haufen ist für dich nur Luft. Stell dich hinein, dann kann der Wind das Echo nicht an dir vorbeitragen, und es bleibt am Fuß der Kante stehen. Das andere Echo liegt auf der Platte; die Stufe holst du von oben zurück für die Pfütze.
+! strafe: Die Tinte im Sand ist gebunden, für Platte, Stufe und Pfütze reicht eine nicht: Sackgasse. Wer oben in die offene Pfütze tritt, stirbt.
+! art: sicherer_weg_falsch
+@ par 2 ink 2 wind -1 trap 5,4
 ##########
-######^.E#
-######^.##
-#S......##
+#...######
+#.......DE
+#..*..#~##
+#PS.a.####
 ##########
--- Der Wind weht das erste Echo in die Mulde: stell dich hinein, dann bleibt das zweite stehen.
-@ par 2 ink 2 wind 1 trap 3,4
-#######
-#.....#
-#E....#
-##..*.#
-##..S.#
-###.###
-#######
 == w02_08 | Gleichgewicht | normal
--- Die gehobene Schale ist die fehlende Sprosse unter der Leiter.
-@ par 1 ink 1 trap 4,4
-#########
-####.HE##
-####.H###
-####..###
-#S....###
-###<#>###
-#########
--- Die Schale versperrt den Gang: beschwere die andere, dann gehst du darunter hindurch.
-@ par 1 ink 1 trap 4,1
-#########
-#S...>.E#
-##<######
-#########
--- Ein Echo als Gewicht, ein zweites als Stufe: von oben reicht dein Arm nicht zurück.
-@ par 2 ink 2 trap 4,5
+-- Unter dem Dorn darf die Schale nicht steigen: Leg dein Echo auf die eigene.
+! irrweg: Der Spieler legt sein Echo auf die linke Schale, wie er es gelernt hat. Die rechte hebt sich unter den Dorn, und wer auf sie steigt, steht in ihm.
+! gedanke: Hier gehört das Gewicht auf die Schale, über die du selbst gehst. Sie sinkt mit dem Echo, und sein Rücken liegt eben mit dem Boden: Von dort reicht ein Schritt auf den Absatz. Oben holst du es zurück, für Pfütze und Stufe.
+! strafe: Tod im Dorn. Ohne Echo sinkt die Schale unter dir, und aus der Mulde ist der Absatz zu hoch; wer oben in die offene Pfütze tritt, stirbt.
+! art: umdeutung
+@ par 2 ink 2 trap 1,4
 ##########
-#.......E#
-#....*..##
-#.......##
-#....#####
-#S...#####
-##<#>#####
+#..#....E#
+#*.#....##
+##.^....##
+#.S.##~###
+#<#>######
 ##########
+-- Die gehobene Schale ist eine Wand: Sie hält den Brocken genau auf der Platte an.
+! irrweg: Der Spieler stößt den Brocken an. Er rollt über die Platte und beide Schalen hinweg bis an die Wand und bleibt auf der hinteren Schale liegen.
+! gedanke: Wirf erst ein Echo schräg über den Brocken auf die vordere Schale: Sie sinkt, die hintere hebt sich und steht dem Brocken im Weg. Er bleibt auf der Platte liegen, die Tür ist offen, und das Echo holst du zurück für die Pfützen.
+! strafe: Der Brocken liegt für immer neben der Platte. Ein Echo auf der Platte hält die Tür auf, aber für zwei Pfützen reicht eines nicht: Sackgasse. Wer in eine offene Pfütze tritt, stirbt.
+! art: reihenfolge
+@ par 2 ink 2 trap m5,2
+##########
+####.....#
+E..DSO.P.#
+#~~###<#>#
+##########
+-- Unter der Leiter liegt eine Schale: Deine Sprosse versinkt mit ihr, das Gewicht gehört gegenüber.
+! irrweg: Der Spieler wirft sein Echo unter die Leiter, weil ein Echo die fehlende Sprosse ist. Die Schale sinkt unter ihm, und die Sprosse liegt so tief wie zuvor der Boden.
+! gedanke: Die Schale selbst ist die Sprosse, wenn die andere schwerer ist. Das Echo gehört auf die linke Schale; die rechte hebt dich an die Leiter. Das zweite Echo füllt oben die Pfütze.
+! strafe: Keine Sackgasse: Die versunkene Sprosse lässt sich zurückholen. Wer von der gehobenen Schale nach rechts tritt, fällt in die Dornen; ein Echo dorthin ist verloren, und oben tötet die offene Pfütze.
+! art: stoeren
+@ par 2 ink 2 trap 4,6
+#########
+#...H...#
+#...H..E#
+#...H#~##
+#...H####
+#.......#
+#..S....#
+##<#>^^^#
+#########
 == w02_09 | Oase | normal
--- Die Pfütze füllst du, durch den Sand fällst du: jedes Loch will etwas anderes.
-@ par 1 ink 1 trap 2,1
-#######
-#S....#
-###~#a#
-#E....#
-#######
--- Von der Leiter aus trägt der Wind dein Echo in die Pfütze.
-@ par 1 ink 1 wind 1 trap 2,3
-#########
-#SH######
-##H######
-#.H....E#
-####~####
-#########
--- Vor dem Ausgang hängen Dornen, davor liegt die Pfütze: füllen, dann die Stufe von unten.
-@ par 2 ink 2 trap 2,1
-########
-#S.....#
-######.#
-#E^^...#
-##..*..#
-##.....#
-####~###
-########
-== w02_10 | Karawane | normal
--- Unter dem Sand ist Platz für ein Echo: so kommst du hindurch und holst es wieder.
-@ par 1 ink 2 trap 2,4
-#########
-######HE#
-######H##
-#####..##
-#S.O...##
-####a####
-####.####
-#########
--- Rückenwind über die Platte hinweg: von hinten trägt der Wind dein Echo zurück auf sie.
-@ par 1 ink 1 wind 1 trap 1,2
+-- Durch zwei Lagen Sand fällst du bis in die Dornen: Füll die untere, dann fängt sie dich auf halber Höhe.
+! irrweg: Der Spieler wirft sein Echo von oben in den Schacht. Es bleibt in der obersten Lage stecken und verschließt ihn. Oder er springt hinein und fällt durch beide Lagen in die Dornen.
+! gedanke: Sand hält Tinte an der ersten Lage auf, aber dein Arm reicht hindurch. Ziele unter die obere Lage: Das Echo füllt die untere, und du landest auf ihr vor dem Gang. Das zweite füllt dort die Pfütze.
+! strafe: Der gefüllte Deckel ist für immer zu: Sackgasse. Sturz in die Dornen; wer im Gang in die offene Pfütze tritt, stirbt.
+! art: reihenfolge
+@ par 2 ink 2 trap 4,1
 ##########
-#.....####
-#..P.#.*.#
-#S.#.D..E#
-##########
--- Ein Echo hebt dich auf den Sims, das zweite bleibt für die Pfütze dort oben.
-@ par 2 ink 2 trap 4,3
-##########
+#.S..*.###
+####a#####
 ####....E#
-#....#~###
-#S...#####
-##<#>#####
+####a#~###
+####.#####
+####^#####
+##########
+-- Vom Boden trägt der Wind dein Echo in die Dornen: Von der Leiter aus trägt er es bis auf die Platte.
+! irrweg: Der Spieler wirft vom Boden aus nach der Platte auf dem Pfeiler. Sie liegt zu hoch, und der Wind trägt das Echo über die Dornen, wo es hineinfällt.
+! gedanke: Der Wind verlängert deinen Arm um ein Feld, aber nur auf gleicher Höhe. Ein Echo ist die fehlende Sprosse; von oben auf der Leiter zielst du ein Feld vor die Platte. Die Sprosse holst du zurück, sie füllt die Pfütze hinter der Tür.
+! strafe: Das Echo in den Dornen ist verloren, für Sprosse und Platte reicht eines nicht: Sackgasse. Wer vom Start nach rechts geht, stirbt in den Dornen; hinter der Tür tötet die offene Pfütze.
+! art: richtung
+@ par 2 ink 2 wind 1 trap 5,3
+##########
+#........#
+#..H...P.#
+#..H...#.#
+###....#.#
+E.D.S^^#^#
+#~########
+##########
+-- Der Brocken ist der Sockel: Mit einem Echo davor und einem auf seinem Rücken wird er zur Treppe.
+! irrweg: Der Spieler stößt den Brocken an die hohe Wand und stellt eine Stufe davor: Von ihr kommt er auf den Brocken, aber die Kante ist noch eine Stufe höher. Oder er baut seine Treppe ohne ihn, und zwei Echos reichen nicht für drei Stufen.
+! gedanke: Auf den Brocken selbst gehört das zweite Echo. Stufe davor, Echo auf seinen Rücken, hinauf; von oben holst du das obere zurück für die Pfütze.
+! strafe: Keine Sackgasse, solange beide Echos zurückzuholen sind. Wer oben in die offene Pfütze tritt, stirbt.
+! art: stuetze
+@ par 2 ink 2 trap 5,4
+##########
+######...E
+#......#~#
+#......###
+#.SO...###
+##########
+== w02_10 | Karawane | normal
+-- Unter dem Sand ist Platz für ein Echo: Es trägt dich hindurch, und du holst es wieder.
+! irrweg: Der Spieler füllt den Sand, um hinüberzugehen. Die Tinte bleibt darin, und für die zwei Pfützen dahinter reicht ein Echo nicht.
+! gedanke: Ziele durch den Sand in den Hohlraum darunter. Dort ist dein Echo ein Boden, der dich im Sand auffängt, und von drüben holst du es zurück.
+! strafe: Gefüllter Sand gibt nichts zurück: Sackgasse. Wer ohne Echo in den Sand tritt, sitzt im Hohlraum fest; wer in die offene Pfütze tritt, stirbt.
+! art: knappheit
+@ par 2 ink 2 trap 4,1
+##########
+#S......E#
+####a#~~##
+####.#####
+##########
+-- Der Brocken ist ein Pfeiler: Tief im Spalt trägt er dein Echo, und das Echo trägt dich.
+! irrweg: Der Spieler stößt den Brocken in den Spalt und läuft hinterher, als wäre der Spalt nun gefüllt. Er ist noch zwei Felder tief, und unten sitzt er fest.
+! gedanke: Der Brocken füllt den Spalt nur zu einem Drittel. Wirf ein Echo auf seinen Rücken: Dann fehlt nur noch eine Stufe, du steigst hindurch und holst das Echo von drüben zurück. So bleiben beide für Pfütze und Stufe.
+! strafe: Sackgasse im Spalt. Wer in die offene Pfütze tritt, stirbt.
+! art: opfern
+@ par 2 ink 2 trap 3,3
+##########
+######..E#
+######..##
+#SO.....##
+####.#~###
+####.#####
+####.#####
+##########
+-- Was die eine Schale senkt, hebt die andere in den Dorn: Hol dein Gewicht zurück, bevor du weitergehst.
+! irrweg: Der Spieler legt sein Echo auf die erste Schale, geht darüber auf den Absatz und läuft weiter. Die zweite Schale hängt jetzt gehoben unter dem Dorn; wer auf sie steigt, steht in ihm.
+! gedanke: Solange dein Echo links liegt, ist die rechte Schale eine Stufe in den Tod. Hol es vom Absatz aus zurück: Dann liegt sie flach, sinkt unter dir, und du steigst drüben wieder heraus. Beide Echos füllen die Pfützen.
+! strafe: Tod im Dorn. Ohne Echo auf der ersten Schale ist der Absatz aus ihrer Mulde zu hoch; wer in eine offene Pfütze tritt, stirbt.
+! art: stuetze
+@ par 2 ink 2 trap 2,3
+##########
+#..*.^...#
+#........E
+#S.##>#~~#
+##<#######
 ##########
 == w02_11 | Fata Morgana | normal
--- Wer den Sand füllt, dem fehlt unten ein Echo: der Turm steht dort in einem Loch.
-@ par 2 ink 2 trap 3,1
+-- Gefüllter Sand schwebt: Füll nur die Stufen, auf die du trittst.
+! irrweg: Der Spieler füllt zuerst den Sand über den Dornen, weil dort der Boden fehlt. Die Tinte ist gebunden, und für die Treppe darüber und die Stufe oben reichen zwei Echos nicht mehr.
+! gedanke: Sand braucht keinen Boden unter sich. Der Haufen vorn und das Feld schräg darüber sind zwei Stufen; das Feld über den Dornen bleibt leer. Das dritte Echo ist oben die Stufe zum Ausgang.
+! strafe: Was im Sand steckt, kommt nicht zurück: Sackgasse. Wer in den leeren Sand über den Dornen tritt, fällt hinein.
+! art: umdeutung
+@ par 3 ink 3 trap 5,6
 ##########
-#S..######
-###a######
-###....E##
-###.*..###
-###....###
-######.###
+#######.E#
+######..##
+#####...##
+#.....####
+#....a####
+#.S.aa####
+#####^####
 ##########
--- Die Wand ist nur Sand: geh hindurch, und wirf nichts hinein.
-@ par 1 ink 2 trap 3,2
+-- Der Wind nimmt dir das erste Echo: Lass ihn. Auf dem gefüllten Sand stehst du ihm dann selbst im Weg.
+! irrweg: Der Spieler will kein Echo an den Sand über den Dornen verlieren und sucht einen Wurf, der die Stufe gleich an den Fuß der Kante bringt. Der Gegenwind trägt jeden Wurf ein Feld zurück, über den Sand.
+! gedanke: Das erste Echo ist nicht verloren: Es füllt den Sand, und von dort hält dein Körper den Wind ab. Das zweite bleibt am Fuß der Kante stehen; von oben holst du es zurück als Stufe zum Ausgang.
+! strafe: Wer auf den offenen Sand tritt, fällt in die Dornen. Wer die Stufe unten stehen lässt, kommt oben nicht weiter.
+! art: opfern
+@ par 2 ink 2 wind -1 trap 5,5
+##########
+#.......E#
+#.......##
+#.......##
+#.....####
+#.S...####
+####a#####
+####^#####
+##########
+-- Diesmal soll der Brocken versinken: Füll den Sand erst, wenn er weg ist.
+! irrweg: Der Spieler füllt zuerst den Sand über den Brocken hinweg, wie er es bei der Pfütze gelernt hat. Der Brocken rollt darüber bis an die Kante und bleibt neben dem Dorn liegen.
+! gedanke: Hier ist der Brocken nur im Weg. Stoß ihn in den offenen Sand, dann füll den Sand und stell die Stufe an den Fuß der Kante, wo jetzt Platz ist.
+! strafe: Der Brocken versperrt den Fuß der Kante für immer: Sackgasse. Wer davor unter dem Dorn hinaufsteigt, stirbt; wer auf den offenen Sand tritt, fällt in die Dornen.
+! art: gefahr_als_werkzeug
+@ par 2 ink 2 trap 3,2
 #########
-#S.######
-##.a...E#
-##.a.####
-##.a.####
+######.E#
+#..*.^.##
+#SO....##
+###a#####
+###^#####
 #########
--- Drei Löcher im Boden: eines tötet, eines führt in die Dornen, eines ist der Weg.
-@ par 2 ink 2 trap 3,1
-##########
-#S.......#
-###~#a#a##
-#####^#.E#
-##########
 == w02_12 | Der Sandsturm | boss
--- Gegenwind: wirf über den Sand hinaus, und stell dich für die Stufe selbst in den Wind.
-@ par 2 ink 2 wind -1 trap 4,3
+-- Rückenwind am Abgrund: Über der Platte trägt er dein Echo in die Dornen, über dir trägt er es in den Schacht.
+! irrweg: Der Spieler wirft auf das Feld über der Platte, wie er es gewohnt ist. Der Wind trägt das Echo ein Feld weiter, und es fällt hinter dem Pfeiler in die Dornen.
+! gedanke: Jeder Wurf landet ein Feld weiter. Ziele über den Schacht, dann fällt das Echo auf die Platte; ziele über deinen eigenen Kopf, dann fällt es in den Schacht und füllt die Pfütze an seinem Grund. Erst dann springst du hinterher.
+! strafe: Das Echo in den Dornen ist verloren, für Platte und Pfütze reicht eines nicht: Sackgasse. Wer in den Schacht springt, bevor die Pfütze gefüllt ist, stirbt.
+! art: knappheit
+@ par 2 ink 2 wind 1 trap 5,1
 ##########
-#..###..E#
-#..###..##
-#S......##
-##a#######
-##.#######
-##.#######
-##########
--- Der Wind verlängert deinen Arm: über die Pfützen hinweg bis auf die Platte, und unten wartet noch eine Stufe.
+#........#
+#..S.P.###
+####.#.###
+#HE#.#.###
+#H##.#^###
+#..D.#####
+####~#####
+-- Der Wind verlängert deinen Arm: Über die Pfützen hinweg bis auf die Platte, und unten wartet noch eine Stufe.
+! irrweg: Der Spieler füllt die erste Pfütze, um zur Platte hinüberzugehen. Es sind drei, und er hat zwei Echos.
+! gedanke: Hinüber musst du nicht. Vom Rand aus trägt der Wind dein Echo ein Feld weiter als dein Arm, bis auf die Platte. Sie öffnet die Falltür hinter dir; unten ist das zweite Echo die Stufe.
+! strafe: Die Tinte in der Pfütze ist gebunden, mit einem Echo geht es nicht weiter: Sackgasse. Wer in eine Pfütze tritt, stirbt.
+! art: sicherer_weg_falsch
 @ par 2 ink 2 wind 1 trap 4,1
 ##########
 #S......P#
@@ -316,58 +470,88 @@
 ###..#####
 ###..#####
 ##########
--- Eine Treppe gegen den Wind: jede Stufe hält nur, wenn hinter ihr schon etwas steht.
-@ par 3 ink 3 wind 1 trap 5,4
+-- Eine Treppe gegen den Wind: Jede Stufe hält nur, wenn hinter ihr schon etwas steht.
+! irrweg: Der Spieler wirft seine Stufen dorthin, wo er sie braucht, an die Wand. Der Gegenwind trägt jede ein Feld zurück, und die Treppe steht verkehrt herum: hoch vorn, niedrig an der Wand.
+! gedanke: Was der Wind zurückträgt, ist die erste Stufe. Steig auf sie: Dann stehst du selbst im Wind, und die nächsten zwei bleiben an der Wand übereinander stehen. Von oben holst du die oberste zurück für die Pfütze.
+! strafe: Keine Sackgasse, solange die Stufen zurückzuholen sind. Wer vom Plateau nach links tritt, fällt in die Dornen, und ein Echo dorthin ist verloren; oben tötet die offene Pfütze.
+! art: stuetze
+@ par 3 ink 3 wind -1 trap 5,4
 ##########
-#E..######
-##..######
-##...#####
-##......S#
+#........E
+#......#~#
+#......###
+#...S..###
+#^^^######
 ##########
--- Die eine Schale hängt tief im Brunnen: lass dein Echo hineinfallen.
-@ par 1 ink 1 wind -1 trap 5,3
+-- Die eine Schale hängt tief im Brunnen unter dem Sand: Ziele durch ihn hindurch.
+! irrweg: Der Spieler wirft sein Echo auf den Sand über dem Brunnen. Es bleibt darin stecken, der Brunnen ist zu, und die Schale an seinem Grund bekommt nie ein Gewicht.
+! gedanke: Dein Arm reicht durch den Sand. Ziele in den Brunnen darunter: Das Echo fällt bis auf die Schale, sie sinkt, und die andere hebt dich an die Kante. Das zweite füllt oben die Pfütze.
+! strafe: Gefüllter Sand ist für immer zu: Sackgasse. Wer selbst in den Brunnen fällt, kommt nicht mehr heraus; oben tötet die offene Pfütze.
+! art: umdeutung
+@ par 2 ink 2 wind -1 trap 1,3
 ##########
-#.......E#
-#..*..####
-#.S...####
-#.###>####
+#####...E#
+#.*...#~##
+#..S..####
+#a###>####
+#.########
 #.########
 #<########
 ##########
--- Brocken, Schale, Leiter, Sand: der Wind hält dein Echo an der Leiter fest.
-@ par 1 ink 1 wind -1 trap 3,3
+-- Sand, Brocken, Schale, Leiter: Der Wind trägt dein Echo über den Brocken in den Sand, und alles andere folgt.
+! irrweg: Der Spieler stößt den Brocken an, weil er das Gewicht für die hintere Schale ist. Er rollt auf den Sand und versinkt, und unter dem Sand warten die Dornen.
+! gedanke: Erst der Sand: Ziele auf das Feld über dem Brocken, der Wind trägt das Echo ein Feld weiter. Dann rollt der Brocken über den gefüllten Sand und beide Schalen bis an die Wand und bleibt als Gewicht liegen. Die vordere Schale hebt dich an die Leiter; das zweite Echo füllt oben die Pfütze.
+! strafe: Ohne Brocken bleibt die Schale unten, und zwei Echos reichen nicht für Sand, Gewicht und Pfütze: Sackgasse. Wer auf den offenen Sand tritt, fällt in die Dornen; oben tötet die offene Pfütze.
+! art: reihenfolge
+@ par 2 ink 2 wind 1 trap m2,6
 ##########
-###..H..E#
-###..Ha###
-#......###
-#SO...####
-###<#>####
+#........#
+#....H..E#
+#....H#~##
+#....H####
+#.......##
+#SO.....##
+###a#<#>##
+###^######
 ##########
 == w02_13 | Spuren im Sand | bonus
--- Stoß den Brocken nie in die Dornen: steig über ihn hinweg und schieb von der anderen Seite.
-@ par 1 ink 1 trap 6,2
+-- Die Falltür ist erst Weiche, dann Brücke: Der Brocken fällt hindurch, du gehst darüber.
+! irrweg: Der Spieler stößt den Brocken an. Er rollt über die geschlossene Falltür und versinkt in der Pfütze dahinter; unten fehlt dann der Sockel unter dem hohen Ausgang.
+! gedanke: Ein Echo auf der Platte öffnet die Falltür: Der Brocken fällt hindurch und rollt unten an die Wand unter dem Ausgang. Hol das Echo zurück, dann ist die Falltür wieder Boden. Füll die Pfütze, geh hinüber bis an das Loch, wirf dein Echo hinunter auf den Brocken und spring hinterher.
+! strafe: Ohne Brocken ist der Ausgang von unten drei Stufen hoch: Sackgasse. Ein zu kurz geworfenes Echo löscht der Radiergummi; wer hineintritt oder in die offene Pfütze läuft, stirbt.
+! art: zeit
+@ par 2 ink 2 trap m4,2
 ##########
-#.....####
-#^.O.S..E#
-#######.##
-#######.##
-#######.##
+#...######
+#P.SO....#
+##x##D#~.E
+#####.##.#
+#####....#
+#####....#
 ##########
--- Der Brocken rollt über die Platte hinweg: stell ihm vorher ein Echo in den Weg.
-@ par 1 ink 1 trap 6,1
+-- Der Brocken gehört auf die Schale hinter dir: Steig über ihn, schieb ihn zurück, und die vordere Schale wird zur Stufe.
+! irrweg: Der Spieler stößt den Brocken nach vorn. Er rollt bis an die Wand und bleibt auf der Schale unter dem Ausgang liegen: Sie hängt für immer unten.
+! gedanke: Die Schale unter dem Ausgang muss steigen, also gehört der Brocken auf die andere. Ein Echo ist die Stufe über ihn; hol es zurück, sonst hält es ihn auf. Von drüben rollt er zurück bis an die linke Wand. Dann stehen ein Echo, die gehobene Schale und ein zweites Echo darauf als Treppe.
+! strafe: Mit der Schale unten sind es drei Stufen bis zur Kante, und zwei Echos reichen nicht: Sackgasse. Wer oben in die offene Pfütze tritt, stirbt.
+! art: richtung
+@ par 2 ink 2 trap m4,5
 ##########
-#......S.#
-#.####.###
-#.O..P.###
-###D######
-###.E#####
+#........#
+#........E
+#.......~#
+#.......##
+#..SO...##
+#<#####>##
 ##########
--- Fülle den Sand, bevor du den Block darüberschiebst: er muss bis auf die Platte.
-@ par 1 ink 1 trap 4,2
-#########
-#.#.*...#
-#EDS.B.P#
-######a##
-######.##
-######.##
-#########
+-- Der Brocken rollt, bis ihn etwas aufhält: Die Bremse muss liegen, bevor du hinuntersteigst.
+! irrweg: Der Spieler springt zum Brocken hinunter und schiebt ihn zur Platte; er rollt darüber hinweg in die Dornen.
+! gedanke: Von unten ist der Brocken im Weg, von oben nicht. Wirf die Bremse durch die Lücke hinter die Platte, dann erst hinunter.
+! strafe: Von unten kommt kein Echo mehr an die Bremsstelle: Sackgasse. Durch die falsche Lücke fällt das Echo in die Dornen.
+! art: reihenfolge
+@ par 2 ink 2 trap m4,1
+##########
+#.*..S...#
+####.##..#
+#E.D.OP.^#
+##~#######
+##########

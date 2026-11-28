@@ -1,5 +1,17 @@
 # name: Treibsand
 # type: normal
-w02_01_01 | Sand trägt nichts: erst ein Echo darin macht ihn zu Boden.
-w02_01_02 | Diesmal nicht füllen: der Sand ist deine Falltür nach unten.
-w02_01_03 | Die Leiter führt hinauf, aber oben liegt Sand statt Boden.
+w02_01_01 | Sand trägt nichts: Erst ein Echo darin macht ihn zu Boden.
+# irrweg w02_01_01: Der Spieler läuft los, als wäre der Sand Boden, und sinkt in die Mulde. Von dort unten ist die Kante zum Ausgang zu hoch.
+# gedanke w02_01_01: Sand trägt nichts, aber er behält Tinte. Ein Echo im Sand ist fester Boden.
+# strafe w02_01_01: Keine Gefahr: Aus der Mulde steigt Inky nach links wieder heraus.
+# art w02_01_01: stuetze
+w02_01_02 | Diesmal nicht füllen: Der Sand ist deine Falltür nach unten.
+# irrweg w02_01_02: Der Spieler füllt den Sand, wie eben gelernt, und geht oben weiter. Der Gang endet in einer Nische, und nach unten führt kein Weg mehr.
+# gedanke w02_01_02: Was den Sand trägt, sperrt ihn auch zu. Lass ihn offen und fall hindurch: Unten warten Pfütze und Kante, und beide wollen Tinte.
+# strafe w02_01_02: Der gefüllte Sand bleibt für immer zu: Sackgasse. Wer unten in die offene Pfütze tritt, stirbt.
+# art w02_01_02: umdeutung
+w02_01_03 | Unter dem Sand wartet die Pfütze: Füll sie von der Leiter aus, bevor du springst.
+# irrweg w02_01_03: Der Spieler springt durch den Sand, wie eben gelernt, und landet in der Pfütze. Oder er wirft sein Echo von oben in den Schacht, um sie zu füllen: Es bleibt im Sand stecken und verschließt ihn.
+# gedanke w02_01_03: Durch Sand fällst nur du, Tinte nicht. Von der Leiter aus wirfst du unter dem Sand hindurch in die Pfütze; erst dann ist der Schacht dein Weg.
+# strafe w02_01_03: Tod in der Pfütze. Gefüllter Sand ist für immer zu: Sackgasse. Wer von der untersten Sprosse absteigt, stürzt ab; ein Echo dorthin ist verloren.
+# art w02_01_03: reihenfolge

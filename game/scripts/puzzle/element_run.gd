@@ -133,6 +133,14 @@ func _draw_spikes() -> void:
 	var teeth := cells.size() * 3
 	var tw := w / float(teeth)
 	var base := cs - 3.0
+	# Dornen an der Decke (Wand darüber, Luft darunter) hängen mit der Spitze
+	# nach unten: reine Darstellung, die Regel kennt keine Richtung.
+	var hanging := true
+	for c in cells:
+		if data.at(c + Vector2i(0, -1)) != "#" or data.at(c + Vector2i(0, 1)) == "#":
+			hanging = false
+	if hanging:
+		draw_set_transform(Vector2(0, cs), 0.0, Vector2(1, -1))
 	var pts := PackedVector2Array([Vector2(1, base)])
 	for i in teeth:
 		var xm := tw * (float(i) + 0.5)

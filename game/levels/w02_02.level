@@ -1,5 +1,17 @@
 # name: Felsbrocken
 # type: normal
-w02_02_01 | Ein Stoß genügt: der Brocken rollt und fällt, bis ihn etwas aufhält.
-w02_02_02 | Fülle die flache Grube, damit der Brocken die tiefe erreicht.
-w02_02_03 | Der Brocken öffnet die Falltür: folge ihm in die Tiefe.
+w02_02_01 | Ein Stoß genügt: Der Brocken rollt und fällt, bis ihn etwas aufhält.
+# irrweg w02_02_01: Der Spieler sucht einen Weg am Brocken vorbei, weil er den Gang versperrt: Es gibt keinen.
+# gedanke w02_02_01: Ein Stoß genügt. Der Brocken rollt, fällt in den tiefen Schacht und füllt ihn; über seinen Rücken führt der Weg.
+# strafe w02_02_01: Keine Gefahr.
+# art w02_02_01: richtung
+w02_02_02 | Im Wasser versinkt der Brocken: Füll die Pfütze über ihn hinweg, dann rollt er bis auf die Platte.
+# irrweg w02_02_02: Der Spieler stößt den Brocken sofort an, wie eben gelernt, und er versinkt in der Pfütze vor der Platte.
+# gedanke w02_02_02: Wirf über den Brocken hinweg in die Pfütze. Dann rollt er über sie in die Mulde auf die Platte, und das zweite Echo bleibt für die Stufe hinter der Tür.
+# strafe w02_02_02: Der Brocken ist weg. Ein Echo auf der Platte hält die Tür auf, aber für Pfütze und Stufe reicht die Tinte dann nicht: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
+# art w02_02_02: reihenfolge
+w02_02_03 | Die Falltür ist eine Weiche: Offen schickt sie den Brocken nach unten auf die zweite Platte.
+# irrweg w02_02_03: Der Spieler stößt den Brocken an. Er rollt über die geschlossene Falltür hinweg und versinkt in der Pfütze am Ende des Gangs.
+# gedanke w02_02_03: Erst ein Echo über den Radiergummi auf die Platte: Die Falltür geht auf, der Brocken fällt hindurch, rollt unten weiter in die Mulde und öffnet die Tür. Du springst hinterher; das zweite Echo füllt die Pfütze vor dem Ausgang.
+# strafe w02_02_03: Ohne Brocken bleibt die untere Tür zu: Sackgasse. Ein zu kurz geworfenes Echo löscht der Radiergummi; wer hineintritt oder in eine Pfütze läuft, stirbt.
+# art w02_02_03: umdeutung
