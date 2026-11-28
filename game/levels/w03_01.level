@@ -1,5 +1,17 @@
 # name: Nasse Tinte
 # type: normal
-w03_01_01 | Frische Tinte ist nass: sie trägt dich erst nach zwei Schritten.
-w03_01_02 | Auf die Platte kannst du nicht werfen: schieb das nasse Echo unter das Dach, dort trocknet es.
-w03_01_03 | Zwei Punkte, zwei Aufgaben: ein Echo schiebst du unter das Dach, das andere an die Wand.
+w03_01_01 | Frische Tinte ist nass: Sie trägt dich erst nach zwei Zügen.
+# irrweg w03_01_01: Der Spieler stellt die Stufe vor die Kante und will sofort hinauf. Nass trägt sie ihn nicht, und an der Wand lässt sie sich auch nicht weiterschieben.
+# gedanke w03_01_01: Die Tropfen am Echo zeigen, wie lange es noch nass ist. Wirf die Stufe früh und geh ihr nach: Solange sie nass ist, schiebst du sie vor dir her, an der Kante ist sie trocken.
+# strafe w03_01_01: Keine. Wer zu spät wirft, muss zwei Schritte auf und ab gehen.
+# art w03_01_01: zeit
+w03_01_02 | Die Platte liegt unter dem Dach, und dein Echo auf ihr versperrt den Gang: Geh obenherum und schieb es von hinten darauf.
+# irrweg w03_01_02: Der Spieler füllt die Pfütze vor der Platte, um von dort ein nasses Echo unter das Dach zu schieben. Im niedrigen Gang käme er an dem Echo auf der Platte nicht vorbei, und die Tinte in der Pfütze fehlt ihm.
+# gedanke w03_01_02: Die Pfütze vor der Platte brauchst du nicht. Eine Stufe bringt dich über das Dach auf die andere Seite. Dort füllst du die Pfütze, auf der du stehen musst, holst die Stufe durch den Gang zurück und schiebst sie nass von hinten auf die Platte.
+# strafe w03_01_02: Gefüllt bleibt gefüllt: Für die zweite Pfütze und die Platte reicht ein Echo nicht mehr, Sackgasse. Wer in eine offene Pfütze tritt, stirbt.
+# art w03_01_02: richtung
+w03_01_03 | Zeitzünder: Die Stufe steht mit dir auf der Falltür. Erst die Stufe, dann vom letzten Feld der Zünder.
+# irrweg w03_01_03: Der Spieler wirft zuerst in den Schacht auf die Platte, weil sie die Tür öffnet. Aus dem Schacht holt er das Echo nicht mehr heraus, und während er noch die Stufe stellt, trocknet es: Der Boden geht unter ihm auf.
+# gedanke w03_01_03: Nass trägt die Stufe dich nicht, also muss sie zuerst stehen und trocknen. Den Zünder wirfst du erst vom Feld neben ihr: ein Schritt auf die Stufe, einer auf die Kante, dann fällt die Falltür und nimmt die Stufe mit. Das dritte Echo füllt oben die Pfütze.
+# strafe w03_01_03: Tod in den Dornen. Wer sich nach links auf festen Boden rettet, steht vor der offenen Grube: Sackgasse. Oben tötet die offene Pfütze.
+# art w03_01_03: reihenfolge

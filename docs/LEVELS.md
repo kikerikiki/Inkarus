@@ -285,19 +285,19 @@ Tropfen: Raum 3 (kostet 6 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Frische Tinte ist nass: sie trägt dich erst nach zwei Schritten. | 1 | 7 | nass |
-| 2 | Auf die Platte kannst du nicht werfen: schieb das nasse Echo unter das Dach, dort trocknet es. | 1 | 8 | nass, platte |
-| 3 | Zwei Punkte, zwei Aufgaben: ein Echo schiebst du unter das Dach, das andere an die Wand. | 2 | 9 | mehrfach, nass, platte, punkte |
+| 1 | Frische Tinte ist nass: Sie trägt dich erst nach zwei Zügen. | 1 | 7 | nass |
+| 2 | Die Platte liegt unter dem Dach, und dein Echo auf ihr versperrt den Gang: Geh obenherum und schieb es von hinten darauf. | 2 | 16 | mehrfach, nass, pfuetze, platte, saugen |
+| 3 | Zeitzünder: Die Stufe steht mit dir auf der Falltür. Erst die Stufe, dann vom letzten Feld der Zünder. | 3 | 10 | mehrfach, nass, pfuetze, platte, spikes |
 
-Tropfen: Raum 2 (kostet 4 Aktionen mehr).
+Tropfen: Raum 1 (kostet 8 Aktionen mehr).
 
 ### w03_02 — Dünnes Papier
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Papier trägt dich, aber kein Echo: wirf deine Stufe erst dahinter. | 1 | 8 | papier |
-| 2 | Reiß das Papier mit Absicht ein: dein Echo fällt hindurch und ist unten deine Stufe. | 1 | 7 | papier |
-| 3 | Die Platte liegt unter dem Papier: brauch dein Echo erst als Stufe, und wirf es von oben hinab. | 1 | 10 | papier, platte, saugen |
+| 1 | Papier trägt dich, aber kein Echo: Wirf deine Stufe erst dahinter. | 1 | 8 | papier |
+| 2 | Reiß dir dein eigenes Loch: Das erste Echo fällt durchs Blatt in die Pfütze, das zweite ist unten deine Stufe. | 3 | 10 | mehrfach, papier, pfuetze, platte, spikes |
+| 3 | Das Blatt ist deine Brücke und der Deckel über der Platte: Erst hinüber, dann von drüben reißen. | 3 | 11 | mehrfach, papier, pfuetze, platte |
 
 Tropfen: Raum 1 (kostet 1 Echo mehr). Geheimer Ausgang: Raum 2.
 
@@ -306,8 +306,8 @@ Tropfen: Raum 1 (kostet 1 Echo mehr). Geheimer Ausgang: Raum 2.
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Am Kaffeefleck bleibt Tinte kleben: eine Brücke mitten in der Luft. | 1 | 7 | kaffee |
-| 2 | Mit dem Fleck sparst du eine Stufe: er hält dein Echo auf halber Höhe. | 2 | 5 | kaffee, mehrfach |
-| 3 | Die Platte ist eine Finte: der Fleck über ihr fängt jedes Echo ab, aber er ist die Stufe über die Tür. | 2 | 9 | kaffee, mehrfach, platte |
+| 2 | Von oben fängt der Fleck dein Echo ab: Geh erst hinunter und wirf unter ihm hindurch. | 2 | 12 | kaffee, mehrfach, pfuetze, platte, spikes |
+| 3 | Wo ein Fleck über der Pfütze hängt, ist dein Echo eine Brücke, die du zurückholst: Füll nur die Pfütze ohne Fleck. | 3 | 12 | kaffee, mehrfach, pfuetze, saugen |
 
 Tropfen: Raum 1 (kostet 1 Echo mehr).
 
@@ -316,8 +316,8 @@ Tropfen: Raum 1 (kostet 1 Echo mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Im Licht der Lampe trocknet Tinte sofort. | 1 | 7 | lampe, nass |
-| 2 | Im Licht wird dein Echo sofort fest: geh unter dem Dach hindurch und schieb es von der dunklen Seite. | 1 | 10 | lampe, nass, platte |
-| 3 | Im Schatten hält das Papier dein nasses Echo: schieb es ins Licht, dort bricht es durch. | 1 | 7 | lampe, nass, papier, punkte |
+| 2 | Im Licht trocknet dein Echo auf dem Blatt und bricht durch: Wirf erst deinen Schatten an den Fleck, dann schieb es nass auf die Platte. | 2 | 11 | kaffee, lampe, mehrfach, nass, papier, pfuetze, platte, saugen, spikes |
+| 3 | Im Licht zündet die Platte sofort: Erst dein Schatten am Fleck gibt dir die zwei Schritte über die Falltür. | 3 | 11 | kaffee, lampe, mehrfach, nass, pfuetze, platte, spikes |
 
 Tropfen: Raum 1 (kostet 6 Aktionen mehr).
 
@@ -325,9 +325,9 @@ Tropfen: Raum 1 (kostet 6 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Die Presse ist nur bei jedem zweiten Schritt ein Boden. | 1 | 7 | presse |
-| 2 | Du kommst im falschen Takt an: nur ein Wurf dreht ihn, Hin- und Herlaufen nicht. | 1 | 10 | pfuetze, presse, saugen |
-| 3 | Zwei Pressen im falschen Abstand: wirf deine Stufe von der Insel, das dreht den Takt. | 1 | 7 | pfuetze, presse |
+| 1 | Die Presse ist nur bei jedem zweiten Zug ein Boden: Tritt auf sie, wenn sie offen steht. | 1 | 6 | presse |
+| 2 | Hin und her laufen dreht den Takt nicht, nur ein Wurf oder ein Zurückholen: Leg dein Echo hinter dir ab und hol es auf der Insel zurück. | 2 | 11 | mehrfach, pfuetze, presse, saugen |
+| 3 | Allein kommst du nie durch die Presse: Schieb den Block hinein und geh im nächsten Zug hinter ihm her. | 1 | 11 | block, platte, presse |
 
 Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 
@@ -335,21 +335,21 @@ Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Die Lücke will ein Echo: gib es ihr, dann ist der Weg für immer frei. | 2 | 8 | mehrfach, zahnluecke |
-| 2 | Die Lücke gibt nichts zurück: brauch dein Echo erst als Stufe, hol es, und gib es ihr zuletzt. | 1 | 10 | saugen, zahnluecke |
-| 3 | Zähl deine Tinte: der kurze Weg oben kostet zwei Echos für immer, und unten wartet noch die Pfütze. | 2 | 12 | mehrfach, pfuetze, zahnluecke |
+| 1 | Die Lücke will ein Echo: Gib es ihr, dann ist der Weg für immer frei. | 2 | 8 | mehrfach, zahnluecke |
+| 2 | Zähl deine Tinte: Der kurze Weg oben kostet zwei Echos für immer, und unten warten noch zwei Pfützen. | 3 | 14 | mehrfach, pfuetze, zahnluecke |
+| 3 | Nicht die Wand, der Boden: Stopf die Lücke unter dem Block, dann fällt er auf die Platte. | 3 | 8 | block, kaffee, mehrfach, platte, spikes, zahnluecke |
 
-Tropfen: Raum 2 (kostet 2 Aktionen mehr).
+Tropfen: Raum 1 (kostet 4 Aktionen mehr).
 
 ### w03_07 — Kleckse
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Tinte bleibt am Fleck kleben, ein Block nicht: lass ihn auf die Platte fallen. | 1 | 8 | block, kaffee, platte |
-| 2 | Dein Echo am Fleck ist eine Brücke, auch für den Block: schieb ihn hinüber bis unter das Dach. | 1 | 9 | block, kaffee, pfuetze, platte |
-| 3 | Eine Treppe aus Flecken, aber nur zwei Echos: zieh die unterste Stufe nach. | 2 | 9 | kaffee, mehrfach, saugen |
+| 1 | Am Fleck bleibt nur Tinte hängen: Über den ersten braucht der Block dein Echo, durch den zweiten soll er fallen. | 2 | 13 | block, kaffee, mehrfach, pfuetze, platte, saugen, spikes |
+| 2 | Der Fleck im Schacht fängt dein Echo, den Block nicht: Diesmal fällt der Block zuerst. | 2 | 11 | block, kaffee, mehrfach, pfuetze, platte, spikes |
+| 3 | Treppe aus Flecken über den Dornen: Eine nasse Stufe stößt du weg. Wirf voraus, solange du festen Boden hast. | 3 | 11 | kaffee, mehrfach, nass, pfuetze, saugen, spikes |
 
-Tropfen: Raum 3 (kostet 2 Aktionen mehr).
+Tropfen: Raum 2 (kostet 6 Aktionen mehr).
 
 ### w03_08 — Ablage
 

@@ -1,5 +1,17 @@
 # name: Schreibtischlampe
 # type: normal
 w03_04_01 | Im Licht der Lampe trocknet Tinte sofort.
-w03_04_02 | Im Licht wird dein Echo sofort fest: geh unter dem Dach hindurch und schieb es von der dunklen Seite.
-w03_04_03 | Im Schatten hält das Papier dein nasses Echo: schieb es ins Licht, dort bricht es durch.
+# irrweg w03_04_01: Der Spieler wirft die Stufe schon von weitem, ein Feld vor die Wand in den Schatten, und wartet, bis sie trocknet.
+# gedanke w03_04_01: Unter der Lampe ist das Echo sofort trocken: Wirf es in den Lichtkegel an die Wand und steig gleich hinauf.
+# strafe w03_04_01: Keine. Er holt die Stufe zurück und wirft neu.
+# art w03_04_01: umdeutung
+w03_04_02 | Im Licht trocknet dein Echo auf dem Blatt und bricht durch: Wirf erst deinen Schatten an den Fleck, dann schieb es nass auf die Platte.
+# irrweg w03_04_02: Der Spieler wirft von der Kante hinunter auf das Blatt vor der Platte, um das Echo von dort unter das Dach zu schieben. Im Lichtkegel trocknet es sofort; mit dem nächsten Zug bricht es durch das Papier und fällt in die Dornen.
+# gedanke w03_04_02: Nass darf das Echo auf dem Blatt liegen, aber unter der Lampe bleibt nichts nass. Ein Echo am Fleck im Lichtkegel wirft Schatten: Darunter bleibt das zweite nass, und du schiebst es auf die Platte. Den Schatten holst du danach zurück, er füllt die Pfütze vor der Tür.
+# strafe w03_04_02: Das Echo ist verloren und das Blatt gerissen: Sackgasse. Wer in das Loch oder in die offene Pfütze tritt, stirbt.
+# art w03_04_02: stoeren
+w03_04_03 | Im Licht zündet die Platte sofort: Erst dein Schatten am Fleck gibt dir die zwei Schritte über die Falltür.
+# irrweg w03_04_03: Der Spieler wirft von der Falltür aus auf die Platte und geht los, wie er es vom Zeitzünder kennt. Unter der Lampe ist das Echo sofort trocken: Der Boden geht mit seinem nächsten Schritt auf.
+# gedanke w03_04_03: Die Lampe macht aus dem Zünder einen Schalter. Wirf zuerst ein Echo an den Fleck über der Platte: In seinem Schatten bleibt das zweite nass, und zwei Schritte tragen dich von der Falltür auf die Stufe dahinter. Das dritte füllt oben die Pfütze.
+# strafe w03_04_03: Tod in den Dornen. Wer das Echo sofort zurückholt, steht wieder am Anfang; oben tötet die offene Pfütze.
+# art w03_04_03: zeit

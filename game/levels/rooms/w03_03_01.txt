@@ -2,6 +2,7 @@
 # par: 1
 # ink: 2
 # note: kaffee
+# trap: m2,2
 #########
 #...*.###
 #S.....E#

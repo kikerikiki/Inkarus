@@ -1,5 +1,17 @@
 # name: Zahnlücke
 # type: normal
-w03_06_01 | Die Lücke will ein Echo: gib es ihr, dann ist der Weg für immer frei.
-w03_06_02 | Die Lücke gibt nichts zurück: brauch dein Echo erst als Stufe, hol es, und gib es ihr zuletzt.
-w03_06_03 | Zähl deine Tinte: der kurze Weg oben kostet zwei Echos für immer, und unten wartet noch die Pfütze.
+w03_06_01 | Die Lücke will ein Echo: Gib es ihr, dann ist der Weg für immer frei.
+# irrweg w03_06_01: Der Spieler sucht einen Weg um die Lücke herum oder will sein Echo wieder aus ihr herausholen.
+# gedanke w03_06_01: Wirf dein Echo in die Lücke: Sie ist danach offen, aber die Tinte bleibt in ihr. Das zweite Echo ist die Stufe zum Ausgang.
+# strafe w03_06_01: Keine. Was in der Lücke steckt, kommt nicht zurück.
+# art w03_06_01: opfern
+w03_06_02 | Zähl deine Tinte: Der kurze Weg oben kostet zwei Echos für immer, und unten warten noch zwei Pfützen.
+# irrweg w03_06_02: Der Spieler stopft die erste Lücke vor seiner Nase, weil dahinter der kurze Weg liegt. Hinter ihr steckt gleich die zweite, und für die beiden Pfützen vor dem Ausgang bleibt dann nur ein Echo.
+# gedanke w03_06_02: Was eine Lücke bekommt, gibt sie nicht zurück. Links führt ein Schacht hinunter zu einer einzelnen Lücke: eine Lücke und zwei Pfützen, das sind genau drei.
+# strafe w03_06_02: Die Tinte in der Lücke ist gebunden: Sackgasse. Wer unten in eine offene Pfütze tritt, stirbt.
+# art w03_06_02: knappheit
+w03_06_03 | Nicht die Wand, der Boden: Stopf die Lücke unter dem Block, dann fällt er auf die Platte.
+# irrweg w03_06_03: Der Spieler stopft die Lücke in der Wand vor der Kammer, um an die Platte zu kommen. Die Kammer ist offen, aber auf die Platte gehört ein Gewicht, das bleibt, und über ihr ist kein Platz für einen Wurf.
+# gedanke w03_06_03: Über der Platte steht ein Block auf einer zweiten Lücke. Gib ihr dein Echo: Der Boden unter dem Block ist fort, und er fällt auf die Platte. Die beiden anderen Echos hängst du an die Flecken über den Dornen.
+# strafe w03_06_03: Eine Lücke zu viel: Für den Block und zwei Brücken reichen zwei Echos nicht, Sackgasse. Wer von der Insel in die Dornen tritt, stirbt.
+# art w03_06_03: umdeutung

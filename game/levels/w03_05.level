@@ -1,5 +1,17 @@
 # name: Presse
 # type: normal
-w03_05_01 | Die Presse ist nur bei jedem zweiten Schritt ein Boden.
-w03_05_02 | Du kommst im falschen Takt an: nur ein Wurf dreht ihn, Hin- und Herlaufen nicht.
-w03_05_03 | Zwei Pressen im falschen Abstand: wirf deine Stufe von der Insel, das dreht den Takt.
+w03_05_01 | Die Presse ist nur bei jedem zweiten Zug ein Boden: Tritt auf sie, wenn sie offen steht.
+# irrweg w03_05_01: Der Spieler läuft einfach los. Beim zweiten Schritt steht er auf der Presse, sie fährt hoch, und er fällt in den Schacht.
+# gedanke w03_05_01: Jeder Zug schaltet die Presse um. Die Stufe für die Mauer brauchst du ohnehin: Wirf sie zuerst, dann stampft die Presse genau unter deinem Schritt zu und trägt dich.
+# strafe w03_05_01: Tod im Schacht.
+# art w03_05_01: zeit
+w03_05_02 | Hin und her laufen dreht den Takt nicht, nur ein Wurf oder ein Zurückholen: Leg dein Echo hinter dir ab und hol es auf der Insel zurück.
+# irrweg w03_05_02: Der Spieler sieht die offene Presse und wirft sein Echo als Brücke hinein: Es fällt durch sie in den Schacht. Oder er läuft los und versucht, mit Schritten zurück den Takt zu treffen: Er kommt immer im falschen an.
+# gedanke w03_05_02: Schritte ändern nichts daran, in welchem Takt du ankommst. Jeder Wurf und jedes Zurückholen ist ein Takt mehr: Leg ein Echo hinter dir ab, dann trägt dich die erste Presse. Auf der Insel holst du es zurück, dann trägt dich die zweite. Dazwischen füllt das andere Echo die Pfütze.
+# strafe w03_05_02: Das Echo im Schacht ist verloren, für Pfütze und Stufe reicht eines nicht: Sackgasse. Wer im falschen Takt auf eine Presse tritt, fällt in den Schacht.
+# art w03_05_02: umdeutung
+w03_05_03 | Allein kommst du nie durch die Presse: Schieb den Block hinein und geh im nächsten Zug hinter ihm her.
+# irrweg w03_05_03: Der Spieler schiebt den Block in die offene Presse und wagt sich nicht hinterher, weil sie über ihm zuschlägt. Er wartet einen Zug ab und geht dann: Jetzt steht er im falschen Takt in ihr.
+# gedanke w03_05_03: Den Block zerdrückt die Presse nicht. Steckt er in ihr, darfst du ihn weiterschieben, auch wenn sie geschlossen ist, und stehst im offenen Takt in der Presse: Der nächste Schritt bringt dich hinaus. Drüben schiebst du ihn bis auf die Platte unter dem Dach und steigst über dein Echo zur Tür.
+# strafe w03_05_03: Tod in der Presse. Auch wer später ohne Block zurück in die offene Presse geht, wird zerdrückt.
+# art w03_05_03: gefahr_als_werkzeug

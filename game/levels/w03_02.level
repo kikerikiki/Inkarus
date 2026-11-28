@@ -1,5 +1,17 @@
 # name: Dünnes Papier
 # type: normal
-w03_02_01 | Papier trägt dich, aber kein Echo: wirf deine Stufe erst dahinter.
-w03_02_02 | Reiß das Papier mit Absicht ein: dein Echo fällt hindurch und ist unten deine Stufe.
-w03_02_03 | Die Platte liegt unter dem Papier: brauch dein Echo erst als Stufe, und wirf es von oben hinab.
+w03_02_01 | Papier trägt dich, aber kein Echo: Wirf deine Stufe erst dahinter.
+# irrweg w03_02_01: Der Spieler wirft sein Echo vom Start aus voraus, und es landet auf dem Papier. Das Blatt reißt, das Echo sackt in das Loch.
+# gedanke w03_02_01: Über das Papier gehst du selbst. Die Stufe gehört hinter das Blatt, an den Fuß der Kante.
+# strafe w03_02_01: Keine. Das Echo im Loch lässt sich zurückholen, das Blatt bleibt gerissen.
+# art w03_02_01: stoeren
+w03_02_02 | Reiß dir dein eigenes Loch: Das erste Echo fällt durchs Blatt in die Pfütze, das zweite ist unten deine Stufe.
+# irrweg w03_02_02: Der Spieler nimmt den Schacht hinunter, weil dort unten Platte und Tür liegen. Er landet neben der Platte, aber zwischen ihm und der Tür liegen die Dornen, und hinauf führt kein Weg zurück.
+# gedanke w03_02_02: Über der Tür liegt Papier. Wirf dein Echo darauf: Es bricht durch und füllt die Pfütze darunter. Das zweite fällt durch dasselbe Loch und bleibt als Stufe stehen. Du springst hinterher, landest auf ihm und wirfst von dort das dritte über die Dornen auf die Platte.
+# strafe w03_02_02: Sackgasse hinter den Dornen; dort liegt nur der geheime Ausgang, für den eine Stufe an der rechten Wand genügt. Wer von der Stufe oder von der Platte aus in die Dornen tritt, stirbt, und ein Echo auf dem Blatt über den Dornen bricht durch und ist verloren.
+# art w03_02_02: sicherer_weg_falsch
+w03_02_03 | Das Blatt ist deine Brücke und der Deckel über der Platte: Erst hinüber, dann von drüben reißen.
+# irrweg w03_02_03: Der Spieler wirft sein Echo gleich auf das Blatt, weil die Platte darunter die Tür öffnet. Die Tür ist offen, aber die Brücke ist gerissen, und der Schacht ist zu tief, um ihn aufzufüllen.
+# gedanke w03_02_03: Papier trägt dich, bis ein Echo darauf fällt. Geh zuerst hinüber und wirf dann zurück auf das Blatt. Die beiden anderen Echos füllen die Pfützen vor der Tür.
+# strafe w03_02_03: Wer in den Schacht springt, kommt nicht mehr heraus, und auch zwei Echos füllen ihn nicht: Sackgasse. Wer in eine offene Pfütze tritt, stirbt.
+# art w03_02_03: reihenfolge

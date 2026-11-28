@@ -1,5 +1,17 @@
 # name: Kleckse
 # type: normal
-w03_07_01 | Tinte bleibt am Fleck kleben, ein Block nicht: lass ihn auf die Platte fallen.
-w03_07_02 | Dein Echo am Fleck ist eine Brücke, auch für den Block: schieb ihn hinüber bis unter das Dach.
-w03_07_03 | Eine Treppe aus Flecken, aber nur zwei Echos: zieh die unterste Stufe nach.
+w03_07_01 | Am Fleck bleibt nur Tinte hängen: Über den ersten braucht der Block dein Echo, durch den zweiten soll er fallen.
+# irrweg w03_07_01: Der Spieler schiebt den Block an, weil der Fleck über den Dornen wie eine Brücke aussieht. Der Block fällt durch den Fleck hindurch in die Dornen.
+# gedanke w03_07_01: Ein Fleck hält Tinte, sonst nichts. Häng erst ein Echo an den ersten Fleck: Über diese Brücke schiebst du den Block. Den zweiten Fleck lässt du leer, dort fällt er auf die Platte darunter. Danach ist auch der zweite deine Brücke, und die Echos holst du nacheinander zurück: eines als Stufe, eines für die Pfütze in der Kante.
+# strafe w03_07_01: Ohne Block bleibt die Platte leer, denn jedes Echo bleibt über ihr am Fleck hängen: Sackgasse. Wer von der Stufe in die offene Pfütze tritt, stirbt.
+# art w03_07_01: reihenfolge
+w03_07_02 | Der Fleck im Schacht fängt dein Echo, den Block nicht: Diesmal fällt der Block zuerst.
+# irrweg w03_07_02: Der Spieler wirft sein Echo in den Schacht, bevor er hinuntergeht, wie er es gewohnt ist. Es bleibt tief unten am Fleck hängen, außer Reichweite. Schiebt er den Block nach, bleibt der auf dem Echo liegen, mitten im Schacht.
+# gedanke w03_07_02: Tinte klebt am Fleck, ein Block fällt hindurch. Schieb ihn in den Schacht und spring hinterher: Du landest auf ihm, steigst herunter und schiebst ihn unter das Dach auf die Platte. Dorthin käme kein Echo. Deine beiden füllen die Pfütze und hängen als Brücke am Fleck über den Dornen.
+# strafe w03_07_02: Mit dem Echo am Fleck ist der Schacht verstopft: Sackgasse. Wer unten in die offene Pfütze oder in die Dornen tritt, stirbt.
+# art w03_07_02: stoeren
+w03_07_03 | Treppe aus Flecken über den Dornen: Eine nasse Stufe stößt du weg. Wirf voraus, solange du festen Boden hast.
+# irrweg w03_07_03: Der Spieler wirft die nächste Stufe an den Fleck vor sich und steigt sofort darauf zu. Sie ist noch nass: Er stößt sie vom Fleck, und er fällt in die Dornen.
+# gedanke w03_07_03: Über den Dornen ist kein Platz zum Warten. Die Tropfen am Echo zeigen dir, wann es trägt, und jeder Wurf und jedes Zurückholen ist auch ein Zug: Wirf die zweite Stufe schon vom Boden aus, die dritte von der ersten, und hol die unterste zurück, während die oberste trocknet. Sie füllt oben die Pfütze.
+# strafe w03_07_03: Tod in den Dornen.
+# art w03_07_03: zeit

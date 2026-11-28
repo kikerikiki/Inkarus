@@ -1,28 +1,50 @@
 == w03_01 | Nasse Tinte | normal
--- Frische Tinte ist nass: sie trägt dich erst nach zwei Schritten.
-@ par 1 ink 1 wet note nass
+-- Frische Tinte ist nass: Sie trägt dich erst nach zwei Zügen.
+! irrweg: Der Spieler stellt die Stufe vor die Kante und will sofort hinauf. Nass trägt sie ihn nicht, und an der Wand lässt sie sich auch nicht weiterschieben.
+! gedanke: Die Tropfen am Echo zeigen, wie lange es noch nass ist. Wirf die Stufe früh und geh ihr nach: Solange sie nass ist, schiebst du sie vor dir her, an der Kante ist sie trocken.
+! strafe: Keine. Wer zu spät wirft, muss zwei Schritte auf und ab gehen.
+! art: zeit
+@ par 1 ink 1 wet note nass trap m2,3
 #########
-#..#...E#
-#..#..###
+#*.#...E#
+##....###
 #.....###
 #S#######
 #########
--- Auf die Platte kannst du nicht werfen: schieb das nasse Echo unter das Dach, dort trocknet es.
-@ par 1 ink 1 wet note nassplatte
-#########
-###*..###
-#P..S.DE#
-#########
--- Zwei Punkte, zwei Aufgaben: ein Echo schiebst du unter das Dach, das andere an die Wand.
-@ par 2 ink 2 wet
+-- Die Platte liegt unter dem Dach, und dein Echo auf ihr versperrt den Gang: Geh obenherum und schieb es von hinten darauf.
+! irrweg: Der Spieler füllt die Pfütze vor der Platte, um von dort ein nasses Echo unter das Dach zu schieben. Im niedrigen Gang käme er an dem Echo auf der Platte nicht vorbei, und die Tinte in der Pfütze fehlt ihm.
+! gedanke: Die Pfütze vor der Platte brauchst du nicht. Eine Stufe bringt dich über das Dach auf die andere Seite. Dort füllst du die Pfütze, auf der du stehen musst, holst die Stufe durch den Gang zurück und schiebst sie nass von hinten auf die Platte.
+! strafe: Gefüllt bleibt gefüllt: Für die zweite Pfütze und die Platte reicht ein Echo nicht mehr, Sackgasse. Wer in eine offene Pfütze tritt, stirbt.
+! art: richtung
+@ par 2 ink 2 wet note nassplatte trap 4,4
 ##########
-###....DE#
-###...####
-#PoSo.####
+#.....####
+#.......##
+#...##..##
+#..S.P..DE
+####~##~##
+##########
+-- Zeitzünder: Die Stufe steht mit dir auf der Falltür. Erst die Stufe, dann vom letzten Feld der Zünder.
+! irrweg: Der Spieler wirft zuerst in den Schacht auf die Platte, weil sie die Tür öffnet. Aus dem Schacht holt er das Echo nicht mehr heraus, und während er noch die Stufe stellt, trocknet es: Der Boden geht unter ihm auf.
+! gedanke: Nass trägt die Stufe dich nicht, also muss sie zuerst stehen und trocknen. Den Zünder wirfst du erst vom Feld neben ihr: ein Schritt auf die Stufe, einer auf die Kante, dann fällt die Falltür und nimmt die Stufe mit. Das dritte Echo füllt oben die Pfütze.
+! strafe: Tod in den Dornen. Wer sich nach links auf festen Boden rettet, steht vor der offenen Grube: Sackgasse. Oben tötet die offene Pfütze.
+! art: reihenfolge
+@ par 3 ink 3 wet trap 1,3
+##########
+#####...DE
+#.....#~##
+#.S...####
+#.#DDD####
+#.#^^^####
+#P########
 ##########
 == w03_02 | Dünnes Papier | normal
--- Papier trägt dich, aber kein Echo: wirf deine Stufe erst dahinter.
-@ par 1 ink 2 note papier
+-- Papier trägt dich, aber kein Echo: Wirf deine Stufe erst dahinter.
+! irrweg: Der Spieler wirft sein Echo vom Start aus voraus, und es landet auf dem Papier. Das Blatt reißt, das Echo sackt in das Loch.
+! gedanke: Über das Papier gehst du selbst. Die Stufe gehört hinter das Blatt, an den Fuß der Kante.
+! strafe: Keine. Das Echo im Loch lässt sich zurückholen, das Blatt bleibt gerissen.
+! art: stoeren
+@ par 1 ink 2 note papier trap 3,4
 ##########
 #...######
 #....*..E#
@@ -30,48 +52,81 @@
 #S.....###
 ###p######
 ##########
--- Reiß das Papier mit Absicht ein: dein Echo fällt hindurch und ist unten deine Stufe.
-@ par 1 ink 1
+-- Reiß dir dein eigenes Loch: Das erste Echo fällt durchs Blatt in die Pfütze, das zweite ist unten deine Stufe.
+! irrweg: Der Spieler nimmt den Schacht hinunter, weil dort unten Platte und Tür liegen. Er landet neben der Platte, aber zwischen ihm und der Tür liegen die Dornen, und hinauf führt kein Weg zurück.
+! gedanke: Über der Tür liegt Papier. Wirf dein Echo darauf: Es bricht durch und füllt die Pfütze darunter. Das zweite fällt durch dasselbe Loch und bleibt als Stufe stehen. Du springst hinterher, landest auf ihm und wirfst von dort das dritte über die Dornen auf die Platte.
+! strafe: Sackgasse hinter den Dornen; dort liegt nur der geheime Ausgang, für den eine Stufe an der rechten Wand genügt. Wer von der Stufe oder von der Platte aus in die Dornen tritt, stirbt, und ein Echo auf dem Blatt über den Dornen bricht durch und ist verloren.
+! art: sicherer_weg_falsch
+@ par 3 ink 3 trap m8,1
 ##########
-#...######
-#S......X#
-#####p####
-####...E##
-####..####
-####..####
+#......S.#
+##pp####.#
+ED.......X
+##.......#
+##.^^P...#
+##~#######
 ##########
--- Die Platte liegt unter dem Papier: brauch dein Echo erst als Stufe, und wirf es von oben hinab.
-@ par 1 ink 1
+-- Das Blatt ist deine Brücke und der Deckel über der Platte: Erst hinüber, dann von drüben reißen.
+! irrweg: Der Spieler wirft sein Echo gleich auf das Blatt, weil die Platte darunter die Tür öffnet. Die Tür ist offen, aber die Brücke ist gerissen, und der Schacht ist zu tief, um ihn aufzufüllen.
+! gedanke: Papier trägt dich, bis ein Echo darauf fällt. Geh zuerst hinüber und wirf dann zurück auf das Blatt. Die beiden anderen Echos füllen die Pfützen vor der Tür.
+! strafe: Wer in den Schacht springt, kommt nicht mehr heraus, und auch zwei Echos füllen ihn nicht: Sackgasse. Wer in eine offene Pfütze tritt, stirbt.
+! art: reihenfolge
+@ par 3 ink 3 trap 2,2
 ##########
-#.....D.E#
-#...#p####
-#S..#P####
+#.......##
+#S......DE
+##p#~#~###
+##.#######
+##.#######
+##P#######
 ##########
 == w03_03 | Kaffeefleck | normal
 -- Am Kaffeefleck bleibt Tinte kleben: eine Brücke mitten in der Luft.
-@ par 1 ink 2 note kaffee
+! irrweg: Der Spieler hält die Lücke für eine Grube und wirft sein Echo nicht dorthin, weil es doch fallen müsste; oder er läuft hinein.
+! gedanke: Am Fleck bleibt dein Echo hängen, auch ohne Boden darunter. Wirf es in die Lücke und geh hinüber.
+! strafe: Wer in die Lücke tritt, fällt aus dem Raum.
+! art: stuetze
+@ par 1 ink 2 note kaffee trap m2,2
 #########
 #...*.###
 #S.....E#
 ####c####
 ####.####
--- Mit dem Fleck sparst du eine Stufe: er hält dein Echo auf halber Höhe.
-@ par 2 ink 2
-#######
-#...E.#
-#...###
-#..c###
-#S..###
-#######
--- Die Platte ist eine Finte: der Fleck über ihr fängt jedes Echo ab, aber er ist die Stufe über die Tür.
-@ par 2 ink 2
+-- Von oben fängt der Fleck dein Echo ab: Geh erst hinunter und wirf unter ihm hindurch.
+! irrweg: Der Spieler wirft von oben in den Schacht, weil die Platte an seinem Grund liegt und er es gewohnt ist, vor dem Sprung zu werfen. Das Echo bleibt am Fleck hängen: zu tief, um es von oben, und zu hoch, um es von unten zurückzuholen.
+! gedanke: Was von oben kommt, hält der Fleck fest. Die Platte erreichst du nur von unten: Füll die Pfütze, geh bis an den Rand der Dornen und wirf in das Feld über der Platte, unter dem Fleck hindurch.
+! strafe: Das Echo am Fleck ist für immer fort, und für Pfütze und Platte reicht eines nicht: Sackgasse. Wer ihm in den Schacht nachspringt, steht auf der Platte zwischen den Dornen. Unten töten die offene Pfütze und die Dornen.
+! art: richtung
+@ par 2 ink 2 trap 7,2
 ##########
-##.......#
-#..c##..##
-#S.P.D..E#
+#.......##
+#...S...##
+##.####.##
+##..###.##
+###.###c##
+###.##..##
+ED.....P.#
+####~#^#^#
+##########
+-- Wo ein Fleck über der Pfütze hängt, ist dein Echo eine Brücke, die du zurückholst: Füll nur die Pfütze ohne Fleck.
+! irrweg: Der Spieler füllt die erste Pfütze vor seinen Füßen, wie er es gewohnt ist. Die Tinte bleibt in ihr, und für die mittlere Pfütze, die letzte Brücke und die Stufe an der Kante reichen zwei Echos nicht.
+! gedanke: Über der ersten und der dritten Pfütze hängt ein Fleck: Dort ist dein Echo eine Stufe über das Wasser. Die erste Brücke holst du von drüben zurück, und von der letzten aus stellst du die Stufe an die Kante. Gefüllt wird nur die Pfütze in der Mitte.
+! strafe: Gefüllt bleibt gefüllt: Sackgasse. Wer in eine offene Pfütze tritt, stirbt.
+! art: knappheit
+@ par 3 ink 3 trap 2,5
+##########
+#......###
+#.......E#
+#.......##
+#Sc...c.##
+##~#~#~###
 ##########
 == w03_04 | Schreibtischlampe | normal
 -- Im Licht der Lampe trocknet Tinte sofort.
+! irrweg: Der Spieler wirft die Stufe schon von weitem, ein Feld vor die Wand in den Schatten, und wartet, bis sie trocknet.
+! gedanke: Unter der Lampe ist das Echo sofort trocken: Wirf es in den Lichtkegel an die Wand und steig gleich hinauf.
+! strafe: Keine. Er holt die Stufe zurück und wirft neu.
+! art: umdeutung
 @ par 1 ink 1 wet note lampe trap 4,4
 #########
 ###l#####
@@ -79,105 +134,159 @@
 ###....*#
 ###....S#
 #########
--- Im Licht wird dein Echo sofort fest: geh unter dem Dach hindurch und schieb es von der dunklen Seite.
-@ par 1 ink 1 wet trap 3,3
+-- Im Licht trocknet dein Echo auf dem Blatt und bricht durch: Wirf erst deinen Schatten an den Fleck, dann schieb es nass auf die Platte.
+! irrweg: Der Spieler wirft von der Kante hinunter auf das Blatt vor der Platte, um das Echo von dort unter das Dach zu schieben. Im Lichtkegel trocknet es sofort; mit dem nächsten Zug bricht es durch das Papier und fällt in die Dornen.
+! gedanke: Nass darf das Echo auf dem Blatt liegen, aber unter der Lampe bleibt nichts nass. Ein Echo am Fleck im Lichtkegel wirft Schatten: Darunter bleibt das zweite nass, und du schiebst es auf die Platte. Den Schatten holst du danach zurück, er füllt die Pfütze vor der Tür.
+! strafe: Das Echo ist verloren und das Blatt gerissen: Sackgasse. Wer in das Loch oder in die offene Pfütze tritt, stirbt.
+! art: stoeren
+@ par 2 ink 2 wet trap 5,3
+#####l##
+#.....##
+#..S.c##
+####..##
+ED....P#
+###~#p##
+#####^##
+########
+-- Im Licht zündet die Platte sofort: Erst dein Schatten am Fleck gibt dir die zwei Schritte über die Falltür.
+! irrweg: Der Spieler wirft von der Falltür aus auf die Platte und geht los, wie er es vom Zeitzünder kennt. Unter der Lampe ist das Echo sofort trocken: Der Boden geht mit seinem nächsten Schritt auf.
+! gedanke: Die Lampe macht aus dem Zünder einen Schalter. Wirf zuerst ein Echo an den Fleck über der Platte: In seinem Schatten bleibt das zweite nass, und zwei Schritte tragen dich von der Falltür auf die Stufe dahinter. Das dritte füllt oben die Pfütze.
+! strafe: Tod in den Dornen. Wer das Echo sofort zurückholt, steht wieder am Anfang; oben tötet die offene Pfütze.
+! art: zeit
+@ par 3 ink 3 wet trap 1,3
+#l########
+#.......##
+#c......DE
+#.....#~##
+#P.S.#####
+###DD#####
+###^^#####
 ##########
-###l######
-###.#..###
-#S..P..DE#
-##########
--- Im Schatten hält das Papier dein nasses Echo: schieb es ins Licht, dort bricht es durch.
-@ par 1 ink 1 wet trap 3,2
-#########
-#....l..#
-#S.o....#
-####pp###
-####...E#
-####..###
-####..###
-#########
 == w03_05 | Presse | normal
--- Die Presse ist nur bei jedem zweiten Schritt ein Boden.
-@ par 1 ink 1 radius 2 note presse trap 2,3
+-- Die Presse ist nur bei jedem zweiten Zug ein Boden: Tritt auf sie, wenn sie offen steht.
+! irrweg: Der Spieler läuft einfach los. Beim zweiten Schritt steht er auf der Presse, sie fährt hoch, und er fällt in den Schacht.
+! gedanke: Jeder Zug schaltet die Presse um. Die Stufe für die Mauer brauchst du ohnehin: Wirf sie zuerst, dann stampft die Presse genau unter deinem Schritt zu und trägt dich.
+! strafe: Tod im Schacht.
+! art: zeit
+@ par 1 ink 1 note presse trap m3,3
+#########
+#####...#
+#.....#.#
+#.S...#E#
+####z####
+####.####
+####.####
+-- Hin und her laufen dreht den Takt nicht, nur ein Wurf oder ein Zurückholen: Leg dein Echo hinter dir ab und hol es auf der Insel zurück.
+! irrweg: Der Spieler sieht die offene Presse und wirft sein Echo als Brücke hinein: Es fällt durch sie in den Schacht. Oder er läuft los und versucht, mit Schritten zurück den Takt zu treffen: Er kommt immer im falschen an.
+! gedanke: Schritte ändern nichts daran, in welchem Takt du ankommst. Jeder Wurf und jedes Zurückholen ist ein Takt mehr: Leg ein Echo hinter dir ab, dann trägt dich die erste Presse. Auf der Insel holst du es zurück, dann trägt dich die zweite. Dazwischen füllt das andere Echo die Pfütze.
+! strafe: Das Echo im Schacht ist verloren, für Pfütze und Stufe reicht eines nicht: Sackgasse. Wer im falschen Takt auf eine Presse tritt, fällt in den Schacht.
+! art: umdeutung
+@ par 2 ink 2 trap 3,3
 ##########
-#....#####
-#..#.#####
-#S.#.#####
-####.#####
-####...E##
-#####z####
--- Du kommst im falschen Takt an: nur ein Wurf dreht ihn, Hin- und Herlaufen nicht.
-@ par 1 ink 1 trap 4,1
-##########
+#...##..E#
+#...##..##
 #S......##
-###z##~.E#
-###.######
-###~######
+###z##z~##
+###.##.###
+###.##.###
+-- Allein kommst du nie durch die Presse: Schieb den Block hinein und geh im nächsten Zug hinter ihm her.
+! irrweg: Der Spieler schiebt den Block in die offene Presse und wagt sich nicht hinterher, weil sie über ihm zuschlägt. Er wartet einen Zug ab und geht dann: Jetzt steht er im falschen Takt in ihr.
+! gedanke: Den Block zerdrückt die Presse nicht. Steckt er in ihr, darfst du ihn weiterschieben, auch wenn sie geschlossen ist, und stehst im offenen Takt in der Presse: Der nächste Schritt bringt dich hinaus. Drüben schiebst du ihn bis auf die Platte unter dem Dach und steigst über dein Echo zur Tür.
+! strafe: Tod in der Presse. Auch wer später ohne Block zurück in die offene Presse geht, wird zerdrückt.
+! art: gefahr_als_werkzeug
+@ par 1 ink 1 trap m2,4
 ##########
--- Zwei Pressen im falschen Abstand: wirf deine Stufe von der Insel, das dreht den Takt.
-@ par 1 ink 1 trap 5,3
-##########
-####....E#
-###..*..##
-#.S.....##
-###z##z###
-###~##~###
+#.......##
+#....#..DE
+#.*..#..##
+#S.B.z..P#
 ##########
 == w03_06 | Zahnlücke | normal
--- Die Lücke will ein Echo: gib es ihr, dann ist der Weg für immer frei.
+-- Die Lücke will ein Echo: Gib es ihr, dann ist der Weg für immer frei.
+! irrweg: Der Spieler sucht einen Weg um die Lücke herum oder will sein Echo wieder aus ihr herausholen.
+! gedanke: Wirf dein Echo in die Lücke: Sie ist danach offen, aber die Tinte bleibt in ihr. Das zweite Echo ist die Stufe zum Ausgang.
+! strafe: Keine. Was in der Lücke steckt, kommt nicht zurück.
+! art: opfern
 @ par 2 ink 2 note zahnluecke trap 3,3
 ########
 #..E...#
-####...#
+####..*#
 #S.j...#
 ########
--- Die Lücke gibt nichts zurück: brauch dein Echo erst als Stufe, hol es, und gib es ihr zuletzt.
-@ par 1 ink 1 trap 4,4
+-- Zähl deine Tinte: Der kurze Weg oben kostet zwei Echos für immer, und unten warten noch zwei Pfützen.
+! irrweg: Der Spieler stopft die erste Lücke vor seiner Nase, weil dahinter der kurze Weg liegt. Hinter ihr steckt gleich die zweite, und für die beiden Pfützen vor dem Ausgang bleibt dann nur ein Echo.
+! gedanke: Was eine Lücke bekommt, gibt sie nicht zurück. Links führt ein Schacht hinunter zu einer einzelnen Lücke: eine Lücke und zwei Pfützen, das sind genau drei.
+! strafe: Die Tinte in der Lücke ist gebunden: Sackgasse. Wer unten in eine offene Pfütze tritt, stirbt.
+! art: knappheit
+@ par 3 ink 3 trap 4,1
 ##########
-#.....#.E#
-#.....j.##
-#.*..#####
-#S...#####
+#.S.jj...#
+#.######.#
+#..j.....#
+######.###
+#E.......#
+##~##~####
 ##########
--- Zähl deine Tinte: der kurze Weg oben kostet zwei Echos für immer, und unten wartet noch die Pfütze.
-@ par 2 ink 2 trap 1,1
-########
-#.S.jj.#
-#.####.#
-#..j...#
-######.#
-##E....#
-####~###
-########
+-- Nicht die Wand, der Boden: Stopf die Lücke unter dem Block, dann fällt er auf die Platte.
+! irrweg: Der Spieler stopft die Lücke in der Wand vor der Kammer, um an die Platte zu kommen. Die Kammer ist offen, aber auf die Platte gehört ein Gewicht, das bleibt, und über ihr ist kein Platz für einen Wurf.
+! gedanke: Über der Platte steht ein Block auf einer zweiten Lücke. Gib ihr dein Echo: Der Boden unter dem Block ist fort, und er fällt auf die Platte. Die beiden anderen Echos hängst du an die Flecken über den Dornen.
+! strafe: Eine Lücke zu viel: Für den Block und zwei Brücken reichen zwei Echos nicht, Sackgasse. Wer von der Insel in die Dornen tritt, stirbt.
+! art: umdeutung
+@ par 3 ink 3 trap 6,3
+#########
+#######B#
+#####..j#
+ED...SjP#
+###cc####
+###^^####
+#########
 == w03_07 | Kleckse | normal
--- Tinte bleibt am Fleck kleben, ein Block nicht: lass ihn auf die Platte fallen.
-@ par 1 ink 1 trap 2,3
+-- Am Fleck bleibt nur Tinte hängen: Über den ersten braucht der Block dein Echo, durch den zweiten soll er fallen.
+! irrweg: Der Spieler schiebt den Block an, weil der Fleck über den Dornen wie eine Brücke aussieht. Der Block fällt durch den Fleck hindurch in die Dornen.
+! gedanke: Ein Fleck hält Tinte, sonst nichts. Häng erst ein Echo an den ersten Fleck: Über diese Brücke schiebst du den Block. Den zweiten Fleck lässt du leer, dort fällt er auf die Platte darunter. Danach ist auch der zweite deine Brücke, und die Echos holst du nacheinander zurück: eines als Stufe, eines für die Pfütze in der Kante.
+! strafe: Ohne Block bleibt die Platte leer, denn jedes Echo bleibt über ihr am Fleck hängen: Sackgasse. Wer von der Stufe in die offene Pfütze tritt, stirbt.
+! art: reihenfolge
+@ par 2 ink 2 trap m3,3
 ##########
-#...######
-#...#.#..#
-#S.B..D.E#
-####c#####
-####.#####
-###.P.####
+#.......DE
+#......~##
+#.SB...###
+####cc####
+####^P####
 ##########
--- Dein Echo am Fleck ist eine Brücke, auch für den Block: schieb ihn hinüber bis unter das Dach.
-@ par 1 ink 1 trap 3,1
-##########
-#.....####
-#SB...P###
-###Dc#####
-###.~#####
-###..E####
-##########
--- Eine Treppe aus Flecken, aber nur zwei Echos: zieh die unterste Stufe nach.
-@ par 2 ink 2 trap 3,4
+-- Der Fleck im Schacht fängt dein Echo, den Block nicht: Diesmal fällt der Block zuerst.
+! irrweg: Der Spieler wirft sein Echo in den Schacht, bevor er hinuntergeht, wie er es gewohnt ist. Es bleibt tief unten am Fleck hängen, außer Reichweite. Schiebt er den Block nach, bleibt der auf dem Echo liegen, mitten im Schacht.
+! gedanke: Tinte klebt am Fleck, ein Block fällt hindurch. Schieb ihn in den Schacht und spring hinterher: Du landest auf ihm, steigst herunter und schiebst ihn unter das Dach auf die Platte. Dorthin käme kein Echo. Deine beiden füllen die Pfütze und hängen als Brücke am Fleck über den Dornen.
+! strafe: Mit dem Echo am Fleck ist der Schacht verstopft: Sackgasse. Wer unten in die offene Pfütze oder in die Dornen tritt, stirbt.
+! art: stoeren
+@ par 2 ink 2 trap 5,1
 ########
-####..E#
-###..###
-##..c###
-#..c*###
-#S...###
+#*....##
+#..SB.##
+#####.##
+#####.##
+#####.##
+#####c##
+##....##
+ED....P#
+##c~####
+##^#####
 ########
+-- Treppe aus Flecken über den Dornen: Eine nasse Stufe stößt du weg. Wirf voraus, solange du festen Boden hast.
+! irrweg: Der Spieler wirft die nächste Stufe an den Fleck vor sich und steigt sofort darauf zu. Sie ist noch nass: Er stößt sie vom Fleck, und er fällt in die Dornen.
+! gedanke: Über den Dornen ist kein Platz zum Warten. Die Tropfen am Echo zeigen dir, wann es trägt, und jeder Wurf und jedes Zurückholen ist auch ein Zug: Wirf die zweite Stufe schon vom Boden aus, die dritte von der ersten, und hol die unterste zurück, während die oberste trocknet. Sie füllt oben die Pfütze.
+! strafe: Tod in den Dornen.
+! art: zeit
+@ par 3 ink 3 wet trap 2,5
+##########
+#.......##
+#.......##
+#......E##
+#...c#~###
+#S.c.#####
+##c..#####
+##^^^#####
+##########
 == w03_08 | Ablage | normal
 -- Im Licht wird das Echo zur Stufe, im Schatten bleibt es nass: Über das Papier trägt dich nur das nasse.
 ! irrweg: Der Spieler stopft zuerst die Zahnlücke, weil sie den Weg versperrt, und hat dahinter nur noch ein Echo für Stufe und Brücke.
