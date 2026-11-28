@@ -1,15 +1,15 @@
 # name: Der Sandsturm
 # type: boss
-w02_12_01 | Rückenwind am Abgrund: Über der Platte trägt er dein Echo in die Dornen, über dir trägt er es in den Schacht.
-# irrweg w02_12_01: Der Spieler wirft auf das Feld über der Platte, wie er es gewohnt ist. Der Wind trägt das Echo ein Feld weiter, und es fällt hinter dem Pfeiler in die Dornen.
-# gedanke w02_12_01: Jeder Wurf landet ein Feld weiter. Ziele über den Schacht, dann fällt das Echo auf die Platte; ziele über deinen eigenen Kopf, dann fällt es in den Schacht und füllt die Pfütze an seinem Grund. Erst dann springst du hinterher.
-# strafe w02_12_01: Das Echo in den Dornen ist verloren, für Platte und Pfütze reicht eines nicht: Sackgasse. Wer in den Schacht springt, bevor die Pfütze gefüllt ist, stirbt.
-# art w02_12_01: knappheit
-w02_12_02 | Der Wind verlängert deinen Arm: Über die Pfützen hinweg bis auf die Platte, und unten wartet noch eine Stufe.
-# irrweg w02_12_02: Der Spieler füllt die erste Pfütze, um zur Platte hinüberzugehen. Es sind drei, und er hat zwei Echos.
-# gedanke w02_12_02: Hinüber musst du nicht. Vom Rand aus trägt der Wind dein Echo ein Feld weiter als dein Arm, bis auf die Platte. Sie öffnet die Falltür hinter dir; unten ist das zweite Echo die Stufe.
-# strafe w02_12_02: Die Tinte in der Pfütze ist gebunden, mit einem Echo geht es nicht weiter: Sackgasse. Wer in eine Pfütze tritt, stirbt.
-# art w02_12_02: sicherer_weg_falsch
+w02_12_01 | Sturm über der Falltür: Leg dein Echo oben auf sie, und unten lässt die Platte es auf die ferne Schale fallen.
+# irrweg w02_12_01: Der Spieler springt gleich hinunter zu Platte und Waage. Von dort reicht kein Wurf über die Dornen auf die ferne Schale, und nach oben führt kein Weg zurück.
+# gedanke w02_12_01: Die Falltür hängt über der fernen Schale. Leg das Echo auf sie, solange du oben stehst. Unten öffnet die Platte sie: Das Echo fällt auf die Schale, und deine Schale hebt dich zur Tür. Dieselbe Platte hält auch die Tür auf und braucht das zweite Echo; ziele hinter sie, der Wind trägt es zurück.
+# strafe w02_12_01: Wer zuerst hinunterspringt, kommt nie mehr an die Falltür: Sackgasse. Ein Wurf über die Kante fällt in die Dornen und ist verloren; wer oben über die Kante tritt, stürzt hinein.
+# art w02_12_01: zeit
+w02_12_02 | Zwei Brocken im Sturm: Der eine gehört hinter dich auf die Schale, der andere in den Sand, und sie dürfen sich nie berühren.
+# irrweg w02_12_02: Der Spieler stößt den ersten Brocken nach vorn, zum Ausgang hin. Er rollt bis an den zweiten und klemmt dort für immer: Keiner von beiden erreicht mehr die Schale oder den Sand.
+# gedanke w02_12_02: Der vordere Brocken ist das Gewicht für die Schale hinter dir: Sie sinkt, und die Schale unter dem Ausgang steigt. Der hintere ist nur im Weg und soll im offenen Sand versinken. Steig mit einer Stufe über den ersten, hol sie zurück und schieb beide von der Mitte aus auseinander. Dann erst füllt dein Echo den Sand.
+# strafe w02_12_02: Klemmen die Brocken, braucht es ein Echo als Gewicht und eines für den Sand, und du hast nur eines: Sackgasse. Wer auf den offenen Sand tritt, fällt in die Dornen.
+# art w02_12_02: richtung
 w02_12_03 | Eine Treppe gegen den Wind: Jede Stufe hält nur, wenn hinter ihr schon etwas steht.
 # irrweg w02_12_03: Der Spieler wirft seine Stufen dorthin, wo er sie braucht, an die Wand. Der Gegenwind trägt jede ein Feld zurück, und die Treppe steht verkehrt herum: hoch vorn, niedrig an der Wand.
 # gedanke w02_12_03: Was der Wind zurückträgt, ist die erste Stufe. Steig auf sie: Dann stehst du selbst im Wind, und die nächsten zwei bleiben an der Wand übereinander stehen. Von oben holst du die oberste zurück für die Pfütze.

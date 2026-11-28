@@ -1,15 +1,15 @@
 # name: Karawane
 # type: normal
-w02_10_01 | Unter dem Sand ist Platz für ein Echo: Es trägt dich hindurch, und du holst es wieder.
-# irrweg w02_10_01: Der Spieler füllt den Sand, um hinüberzugehen. Die Tinte bleibt darin, und für die zwei Pfützen dahinter reicht ein Echo nicht.
-# gedanke w02_10_01: Ziele durch den Sand in den Hohlraum darunter. Dort ist dein Echo ein Boden, der dich im Sand auffängt, und von drüben holst du es zurück.
-# strafe w02_10_01: Gefüllter Sand gibt nichts zurück: Sackgasse. Wer ohne Echo in den Sand tritt, sitzt im Hohlraum fest; wer in die offene Pfütze tritt, stirbt.
-# art w02_10_01: knappheit
-w02_10_02 | Der Brocken ist ein Pfeiler: Tief im Spalt trägt er dein Echo, und das Echo trägt dich.
-# irrweg w02_10_02: Der Spieler stößt den Brocken in den Spalt und läuft hinterher, als wäre der Spalt nun gefüllt. Er ist noch zwei Felder tief, und unten sitzt er fest.
-# gedanke w02_10_02: Der Brocken füllt den Spalt nur zu einem Drittel. Wirf ein Echo auf seinen Rücken: Dann fehlt nur noch eine Stufe, du steigst hindurch und holst das Echo von drüben zurück. So bleiben beide für Pfütze und Stufe.
-# strafe w02_10_02: Sackgasse im Spalt. Wer in die offene Pfütze tritt, stirbt.
-# art w02_10_02: opfern
+w02_10_01 | Der Brocken darf nicht in die Mulde: Dort drückt er die Platte, und die reißt dir die Brücke ein. Steig über ihn.
+# irrweg w02_10_01: Der Spieler stößt den Brocken an, weil er im Weg liegt. Er rollt in die Mulde auf die Platte, und die Falltür über den Dornen bleibt für immer offen.
+# gedanke w02_10_01: Dieser Brocken liegt gut, wo er ist. Ein Echo ist die Stufe über ihn hinweg; hol es von seinem Rücken aus zurück. Durch die Mulde gehst du selbst: Die Falltür ist nur offen, solange du darin stehst. Am Ende ist dasselbe Echo die Stufe zum Ausgang.
+# strafe w02_10_01: Über die offene Falltür kommt niemand: Sackgasse. Wer es versucht, stürzt in die Dornen, und ein Echo dorthin ist verloren.
+# art w02_10_01: umdeutung
+w02_10_02 | Zwei Brocken, die sich berühren, bewegt niemand mehr: Steig über den ersten und schieb beide von der Mitte aus auseinander.
+# irrweg w02_10_02: Der Spieler stößt den ersten Brocken an, weil er vor ihm liegt. Er rollt bis an den zweiten und bleibt dort liegen: Von links klemmt der eine, von rechts der andere.
+# gedanke w02_10_02: Der vordere Brocken gehört nach links auf die Platte hinter dir, der hintere ist nur im Weg. Stell die Stufe auf deinen eigenen Platz, steig über den ersten und hol sie von seinem Rücken aus zurück. Von der Mitte aus rollt der eine auf die Platte und der andere durch die offene Tür davon.
+# strafe w02_10_02: Die Platte bleibt für immer leer, und für Platte und zwei Pfützen reichen zwei Echos nicht: Sackgasse. Wer in eine offene Pfütze tritt, stirbt.
+# art w02_10_02: richtung
 w02_10_03 | Was die eine Schale senkt, hebt die andere in den Dorn: Hol dein Gewicht zurück, bevor du weitergehst.
 # irrweg w02_10_03: Der Spieler legt sein Echo auf die erste Schale, geht darüber auf den Absatz und läuft weiter. Die zweite Schale hängt jetzt gehoben unter dem Dorn; wer auf sie steigt, steht in ihm.
 # gedanke w02_10_03: Solange dein Echo links liegt, ist die rechte Schale eine Stufe in den Tod. Hol es vom Absatz aus zurück: Dann liegt sie flach, sinkt unter dir, und du steigst drüben wieder heraus. Beide Echos füllen die Pfützen.

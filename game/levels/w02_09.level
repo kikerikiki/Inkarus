@@ -1,9 +1,9 @@
 # name: Oase
 # type: normal
-w02_09_01 | Durch zwei Lagen Sand fällst du bis in die Dornen: Füll die untere, dann fängt sie dich auf halber Höhe.
-# irrweg w02_09_01: Der Spieler wirft sein Echo von oben in den Schacht. Es bleibt in der obersten Lage stecken und verschließt ihn. Oder er springt hinein und fällt durch beide Lagen in die Dornen.
-# gedanke w02_09_01: Sand hält Tinte an der ersten Lage auf, aber dein Arm reicht hindurch. Ziele unter die obere Lage: Das Echo füllt die untere, und du landest auf ihr vor dem Gang. Das zweite füllt dort die Pfütze.
-# strafe w02_09_01: Der gefüllte Deckel ist für immer zu: Sackgasse. Sturz in die Dornen; wer im Gang in die offene Pfütze tritt, stirbt.
+w02_09_01 | Die Platte jenseits der Dornen erreicht kein Wurf: Leg dein Echo oben auf die Falltür und tritt unten auf den Auslöser.
+# irrweg w02_09_01: Der Spieler springt gleich hinunter, weil dort Platte und Tür liegen, und wirft von unten nach der Platte jenseits der Dornen. Sie liegt zu weit, das Echo fällt in die Dornen. Zurück nach oben führt kein Weg.
+# gedanke w02_09_01: Die Falltür über der fernen Platte ist deine verlängerte Hand. Leg das Echo auf sie, solange du noch oben bist. Unten öffnet dein eigener Tritt auf die Platte die Falltür, und das Echo fällt dorthin, wo kein Wurf hinreicht. Das zweite ist die Stufe zur Tür.
+# strafe w02_09_01: Wer zuerst hinunterspringt, kommt nie mehr an die Falltür: Sackgasse. Ein Echo in den Dornen ist verloren; wer von der Platte nach links tritt, stirbt.
 # art w02_09_01: reihenfolge
 w02_09_02 | Vom Boden trägt der Wind dein Echo in die Dornen: Von der Leiter aus trägt er es bis auf die Platte.
 # irrweg w02_09_02: Der Spieler wirft vom Boden aus nach der Platte auf dem Pfeiler. Sie liegt zu hoch, und der Wind trägt das Echo über die Dornen, wo es hineinfällt.

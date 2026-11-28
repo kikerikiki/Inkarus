@@ -5,13 +5,13 @@ w02_11_01 | Gefüllter Sand schwebt: Füll nur die Stufen, auf die du trittst.
 # gedanke w02_11_01: Sand braucht keinen Boden unter sich. Der Haufen vorn und das Feld schräg darüber sind zwei Stufen; das Feld über den Dornen bleibt leer. Das dritte Echo ist oben die Stufe zum Ausgang.
 # strafe w02_11_01: Was im Sand steckt, kommt nicht zurück: Sackgasse. Wer in den leeren Sand über den Dornen tritt, fällt hinein.
 # art w02_11_01: umdeutung
-w02_11_02 | Der Wind nimmt dir das erste Echo: Lass ihn. Auf dem gefüllten Sand stehst du ihm dann selbst im Weg.
-# irrweg w02_11_02: Der Spieler will kein Echo an den Sand über den Dornen verlieren und sucht einen Wurf, der die Stufe gleich an den Fuß der Kante bringt. Der Gegenwind trägt jeden Wurf ein Feld zurück, über den Sand.
-# gedanke w02_11_02: Das erste Echo ist nicht verloren: Es füllt den Sand, und von dort hält dein Körper den Wind ab. Das zweite bleibt am Fuß der Kante stehen; von oben holst du es zurück als Stufe zum Ausgang.
-# strafe w02_11_02: Wer auf den offenen Sand tritt, fällt in die Dornen. Wer die Stufe unten stehen lässt, kommt oben nicht weiter.
-# art w02_11_02: opfern
-w02_11_03 | Diesmal soll der Brocken versinken: Füll den Sand erst, wenn er weg ist.
-# irrweg w02_11_03: Der Spieler füllt zuerst den Sand über den Brocken hinweg, wie er es bei der Pfütze gelernt hat. Der Brocken rollt darüber bis an die Kante und bleibt neben dem Dorn liegen.
-# gedanke w02_11_03: Hier ist der Brocken nur im Weg. Stoß ihn in den offenen Sand, dann füll den Sand und stell die Stufe an den Fuß der Kante, wo jetzt Platz ist.
-# strafe w02_11_03: Der Brocken versperrt den Fuß der Kante für immer: Sackgasse. Wer davor unter dem Dorn hinaufsteigt, stirbt; wer auf den offenen Sand tritt, fällt in die Dornen.
+w02_11_02 | Auch deine Füße drücken die Platte: Im Stollen liegt der Auslöser für die Falltür unter dem Brocken. Nimm den Weg oben herum.
+# irrweg w02_11_02: Der Spieler geht den ebenen Weg durch den Stollen und tritt dabei auf die Platte. Die Falltür unter dem Brocken klappt auf, und er stürzt in die Dornen.
+# gedanke w02_11_02: Eine Platte fragt nicht, wer auf ihr steht. Geh über den Block: Ein Echo ist die Stufe hinauf, und du landest hinter der Platte. Dann stößt du den Brocken in die Mulde; er hält die zweite Falltür offen, und dein Echo füllt die Pfütze an ihrem Grund.
+# strafe w02_11_02: Ohne Brocken hält nur ein Echo die zweite Falltür offen, und für die Pfütze darunter bleibt keines: Sackgasse. Wer in den offenen Schacht springt, bevor die Pfütze gefüllt ist, stirbt.
+# art w02_11_02: sicherer_weg_falsch
+w02_11_03 | Diesmal soll der Brocken versinken: Auf der Platte in der Mulde risse er dir die Brücke ein.
+# irrweg w02_11_03: Der Spieler füllt zuerst den Sand über den Brocken hinweg, wie er es bei der Pfütze gelernt hat. Dann rollt der Brocken hinüber bis in die Mulde auf die Platte, und die Falltür vor dem Ausgang bleibt für immer offen.
+# gedanke w02_11_03: Hier ist der Brocken nur eine Gefahr. Stoß ihn in den offenen Sand, dann füll den Sand. Durch die Mulde gehst du selbst: Die Falltür schließt sich wieder, sobald du heraussteigst. Erst dann stellst du die Stufe auf sie.
+# strafe w02_11_03: Über die offene Falltür kommt niemand: Sackgasse. Wer die Stufe zu früh auf die Falltür stellt und dann durch die Mulde geht, verliert sie an die Dornen; wer auf den offenen Sand tritt, fällt hinein.
 # art w02_11_03: gefahr_als_werkzeug

@@ -1,10 +1,10 @@
 # name: Flugsand
 # type: normal
-w02_07_01 | Gegenwind über den Dornen: Ziele hinter die Schale, dann trägt der Wind dein Echo auf sie.
-# irrweg w02_07_01: Der Spieler wirft auf die Schale jenseits der Dornen. Der Wind trägt das Echo ein Feld zurück, und es fällt in die Dornen davor.
-# gedanke w02_07_01: Gegen den Wind muss der Wurf weiter gehen als das Ziel: einen Schritt an die Kante, dann über die Schale hinaus zielen. Sie sinkt, deine Schale hebt dich zum Sims, und von dort füllt das zweite Echo die Pfütze am Grund des Schachts.
-# strafe w02_07_01: Das Echo ist verloren; für Schale und Pfütze reicht eines nicht: Sackgasse. Wer an der Kante weitergeht, fällt in die Dornen; wer in den Schacht springt, bevor die Pfütze gefüllt ist, stirbt.
-# art w02_07_01: richtung
+w02_07_01 | Unter dem Sand liegt die Platte: Nur du fällst hindurch. Halte die Tür mit den Füßen auf und wirf dein Echo zur zweiten Platte.
+# irrweg w02_07_01: Der Spieler wirft sein Echo auf den Sand, weil die Platte darunter ein Gewicht verlangt. Es bleibt im Sand stecken und verschließt den Schacht. Oder er springt hinunter und läuft zur Tür: Sobald er die Platte verlässt, ist sie wieder zu.
+# gedanke w02_07_01: Durch Sand fällst nur du, also bist du selbst das Gewicht. Solange du auf der Platte stehst, ist die Tür offen. Von dort wirfst du über die Dornen in die Mulde mit der zweiten Platte: Sie hält die Tür für dich auf. Das zweite Echo füllt die Pfütze dahinter.
+# strafe w02_07_01: Gefüllter Sand ist für immer zu: Sackgasse. Ein zu kurzer Wurf fällt in die Dornen und ist verloren, für Mulde und Pfütze reicht eines nicht. Wer von der Platte nach rechts tritt oder in die offene Pfütze läuft, stirbt.
+# art w02_07_01: stuetze
 w02_07_02 | Gegenwind vor der Platte: Dein erstes Echo landet davor und wird dein Podest.
 # irrweg w02_07_02: Der Spieler wirft auf die Platte an der Wand, und der Wind trägt das Echo ein Feld zurück. Steht er selbst dort, fiele es ihm auf den Kopf: Der Wurf geht gar nicht.
 # gedanke w02_07_02: Das Echo vor der Platte ist kein Fehlwurf. Steig hinauf: Dort oben stehst du dem zweiten Wurf im Wind, und es fällt auf die Platte. Das Podest holst du zurück, es füllt die Pfütze hinter der Tür.
