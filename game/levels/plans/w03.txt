@@ -329,33 +329,49 @@ ED....P#
 ###^^#####
 ##########
 == w03_09 | Überstunden | normal
--- Im Licht lässt sich nichts schieben: ein Echo am Fleck wirft den Schatten, den du brauchst.
-@ par 2 ink 2 wet trap 5,5
-#########
-##l######
-##.######
-##c...###
-##...*###
-#P..S.DE#
-#########
--- Zeitzünder: nasse Tinte drückt die Platte erst, wenn sie trocken ist. Lauf über die Falltür.
-@ par 1 ink 1 wet trap 5,2
+-- Diesmal ist der Fleck im Schacht dein Netz: Wirf von oben, spring hinterher, und du landest vor dem Gang.
+! irrweg: Der Spieler nimmt links den Weg hinunter, weil die Platte am Grund des Schachts liegt und er gelernt hat, dass der Fleck jeden Wurf von oben abfängt. Unten steht er neben der Platte, aber der Gang zum Ausgang liegt hoch über ihm.
+! gedanke: Was dein Echo auffängt, fängt auch dich: Wirf in den Schacht und spring hinterher, du landest auf dem Echo am Fleck, genau vor dem Gang. Aus dem Gang holst du es zurück, denn es versperrt dir den Wurf nach unten, und wirfst unter dem Fleck hindurch auf die Platte. Das zweite Echo füllt die Pfütze vor der Tür.
+! strafe: Sackgasse am Grund, von dort führt kein Weg hinauf. Wer ohne Echo in den Schacht springt, fällt am Fleck vorbei bis auf die Platte und sitzt ebenso fest. Im Gang tötet die offene Pfütze.
+! art: richtung
+@ par 2 ink 2 wet trap m1,1
 ##########
-#..#######
-#PS....DE#
-####D#####
-####~#####
+#.S...####
+#.###.*###
+#.###.####
+#.###...DE
+#.###c#~##
+#.###.####
+#....P####
 ##########
--- Im Licht zündet die Platte sofort: erst dein Schatten gibt dir die zwei Schritte.
-@ par 2 ink 2 wet trap 5,4
+-- Der Boden fällt, der Fleck hält: Steh auf deinem Echo am Fleck, wenn die Falltür aufgeht.
+! irrweg: Der Spieler wirft vom festen Boden am Start in den Schacht auf die Platte, weil sie die Tür öffnet und er dort sicher steht. Aus dem Schacht holt er das Echo nicht mehr heraus; die Falltür klappt weg, und er steht vor vier Feldern Dornen.
+! gedanke: Über dem Ende der Falltür hängt ein Fleck, und was an ihm klebt, bleibt hängen, wenn der Boden fällt. Häng zuerst dein Echo dorthin, zünde dann und geh ihm nach: Bis du davorstehst, ist es trocken, und du steigst hinauf, bevor die Falltür aufgeht. Von dort oben füllst du die Pfütze im Schacht dahinter und springst ihr nach.
+! strafe: Sackgasse am Start. Wer zündet und losläuft, wie er es vom Zeitzünder kennt, ist einen Schritt zu langsam und fällt in die Dornen; eine Stufe, die nur auf der Falltür steht, fällt mit ihm.
+! art: sicherer_weg_falsch
+@ par 3 ink 3 wet trap 1,2
 ##########
-#l..######
-#c..######
-#.....####
-#PS....DE#
-####D#####
+####....##
+#.S...c.##
+#.#DDDD.##
+#.#.....DE
+#P#^^^^~##
+##########
+-- Hol das Echo zurück, auf dem du stehst: Du fällst weiter, und die Tinte kommt mit.
+! irrweg: Der Spieler springt in den Schacht, weil unten der Ausgang liegt und Fallen nichts kostet. Er fällt am Fleck vorbei bis auf den Grund: Die Tür ist zu, und die Platte liegt hoch über ihm hinter dem Fenster.
+! gedanke: Am Fleck fängt dein Echo dich auf halber Höhe, und von dort triffst du durch das Fenster die Platte. Weiter geht es nur nach unten: Hol das Echo zurück, auf dem du stehst. Du fällst bis auf den Grund und hast es wieder, und dort wollen zwei Pfützen Tinte.
+! strafe: Sackgasse am Grund. Wer vom Echo ins Fenster tritt, fällt in die Dornen, und ein Wurf dorthin ist verloren; unten tötet die offene Pfütze.
+! art: stuetze
+@ par 3 ink 3 wet trap m4,1
+##########
+#..S.#####
 ####.#####
-####~#####
+####...###
+####c^P###
+####.#####
+####.#####
+####...DE#
+#####~~###
 ##########
 == w03_10 | Eselsohren | normal
 -- Der Block geht über das Blatt hinweg, statt hindurchzufallen: Reiß es auf, bevor du ihn schiebst.

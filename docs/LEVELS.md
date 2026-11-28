@@ -365,11 +365,11 @@ Tropfen: Raum 1 (kostet 6 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Im Licht lässt sich nichts schieben: ein Echo am Fleck wirft den Schatten, den du brauchst. | 2 | 9 | kaffee, lampe, mehrfach, nass, platte |
-| 2 | Zeitzünder: nasse Tinte drückt die Platte erst, wenn sie trocken ist. Lauf über die Falltür. | 1 | 7 | nass, pfuetze, platte |
-| 3 | Im Licht zündet die Platte sofort: erst dein Schatten gibt dir die zwei Schritte. | 2 | 8 | kaffee, lampe, mehrfach, nass, pfuetze, platte |
+| 1 | Diesmal ist der Fleck im Schacht dein Netz: Wirf von oben, spring hinterher, und du landest vor dem Gang. | 2 | 11 | kaffee, mehrfach, nass, pfuetze, platte, saugen |
+| 2 | Der Boden fällt, der Fleck hält: Steh auf deinem Echo am Fleck, wenn die Falltür aufgeht. | 3 | 10 | kaffee, mehrfach, nass, pfuetze, platte, spikes |
+| 3 | Hol das Echo zurück, auf dem du stehst: Du fällst weiter, und die Tinte kommt mit. | 3 | 10 | kaffee, mehrfach, nass, pfuetze, platte, saugen, spikes |
 
-Tropfen: Raum 1 (kostet 3 Aktionen mehr).
+Tropfen: Raum 1 (kostet 4 Aktionen mehr).
 
 ### w03_10 — Eselsohren
 
