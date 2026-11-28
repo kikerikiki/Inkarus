@@ -357,7 +357,7 @@ Tropfen: Raum 2 (kostet 6 Aktionen mehr).
 |---|---|---|---|---|
 | 1 | Im Licht wird das Echo zur Stufe, im Schatten bleibt es nass: Über das Papier trägt dich nur das nasse. | 2 | 11 | lampe, mehrfach, nass, papier, saugen, spikes, zahnluecke |
 | 2 | Papier trägt dich und den Block, aber kein trockenes Echo: Auf diese Platte gehört der Block. | 3 | 14 | block, mehrfach, papier, pfuetze, platte, spikes, zahnluecke |
-| 3 | Zeitzünder: Nass drückt das Echo die Platte noch nicht. Du hast zwei Schritte, bis der Boden aufgeht. | 2 | 9 | mehrfach, nass, pfuetze, platte, spikes |
+| 3 | Der Block zündet sofort, dein nasses Echo erst nach zwei Zügen: Wirf über den Block auf die Platte und tritt zurück, dann fällt er als Brücke in die Grube. | 2 | 9 | block, kaffee, mehrfach, nass, platte, spikes |
 
 Tropfen: Raum 1 (kostet 6 Aktionen mehr).
 
@@ -407,8 +407,8 @@ Tropfen: Raum 4 (kostet 8 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Die Falltür ist zwei Felder breit: stell dich auf sie, bevor du zündest. | 1 | 7 | nass, pfuetze, platte |
-| 2 | Licht über dem Papier: ohne Schatten bricht dein Echo durch, bevor es die Platte erreicht. | 2 | 9 | kaffee, lampe, mehrfach, nass, papier, pfuetze, platte |
-| 3 | Das Papier hält den Block aus, dein Echo nicht: er ist die Stufe, und über dein Echo steigst du auf ihn. | 1 | 9 | block, papier, pfuetze |
+| 1 | Das Netz hält auch den Block: Park ihn am Fleck, geh unter ihm durch und zieh ihm von drüben das Echo weg. | 3 | 15 | block, kaffee, mehrfach, pfuetze, platte, saugen |
+| 2 | Das Blatt fängt dich, der Fleck fängt dein Echo: Erst trägt dich das Blatt zur Platte, dann reißt du es auf und springst ins Netz. | 3 | 16 | kaffee, mehrfach, papier, pfuetze, platte, saugen, spikes |
+| 3 | Der Block ist der Deckel über der Lücke, und unter ihr liegt die Pfütze: Schieb ihn weg, füll durch die Lücke, dann kommt er von der Seite auf die Platte. | 3 | 13 | block, mehrfach, pfuetze, platte, zahnluecke |
 
-Tropfen: Raum 2 (kostet 4 Aktionen mehr).
+Tropfen: Raum 2 (kostet 2 Aktionen mehr).

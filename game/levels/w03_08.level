@@ -10,8 +10,8 @@ w03_08_02 | Papier trägt dich und den Block, aber kein trockenes Echo: Auf dies
 # gedanke w03_08_02: Die Platte liegt auf Papier. Nur der Block darf dorthin, und jede Tinte hat genau einen anderen Platz: zwei Pfützen, eine Lücke.
 # strafe w03_08_02: Das Echo ist verloren, das Papier unter der Platte gerissen: Der Block fände dort keinen Halt mehr.
 # art w03_08_02: stoeren
-w03_08_03 | Zeitzünder: Nass drückt das Echo die Platte noch nicht. Du hast zwei Schritte, bis der Boden aufgeht.
-# irrweg w03_08_03: Der Spieler geht erst von der Falltür herunter und will von der sicheren Seite auf die Platte werfen; sie ist zu weit weg.
-# gedanke w03_08_03: Wirf von der Falltür aus und geh los: Zwei Schritte tragen dich hinüber, dann erst trocknet das Echo und öffnet Boden und Tür.
-# strafe w03_08_03: Wer beim Trocknen noch auf der Falltür steht, fällt in die Dornen.
+w03_08_03 | Der Block zündet sofort, dein nasses Echo erst nach zwei Zügen: Wirf über den Block auf die Platte und tritt zurück, dann fällt er als Brücke in die Grube.
+# irrweg w03_08_03: Der Spieler schiebt den Block in die Mulde auf die Platte, weil er eben gelernt hat, dass auf die Platte der Block gehört. Ein Block drückt sofort: Die Falltür geht unter seinen Füßen auf, und er sitzt in der Grube.
+# gedanke w03_08_03: Die Platte öffnet die Falltür, auf der du mit dem Block stehst. Ein nasses Echo lässt dir zwei Züge: Wirf es über die Schulter des Blocks in die Mulde und tritt zurück. Geht die Falltür auf, fällt der Block in die Grube und ist deine Brücke. Über die Dornen daneben hängst du das zweite Echo an den Fleck und steigst über Echo, Block und Echo zur Tür.
+# strafe w03_08_03: Sackgasse: Auf einen Block steigt man von der Seite nicht, und für Fleck und Grube reichen zwei Echos nicht mehr. Wer nach dem Wurf auf der Falltür stehen bleibt oder ohne Brücke in das offene Loch tritt, fällt in die Dornen.
 # art w03_08_03: zeit

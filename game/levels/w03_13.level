@@ -1,5 +1,17 @@
 # name: Randnotizen
 # type: bonus
-w03_13_01 | Die Falltür ist zwei Felder breit: stell dich auf sie, bevor du zündest.
-w03_13_02 | Licht über dem Papier: ohne Schatten bricht dein Echo durch, bevor es die Platte erreicht.
-w03_13_03 | Das Papier hält den Block aus, dein Echo nicht: er ist die Stufe, und über dein Echo steigst du auf ihn.
+w03_13_01 | Das Netz hält auch den Block: Park ihn am Fleck, geh unter ihm durch und zieh ihm von drüben das Echo weg.
+# irrweg w03_13_01: Der Spieler schiebt den Block zuerst in den Schacht, wie er es beim Fleck im Schacht gelernt hat. Der Block fällt durch den Fleck bis auf die Platte und versperrt dort den niedrigen Gang; von links lässt er sich nur von der Platte herunterschieben.
+# gedanke w03_13_01: Was am Fleck klebt, trägt auch den Block. Wirf dein Echo über die Schulter des Blocks in den Schacht und schieb ihn hinterher: Er bleibt auf dem Echo liegen, hoch über dem Gang. Jetzt gehst du links hinunter, füllst die beiden Pfützen, gehst unter ihm hindurch und holst von rechts das Echo zurück. Der Block fällt hinter dir auf die Platte, und du hast die Tinte für die letzte Pfütze wieder.
+# strafe w03_13_01: Mit dem Block im Gang reicht die Tinte nicht für die Platte und drei Pfützen: Sackgasse. Wer dem Block nachspringt, wenn er schon auf der Platte liegt, sitzt im Schacht auf ihm fest; wer das Echo schon von links zurückholt, hat den Block vor sich statt hinter sich. In den offenen Pfützen stirbt man.
+# art w03_13_01: stuetze
+w03_13_02 | Das Blatt fängt dich, der Fleck fängt dein Echo: Erst trägt dich das Blatt zur Platte, dann reißt du es auf und springst ins Netz.
+# irrweg w03_13_02: Der Spieler wirft sein Echo in den Schacht, bevor er springt, wie er es vom Netz am Fleck kennt. Es bricht durch das Blatt und bleibt tief unten am Fleck hängen. Springt er hinterher, fällt er durch das Loch am Gang mit der Platte vorbei.
+# gedanke w03_13_02: Das Blatt hält dich, aber kein Echo; der Fleck hält dein Echo, aber nicht dich. Spring zuerst: Du landest auf dem Blatt vor dem oberen Gang. Dort hängst du eine Brücke an den Fleck, legst ein Echo auf die Platte und holst die Brücke zurück. Erst dann wirfst du auf das Blatt: Es reißt, dein Echo hängt am Fleck, und du springst hinterher. Unten füllst du die erste Pfütze und holst dir das Netz für die zweite.
+# strafe w03_13_02: Der Gang mit der Platte ist von unten nicht mehr zu erreichen: Sackgasse vor der Tür. Wer oben ohne Brücke über den Fleck geht, fällt in die Dornen; wer die Brücke hängen lässt, dem fehlt unten ein Echo. In den offenen Pfützen stirbt man.
+# art w03_13_02: reihenfolge
+w03_13_03 | Der Block ist der Deckel über der Lücke, und unter ihr liegt die Pfütze: Schieb ihn weg, füll durch die Lücke, dann kommt er von der Seite auf die Platte.
+# irrweg w03_13_03: Der Spieler stopft die Lücke unter dem Block, wie er es zweimal gelernt hat, damit der Block auf die Platte fällt. Unter der Platte liegt eine Pfütze: Der Block versinkt.
+# gedanke w03_13_03: Erst muss die Pfütze voll sein, und an sie kommst du nur durch die Lücke. Schieb den Block von ihr herunter und weiter in den Schacht. Dann öffnest du die Lücke und wirfst durch das Loch: Die Pfütze wird Boden. Spring dem Block nach, füll von seinem Rücken aus die Pfütze neben ihm und schieb ihn von rechts auf die Platte.
+# strafe w03_13_03: Ohne Block reicht die Tinte nicht für Lücke, zwei Pfützen und die Platte: Sackgasse. Wer auf der Lücke steht, während er sie stopft, in das offene Loch tritt oder vom Block in die offene Pfütze steigt, stirbt. Wer selbst durch das Loch springt, steht auf der falschen Seite des Blocks.
+# art w03_13_03: umdeutung

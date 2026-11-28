@@ -315,19 +315,19 @@ ED....P#
 #####~#~p#
 ########^#
 ##########
--- Zeitzünder: Nass drückt das Echo die Platte noch nicht. Du hast zwei Schritte, bis der Boden aufgeht.
-! irrweg: Der Spieler geht erst von der Falltür herunter und will von der sicheren Seite auf die Platte werfen; sie ist zu weit weg.
-! gedanke: Wirf von der Falltür aus und geh los: Zwei Schritte tragen dich hinüber, dann erst trocknet das Echo und öffnet Boden und Tür.
-! strafe: Wer beim Trocknen noch auf der Falltür steht, fällt in die Dornen.
+-- Der Block zündet sofort, dein nasses Echo erst nach zwei Zügen: Wirf über den Block auf die Platte und tritt zurück, dann fällt er als Brücke in die Grube.
+! irrweg: Der Spieler schiebt den Block in die Mulde auf die Platte, weil er eben gelernt hat, dass auf die Platte der Block gehört. Ein Block drückt sofort: Die Falltür geht unter seinen Füßen auf, und er sitzt in der Grube.
+! gedanke: Die Platte öffnet die Falltür, auf der du mit dem Block stehst. Ein nasses Echo lässt dir zwei Züge: Wirf es über die Schulter des Blocks in die Mulde und tritt zurück. Geht die Falltür auf, fällt der Block in die Grube und ist deine Brücke. Über die Dornen daneben hängst du das zweite Echo an den Fleck und steigst über Echo, Block und Echo zur Tür.
+! strafe: Sackgasse: Auf einen Block steigt man von der Seite nicht, und für Fleck und Grube reichen zwei Echos nicht mehr. Wer nach dem Wurf auf der Falltür stehen bleibt oder ohne Brücke in das offene Loch tritt, fällt in die Dornen.
 ! art: zeit
-@ par 2 ink 2 wet trap m5,3
-##########
-#........#
-#......###
-#P..S...DE
-###DD#~###
-###^^#####
-##########
+@ par 2 ink 2 wet trap m4,2
+#########
+####...DE
+#..SB..##
+###DDP###
+###c.####
+###^#####
+#########
 == w03_09 | Überstunden | normal
 -- Diesmal ist der Fleck im Schacht dein Netz: Wirf von oben, spring hinterher, und du landest vor dem Gang.
 ! irrweg: Der Spieler nimmt links den Weg hinunter, weil die Platte am Grund des Schachts liegt und er gelernt hat, dass der Fleck jeden Wurf von oben abfängt. Unten steht er neben der Platte, aber der Gang zum Ausgang liegt hoch über ihm.
@@ -537,32 +537,48 @@ ED....P#
 #####^^##
 #########
 == w03_13 | Randnotizen | bonus
--- Die Falltür ist zwei Felder breit: stell dich auf sie, bevor du zündest.
-@ par 1 ink 1 wet trap 5,2
+-- Das Netz hält auch den Block: Park ihn am Fleck, geh unter ihm durch und zieh ihm von drüben das Echo weg.
+! irrweg: Der Spieler schiebt den Block zuerst in den Schacht, wie er es beim Fleck im Schacht gelernt hat. Der Block fällt durch den Fleck bis auf die Platte und versperrt dort den niedrigen Gang; von links lässt er sich nur von der Platte herunterschieben.
+! gedanke: Was am Fleck klebt, trägt auch den Block. Wirf dein Echo über die Schulter des Blocks in den Schacht und schieb ihn hinterher: Er bleibt auf dem Echo liegen, hoch über dem Gang. Jetzt gehst du links hinunter, füllst die beiden Pfützen, gehst unter ihm hindurch und holst von rechts das Echo zurück. Der Block fällt hinter dir auf die Platte, und du hast die Tinte für die letzte Pfütze wieder.
+! strafe: Mit dem Block im Gang reicht die Tinte nicht für die Platte und drei Pfützen: Sackgasse. Wer dem Block nachspringt, wenn er schon auf der Platte liegt, sitzt im Schacht auf ihm fest; wer das Echo schon von links zurückholt, hat den Block vor sich statt hinter sich. In den offenen Pfützen stirbt man.
+! art: stuetze
+@ par 3 ink 3 trap m4,2
+#########
+#....####
+#.SB.####
+#.##.####
+#.##.####
+#.##c####
+#.##.####
+#...P..DE
+##~~##~##
+#########
+-- Das Blatt fängt dich, der Fleck fängt dein Echo: Erst trägt dich das Blatt zur Platte, dann reißt du es auf und springst ins Netz.
+! irrweg: Der Spieler wirft sein Echo in den Schacht, bevor er springt, wie er es vom Netz am Fleck kennt. Es bricht durch das Blatt und bleibt tief unten am Fleck hängen. Springt er hinterher, fällt er durch das Loch am Gang mit der Platte vorbei.
+! gedanke: Das Blatt hält dich, aber kein Echo; der Fleck hält dein Echo, aber nicht dich. Spring zuerst: Du landest auf dem Blatt vor dem oberen Gang. Dort hängst du eine Brücke an den Fleck, legst ein Echo auf die Platte und holst die Brücke zurück. Erst dann wirfst du auf das Blatt: Es reißt, dein Echo hängt am Fleck, und du springst hinterher. Unten füllst du die erste Pfütze und holst dir das Netz für die zweite.
+! strafe: Der Gang mit der Platte ist von unten nicht mehr zu erreichen: Sackgasse vor der Tür. Wer oben ohne Brücke über den Fleck geht, fällt in die Dornen; wer die Brücke hängen lässt, dem fehlt unten ein Echo. In den offenen Pfützen stirbt man.
+! art: reihenfolge
+@ par 3 ink 3 trap 5,2
 ##########
-#..#######
-#PS....DE#
-###DD#####
-###..#####
-###~~#####
+#####.S###
+#..#*.####
+#P....####
+###c#p####
+###^#.####
+#####.####
+#####...DE
+#####c~~##
+#####^####
 ##########
--- Licht über dem Papier: ohne Schatten bricht dein Echo durch, bevor es die Platte erreicht.
-@ par 2 ink 2 wet trap 5,4
-##########
-#######l##
-#######c##
-###..*..##
-###.S...P#
-####D##p##
-####.##~##
-####.E####
-##########
--- Das Papier hält den Block aus, dein Echo nicht: er ist die Stufe, und über dein Echo steigst du auf ihn.
-@ par 1 ink 1 trap 2,2
-##########
-#####..E.#
-#.....####
-#SB...####
-#####p####
-#####~####
-##########
+-- Der Block ist der Deckel über der Lücke, und unter ihr liegt die Pfütze: Schieb ihn weg, füll durch die Lücke, dann kommt er von der Seite auf die Platte.
+! irrweg: Der Spieler stopft die Lücke unter dem Block, wie er es zweimal gelernt hat, damit der Block auf die Platte fällt. Unter der Platte liegt eine Pfütze: Der Block versinkt.
+! gedanke: Erst muss die Pfütze voll sein, und an sie kommst du nur durch die Lücke. Schieb den Block von ihr herunter und weiter in den Schacht. Dann öffnest du die Lücke und wirfst durch das Loch: Die Pfütze wird Boden. Spring dem Block nach, füll von seinem Rücken aus die Pfütze neben ihm und schieb ihn von rechts auf die Platte.
+! strafe: Ohne Block reicht die Tinte nicht für Lücke, zwei Pfützen und die Platte: Sackgasse. Wer auf der Lücke steht, während er sie stopft, in das offene Loch tritt oder vom Block in die offene Pfütze steigt, stirbt. Wer selbst durch das Loch springt, steht auf der falschen Seite des Blocks.
+! art: umdeutung
+@ par 3 ink 3 trap 3,2
+#########
+#.SB..###
+###j#..DE
+###P...##
+###~##~##
+#########
