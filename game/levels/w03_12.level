@@ -1,7 +1,27 @@
 # name: Abgabetermin
 # type: boss
-w03_12_01 | Nasse Tinte bleibt auf dem Papier liegen: schieb sie hinüber ins Licht, das zweite Echo bleibt weich daneben.
-w03_12_02 | Im Dunkeln bleibt dein Echo weich: hinauf kommst du nicht, aber hinüber.
-w03_12_03 | Im Licht bleibt dein Echo stecken: wirf erst deinen Schatten an den Fleck, dann schieb das zweite hindurch.
-w03_12_04 | Jeder Wurf und jedes Zurückholen dreht den Takt: hol dein Echo auf der Insel und wirf es gleich voraus.
-w03_12_05 | Dein Schatten hält die Platte still. Hol ihn von drüben zurück, lass das Echo im Licht trocknen, gib der Lücke eines und dem Licht ein letztes.
+w03_12_01 | Hier trocknet nichts von selbst: Im Dunkeln bleibt dein Echo weich und liegt auf dem Blatt, erst im Licht wird es zur Stufe.
+# irrweg w03_12_01: Der Spieler wirft die Stufe an die Kante und wartet, dass sie trocknet, wie überall sonst. Sie bleibt nass, und auf ein nasses Echo steigt er nicht.
+# gedanke w03_12_01: Nur die Lampe trocknet. Weich ist dein Echo der Tritt in der Grube: Es bleibt auf dem Blatt liegen, und du gehst von oben darüber. Hol es von drüben zurück und wirf es ins Licht an die Kante: Dort ist es sofort eine Stufe.
+# strafe w03_12_01: Keine. Wer ohne Tritt in die Grube springt, steht auf dem Blatt und kommt nicht mehr heraus.
+# art w03_12_01: umdeutung
+w03_12_02 | Das Blatt ist der Lampenschirm: Wirf von oben darauf. Dein Echo trocknet, bricht durch und bleibt trocken am Fleck hängen.
+# irrweg w03_12_02: Der Spieler springt durch den Schacht in die Kammer, weil dort unten Fleck und Ausgang liegen. Unter dem Blatt ist es dunkel: Sein Echo am Fleck bleibt weich, er steigt nicht darauf, und hinauf führt kein Weg zurück.
+# gedanke w03_12_02: Über dem Blatt brennt die Lampe. Ein Echo auf dem Blatt trocknet sofort, bricht mit dem nächsten Zug durch und fällt bis an den Fleck über den Dornen: eine trockene Stufe im Dunkeln. Spring durch das Loch auf sie und füll von ihr aus die Pfütze vor dem Ausgang.
+# strafe w03_12_02: Sackgasse in der Kammer. Wer von der Stufe in die offene Pfütze tritt, stirbt.
+# art w03_12_02: sicherer_weg_falsch
+w03_12_03 | Die Tür ist der Lampenschirm, und dein Tritt auf die Platte öffnet sie: Lass den Tritt in der Grube liegen, er wird dein Gewicht.
+# irrweg w03_12_03: Der Spieler holt den Tritt aus der Grube zurück, sobald er drüben ist, wie er es immer tut, und springt zur Platte hinunter. Die Tür geht nur auf, solange er selbst auf der Platte steht.
+# gedanke w03_12_03: Die Platte öffnet auch die Tür unter der Lampe. Stehst du unten auf ihr, fällt Licht in die Grube: Dein Tritt trocknet, bricht durch das Blatt und fällt auf die zweite Platte darunter. Von jetzt an hält er die Tür für dich auf. Die beiden anderen Echos hängst du an die Flecken über den Dornen.
+# strafe w03_12_03: Sackgasse auf der Platte. Wer ohne Brücke über die Flecken geht, fällt in die Dornen.
+# art w03_12_03: nicht_zurueckholen
+w03_12_04 | Die Presse ist der Lampenschirm, und sie blinkt: Wirf deinen Tritt, solange das Licht brennt. Dein Wurf macht es aus.
+# irrweg w03_12_04: Der Spieler wartet mit dem Wurf, bis die Presse geschlossen und die Grube dunkel ist, und wirft einen Schritt früher. Sein Wurf öffnet sie wieder: Das Echo trocknet im Licht und bricht durch das Blatt, bevor er am Rand steht.
+# gedanke w03_12_04: Jeder Zug schaltet die Presse um. Steht sie offen, schließt dein Wurf sie: Dein Echo liegt weich im Dunkeln. Mit dem Schritt darauf geht das Licht an, mit dem Schritt hinüber bist du fort, bevor es durchbricht. Die Pfütze davor füllst du mit dem anderen Echo.
+# strafe w03_12_04: Tod in den Dornen unter dem Blatt. Wer in die offene Pfütze tritt, stirbt.
+# art w03_12_04: zeit
+w03_12_05 | Die Lücke ist der Lampenschirm: Im Dunkeln ist dein Echo der Deckel über der Platte, im Licht ihr Gewicht. Öffne das Fenster zuletzt und von oben.
+# irrweg w03_12_05: Der Spieler stopft zuerst die Lücke unter der Lampe, weil er Licht für sein Echo will. Jetzt trocknet jedes Echo in der Mulde sofort, drückt die Platte, und die Brücke dahinter klappt weg, bevor er hinüber ist.
+# gedanke w03_12_05: Weich liegt das Echo auf der Platte, ohne sie zu drücken: Über diesen Deckel und die Brücke kommst du zur Leiter. Oben gehst du über die Lücke zurück bis vor die Tür und gibst ihr erst dann dein zweites Echo. Das Licht fällt durch den Boden, das Echo unten trocknet und hält die Tür für dich auf. Es bleibt im Licht zurück.
+# strafe w03_12_05: Sackgasse vor der offenen Brücke. Wer zu Fuß durch die Mulde geht, drückt die Platte selbst und fällt hinter ihr in die Dornen; wer die Lücke von der falschen Seite öffnet, steht vor dem Loch.
+# art w03_12_05: reihenfolge

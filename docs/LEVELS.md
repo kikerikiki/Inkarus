@@ -375,33 +375,33 @@ Tropfen: Raum 1 (kostet 3 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Das erste Echo reißt das Papier und füllt das Loch, erst das zweite ist deine Stufe. | 2 | 7 | mehrfach, papier |
-| 2 | Der Block geht übers Papier, dein Echo nicht: schieb ihn bis auf die Platte unter dem Dach. | 1 | 8 | block, papier, pfuetze, platte |
-| 3 | Über das Papier bis auf die Platte: nass geschoben, bevor es trocknet und durchbricht. | 1 | 10 | nass, papier, pfuetze, platte |
+| 1 | Der Block geht über das Blatt hinweg, statt hindurchzufallen: Reiß es auf, bevor du ihn schiebst. | 2 | 10 | block, mehrfach, papier, pfuetze, platte |
+| 2 | Auf dem Blatt steht nur der Block, und auf dem Block deine Echos: ein Pfeiler bis an die Kante. | 3 | 12 | block, mehrfach, papier, pfuetze, saugen, spikes |
+| 3 | Der nasse Tritt auf dem Blatt hält zwei Züge: Was trocknen muss, wirfst du vorher, den Tritt zuletzt und vom Rand. | 3 | 10 | mehrfach, nass, papier, pfuetze, spikes |
 
-Tropfen: Raum 3 (kostet 4 Aktionen mehr).
+Tropfen: Raum 1 (kostet 8 Aktionen mehr).
 
 ### w03_11 — Lochzange
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Diese Lücke ist der Boden: füll sie, und du fällst hindurch. | 2 | 9 | mehrfach, zahnluecke |
-| 2 | Dein Echo steckt in der Lücke fest: auf die Platte darunter fällt der Block. | 1 | 6 | block, platte, zahnluecke |
-| 3 | Erst das Fenster, dann der Wurf hindurch: die Lücke sitzt in der Wand vor der Platte. | 2 | 7 | mehrfach, platte, zahnluecke |
+| 1 | Zwei Böden unter dir, Lücke und Blatt: Schick erst dein Echo durch beide, dann spring. | 3 | 9 | mehrfach, papier, pfuetze, zahnluecke |
+| 2 | Diese Lücke ist kein Durchgang, sondern ein Fenster: Öffne sie und wirf hindurch. | 3 | 9 | mehrfach, pfuetze, platte, zahnluecke |
+| 3 | Den Schacht füllt kein Echo, denn sein Grund ist Papier: Stopf die Lücke unter dem Block, er fällt hinein und bleibt liegen. | 2 | 8 | block, mehrfach, papier, pfuetze, spikes, zahnluecke |
 
-Tropfen: Raum 1 (kostet 4 Aktionen mehr).
+Tropfen: Raum 2 (kostet 6 Aktionen mehr).
 
 ### w03_12 — Abgabetermin (Abschlusslevel)
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Nasse Tinte bleibt auf dem Papier liegen: schieb sie hinüber ins Licht, das zweite Echo bleibt weich daneben. | 2 | 9 | lampe, mehrfach, nass, papier, pfuetze, punkte |
-| 2 | Im Dunkeln bleibt dein Echo weich: hinauf kommst du nicht, aber hinüber. | 2 | 9 | lampe, mehrfach, nass |
-| 3 | Im Licht bleibt dein Echo stecken: wirf erst deinen Schatten an den Fleck, dann schieb das zweite hindurch. | 2 | 11 | kaffee, lampe, mehrfach, nass, punkte |
-| 4 | Jeder Wurf und jedes Zurückholen dreht den Takt: hol dein Echo auf der Insel und wirf es gleich voraus. | 1 | 12 | nass, pfuetze, presse, saugen, zahnluecke |
-| 5 | Dein Schatten hält die Platte still. Hol ihn von drüben zurück, lass das Echo im Licht trocknen, gib der Lücke eines und dem Licht ein letztes. | 3 | 11 | kaffee, lampe, mehrfach, nass, pfuetze, platte, saugen, zahnluecke |
+| 1 | Hier trocknet nichts von selbst: Im Dunkeln bleibt dein Echo weich und liegt auf dem Blatt, erst im Licht wird es zur Stufe. | 1 | 10 | lampe, nass, papier, saugen, spikes |
+| 2 | Das Blatt ist der Lampenschirm: Wirf von oben darauf. Dein Echo trocknet, bricht durch und bleibt trocken am Fleck hängen. | 2 | 8 | kaffee, lampe, mehrfach, nass, papier, pfuetze, spikes |
+| 3 | Die Tür ist der Lampenschirm, und dein Tritt auf die Platte öffnet sie: Lass den Tritt in der Grube liegen, er wird dein Gewicht. | 3 | 11 | kaffee, lampe, mehrfach, nass, papier, platte, spikes |
+| 4 | Die Presse ist der Lampenschirm, und sie blinkt: Wirf deinen Tritt, solange das Licht brennt. Dein Wurf macht es aus. | 2 | 7 | lampe, mehrfach, nass, papier, pfuetze, presse, spikes |
+| 5 | Die Lücke ist der Lampenschirm: Im Dunkeln ist dein Echo der Deckel über der Platte, im Licht ihr Gewicht. Öffne das Fenster zuletzt und von oben. | 2 | 13 | lampe, leiter, mehrfach, nass, platte, spikes, zahnluecke |
 
-Tropfen: Raum 4 (kostet 1 Echo mehr).
+Tropfen: Raum 4 (kostet 8 Aktionen mehr).
 
 ### w03_13 — Randnotizen (Bonuslevel)
 

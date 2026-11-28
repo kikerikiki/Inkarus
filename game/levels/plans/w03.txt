@@ -358,108 +358,168 @@ ED....P#
 ####~#####
 ##########
 == w03_10 | Eselsohren | normal
--- Das erste Echo reißt das Papier und füllt das Loch, erst das zweite ist deine Stufe.
-@ par 2 ink 2 trap 4,3
-#########
-#.#...E.#
-#.#..####
-#S...####
-####p####
-#########
--- Der Block geht übers Papier, dein Echo nicht: schieb ihn bis auf die Platte unter dem Dach.
-@ par 1 ink 1 trap 3,1
+-- Der Block geht über das Blatt hinweg, statt hindurchzufallen: Reiß es auf, bevor du ihn schiebst.
+! irrweg: Der Spieler schiebt den Block auf das Blatt über der Platte, weil Papier den Block trägt und die Platte ein Gewicht will. Der Block steht dann auf dem Blatt an der Wand, und kein Echo kommt mehr an das Blatt heran.
+! gedanke: Erst muss das Blatt weg. Wirf dein Echo über die Schulter des Blocks darauf: Es bricht durch und füllt die Pfütze unter der Platte. Jetzt fällt der Block durch das Loch auf die Platte. Das zweite Echo füllt die Pfütze vor deinen Füßen.
+! strafe: Der Block auf dem Blatt lässt sich nicht mehr bewegen: Sackgasse. Wer vom Start nach rechts in die offene Pfütze tritt, stirbt.
+! art: reihenfolge
+@ par 2 ink 2 trap m2,2
 ##########
-#....#####
-#SB..P####
-###Dp#####
-###.~#####
-###...E###
-####~#####
+#.....*###
+#.BS....DE
+#p##~#####
+#P########
+#~########
 ##########
--- Über das Papier bis auf die Platte: nass geschoben, bevor es trocknet und durchbricht.
-@ par 1 ink 1 wet trap 3,2
+-- Auf dem Blatt steht nur der Block, und auf dem Block deine Echos: ein Pfeiler bis an die Kante.
+! irrweg: Der Spieler wirft sein Echo in den Schacht, um ihn aufzufüllen, wie er es von jeder Grube kennt. Es bricht durch das Blatt am Grund und fällt in die Dornen; schiebt er den Block nach, fällt der durch dasselbe Loch.
+! gedanke: Das Blatt trägt den Block, und der Block trägt deine Echos. Schieb ihn in den Schacht, stell zwei Echos auf ihn und spring auf den Pfeiler. Von dort füllst du die erste Pfütze, und von drüben holst du ein Echo aus dem Pfeiler zurück für die zweite.
+! strafe: Das Echo ist verloren, das Blatt gerissen und der Block danach auch: Sackgasse. Wer vom Pfeiler oder vom Sims in eine offene Pfütze tritt, stirbt.
+! art: stuetze
+@ par 3 ink 3 trap 4,1
 ##########
-###..*..##
-#ED.S...P#
-#######p##
-#######~##
+#.....####
+#.SB..####
+####.....E
+####.~~###
+####.#####
+####.#####
+####.#####
+####p#####
+####^#####
 ##########
-== w03_11 | Lochzange | normal
--- Diese Lücke ist der Boden: füll sie, und du fällst hindurch.
-@ par 2 ink 2 trap 2,1
-########
-#S.....#
-#####j##
-##E....#
-####..*#
-####...#
-########
--- Dein Echo steckt in der Lücke fest: auf die Platte darunter fällt der Block.
-@ par 1 ink 1 trap 4,1
-#########
-#....####
-#..SB...#
-##D##j###
-##.##P###
-##..E####
-#########
--- Erst das Fenster, dann der Wurf hindurch: die Lücke sitzt in der Wand vor der Platte.
-@ par 2 ink 2 trap 3,3
+-- Der nasse Tritt auf dem Blatt hält zwei Züge: Was trocknen muss, wirfst du vorher, den Tritt zuletzt und vom Rand.
+! irrweg: Der Spieler wirft den Tritt vom Start aus voraus in die Grube, wie er es bei der nassen Stufe gelernt hat. Bis er am Rand steht, ist das Echo trocken, bricht durch das Blatt und fällt in die Dornen.
+! gedanke: Nass bleibt das Echo auf dem Blatt liegen, und nass trägt es dich von oben. Du hast genau zwei Züge: hinauf und hinüber. Drüben ist kein Platz zum Warten, also müssen Pfütze und Stufe vorher liegen: beide vom Rand aus werfen, dann erst den Tritt.
+! strafe: Das Echo ist verloren und das Blatt gerissen: Sackgasse. Wer drüben einen Schritt zurück macht, fällt durch das Loch in die Dornen.
+! art: zeit
+@ par 3 ink 3 wet trap 4,3
 ##########
-#....#...#
-#....j...#
-#.S..#P..#
-##D#######
-##.E######
-##########
-== w03_12 | Abgabetermin | boss
--- Nasse Tinte bleibt auf dem Papier liegen: schieb sie hinüber ins Licht, das zweite Echo bleibt weich daneben.
-@ par 2 ink 2 wetlock note dauernass trap 2,4
-##########
-######l###
-######..E#
-#####...##
-#So....o##
-####pp####
-####~~####
-##########
--- Im Dunkeln bleibt dein Echo weich: hinauf kommst du nicht, aber hinüber.
-@ par 2 ink 2 wetlock trap 4,5
-##########
-#####l####
-#####.####
 #.......E#
 #......###
 #S.....###
+####.#~###
+####.#####
+####p#####
+####^#####
 ##########
--- Im Licht bleibt dein Echo stecken: wirf erst deinen Schatten an den Fleck, dann schieb das zweite hindurch.
-@ par 2 ink 2 wetlock trap 2,4
+== w03_11 | Lochzange | normal
+-- Zwei Böden unter dir, Lücke und Blatt: Schick erst dein Echo durch beide, dann spring.
+! irrweg: Der Spieler stopft die Lücke unter seinen Füßen, weil sie der einzige Weg nach unten ist. Er fällt hindurch und landet im Schacht auf dem Blatt: Es trägt ihn, und von dort kommt er weder vor noch zurück.
+! gedanke: Das Blatt hält dich auf, ein Echo nicht. Tritt zur Seite, öffne die Lücke und wirf ein Echo durch das Loch: Es reißt das Blatt und füllt die Pfütze darunter. Erst jetzt springst du. Das dritte Echo füllt unten die zweite Pfütze.
+! strafe: Sackgasse auf dem Blatt im Schacht. Wer unten in die offene Pfütze tritt, stirbt.
+! art: reihenfolge
+@ par 3 ink 3 trap 3,2
+########
+#..S...#
+###j####
+###.####
+###p####
+#......E
+###~#~##
+########
+-- Diese Lücke ist kein Durchgang, sondern ein Fenster: Öffne sie und wirf hindurch.
+! irrweg: Der Spieler sucht einen Weg in die Kammer mit der Platte, weil eine gestopfte Lücke bisher immer ein Durchgang war. Diese sitzt zu hoch, und die Kammer hat keinen anderen Eingang.
+! gedanke: Du musst nicht hinein. Durch die offene Lücke siehst du in die Kammer: Wirf das zweite Echo hindurch, es fällt auf die Platte. Das dritte füllt die Pfütze vor der Tür.
+! strafe: Keine Sackgasse. Wer in die offene Pfütze tritt, stirbt.
+! art: umdeutung
+@ par 3 ink 3 trap 3,3
 ##########
-###l###l##
-###o###.E#
-##.c##..##
-#So.....##
-##########
--- Jeder Wurf und jedes Zurückholen dreht den Takt: hol dein Echo auf der Insel und wirf es gleich voraus.
-@ par 1 ink 2 wetlock trap 3,1
-##########
-#S.....###
-###z#z.j.#
-###~#~j#.#
-######*.E#
-#######~##
-##########
--- Dein Schatten hält die Platte still. Hol ihn von drüben zurück, lass das Echo im Licht trocknen, gib der Lücke eines und dem Licht ein letztes.
-@ par 3 ink 3 wetlock trap 4,4
-##########
-#l#####l##
-#.####..E#
-#.####..##
-#cS..Dj.##
-#.#D######
-#P#.######
+###*...j.#
+#ED..S.#P#
 ###~######
 ##########
+-- Den Schacht füllt kein Echo, denn sein Grund ist Papier: Stopf die Lücke unter dem Block, er fällt hinein und bleibt liegen.
+! irrweg: Der Spieler wirft sein Echo in den Schacht, um ihn aufzufüllen. Es bricht durch das Blatt am Grund und fällt in die Dornen; fällt der Block danach, geht er denselben Weg.
+! gedanke: Über dem Schacht steht ein Block auf einer Lücke. Gib ihr dein Echo: Der Block fällt bis auf das Blatt, und das trägt ihn. Über ihn steigst du hinüber. Das zweite Echo füllt die Pfütze.
+! strafe: Das Echo ist verloren und das Blatt gerissen: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
+! art: stoeren
+@ par 2 ink 2 trap 4,3
+##########
+####B#####
+####j#####
+#.S.....E#
+####.#~###
+####.#####
+####p#####
+####^#####
+##########
+== w03_12 | Abgabetermin | boss
+-- Hier trocknet nichts von selbst: Im Dunkeln bleibt dein Echo weich und liegt auf dem Blatt, erst im Licht wird es zur Stufe.
+! irrweg: Der Spieler wirft die Stufe an die Kante und wartet, dass sie trocknet, wie überall sonst. Sie bleibt nass, und auf ein nasses Echo steigt er nicht.
+! gedanke: Nur die Lampe trocknet. Weich ist dein Echo der Tritt in der Grube: Es bleibt auf dem Blatt liegen, und du gehst von oben darüber. Hol es von drüben zurück und wirf es ins Licht an die Kante: Dort ist es sofort eine Stufe.
+! strafe: Keine. Wer ohne Tritt in die Grube springt, steht auf dem Blatt und kommt nicht mehr heraus.
+! art: umdeutung
+@ par 1 ink 1 wetlock note dauernass trap 3,4
+##########
+######l###
+######..E#
+#......###
+#S.....###
+###.######
+###.######
+###p######
+###^######
+##########
+-- Das Blatt ist der Lampenschirm: Wirf von oben darauf. Dein Echo trocknet, bricht durch und bleibt trocken am Fleck hängen.
+! irrweg: Der Spieler springt durch den Schacht in die Kammer, weil dort unten Fleck und Ausgang liegen. Unter dem Blatt ist es dunkel: Sein Echo am Fleck bleibt weich, er steigt nicht darauf, und hinauf führt kein Weg zurück.
+! gedanke: Über dem Blatt brennt die Lampe. Ein Echo auf dem Blatt trocknet sofort, bricht mit dem nächsten Zug durch und fällt bis an den Fleck über den Dornen: eine trockene Stufe im Dunkeln. Spring durch das Loch auf sie und füll von ihr aus die Pfütze vor dem Ausgang.
+! strafe: Sackgasse in der Kammer. Wer von der Stufe in die offene Pfütze tritt, stirbt.
+! art: sicherer_weg_falsch
+@ par 2 ink 2 wetlock trap m1,3
+##########
+######l###
+#......###
+#.S....###
+#.####p.E#
+#......~##
+#.....c###
+######^###
+##########
+-- Die Tür ist der Lampenschirm, und dein Tritt auf die Platte öffnet sie: Lass den Tritt in der Grube liegen, er wird dein Gewicht.
+! irrweg: Der Spieler holt den Tritt aus der Grube zurück, sobald er drüben ist, wie er es immer tut, und springt zur Platte hinunter. Die Tür geht nur auf, solange er selbst auf der Platte steht.
+! gedanke: Die Platte öffnet auch die Tür unter der Lampe. Stehst du unten auf ihr, fällt Licht in die Grube: Dein Tritt trocknet, bricht durch das Blatt und fällt auf die zweite Platte darunter. Von jetzt an hält er die Tür für dich auf. Die beiden anderen Echos hängst du an die Flecken über den Dornen.
+! strafe: Sackgasse auf der Platte. Wer ohne Brücke über die Flecken geht, fällt in die Dornen.
+! art: nicht_zurueckholen
+@ par 3 ink 3 wetlock trap 3,3
+##########
+###l######
+###D######
+#S....####
+###.#...DE
+###.#P..##
+###p##cc##
+###P##^^##
+##########
+-- Die Presse ist der Lampenschirm, und sie blinkt: Wirf deinen Tritt, solange das Licht brennt. Dein Wurf macht es aus.
+! irrweg: Der Spieler wartet mit dem Wurf, bis die Presse geschlossen und die Grube dunkel ist, und wirft einen Schritt früher. Sein Wurf öffnet sie wieder: Das Echo trocknet im Licht und bricht durch das Blatt, bevor er am Rand steht.
+! gedanke: Jeder Zug schaltet die Presse um. Steht sie offen, schließt dein Wurf sie: Dein Echo liegt weich im Dunkeln. Mit dem Schritt darauf geht das Licht an, mit dem Schritt hinüber bist du fort, bevor es durchbricht. Die Pfütze davor füllst du mit dem anderen Echo.
+! strafe: Tod in den Dornen unter dem Blatt. Wer in die offene Pfütze tritt, stirbt.
+! art: zeit
+@ par 2 ink 2 wetlock trap 8,3
+##########
+########l#
+########z#
+#*..S....E
+##.###~#.#
+##.#####.#
+########p#
+########^#
+##########
+-- Die Lücke ist der Lampenschirm: Im Dunkeln ist dein Echo der Deckel über der Platte, im Licht ihr Gewicht. Öffne das Fenster zuletzt und von oben.
+! irrweg: Der Spieler stopft zuerst die Lücke unter der Lampe, weil er Licht für sein Echo will. Jetzt trocknet jedes Echo in der Mulde sofort, drückt die Platte, und die Brücke dahinter klappt weg, bevor er hinüber ist.
+! gedanke: Weich liegt das Echo auf der Platte, ohne sie zu drücken: Über diesen Deckel und die Brücke kommst du zur Leiter. Oben gehst du über die Lücke zurück bis vor die Tür und gibst ihr erst dann dein zweites Echo. Das Licht fällt durch den Boden, das Echo unten trocknet und hält die Tür für dich auf. Es bleibt im Licht zurück.
+! strafe: Sackgasse vor der offenen Brücke. Wer zu Fuß durch die Mulde geht, drückt die Platte selbst und fällt hinter ihr in die Dornen; wer die Lücke von der falschen Seite öffnet, steht vor dem Loch.
+! art: reihenfolge
+@ par 2 ink 2 wetlock trap 4,3
+#########
+####l####
+#ED....H#
+####j##H#
+###S...H#
+####PDD##
+#####^^##
+#########
 == w03_13 | Randnotizen | bonus
 -- Die Falltür ist zwei Felder breit: stell dich auf sie, bevor du zündest.
 @ par 1 ink 1 wet trap 5,2

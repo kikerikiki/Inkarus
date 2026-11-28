@@ -1,5 +1,17 @@
 # name: Lochzange
 # type: normal
-w03_11_01 | Diese Lücke ist der Boden: füll sie, und du fällst hindurch.
-w03_11_02 | Dein Echo steckt in der Lücke fest: auf die Platte darunter fällt der Block.
-w03_11_03 | Erst das Fenster, dann der Wurf hindurch: die Lücke sitzt in der Wand vor der Platte.
+w03_11_01 | Zwei Böden unter dir, Lücke und Blatt: Schick erst dein Echo durch beide, dann spring.
+# irrweg w03_11_01: Der Spieler stopft die Lücke unter seinen Füßen, weil sie der einzige Weg nach unten ist. Er fällt hindurch und landet im Schacht auf dem Blatt: Es trägt ihn, und von dort kommt er weder vor noch zurück.
+# gedanke w03_11_01: Das Blatt hält dich auf, ein Echo nicht. Tritt zur Seite, öffne die Lücke und wirf ein Echo durch das Loch: Es reißt das Blatt und füllt die Pfütze darunter. Erst jetzt springst du. Das dritte Echo füllt unten die zweite Pfütze.
+# strafe w03_11_01: Sackgasse auf dem Blatt im Schacht. Wer unten in die offene Pfütze tritt, stirbt.
+# art w03_11_01: reihenfolge
+w03_11_02 | Diese Lücke ist kein Durchgang, sondern ein Fenster: Öffne sie und wirf hindurch.
+# irrweg w03_11_02: Der Spieler sucht einen Weg in die Kammer mit der Platte, weil eine gestopfte Lücke bisher immer ein Durchgang war. Diese sitzt zu hoch, und die Kammer hat keinen anderen Eingang.
+# gedanke w03_11_02: Du musst nicht hinein. Durch die offene Lücke siehst du in die Kammer: Wirf das zweite Echo hindurch, es fällt auf die Platte. Das dritte füllt die Pfütze vor der Tür.
+# strafe w03_11_02: Keine Sackgasse. Wer in die offene Pfütze tritt, stirbt.
+# art w03_11_02: umdeutung
+w03_11_03 | Den Schacht füllt kein Echo, denn sein Grund ist Papier: Stopf die Lücke unter dem Block, er fällt hinein und bleibt liegen.
+# irrweg w03_11_03: Der Spieler wirft sein Echo in den Schacht, um ihn aufzufüllen. Es bricht durch das Blatt am Grund und fällt in die Dornen; fällt der Block danach, geht er denselben Weg.
+# gedanke w03_11_03: Über dem Schacht steht ein Block auf einer Lücke. Gib ihr dein Echo: Der Block fällt bis auf das Blatt, und das trägt ihn. Über ihn steigst du hinüber. Das zweite Echo füllt die Pfütze.
+# strafe w03_11_03: Das Echo ist verloren und das Blatt gerissen: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
+# art w03_11_03: stoeren

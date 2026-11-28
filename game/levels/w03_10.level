@@ -1,5 +1,17 @@
 # name: Eselsohren
 # type: normal
-w03_10_01 | Das erste Echo reißt das Papier und füllt das Loch, erst das zweite ist deine Stufe.
-w03_10_02 | Der Block geht übers Papier, dein Echo nicht: schieb ihn bis auf die Platte unter dem Dach.
-w03_10_03 | Über das Papier bis auf die Platte: nass geschoben, bevor es trocknet und durchbricht.
+w03_10_01 | Der Block geht über das Blatt hinweg, statt hindurchzufallen: Reiß es auf, bevor du ihn schiebst.
+# irrweg w03_10_01: Der Spieler schiebt den Block auf das Blatt über der Platte, weil Papier den Block trägt und die Platte ein Gewicht will. Der Block steht dann auf dem Blatt an der Wand, und kein Echo kommt mehr an das Blatt heran.
+# gedanke w03_10_01: Erst muss das Blatt weg. Wirf dein Echo über die Schulter des Blocks darauf: Es bricht durch und füllt die Pfütze unter der Platte. Jetzt fällt der Block durch das Loch auf die Platte. Das zweite Echo füllt die Pfütze vor deinen Füßen.
+# strafe w03_10_01: Der Block auf dem Blatt lässt sich nicht mehr bewegen: Sackgasse. Wer vom Start nach rechts in die offene Pfütze tritt, stirbt.
+# art w03_10_01: reihenfolge
+w03_10_02 | Auf dem Blatt steht nur der Block, und auf dem Block deine Echos: ein Pfeiler bis an die Kante.
+# irrweg w03_10_02: Der Spieler wirft sein Echo in den Schacht, um ihn aufzufüllen, wie er es von jeder Grube kennt. Es bricht durch das Blatt am Grund und fällt in die Dornen; schiebt er den Block nach, fällt der durch dasselbe Loch.
+# gedanke w03_10_02: Das Blatt trägt den Block, und der Block trägt deine Echos. Schieb ihn in den Schacht, stell zwei Echos auf ihn und spring auf den Pfeiler. Von dort füllst du die erste Pfütze, und von drüben holst du ein Echo aus dem Pfeiler zurück für die zweite.
+# strafe w03_10_02: Das Echo ist verloren, das Blatt gerissen und der Block danach auch: Sackgasse. Wer vom Pfeiler oder vom Sims in eine offene Pfütze tritt, stirbt.
+# art w03_10_02: stuetze
+w03_10_03 | Der nasse Tritt auf dem Blatt hält zwei Züge: Was trocknen muss, wirfst du vorher, den Tritt zuletzt und vom Rand.
+# irrweg w03_10_03: Der Spieler wirft den Tritt vom Start aus voraus in die Grube, wie er es bei der nassen Stufe gelernt hat. Bis er am Rand steht, ist das Echo trocken, bricht durch das Blatt und fällt in die Dornen.
+# gedanke w03_10_03: Nass bleibt das Echo auf dem Blatt liegen, und nass trägt es dich von oben. Du hast genau zwei Züge: hinauf und hinüber. Drüben ist kein Platz zum Warten, also müssen Pfütze und Stufe vorher liegen: beide vom Rand aus werfen, dann erst den Tritt.
+# strafe w03_10_03: Das Echo ist verloren und das Blatt gerissen: Sackgasse. Wer drüben einen Schritt zurück macht, fällt durch das Loch in die Dornen.
+# art w03_10_03: zeit
