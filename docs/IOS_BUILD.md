@@ -55,7 +55,7 @@ Zertifikate, keine Geheimnisse im Repository.
 | Orientierung | Nur Hochformat, aus `project.godot` (`window/handheld/orientation=1`), für iPhone und iPad. |
 | Texturformat | ETC2/ASTC ist in `project.godot` schon an (auch Android braucht es). |
 | Team-ID | Platzhalter `ABCDE12345`. Godot verlangt eine, der unsignierte Build benutzt sie nicht. |
-| Mindestversion | iOS 14.0. |
+| Mindestversion | iOS 15.0. Das aktuelle Xcode baut nichts Älteres. Steht im Preset und als `IOS_MIN` in `codemagic.yaml`. |
 
 ## Geprüft und nicht geprüft
 

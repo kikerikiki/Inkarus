@@ -13,6 +13,9 @@ workflows:
         GODOT_VERSION: "4.6.1"
         GODOT_RELEASE: "4.6.1-stable"
         APP_NAME: "Inkarus"
+        # Muss zu application/min_ios_version im CI-Preset passen. Das aktuelle
+        # Xcode baut erst ab iOS 15.
+        IOS_MIN: "15.0"
     scripts:
       - name: Godot und Export-Templates laden
         script: |
@@ -63,6 +66,7 @@ workflows:
             CODE_SIGN_IDENTITY="" \
             CODE_SIGN_ENTITLEMENTS="" \
             DEVELOPMENT_TEAM="" \
+            IPHONEOS_DEPLOYMENT_TARGET="${IOS_MIN}" \
             build
 
       - name: .app in Payload/ zippen
