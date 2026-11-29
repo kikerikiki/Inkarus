@@ -29,7 +29,8 @@ for neg in ["neg1_walled_exit", "neg2_tower_budget", "neg3_door_no_plate",
     LEVEL_DIRS[neg] = os.path.join(ROOT, "tools", "solver", "negative", neg + ".txt")
 for par in ["par_wet", "par_ladder", "par_blocks", "par_takt", "par_rift_wind",
             "par_belt_magnet", "par_sand", "par_items", "par_eater",
-            "par_scale", "par_lamp", "par_drop", "par_wet_forever"]:
+            "par_scale", "par_lamp", "par_drop", "par_wet_forever",
+            "par_door_jam", "par_door_block"]:
     LEVEL_DIRS[par] = os.path.join(ROOT, "tools", "solver", "parity", par + ".txt")
 
 STEPS = 80

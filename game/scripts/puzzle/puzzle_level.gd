@@ -307,11 +307,17 @@ func play_anim(anim_name: String) -> void:
 			and player_sprite.animation != anim_name:
 		player_sprite.play(anim_name)
 
-## Die Quellgrafik schaut nach LINKS — Blick nach rechts (+1) heißt spiegeln.
+## Inky schaut in Richtung `dir` (+1 rechts, -1 links; 0 = bleibt). Wie
+## herum die Quellgrafik steht, weiß nur InkySprite.
 func set_facing(dir: int) -> void:
 	if dir != 0:
 		_facing = dir
-	player_sprite.scale.x = absf(player_sprite.scale.x) * -float(_facing)
+	InkySprite.face(player_sprite, _facing)
+
+## Wohin Inky gerade sichtbar schaut (+1 rechts, -1 links) — abgelesen am
+## Sprite, nicht an der Absicht. Nur lesend (Tests).
+func facing() -> int:
+	return InkySprite.facing_of(player_sprite)
 
 # ---------------------------------------------------------------- Räume
 
@@ -748,8 +754,13 @@ func _on_ink_changed(spent: int, budget: int) -> void:
 	var tw := anim.tween()
 	tw.set_parallel(true)
 	tw.tween_property(player_sprite, "modulate:a", _ink_alpha(), 0.15)
-	tw.tween_property(player_sprite, "scale:x",
-		absf(player_scale.y) * squeeze * -float(_facing), 0.15)
+	# Die Breite läuft über eine Methode, die bei jedem Schritt die AKTUELLE
+	# Blickrichtung nimmt: Ein fester Zielwert würde Inky zurückdrehen, wenn
+	# er sich während der 0.15 s umdreht (zurückholen, dann sofort loslaufen).
+	tw.tween_method(_set_squeeze, absf(player_sprite.scale.x) / absf(player_scale.x), squeeze, 0.15)
+
+func _set_squeeze(v: float) -> void:
+	player_sprite.scale.x = absf(player_scale.x) * v * InkySprite.scale_sign(_facing)
 
 ## Tintenreihe: Tropfen für die Echos, am Ende Inky selbst als kleiner Helm.
 ## Ist alles hergegeben, ist der Helm rot gestrichelt umrandet: Der nächste

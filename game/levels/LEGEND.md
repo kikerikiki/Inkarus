@@ -67,7 +67,7 @@ in `tools/solver/solver.py`. **Bei Regeländerungen beide anpassen und
 | `o` | Platzierungspunkt. Sobald mindestens ein `o` im Level ist, sind nur noch `o`-Zellen (und Pfützen) gültige Wurfziele |
 | `x` | tödliche Zelle (Radiergummi). Begehbar: hineinlaufen und hineinfallen tötet. Echos, die hineingeworfen werden oder hineinfallen, gehen verloren (Tinte bleibt verbraucht) |
 | `P`/`Q` | Druckplatte Gruppe 1/2. Gedrückt, solange Player, Statue, Block oder Boulder darauf steht. Kein direktes Wurfziel |
-| `D`/`F` | Tür Gruppe 1/2. Fest, solange keine Platte der Gruppe gedrückt ist. Über einer Tür gehört ein Rahmen, sonst ist sie übersteigbar |
+| `D`/`F` | Tür Gruppe 1/2. Fest, solange keine Platte der Gruppe gedrückt ist. Eine Tür schließt nie auf etwas: Steckt Inky, ein Echo (nass oder trocken), ein Block oder ein Brocken in der Türzelle, bleibt sie verklemmt offen, bis die Zelle frei ist (`door_open`). Ein nasses Echo, einen Block oder Brocken schiebt Inky aus der verklemmten Tür hinaus und steht dann selbst in ihr; ein trockenes Echo versperrt sie, bis man es zurückholt. Über einer Tür gehört ein Rahmen, sonst ist sie übersteigbar |
 | `~` | Pfütze. Für den Player tödlich (hineinlaufen oder hineinfallen). Geworfene/fallende Tinte füllt sie dauerhaft zu festem Boden (Budget bleibt verbraucht) |
 
 ## Nass und trocken (Header `wet: on`)

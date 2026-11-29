@@ -334,16 +334,32 @@ def is_solid(d: Level, w: W, cell):
         return not gear_open(d, w, cell)
     if ch == "V":
         return False  # Runde 6: betretbar; ohne Tinte loest sich Inky auf
-    dg = door_group(ch)
-    if dg >= 0:
-        if plate_pressed(d, w, dg):
-            return False
-        return w.player != cell
+    if door_group(ch) >= 0:
+        return not door_open(d, w, cell)
     if d.scale_l is not None:
         pl, pr = scale_pans(d, w)
         if cell == pl or cell == pr:
             return True
     return False
+
+
+def door_open(d: Level, w: W, cell):
+    """Tuer 'D'/'F' (Runde 6, Phase 5a): offen, solange eine Platte ihrer
+    Gruppe gedrueckt ist ODER etwas in der Tuerzelle steckt (Inky, Echo nass
+    oder trocken, Block, Brocken). Eine Tuer schliesst nie auf etwas: Sie
+    bleibt verklemmt offen, bis die Zelle frei ist, und faellt dann zu.
+    Dasselbe Prinzip wie beim Zahnrad (gear_open). Folgen: Inky geht aus
+    einer verklemmten Tuer nach beiden Seiten hinaus; schiebt er ein nasses
+    Echo, einen Block oder Brocken aus der Tuerzelle, steht er selbst darin
+    und haelt sie offen; ein trockenes Echo versperrt die offene Tuer, bis
+    man es zurueckholt. Die Darstellung zeichnet die Tuer nach DIESER
+    Funktion, nicht nach is_solid (das Objekt in der Zelle ist selbst fest)."""
+    dg = door_group(d.at(cell))
+    if dg < 0:
+        return False
+    if plate_pressed(d, w, dg):
+        return True
+    return cell == w.player or _obj_at(w, cell) is not None
 
 
 def plate_pressed(d: Level, w: W, group):

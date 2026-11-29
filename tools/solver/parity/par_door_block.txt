@@ -1,0 +1,7 @@
+# name: Paritaet Tuer verklemmt (Block)
+# par: 0
+# ink: 1
+##########
+###o######
+#SBP.D..E#
+##########

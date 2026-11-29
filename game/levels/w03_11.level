@@ -5,13 +5,13 @@ w03_11_01 | Zwei Böden unter dir, Lücke und Blatt: Schick erst dein Echo durch
 # gedanke w03_11_01: Das Blatt hält dich auf, ein Echo nicht. Tritt zur Seite, öffne die Lücke und wirf ein Echo durch das Loch: Es reißt das Blatt und füllt die Pfütze darunter. Erst jetzt springst du. Das dritte Echo füllt unten die zweite Pfütze.
 # strafe w03_11_01: Sackgasse auf dem Blatt im Schacht. Wer unten in die offene Pfütze tritt, stirbt.
 # art w03_11_01: reihenfolge
-w03_11_02 | Diese Lücke ist kein Durchgang, sondern ein Fenster: Öffne sie und wirf hindurch.
-# irrweg w03_11_02: Der Spieler sucht einen Weg in die Kammer mit der Platte, weil eine gestopfte Lücke bisher immer ein Durchgang war. Diese sitzt zu hoch, und die Kammer hat keinen anderen Eingang.
-# gedanke w03_11_02: Du musst nicht hinein. Durch die offene Lücke siehst du in die Kammer: Wirf das zweite Echo hindurch, es fällt auf die Platte. Das dritte füllt die Pfütze vor der Tür.
-# strafe w03_11_02: Keine Sackgasse. Wer in die offene Pfütze tritt, stirbt.
-# art w03_11_02: umdeutung
-w03_11_03 | Den Schacht füllt kein Echo, denn sein Grund ist Papier: Stopf die Lücke unter dem Block, er fällt hinein und bleibt liegen.
-# irrweg w03_11_03: Der Spieler wirft sein Echo in den Schacht, um ihn aufzufüllen. Es bricht durch das Blatt am Grund und fällt in die Dornen; fällt der Block danach, geht er denselben Weg.
-# gedanke w03_11_03: Über dem Schacht steht ein Block auf einer Lücke. Gib ihr dein Echo: Der Block fällt bis auf das Blatt, und das trägt ihn. Über ihn steigst du hinüber. Das zweite Echo füllt die Pfütze.
-# strafe w03_11_03: Das Echo ist verloren und das Blatt gerissen: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
-# art w03_11_03: stoeren
+w03_11_02 | Durch den Riss kommt dein Echo nicht in die Lücke: Geh selbst, du landest auf ihr, und wirf es dir unter die Füße.
+# irrweg w03_11_02: Der Spieler wirft sein Echo in den Riss, weil der andere Riss über der Lücke hängt und er in Welt 1 gelernt hat, seine Tinte durch den Riss vorauszuschicken. Das Echo fällt drüben auf die Lücke und bleibt auf ihr liegen: Es steckt im anderen Riss, und der Riss ist zu.
+# gedanke w03_11_02: Die Lücke nimmt nur einen Wurf, den du selbst auf sie richtest, nicht, was auf sie fällt. Geh durch den Riss: Du stehst drüben auf der Lücke. Wirf ihr das Echo unter deine Füße, dann fällst du durch sie hinunter. Die beiden anderen hängst du unten an die Flecken über den Dornen.
+# strafe w03_11_02: Das Echo im Riss holt niemand zurück, die Kammer ist zugemauert: Sackgasse am Start. Wer unten ohne Brücke in die Grube tritt, fällt in die Dornen, und ein Wurf in die Dornen ist verloren.
+# art w03_11_02: sicherer_weg_falsch
+w03_11_03 | Ein Echo, drei Aufgaben: erst der Stöpsel im Riss, dann das Gewicht auf der Platte, zuletzt deine Brücke.
+# irrweg w03_11_03: Der Spieler tritt in den Riss vor seiner Nase, weil ein Riss bisher der Weg war und er eben gelernt hat, selbst zu gehen. Er steht drüben in der Kammer auf der Lücke. Stopft er sie, fällt er durch den Schacht auf die Platte in der Grube: Die Falltür geht auf, aber er sitzt unten fest.
+# gedanke w03_11_03: Diesmal soll der Riss zu sein. Wirf dein Echo hinein: Es liegt drüben auf der Lücke und verstopft ihn, und du gehst über den Riss hinweg. Von der Falltür aus triffst du die Lücke über die Dornen: Sie lässt dein Echo auf die Platte fallen, und die Falltür öffnet sich unter dir. Unten holst du es vom Grubenrand zurück, denn eines allein reicht nicht für Pfütze und Fleck.
+# strafe w03_11_03: Sackgasse in der Kammer oder in der Grube. Wer oben in die Dornen tritt oder unten in die offene Pfütze, stirbt; ein Wurf in die Dornen ist verloren, und dann fehlt unten ein Echo.
+# art w03_11_03: umdeutung

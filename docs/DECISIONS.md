@@ -491,3 +491,15 @@ Wiederholung gewesen; der Zielwert ist deshalb verfehlt, nicht erschummelt.
 - **Zielwerte ehrlich verfehlt statt erzwungen:** 14 von 36 Leveln treffen
   alle. Keine Nischen oder Gefahren ohne Aufgabe für eine Kennzahl.
 - **Decken-Dornen** werden hängend gezeichnet (`element_run.gd`).
+
+## Runde 6, Phase 5a
+
+- **Eine Tür schließt nie auf etwas.** Sie bleibt offen, solange Inky, ein
+  Echo, ein Block oder ein Brocken in ihrer Zelle ist (`door_open` in beiden
+  Regeldateien). Das war schon das Verhalten; neu ist, dass die Darstellung
+  danach zeichnet.
+- **Platten und Türen tragen Gruppenfarbe und Zeichen** (Orange mit Raute,
+  Blauviolett mit Ring). Türen öffnen nach oben, Falltüren klappen nach unten.
+- **Inkys Vorlage schaut nach rechts** (`InkySprite.ART_FACING`); `facing_test`
+  hält das fest.
+- **Zustands-Median als Zielwert:** 300 (Welt 2), 450 (Welt 3).

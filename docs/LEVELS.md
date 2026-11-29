@@ -386,10 +386,10 @@ Tropfen: Raum 1 (kostet 8 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Zwei Böden unter dir, Lücke und Blatt: Schick erst dein Echo durch beide, dann spring. | 3 | 9 | mehrfach, papier, pfuetze, zahnluecke |
-| 2 | Diese Lücke ist kein Durchgang, sondern ein Fenster: Öffne sie und wirf hindurch. | 3 | 9 | mehrfach, pfuetze, platte, zahnluecke |
-| 3 | Den Schacht füllt kein Echo, denn sein Grund ist Papier: Stopf die Lücke unter dem Block, er fällt hinein und bleibt liegen. | 2 | 8 | block, mehrfach, papier, pfuetze, spikes, zahnluecke |
+| 2 | Durch den Riss kommt dein Echo nicht in die Lücke: Geh selbst, du landest auf ihr, und wirf es dir unter die Füße. | 3 | 13 | kaffee, mehrfach, rift, spikes, zahnluecke |
+| 3 | Ein Echo, drei Aufgaben: erst der Stöpsel im Riss, dann das Gewicht auf der Platte, zuletzt deine Brücke. | 3 | 15 | kaffee, mehrfach, pfuetze, platte, rift, saugen, spikes, zahnluecke |
 
-Tropfen: Raum 2 (kostet 6 Aktionen mehr).
+Tropfen: Raum 2 (kostet 2 Aktionen mehr).
 
 ### w03_12 — Abgabetermin (Abschlusslevel)
 

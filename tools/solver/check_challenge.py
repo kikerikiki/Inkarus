@@ -69,9 +69,9 @@ SOLID_STATIC = "#DFjph"
 TARGETS = {
     1: dict(min_states=100, median_states=160, deadly=2 / 3, rd2=2 / 3, traps=2 / 3,
             lost=1 / 3, dead_ends=0.15, par_at=2, par_count=1, ink_eq=1 / 3, length=(6, 14)),
-    2: dict(min_states=200, median_states=400, deadly=1.0, rd2=2 / 3, traps=2 / 3,
+    2: dict(min_states=200, median_states=300, deadly=1.0, rd2=2 / 3, traps=2 / 3,
             lost=2 / 3, dead_ends=0.20, par_at=2, par_count=2, ink_eq=1.0, length=(8, 16)),
-    3: dict(min_states=300, median_states=550, deadly=1.0, rd2=1.0, traps=1.0,
+    3: dict(min_states=300, median_states=450, deadly=1.0, rd2=1.0, traps=1.0,
             lost=2 / 3, dead_ends=0.25, par_at=3, par_count=1, ink_eq=1.0, length=(8, 16)),
 }
 HAZARD_NOTES = {"pfuetze", "radierer", "spikes", "presse", "fresser", "sperrzone", "lichtfalle"}

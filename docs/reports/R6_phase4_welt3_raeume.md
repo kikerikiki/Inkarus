@@ -666,7 +666,7 @@ Zustände 447 / 433 / 1222 (Median 447), Sackgassen-Anteil Median 0.45.
 
 ## w03_11 „Lochzange“ (normal)
 
-Zustände 304 / 266 / 112 (Median 266), Sackgassen-Anteil Median 0.15.
+Zustände 304 / 329 / 323 (Median 323), Sackgassen-Anteil Median 0.48.
 
 ### w03_11_01
 
@@ -693,41 +693,44 @@ Zustände 304 / 266 / 112 (Median 266), Sackgassen-Anteil Median 0.15.
 
 ```
 ##########
-###*...j.#
-#ED..S.#P#
-###~######
+#S..R##R##
+#######j##
+#######.##
+#*......##
+E..cc...##
+###^^#####
 ##########
 ```
 
-- **Idee:** Diese Lücke ist kein Durchgang, sondern ein Fenster: Öffne sie und wirf hindurch.
-- **Irrweg:** Der Spieler sucht einen Weg in die Kammer mit der Platte, weil eine gestopfte Lücke bisher immer ein Durchgang war. Diese sitzt zu hoch, und die Kammer hat keinen anderen Eingang.
-- **Gedanke:** Du musst nicht hinein. Durch die offene Lücke siehst du in die Kammer: Wirf das zweite Echo hindurch, es fällt auf die Platte. Das dritte füllt die Pfütze vor der Tür.
-- **Strafe:** Keine Sackgasse. Wer in die offene Pfütze tritt, stirbt.
-- **Art:** umdeutung
-- **Kennzahlen:** 10x5, par 3, ink 3, Länge 9, Minimallösungen 1, Zustände 266, tödliche Schritte 39, route_danger 1, Sackgassen 0.00, verlorene Tinte 0, Falle (`trap: 3,3`): nein, Mechaniken: pfuetze, platte, zahnluecke
-- **Lösung:** `R T7,1 T8,1 L L T3,1 L L L`
+- **Idee:** Durch den Riss kommt dein Echo nicht in die Lücke: Geh selbst, du landest auf ihr, und wirf es dir unter die Füße.
+- **Irrweg:** Der Spieler wirft sein Echo in den Riss, weil der andere Riss über der Lücke hängt und er in Welt 1 gelernt hat, seine Tinte durch den Riss vorauszuschicken. Das Echo fällt drüben auf die Lücke und bleibt auf ihr liegen: Es steckt im anderen Riss, und der Riss ist zu.
+- **Gedanke:** Die Lücke nimmt nur einen Wurf, den du selbst auf sie richtest, nicht, was auf sie fällt. Geh durch den Riss: Du stehst drüben auf der Lücke. Wirf ihr das Echo unter deine Füße, dann fällst du durch sie hinunter. Die beiden anderen hängst du unten an die Flecken über den Dornen.
+- **Strafe:** Das Echo im Riss holt niemand zurück, die Kammer ist zugemauert: Sackgasse am Start. Wer unten ohne Brücke in die Grube tritt, fällt in die Dornen, und ein Wurf in die Dornen ist verloren.
+- **Art:** sicherer_weg_falsch
+- **Kennzahlen:** 10x8, par 3, ink 3, Länge 13, Minimallösungen 1, Zustände 329, tödliche Schritte 114, route_danger 2, Sackgassen 0.48, verlorene Tinte 40, Falle (`trap: 4,1`): unloesbar, Mechaniken: kaffee, rift, spikes, zahnluecke
+- **Lösung:** `R R R T7,2 L L T3,4 T4,4 L L L L L`
 
 ### w03_11_03
 
 ```
 ##########
-####B#####
-####j#####
-#.S.....E#
-####.#~###
-####.#####
-####p#####
-####^#####
+#######R##
+#SR..^^j##
+####D##.##
+#.......##
+#E.c....##
+##~^###.##
+#######P##
 ##########
 ```
 
-- **Idee:** Den Schacht füllt kein Echo, denn sein Grund ist Papier: Stopf die Lücke unter dem Block, er fällt hinein und bleibt liegen.
-- **Irrweg:** Der Spieler wirft sein Echo in den Schacht, um ihn aufzufüllen. Es bricht durch das Blatt am Grund und fällt in die Dornen; fällt der Block danach, geht er denselben Weg.
-- **Gedanke:** Über dem Schacht steht ein Block auf einer Lücke. Gib ihr dein Echo: Der Block fällt bis auf das Blatt, und das trägt ihn. Über ihn steigst du hinüber. Das zweite Echo füllt die Pfütze.
-- **Strafe:** Das Echo ist verloren und das Blatt gerissen: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
-- **Art:** stoeren
-- **Kennzahlen:** 10x9, par 2, ink 2, Länge 8, Minimallösungen 1, Zustände 112, tödliche Schritte 13, route_danger 1, Sackgassen 0.34, verlorene Tinte 5, Falle (`trap: 4,3`): unloesbar, Mechaniken: block, papier, pfuetze, spikes, zahnluecke
-- **Lösung:** `R T4,2 R R T6,3 R R R`
+- **Idee:** Ein Echo, drei Aufgaben: erst der Stöpsel im Riss, dann das Gewicht auf der Platte, zuletzt deine Brücke.
+- **Irrweg:** Der Spieler tritt in den Riss vor seiner Nase, weil ein Riss bisher der Weg war und er eben gelernt hat, selbst zu gehen. Er steht drüben in der Kammer auf der Lücke. Stopft er sie, fällt er durch den Schacht auf die Platte in der Grube: Die Falltür geht auf, aber er sitzt unten fest.
+- **Gedanke:** Diesmal soll der Riss zu sein. Wirf dein Echo hinein: Es liegt drüben auf der Lücke und verstopft ihn, und du gehst über den Riss hinweg. Von der Falltür aus triffst du die Lücke über die Dornen: Sie lässt dein Echo auf die Platte fallen, und die Falltür öffnet sich unter dir. Unten holst du es vom Grubenrand zurück, denn eines allein reicht nicht für Pfütze und Fleck.
+- **Strafe:** Sackgasse in der Kammer oder in der Grube. Wer oben in die Dornen tritt oder unten in die offene Pfütze, stirbt; ein Wurf in die Dornen ist verloren, und dann fehlt unten ein Echo.
+- **Art:** umdeutung
+- **Kennzahlen:** 10x9, par 3, ink 3, Länge 15, Minimallösungen 1, Zustände 323, tödliche Schritte 83, route_danger 3, Sackgassen 0.59, verlorene Tinte 49, Falle (`trap: m2,2`): unloesbar, Mechaniken: kaffee, pfuetze, platte, rift, spikes, zahnluecke
+- **Lösung:** `T2,2 R R R T7,2 R R T3,5 S7,7 L L L T2,4 L L`
 
 ## w03_12 „Abgabetermin“ (boss)
 

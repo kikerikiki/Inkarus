@@ -1,0 +1,9 @@
+# name: Paritaet Tuer verklemmt (nass)
+# par: 0
+# ink: 2
+# wet: on
+# wet_actions: 4
+########
+##.o####
+#SP.D.E#
+########

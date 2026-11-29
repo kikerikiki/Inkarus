@@ -136,6 +136,24 @@ static func gear_open(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> 
 		return true
 	return s.tick % 2 == 0
 
+## Tür 'D'/'F' (Runde 6, Phase 5a): offen, solange eine Platte ihrer Gruppe
+## gedrückt ist ODER etwas in der Türzelle steckt (Inky, Echo nass oder
+## trocken, Block, Brocken). Eine Tür schließt nie auf etwas: Sie bleibt
+## verklemmt offen, bis die Zelle frei ist, und fällt dann zu. Dasselbe
+## Prinzip wie beim Zahnrad (gear_open). Folgen: Inky geht aus einer
+## verklemmten Tür nach beiden Seiten hinaus; schiebt er ein nasses Echo,
+## einen Block oder Brocken aus der Türzelle, steht er selbst darin und hält
+## sie offen; ein trockenes Echo versperrt die offene Tür, bis man es
+## zurückholt. Die Darstellung zeichnet die Tür nach DIESER Funktion, nicht
+## nach is_solid (das Objekt in der Zelle ist selbst fest).
+static func door_open(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> bool:
+	var dg := _door_group(data.at(cell))
+	if dg < 0:
+		return false
+	if plate_pressed(data, s, dg):
+		return true
+	return s.player == cell or obj_at(s, cell) != ""
+
 ## Fest im Sinne von: blockiert Bewegung, Sichtlinie und trägt Gewicht.
 static func is_solid(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> bool:
 	var ch := data.at(cell)
@@ -159,11 +177,8 @@ static func is_solid(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> b
 		return not gear_open(data, s, cell)
 	if ch == "V":
 		return false  # Runde 6: betretbar; ohne Tinte löst sich Inky auf
-	var dg := _door_group(ch)
-	if dg >= 0:
-		if plate_pressed(data, s, dg):
-			return false
-		return s.player != cell
+	if _door_group(ch) >= 0:
+		return not door_open(data, s, cell)
 	var pans := scale_pans(data, s)
 	if not pans.is_empty() and (cell == pans[0] or cell == pans[1]):
 		return true

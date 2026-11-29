@@ -128,6 +128,7 @@ func play(events: Array) -> Dictionary:
 				scene.sync_board()
 				await _wait(0.25)
 			"suck":
+				scene.current_room().take_echo(e["from"])
 				await _suck(e["from"])
 				if my_run != run_id:
 					return {}

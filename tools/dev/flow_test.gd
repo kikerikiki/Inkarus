@@ -234,6 +234,14 @@ func _pass() -> void:
 	await process_frame
 	check(map.is_walking(), "Tipp auf ein anderes Level: Inky läuft")
 	var mid: Vector2 = map.inky.position
+	# Auf der Karte schaut Inky, wohin er läuft (Runde 6, Phase 5a).
+	await process_frame
+	await process_frame
+	var walk_dx: float = map.canvas.stand_point("w01_01").x - mid.x
+	if absf(walk_dx) > 1.0:
+		var inky_cls: GDScript = load("res://scripts/ui/inky_sprite.gd")
+		check(inky_cls.facing_of(map.inky) == signi(int(walk_dx)),
+			"Auf der Karte schaut Inky in Laufrichtung (dx %.0f)" % walk_dx)
 	await wait(0.6)
 	check(map.current_id == "w01_01" and not map.is_walking() and map.inky.position != mid,
 		"Inky ist angekommen")

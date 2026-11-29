@@ -31,6 +31,8 @@ const LEVELS := [
 	"res://../tools/solver/parity/par_lamp.txt",
 	"res://../tools/solver/parity/par_drop.txt",
 	"res://../tools/solver/parity/par_wet_forever.txt",
+	"res://../tools/solver/parity/par_door_jam.txt",
+	"res://../tools/solver/parity/par_door_block.txt",
 ]
 const STEPS := 80
 

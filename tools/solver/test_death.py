@@ -228,5 +228,97 @@ dots = lvl("""
 """, ink=2)
 check("- Punkte-Regel: mit 'o' im Raum ist 'x' kein Ziel", run(dots, [("t", (3, 1))]) is None)
 
+# ------------------------------------------------------------------ T
+# Runde 6, Phase 5a: Eine Tuer schliesst nie auf etwas (solver.door_open).
+print("T: eine Tuer bleibt verklemmt offen, solange etwas in ihr steckt")
+
+
+def door_open_at(d, s, cell):
+    return solver.door_open(d, solver.W(s), cell)
+
+
+def with_obj(s, index, cell, value=None):
+    """Zustand mit einem zusaetzlichen Objekt (1 Statue, 4 Block, 5 Brocken)."""
+    t = list(s)
+    t[index] = frozenset(set(t[index]) | {cell if value is None else (cell, value)})
+    return tuple(t)
+
+
+WETROOM = "# wet: on\n# wet_actions: 4\n"
+door = lvl("""
+#########
+#S.P.D.E#
+#########
+""", extra=WETROOM)
+DOOR = (5, 1)
+s = run(door, [R, R])
+check("- Platte gedrueckt: Tuer offen", door_open_at(door, s, DOOR))
+check("- Platte verlassen, Tuerzelle leer: Tuer zu und fest",
+      not door_open_at(door, run(door, [R, R, R]), DOOR)
+      and run(door, [R, R, R, R]) is None)
+s = run(door, [R, R, ("t", (4, 1)), R])
+check("+ nasses Echo von der Platte aus in die Tuer geschoben: die Tuer bleibt offen",
+      s is not None and DOOR in dict(s[2]) and s[PLAYER] == (4, 1)
+      and door_open_at(door, s, DOOR))
+s2 = run(door, [R, R, ("t", (4, 1)), R, R])
+check("+ das Echo laesst sich aus der verklemmten Tuer schieben, Inky steht dann in ihr",
+      s2 is not None and s2[PLAYER] == DOOR and (6, 1) in dict(s2[2])
+      and door_open_at(door, s2, DOOR))
+s3 = run(door, [R, R, ("t", (4, 1)), R, R, L])
+check("- Inky geht aus der Tuer zurueck: Zelle frei, Tuer faellt zu",
+      s3 is not None and not door_open_at(door, s3, DOOR)
+      and solver.apply_move(door, s3, 1) is None)
+s = run(door, [R, R, ("t", (5, 1)), R])
+check("+ nasses Echo direkt in die offene Tuer geworfen: verklemmt sie genauso",
+      s is not None and door_open_at(door, s, DOOR)
+      and solver.apply_move(door, s, 1) is not None)
+s4 = run(door, [R, R, ("t", (5, 1)), R, ("s", (5, 1))])
+check("- Echo aus der Tuer zurueckgeholt: Tuer faellt zu",
+      s4 is not None and not door_open_at(door, s4, DOOR)
+      and solver.apply_move(door, s4, 1) is None)
+dry = lvl("""
+#########
+#S.P.D.E#
+#########
+""", extra="# wet: on\n# wet_actions: 1\n")
+s = run(dry, [R, R, ("t", (5, 1)), R])
+check("- getrocknetes Echo in der Tuer: Tuer offen, aber das Echo versperrt sie (nicht schiebbar)",
+      s is not None and DOOR in s[STATUES] and door_open_at(dry, s, DOOR)
+      and solver.is_solid(dry, solver.W(s), DOOR)
+      and solver.apply_move(dry, s, 1) is None)
+check("- eine geschlossene Tuer ist kein Schiebeziel: nichts geht in sie hinein",
+      run(lvl("""
+##########
+#S.P..D.E#
+##########
+""", extra=WETROOM), [R, R, R, ("t", (5, 1)), R]) is None)
+plain = lvl("""
+#########
+#S.P.D.E#
+#########
+""")
+base = run(plain, [R, R, R])  # Inky auf (4,1), Platte frei
+for index, word in ((4, "Block"), (5, "Brocken")):
+    s = with_obj(base, index, DOOR)
+    n = solver.apply_move(plain, s, 1)
+    check(f"+ {word} in der Tuerzelle haelt sie offen und laesst sich hinausschieben; Inky folgt",
+          door_open_at(plain, s, DOOR) and n is not None and n[PLAYER] == DOOR
+          and DOOR not in n[index])
+s = with_obj(base, 1, DOOR)
+check("- trockenes Echo in der Tuerzelle: offen gezeichnet, fuer Inky versperrt",
+      door_open_at(plain, s, DOOR) and solver.apply_move(plain, s, 1) is None)
+blockroom = lvl("""
+##########
+#SBP.D..E#
+##########
+""")
+s = run(blockroom, [R, R, R, R])
+check("+ Block ueber die Platte in die Tuer geschoben und hindurch: gueltig",
+      s is not None and s[PLAYER] == DOOR and (6, 1) in s[4])
+check("- ohne etwas in der Tuerzelle fuehrt kein Weg hindurch (Raum ohne Block unloesbar)",
+      solver.bfs(plain, 1)[0] is None)
+check("+ Raum mit nasser Tinte ist nur ueber die verklemmte Tuer loesbar (8 Aktionen)",
+      solver.bfs(door, 1)[0] == 8)
+
 print(f"== {fails} Fehler ==")
 sys.exit(1 if fails else 0)

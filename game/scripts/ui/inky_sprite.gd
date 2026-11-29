@@ -52,10 +52,30 @@ static func build(height: float, skin_id: String = "") -> AnimatedSprite2D:
 	spr.play("idle")
 	return spr
 
-## Die Quellgrafik schaut nach LINKS — Blick nach rechts heißt spiegeln.
+## Blickrichtung der Quellgrafik: Alle Strips (idle, run, jump, fall, land,
+## death) zeigen Inky nach RECHTS — Auge, Kapuzenspitze und Füße weisen nach
+## rechts. Die EINE Stelle, an der das steht: Level, Karte und Menüs rechnen
+## nur über `face`/`facing_of`. (Bis Runde 6 stand hier „schaut nach links“,
+## und Inky lief rückwärts.) tools/dev/facing_test.gd misst die Richtung an den Pixeln
+## des Strips nach.
+const ART_FACING := 1
+
+## Vorzeichen für scale.x, damit die Figur in Richtung `dir` (+1 rechts,
+## -1 links) schaut.
+static func scale_sign(dir: int) -> float:
+	return float(dir * ART_FACING)
+
 static func face(spr: AnimatedSprite2D, dir: int) -> void:
 	if dir != 0:
-		spr.scale.x = absf(spr.scale.x) * -float(dir)
+		spr.scale.x = absf(spr.scale.x) * scale_sign(dir)
+
+## Wohin die Figur gerade sichtbar schaut (+1 rechts, -1 links), abgelesen
+## an der tatsächlichen Spiegelung des Sprites.
+static func facing_of(spr: AnimatedSprite2D) -> int:
+	var sx := -1 if spr.scale.x < 0.0 else 1
+	if spr.flip_h:
+		sx = -sx
+	return sx * ART_FACING
 
 static func play(spr: AnimatedSprite2D, anim: String) -> void:
 	if spr.sprite_frames.has_animation(anim) and spr.animation != anim:

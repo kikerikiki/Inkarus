@@ -42,6 +42,8 @@ static func fit_zoom(cols: int, rows: int, view: Vector2) -> float:
 var _elements: Array[Dictionary] = []
 var _puddles: Dictionary = {}   # Vector2i -> PuddleCell
 var _doors: Dictionary = {}     # Vector2i -> DoorCell
+var _plates: Dictionary = {}    # Vector2i -> PlateCell
+var wind_layer: WindLayer
 var _mechs: Dictionary = {}     # Vector2i -> MechCell
 var point_cells: Array[Vector2i] = []
 # Objekt-Nodes (Statuen/nasse Echos/Blöcke/Boulder): "kind:cell" -> Node2D
@@ -64,6 +66,11 @@ func setup(p_scene: PuzzleLevelScene, p_index: int, p_data: PuzzleLevelData,
 	wall_painter.setup(data, grid, theme_res)
 	_build_elements()
 	_build_trace()
+	if data.wind != 0:
+		wind_layer = WindLayer.new()
+		wind_layer.name = "Wind"
+		add_child(wind_layer)
+		wind_layer.setup(self)
 	board = Board.new()
 	board.scene = scene
 	board.room = self
@@ -167,7 +174,10 @@ func _build_elements() -> void:
 					puddle.setup(cell, grid.cell_top_left(cell), theme_res)
 					_puddles[cell] = puddle
 				"P", "Q":
-					_add_element(holder, cell, "plate", theme_res.plate_idle)
+					var plate := PlateCell.new()
+					holder.add_child(plate)
+					plate.setup(cell, grid.cell_top_left(cell), theme_res, data)
+					_plates[cell] = plate
 				"D", "F":
 					var door := DoorCell.new()
 					holder.add_child(door)
@@ -320,11 +330,6 @@ func _fit_element(spr: Sprite2D, tex: Texture2D, kind: String, cell: Vector2i) -
 			spr.scale = Vector2(sc, sc)
 			spr.position = center + Vector2(0, cs * 0.5 - ts.y * sc * 0.5 - 2.0)
 			spr.modulate = theme_res.deadly_modulate
-		"plate":
-			# flach am Zellboden
-			var sc := cs * 0.98 / ts.x
-			spr.scale = Vector2(sc, sc * 1.6)
-			spr.position = center + Vector2(0, cs * 0.5 - ts.y * sc * 0.8)
 		_:
 			var sc := cs / maxf(ts.x, ts.y)
 			spr.scale = Vector2(sc, sc)
@@ -352,19 +357,17 @@ func refresh_elements(state: PuzzleState) -> void:
 			run.refresh(state)
 	if state == null:
 		return
-	for e in _elements:
-		var cell: Vector2i = e["cell"]
-		var spr: Sprite2D = e["sprite"]
-		if e["kind"] == "plate":
-			var group := 0 if data.at(cell) == "P" else 1
-			var pressed := PuzzleRules.plate_pressed(data, state, group)
-			var tex := theme_res.plate_pressed if pressed else theme_res.plate_idle
-			if spr.texture != tex:
-				_fit_element(spr, tex, "plate", cell)
+	# Eine Platte zeigt "gedrückt", wenn ihre Gruppe laut Regeln gedrückt ist
+	# UND auf genau dieser Platte etwas Drückendes steht (wie
+	# PuzzleRules.plate_pressed: Player, Statue, Block, Brocken).
+	for cell: Vector2i in _plates:
+		var plate: PlateCell = _plates[cell]
+		var here := state.player == cell or state.statues.has(cell) 			or state.blocks.has(cell) or state.boulders.has(cell)
+		plate.set_pressed(here and PuzzleRules.plate_pressed(data, state, plate.group))
 	for cell: Vector2i in _puddles:
 		(_puddles[cell] as PuddleCell).set_filled(state.filled.has(cell))
 	for cell: Vector2i in _doors:
-		(_doors[cell] as DoorCell).set_solid(PuzzleRules.is_solid(data, state, cell))
+		(_doors[cell] as DoorCell).set_solid(not _door_open(state, cell))
 	for cell: Vector2i in _mechs:
 		(_mechs[cell] as MechCell).refresh(state)
 	if drop_node != null:
@@ -374,8 +377,31 @@ func refresh_elements(state: PuzzleState) -> void:
 			or not PuzzleRules.pathfind(data, state, data.exit_cell).is_empty()
 		exit_node.set_reachable(reachable)
 
+## Ob eine Tür offen gezeichnet wird. Die Regeln haben dafür (Runde 6, Phase
+## 5a) eine eigene Funktion `PuzzleRules.door_open`: Eine Tür, in der etwas
+## steckt, ist verklemmt offen, obwohl die Zelle durch das Objekt fest ist.
+## Gibt es die Funktion nicht, gilt wie bisher is_solid.
+static var _door_open_known := -1
+
+func _door_open(state: PuzzleState, cell: Vector2i) -> bool:
+	if _door_open_known < 0:
+		_door_open_known = 0
+		for m: Dictionary in (PuzzleRules as Script).get_script_method_list():
+			if m["name"] == "door_open":
+				_door_open_known = 1
+	if _door_open_known == 1:
+		return bool((PuzzleRules as Script).call("door_open", data, state, cell))
+	return not PuzzleRules.is_solid(data, state, cell)
+
 func puddle_at(cell: Vector2i) -> PuddleCell:
 	return _puddles.get(cell)
+
+## Für Tests und Dev-Bilder: die gezeichnete Tür/Platte einer Zelle.
+func door_at(cell: Vector2i) -> DoorCell:
+	return _doors.get(cell)
+
+func plate_at(cell: Vector2i) -> PlateCell:
+	return _plates.get(cell)
 
 ## Alle dynamischen Nodes sofort weg (Reset, Undo).
 func clear_objects() -> void:
@@ -411,6 +437,8 @@ func sync_objects(state: PuzzleState, animate: bool = true) -> void:
 		desired["b:%s" % cell] = [cell, "b"]
 	for cell: Vector2i in state.boulders:
 		desired["o:%s" % cell] = [cell, "o"]
+	if animate:
+		_move_objects(desired)
 	for key: String in _obj_nodes.keys():
 		if not desired.has(key):
 			var n: Node2D = _obj_nodes[key]
@@ -428,6 +456,7 @@ func sync_objects(state: PuzzleState, animate: bool = true) -> void:
 		var kind: String = desired[key][1]
 		var n := _make_object_node(kind)
 		n.position = grid.cell_center(cell)
+		n.set_meta("cell", cell)
 		_objects.add_child(n)
 		_obj_nodes[key] = n
 		if animate:
@@ -462,6 +491,66 @@ func sync_objects(state: PuzzleState, animate: bool = true) -> void:
 			else:
 				node.position = target
 		node.scale.x = absf(node.scale.x) * float(e[1])
+
+## Block und Brocken BEWEGEN sich (Runde 6, Phase 5a): Verschwindet einer an
+## seiner Zelle und steht ein gleicher weiter unten oder daneben neu im
+## Zustand, ist es derselbe — sein Node rutscht und fällt dorthin, statt oben
+## auszublenden und unten aufzutauchen (vorher standen kurz zwei Blöcke im
+## Schacht, einer davon mitten durch das Echo). Reine Darstellung: Das Ziel
+## ist immer die Zelle aus dem Regelzustand.
+func _move_objects(desired: Dictionary) -> void:
+	for key: String in _obj_nodes.keys():
+		if desired.has(key):
+			continue
+		var kind := key.substr(0, 1)
+		if kind != "b" and kind != "o":
+			continue
+		var n: Node2D = _obj_nodes[key]
+		var from: Vector2i = n.get_meta("cell", Vector2i(-1, -1))
+		var best := ""
+		var best_cost := 999
+		for dk: String in desired:
+			if _obj_nodes.has(dk) or desired[dk][1] != kind:
+				continue
+			var to: Vector2i = desired[dk][0]
+			if to.y < from.y:
+				continue
+			var cost := absi(to.x - from.x) + (to.y - from.y)
+			if cost < best_cost:
+				best_cost = cost
+				best = dk
+		if best == "":
+			continue
+		var dest: Vector2i = desired[best][0]
+		_obj_nodes.erase(key)
+		_obj_nodes[best] = n
+		n.set_meta("cell", dest)
+		if n.has_meta("move"):
+			var old: Tween = n.get_meta("move")
+			if old != null and old.is_valid():
+				old.kill()
+		var tw := n.create_tween()
+		n.set_meta("move", tw)
+		var dx := absi(dest.x - from.x)
+		var dy := dest.y - from.y
+		if dx > 0:
+			tw.tween_property(n, "position:x", grid.cell_center(dest).x, clampf(0.05 * float(dx), 0.05, 0.2))
+		if dy > 0:
+			tw.tween_property(n, "position:y", grid.cell_center(dest).y, clampf(0.05 * float(dy), 0.06, 0.28)) 				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(n, "position", grid.cell_center(dest), 0.0)
+
+## Ein Echo wird zurückgeholt: Seine Figur zieht sich sofort zusammen, während
+## die Tinte zu Inky strömt — was auf ihm lag, fällt danach durch freie Luft.
+func take_echo(cell: Vector2i) -> void:
+	for kind: String in ["s", "w"]:
+		var key := "%s:%s" % [kind, cell]
+		if _obj_nodes.has(key):
+			var n: Node2D = _obj_nodes[key]
+			_obj_nodes.erase(key)
+			var tw := n.create_tween().set_parallel(true)
+			tw.tween_property(n, "scale", Vector2(0.3, 0.3), 0.1)
+			tw.tween_property(n, "modulate:a", 0.0, 0.1)
+			tw.chain().tween_callback(n.queue_free)
 
 ## Aufsetzen: Das Echo staucht kurz und federt nach (E3). Der Drehpunkt
 ## liegt am Zellboden, damit es nicht in den Boden sinkt.
