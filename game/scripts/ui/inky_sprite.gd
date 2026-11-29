@@ -5,6 +5,10 @@ extends RefCounted
 ## Strips des gewählten Skins — in dessen Farbe. Die Level-Szene hat ihren
 ## eigenen Aufbau (dort hängt die Idle-Rückkehr an der Szene).
 
+## Beschädigte Bilder der Vorlage, die übersprungen werden. land 0 zeigt nur
+## ein Fragment am oberen Rand (docs/ART_INVENTORY.md, „Fehlt“).
+const SKIP_FRAMES := {"land": [0]}
+
 ## `height`: Höhe der FIGUR in Pixeln. `skin_id` leer = gewählter Skin.
 static func build(height: float, skin_id: String = "") -> AnimatedSprite2D:
 	var spr := AnimatedSprite2D.new()
@@ -30,6 +34,8 @@ static func build(height: float, skin_id: String = "") -> AnimatedSprite2D:
 				sf.set_animation_speed(anim_name, float(info["fps"]))
 				sf.set_animation_loop(anim_name, bool(info["loop"]))
 				for i in int(info["frames"]):
+					if InkySprite.SKIP_FRAMES.get(anim_name, []).has(i):
+						continue
 					var at := AtlasTexture.new()
 					at.atlas = tex
 					at.region = Rect2(i * fw, 0, fw, fh)

@@ -270,6 +270,8 @@ func _build_player_sprite() -> AnimatedSprite2D:
 				sf.set_animation_speed(anim_name, float(info["fps"]))
 				sf.set_animation_loop(anim_name, bool(info["loop"]))
 				for i in int(info["frames"]):
+					if InkySprite.SKIP_FRAMES.get(anim_name, []).has(i):
+						continue
 					var at := AtlasTexture.new()
 					at.atlas = tex
 					at.region = Rect2(i * fw, 0, fw, fh)

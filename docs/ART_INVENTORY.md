@@ -240,6 +240,9 @@ gezeichnete Formen im Tusche-Stil bzw. Skript-Kompositionen):
 - **Wind-Anzeige** — im B2-Katalog gelistet ("Asset prüfen"): es existiert keins.
 - **Platzierungspunkt 'o'** — Behelf: circle_05 dezent getönt; ein gezeichneter
   Kreidekreis/Tintenring wäre schöner.
+- **Bild 0 der Lande-Animation** (`land`, aus sprites/LAND.png) — in der Vorlage beschädigt: nur ein
+  Fragment am oberen Rand des Bildes. Wird seit Runde 6, Phase 5a übersprungen
+  (`InkySprite.SKIP_FRAMES`); die Landung beginnt mit Bild 1. Ein sauberes erstes Bild fehlt.
 - **Restart-/Menü-Icons** — aktuell Font-Glyphen (↺, ≡); gezeichnete Tusche-Icons fehlen.
 
 ## Schritt 6 (Welt 2 und 3): was am Bild auffällt
