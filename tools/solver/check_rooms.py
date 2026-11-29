@@ -17,12 +17,20 @@ Pro Welt
   W1  11 normale Level, 1 Abschlusslevel, 1 Bonuslevel = 41 Raeume
   W2  genau ein geheimer Ausgang, in einem normalen Level, erreichbar
   W3  Ideenzeilen eindeutig
-  W4  slack 0 in hoechstens 20 % der Raeume (seit Runde 6, Phase 3 nur
-      WARNUNG: Die Zielwerte der Regie verlangen ink == par)
+  W4  (entfallen mit Runde 6, Phase 4: Die Zielwerte der Regie verlangen
+      ink == par, also das Gegenteil von "selten slack 0")
   W5  kein Mechanik-Set oefter als 4-mal (rooms_lib.technique_set)
-  W6  Schwierigkeit steigt sanft: Mittel der Level 1-4 <= 5-8 <= 9-12
-      (wie A1, A2, A5 und die Score-Vergleiche in A3 bis Ende Runde 6,
-      Phase 4 nur WARNUNG)
+  W6  (neu gefasst, Runde 6, Phase 4) Gemessen wird nicht mehr der alte
+      Score, sondern das GEWICHT eines Levels: der Median der Zustaende ohne
+      Tropfen seiner Raeume, Lehrraeume ausgenommen (challenge.json, die
+      Kennzahl, an der die Zielwerte der Regie haengen).
+      W6  FEHLER: Der Median der Zustaende aller Raeume steigt von Welt zu
+          Welt.
+      W6d WARNUNG: Innerhalb einer Welt faellt das mittlere Gewicht der
+          Level 1-4, 5-8, 9-12 nicht.
+      A1, A2, A5 und die Vergleiche in A3 rechnen ebenfalls mit dem Gewicht
+      (A3: Zustaende des Raums). Sie bleiben WARNUNG, solange die drei
+      Abschlusslevel sie verfehlen (Bericht R6_phase4.md, Frage an die Regie).
 Ueber alles
   G1  keine Duplikate: zwei Raeume mit weniger als 15 % abweichenden Zellen
       (auch gespiegelt) sind eines zu viel
@@ -41,7 +49,7 @@ Tutorial und Form (Nachtrag Runde 4)
       Reflex zweimal)
   I3  keine Irrweg-Art oefter als 8-mal pro Welt
   I4  jedes Level ausser Welt 1, Level 1 bis 3 ist vom Irrweg her gebaut
-      (bis zum Ende von Phase 4 nur WARNUNG)
+      (seit dem Ende von Phase 4 FEHLER)
   D1  jede toedliche Mechanik in einem Raum hat eine eigene Todes-Animation
       (level_animator.gd, DEATH_OWN); Sperrzone, Tintenfresser und
       Lichtfalle haben keine und duerfen deshalb in keinem Raum stehen
@@ -152,15 +160,32 @@ def main() -> int:
     def fail(msg: str) -> None:
         problems.append(msg)
 
-    # Kurvenregeln (W6, A1, A2, A5 und die Score-Vergleiche in A3) sind bis
-    # zum Ende von Runde 6, Phase 4 nur Warnungen: Sie werden dort mit den
-    # neuen Zielwerten neu gefasst (Regie zu Phase 1).
+    # Kurvenregeln: seit Runde 6, Phase 4 mit dem Gewicht (Zustaende ohne
+    # Tropfen aus challenge.json) statt dem alten Score. Siehe Kopf, W6.
     warnings: list[str] = []
 
     def warn(msg: str) -> None:
         warnings.append(msg)
 
     import json
+    import statistics
+    challenge = {}
+    cpath = os.path.join(os.path.dirname(os.path.abspath(__file__)), "challenge.json")
+    if os.path.exists(cpath):
+        cdata = json.load(open(cpath, encoding="utf-8"))
+        for row in (cdata["rooms"] if isinstance(cdata, dict) else cdata):
+            challenge[row["id"]] = row
+
+    def states_of(rid: str):
+        row = challenge.get(rid)
+        return row["states"] if row and not row.get("error") else None
+
+    def weight(rids) -> float | None:
+        """Gewicht eines Levels: Median der Zustaende, Lehrraeume ausgenommen."""
+        rows = [challenge[r] for r in rids if r in challenge and not challenge[r].get("error")]
+        vals = [r["states"] for r in rows if not r.get("teaching")] or [r["states"] for r in rows]
+        return statistics.median(vals) if vals else None
+
     for note in json.load(open(NOTES_JSON, encoding="utf-8"))["notes"]:
         NOTE_IDS.add(note["id"])
         if len(note["text"].split()) > 10:
@@ -258,10 +283,6 @@ def main() -> int:
         for idea, n in ideas.items():
             if n > 1:
                 fail(f"Welt {w}: W3 Ideenzeile {n}-mal: {idea}")
-        slack0 = [x[2] for x in wr if x[4]["slack"] == 0]
-        if wr and len(slack0) > MAX_SLACK0 * len(wr):
-            warn(f"Welt {w}: W4 slack 0 in {len(slack0)} von {len(wr)} Raeumen "
-                 f"(erlaubt {int(MAX_SLACK0 * len(wr))}): {slack0}")
         sets = Counter(rooms_lib.technique_set(x[3], x[4]) for x in wr)
         for s, n in sets.items():
             if n > MAX_SET_USES:
@@ -272,19 +293,30 @@ def main() -> int:
         for m in wm:
             if m.type == "bonus":
                 continue
-            sc = [x[4]["score"] for x in wr if x[0].id == m.id]
-            if sc:
-                level_score[m.number] = sum(sc) / len(sc)
-        if level_score:
-            world_means[w] = sum(level_score.values()) / len(level_score)
+            g = weight([x[2] for x in wr if x[0].id == m.id])
+            if g is not None:
+                level_score[m.number] = g
+        st_all = [states_of(x[2]) for x in wr]
+        if any(v is None for v in st_all):
+            fail(f"Welt {w}: W6 challenge.json fehlt oder ist unvollstaendig "
+                 "(erst tools/solver/check_challenge.py laufen lassen)")
+        else:
+            world_means[w] = statistics.median(st_all)
         thirds = []
         for lo, hi in ((1, 4), (5, 8), (9, 12)):
             vals = [v for n, v in level_score.items() if lo <= n <= hi]
             thirds.append(sum(vals) / len(vals) if vals else None)
         have = [t for t in thirds if t is not None]
         if any(b < a for a, b in zip(have, have[1:])):
-            warn(f"Welt {w}: W6 Schwierigkeit faellt: Drittel-Mittel "
-                 + ", ".join(f"{t:.1f}" for t in have))
+            warn(f"Welt {w}: W6d Gewicht faellt: Drittel-Mittel "
+                 + ", ".join(f"{t:.0f}" for t in have))
+
+    # W6: Der Median der Zustaende steigt von Welt zu Welt.
+    ws = sorted(world_means)
+    for a_, b_ in zip(ws, ws[1:]):
+        if world_means[b_] <= world_means[a_]:
+            fail(f"W6 Welt {b_} (Median {world_means[b_]:.0f} Zustaende) liegt nicht ueber "
+                 f"Welt {a_} ({world_means[a_]:.0f})")
 
     # G1: Duplikate ueber alle Raeume
     grids = [(x[2], rooms_lib.grid_of(x[3])) for x in rooms]
@@ -369,7 +401,9 @@ def main() -> int:
             by_level.setdefault(m.id, []).append((i, rid, text, r))
             kind[m.id] = (m.world, m.type)
         for lid, rs in by_level.items():
-            means[lid] = sum(x[3]["score"] for x in rs) / len(rs)
+            g = weight([x[1] for x in rs])
+            if g is not None:
+                means[lid] = g
         for w in sorted({k[0] for k in kind.values()}):
             ids = [lid for lid in means if kind[lid][0] == w]
             boss = [lid for lid in ids if kind[lid][1] == "boss"]
@@ -379,34 +413,36 @@ def main() -> int:
                 b = boss[0]
                 for lid in ids:
                     if lid != b and means[lid] >= means[b]:
-                        warn(f"A1 {b} (Mittel {means[b]:.1f}) ist nicht das schwerste Level "
-                             f"von Welt {w}: {lid} hat {means[lid]:.1f}")
+                        warn(f"A1 {b} (Gewicht {means[b]:.0f}) ist nicht das schwerste Level "
+                             f"von Welt {w}: {lid} hat {means[lid]:.0f}")
             if bonus and boss:
                 bo = bonus[0]
                 for lid in normal:
                     if means[lid] >= means[bo]:
-                        warn(f"A5 Bonuslevel {bo} (Mittel {means[bo]:.1f}) liegt nicht ueber "
-                             f"{lid} ({means[lid]:.1f})")
+                        warn(f"A5 Bonuslevel {bo} (Gewicht {means[bo]:.0f}) liegt nicht ueber "
+                             f"{lid} ({means[lid]:.0f})")
         last = max({k[0] for k in kind.values()})
         finale = [lid for lid in means if kind[lid] == (last, "boss")]
         if finale:
             f = finale[0]
             for lid in means:
                 if lid != f and means[lid] >= means[f]:
-                    warn(f"A2 Finale {f} (Mittel {means[f]:.1f}) ist nicht das schwerste Level "
-                         f"des Spiels: {lid} hat {means[lid]:.1f}")
-            world_scores = [x[4]["score"] for x in rooms
+                    warn(f"A2 Finale {f} (Gewicht {means[f]:.0f}) ist nicht das schwerste Level "
+                         f"des Spiels: {lid} hat {means[lid]:.0f}")
+            world_scores = [states_of(x[2]) or 0 for x in rooms
                             if x[0].world == last and not x[4]["error"] and x[4]["solvable"]]
             median = statistics.median(world_scores)
             frs = sorted(by_level[f])
             for (i, rid, text, r) in frs:
-                if r["score"] < median:
-                    warn(f"A3 {rid} (Score {r['score']}) ist leichter als der mittlere Raum "
-                         f"von Welt {last} ({median:.0f})")
-            top = max(x[3]["score"] for x in frs)
-            if frs[-1][3]["score"] < top:
+                if challenge.get(rid, {}).get("teaching"):
+                    continue
+                if (states_of(rid) or 0) < median:
+                    warn(f"A3 {rid} ({states_of(rid)} Zustaende) ist leichter als der mittlere "
+                         f"Raum von Welt {last} ({median:.0f})")
+            top = max(states_of(x[1]) or 0 for x in frs)
+            if (states_of(frs[-1][1]) or 0) < top:
                 warn(f"A3 {frs[-1][1]} ist nicht der schwerste Raum des Finales "
-                     f"({frs[-1][3]['score']} gegen {top})")
+                     f"({states_of(frs[-1][1])} gegen {top} Zustaende)")
             if sum(1 for x in frs if x[3]["slack"] == 0) > 2:
                 fail(f"A3 {f}: mehr als 2 Raeume mit slack 0")
             if len(frs) >= 4 and not frs[3][3]["has_drop"]:
@@ -465,7 +501,7 @@ def main() -> int:
                   f"{r['min_solutions']:>3} {r['slack']:>2} {r['score']:>3} {drop:<10} "
                   f"{tset} | {m.ideas[i]}")
         for w in sorted(world_means):
-            print(f"Welt {w}: Mittel {world_means[w]:.1f}")
+            print(f"Welt {w}: Median Zustaende {world_means[w]:.0f}")
 
     # I1 bis I4: Irrweg-Angaben im Manifest
     art_count: dict = {}
@@ -474,7 +510,7 @@ def main() -> int:
             continue
         if not m.thoughts:
             if not (m.world == 1 and m.number <= 3):
-                warn(f"{m.id}: I4 noch nicht vom Irrweg her gebaut (keine Irrweg-Zeilen im Manifest)")
+                fail(f"{m.id}: I4 noch nicht vom Irrweg her gebaut (keine Irrweg-Zeilen im Manifest)")
             continue
         seen_art = {}
         for rid in m.room_ids:

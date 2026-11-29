@@ -477,3 +477,17 @@ Ein erster Zug, der sofort tötet, geht ehrlich nur über eine Falltür unter
 dem Start. Das Muster tragen w01_05_02 (Wurf auf die Platte) und w02_06_02
 (Brocken auf die Platte). Für Welt 3 wäre es die dritte und vierte
 Wiederholung gewesen; der Zielwert ist deshalb verfehlt, nicht erschummelt.
+
+## Runde 6, Phase 4 (alle Welten vom Irrweg her)
+
+- **Kurvenregeln neu gefasst.** Maß ist nicht mehr der alte Score, sondern das
+  Gewicht eines Levels: der Median der Zustände ohne Tropfen, Lehrräume
+  ausgenommen (`challenge.json`). Fehler: W6 (der Median steigt von Welt zu
+  Welt), I4 (jedes Level ab Welt 1, Level 4 ist vom Irrweg her gebaut).
+  Warnung bis zur Antwort der Regie: A1, A2, A3, A5, W6d. W4 ist gestrichen
+  (die Zielwerte verlangen ink == par).
+- **Presse bleibt in Welt 3** (zwei Räume mit echtem Irrweg in Level 5, einer
+  im Finale). Keine alte Mechanik kam zurück.
+- **Zielwerte ehrlich verfehlt statt erzwungen:** 14 von 36 Leveln treffen
+  alle. Keine Nischen oder Gefahren ohne Aufgabe für eine Kennzahl.
+- **Decken-Dornen** werden hängend gezeichnet (`element_run.gd`).
