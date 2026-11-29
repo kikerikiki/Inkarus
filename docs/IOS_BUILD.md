@@ -1,0 +1,77 @@
+# iOS-Build über Codemagic (unsignierte IPA für Sideloadly)
+
+Ziel: eine IPA ohne Signatur, die Sideloadly mit deiner eigenen Apple-ID
+signiert und aufs iPhone spielt. Kein Apple-Entwicklerkonto, keine
+Zertifikate, keine Geheimnisse im Repository.
+
+## Was im Repository liegt
+
+- `codemagic.yaml`: der Workflow `ios-unsigned`.
+- `game/export_presets.ci.cfg`: das Godot-Preset „iOS“ (Bundle-ID
+  `at.kiki.inkarus`, Platzhalter-Team-ID, nur Projekt exportieren). Die CI
+  kopiert es nach `game/export_presets.cfg`; deine lokale Datei bleibt
+  unberührt und unversioniert.
+
+## Build starten
+
+1. Den Stand pushen, der gebaut werden soll (Codemagic baut, was auf GitHub
+   liegt, nicht deinen lokalen Ordner).
+2. Auf codemagic.io mit GitHub anmelden, **Add application**, das
+   Inkarus-Repository wählen, als Projekttyp **Other** nehmen.
+3. Codemagic findet `codemagic.yaml` im Wurzelordner. **Start new build**,
+   Branch wählen (zurzeit `redo/rooms`), Workflow **Inkarus iOS (unsigniert,
+   für Sideloadly)**, starten.
+4. Der Build dauert etwa 10 bis 20 Minuten. Unter **Artifacts** liegt danach
+   `Inkarus-unsigned.ipa`. Herunterladen.
+
+## Aufs iPhone spielen
+
+1. Sideloadly am PC öffnen, iPhone per Kabel anschließen und am iPhone
+   „Diesem Computer vertrauen“.
+2. `Inkarus-unsigned.ipa` ins Fenster ziehen, deine Apple-ID eintragen,
+   **Start**. Sideloadly signiert die App mit deiner Apple-ID.
+3. Am iPhone: Einstellungen, Allgemein, VPN und Geräteverwaltung, der
+   eigenen Apple-ID vertrauen. Ab iOS 16 zusätzlich Einstellungen,
+   Datenschutz und Sicherheit, Entwicklermodus einschalten.
+4. Mit einer kostenlosen Apple-ID läuft die App 7 Tage, danach noch einmal
+   über Sideloadly aufspielen. Der Spielstand bleibt dabei erhalten, solange
+   die App nicht gelöscht wird.
+
+## Was der Workflow tut
+
+1. Lädt Godot 4.6.1 und die Export-Templates von GitHub auf den Mac-Runner.
+2. Kopiert das CI-Preset und importiert das Projekt (`--import`).
+3. Exportiert das Xcode-Projekt nach `build/ios/Inkarus.xcodeproj`.
+4. Baut mit `xcodebuild` und `CODE_SIGNING_ALLOWED=NO`.
+5. Packt `Inkarus.app` in `Payload/` und zippt das als
+   `Inkarus-unsigned.ipa`.
+
+## Was der iOS-Export braucht, und woher es kommt
+
+| Verlangt | Stand |
+|---|---|
+| App-Icons in allen Größen | Godot erzeugt sie aus `game/icon.svg`. Das ist noch das Godot-Standardicon; ein eigenes Icon (1024×1024, ohne Transparenz) fehlt. |
+| Launch Screen | Godot erzeugt ein Storyboard; Hintergrund ist die Papierfarbe aus dem Preset, kein eigenes Bild. |
+| Orientierung | Nur Hochformat, aus `project.godot` (`window/handheld/orientation=1`), für iPhone und iPad. |
+| Texturformat | ETC2/ASTC ist in `project.godot` schon an (auch Android braucht es). |
+| Team-ID | Platzhalter `ABCDE12345`. Godot verlangt eine, der unsignierte Build benutzt sie nicht. |
+| Mindestversion | iOS 14.0. |
+
+## Geprüft und nicht geprüft
+
+- **Geprüft (lokal unter Windows):** Der Godot-Export mit dem CI-Preset läuft
+  durch und erzeugt das Xcode-Projekt mit Schema `Inkarus`, Icons, Launch
+  Screen, Hochformat und Bundle-ID `at.kiki.inkarus`.
+- **Nicht geprüft:** alles ab `xcodebuild`. Das geht nur auf einem Mac. Der
+  erste Lauf in Codemagic ist der Test. Scheitert er, brauche ich das Log des
+  roten Schritts.
+- **Nicht geprüft:** das Spiel auf einem iPhone. Touch, Ränder (Notch) und
+  Tempo hat noch niemand gesehen.
+
+## Wenn etwas zu ändern ist
+
+- Dateien im Export: `include_filter` und `exclude_filter` stehen gleich in
+  `game/export_presets.example.cfg` (Android) und
+  `game/export_presets.ci.cfg` (iOS). Immer beide ändern.
+- Andere Godot-Version: `GODOT_VERSION` und `GODOT_RELEASE` oben in
+  `codemagic.yaml`.

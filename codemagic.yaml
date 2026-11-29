@@ -1,0 +1,81 @@
+# Codemagic: unsignierte iOS-IPA für Sideloadly.
+# Kein Apple-Entwicklerkonto, keine Zertifikate, keine Geheimnisse.
+# Ablauf und Bedienung: docs/IOS_BUILD.md
+
+workflows:
+  ios-unsigned:
+    name: Inkarus iOS (unsigniert, für Sideloadly)
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      xcode: latest
+      vars:
+        GODOT_VERSION: "4.6.1"
+        GODOT_RELEASE: "4.6.1-stable"
+        APP_NAME: "Inkarus"
+    scripts:
+      - name: Godot und Export-Templates laden
+        script: |
+          set -euo pipefail
+          BASE="https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}"
+          mkdir -p "$HOME/godot"
+          cd "$HOME/godot"
+          curl -fL --retry 3 -o godot.zip "${BASE}/Godot_v${GODOT_RELEASE}_macos.universal.zip"
+          curl -fL --retry 3 -o templates.tpz "${BASE}/Godot_v${GODOT_RELEASE}_export_templates.tpz"
+          unzip -q godot.zip
+          # Die .tpz ist ein Zip mit dem Ordner "templates/".
+          TPL="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$TPL"
+          unzip -q templates.tpz
+          mv templates/* "$TPL/"
+          echo "GODOT=$HOME/godot/Godot.app/Contents/MacOS/Godot" >> "$CM_ENV"
+          "$HOME/godot/Godot.app/Contents/MacOS/Godot" --version
+          ls "$TPL" | grep -i ios
+
+      - name: Presets einsetzen und Projekt importieren
+        script: |
+          set -euo pipefail
+          cp game/export_presets.ci.cfg game/export_presets.cfg
+          # Erster Lauf legt .godot/ an und importiert alle Grafiken.
+          "$GODOT" --headless --path game --import
+
+      - name: Xcode-Projekt exportieren
+        script: |
+          set -euo pipefail
+          mkdir -p build/ios
+          "$GODOT" --headless --path game --export-release "iOS" "../build/ios/${APP_NAME}.ipa"
+          ls build/ios
+          test -d "build/ios/${APP_NAME}.xcodeproj"
+          xcodebuild -list -project "build/ios/${APP_NAME}.xcodeproj"
+
+      - name: Ohne Signatur bauen
+        script: |
+          set -euo pipefail
+          xcodebuild \
+            -project "build/ios/${APP_NAME}.xcodeproj" \
+            -scheme "${APP_NAME}" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build/ios/derived \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: .app in Payload/ zippen
+        script: |
+          set -euo pipefail
+          APP="build/ios/derived/Build/Products/Release-iphoneos/${APP_NAME}.app"
+          test -d "$APP"
+          rm -rf build/ios/ipa
+          mkdir -p build/ios/ipa/Payload
+          cp -R "$APP" build/ios/ipa/Payload/
+          cd build/ios/ipa
+          zip -qry "../${APP_NAME}-unsigned.ipa" Payload
+          ls -lh "../${APP_NAME}-unsigned.ipa"
+
+    artifacts:
+      - build/ios/*-unsigned.ipa
