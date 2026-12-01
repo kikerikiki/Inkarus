@@ -1,7 +1,7 @@
 extends SceneTree
 
 ## Der Weg durchs Spiel über echte Touch-Ereignisse, bei 16:9, 20:9 und 21:9:
-## Titel -> Weltkarte -> Levelkarte -> Inky läuft zum Level -> Erklärkarte
+## Titel (Animation läuft durch, wird übersprungen, zweiter Besuch) -> Weltkarte -> Levelkarte -> Inky läuft zum Level -> Erklärkarte
 ## erscheint, verschwindet, lässt sich wieder aufrufen -> Level-Ende ->
 ## Rückkehr zur Karte mit Sternen -> Farbe wechseln -> Notizen -> Einstellungen.
 ## Dazu: Buttons halten Abstand zu den Displayrändern, Neustart bricht
@@ -94,6 +94,9 @@ func _run() -> void:
 		quit(1))
 	gs = root.get_node("GameState")
 	gs.save_path = "res://../build/flow-progress.save"
+	root.size = Vector2i(360, 800)
+	print("== Titel: Animation ==")
+	await _title_animation()
 	for height in [640, 800, 840]:
 		root.size = Vector2i(360, height)
 		shots = height == 800 and DisplayServer.get_name() != "headless"
@@ -101,6 +104,153 @@ func _run() -> void:
 		await _pass()
 	print("== %d Fehler ==" % failures)
 	quit(1 if failures > 0 else 0)
+
+const TITLE := "res://scenes/ui/title_screen.tscn"
+
+func open_title(fresh: bool) -> Node:
+	var cls: GDScript = load("res://scripts/ui/title_screen.gd")
+	cls.set("intro_played", not fresh)
+	change_scene_to_file(TITLE)
+	await process_frame
+	await process_frame
+	return current_scene
+
+func param(mat: ShaderMaterial, key: String) -> float:
+	return float(mat.get_shader_parameter(key))
+
+## Der animierte Titel: läuft durch, lässt sich überspringen, zeigt beim
+## zweiten Besuch sofort den Endzustand, und die Knöpfe gehen in jedem Fall.
+func _title_animation() -> void:
+	gs.progress = {}
+	gs.notes = {}
+	gs.settings["reduce_motion"] = false
+
+	# --- 1. Die Animation läuft von selbst durch
+	var title: Node = await open_title(true)
+	check(is_scene("title_screen.gd") and not title.finished and title.t < 1.0,
+		"Erster Besuch: die Animation beginnt bei null")
+	check(button("Spielen") != null and button("Einstellungen") != null, "Beide Knöpfe sind im Baum")
+	check(not title.tappable(title.play_btn) and not title.tappable(title.settings_btn),
+		"Vor ihrer Schrift nehmen die Knöpfe keine Taps an")
+	check(not title.inky.visible and not title.logo.visible and not title.puddle.visible,
+		"Am Anfang nur Papier: kein Inky, kein Schriftzug, keine Lache")
+	check(param(title.sheet_mat, "burst") == 0.0 and param(title.sheet_mat, "flow_r") == 0.0,
+		"Am Anfang steht keine Tinte")
+	while title.t < 1.5:
+		await process_frame
+	check(param(title.sheet_mat, "burst") > 1.06, "Nach 1,5 s ist der Klecks aufgeplatzt")
+	check(not title.inky.visible, "Inky ist vor seinem Sprung nicht zu sehen")
+	while title.t < 2.55:
+		await process_frame
+	var head: float = title.inky.position.y - 820.0 * absf(title.inky.scale.y) / title._inky_base
+	check(title.inky.visible and head > 600.0,
+		"Im Sprung bleibt Inkys Kopf unter der Unterzeile (Kopf bei y %.0f)" % head)
+	check(title.logo.visible and is_equal_approx(title.logo.scale.x, 1.0), "Der Schriftzug steht")
+	while title.t < 3.9:
+		await process_frame
+	check(not title.finished and title.tappable(title.play_btn) == (title.t >= 3.95),
+		"Spielen wird erst mit seiner Schrift antippbar")
+	check(not title.tappable(title.settings_btn), "Einstellungen ist bei 3,9 s noch nicht antippbar")
+	for i in 600:
+		if title.finished:
+			break
+		await process_frame
+	check(title.finished and not title.skipped, "Die Animation läuft durch (t = %.2f s)" % title.t)
+	await process_frame
+	check(title.tappable(title.play_btn) and title.tappable(title.settings_btn),
+		"Am Ende sind beide Knöpfe antippbar")
+	check(title.inky.animation == &"idle" and title.inky.is_playing(), "Inky steht in seiner Idle-Animation")
+	check(title.inky.position.is_equal_approx(title._feet) and load("res://scripts/ui/inky_sprite.gd").facing_of(title.inky) == 1,
+		"Inky steht auf seinem Platz und schaut nach rechts")
+	check(absf(title.play_btn.scale.x - 1.0) < 0.02 and absf(title.settings_btn.scale.x - 1.0) < 0.02,
+		"Die Knöpfe haben ihre volle Größe")
+	var flow_end := param(title.sheet_mat, "flow_r")
+	await wait(1.5)
+	check(param(title.sheet_mat, "flow_r") > flow_end + 3.0,
+		"Die Tinte fließt nach dem Ende weiter (%.1f -> %.1f)" % [flow_end, param(title.sheet_mat, "flow_r")])
+	check(is_scene("title_screen.gd"), "Der Titel bleibt stehen, bis jemand tippt")
+	await press(button("Spielen"), "Spielen (nach durchgelaufener Animation)")
+	await wait(0.6)
+	check(is_scene("story_sequence.gd"), "Spielen geht nach der durchgelaufenen Animation")
+
+	# --- 2. Zweiter Besuch: sofort der Endzustand
+	change_scene_to_file(TITLE)
+	await process_frame
+	await process_frame
+	title = current_scene
+	check(title.finished and title.inky.visible and title.logo.visible and title.puddle.visible,
+		"Zweiter Besuch: sofort der Endzustand")
+	check(title.tappable(title.play_btn) and title.tappable(title.settings_btn),
+		"Zweiter Besuch: die Knöpfe gehen sofort")
+	check(param(title.sheet_mat, "flow_r") > 119.0, "Zweiter Besuch: die Tinte ist ausgeflossen")
+	await press(button("Einstellungen"), "Einstellungen (zweiter Besuch)")
+	await wait(0.6)
+	check(is_scene("settings_menu.gd"), "Einstellungen gehen beim zweiten Besuch")
+	await press(button("Bewegung reduzieren: aus"), "Bewegung reduzieren")
+	check(gs.setting("reduce_motion") == true and button("Bewegung reduzieren: an") != null,
+		"Die Einstellung Bewegung reduzieren lässt sich einschalten")
+	await press(button("Zurück"), "Einstellungen zurück")
+	await wait(0.6)
+	title = current_scene
+	check(is_scene("title_screen.gd") and title.finished, "Zurück vom Menü: wieder der Endzustand")
+	check(title.reduce_motion and is_equal_approx(param(title.glow_mat, "breath"), 0.5)
+		and title.sheet_mat.get_shader_parameter("world_shift") == Vector2.ZERO,
+		"Bewegung reduzieren: das Leuchten steht auf mittlerer Stärke, keine Parallaxe")
+	gs.set_setting("reduce_motion", false)
+
+	# --- 3. Ein Tap überspringt die Animation
+	title = await open_title(true)
+	await wait(0.5)
+	check(not title.finished, "Neuer Start: die Animation läuft wieder")
+	var b := button("Spielen")
+	await tap_at(b.get_global_transform_with_canvas() * (b.size * 0.5))
+	check(title.finished and title.skipped, "Ein Tap überspringt die Animation")
+	check(is_scene("title_screen.gd"), "Der überspringende Tap drückt keinen Knopf")
+	check(title.inky.visible and title.logo.visible and param(title.sheet_mat, "burst") > 1.06
+		and absf(title.play_btn.scale.x - 1.0) < 0.02,
+		"Nach dem Überspringen steht der Endzustand")
+	await wait(0.4)
+	check(is_scene("title_screen.gd") and title.tappable(title.play_btn), "Danach ist Spielen antippbar")
+	await press(button("Einstellungen"), "Einstellungen (nach dem Überspringen)")
+	await wait(0.6)
+	check(is_scene("settings_menu.gd"), "Einstellungen gehen nach dem Überspringen")
+	await press(button("Zurück"), "Einstellungen zurück")
+	await wait(0.6)
+	await press(button("Spielen"), "Spielen (nach dem Überspringen)")
+	await wait(0.6)
+	check(is_scene("story_sequence.gd"), "Spielen geht nach dem Überspringen")
+
+## Schriftzug und Knöpfe liegen im Bild und sind frei von Tinte: geprüft an
+## den Karten, aus denen der Shader die Tinte zeichnet.
+func _title_layout_checks(title: Node) -> void:
+	var view := root.get_visible_rect().size
+	var s: float = title.stage.scale.x
+	var top: float = title.stage.position.y
+	var logo_top := top + 230.0 * s
+	var sub_bottom := top + 580.0 * s
+	check(logo_top >= 24.0 and sub_bottom < view.y * 0.5,
+		"Der Schriftzug liegt im Bild (oben %.0f, unten %.0f von %.0f)" % [logo_top, sub_bottom, view.y])
+	var masks: Image = (load("res://textures/title/titel_masken.png") as Texture2D).get_image()
+	var flow: Image = (load("res://textures/title/titel_fluss.png") as Texture2D).get_image()
+	var ink_floor := param(title.sheet_mat, "ink_floor")
+	var flow_floor := param(title.sheet_mat, "flow_floor")
+	var zones := {"Schriftzug": Rect2(85, 230, 1120, 261), "Unterzeile": Rect2(345, 497, 600, 83)}
+	for b: Button in [title.play_btn, title.settings_btn]:
+		var k: float = title.lower.scale.x
+		zones[b.text] = Rect2(title.lower.position + b.position * k, b.size * k)
+	for zone: String in zones:
+		var r: Rect2 = zones[zone]
+		var inked := 0
+		for y in range(int(r.position.y), int(r.end.y), 5):
+			for x in range(int(r.position.x), int(r.end.x), 5):
+				if y >= 2796:
+					continue
+				var based := masks.get_pixel(x, y).r > 0.5 and float(y) < ink_floor - 80.0
+				var f := flow.get_pixel(x / 2, y / 2)
+				var flows := f.b > 0.004 and f.r * 255.0 < 180.0 and float(y) < flow_floor - 140.0
+				if based or flows:
+					inked += 1
+		check(inked == 0, "%s ist frei von Tinte (%d Messpunkte mit Tinte)" % [zone, inked])
 
 func _pass() -> void:
 	gs.progress = {}
@@ -114,6 +264,8 @@ func _pass() -> void:
 	change_scene_to_file("res://scenes/ui/title_screen.tscn")
 	await wait(0.2)
 	check(is_scene("title_screen.gd"), "Titel lädt")
+	check(current_scene.finished, "Der Titel zeigt den Endzustand (die Animation lief schon)")
+	await _title_layout_checks(current_scene)
 	await snap("title")
 	await press(button("Spielen"), "Spielen")
 	await wait(0.6)

@@ -35,6 +35,10 @@ const SLOTS := {
 	"secret": "Geheimer Ausgang gefunden",
 	"ui_tap": "Button in Menüs",
 	"world_done": "Abschlusslevel einer Welt zum ersten Mal geschafft",
+	"title_drop": "Titel: der Tintentropfen fällt von oben herein (0,5 s bis zum Einschlag)",
+	"title_burst": "Titel: der Tropfen schlägt ein, der Klecks platzt auf",
+	"title_land": "Titel: Inky landet aus dem Klecks in der Lache",
+	"title_drip": "Titel: ein Tropfen fällt im Ruhezustand in die Lache (alle 4 bis 7 s)",
 }
 
 ## Regel-Ereignis -> Slot. Alles andere bleibt stumm.

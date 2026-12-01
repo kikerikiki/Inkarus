@@ -10,10 +10,14 @@ extends RefCounted
 const SKIP_FRAMES := {"land": [0]}
 
 ## `height`: Höhe der FIGUR in Pixeln. `skin_id` leer = gewählter Skin.
-static func build(height: float, skin_id: String = "") -> AnimatedSprite2D:
+## `large_dir`: Ordner mit denselben Strips in höherer Auflösung (Titelscreen);
+## gilt nur, solange der Skin keine eigene Form (`anim_dir`) mitbringt.
+static func build(height: float, skin_id: String = "", large_dir: String = "") -> AnimatedSprite2D:
 	var spr := AnimatedSprite2D.new()
 	var skin: Dictionary = Skins.current() if skin_id == "" else Skins.get_skin(skin_id)
 	var dir := str(skin.get("anim_dir", Skins.DEFAULT_ANIM_DIR))
+	if large_dir != "" and not skin.has("anim_dir"):
+		dir = large_dir
 	var frame_h := 0.0
 	var char_h := 0.0
 	var meta_file := FileAccess.open(dir + "/meta.json", FileAccess.READ)

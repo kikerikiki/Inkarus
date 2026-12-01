@@ -1,7 +1,7 @@
 class_name SettingsMenu
 extends Control
 
-## Einstellungen: Vibration an/aus, Lautstärke, Fortschritt löschen (mit
+## Einstellungen: Vibration an/aus, Bewegung reduzieren, Lautstärke, Fortschritt löschen (mit
 ## Bestätigung) und zurück. Werte liegen in GameState.settings.
 
 const COLOR_PAPER := Color(0.965, 0.945, 0.905)
@@ -14,10 +14,14 @@ static var return_scene := "res://scenes/ui/title_screen.tscn"
 var _confirm_armed := false
 var wipe_btn: Button
 var haptics_btn: Button
+var motion_btn: Button
 var volume_slider: HSlider
 
 func _refresh_haptics() -> void:
 	haptics_btn.text = "Vibration: an" if bool(GameState.setting("haptics")) else "Vibration: aus"
+
+func _refresh_motion() -> void:
+	motion_btn.text = "Bewegung reduzieren: an" if bool(GameState.setting("reduce_motion")) 		else "Bewegung reduzieren: aus"
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -40,8 +44,8 @@ func _ready() -> void:
 	box.anchor_bottom = 0.5
 	box.offset_left = -180
 	box.offset_right = 180
-	box.offset_top = -250
-	box.offset_bottom = 250
+	box.offset_top = -300
+	box.offset_bottom = 300
 	add_child(box)
 
 	var stars := Label.new()
@@ -57,6 +61,17 @@ func _ready() -> void:
 		SoundBank.play("star"))  # kurzer Probe-Puls, wenn eingeschaltet
 	box.add_child(haptics_btn)
 	_refresh_haptics()
+
+	# Weniger Bewegung: auf dem Titel kein Kamerastoß, keine Parallaxe, das
+	# Leuchten des Schriftzugs steht still.
+	motion_btn = UiKit.button("", Vector2(360, 96), 22)
+	motion_btn.name = "ReduceMotion"
+	motion_btn.pressed.connect(func() -> void:
+		GameState.set_setting("reduce_motion", not bool(GameState.setting("reduce_motion")))
+		_refresh_motion()
+		SoundBank.play("ui_tap"))
+	box.add_child(motion_btn)
+	_refresh_motion()
 
 	var volume_label := Label.new()
 	volume_label.text = "Lautstärke"

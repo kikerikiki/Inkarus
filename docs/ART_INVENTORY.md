@@ -203,7 +203,8 @@ Frameraster per Skript verifiziert. FALL/JUMP/RUN/IDLE liegen sauber auf einem
 
 | Pfad | Maße | Typ | Inhalt | Verwendung | Zustand |
 |---|---|---|---|---|---|
-| other/backgroundInky.png | 2560x1440 | Titel-Artwork | Inky mit Schwert zwischen Tuschewelten, Logo "INKARUS — TALES OF INK" oben | benutzt: Titelbildschirm (Portrait-Crop mittig, Figur bleibt im Bild) | gut — das beste Artwork im Repo |
+| _archive/backgroundInky.png | 2560x1440 | Titel-Artwork (Querformat) | Inky mit Schwert zwischen Tuschewelten, Logo "INKARUS — TALES OF INK" oben | Archiv (nicht im Export): war bis zum animierten Titel das Titelbild; sein rechter Teil ist die Welt im Klecks (`title/quelle/04b`) | gut |
+| title/ | 1290x2796 Design-Raum | Ebenen des animierten Titels | `01_papier`, `06`/`07` Schrift, `09_tropfen` direkt; `titel_masken`, `titel_fluss`, `titel_welt`, `titel_schein`, `titel_lache` gebacken von `tools/dev/bake_title.py` aus `title/quelle/` (dort `.gdignore`); `title/inky/` = Inkys Spiel-Animationen in 384 px (`tools/dev/make_title_inky.py`) | benutzt: Titelbildschirm | gut |
 | other/NotebookTrials.png | 500x500 | Weltkarte | Notizbuch-Cover "NOTEBOOK TRIALS" mit Level-Kritzeleien | benutzt: Weltkarte Welt 1 | gut |
 | other/AncientScrolls.png | 500x500 | Weltkarte | Pergament-Cover "ANCIENT SCROLLS" | Reserve B: Weltkarte Wüsten-Welt (passt nicht zu W2 "Schreibtisch") | gut |
 | other_elements/levelbutton.png | 500x500 | UI-Kachel | Pergament-Notiz mit Klammer und Häkchen | benutzt: Levelauswahl-Kachel | gut |

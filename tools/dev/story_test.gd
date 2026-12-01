@@ -130,6 +130,8 @@ func _run() -> void:
 	print("== Bildfolgen ==")
 	gs.progress = {}
 	gs.notes = {}
+	# Die Titelanimation ist hier nicht Thema (flow_test prüft sie): Endzustand.
+	(load("res://scripts/ui/title_screen.gd") as GDScript).set("intro_played", true)
 	change_scene_to_file("res://scenes/ui/title_screen.tscn")
 	await wait(0.3)
 	await tap(button("Spielen"))

@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b8hrvxudjsgjy"
-path="res://.godot/imported/backgroundInky.png-e28a28c53a3d53bcefd8791c96c0933d.ctex"
+uid="uid://fasxdwi7gi3k"
+path="res://.godot/imported/09_tropfen.png-59695722e015c66332804569e4e967a0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/other/backgroundInky.png"
-dest_files=["res://.godot/imported/backgroundInky.png-e28a28c53a3d53bcefd8791c96c0933d.ctex"]
+source_file="res://textures/title/09_tropfen.png"
+dest_files=["res://.godot/imported/09_tropfen.png-59695722e015c66332804569e4e967a0.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -11,7 +11,8 @@ extends Node
 
 const SAVE_PATH := "user://progress.save"
 const SAVE_VERSION := 2
-const DEFAULT_SETTINGS := {"haptics": true, "volume": 0.8, "skin": "schwarz"}
+const DEFAULT_SETTINGS := {"haptics": true, "volume": 0.8, "skin": "schwarz",
+	"reduce_motion": false}
 
 var save_path: String = SAVE_PATH
 

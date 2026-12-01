@@ -503,3 +503,29 @@ Wiederholung gewesen; der Zielwert ist deshalb verfehlt, nicht erschummelt.
 - **Inkys Vorlage schaut nach rechts** (`InkySprite.ART_FACING`); `facing_test`
   hält das fest.
 - **Zustands-Median als Zielwert:** 300 (Welt 2), 450 (Welt 3).
+
+## Animierter Titelscreen (Auftrag `auftraege/titel_und_icon.md`, Teil 2)
+
+- **Ein Zeitstrahl.** `title_screen.gd` setzt jeden Zustand aus der Zeit `t`
+  seit Start (`_apply`). Überspringen stellt `t` auf das Ende; der zweite
+  Besuch beginnt dort, mit ausgeflossener Tinte.
+- **Ein Shader für Papier, Lasur, Tinte und Welt** (`title_ink.gdshader`) aus
+  gebackenen Karten. Die Tinte bewegt sich nur über zwei Schwellwerte
+  (Aufplatzen, Weiterfließen). Nichts wird verzerrt.
+- **Die Rohebenen liegen in `textures/title/quelle/`** (mit `.gdignore`), damit
+  sie nicht doppelt im Export landen. Im Spiel sind nur die gebackenen Karten.
+- **Kurze Displays (16:9):** Die Vorlage ist auf die Breite skaliert und oben
+  verankert; reicht die Höhe nicht, rückt sie bis 110 Design-Pixel nach oben,
+  und Inky, Lache und Knöpfe rücken verkleinert (bis 80 %) nach. Die Tinte
+  endet dann über der Lache.
+- **Inky auf dem Titel** nutzt dieselben Bilder wie im Spiel, aus denselben
+  Quellsheets in 384 statt 96 Pixeln gerechnet (`textures/title/inky/`), sonst
+  wäre er neunfach vergrößert und unscharf. Ein Skin mit eigener Form
+  (`anim_dir`) nimmt seine eigenen Strips.
+- **Die Welt verschiebt sich um 5 Design-Pixel** hinter der Tinte (langsam,
+  `PARALLAX_PX`). Das Vorlage-Video zeigt das nicht; der erste Auftragstext
+  verlangt es, die Ergänzung verbietet nur Verzerren und Pulsieren. Mit
+  "Bewegung reduzieren" ist es aus.
+- **"Bewegung reduzieren"** ist eine neue Einstellung (`reduce_motion`): kein
+  Kamerastoß, keine Parallaxe, kein Atmen der Knöpfe, keine Lichtpunkte, das
+  Leuchten des Schriftzugs steht auf mittlerer Stärke.

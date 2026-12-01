@@ -41,6 +41,10 @@ Lautstärke kommt aus Einstellungen → Lautstärke (`GameState.settings.volume`
 | `secret` | Geheimer Ausgang gefunden | Darf geheimnisvoll sein | – |
 | `ui_tap` | Button in Menüs | Auch Probeton des Lautstärkereglers | – |
 | `world_done` | Abschlusslevel einer Welt zum ersten Mal geschafft | Größer als `level_clear`; einmal pro Welt | 40 ms |
+| `title_drop` | Titel: der Tintentropfen fällt von oben herein | Beginnt 0,4 s nach Start, der Einschlag folgt 0,5 s später; ein kurzes fallendes Pfeifen oder Stille mit Anlauf | – |
+| `title_burst` | Titel: der Tropfen schlägt ein, der Klecks platzt auf | Der lauteste Moment des Titels: nasses Platschen, 0,45 s Ausbreitung | – |
+| `title_land` | Titel: Inky landet aus dem Klecks in der Lache | Weiches Platschen, 2,9 s nach Start | – |
+| `title_drip` | Titel: ein Tropfen fällt im Ruhezustand in die Lache | Leises einzelnes "Plip", alle 4 bis 7 s, nie zwei zugleich | – |
 
 Die Haptik (Spalte rechts) hängt am selben Slot und ist in den Einstellungen
 abschaltbar. Im Auftrag verlangt waren Wurf-Landung, Einsaugen, Tod und
@@ -53,5 +57,10 @@ für jedes Ereignis `SoundBank.event(<typ>)` auf; die Zuordnung Ereignis →
 Slot steht in `SoundBank.EVENT_SLOTS`. Alles, was kein Regelereignis ist
 (Undo, Reset, Raum und Level geschafft, Ablehnung, Stern), ruft
 `SoundBank.play(<slot>)` direkt.
+
+Die vier `title_*`-Slots ruft der Titelscreen (`game/scripts/ui/title_screen.gd`)
+an seinen Zeitmarken. Wird die Animation per Tap übersprungen oder der Titel
+ein zweites Mal geöffnet, bleiben Tropfen, Aufplatzen und Landung stumm; nur
+`title_drip` läuft im Ruhezustand weiter. Die Knöpfe des Titels spielen `ui_tap`.
 
 Musik und Ambiente sind nicht vorgesehen und haben keinen Slot.

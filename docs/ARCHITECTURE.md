@@ -183,7 +183,9 @@ sind gebaut, aber statisch; nur der aktuelle wird synchronisiert.
 | `tools/dev/smoke_test.gd` | Regeln, Tropfen, geheimer Ausgang, Savefile v2 |
 | `tools/dev/room_flow_test.gd` | Testlevel mit 3 Räumen nur über Touch-Ereignisse: Übergänge, Checkpoint, Puffer, Undo, Reset, Tod, Tropfen, `X`, Sterne. Mit Fenster: Screenshots |
 | `tools/dev/gesture_test.gd` | Gesten in drei Seitenverhältnissen, Zustand nach jeder Aktion |
-| `tools/dev/flow_test.gd` | Über Touch bei 16:9, 20:9, 21:9: Titel, Weltkarte, Levelkarte, Inky läuft, Erklärkarte, Pause, Notizen, Level-Ende, Rückkehr mit Sternen, Farben, Einstellungen, Abschlussmoment und Wechsel in Welt 2; Buttons halten Randabstand. Mit Fenster: Screenshots |
+| `tools/dev/flow_test.gd` | Über Touch bei 16:9, 20:9, 21:9: Titel (Animation läuft durch, Tap überspringt, zweiter Besuch, Schriftzug und Knöpfe frei von Tinte), Weltkarte, Levelkarte, Inky läuft, Erklärkarte, Pause, Notizen, Level-Ende, Rückkehr mit Sternen, Farben, Einstellungen, Abschlussmoment und Wechsel in Welt 2; Buttons halten Randabstand. Mit Fenster: Screenshots |
+| `tools/dev/title_shot.gd` | Mit Fenster: Standbilder der Titelanimation, Endzustand in drei Formaten, Vergleich mit dem Referenzbild, Bildzeit-Messung |
+| `tools/dev/bake_title.py`, `make_title_inky.py` | Backen die Karten des Titels (Masken, Abstandsfeld, Rauschen, Schein) und Inkys große Strips |
 | `tools/dev/skin_check.gd` | Kontrast jeder Farbe (voll, blass, nass) auf den drei Welt-Hintergründen (nur mit Fenster) |
 | `tools/dev/playthrough_all.gd` | JEDES Level in der echten Szene über Touch-Ereignisse: Hauptlösung, Tropfen-Lösung, geheimer Ausgang; Zustand nach jeder Aktion, Übergänge, Checkpoints, Sterne |
 | `tools/dev/replay_all.gd` | Solver-Lösungen jedes Raums (Haupt, Tropfen, geheim) gewinnen in den Spielregeln mit peak == par |
