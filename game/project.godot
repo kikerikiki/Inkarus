@@ -14,7 +14,7 @@ config/name="Inkarus - Tales of Ink"
 config/tags=PackedStringArray("game")
 run/main_scene="res://scenes/ui/title_screen.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
-config/icon="res://icon.svg"
+config/icon="res://textures/icon/inkarus_icon_1024.png"
 
 [autoload]
 
