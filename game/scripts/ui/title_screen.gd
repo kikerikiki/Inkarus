@@ -23,7 +23,6 @@ const IMPACT := Vector2(645, 1180)       # Einschlagpunkt, Mitte des Kleckses
 const FEET := Vector2(655, 2190)         # hier steht Inky am Ende
 const INKY_HEIGHT := 820.0
 const RIM_WIDTH := 9.0                   # Inkys Papierrand in Design-Pixeln
-const BUTTON_FONT := "res://addons/coldrock-theme/assets/fonts/clean-bold.ttf"
 
 # --- Zeitplan (Sekunden)
 const T_DROP := 0.4
@@ -60,7 +59,7 @@ const PARALLAX_PX := 5.0
 
 # --- Platz der Knöpfe relativ zu Inkys Füßen (Design-Pixel)
 const BTN1_Y := 230.0
-const BTN1_SIZE := Vector2(580, 150)
+const BTN1_SIZE := Vector2(660, 150)
 const BTN2_Y := 420.0
 const BTN2_SIZE := Vector2(560, 124)
 const LOWER_END := 482.0       # Unterkante "Einstellungen" unter den Füßen
@@ -239,22 +238,10 @@ func _pill(text: String, center_y: float, pill_size: Vector2, font_size: int) ->
 	b.position = Vector2(-pill_size.x * 0.5, center_y - pill_size.y * 0.5)
 	b.pivot_offset = pill_size * 0.5
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_theme_font_size_override("font_size", font_size)
-	var font := load(BUTTON_FONT) as Font
-	if font != null:
-		b.add_theme_font_override("font", font)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = INK
-	sb.set_corner_radius_all(int(pill_size.y * 0.5))
-	sb.corner_detail = 12
-	sb.anti_aliasing_size = 2.0
-	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
-		b.add_theme_stylebox_override(state, sb)
-	var rills := PillRills.new()
-	rills.pill_size = pill_size
-	rills.seed_value = int(center_y)
-	rills.show_behind_parent = true
-	b.add_child(rills)
+	# Tintenpille aus dem Grafikpaket; das Stauchen macht hier _squeeze, die
+	# Schriftfarbe (samt Einblenden) _set_label_alpha.
+	var skin := UiKit.dress(b, font_size, true, "gross", false)
+	skin.tint_text = false
 	lower.add_child(b)
 	_set_label_alpha(b, 0.0)
 	return b
@@ -512,25 +499,6 @@ func _on_settings() -> void:
 	SceneFade.change_scene("res://scenes/ui/settings_menu.tscn")
 
 # ------------------------------------------------------------------ Bausteine
-
-## Kurze Rinnsale an der Unterkante einer Tintenpille.
-class PillRills:
-	extends Node2D
-	var pill_size := Vector2(600, 150)
-	var seed_value := 1
-
-	func _draw() -> void:
-		var rng := RandomNumberGenerator.new()
-		rng.seed = seed_value
-		var x := pill_size.y * 0.5 + rng.randf_range(10.0, 50.0)
-		while x < pill_size.x - pill_size.y * 0.5:
-			var w := rng.randf_range(9.0, 15.0)
-			var length := rng.randf_range(14.0, 46.0)
-			var top := Vector2(x, pill_size.y - 8.0)
-			var tip := Vector2(x, pill_size.y + length)
-			draw_line(top, tip, TitleScreen.INK, w, true)
-			draw_circle(tip, w * 0.62, TitleScreen.INK, true, -1.0, true)
-			x += rng.randf_range(70.0, 190.0)
 
 ## Die zwei dicken Tropfen, die aus der Lache zu den Knöpfen laufen, und der
 ## Faden, den sie hinterlassen. Koordinaten relativ zu Inkys Füßen.
