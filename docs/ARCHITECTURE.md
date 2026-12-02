@@ -16,7 +16,8 @@ game/scripts/puzzle/
   room_view.gd             Darstellung EINES Raums (Wände, Elemente, Objekte, Overlay)
   level_input.gd           Gesten, Vorschau, Ablehnungsgründe, Input-Puffer
   ink_gesture.gd           Reiner Gestenerkenner
-  level_animator.gd        Ereignisliste -> Tweens, Raumwechsel, Effekte
+  level_animator.gd        Ereignisliste -> Tweens, Raumwechsel, Effekte; Geschoss von Wurf und Rückflug (ShotFx)
+  echo_sprite.gd           Ein Echo: echo_spawn, echo_dry (starr, grau), echo_dissolve; nass mit Tropfen
   level_hud.gd             Titel, Raum-Punkte, Buttons, Level-Ende
   wall_painter.gd, puddle_cell.gd, door_cell.gd, mech_cell.gd, world_theme.gd
                            Prozedurale Optik pro Welt (game/themes/world_*.tres)
@@ -152,8 +153,10 @@ oder mindestens 2 Aktionen mehr (`drop_len >= shortest + 2` bei Budget par).
   zeigt sie beim ersten Betreten (gemerkt in `GameState.notes`),
   `LevelHud` hält Karte, Fragezeichen-Knopf und Pausemenü.
 - **Farben:** `Skins` liest `data/skins.json` und liefert pro Farbe ein
-  `ShaderMaterial` (`shaders/ink_tint.gdshader`). Player, Echos und
-  Tintenkleckse hängen es an; nasse Echos bekommen die aufgehellte Variante.
+  `ShaderMaterial` (`shaders/ink_tint.gdshader`). Inky und alle nasse Tinte
+  (Geschoss, wachsendes, nasses und zerfließendes Echo) hängen es an. Das
+  trockene Echo (`echo_dry`) ist grau und hat kein Material; nur die Bilder,
+  in denen es trocknet oder wieder nass wird, mischen über `tint`.
   Ein Skin darf `anim_dir` tragen (eigene Sprite-Strips): dann ist es eine
   andere Form, ohne Codeänderung.
 
@@ -186,7 +189,10 @@ sind gebaut, aber statisch; nur der aktuelle wird synchronisiert.
 | `tools/dev/flow_test.gd` | Über Touch bei 16:9, 20:9, 21:9: Titel (Animation läuft durch, Tap überspringt, zweiter Besuch, Schriftzug und Knöpfe frei von Tinte), Weltkarte, Levelkarte, Inky läuft, Erklärkarte, Pause, Notizen, Level-Ende, Rückkehr mit Sternen, Farben, Einstellungen, Abschlussmoment und Wechsel in Welt 2; Buttons halten Randabstand. Mit Fenster: Screenshots |
 | `tools/dev/title_shot.gd` | Mit Fenster: Standbilder der Titelanimation, Endzustand in drei Formaten, Vergleich mit dem Referenzbild, Bildzeit-Messung |
 | `tools/dev/bake_title.py`, `make_title_inky.py` | Backen die Karten des Titels (Masken, Abstandsfeld, Rauschen, Schein) und Inkys große Strips |
-| `tools/dev/skin_check.gd` | Kontrast jeder Farbe (voll, blass, nass) auf den drei Welt-Hintergründen (nur mit Fenster) |
+| `tools/dev/skin_check.gd` | Kontrast jeder Farbe (voll, blass, nass, graues Echo) auf den drei Welt-Hintergründen (nur mit Fenster) |
+| `tools/dev/echo_anim_test.gd` | Wurf, Echo, Zurückholen über Touch: stehendes Echo ist `echo_dry` (kein Material, Modulate Weiß, kein Tween, 60 Frames starr, Fußlinie und Maßstab wie Inky), Abwurfpunkt rechts und gespiegelt, nie zwei Kugeln, verlorener Wurf hinterlässt nichts, nasses Echo und Trocknen, Undo/Neustart, Skin-Farbe, vorgemerkte Eingabe nicht später als früher |
+| `tools/dev/echo_timing.gd` | Misst in ms ab Loslassen: bis zur nächsten Eingabe (frei, gedrängt) und bis das Bild steht, für Wurf und Zurückholen |
+| `tools/dev/echo_shot.gd` | Mit Fenster: Bildfolgen nach `docs/screenshots/wurf_echo/` |
 | `tools/dev/playthrough_all.gd` | JEDES Level in der echten Szene über Touch-Ereignisse: Hauptlösung, Tropfen-Lösung, geheimer Ausgang; Zustand nach jeder Aktion, Übergänge, Checkpoints, Sterne |
 | `tools/dev/replay_all.gd` | Solver-Lösungen jedes Raums (Haupt, Tropfen, geheim) gewinnen in den Spielregeln mit peak == par |
 | `tools/dev/parity_dump.gd` + `tools/solver/parity_check.py` | Godot-Regeln == Python-Solver, 19 Level × 80 LCG-Aktionen |
@@ -220,7 +226,8 @@ lassen.
 - **`ElementRun`** (`scripts/puzzle/element_run.gd`) zeichnet Leiter, Sand,
   Dornen und Papier je Lauf als ein Objekt. `MechCell` zeichnet Presse,
   Kaffeefleck, Lampe und Waage; `RoomView` den Abgrund, den Fetzen, Block,
-  Brocken, Echo-Sockel und den Helm-Fleck.
+  Brocken und den Helm-Fleck. Echos zeichnet `EchoSprite` aus den Strips
+  (kein Sockel mehr).
 - **Kamera:** `RoomView.zoom` (aus `fit_zoom`), `PuzzleLevelScene.apply_camera`,
   `to_field` und `to_screen`. Der Raum-Container wird um die Bildschirmmitte
   skaliert; `grid` rechnet weiter in unvergrößerten Feldkoordinaten. Tests

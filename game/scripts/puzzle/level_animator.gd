@@ -6,17 +6,35 @@ extends Node
 ## fest, bevor hier irgendetwas läuft — ein Abbruch (Reset, Undo) muss nur
 ## Tweens und Effekte wegräumen.
 ##
-## Feel (E3): Laufwege beschleunigen leicht, Landungen stauchen, Echos federn
-## beim Aufsetzen nach. Wartet eine vorgemerkte Eingabe, läuft der Rest der
-## Animation schneller (`hurry`).
+## Feel (E3): Laufwege beschleunigen leicht, Landungen stauchen. Wartet eine
+## vorgemerkte Eingabe, läuft der Rest der Animation schneller (`hurry`).
+##
+## Wurf und Zurückholen (Auftrag Wurf/Echo): Die Ereignisschleife hält eine
+## Aktion genau so lange auf wie früher (Wurf 0,2 s, Zurückholen 0,18 s). Was
+## man sieht, dauert länger — Ausholen, Geschoss im Bogen, Echo wächst und
+## trocknet — und läuft als Nachlauf daneben (`ShotFx`, `EchoSprite`), ohne
+## die nächste Eingabe aufzuhalten. Beginnt schon der nächste Zug, eilt der
+## Nachlauf (`RUSH`).
 
 const BLOB_TEX := "res://textures/quirks/ink.png"
-const TARGET_TEX := "res://textures/quirks/circle_01.png"  # Saug-Partikel
 
 const STEP_TIME := 0.09
 const STEP_TIME_MIN := 0.058
 const STEP_ACCEL := 0.007      # pro weiterem Schritt eines Laufwegs
 const HURRY_SCALE := 1.7
+## Tempo eines Nachlaufs, sobald schon die nächste Aktion läuft.
+const RUSH := 3.0
+## Abwurfpunkt im 96er-Bild von `throw` (LIESMICH) und das Bild, mit dem die
+## Kugel den Streifen verlassen hat ("Bild 7", von 0 gezählt): Bild 6 zeichnet
+## die gelöste Kugel noch selbst, ab Bild 7 zeigt `throw` keine Tinte mehr.
+## Erst dann erscheint das Geschoss, es gibt nie zwei Kugeln.
+const THROW_POINT := Vector2(86, 36)
+const THROW_RELEASE_FRAME := 7
+## Hier zeichnet `suck` (Bild 2) die ankommende Kugel: Dort endet der Rückflug.
+const CATCH_POINT := Vector2(80, 51)
+## Größe des Geschosses gegenüber Inkys Maßstab: so dick wie die Kugel in
+## `throw` Bild 7 (14 px gegen 30 px im Strip `ink_shot`).
+const SHOT_SCALE := 0.47
 const CAMERA_TIME := 0.35
 
 var scene: PuzzleLevelScene
@@ -26,6 +44,9 @@ var run_id := 0
 var _tweens: Array[Tween] = []
 var _speed := 1.0
 var _streak := 0
+## Zählt die abgespielten Ereignislisten: Ein Nachlauf merkt daran, dass
+## schon die nächste Aktion läuft.
+var action_seq := 0
 
 static var _blob_cache: Texture2D
 static func _blob_tex() -> Texture2D:
@@ -46,8 +67,12 @@ func cancel() -> void:
 	_tweens.clear()
 	_speed = 1.0
 	_streak = 0
+	EchoSprite.rush = 1.0
 	for effect in scene.effects.get_children():
 		effect.queue_free()
+	# Geschosse sind weg: Kein Echo wartet mehr auf seine Ankunft.
+	for room in scene.rooms:
+		room.release_holds()
 
 ## Eine Eingabe wartet: den Rest zügig zu Ende spielen.
 func hurry() -> void:
@@ -55,10 +80,44 @@ func hurry() -> void:
 	for tween in _tweens:
 		if tween.is_valid():
 			tween.set_speed_scale(_speed)
+	_apply_gesture_speed()
 
 func relax() -> void:
 	_speed = 1.0
 	_streak = 0
+	_apply_gesture_speed()
+
+## Wurf- und Auffang-Animation von Inky und alle Echo-Animationen laufen im
+## selben Tempo wie die Tweens.
+func _apply_gesture_speed() -> void:
+	EchoSprite.rush = _speed
+	var spr := scene.player_sprite
+	if spr != null and PuzzleLevelScene.GESTURE_ANIMS.has(spr.animation):
+		spr.speed_scale = _speed
+
+## Tempo eines Nachlaufs, der in Aktion `seq` begonnen hat.
+func tail_speed(seq: int) -> float:
+	return maxf(_speed, RUSH if seq != action_seq else 1.0)
+
+## Läuft noch etwas Sichtbares (Geschoss, Echo-Animation, Inkys Geste)?
+func visuals_busy() -> bool:
+	for effect in scene.effects.get_children():
+		if not effect.is_queued_for_deletion():
+			return true
+	for room in scene.rooms:
+		for echo in room.echo_sprites():
+			if not echo.is_settled():
+				return true
+	var spr := scene.player_sprite
+	return PuzzleLevelScene.GESTURE_ANIMS.has(spr.animation) and spr.is_playing()
+
+## Alle Geschosse, die gerade unterwegs sind (Tests).
+func shots() -> Array[ShotFx]:
+	var out: Array[ShotFx] = []
+	for effect in scene.effects.get_children():
+		if effect is ShotFx and not effect.is_queued_for_deletion():
+			out.append(effect)
+	return out
 
 func tween() -> Tween:
 	_tweens = _tweens.filter(func(t: Tween) -> bool: return t.is_valid())
@@ -78,13 +137,23 @@ func _wait(seconds: float) -> void:
 func play(events: Array) -> Dictionary:
 	var my_run := run_id
 	var won: Dictionary = {}
-	for e: Dictionary in events:
+	action_seq += 1
+	# Fliegt noch ein Wurf der vorigen Aktion, zeigen Platten und Türen ab
+	# jetzt den echten Zustand (siehe RoomView._plate_state).
+	if scene.current_room().has_holds():
+		scene.current_room().refresh_elements(scene.state)
+	# Was das Geschoss eines Wurfs bei seiner Ankunft selbst auslöst (Echo
+	# entsteht, Pfütze füllt sich, Echo geht verloren): Index -> true.
+	var owned: Dictionary = {}
+	for i in events.size():
+		var e: Dictionary = events[i]
 		if my_run != run_id:
 			return {}
 		var type: String = e["t"]
 		if type != "step":
 			_streak = 0
-		SoundBank.event(type)
+		if not owned.has(i):
+			SoundBank.event(type)
 		match type:
 			"face":
 				scene.set_facing(e["dir"])
@@ -111,25 +180,24 @@ func play(events: Array) -> Dictionary:
 				scene.play_anim("land")
 				_land_squash(cells)
 			"throw":
-				await _throw(e["from"], e["to"])
+				await _throw(events, i, owned)
 			"echo_fall":
-				await _echo_fall(e["from"], e["to"])
+				# Das Geschoss fällt weiter (ShotFx); die Schleife wartet so
+				# lange wie früher auf den fallenden Klecks.
+				var fall_cells: int = e["to"].y - e["from"].y
+				await _wait(clampf(0.045 * fall_cells, 0.04, 0.25))
 			"statue":
-				scene.sync_objects()
+				if not owned.has(i):
+					scene.current_room().spawn_echo(e["at"], scene.state, scene.facing())
 				await _wait(0.05)
 			"fill":
-				var at: Vector2i = e["at"]
-				var puddle := scene.current_room().puddle_at(at)
-				if puddle != null:
-					# Aufschlagstelle: leicht zur Herkunftsseite versetzt
-					var from_cell: Vector2i = e.get("from", at)
-					var impact := 0.5 + clampf(float(from_cell.x - at.x), -1.0, 1.0) * 0.25
-					puddle.fill_animated(impact)
+				if not owned.has(i):
+					_fill(scene.current_room(), e["at"], e.get("from", e["at"]))
 				scene.sync_board()
 				await _wait(0.25)
 			"suck":
-				scene.current_room().take_echo(e["from"])
-				await _suck(e["from"])
+				_suck(e["from"])
+				await _wait(0.18)
 				if my_run != run_id:
 					return {}
 				scene.update_budget_ui()
@@ -138,7 +206,8 @@ func play(events: Array) -> Dictionary:
 			"drop":
 				scene.on_drop_collected()
 			"echo_lost":
-				_echo_lost(e["at"], str(e.get("why", "")))
+				if not owned.has(i):
+					_echo_lost(scene.current_room(), e["at"], scene.facing())
 				await _wait(0.12)
 			"death":
 				await _death(str(e.get("cause", "")))
@@ -235,75 +304,243 @@ func _land_squash(cells: int) -> void:
 	tw.tween_property(spr, "scale:y", base, 0.11) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
-func _throw(from: Vector2i, to: Vector2i) -> void:
-	var my_run := run_id
-	# Pillar: Das Echo entsteht sichtbar aus dem Player heraus. Inky schaut in
-	# Wurfrichtung, staucht kurz, der Tintenbogen fliegt zum Ziel.
+## Wurf (LIESMICH): Inky spielt `throw`; mit Bild 7 löst sich die Kugel und
+## fliegt als `ink_shot` im flachen Bogen zum Ziel, fällt dort gegebenenfalls
+## weiter, und bei der Ankunft entsteht das Echo (`echo_spawn`). Die Schleife
+## wartet nur die 0,2 s, die der alte Tintenbogen brauchte.
+func _throw(events: Array, index: int, owned: Dictionary) -> void:
+	var e: Dictionary = events[index]
+	var from: Vector2i = e["from"]
+	var to: Vector2i = e["to"]
 	if to.x != from.x:
 		scene.set_facing(1 if to.x > from.x else -1)
 	scene.update_budget_ui()
-	var spr := scene.player_sprite
-	var base := absf(scene.player_scale.y)
-	var squash := tween()
-	squash.tween_property(spr, "scale:y", base * 0.85, 0.06)
-	squash.tween_property(spr, "scale:y", base, 0.08)
-	var blob := _make_blob()
-	scene.effects.add_child(blob)
-	var trail := _make_trail(Color(Skins.color(), 0.6), 0.05, 0.1)
-	blob.add_child(trail)
-	var a := scene.cell_pos(from)
-	var b := scene.cell_pos(to)
-	var mid := (a + b) * 0.5 + Vector2(0, -PuzzleGrid.CELL_SIZE * 1.2)
-	var fly := func(t: float) -> void:
-		blob.position = a.lerp(mid, t).lerp(mid.lerp(b, t), t)
-	var tw := tween()
-	tw.tween_method(fly, 0.0, 1.0, 0.2)
-	await tw.finished
-	if my_run != run_id:
-		return
-	_release_trail(trail)
-	blob.queue_free()
+	var room := scene.current_room()
+	var fx := ShotFx.new()
+	fx.anim = self
+	fx.scene = scene
+	fx.room = room
+	fx.seq = action_seq
+	fx.kind = "throw"
+	fx.facing = scene.facing()
+	fx.entry = to
+	fx.rest = to
+	# Was aus dem Wurf wird, steht weiter hinten in derselben Liste.
+	for j in range(index + 1, events.size()):
+		var ev: Dictionary = events[j]
+		var t: String = ev["t"]
+		if t == "echo_fall":
+			fx.rest = ev["to"]
+			continue
+		if t == "statue":
+			fx.outcome = "statue"
+			fx.rest = ev["at"]
+			room.hold_echo(fx.rest, action_seq)
+		elif t == "fill":
+			fx.outcome = "fill"
+			fx.rest = ev["at"]
+			fx.fill_from = ev.get("from", fx.rest)
+			room.hold_fill(fx.rest)
+		elif t == "echo_lost":
+			fx.outcome = "lost"
+			fx.rest = ev["at"]
+		elif t != "jam":
+			break
+		owned[j] = true
+		break
+	scene.effects.add_child(fx)
+	fx.windup(scene.play_once("throw", 0, _speed))
+	await _wait(0.2)
 
-func _echo_fall(from: Vector2i, to: Vector2i) -> void:
-	var my_run := run_id
-	var blob := _make_blob()
-	blob.position = scene.cell_pos(from)
-	scene.effects.add_child(blob)
-	var cells := to.y - from.y
-	var tw := tween()
-	tw.tween_property(blob, "position", scene.cell_pos(to), clampf(0.045 * cells, 0.04, 0.25)) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	await tw.finished
-	if my_run != run_id:
-		return
-	blob.queue_free()
-
-## Pillar: sichtbarer Tintenstrom vom Echo zurück in den Player. Der
-## Objekt-Node selbst verschwindet über den Resync; hier fliegt ein
-## Geist-Klecks mit Trail zum Player.
+## Zurückholen (LIESMICH): Das Echo zerfließt (`echo_dissolve`), die Tinte
+## fliegt als `ink_shot` zu Inky, bei der Ankunft spielt er `suck`. Läuft als
+## Nachlauf; die Schleife wartet die 0,18 s des alten Tintenstroms.
 func _suck(from: Vector2i) -> void:
-	var my_run := run_id
-	var ghost := _stream_to_player(scene.cell_pos(from), 0.18)
-	await ghost.finished
-	if my_run != run_id:
-		return
+	var room := scene.current_room()
+	var fx := ShotFx.new()
+	fx.anim = self
+	fx.scene = scene
+	fx.room = room
+	fx.seq = action_seq
+	fx.kind = "return"
+	fx.entry = from
+	fx.rest = from
+	fx.echo = room.take_echo(from)
+	scene.effects.add_child(fx)
 
-func _stream_to_player(from_pos: Vector2, dur: float) -> Tween:
-	var ghost := _make_blob()
-	ghost.position = from_pos
-	scene.effects.add_child(ghost)
-	var trail := _make_trail(Color(Skins.color(), 0.55), 0.03, 0.06, load(TARGET_TEX))
-	ghost.add_child(trail)
-	var tw := tween()
-	tw.set_parallel(true)
-	tw.tween_property(ghost, "position", scene.player_node.position, dur) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_property(ghost, "modulate:a", 0.3, dur)
-	tw.chain().tween_callback(func() -> void:
-		if is_instance_valid(ghost):
-			_release_trail(trail)
-			ghost.queue_free())
-	return tw
+## Tinte trifft in eine Pfütze: Sie breitet sich von der Aufschlagstelle aus.
+func _fill(room: RoomView, at: Vector2i, from_cell: Vector2i) -> void:
+	room.release_fill(at)
+	var puddle := room.puddle_at(at)
+	if puddle != null:
+		# Aufschlagstelle: leicht zur Herkunftsseite versetzt
+		var impact := 0.5 + clampf(float(from_cell.x - at.x), -1.0, 1.0) * 0.25
+		puddle.fill_animated(impact)
+
+## Das Geschoss von Wurf und Rückflug: `ink_shot` in Skin-Farbe, in
+## Flugrichtung gedreht, die Position jedes Bild neu aus der Bahn berechnet
+## (nie in Zellschritten). Lebt in `scene.effects` — ein Abbruch (Undo,
+## Neustart) räumt es mit allen Effekten weg.
+class ShotFx:
+	extends Node2D
+	var anim: LevelAnimator
+	var scene: PuzzleLevelScene
+	var room: RoomView
+	var seq := 0
+	var kind := "throw"       # "throw" oder "return"
+	var facing := 1
+	var entry := Vector2i.ZERO   # Zielzelle des Bogens (Wurf) / Echo-Zelle (Rückflug)
+	var rest := Vector2i.ZERO    # wo die Tinte am Ende liegt
+	var outcome := ""            # "statue", "fill", "lost", "" (Klemme)
+	var fill_from := Vector2i.ZERO
+	var echo: EchoSprite         # das zerfließende Echo (Rückflug)
+	var catch_anim := true       # Rückflug endet mit `suck`
+	var spr: AnimatedSprite2D
+	## 0 wartet (Ausholen / Zerfließen), 1 Bogen, 2 Fall
+	var phase := 0
+	## Wo das Geschoss erschienen ist (Tests).
+	var start_pos := Vector2.INF
+	var _a := Vector2.ZERO
+	var _b := Vector2.ZERO
+	var _lift := 0.0
+	var _dur := 0.2
+	var _t := 0.0
+	var _has_windup := false
+	## Deckkraft beim Abwurf: Inky ist blasser, je mehr Tinte fehlt, und die
+	## Kugel in seiner Hand mit ihm. Das Geschoss übernimmt das und wird im
+	## ersten Drittel des Flugs voll.
+	var _alpha0 := 1.0
+
+	func _ready() -> void:
+		spr = AnimatedSprite2D.new()
+		spr.sprite_frames = EchoSprite.frames()
+		var sc := EchoSprite.art_scale() * LevelAnimator.SHOT_SCALE
+		spr.scale = Vector2(sc, sc)
+		spr.material = Skins.material()
+		spr.play(EchoSprite.A_SHOT)
+		add_child(spr)
+		z_index = 20
+		visible = false
+
+	## `has_anim`: Inky spielt `throw` (sonst fliegt die Kugel sofort).
+	func windup(has_anim: bool) -> void:
+		_has_windup = has_anim
+
+	func _floor_point(cell: Vector2i) -> Vector2:
+		return room.cell_center(cell) + Vector2(0, PuzzleGrid.CELL_SIZE * 0.34)
+
+	func _process(delta: float) -> void:
+		var speed := anim.tail_speed(seq)
+		match phase:
+			0:
+				if kind == "throw":
+					var ps := scene.player_sprite
+					if not _has_windup or ps.animation != &"throw" \
+							or ps.frame >= LevelAnimator.THROW_RELEASE_FRAME or speed >= LevelAnimator.RUSH:
+						_launch_throw()
+				elif not is_instance_valid(echo) or echo.dissolve_progress() >= 0.7 \
+						or speed >= LevelAnimator.RUSH:
+					_launch_return()
+			1:
+				if kind == "return":
+					_b = _catch_point()
+				_t += delta * speed / _dur
+				var t := minf(_t, 1.0)
+				var mid := (_a + _b) * 0.5 + Vector2(0, -_lift)
+				_place(_a.lerp(mid, t).lerp(mid.lerp(_b, t), t),
+					2.0 * (1.0 - t) * (mid - _a) + 2.0 * t * (_b - mid))
+				spr.modulate.a = lerpf(_alpha0, 1.0, minf(t * 3.0, 1.0))
+				if _t >= 1.0:
+					if kind == "throw" and rest != entry:
+						_begin_drop()
+					else:
+						_arrive(speed)
+			2:
+				_t += delta * speed / _dur
+				var t2 := minf(_t, 1.0)
+				_place(_a.lerp(_b, t2 * t2), Vector2.DOWN)
+				if _t >= 1.0:
+					_arrive(speed)
+
+	func _place(pos: Vector2, dir: Vector2) -> void:
+		position = pos
+		if dir.length_squared() > 0.0001:
+			rotation = dir.angle()
+			# Die Grafik zeigt nach rechts; nach links gedreht stünde sie Kopf.
+			spr.flip_v = dir.x < 0.0
+
+	func _launch_throw() -> void:
+		_a = scene.player_art_point(LevelAnimator.THROW_POINT)
+		start_pos = _a
+		if _has_windup:
+			_alpha0 = scene.player_sprite.modulate.a
+		var dist := float(absi(entry.x - scene.state.player.x) + absi(entry.y - scene.state.player.y))
+		if rest != entry:
+			_b = room.cell_center(entry)
+		elif outcome == "fill":
+			_b = room.cell_center(entry)
+		else:
+			_b = _floor_point(entry)
+		_lift = PuzzleGrid.CELL_SIZE * (0.3 + 0.12 * dist)
+		_dur = 0.16 + 0.035 * dist
+		_begin_flight()
+
+	func _launch_return() -> void:
+		_a = _floor_point(entry)
+		start_pos = _a
+		_b = _catch_point()
+		var cells := _a.distance_to(_b) / PuzzleGrid.CELL_SIZE
+		_lift = PuzzleGrid.CELL_SIZE * 0.25
+		_dur = 0.14 + 0.03 * cells
+		_begin_flight()
+
+	func _begin_flight() -> void:
+		phase = 1
+		_t = 0.0
+		var mid := (_a + _b) * 0.5 + Vector2(0, -_lift)
+		_place(_a, mid - _a)
+		spr.modulate.a = _alpha0
+		visible = true
+
+	func _begin_drop() -> void:
+		phase = 2
+		_t = 0.0
+		_a = _b
+		_b = room.cell_center(rest) if outcome == "fill" else _floor_point(rest)
+		_dur = clampf(0.045 * float(rest.y - entry.y), 0.04, 0.25)
+
+	## Ziel des Rückflugs: Inkys Auffangpunkt, jedes Bild neu — er kann
+	## inzwischen weitergelaufen sein.
+	func _catch_point() -> Vector2:
+		if catch_anim and _can_catch():
+			return scene.player_art_point(LevelAnimator.CATCH_POINT)
+		return scene.player_node.position
+
+	func _can_catch() -> bool:
+		var a := scene.player_sprite.animation
+		return a == &"idle" or a == &"suck" or a == &"throw"
+
+	func _arrive(speed: float) -> void:
+		set_process(false)
+		queue_free()
+		var boost := LevelAnimator.RUSH if speed >= LevelAnimator.RUSH else 1.0
+		if kind == "return":
+			if catch_anim and _can_catch() and not scene.state.dead:
+				# Bild 1 von `suck` ist die Ruhepose; ab Bild 2 ist die Kugel da.
+				scene.play_once("suck", 1, anim._speed)
+			return
+		var current := scene.current_room() == room
+		match outcome:
+			"statue":
+				SoundBank.event("statue")
+				room.spawn_echo(rest, scene.state if current else null, facing, boost)
+				if current:
+					scene.sync_board()
+			"fill":
+				SoundBank.event("fill")
+				anim._fill(room, rest, fill_from)
+			"lost":
+				anim._echo_lost(room, rest, facing, boost)
 
 ## Todes-Animationen (Runde 6, R1/R2). Jede Todesart hat ihre eigene, kurze,
 ## lesbare Bewegung; danach setzt der Raum sofort zurück. Eigene Animation
@@ -382,11 +619,16 @@ func _death(cause: String = "") -> void:
 ## Zuletzt gespielte Todesart (für den death_test).
 var last_death := ""
 
-## Ein Echo geht verloren (R3): es verpufft dort, wo es verschwindet.
-func _echo_lost(cell: Vector2i, why: String) -> void:
-	var at := scene.cell_pos(cell)
-	var col := Color(0.75, 0.72, 0.68) if why == "eraser" else Skins.color()
-	_burst(at, col, 7, PuzzleGrid.CELL_SIZE * 0.45, 0.26, 3.5)
+## Ein Echo geht verloren (R3): Die Tinte zerfließt dort, wo sie verschwindet
+## (`echo_dissolve`, kein Rückflug), dazu das rote Kreuz.
+func _echo_lost(room: RoomView, cell: Vector2i, facing: int, boost: float = 1.0) -> void:
+	var at := room.cell_center(cell)
+	var echo := EchoSprite.make(facing)
+	echo.position = at
+	echo.z_index = 19
+	scene.effects.add_child(echo)
+	echo.spawn(true)       # nass, in Skin-Farbe ...
+	echo.dissolve(boost)   # ... und zerfließt ab dem nassen Bild
 	_cross(at)
 
 func _dot(at: Vector2, col: Color, r: float) -> Node2D:
@@ -476,8 +718,24 @@ func room_transition(from_room: RoomView, to_room: RoomView, echoes: Array[Vecto
 	var node := scene.player_node
 	if from_room.exit_node != null:
 		from_room.exit_node.pulse()
+	# Würfe, die noch unterwegs sind, enden hier: Im verlassenen Raum
+	# entsteht nichts mehr.
+	for shot in shots():
+		shot.queue_free()
+	from_room.release_holds()
 	for cell in echoes:
-		_stream_to_player(from_room.cell_center(cell), 0.16)
+		# Echos zerfließen und fliegen als Geschoss zu Inky zurück.
+		var fx := ShotFx.new()
+		fx.anim = self
+		fx.scene = scene
+		fx.room = from_room
+		fx.seq = -1          # eilt: Inky verschwindet in 0,14 s im Ausgang
+		fx.kind = "return"
+		fx.catch_anim = false
+		fx.entry = cell
+		fx.rest = cell
+		fx.echo = from_room.take_echo(cell, RUSH)
+		scene.effects.add_child(fx)
 	from_room.clear_objects()
 	var out := tween()
 	out.tween_property(node, "scale", Vector2(0.2, 0.2), 0.14) \
@@ -555,8 +813,8 @@ func demo_fall(room: RoomView, cell: Vector2i) -> void:
 
 # ---------------------------------------------------------------- Effekte
 
-## Tinten-Trail hinter bewegten Objekten (Wurfbogen, Rücksaug-Strom).
-## Partikel entstehen pro Ereignis, nie pro Frame.
+## Tinten-Trail (Hinauffließen an einem Echo). Partikel entstehen pro
+## Ereignis, nie pro Frame.
 func _make_trail(color: Color, scale_min: float, scale_max: float,
 		tex: Texture2D = null) -> CPUParticles2D:
 	var p := CPUParticles2D.new()
@@ -589,7 +847,8 @@ func _release_trail(trail: CPUParticles2D) -> void:
 	# (Reset, Szenenwechsel), löst sich die Verbindung von selbst.
 	get_tree().create_timer(0.4).timeout.connect(trail.queue_free)
 
-## Fliegender Tintenklecks (Wurf/Fall) — ink.png auf ~30 px.
+## Probe-Klecks der Vorführung (`demo_fall`) — ink.png auf ~30 px. Wurf und
+## Rückflug benutzen ihn nicht mehr: Dort fliegt `ink_shot` (ShotFx).
 func _make_blob() -> Sprite2D:
 	var blob := Sprite2D.new()
 	var tex := _blob_tex()

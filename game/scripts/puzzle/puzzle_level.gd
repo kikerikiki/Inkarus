@@ -298,6 +298,7 @@ func _build_player_sprite() -> AnimatedSprite2D:
 	# vom Sofort-Reset beendet, Loops (idle/run/fall) feuern das Signal nicht.
 	spr.animation_finished.connect(func() -> void:
 		if spr.animation != "death":
+			spr.speed_scale = 1.0
 			play_anim("idle"))
 	spr.material = Skins.material()
 	spr.play("idle")
@@ -305,9 +306,35 @@ func _build_player_sprite() -> AnimatedSprite2D:
 
 ## Kosmetik-Umschalter — existiert die Animation nicht, bleibt die aktuelle.
 func play_anim(anim_name: String) -> void:
-	if player_sprite.sprite_frames.has_animation(anim_name) \
-			and player_sprite.animation != anim_name:
-		player_sprite.play(anim_name)
+	if not player_sprite.sprite_frames.has_animation(anim_name) \
+			or player_sprite.animation == anim_name:
+		return
+	# Gesten-Animationen (Wurf, Auffangen) laufen zu Ende, auch wenn die
+	# Aktion längst fertig ist: Ein bloßes "zurück in den Idle" bricht sie
+	# nicht ab. Jede andere Animation (Laufen, Springen, Fallen) tut es sofort.
+	if anim_name == "idle" and player_sprite.is_playing() \
+			and GESTURE_ANIMS.has(player_sprite.animation):
+		return
+	player_sprite.speed_scale = 1.0
+	player_sprite.play(anim_name)
+
+const GESTURE_ANIMS := [&"throw", &"suck"]
+
+## Spielt eine Einmal-Animation von `from_frame` an, auch wenn sie schon
+## läuft (zwei Würfe hintereinander). Rückgabe false: Der Skin hat sie nicht.
+func play_once(anim_name: String, from_frame: int = 0, speed: float = 1.0) -> bool:
+	if not player_sprite.sprite_frames.has_animation(anim_name):
+		return false
+	player_sprite.speed_scale = speed
+	player_sprite.play(anim_name)
+	player_sprite.set_frame_and_progress(from_frame, 0.0)
+	return true
+
+## Punkt (x, y) im 96er-Bild von Inkys Strip als Weltposition, gespiegelt,
+## wenn Inky nach links schaut (Abwurfpunkt, Auffangpunkt).
+func player_art_point(px: Vector2) -> Vector2:
+	var off := (px - Vector2(48, 48)) * player_sprite.scale
+	return player_node.position + player_sprite.position + off
 
 ## Inky schaut in Richtung `dir` (+1 rechts, -1 links; 0 = bleibt). Wie
 ## herum die Quellgrafik steht, weiß nur InkySprite.
@@ -420,7 +447,8 @@ func _place_player() -> void:
 	player_node.visible = true
 	player_sprite.modulate = Color(1, 1, 1, _ink_alpha())
 	player_sprite.scale = player_scale
-	play_anim("idle")
+	player_sprite.speed_scale = 1.0
+	player_sprite.play("idle")
 	_update_tremble()
 
 ## Deterministischer Raum-Reset ohne Szenenreload: Zustand neu aus den

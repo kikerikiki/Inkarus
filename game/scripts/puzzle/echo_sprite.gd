@@ -1,0 +1,298 @@
+class_name EchoSprite
+extends Node2D
+
+## Ein Echo im Raum (Auftrag Wurf/Echo, Fassung 3). Es gibt nur noch die
+## Bilder aus textures/player/anim:
+##   echo_spawn    Bild 1 bis 8: wächst aus der Lache und wackelt aus (nass,
+##                 in Skin-Farbe); Bild 9 bis 12: trocknet zu Grau
+##   echo_dry      das stehende Echo: grau, starr, ohne jede Einfärbung
+##   echo_dissolve wird wieder nass und zerfließt (Zurückholen, Verlust)
+## Ein NASSES Echo (Welt 3) bleibt auf dem letzten nassen Bild stehen (Bild 8)
+## und trocknet erst, wenn die Regeln es trocknen. Seine Tropfen (`Drops`)
+## zeigen die Restaktionen: Das ist eine Regelanzeige, kein Schmuck.
+##
+## Das trockene Echo hat kein Material, Modulate Weiß, keinen Tween und
+## keinen laufenden _process: Es ist ein Standbild. Rein darstellend.
+
+## Namen der Animationen im SpriteFrames (auch für Tests).
+const A_SPAWN := &"echo_spawn"      # Bild 1 bis 8
+const A_WET := &"echo_wet"          # Bild 8, steht
+const A_DRYING := &"echo_drying"    # Bild 9 bis 12
+const A_DRY := &"echo_dry"
+const A_DISSOLVE := &"echo_dissolve"
+const A_SHOT := &"ink_shot"
+
+## Letztes nasses Bild von echo_spawn (0-basiert) und erstes Bild, auf dem
+## die Figur steht (davor ist es eine Lache).
+const WET_FRAME := 7
+const GROWN_FRAME := 4
+## Anteil Skin-Farbe pro Bild beim Trocknen (Bild 9 bis 12) und beim
+## Wieder-nass-Werden (echo_dissolve: Bild 1 grau, 2 halb, ab 3 nass).
+const DRYING_TINT := [0.75, 0.5, 0.25, 0.0]
+const DISSOLVE_TINT := [0.0, 0.5]
+## Ein nasses Echo zerfließt ab hier (die grauen Bilder davor entfallen).
+const DISSOLVE_WET_START := 2
+
+## Tempo aller laufenden Echo-Animationen (der Animator setzt es hoch,
+## solange eine Eingabe wartet).
+static var rush := 1.0
+
+static var _frames_cache: Dictionary = {}
+static var _metrics: Dictionary = {}
+
+var fig: AnimatedSprite2D
+var drops: Drops
+## Sollzustand laut Regeln.
+var wet := false
+var facing := 1
+## "spawn", "wet", "drying", "dry", "dissolve"
+var phase := "dry"
+## Zusätzliches Tempo nur für das Wachsen (wenn schon der nächste Zug läuft).
+var boost := 1.0
+var _mix: ShaderMaterial
+
+# ---------------------------------------------------------------- Bilder
+
+## SpriteFrames mit den Echo-Animationen und dem Geschoss, aus den Strips des
+## gewählten Skins; fehlt dort ein Strip, aus dem Standardordner.
+static func frames() -> SpriteFrames:
+	var dir := Skins.anim_dir()
+	if _frames_cache.has(dir):
+		return _frames_cache[dir]
+	var sf := SpriteFrames.new()
+	sf.remove_animation(&"default")
+	var meta := _meta(Skins.DEFAULT_ANIM_DIR)
+	var fw := int(meta.get("frame_w", 96))
+	var fh := int(meta.get("frame_h", 96))
+	_metrics = {"frame_w": fw, "frame_h": fh, "char_h": float(meta.get("char_h", fh))}
+	var anims: Dictionary = meta.get("anims", {})
+	# [Name, Strip, erstes Bild, letztes Bild (-1 = alle), Schleife]
+	for spec: Array in [
+			[A_SPAWN, "echo_spawn", 0, WET_FRAME, false],
+			[A_WET, "echo_spawn", WET_FRAME, WET_FRAME, false],
+			[A_DRYING, "echo_spawn", WET_FRAME + 1, -1, false],
+			[A_DRY, "echo_dry", 0, 0, false],
+			[A_DISSOLVE, "echo_dissolve", 0, -1, false],
+			[A_SHOT, "ink_shot", 0, -1, true]]:
+		var strip: String = spec[1]
+		var path := "%s/%s.png" % [dir, strip]
+		if not ResourceLoader.exists(path):
+			path = "%s/%s.png" % [Skins.DEFAULT_ANIM_DIR, strip]
+		var tex := load(path) as Texture2D
+		var info: Dictionary = anims.get(strip, {})
+		sf.add_animation(spec[0])
+		sf.set_animation_speed(spec[0], float(info.get("fps", 16)))
+		sf.set_animation_loop(spec[0], spec[4])
+		if tex == null:
+			continue
+		var count := int(info.get("frames", tex.get_width() / fw))
+		var last: int = count - 1 if int(spec[3]) < 0 else int(spec[3])
+		for i in range(int(spec[2]), last + 1):
+			var at := AtlasTexture.new()
+			at.atlas = tex
+			at.region = Rect2(i * fw, 0, fw, fh)
+			sf.add_frame(spec[0], at)
+	_frames_cache[dir] = sf
+	return sf
+
+static func _meta(dir: String) -> Dictionary:
+	var f := FileAccess.open(dir + "/meta.json", FileAccess.READ)
+	var parsed: Variant = JSON.parse_string(f.get_as_text()) if f != null else null
+	return parsed if typeof(parsed) == TYPE_DICTIONARY else {}
+
+## Maßstab der Strips: derselbe wie Inky (Figur 80 % der Zelle).
+static func art_scale() -> float:
+	frames()
+	return PuzzleGrid.CELL_SIZE * PuzzleLevelScene.INKY_HEIGHT / float(_metrics["char_h"])
+
+## Lage des Sprite-Mittelpunkts in der Zelle: Füße auf dem Zellboden, wie Inky.
+static func art_offset() -> Vector2:
+	var sc := art_scale()
+	return Vector2(0, PuzzleGrid.CELL_SIZE * 0.5 - float(_metrics["frame_h"]) * sc * 0.5)
+
+## Punkt (x, y) im 96er-Bild als Versatz zum Zellmittelpunkt; `dir` = -1
+## spiegelt ihn.
+static func art_point(px: Vector2, dir: int) -> Vector2:
+	var sc := art_scale()
+	var c := Vector2(float(_metrics["frame_w"]), float(_metrics["frame_h"])) * 0.5
+	var off := (px - c) * sc
+	off.x *= float(dir)
+	return art_offset() + off
+
+# ---------------------------------------------------------------- Aufbau
+
+static func make(p_facing: int = 1) -> EchoSprite:
+	var e := EchoSprite.new()
+	e.facing = p_facing if p_facing != 0 else 1
+	e._build()
+	return e
+
+func _build() -> void:
+	fig = AnimatedSprite2D.new()
+	fig.name = "Fig"
+	fig.sprite_frames = frames()
+	var sc := art_scale()
+	fig.scale = Vector2(sc * float(facing), sc)
+	fig.position = art_offset()
+	add_child(fig)
+	drops = Drops.new()
+	drops.name = "Mark"
+	drops.visible = false
+	add_child(drops)
+	fig.animation_finished.connect(_on_finished)
+	fig.frame_changed.connect(_apply_tint)
+	_stand(false)
+
+func set_facing(dir: int) -> void:
+	if dir == 0:
+		return
+	facing = dir
+	fig.scale.x = absf(fig.scale.x) * float(dir)
+
+# ---------------------------------------------------------------- Zustände
+
+## Steht ohne Animation im Zustand (Aufbau, Undo, Neustart).
+func settle(p_wet: bool) -> void:
+	wet = p_wet
+	boost = 1.0
+	_stand(p_wet)
+
+## Entsteht aus der Lache. Danach steht es nass oder trocknet, je nach `wet`.
+func spawn(p_wet: bool, p_boost: float = 1.0) -> void:
+	wet = p_wet
+	boost = p_boost
+	phase = "spawn"
+	drops.visible = false
+	fig.play(A_SPAWN)
+	fig.set_frame_and_progress(0, 0.0)
+	_run()
+
+## Die Regeln sagen nass oder trocken. Ein stehendes nasses Echo trocknet
+## sichtbar (Bild 9 bis 12); ohne `animate` steht es sofort richtig.
+func set_wet(p_wet: bool, animate: bool) -> void:
+	if phase == "dissolve":
+		return
+	if not animate:
+		if p_wet != wet or not is_settled():
+			settle(p_wet)
+		return
+	wet = p_wet
+	match phase:
+		"wet":
+			if not p_wet:
+				_dry_out()
+		"dry", "drying":
+			if p_wet:
+				_stand(true)
+		_:
+			pass  # "spawn": entscheidet am Ende des Auswackelns
+
+## Wird wieder nass und zerfließt zur Lache, dann ist der Node weg.
+func dissolve(p_boost: float = 1.0) -> void:
+	if phase == "dissolve":
+		return
+	var was_dry := phase == "dry"
+	phase = "dissolve"
+	boost = p_boost
+	drops.visible = false
+	fig.play(A_DISSOLVE)
+	fig.set_frame_and_progress(0 if was_dry else DISSOLVE_WET_START, 0.0)
+	_run()
+
+func is_settled() -> bool:
+	return phase == "dry" or phase == "wet"
+
+## Wie weit das Zerfließen ist (0 bis 1), für den Start des Rückflugs.
+func dissolve_progress() -> float:
+	if phase != "dissolve":
+		return 0.0
+	var n := fig.sprite_frames.get_frame_count(A_DISSOLVE)
+	return float(fig.frame) / float(maxi(1, n - 1))
+
+## Restaktionen eines nassen Echos (1 bis 3).
+func set_drops(n: int) -> void:
+	if drops.count != n:
+		drops.count = n
+		drops.queue_redraw()
+
+func _stand(p_wet: bool) -> void:
+	phase = "wet" if p_wet else "dry"
+	fig.stop()
+	fig.speed_scale = 1.0
+	fig.animation = A_WET if p_wet else A_DRY
+	fig.frame = 0
+	drops.visible = p_wet
+	_apply_tint()
+	set_process(false)
+
+func _dry_out() -> void:
+	phase = "drying"
+	drops.visible = false
+	fig.play(A_DRYING)
+	fig.set_frame_and_progress(0, 0.0)
+	_run()
+
+func _run() -> void:
+	_apply_tint()
+	fig.speed_scale = _speed()
+	set_process(true)
+
+func _speed() -> float:
+	var growing := phase == "dissolve" or (phase == "spawn" and fig.frame < GROWN_FRAME)
+	return maxf(rush, boost if growing else 1.0)
+
+func _process(_delta: float) -> void:
+	fig.speed_scale = _speed()
+
+func _on_finished() -> void:
+	match phase:
+		"spawn":
+			if wet:
+				_stand(true)
+			else:
+				_dry_out()
+		"drying":
+			_stand(false)
+		"dissolve":
+			queue_free()
+
+## Skin-Farbe nur auf nasser Tinte. Das trockene Bild bleibt unberührt.
+func _apply_tint() -> void:
+	var t := 1.0
+	match fig.animation:
+		A_DRY:
+			t = 0.0
+		A_DRYING:
+			t = DRYING_TINT[mini(fig.frame, DRYING_TINT.size() - 1)]
+		A_DISSOLVE:
+			t = DISSOLVE_TINT[fig.frame] if fig.frame < DISSOLVE_TINT.size() else 1.0
+	if t >= 1.0:
+		fig.material = Skins.material()
+	elif t <= 0.0:
+		fig.material = null
+	else:
+		if _mix == null:
+			_mix = ShaderMaterial.new()
+			_mix.shader = load(Skins.SHADER)
+			_mix.set_shader_parameter("ink", Skins.color())
+		_mix.set_shader_parameter("tint", t)
+		fig.material = _mix
+
+# ---------------------------------------------------------------- Tropfen
+
+## Zeitzünder eines nassen Echos (Runde 6, F): so viele Tropfen, wie ihm
+## Aktionen bleiben, bis es trocknet. Der letzte ist rot. Helle Ränder, damit
+## die Tropfen vor jeder Skin-Farbe lesbar sind.
+class Drops:
+	extends Node2D
+	var count := 3
+	func _draw() -> void:
+		var blue := Color(0.12, 0.46, 0.74)
+		var col := PuzzleLevelScene.COLOR_DANGER if count <= 1 else blue
+		var paper := PuzzleLevelScene.COLOR_PAPER
+		var xs: Array = [[0], [-10, 10], [-16, 0, 16]][clampi(count, 1, 3) - 1]
+		for x: float in xs:
+			draw_line(Vector2(x, 15), Vector2(x, 25), paper, 7.5, true)
+			draw_circle(Vector2(x, 26), 6.5, paper)
+			draw_line(Vector2(x, 15), Vector2(x, 25), col, 4, true)
+			draw_circle(Vector2(x, 26), 4.5, col)

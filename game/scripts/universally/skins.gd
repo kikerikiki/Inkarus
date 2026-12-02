@@ -2,16 +2,16 @@ class_name Skins
 extends RefCounted
 
 ## Inkys Skins. Vorerst Farbvarianten: Die schwarze Tinte wird per Shader
-## (shaders/ink_tint.gdshader) eingefärbt — Player, Echos, Wurfbogen und
-## Saugstrom tragen die gewählte Farbe mit. Daten: res://data/skins.json.
+## (shaders/ink_tint.gdshader) eingefärbt — Inky und alle NASSE Tinte
+## (Geschoss, wachsendes und zerfließendes Echo) tragen die gewählte Farbe.
+## Das trockene Echo bleibt grau und bekommt kein Material (EchoSprite).
+## Daten: res://data/skins.json.
 ## Ein Skin kann später ein eigenes `anim_dir` (andere Form) mitbringen;
 ## alle Stellen im Spiel fragen nur diese Klasse.
 
 const PATH := "res://data/skins.json"
 const SHADER := "res://shaders/ink_tint.gdshader"
 const DEFAULT_ANIM_DIR := "res://textures/player/anim"
-## So stark hellt ein nasses Echo auf (zusätzlich zu Tropfen-Form und Blau).
-const WET_WASH := 0.45
 
 static var _list: Array = []
 static var _materials: Dictionary = {}
@@ -62,17 +62,14 @@ static func select(id: String) -> bool:
 	return true
 
 ## Material, das eine schwarze Tintengrafik in der Farbe `id` zeichnet.
-## `wet` = aufgehellte Variante für nasse Echos.
-static func material_for(id: String, wet: bool = false) -> ShaderMaterial:
-	var key := "%s|%s" % [id, wet]
-	if _materials.has(key):
-		return _materials[key]
+static func material_for(id: String) -> ShaderMaterial:
+	if _materials.has(id):
+		return _materials[id]
 	var m := ShaderMaterial.new()
 	m.shader = load(SHADER)
 	m.set_shader_parameter("ink", color_of(id))
-	m.set_shader_parameter("wash", WET_WASH if wet else 0.0)
-	_materials[key] = m
+	_materials[id] = m
 	return m
 
-static func material(wet: bool = false) -> ShaderMaterial:
-	return material_for(str(current()["id"]), wet)
+static func material() -> ShaderMaterial:
+	return material_for(str(current()["id"]))

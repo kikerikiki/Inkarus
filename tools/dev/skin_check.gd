@@ -3,7 +3,9 @@ extends SceneTree
 ## Lesbarkeit der Skin-Farben (Nachtrag Runde 4, Schritt 3): Für jede Farbe
 ## auf jedem der drei Welt-Hintergründe ein Bild mit blassem Inky (Tinte
 ## verbraucht), trockenem und nassem Echo. Dazu Kontrastwerte gegen das
-## Papier. Nur mit Fenster:
+## Papier. Seit dem Auftrag Wurf/Echo ist das nasse Echo voll in Skin-Farbe
+## (Spalte "nass" = "voll") und das trockene immer dasselbe Grau (Spalte
+## "grau"). Nur mit Fenster:
 ##   godot --path game --script res://../tools/dev/skin_check.gd
 ## Ergebnis: build/shots/skins_welt<n>.png und eine Tabelle auf stdout.
 
@@ -40,7 +42,7 @@ func _run() -> void:
 	root.size = Vector2i(360, 640)
 	var cls: GDScript = load("res://scripts/puzzle/puzzle_level.gd")
 	var skins: GDScript = load("res://scripts/universally/skins.gd")
-	print("Skin        Welt  voll  blass  nass  Urteil")
+	print("Skin        Welt  voll  blass  nass  grau  Urteil")
 	for world in [1, 2, 3]:
 		var sheet: Image = null
 		var col := 0
@@ -53,10 +55,10 @@ func _run() -> void:
 			await process_frame
 			var scene: Node = current_scene
 			scene.act_throw(Vector2i(3, 4))
-			await create_timer(0.5).timeout
+			await create_timer(1.5).timeout
 			scene.data.wet_on = true
 			scene.act_throw(Vector2i(2, 4))
-			await create_timer(0.7).timeout
+			await create_timer(1.5).timeout
 			await RenderingServer.frame_post_draw
 			var img := root.get_texture().get_image()
 			var px := float(img.get_width()) / 720.0
@@ -66,10 +68,12 @@ func _run() -> void:
 			var ink: Color = skins.color_of(skin["id"])
 			var full := _contrast(ink, paper)
 			var pale := _contrast(paper.lerp(ink, 0.4), paper)
-			var wet := _contrast(ink.lerp(Color.WHITE, skins.WET_WASH), paper)
-			var ok := full >= MIN_FULL and pale >= MIN_PALE and wet >= MIN_WET
+			var wet := full
+			# echo_dry: mittleres Grau der Grafik (89, 89, 93)
+			var grey := _contrast(Color8(89, 89, 93), paper)
+			var ok := full >= MIN_FULL and pale >= MIN_PALE and wet >= MIN_WET and grey >= MIN_FULL
 			failures += 0 if ok else 1
-			print("%-11s %d     %4.1f  %4.2f   %4.2f  %s" % [skin["id"], world, full, pale, wet,
+			print("%-11s %d     %4.1f  %4.2f   %4.2f  %4.1f  %s" % [skin["id"], world, full, pale, wet, grey,
 				"ok" if ok else "GEHT UNTER"])
 			# Ausschnitt: Player und beide Echos
 			var a: Vector2 = scene.grid.cell_top_left(Vector2i(0, 2)) * px

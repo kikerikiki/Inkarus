@@ -10,9 +10,6 @@ extends Node2D
 ## — sobald die Kamera auf dem Raum steht — identisch mit Bildschirmkoordinaten
 ## sind. Nur darstellend: keine Regel, kein Zustand außer Node-Buchführung.
 
-const STATUE_TEX := "res://textures/player/inky_dry.png"
-const STATUE_WET_TEX := "res://textures/player/HalfEcho.png"
-
 var scene: PuzzleLevelScene
 var index := 0
 var data: PuzzleLevelData
@@ -46,8 +43,18 @@ var _plates: Dictionary = {}    # Vector2i -> PlateCell
 var wind_layer: WindLayer
 var _mechs: Dictionary = {}     # Vector2i -> MechCell
 var point_cells: Array[Vector2i] = []
-# Objekt-Nodes (Statuen/nasse Echos/Blöcke/Boulder): "kind:cell" -> Node2D
+# Objekt-Nodes: "kind:cell" -> Node2D. Echos (trocken wie nass) stehen unter
+# "e:cell" als EchoSprite, Blöcke unter "b:", Brocken unter "o:".
 var _obj_nodes: Dictionary = {}
+## Würfe, die unterwegs sind: Zelle -> Nummer der Aktion. Das Echo dieser
+## Zelle entsteht erst, wenn das Geschoss ankommt (`spawn_echo`), nicht schon
+## beim Resync.
+var _echo_holds: Dictionary = {}
+## Eine Pfütze, die das Geschoss erst noch füllt.
+var _fill_hold: Dictionary = {}
+## Blickrichtung der Echos nach Zelle (nach links geworfen = gespiegelt).
+## Reine Darstellung; überlebt Undo, damit ein Echo sich dabei nicht umdreht.
+var _echo_facing: Dictionary = {}
 var _eater_nodes: Array = []
 var _objects: Node2D
 var hint: GestureHint
@@ -360,14 +367,17 @@ func refresh_elements(state: PuzzleState) -> void:
 	# Eine Platte zeigt "gedrückt", wenn ihre Gruppe laut Regeln gedrückt ist
 	# UND auf genau dieser Platte etwas Drückendes steht (wie
 	# PuzzleRules.plate_pressed: Player, Statue, Block, Brocken).
+	var ps := _plate_state(state)
 	for cell: Vector2i in _plates:
 		var plate: PlateCell = _plates[cell]
-		var here := state.player == cell or state.statues.has(cell) 			or state.blocks.has(cell) or state.boulders.has(cell)
-		plate.set_pressed(here and PuzzleRules.plate_pressed(data, state, plate.group))
+		var here := ps.player == cell or ps.statues.has(cell) 			or ps.blocks.has(cell) or ps.boulders.has(cell)
+		plate.set_pressed(here and PuzzleRules.plate_pressed(data, ps, plate.group))
 	for cell: Vector2i in _puddles:
+		if _fill_hold.has(cell) and state.filled.has(cell):
+			continue  # das Geschoss ist noch unterwegs
 		(_puddles[cell] as PuddleCell).set_filled(state.filled.has(cell))
 	for cell: Vector2i in _doors:
-		(_doors[cell] as DoorCell).set_solid(not _door_open(state, cell))
+		(_doors[cell] as DoorCell).set_solid(not _door_open(ps, cell))
 	for cell: Vector2i in _mechs:
 		(_mechs[cell] as MechCell).refresh(state)
 	if drop_node != null:
@@ -411,6 +421,22 @@ func clear_objects() -> void:
 	for n: Node in _eater_nodes:
 		n.queue_free()
 	_eater_nodes.clear()
+	release_holds()
+	_echo_facing.clear()
+	_purge_stray_echoes()
+
+## Echos, die gerade zerfließen (zurückgeholt oder verschwunden), gehören zu
+## keiner Zelle mehr. Nach Undo oder Neustart darf keines davon stehen
+## bleiben: Was im Raum steht, entspricht genau dem Zustand.
+func _purge_stray_echoes() -> void:
+	if _objects == null:
+		return
+	var known: Dictionary = {}
+	for n: Node in _obj_nodes.values():
+		known[n] = true
+	for n: Node in _objects.get_children():
+		if n is EchoSprite and not known.has(n):
+			n.queue_free()
 
 ## Zellen aller Echos, die gerade als Node stehen (für den Saugstrom beim
 ## Raumwechsel).
@@ -422,17 +448,103 @@ func echo_cells(state: PuzzleState) -> Array[Vector2i]:
 		out.append(cell)
 	return out
 
-## Diff-Synchronisation aller Objekt-Nodes (Statuen "s", nasse Echos "w",
-## Schiebeblöcke "b", Boulder "o") mit dem Regelzustand. Neue Objekte setzen
-## mit einem kurzen Nachfedern auf, verschwundene blenden aus.
+## Das stehende Echo einer Zelle (null = keins). Für Animator und Tests.
+func echo_node(cell: Vector2i) -> EchoSprite:
+	return _obj_nodes.get("e:%s" % cell)
+
+## Alle Echo-Nodes des Raums, auch solche, die gerade zerfließen.
+func echo_sprites() -> Array[EchoSprite]:
+	var out: Array[EchoSprite] = []
+	for n: Node in _objects.get_children():
+		if n is EchoSprite and not n.is_queued_for_deletion():
+			out.append(n)
+	return out
+
+# ---------------------------------------------------------------- Wurf unterwegs
+
+## Ein Wurf beginnt: Das Echo auf `cell` (bzw. die Füllung der Pfütze)
+## erscheint erst mit der Ankunft des Geschosses.
+func hold_echo(cell: Vector2i, action: int = 0) -> void:
+	_echo_holds[cell] = action
+
+func hold_fill(cell: Vector2i) -> void:
+	_fill_hold[cell] = true
+
+func release_fill(cell: Vector2i) -> void:
+	_fill_hold.erase(cell)
+
+func has_holds() -> bool:
+	return not _echo_holds.is_empty()
+
+func release_holds() -> void:
+	_echo_holds.clear()
+	_fill_hold.clear()
+
+## Zustand für Platten und Türen: Solange ein Wurf DIESER Aktion noch fliegt,
+## drückt sein Echo noch keine Platte — die Tür geht auf, wenn das Echo
+## steht, nicht 0,3 s vorher. Sobald die nächste Aktion läuft, gilt sofort
+## der echte Zustand (Inky darf durch die Tür, also ist sie offen).
+func _plate_state(state: PuzzleState) -> PuzzleState:
+	if _echo_holds.is_empty() or scene == null or scene.anim == null:
+		return state
+	var shown: PuzzleState = null
+	for cell: Vector2i in _echo_holds:
+		if int(_echo_holds[cell]) != scene.anim.action_seq:
+			return state
+		if state.statues.has(cell) or state.wet.has(cell):
+			if shown == null:
+				shown = state.clone()
+			shown.statues.erase(cell)
+			shown.wet.erase(cell)
+	return shown if shown != null else state
+
+## Das Geschoss ist angekommen: Das Echo wächst aus der Lache (echo_spawn).
+## Steht laut Regeln dort keines (mehr), passiert nichts; den Rest gleicht
+## der Resync ab.
+func spawn_echo(cell: Vector2i, state: PuzzleState, facing: int, boost: float = 1.0) -> void:
+	_echo_holds.erase(cell)
+	_echo_facing[cell] = facing
+	var key := "e:%s" % cell
+	if state == null or _obj_nodes.has(key):
+		return
+	var is_wet := state.wet.has(cell)
+	if not is_wet and not state.statues.has(cell):
+		return
+	var n := _add_echo(cell)
+	n.spawn(is_wet, boost)
+	if is_wet:
+		n.set_drops(_drops_left(state, cell))
+
+func _add_echo(cell: Vector2i) -> EchoSprite:
+	var n := EchoSprite.make(int(_echo_facing.get(cell, 1)))
+	n.position = grid.cell_center(cell)
+	n.set_meta("cell", cell)
+	_objects.add_child(n)
+	_obj_nodes["e:%s" % cell] = n
+	return n
+
+func _drops_left(state: PuzzleState, cell: Vector2i) -> int:
+	if data.wet_forever:
+		return 3
+	return clampi(int(state.wet.get(cell, 1)), 1, 3)
+
+## Diff-Synchronisation aller Objekt-Nodes (Echos "e", Schiebeblöcke "b",
+## Boulder "o") mit dem Regelzustand. Echos stehen danach genau so, wie der
+## Zustand sie nennt: trocken als starres echo_dry, nass auf dem letzten
+## nassen Bild mit ihren Tropfen. Ein Echo, das die Regeln trocknen, trocknet
+## sichtbar; eines, das verschwindet, zerfließt. Ohne `animate` (Undo) steht
+## alles sofort.
 func sync_objects(state: PuzzleState, animate: bool = true) -> void:
 	if state == null:
 		return
+	if not animate:
+		release_holds()
+		_purge_stray_echoes()
 	var desired: Dictionary = {}
 	for cell: Vector2i in state.statues:
-		desired["s:%s" % cell] = [cell, "s"]
+		desired["e:%s" % cell] = [cell, "e"]
 	for cell: Vector2i in state.wet:
-		desired["w:%s" % cell] = [cell, "w"]
+		desired["e:%s" % cell] = [cell, "e"]
 	for cell: Vector2i in state.blocks:
 		desired["b:%s" % cell] = [cell, "b"]
 	for cell: Vector2i in state.boulders:
@@ -443,36 +555,45 @@ func sync_objects(state: PuzzleState, animate: bool = true) -> void:
 		if not desired.has(key):
 			var n: Node2D = _obj_nodes[key]
 			_obj_nodes.erase(key)
-			if animate:
+			if not animate:
+				n.queue_free()
+			elif n is EchoSprite:
+				(n as EchoSprite).dissolve()
+			else:
 				var tw := n.create_tween()
 				tw.tween_property(n, "modulate:a", 0.0, 0.15)
 				tw.finished.connect(n.queue_free)
-			else:
-				n.queue_free()
 	for key: String in desired:
 		if _obj_nodes.has(key):
 			continue
 		var cell: Vector2i = desired[key][0]
 		var kind: String = desired[key][1]
+		if kind == "e":
+			if animate and _echo_holds.has(cell):
+				continue  # entsteht mit der Ankunft des Geschosses
+			_add_echo(cell).settle(state.wet.has(cell))
+			continue
 		var n := _make_object_node(kind)
 		n.position = grid.cell_center(cell)
 		n.set_meta("cell", cell)
 		_objects.add_child(n)
 		_obj_nodes[key] = n
 		if animate:
-			_settle_bounce(n, kind)
-	# Zeitzünder ablesbar (Runde 6, F): Ein nasses Echo trägt so viele
-	# Tropfen, wie ihm Aktionen bleiben, bis es trocknet. Niemand zählt mit.
-	for cell: Vector2i in state.wet:
-		var wn: Node2D = _obj_nodes.get("w:%s" % cell)
-		if wn != null and wn.has_node("Mark"):
-			var m: EchoMark = wn.get_node("Mark")
-			var left := clampi(int(state.wet[cell]), 1, 3)
-			if data.wet_forever:
-				left = 3
-			if m.drops != left:
-				m.drops = left
-				m.queue_redraw()
+			_settle_bounce(n)
+	# Nass oder trocken, und der Zeitzünder (Runde 6, F): Ein nasses Echo
+	# trägt so viele Tropfen, wie ihm Aktionen bleiben, bis es trocknet.
+	for key: String in _obj_nodes:
+		var en := _obj_nodes[key] as EchoSprite
+		if en == null:
+			continue
+		var cell: Vector2i = en.get_meta("cell")
+		var is_wet := state.wet.has(cell)
+		en.set_wet(is_wet, animate)
+		if is_wet:
+			en.set_drops(_drops_left(state, cell))
+		if not animate:
+			_stop_move(en)
+			en.position = grid.cell_center(cell)
 	# Ink Eater aus dem Zustand
 	while _eater_nodes.size() < state.eaters.size():
 		var en := _make_object_node("k")
@@ -492,18 +613,29 @@ func sync_objects(state: PuzzleState, animate: bool = true) -> void:
 				node.position = target
 		node.scale.x = absf(node.scale.x) * float(e[1])
 
+func _stop_move(n: Node2D) -> void:
+	if n.has_meta("move"):
+		var old: Tween = n.get_meta("move")
+		if old != null and old.is_valid():
+			old.kill()
+		n.remove_meta("move")
+
 ## Block und Brocken BEWEGEN sich (Runde 6, Phase 5a): Verschwindet einer an
 ## seiner Zelle und steht ein gleicher weiter unten oder daneben neu im
 ## Zustand, ist es derselbe — sein Node rutscht und fällt dorthin, statt oben
 ## auszublenden und unten aufzutauchen (vorher standen kurz zwei Blöcke im
 ## Schacht, einer davon mitten durch das Echo). Reine Darstellung: Das Ziel
 ## ist immer die Zelle aus dem Regelzustand.
+## Dasselbe gilt für Echos (Auftrag Wurf/Echo): Ein geschobenes nasses Echo,
+## eines, das fällt, oder eines, das ein Magnet zieht, ist derselbe Node und
+## wandert mit — auch nach oben oder zur Seite. Das Echo eines laufenden
+## Wurfs (`_echo_holds`) nimmt daran nicht teil.
 func _move_objects(desired: Dictionary) -> void:
 	for key: String in _obj_nodes.keys():
 		if desired.has(key):
 			continue
 		var kind := key.substr(0, 1)
-		if kind != "b" and kind != "o":
+		if kind != "b" and kind != "o" and kind != "e":
 			continue
 		var n: Node2D = _obj_nodes[key]
 		var from: Vector2i = n.get_meta("cell", Vector2i(-1, -1))
@@ -513,7 +645,10 @@ func _move_objects(desired: Dictionary) -> void:
 			if _obj_nodes.has(dk) or desired[dk][1] != kind:
 				continue
 			var to: Vector2i = desired[dk][0]
-			if to.y < from.y:
+			if kind == "e":
+				if _echo_holds.has(to):
+					continue
+			elif to.y < from.y:
 				continue
 			var cost := absi(to.x - from.x) + (to.y - from.y)
 			if cost < best_cost:
@@ -525,10 +660,9 @@ func _move_objects(desired: Dictionary) -> void:
 		_obj_nodes.erase(key)
 		_obj_nodes[best] = n
 		n.set_meta("cell", dest)
-		if n.has_meta("move"):
-			var old: Tween = n.get_meta("move")
-			if old != null and old.is_valid():
-				old.kill()
+		if kind == "e":
+			_echo_facing[dest] = (n as EchoSprite).facing
+		_stop_move(n)
 		var tw := n.create_tween()
 		n.set_meta("move", tw)
 		var dx := absi(dest.x - from.x)
@@ -537,77 +671,51 @@ func _move_objects(desired: Dictionary) -> void:
 			tw.tween_property(n, "position:x", grid.cell_center(dest).x, clampf(0.05 * float(dx), 0.05, 0.2))
 		if dy > 0:
 			tw.tween_property(n, "position:y", grid.cell_center(dest).y, clampf(0.05 * float(dy), 0.06, 0.28)) 				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		elif dy < 0:
+			tw.tween_property(n, "position:y", grid.cell_center(dest).y, clampf(0.05 * float(-dy), 0.05, 0.2))
 		tw.tween_property(n, "position", grid.cell_center(dest), 0.0)
+		# Der Tween endet und ist dann weg: Ein stehendes Echo hat keinen.
+		tw.finished.connect(func() -> void:
+			if is_instance_valid(n) and n.has_meta("move") and n.get_meta("move") == tw:
+				n.remove_meta("move"))
 
-## Ein Echo wird zurückgeholt: Seine Figur zieht sich sofort zusammen, während
-## die Tinte zu Inky strömt — was auf ihm lag, fällt danach durch freie Luft.
-func take_echo(cell: Vector2i) -> void:
-	for kind: String in ["s", "w"]:
-		var key := "%s:%s" % [kind, cell]
-		if _obj_nodes.has(key):
-			var n: Node2D = _obj_nodes[key]
-			_obj_nodes.erase(key)
-			var tw := n.create_tween().set_parallel(true)
-			tw.tween_property(n, "scale", Vector2(0.3, 0.3), 0.1)
-			tw.tween_property(n, "modulate:a", 0.0, 0.1)
-			tw.chain().tween_callback(n.queue_free)
+## Ein Echo wird zurückgeholt: Es wird wieder nass und zerfließt zur Lache
+## (echo_dissolve); die Tinte fliegt danach als Geschoss zu Inky. Der Node
+## gehört ab hier nicht mehr zum Raumzustand — was auf dem Echo lag, fällt
+## durch freie Luft. Rückgabe: der zerfließende Node (null = keiner da).
+func take_echo(cell: Vector2i, boost: float = 1.0) -> EchoSprite:
+	var key := "e:%s" % cell
+	if not _obj_nodes.has(key):
+		return null
+	var n: EchoSprite = _obj_nodes[key]
+	_obj_nodes.erase(key)
+	_stop_move(n)
+	n.dissolve(boost)
+	return n
 
-## Aufsetzen: Das Echo staucht kurz und federt nach (E3). Der Drehpunkt
-## liegt am Zellboden, damit es nicht in den Boden sinkt.
-func _settle_bounce(n: Node2D, kind: String) -> void:
-	var half := PuzzleGrid.CELL_SIZE * 0.5
-	if kind != "s" and kind != "w":
-		n.scale = Vector2(0.6, 0.6)
-		var pop := n.create_tween()
-		pop.tween_property(n, "scale", Vector2.ONE, 0.12) \
-			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		return
-	# Skalierung um den Fußpunkt: Node an den Boden, Inhalt nach oben versetzt
-	n.position.y += half
-	for child: Node2D in n.get_children():
-		child.position.y -= half
-	n.scale = Vector2(1.18, 0.72)
-	var tw := n.create_tween()
-	tw.tween_property(n, "scale", Vector2(0.94, 1.08), 0.07) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tw.tween_property(n, "scale", Vector2.ONE, 0.09) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+## Block und Brocken setzen mit einem kurzen Nachfedern auf. Echos nicht:
+## Die haben ihre eigenen Bilder.
+func _settle_bounce(n: Node2D) -> void:
+	n.scale = Vector2(0.6, 0.6)
+	var pop := n.create_tween()
+	pop.tween_property(n, "scale", Vector2.ONE, 0.12) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _make_object_node(kind: String) -> Node2D:
 	var n := Node2D.new()
-	var spr := Sprite2D.new()
 	match kind:
-		"s":
-			# Die Figur ist so groß wie Inky (80 % der Zelle) und steht auf
-			# einem Tintensockel: zusammen füllt das Echo die Zelle, auf der
-			# Inky dann steht.
-			_fit_top(spr, load(STATUE_TEX) as Texture2D, PuzzleGrid.CELL_SIZE * 0.8)
-			spr.material = Skins.material()
-			n.add_child(_plinth(false))
-		"w":
-			# nasses Echo: heller HalfEcho, bläulich — trocknet sichtbar via
-			# Resync (w-Node weg, s-Node da)
-			# Nass: aufgehellte Skin-Farbe, dazu Tropfen und blauer Rand
-			# (EchoMark) — der Unterschied trägt über Form UND Helligkeit.
-			_fit_top(spr, load(STATUE_WET_TEX) as Texture2D, PuzzleGrid.CELL_SIZE * 0.72)
-			spr.material = Skins.material(true)
-			n.add_child(_plinth(true))
 		"b":
 			n.add_child(DrawnObject.new("block", theme_res.wall_ink))
 		"o":
 			n.add_child(DrawnObject.new("boulder", theme_res.wall_ink))
 		"k":
+			var spr := Sprite2D.new()
 			var ktex := load("res://textures/quirks/InkEater.png") as Texture2D
 			spr.texture = ktex
 			if ktex != null:
 				var ksc := PuzzleGrid.CELL_SIZE * 0.9 / float(ktex.get_height())
 				spr.scale = Vector2(ksc, ksc)
-	n.add_child(spr)
-	if kind == "s" or kind == "w":
-		var mark := EchoMark.new()
-		mark.name = "Mark"
-		mark.wet = kind == "w"
-		n.add_child(mark)
+			n.add_child(spr)
 	return n
 
 ## Schiebeblock und Felsbrocken, gezeichnet (Runde 5, F1). Der Block ist
@@ -641,67 +749,6 @@ class DrawnObject:
 			draw_polyline(PackedVector2Array([c + Vector2(-cs * 0.2, -cs * 0.12), c + Vector2(-cs * 0.02, cs * 0.02),
 				c + Vector2(-cs * 0.1, cs * 0.2)]), Color(ink, 0.6), 2.0, true)
 			draw_arc(c + Vector2(cs * 0.1, -cs * 0.1), cs * 0.14, -1.2, 0.3, 8, Color(1, 1, 1, 0.45), 2.5, true)
-
-## Figur oben bündig in der Zelle (darunter steht der Sockel).
-static func _fit_top(spr: Sprite2D, tex: Texture2D, target_h: float) -> void:
-	spr.texture = tex
-	if tex == null:
-		return
-	var sc := target_h / float(tex.get_height())
-	spr.scale = Vector2(sc, sc)
-	spr.position = Vector2(0, -PuzzleGrid.CELL_SIZE * 0.5 + target_h * 0.5 + 1.0)
-
-## Sockel eines Echos: ein flacher Tintenblock in Inkys Farbe.
-func _plinth(wet: bool) -> Node2D:
-	var p := Plinth.new()
-	p.wet = wet
-	return p
-
-class Plinth:
-	extends Node2D
-	var wet := false
-	func _draw() -> void:
-		var cs := PuzzleGrid.CELL_SIZE
-		var col := Skins.color()
-		if wet:
-			col = col.lerp(Color(0.75, 0.82, 0.95), 0.45)
-		var h := cs * (0.3 if wet else 0.22)
-		var r := Rect2(-cs * 0.4, cs * 0.5 - h, cs * 0.8, h)
-		draw_rect(r, Color(col, 0.95))
-		draw_rect(r, Color(0.08, 0.07, 0.07, 0.9), false, 2.5)
-
-## Anker unten in der Zelle, damit Statue-Sprites bodenbündig stehen.
-static func _fit_bottom(spr: Sprite2D, tex: Texture2D, target_h: float) -> void:
-	spr.texture = tex
-	if tex == null:
-		return
-	var sc := target_h / float(tex.get_height())
-	spr.scale = Vector2(sc, sc)
-	spr.position = Vector2(0, PuzzleGrid.CELL_SIZE * 0.5 - target_h * 0.5)
-
-# ---------------------------------------------------------------- Bausteine
-
-## Form UND Farbe: flüssiger Rand und Tropfen (nass) gegen geraden Sockel
-## (trocken).
-class EchoMark:
-	extends Node2D
-	var wet := false
-	## Restaktionen bis zum Trocknen (1 bis 3): so viele Tropfen hängen dran.
-	var drops := 3
-	func _draw() -> void:
-		if wet:
-			var blue := Color(0.12, 0.46, 0.74)
-			# Der letzte Tropfen ist rot: Mit der nächsten Aktion trocknet es.
-			var col := PuzzleLevelScene.COLOR_DANGER if drops <= 1 else blue
-			draw_arc(Vector2(0, 26), 23, 0, PI, 20, blue, 5, true)
-			var xs: Array = [[0], [-10, 10], [-16, 0, 16]][clampi(drops, 1, 3) - 1]
-			for x: float in xs:
-				draw_line(Vector2(x, 23), Vector2(x, 34), col, 4, true)
-				draw_circle(Vector2(x, 35), 4.5, col)
-			draw_arc(Vector2(8, -9), 8, -PI, -PI * 0.4, 10, Color.WHITE, 3, true)
-		else:
-			draw_line(Vector2(-24, 32), Vector2(24, 32), PuzzleLevelScene.COLOR_PAPER, 9, true)
-			draw_line(Vector2(-24, 32), Vector2(24, 32), Skins.color(), 4, true)
 
 ## Tintentropfen '*': gezeichneter Tropfen im Akzentblau, der ruhig schwebt.
 ## Eingesammelt: springt kurz auf und verschwindet.
