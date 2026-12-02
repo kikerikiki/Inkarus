@@ -20,8 +20,43 @@ const PILLS := {
 	"mittel": Rect2(18, 14, 424, 112),
 	"klein": Rect2(18, 14, 264, 92),
 }
-const ROUND_CENTER := Vector2(82, 78)
-const ROUND_DIAMETER := 124.0
+const ROUND_CENTER := Vector2(84, 78.5)
+const ROUND_DIAMETER := 122.0
+
+## Welcher Knopf welche Form hat (Nachtrag zum Grafikpaket): fest, überall
+## dieselbe, und nie zweimal dieselbe direkt neben- oder untereinander.
+## Pillen 1 bis 4, Schlüssel ist die Beschriftung (oder `key` in `button`).
+const PILL_FORMS := {
+	"Spielen": 1, "Einstellungen": 2,                        # Titel (2 auch Kartenleiste)
+	"Weiter": 3, "Notizen": 1, "Zur Karte": 4,               # Pause, Levelende, Abspann
+	"Farben": 3, "Start": 4, "Welten": 2,                    # Karten
+	"Vibration": 1, "Bewegung": 2, "Fortschritt löschen": 3, # Einstellungen
+	"Zurück": 4,
+	"Karten": 1, "Geschichte": 3,                            # Notizen, Reiter
+	"Seq_intro": 1, "Seq_welt1": 2, "Seq_welt2": 3, "Seq_finale": 1,
+	"Überspringen": 2,
+	"Absenden": 1, "Auslassen": 2,                           # Feedback
+}
+## Runde Knöpfe 1 bis 6, Schlüssel ist `glyph`.
+const ROUND_FORMS := {"menu": 1, "restart": 2, "undo": 3, "sound": 4, "map": 5, "help": 6,
+	"settings": 4, "close": 4}                               # 4: noch nirgends ein runder Knopf
+
+static func form_suffix(form: int) -> String:
+	return "" if form == 1 else "_%d" % form
+
+## Das Stern-Bild eines Platzes: 0 Geschafft, 1 Sparsam, 2 Tropfen (blau).
+static func star_file(slot: int, full: bool) -> String:
+	return "stern_%d_%s" % [slot + 1, ("voll_blau" if slot == 2 else "voll") if full else "leer"]
+
+## Ein einzelner Stern als Zeichen (Zähler, Kosten) links vor dem Text.
+static func star_before(l: Label) -> void:
+	var tex := load(EFFECT_TEX + star_file(1, true) + ".png") as Texture2D
+	l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	l.draw.connect(func() -> void:
+		var fs := l.get_theme_font_size("font_size")
+		var w := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var px := float(fs) * 1.7
+		l.draw_texture_rect(tex, Rect2((l.size.x - w) * 0.5 - px - 2.0, (l.size.y - px) * 0.5, px, px), false))
 
 ## Vollflächiger Hintergrund, mittiger Crop ohne Verzerrung; frisst keine Taps.
 static func cover_background(tex: Texture2D, tint := Color.WHITE) -> TextureRect:
@@ -76,16 +111,17 @@ static func picture(tex: Texture2D, px: float) -> TextureRect:
 ## Tintenknopf. `filled`: gefüllte Pille (Hauptaktion), sonst Umriss
 ## (Nebenaktion). Die Trefferfläche ist `min_size`; die Pille wird hinein
 ## eingepasst, nie verzerrt. Passt der Text nicht, wird er kleiner.
-static func button(text: String, min_size: Vector2, font_size: int, filled := false) -> Button:
+static func button(text: String, min_size: Vector2, font_size: int, filled := false, key := "") -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = min_size
-	dress(b, font_size, filled)
+	dress(b, font_size, filled, "", true, key)
 	return b
 
 ## Zieht einem vorhandenen Knopf die Tintenpille an. `size_name` erzwingt eine
 ## der drei Größen, sonst gewinnt die, die den Platz am besten füllt.
-static func dress(b: Button, font_size: int, filled: bool, size_name := "", squash := true) -> Pill:
+static func dress(b: Button, font_size: int, filled: bool, size_name := "", squash := true,
+		key := "") -> Pill:
 	_strip(b)
 	b.clip_text = true
 	b.add_theme_font_override("font", load(BUTTON_FONT) as Font)
@@ -95,6 +131,7 @@ static func dress(b: Button, font_size: int, filled: bool, size_name := "", squa
 	pill.font_size = font_size
 	pill.filled = filled
 	pill.size_name = size_name
+	pill.form = PILL_FORMS.get(key if key != "" else b.text, 1)
 	_attach(b, pill, squash)
 	return pill
 
@@ -136,6 +173,7 @@ class Pill:
 	extends Control
 	var filled := true
 	var size_name := ""
+	var form := 1
 	var font_size := 24
 	var tint_text := true        # setzt die Schriftfarbe selbst
 	var _seen := []
@@ -200,10 +238,10 @@ class Pill:
 		var file := "knopf_" + key
 		var mode := b.get_draw_mode()
 		var pressed := mode == BaseButton.DRAW_PRESSED or mode == BaseButton.DRAW_HOVER_PRESSED
-		if not filled:
-			file += "_umriss"
-		elif pressed:
-			file += "_gedrueckt"
+		if filled and pressed:
+			file += "_gedrueckt"       # gilt für alle Formen
+		else:
+			file += UiKit.form_suffix(form) + ("" if filled else "_umriss")
 		var tex := UiKit.menu_tex(file)
 		var src: Rect2 = UiKit.PILLS[key]
 		var r := pill_rect()
@@ -253,7 +291,8 @@ class RoundFace:
 		var b := get_parent() as IconButton
 		var mode := b.get_draw_mode()
 		var pressed := mode == BaseButton.DRAW_PRESSED or mode == BaseButton.DRAW_HOVER_PRESSED
-		var tex := UiKit.menu_tex("knopf_rund_gedrueckt" if pressed else "knopf_rund")
+		var tex := UiKit.menu_tex("knopf_rund"
+			+ ("_gedrueckt" if pressed else UiKit.form_suffix(UiKit.ROUND_FORMS.get(b.glyph, 1))))
 		var d := minf(size.x, size.y)
 		var k := d / UiKit.ROUND_DIAMETER
 		var c := size * 0.5

@@ -31,6 +31,7 @@ func _ready() -> void:
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	info.offset_top = 206
+	UiKit.star_before(info)
 	add_child(info)
 
 	# Erst die Farben, dann die Stile, in der Reihenfolge der Daten.
@@ -140,7 +141,10 @@ class SkinCard:
 			draw_texture_rect(UiKit.icon("haken", false), Rect2(size.x * 0.5 - 22, 242, 44, 44), false)
 			draw_rect(Rect2(Vector2(3, 3), size - Vector2(6, 6)), UiKit.COLOR_ACCENT, false, 4.0)
 		elif not open:
-			_text(font, "%d Sterne" % int(Skins.get_skin(skin_id)["stars"]), 21, 266.0, Color(ink, 0.75))
+			var cost := "%d Sterne" % int(Skins.get_skin(skin_id)["stars"])
+			_text(font, cost, 21, 266.0, Color(ink, 0.75))
+			var w := font.get_string_size(cost, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
+			draw_texture_rect(WorldMap.star_tex(1, true), Rect2((size.x - w) * 0.5 - 38.0, 240.0, 36, 36), false)
 
 	func _text(font: Font, text: String, fs: int, y: float, color: Color) -> void:
 		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

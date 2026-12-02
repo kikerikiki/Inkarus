@@ -136,7 +136,7 @@ func _fill_story() -> void:
 			head.add_theme_color_override("font_color", UiKit.COLOR_INK)
 			_box.add_child(head)
 			any = true
-		var b := UiKit.button(str(Story.SEQUENCE_TITLES.get(seq, seq)), Vector2(420, 92), 28)
+		var b := UiKit.button(str(Story.SEQUENCE_TITLES.get(seq, seq)), Vector2(420, 92), 28, false, "Seq_" + seq)
 		b.name = "Seq_" + seq
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		b.pressed.connect(func() -> void: StorySequence.play(self, seq))

@@ -41,16 +41,23 @@
   "fps": 1,
   "loop": false
  },
- "stern_plopp": {
-  "frame_w": 240,
-  "frame_h": 240,
+ "stern_1_plopp": {
+  "frame_w": 300,
+  "frame_h": 300,
   "frames": 8,
   "fps": 18,
   "loop": false
  },
- "stern_plopp_blau": {
-  "frame_w": 240,
-  "frame_h": 240,
+ "stern_2_plopp": {
+  "frame_w": 300,
+  "frame_h": 300,
+  "frames": 8,
+  "fps": 18,
+  "loop": false
+ },
+ "stern_3_plopp_blau": {
+  "frame_w": 300,
+  "frame_h": 300,
   "frames": 8,
   "fps": 18,
   "loop": false

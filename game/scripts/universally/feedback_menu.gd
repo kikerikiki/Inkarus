@@ -37,7 +37,7 @@ func _ready():
 		b.text = b.text.strip_edges()
 		b.custom_minimum_size = Vector2(250, 88)
 		# Der Hintergrund ist schwarz: hier trägt nur der Umriss-Knopf.
-		UiKit.dress(b, 26, false)
+		UiKit.dress(b, 26, false, "", true, "Absenden" if b.name == "SubmitButton" else "Auslassen")
 	$VBoxContainer/ButtonGroup/SubmitButton.pressed.connect(_on_submit_pressed)
 	$VBoxContainer/ButtonGroup/SkipButton.pressed.connect(_on_skip_pressed)
 	

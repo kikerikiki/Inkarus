@@ -15,8 +15,11 @@ const NODE_GAP := 176.0
 const MARGIN_TOP := 250.0
 const MARGIN_BOTTOM := 440.0
 const MIDDLE_ALPHA := 0.45
-const NODE_PX := 150.0
-const NODE_PX_BOSS := 196.0
+## Die Kleckse füllen ihr Bild unterschiedlich weit; so wirken alle Körper
+## so groß wie vor dem Nachtrag.
+const NODE_PX := 204.0
+const NODE_PX_BOSS := 262.0
+const NODE_PX_BONUS := 212.0
 const DOT_PX := 36.0
 const DOT_STEP := 27.0
 const WORLD_PX := 340.0
@@ -81,12 +84,23 @@ static func node_tex(file: String) -> Texture2D:
 
 ## Stern 0 bis 2; der dritte (Tropfen) ist blau, wie am Level-Ende.
 static func draw_star(ci: CanvasItem, c: Vector2, px: float, slot: int, full: bool) -> void:
-	var file := "stern_leer"
-	if full:
-		file = "stern_voll_blau" if slot == 2 else "stern_voll"
-	for i in 1 if full else 3:   # dreimal: der leere Stern ist sehr blass
-		ci.draw_texture_rect(tex(UiKit.EFFECT_TEX + file + ".png"),
-			Rect2(c - Vector2(px, px) * 0.5, Vector2(px, px)), false)
+	for i in 1 if full else 2:   # zweimal: klein ist der leere Stern sehr blass
+		ci.draw_texture_rect(star_tex(slot, full), Rect2(c - Vector2(px, px) * 0.5, Vector2(px, px)), false)
+
+static func star_tex(slot: int, full: bool) -> Texture2D:
+	return tex(UiKit.EFFECT_TEX + UiKit.star_file(slot, full) + ".png")
+
+## Die vier Formen der Pfadpunkte, der Reihe nach.
+static func dot_tex(i: int) -> Texture2D:
+	return node_tex("pfad_punkt_%d" % (posmod(i, 4) + 1))
+
+## Klecksform eines Levels: fest, in allen Zuständen dieselbe.
+static func node_form(world: int, level: int) -> int:
+	return (world * 5 + level * 7) % 6 + 1
+
+## Feste leichte Drehung in Grad, -12 bis 12.
+static func node_turn(world: int, level: int) -> float:
+	return float((world * 7 + level * 11) % 25 - 12)
 
 ## Schrift mit Papierrand, über jedem Grund lesbar.
 static func draw_text(ci: CanvasItem, font: Font, at: Vector2, text: String, fs: int, color: Color) -> void:
@@ -132,6 +146,7 @@ func _build_chrome() -> void:
 	star_label.offset_top = 114
 	star_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	star_label.z_index = 5
+	UiKit.star_before(star_label)
 	add_child(star_label)
 
 	worlds_button = UiKit.button("Welten", Vector2(170, 76), 26)
@@ -718,7 +733,7 @@ class MapCanvas:
 		return points[id] + Vector2(0, 30)
 
 	func star_point(id: String, slot: int) -> Vector2:
-		var drop := 104.0 if LevelCatalog.type_of(id) == "boss" else 68.0   # unter den Tropfen
+		var drop: float = {"boss": 112.0, "bonus": 88.0}.get(LevelCatalog.type_of(id), 70.0)   # unter den Tropfen
 		return points[id] + Vector2((float(slot) - 1.0) * 32.0, drop)
 
 	func _radius(id: String) -> float:
@@ -827,7 +842,6 @@ class MapCanvas:
 		for k in range(1, pts.size()):
 			total += pts[k - 1].distance_to(pts[k])
 		var n := maxi(2, int(round(total / DOT_STEP)))
-		var dot := WorldMap.node_tex("pfad_punkt")
 		var px := Vector2(DOT_PX, DOT_PX)
 		for i in range(1, n):
 			var t := float(i) / float(n)
@@ -837,7 +851,10 @@ class MapCanvas:
 			if _on_stars(p, a) or _on_stars(p, b):
 				continue
 			var inked := open and t <= amount + 0.001
-			draw_texture_rect(dot, Rect2(p - px * 0.5, px), false, Color(1, 1, 1, 0.95 if inked else 0.25))
+			# leicht aus der Linie versetzt, immer gleich
+			p += Vector2(WallPainter._hs(seed_i, i, 21), WallPainter._hs(i, seed_i, 23)) * 4.0
+			draw_texture_rect(WorldMap.dot_tex(seed_i + i), Rect2(p - px * 0.5, px), false,
+				Color(1, 1, 1, 0.95 if inked else 0.25))
 
 	## Bei den Sternen unter einem Knoten setzt der Pfad aus.
 	func _on_stars(p: Vector2, node: Vector2) -> bool:
@@ -856,24 +873,36 @@ class MapCanvas:
 		var open := LevelCatalog.is_unlocked(id)
 		var kind := LevelCatalog.type_of(id)
 		var done := GameState.is_solved(id)
+		var number := LevelCatalog.number_of(id)
+		var form := WorldMap.node_form(world, number)
+		# Schloss, Haken und Gesicht sind im Bild: dort nur halb so weit drehen.
+		var turn := WorldMap.node_turn(world, number) * 0.5
 		var file := "knoten_gesperrt"
+		var px := NODE_PX
 		var tint := Color.WHITE
 		match kind:
 			"boss":
 				file = "knoten_boss"
+				form = world
+				px = NODE_PX_BOSS
 				tint.a = 1.0 if open else 0.4
 			"bonus":
 				file = "knoten_bonus"
+				form = world
+				px = NODE_PX_BONUS
 			_:
 				if open:
 					file = "knoten_geschafft" if done else "knoten_offen"
-		var px := NODE_PX_BOSS if kind == "boss" else NODE_PX
-		draw_texture_rect(WorldMap.node_tex(file),
-			Rect2(p - Vector2(px, px) * 0.5, Vector2(px, px)), false, tint)
+					if not done:
+						turn *= 2.0
+		draw_set_transform(p, deg_to_rad(turn))
+		draw_texture_rect(WorldMap.node_tex("%s_%d" % [file, form]),
+			Rect2(-Vector2(px, px) * 0.5, Vector2(px, px)), false, tint)
+		draw_set_transform(Vector2.ZERO)
 		if kind == "normal" and open:
 			var font := load(UiKit.BUTTON_FONT) as Font
 			var fs := 34
-			var label := str(LevelCatalog.number_of(id))
+			var label := str(number)
 			var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			draw_string(font, p + Vector2(-w * 0.5, (font.get_ascent(fs) - font.get_descent(fs)) * 0.5), label,
 				HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiKit.COLOR_PAPER if done else UiKit.COLOR_INK)
@@ -882,7 +911,7 @@ class MapCanvas:
 		if not open:
 			return
 		for s in 3:
-			WorldMap.draw_star(self, star_point(id, s), 38.0, s, bool(flags[s]))
+			WorldMap.draw_star(self, star_point(id, s), 42.0, s, bool(flags[s]))
 
 	## Das goldene Leuchten am Ende des Weges (Runde 5, E2): von Anfang an
 	## da, mit jedem geschafften Level der Welt größer und kräftiger.
@@ -903,7 +932,7 @@ class MapCanvas:
 		func _ready() -> void:
 			texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		func _draw() -> void:
-			WorldMap.draw_star(self, Vector2.ZERO, 38.0, slot, true)
+			WorldMap.draw_star(self, Vector2.ZERO, 42.0, slot, true)
 
 # ================================================================ Weltkarte
 
@@ -967,7 +996,6 @@ class OverviewCanvas:
 		_glow.queue_redraw()
 		var ink := UiKit.COLOR_INK
 		var font := get_theme_default_font()
-		var dot := WorldMap.node_tex("pfad_punkt")
 		var px := Vector2(DOT_PX, DOT_PX) * 1.2
 		# Weg zwischen den Welten, vom Rand eines Bildes zum nächsten
 		for w in range(2, LevelCatalog.WORLD_COUNT + 1):
@@ -981,7 +1009,9 @@ class OverviewCanvas:
 				var p := a.lerp(b, t) + Vector2(sin(t * PI) * bend, 0)
 				if p.distance_to(a) < 124.0 or p.distance_to(b) < 124.0 or _on_label(p, a) or _on_label(p, b):
 					continue
-				draw_texture_rect(dot, Rect2(p - px * 0.5, px), false, Color(1, 1, 1, 0.95 if open else 0.3))
+				p += Vector2(WallPainter._hs(w, k, 21), WallPainter._hs(k, w, 23)) * 5.0
+				draw_texture_rect(WorldMap.dot_tex(w + k), Rect2(p - px * 0.5, px), false,
+					Color(1, 1, 1, 0.95 if open else 0.3))
 		for w in range(1, LevelCatalog.WORLD_COUNT + 1):
 			var c := center_of(w)
 			var built := not LevelCatalog.ids_for_world(w).is_empty()
@@ -1001,6 +1031,9 @@ class OverviewCanvas:
 				sub = "%d von %d Sternen" % [stars.x, stars.y]
 			var ss := font.get_string_size(sub, HORIZONTAL_ALIGNMENT_CENTER, -1, 20)
 			WorldMap.draw_text(self, font, c + Vector2(-ss.x * 0.5, LABEL_Y + 28.0), sub, 20, Color(ink, 0.9))
+			if open:
+				draw_texture_rect(WorldMap.star_tex(1, true),
+					Rect2(c + Vector2(-ss.x * 0.5 - 36.0, LABEL_Y + 4.0), Vector2(34, 34)), false)
 
 	func _on_label(p: Vector2, c: Vector2) -> bool:
 		return absf(p.x - c.x) < 135.0 and p.y > c.y + LABEL_Y - 36.0 and p.y < c.y + LABEL_Y + 44.0

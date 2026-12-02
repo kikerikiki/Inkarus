@@ -275,7 +275,7 @@ func open_pause() -> void:
 	card.name = "PauseCard"
 	center.add_child(card)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 20)
+	box.add_theme_constant_override("separation", 30)   # Luft für die Rinner
 	card.add_child(box)
 	var head := Label.new()
 	head.text = "Pause"
@@ -356,12 +356,11 @@ func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
 		col.add_theme_constant_override("separation", 0)
 		col.custom_minimum_size = Vector2(162, 0)
 		star_row.add_child(col)
-		var slot := UiKit.picture(load(UiKit.EFFECT_TEX + "stern_leer.png"), STAR_PX)
+		var slot := UiKit.picture(WorldMap.star_tex(i, false), STAR_PX)
 		slot.name = "Slot%d" % i
 		slot.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		col.add_child(slot)
-		var star := UiKit.picture(load(UiKit.EFFECT_TEX
-			+ ("stern_voll_blau.png" if i == 2 else "stern_voll.png")), STAR_PX)
+		var star := UiKit.picture(WorldMap.star_tex(i, true), STAR_PX)
 		star.name = "Star%d" % i
 		star.size = Vector2(STAR_PX, STAR_PX)
 		star.pivot_offset = star.size * 0.5
@@ -415,7 +414,7 @@ func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
 		vbox.add_child(secret)
 
 	var buttons := HBoxContainer.new()
-	buttons.add_theme_constant_override("separation", 12)
+	buttons.add_theme_constant_override("separation", 26)
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	vbox.add_child(buttons)
 
@@ -425,7 +424,7 @@ func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
 	again.pressed.connect(func() -> void: again_pressed.emit())
 	buttons.add_child(again)
 
-	var next_btn := UiKit.button("Weiter", Vector2(310, 92), 36, true)
+	var next_btn := UiKit.button("Weiter", Vector2(290, 92), 36, true)
 	next_btn.name = "Continue"
 	next_btn.pressed.connect(func() -> void: continue_pressed.emit())
 	buttons.add_child(next_btn)
@@ -452,7 +451,7 @@ func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
 		feedback_pressed.emit())
 	vbox.add_child(fb)
 
-## Ein verdienter Stern ploppt nach `delay` in seinen Platz (stern_plopp), mit
+## Ein verdienter Stern ploppt nach `delay` in seinen Platz (stern_N_plopp), mit
 ## Ton; danach steht das volle Bild. "Bewegung reduzieren": nur das volle Bild.
 func _plopp(slot: Control, star: Control, i: int, delay: float) -> void:
 	var tw := star.create_tween()
@@ -460,7 +459,7 @@ func _plopp(slot: Control, star: Control, i: int, delay: float) -> void:
 	tw.tween_callback(func() -> void: SoundBank.play("star"))
 	if ObjectArt.reduced():
 		return
-	var strip := "stern_plopp_blau" if i == 2 else "stern_plopp"
+	var strip := "stern_%d_plopp%s" % [i + 1, "_blau" if i == 2 else ""]
 	var tex := load(UiKit.EFFECT_TEX + strip + ".png") as Texture2D
 	var meta := LevelFx.info(strip)
 	var n := int(meta.get("frames", 8))
@@ -538,7 +537,6 @@ class RoomDots:
 		var total := float(maxi(n - 1, 0)) * gap + (38.0 if has_drop else 0.0)
 		var x := size.x * 0.5 - total * 0.5
 		var y := size.y * 0.5
-		var blot := WorldMap.node_tex("pfad_punkt")
 		for i in n:
 			var p := Vector2(x + float(i) * gap, y)
 			# Kleckse der Karte (pfad_punkt): voll, umringt, blass.
@@ -551,7 +549,7 @@ class RoomDots:
 				px = 24.0
 			else:
 				a = 0.25
-			draw_texture_rect(blot, Rect2(p - Vector2(px, px) * 0.5, Vector2(px, px)), false, Color(1, 1, 1, a))
+			draw_texture_rect(WorldMap.dot_tex(i), Rect2(p - Vector2(px, px) * 0.5, Vector2(px, px)), false, Color(1, 1, 1, a))
 		if has_drop:
 			var dp := Vector2(x + total, y)
 			var scale_f := lerpf(1.6, 1.0, _pop) if drop_found else 1.0

@@ -41,7 +41,7 @@ func _ready() -> void:
 	add_child(title)
 
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 24)
+	box.add_theme_constant_override("separation", 34)   # Luft für die Rinner
 	box.anchor_left = 0.5
 	box.anchor_right = 0.5
 	box.anchor_top = 0.5
@@ -56,9 +56,10 @@ func _ready() -> void:
 	stars.text = "Gesammelte Sterne: %d" % GameState.total_stars()
 	stars.add_theme_font_size_override("font_size", 24)
 	stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UiKit.star_before(stars)
 	box.add_child(stars)
 
-	haptics_btn = UiKit.button("", Vector2(364, 96), 28)
+	haptics_btn = UiKit.button("", Vector2(364, 96), 28, false, "Vibration")
 	haptics_btn.pressed.connect(func() -> void:
 		GameState.set_setting("haptics", not bool(GameState.setting("haptics")))
 		_refresh_haptics()
@@ -68,7 +69,7 @@ func _ready() -> void:
 
 	# Weniger Bewegung: auf dem Titel kein Kamerastoß, keine Parallaxe, das
 	# Leuchten des Schriftzugs steht still.
-	motion_btn = UiKit.button("", Vector2(364, 96), 28)
+	motion_btn = UiKit.button("", Vector2(364, 96), 28, false, "Bewegung")
 	motion_btn.name = "ReduceMotion"
 	motion_btn.pressed.connect(func() -> void:
 		GameState.set_setting("reduce_motion", not bool(GameState.setting("reduce_motion")))
