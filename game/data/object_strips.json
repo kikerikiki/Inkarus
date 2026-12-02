@@ -1,0 +1,147 @@
+{
+ "frame_w": 144,
+ "frame_h": 144,
+ "zelle": "144 px = 1 Zelle (im Spiel auf 72 skalieren)",
+ "anims": {
+  "stacheln": {
+   "frames": 6,
+   "fps": 10,
+   "loop": true
+  },
+  "gefahr_rand": {
+   "frames": 4,
+   "fps": 8,
+   "loop": true
+  },
+  "pfuetze_wasser": {
+   "frames": 8,
+   "fps": 10,
+   "loop": true
+  },
+  "presse_ruhe": {
+   "frames": 4,
+   "fps": 8,
+   "loop": true
+  },
+  "presse_schlag": {
+   "frames": 6,
+   "fps": 16,
+   "loop": false
+  },
+  "tuer_auf": {
+   "frames": 6,
+   "fps": 16,
+   "loop": false
+  },
+  "druckplatte": {
+   "frames": 4,
+   "fps": 16,
+   "loop": false
+  },
+  "ausgang": {
+   "frames": 6,
+   "fps": 8,
+   "loop": true
+  },
+  "ausgang_geheim": {
+   "frames": 6,
+   "fps": 6,
+   "loop": true
+  },
+  "fetzen": {
+   "frames": 8,
+   "fps": 10,
+   "loop": true
+  },
+  "radiergummi": {
+   "frames": 6,
+   "fps": 10,
+   "loop": true
+  },
+  "leiter": {
+   "frames": 1,
+   "fps": 1,
+   "loop": false
+  },
+  "kaffeefleck": {
+   "frames": 1,
+   "fps": 1,
+   "loop": false
+  },
+  "kaffeefleck_klebt": {
+   "frames": 4,
+   "fps": 14,
+   "loop": false
+  },
+  "sand": {
+   "frames": 6,
+   "fps": 10,
+   "loop": true
+  },
+  "sand_fest": {
+   "frames": 1,
+   "fps": 1,
+   "loop": false
+  },
+  "duennes_papier": {
+   "frames": 3,
+   "fps": 12,
+   "loop": false
+  },
+  "brocken": {
+   "frames": 6,
+   "fps": 12,
+   "loop": true
+  },
+  "schiebeblock": {
+   "frames": 1,
+   "fps": 1,
+   "loop": false
+  },
+  "waage_schale": {
+   "frames": 1,
+   "fps": 1,
+   "loop": false
+  },
+  "waage_kette": {
+   "frames": 1,
+   "fps": 1,
+   "loop": false
+  },
+  "rift": {
+   "frames": 8,
+   "fps": 12,
+   "loop": true
+  },
+  "zahnluecke": {
+   "frames": 2,
+   "fps": 8,
+   "loop": false
+  },
+  "lampe": {
+   "frames": 1,
+   "fps": 1,
+   "loop": false
+  },
+  "lichtkegel": {
+   "frames": 4,
+   "fps": 8,
+   "loop": true
+  },
+  "wurfpunkt": {
+   "frames": 6,
+   "fps": 8,
+   "loop": true
+  },
+  "sticky_note": {
+   "frames": 4,
+   "fps": 12,
+   "loop": false
+  },
+  "tintenfass": {
+   "frames": 2,
+   "fps": 8,
+   "loop": false
+  }
+ }
+}

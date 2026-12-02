@@ -1,23 +1,21 @@
 class_name ElementRun
 extends Node2D
 
-## Ein zusammenhängender Lauf eines Elements, gezeichnet als EIN Objekt
-## (Runde 5, F1): Leiter, Sand, Dornen, Papier. Kein Stück pro Zelle, keine
-## Naht an der Zellgrenze. Reine Darstellung; Regeln stecken in PuzzleRules.
-## Deterministisch: alle Unregelmäßigkeiten hängen am Zell-Hash.
+## Ein zusammenhängender Lauf eines Elements (Leiter, Sand, Stacheln, dünnes
+## Papier) aus den Streifen des Grafikpakets, ein Bild pro Zelle. Reine
+## Darstellung; Regeln stecken in PuzzleRules.
 
-const SAND := Color(0.80, 0.66, 0.38)
-const DANGER := Color(0.78, 0.22, 0.16)
-const PAPER := Color(0.985, 0.97, 0.92)
+## Wie lange der Riss im Papier zu sehen ist (Bild 2), in Bildern zu 12 fps.
+const TEAR := [1, 1]
+const PAPER_STRETCH := 1.5
 
 var kind := "H"
 var cells: Array[Vector2i] = []   # geordnet: oben->unten bzw. links->rechts
 var cs: float
-var ink := Color(0.10, 0.09, 0.08)
-var line_w := 3.0
-var grid: PuzzleGrid
 var data: PuzzleLevelData
+var ink := Color(0.10, 0.09, 0.08)
 var _flags: Dictionary = {}      # Zelle -> bool (Sand gefüllt, Papier gerissen)
+var _spr: Dictionary = {}        # Zelle -> StripSprite
 
 ## Zerlegt die Zellen eines Zeichens in Läufe: Leitern senkrecht, alles
 ## andere waagrecht (Sand zusätzlich zeilenweise, Flächen grenzen aneinander).
@@ -47,138 +45,97 @@ func setup(p_kind: String, p_cells: Array[Vector2i], p_grid: PuzzleGrid,
 		p_theme: WorldTheme, p_data: PuzzleLevelData) -> void:
 	kind = p_kind
 	cells = p_cells
-	grid = p_grid
 	data = p_data
-	cs = PuzzleGrid.CELL_SIZE
 	ink = p_theme.wall_ink
-	line_w = maxf(2.5, p_theme.wall_line_width - 0.5)
-	position = grid.cell_top_left(cells[0])
-	queue_redraw()
+	cs = PuzzleGrid.CELL_SIZE
+	position = p_grid.cell_center(cells[0])
+	for c in cells:
+		var s := StripSprite.make(str({"H": "leiter", "a": "sand", "^": "stacheln",
+			"p": "duennes_papier"}[kind]), Vector2(c - cells[0]) * cs)
+		match kind:
+			"a":
+				# Alle Sandzellen laufen gemeinsam, sonst sieht man Nähte. Die
+				# Oberkante zeigt nur die oberste Zelle einer Säule.
+				if data.at(c + Vector2i.UP) == "a":
+					s.parts = [[Rect2(-cs * 0.5, -cs * 0.5, cs, cs), Rect2(0, 0.1, 1, 0.9)]]
+				s.loop()
+			"^":
+				s.rotation = _spike_angle()
+				s.loop(ObjectArt.start_of("stacheln", c))
+			"p":
+				# Das Blatt ist im Streifen sehr dünn: kräftiger gezeichnet, dazu
+				# eine Tuschekante oben (_draw).
+				s.parts = [[Rect2(-cs * 0.5, -cs * 0.5, cs, cs), Rect2(0, 0, 1, 1.0 / PAPER_STRETCH)]]
+				s.show_behind_parent = true
+		add_child(s)
+		_spr[c] = s
 
-func refresh(s: PuzzleState) -> void:
-	var changed := false
+## Stacheln stehen dort, wo sie befestigt sind. An der Decke (Wand darüber,
+## Luft darunter) hängen sie mit der Spitze nach unten, an einer Seitenwand
+## zeigen sie in den Raum. Die Regel kennt keine Richtung.
+func _spike_angle() -> float:
+	var hanging := true
+	var floor_any := false
+	for c in cells:
+		if data.at(c + Vector2i.UP) != "#" or data.at(c + Vector2i.DOWN) == "#":
+			hanging = false
+		if data.at(c + Vector2i.DOWN) == "#":
+			floor_any = true
+	if hanging:
+		return PI
+	if not floor_any and cells.size() == 1:
+		if data.at(cells[0] + Vector2i.LEFT) == "#":
+			return PI * 0.5
+		if data.at(cells[0] + Vector2i.RIGHT) == "#":
+			return -PI * 0.5
+	return 0.0
+
+## `snap`: ohne Animation (Undo, Neustart). `held`: Sandzellen, deren Füllung
+## noch fliegt. `pending`: Ein Wurf dieser Aktion fliegt noch — das Papier
+## reißt erst, wenn das Echo ankommt.
+func refresh(s: PuzzleState, snap: bool = false, held: Dictionary = {}, pending: bool = false) -> void:
+	if kind != "a" and kind != "p":
+		return
 	for c in cells:
 		var flag := false
 		if kind == "a":
 			flag = s.filled.has(c)
-		elif kind == "p":
+			if flag and held.has(c):
+				continue
+		else:
 			flag = s.used.has(PuzzleState.used_key(c, "p"))
-		if bool(_flags.get(c, false)) != flag:
-			_flags[c] = flag
-			changed = true
-	if changed:
-		queue_redraw()
-
-func _hs(i: int) -> float:
-	return WallPainter._hs(cells[0].x, cells[0].y, i)
-
-## Tuschelinie mit leichtem Wackeln (wie die Wandkanten).
-func _line(a: Vector2, b: Vector2, col: Color, w: float, seed_i: int) -> void:
-	var n := maxi(1, int(a.distance_to(b) / 22.0))
-	var normal := (b - a).normalized().orthogonal()
-	var pts := PackedVector2Array([a])
-	for i in range(1, n):
-		pts.append(a.lerp(b, float(i) / float(n)) + normal * _hs(seed_i * 7 + i) * 1.1)
-	pts.append(b)
-	draw_polyline(pts, col, w, true)
-
-func _draw() -> void:
-	match kind:
-		"H": _draw_ladder()
-		"a": _draw_sand()
-		"^": _draw_spikes()
-		"p": _draw_paper()
-
-## Leiter: zwei durchgehende Holme, Sprossen in gleichmäßigem Abstand über
-## die ganze Länge, oben und unten ein sauberes Ende.
-func _draw_ladder() -> void:
-	var length := float(cells.size()) * cs
-	var x0 := cs * 0.27
-	var x1 := cs * 0.73
-	var top := 3.0
-	var bottom := length - 2.0
-	_line(Vector2(x0, top), Vector2(x0, bottom), ink, line_w + 0.5, 1)
-	_line(Vector2(x1, top), Vector2(x1, bottom), ink, line_w + 0.5, 2)
-	for x: float in [x0, x1]:
-		draw_circle(Vector2(x, top), (line_w + 0.5) * 0.5, ink)
-		draw_circle(Vector2(x, bottom), (line_w + 0.5) * 0.5, ink)
-	var rungs := maxi(2, int(round(length / 19.0)))
-	var gap := (bottom - top) / float(rungs)
-	for i in rungs:
-		var y := top + gap * (float(i) + 0.5)
-		draw_line(Vector2(x0 - 1.0, y + _hs(20 + i) * 0.8), Vector2(x1 + 1.0, y + _hs(40 + i) * 0.8),
-			ink, line_w - 0.5, true)
-
-## Sand: eine körnige Fläche über den ganzen Lauf; oben eine weiche,
-## gepunktete Kante (trägt nichts). Zellen mit versunkener Tinte sind fest
-## und dunkel.
-func _draw_sand() -> void:
-	var w := float(cells.size()) * cs
-	draw_rect(Rect2(0, 0, w, cs), Color(SAND, 0.42))
-	var grains := cells.size() * 16
-	for i in grains:
-		var px := WallPainter._h01(cells[0].x, cells[0].y, i * 2) * (w - 6.0) + 3.0
-		var py := WallPainter._h01(cells[0].y, cells[0].x, i * 2 + 1) * (cs - 6.0) + 3.0
-		draw_circle(Vector2(px, py), 1.7, Color(0.55, 0.42, 0.2, 0.8))
-	draw_dashed_line(Vector2(2, 2), Vector2(w - 2, 2), Color(0.5, 0.38, 0.18), 2.5, 5.0, true)
-	for i in cells.size():
-		if bool(_flags.get(cells[i], false)):
-			var r := Rect2(float(i) * cs + 2, 2, cs - 4, cs - 4)
-			draw_rect(r, Color(0.36, 0.27, 0.14, 0.95))
-			draw_rect(r, ink, false, line_w)
-
-## Dornen: eine durchgehende Reihe Zähne auf einer Grundlinie.
-func _draw_spikes() -> void:
-	var w := float(cells.size()) * cs
-	var teeth := cells.size() * 3
-	var tw := w / float(teeth)
-	var base := cs - 3.0
-	# Dornen an der Decke (Wand darüber, Luft darunter) hängen mit der Spitze
-	# nach unten: reine Darstellung, die Regel kennt keine Richtung.
-	var hanging := true
-	for c in cells:
-		if data.at(c + Vector2i(0, -1)) != "#" or data.at(c + Vector2i(0, 1)) == "#":
-			hanging = false
-	if hanging:
-		draw_set_transform(Vector2(0, cs), 0.0, Vector2(1, -1))
-	var pts := PackedVector2Array([Vector2(1, base)])
-	for i in teeth:
-		var xm := tw * (float(i) + 0.5)
-		pts.append(Vector2(xm + _hs(i) * 1.2, base - cs * (0.42 + 0.1 * WallPainter._h01(cells[0].x, i, 9))))
-		pts.append(Vector2(tw * float(i + 1), base))
-	var fill := pts.duplicate()
-	draw_colored_polygon(fill, Color(DANGER, 0.85))
-	draw_polyline(pts, ink, line_w - 0.5, true)
-	_line(Vector2(0, base), Vector2(w, base), ink, line_w, 3)
-
-## Papier: ein dünnes Blatt über den ganzen Lauf, an der Bodenoberkante.
-## Gerissene Zellen sind eine Lücke mit hängenden Fetzen.
-func _draw_paper() -> void:
-	var i := 0
-	while i < cells.size():
-		if bool(_flags.get(cells[i], false)):
-			var x := float(i) * cs
-			for side: float in [x + 2.0, x + cs - 2.0]:
-				var dirx := 1.0 if side < x + cs * 0.5 else -1.0
-				draw_colored_polygon(PackedVector2Array([Vector2(side, 2), Vector2(side + dirx * 12, 2),
-					Vector2(side + dirx * 5, 16)]), PAPER)
-				draw_polyline(PackedVector2Array([Vector2(side + dirx * 12, 2), Vector2(side + dirx * 5, 16),
-					Vector2(side, 9)]), Color(ink, 0.7), 1.6, true)
-			i += 1
+			if flag and pending and not snap:
+				continue
+		if bool(_flags.get(c, false)) == flag:
 			continue
-		var j := i
-		while j < cells.size() and not bool(_flags.get(cells[j], false)):
-			j += 1
-		var xa := float(i) * cs + 1.0
-		var xb := float(j) * cs - 1.0
-		draw_rect(Rect2(xa + 2, 5, xb - xa, 13), Color(0, 0, 0, 0.12))
-		draw_rect(Rect2(xa, 2, xb - xa, 13), PAPER)
-		_line(Vector2(xa, 2), Vector2(xb, 2), ink, 2.8, 5 + i)
-		_line(Vector2(xa, 15), Vector2(xb, 15), Color(ink, 0.8), 2.0, 9 + i)
-		draw_line(Vector2(xa, 2), Vector2(xa, 15), ink, 2.0, true)
-		draw_line(Vector2(xb, 2), Vector2(xb, 15), ink, 2.0, true)
-		var k := xa + 10.0
-		while k < xb - 6.0:
-			draw_line(Vector2(k, 8.5), Vector2(k + 8.0, 8.5), Color(0.35, 0.48, 0.75, 0.7), 1.6)
-			k += 16.0
-		i = j
+		_flags[c] = flag
+		queue_redraw()
+		var spr: StripSprite = _spr[c]
+		if kind == "a":
+			spr.swap("sand_fest" if flag else "sand")
+			if flag:
+				spr.still(0)
+			else:
+				spr.loop()
+		elif not flag:
+			spr.still(0)
+		elif snap:
+			spr.still(2)
+		else:
+			spr.once(PackedInt32Array(TEAR + [2]))
+
+## Tuschekanten des heilen Papiers, der Bauch folgt dem Streifen.
+func _draw() -> void:
+	if kind != "p":
+		return
+	var h := cs * 0.5
+	for c in cells:
+		if bool(_flags.get(c, false)):
+			continue
+		var x := float(c.x - cells[0].x) * cs - h
+		for y: float in [5.2, 14.6]:
+			var pts := PackedVector2Array()
+			for i in 9:
+				var t := float(i) / 8.0
+				pts.append(Vector2(x + t * cs, -h + y + 6.4 * t * (1.0 - t)))
+			draw_polyline(pts, ink, 2.2, true)

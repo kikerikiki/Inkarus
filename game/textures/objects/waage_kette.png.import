@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bssxf3xadevxg"
-path="res://.godot/imported/StickyNote.png-5d1ff9bf40819c65fd19ced939aa005c.ctex"
+uid="uid://cggm1dd136s4j"
+path="res://.godot/imported/waage_kette.png-337b0713b635ceeea8e5edba8970ca62.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/quirks/StickyNote.png"
-dest_files=["res://.godot/imported/StickyNote.png-5d1ff9bf40819c65fd19ced939aa005c.ctex"]
+source_file="res://textures/objects/waage_kette.png"
+dest_files=["res://.godot/imported/waage_kette.png-337b0713b635ceeea8e5edba8970ca62.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://pua3dgu0naap"
-path="res://.godot/imported/ParchmentOpen.png-85de72b5ca1611cabb1b1733125cd248.ctex"
+uid="uid://btyey8g0jab2t"
+path="res://.godot/imported/sticky_note.png-8d6ef595d726fbd0d109e2d62c92929c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/quirks/ParchmentOpen.png"
-dest_files=["res://.godot/imported/ParchmentOpen.png-85de72b5ca1611cabb1b1733125cd248.ctex"]
+source_file="res://textures/objects/sticky_note.png"
+dest_files=["res://.godot/imported/sticky_note.png-8d6ef595d726fbd0d109e2d62c92929c.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

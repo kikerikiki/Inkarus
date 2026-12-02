@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cnb445xst8bt4"
-path="res://.godot/imported/InkBehälterEmpty.png-47f606dda9d1a677a200fffb2e2b7ffa.ctex"
+uid="uid://dpy65yunbaaor"
+path="res://.godot/imported/wurfpunkt.png-3aa28861ff97743399f14e6ba4d40966.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/quirks/InkBehälterEmpty.png"
-dest_files=["res://.godot/imported/InkBehälterEmpty.png-47f606dda9d1a677a200fffb2e2b7ffa.ctex"]
+source_file="res://textures/objects/wurfpunkt.png"
+dest_files=["res://.godot/imported/wurfpunkt.png-3aa28861ff97743399f14e6ba4d40966.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

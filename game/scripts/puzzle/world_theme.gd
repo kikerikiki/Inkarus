@@ -1,7 +1,8 @@
 class_name WorldTheme
 extends Resource
 
-## Optik einer Welt — Hintergrund, Wandstil und Element-Sprites.
+## Optik einer Welt — Hintergrund und Wandstil (die Objekte
+## sind in allen Welten dieselben, siehe ObjectArt).
 ## Nur Darstellung: Nichts hier darf Zellgröße, Kollision oder Regeln
 ## beeinflussen. Das Grid bleibt die Wahrheit (PuzzleGrid/PuzzleRules).
 ##
@@ -30,13 +31,6 @@ extends Resource
 var wall_fill_pattern: int = 0
 @export var wall_fill_color: Color = Color(0.10, 0.09, 0.08, 0.45)
 @export var wall_fill_spacing: float = 14.0
-
-@export_group("Elemente")
-@export var deadly: Texture2D          ## tödliche Zelle (x)
-@export var deadly_modulate: Color = Color.WHITE
-@export var plate_idle: Texture2D      ## Druckplatte unbelegt (P/Q)
-@export var plate_pressed: Texture2D   ## Druckplatte gedrückt
-@export var exit_open: Texture2D       ## Ausgang (E)
 
 const _THEME_DIR := "res://themes"
 

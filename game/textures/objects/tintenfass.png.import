@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bdwj8cnw7r502"
-path="res://.godot/imported/flacheInkPlat.png-75ea0808d8924b75bc24fdecf1df75cb.ctex"
+uid="uid://bewoncsnwhyed"
+path="res://.godot/imported/tintenfass.png-8087d82ee61623a96181630c217a7c28.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/quirks/flacheInkPlat.png"
-dest_files=["res://.godot/imported/flacheInkPlat.png-75ea0808d8924b75bc24fdecf1df75cb.ctex"]
+source_file="res://textures/objects/tintenfass.png"
+dest_files=["res://.godot/imported/tintenfass.png-8087d82ee61623a96181630c217a7c28.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

@@ -1,15 +1,15 @@
 class_name DoorCell
 extends Node2D
 
-## Zeichnet eine Türzelle im Tusche-Stil. Die Bauform leitet sich aus den
-## Nachbarzellen ab (Runde 6, Phase 5a):
-##   Wand darunter, Wand darüber  -> Tür im Rahmen: das Blatt fährt wie ein
-##                                   Fallgatter nach OBEN in den Rahmen; offen
-##                                   hängt sein unterer Rand mit Zähnen sichtbar
-##                                   im Sturz.
-##   Wand darunter, oben frei     -> Tür als Stufe: das Blatt zieht sich nach
-##                                   oben zusammen, bis nur ein schmaler Riegel
-##                                   an seiner Oberkante bleibt.
+## Zeichnet eine Türzelle. Die Bauform leitet sich aus den Nachbarzellen ab
+## (Runde 6, Phase 5a); stehende Türen nehmen den Streifen `tuer_auf`, die
+## Falltür (im Paket nicht enthalten) ist in denselben Stoffen gezeichnet:
+##   Wand darunter, Wand darüber  -> Tür im Rahmen: das Blatt fährt nach OBEN
+##                                   in den Sturz; Rahmen, Rest des Blatts und
+##                                   Plakette bleiben offen sichtbar.
+##   Wand darunter, oben frei     -> Tür als Stufe, ohne Pfosten: das Blatt
+##                                   zieht sich nach oben zusammen, bis nur ein
+##                                   Riegel an seiner Oberkante bleibt.
 ##   nichts Festes darunter       -> Falltür/Brücke: eine Klappe an der
 ##                                   Oberkante der Zelle (dort steht man), mit
 ##                                   Scharnier; sie schwingt nach UNTEN auf und
@@ -21,7 +21,8 @@ extends Node2D
 
 enum Kind { FRAMED, STEP, TRAP }
 
-const OPEN_TIME := 0.16
+const OPEN_TIME := 0.2
+const LEAF_BOTTOM := [72.0, 61.0, 50.0, 38.5, 27.0, 15.5]   # Unterkante des Blatts je Bild
 
 var cell: Vector2i
 var cs: float
@@ -33,6 +34,7 @@ var hinge_right := false   # Falltür: Scharnier rechts statt links
 
 var _open := 0.0  # 0 = zu, 1 = offen
 var _tween: Tween
+var _art: StripSprite
 
 func setup(p_cell: Vector2i, top_left: Vector2, p_theme: WorldTheme,
 		p_data: PuzzleLevelData) -> void:
@@ -51,6 +53,17 @@ func setup(p_cell: Vector2i, top_left: Vector2, p_theme: WorldTheme,
 	else:
 		kind = Kind.TRAP
 		hinge_right = _hinge_right(p_data)
+	if kind != Kind.TRAP:
+		_art = StripSprite.make("tuer_auf")
+		_art.show_behind_parent = true
+		_art.material = GroupStyle.material(group, 0.5)
+		if kind == Kind.FRAMED:
+			_art.parts = [[Rect2(0, 0, cs, cs), ObjectArt.FULL]]
+		else:
+			# Stufe: Blatt ohne Pfosten, darüber die Eisenschiene
+			_art.parts = [[Rect2(5, 8, cs - 10, cs - 8), Rect2(0.19, 8.0 / 72.0, 0.62, 64.0 / 72.0)],
+				[Rect2(0, 0, cs, 9), Rect2(0, 0, 1, 0.125)]]
+		add_child(_art)
 	queue_redraw()
 
 static func _is_wall(d: PuzzleLevelData, c: Vector2i) -> bool:
@@ -85,8 +98,7 @@ func set_solid(solid: bool, instant := false) -> void:
 	if _tween != null:
 		_tween.kill()
 	if instant:
-		_open = target
-		queue_redraw()
+		_set_open(target)
 		return
 	_tween = create_tween()
 	_tween.tween_method(_set_open, _open, target, OPEN_TIME) \
@@ -94,72 +106,37 @@ func set_solid(solid: bool, instant := false) -> void:
 
 func _set_open(v: float) -> void:
 	_open = v
+	if _art != null:
+		_art.still(_frame())
 	queue_redraw()
 
-func _h(i: int) -> float:
-	return WallPainter._hs(cell.x, cell.y, i)
+func _frame() -> int:
+	return clampi(roundi(_open * 5.0), 0, 5)
 
 func _draw() -> void:
 	if kind == Kind.TRAP:
 		_draw_trap()
 	else:
-		_draw_gate(kind == Kind.FRAMED)
+		_draw_gate()
 
-## Tür im Rahmen / als Stufe. Das Blatt hängt an der Oberkante der Zelle;
-## beim Öffnen wandert seine Unterkante nach oben, Sprossen und Zeichen
-## wandern mit — es fährt hoch, es schrumpft nicht bloß.
-func _draw_gate(framed: bool) -> void:
-	var col := GroupStyle.color(group)
-	var inset := 7.0
-	var x0 := inset
-	var x1 := cs - inset
-	var teeth := 6.0
-	var rest := 18.0 if framed else 15.0
-	var bottom := lerpf(cs - 1.0, rest, _open)   # Zahnspitzen
-	var body_b := bottom - teeth                 # Unterkante des Blatts
-	# Führung links und rechts: liest auch offen als Durchgang mit Tür
-	var rail := Color(ink, 0.45 if framed else 0.3)
-	draw_line(Vector2(x0 - 3.0, 0), Vector2(x0 - 3.0, cs), rail, 1.8, true)
-	draw_line(Vector2(x1 + 3.0, 0), Vector2(x1 + 3.0, cs), rail, 1.8, true)
-	# Blatt
-	var body := Rect2(x0, 0.0, x1 - x0, maxf(body_b, 3.0))
-	draw_rect(body, col.lerp(GroupStyle.PAPER, 0.12))
-	# Zähne an der Unterkante (Fallgatter)
-	var n := 4
-	var tw := (x1 - x0) / float(n)
-	for i in n:
-		var tri := PackedVector2Array([Vector2(x0 + tw * float(i) + 2.0, body.end.y),
-			Vector2(x0 + tw * (float(i) + 0.5), body.end.y + teeth),
-			Vector2(x0 + tw * float(i + 1) - 2.0, body.end.y)])
-		draw_colored_polygon(tri, ink)
-	# Längsstäbe und Sprossen (Sprossen hängen an der Unterkante)
-	for i in 3:
-		var px := x0 + (x1 - x0) * (float(i + 1) / 4.0)
-		draw_line(Vector2(px, 1.0), Vector2(px + _h(i) * 1.5, body.end.y), Color(ink, 0.8), 2.6, true)
-	var ry := body.end.y - 9.0
-	while ry > 5.0:
-		draw_line(Vector2(x0, ry), Vector2(x1, ry), Color(ink, 0.38), 1.8, true)
-		ry -= 34.0
-	draw_rect(body, ink, false, line_w)
-	# Gruppenzeichen, wandert mit dem Blatt
-	var my := body.end.y - 26.0
-	if my > 14.0:
-		GroupStyle.draw_mark(self, Vector2(cs * 0.5, my), 9.0, group, GroupStyle.PAPER, Color(ink, 0.95))
-	if framed:
-		# Sturz: der Schlitz, in den das Blatt fährt
-		draw_rect(Rect2(x0 - 5.0, -3.0, x1 - x0 + 10.0, 7.0), ink)
-	else:
-		# Riegel an der Oberkante mit zwei Köpfen
-		draw_line(Vector2(x0 - 4.0, 2.0), Vector2(x1 + 4.0, 2.0), ink, 5.0, true)
-		draw_circle(Vector2(x0 - 4.0, 2.0), 4.5, ink)
-		draw_circle(Vector2(x1 + 4.0, 2.0), 4.5, ink)
+## Über dem Streifen: bei der Stufe die Kanten des Blatts, und die Plakette mit
+## dem Gruppenzeichen. Sie wandert mit dem Blatt und hängt offen am Sturz.
+func _draw_gate() -> void:
+	var bottom: float = LEAF_BOTTOM[_frame()]
+	if kind == Kind.STEP:
+		var leaf := Rect2(5.0, 8.0, cs - 10.0, maxf(bottom - 8.0, 2.0))
+		draw_rect(leaf, ink, false, 3.0)
+		# Führung: liest auch offen als Durchgang mit Tür
+		for x: float in [3.0, cs - 3.0]:
+			draw_line(Vector2(x, 9.0), Vector2(x, cs), Color(ink, 0.35), 1.8, true)
+	GroupStyle.draw_badge(self, Vector2(cs * 0.5, maxf(bottom - 36.0, 11.0)), 10.5, group, ink)
 
-## Falltür: eine Klappe an der Oberkante der Zelle. Zu: Bohle in Gruppenfarbe
-## mit Fuge, Scharnier und Riegel — kein fester Boden. Offen: Sie hängt am
+## Falltür: eine Klappe an der Oberkante der Zelle. Zu: gefärbte Bohle mit
+## Eisenbändern, Scharnier und Riegel — kein fester Boden. Offen: Sie hängt am
 ## Scharnier nach unten.
 func _draw_trap() -> void:
-	var col := GroupStyle.color(group)
-	var th := 13.0
+	var wood := GroupStyle.color(group).darkened(0.08)
+	var th := 14.0
 	var length := cs - 8.0
 	var pivot := Vector2(cs - 4.0 if hinge_right else 4.0, th * 0.5 + 1.0)
 	var angle := _open * (PI * 0.5 - 0.1)
@@ -167,21 +144,29 @@ func _draw_trap() -> void:
 	if _open < 0.5:
 		for i in 3:
 			var sx := cs * (0.25 + 0.25 * float(i))
-			draw_line(Vector2(sx, th + 8.0), Vector2(sx, th + 20.0), Color(ink, 0.28), 1.6, true)
-			draw_line(Vector2(sx - 4.0, th + 15.0), Vector2(sx, th + 20.0), Color(ink, 0.28), 1.6, true)
-			draw_line(Vector2(sx + 4.0, th + 15.0), Vector2(sx, th + 20.0), Color(ink, 0.28), 1.6, true)
+			draw_line(Vector2(sx, th + 8.0), Vector2(sx, th + 20.0), Color(ink, 0.4), 2.0, true)
+			draw_line(Vector2(sx - 4.0, th + 15.0), Vector2(sx, th + 20.0), Color(ink, 0.4), 2.0, true)
+			draw_line(Vector2(sx + 4.0, th + 15.0), Vector2(sx, th + 20.0), Color(ink, 0.4), 2.0, true)
 	if hinge_right:
 		draw_set_transform(pivot, -angle, Vector2(-1, 1))
 	else:
 		draw_set_transform(pivot, angle, Vector2.ONE)
 	var leaf := Rect2(0.0, -th * 0.5, length, th)
-	draw_rect(leaf, col.lerp(GroupStyle.PAPER, 0.12))
-	draw_rect(leaf, ink, false, line_w - 0.5)
-	# Fuge zwischen zwei Bohlen und der Riegel am freien Ende
-	draw_line(Vector2(length * 0.5, -th * 0.5 + 1.0), Vector2(length * 0.5, th * 0.5 - 1.0), Color(ink, 0.7), 2.0, true)
-	draw_rect(Rect2(length - 7.0, -th * 0.5, 7.0, th), ink)
-	GroupStyle.draw_mark(self, Vector2(length * 0.27, 0.0), 4.2, group, GroupStyle.PAPER, Color(ink, 0.95))
+	draw_rect(leaf, wood)
+	# Maserung
+	draw_line(Vector2(6.0, 2.5), Vector2(length - 10.0, 2.5), wood.darkened(0.3), 1.6, true)
+	# Eisenbänder mit Nieten, wie an der stehenden Tür
+	for x: float in [5.0, length * 0.78]:
+		draw_rect(Rect2(x, -th * 0.5, 9.0, th), GroupStyle.IRON)
+		draw_circle(Vector2(x + 4.5, 0.0), 1.9, Color(0.75, 0.75, 0.78))
+	draw_rect(leaf, ink, false, 3.0)
+	# der Riegel am freien Ende
+	draw_rect(Rect2(length - 5.0, -th * 0.5, 5.0, th), ink)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# Plakette auf der Klappe, wandert mit ihr
+	var side := -1.0 if hinge_right else 1.0
+	var mid := Vector2(length * 0.47 * side, 0.0).rotated(angle * side)
+	GroupStyle.draw_badge(self, pivot + mid, 9.0, group, ink)
 	# Scharnier
 	draw_circle(pivot, 6.0, ink)
-	draw_circle(pivot, 2.4, GroupStyle.PAPER)
+	draw_circle(pivot, 2.4, Color(0.75, 0.75, 0.78))

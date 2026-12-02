@@ -3,9 +3,7 @@ extends Node2D
 
 ## Zeichnet eine Pfützenzelle im Tusche-Stil (Runde 3, Lauf C2).
 ##
-## Offen: untere Zellhälfte, zwei bis drei versetzte Wellenlinien als
-## Wasseroberfläche, transparente Füllung in kühlem Ton. Die Oberkante ist
-## die wichtigste Linie — an ihr liest man die Gefahr.
+## Offen: der Streifen `pfuetze_wasser` (Wellen und Blasen, kein Rot).
 ##
 ## Gefüllt: die Tinte hat sich im Wasser ausgebreitet. Dunkle, unregelmäßige
 ## Fläche mit Meniskus an der Oberkante und Schlieren nach unten. Ab jetzt
@@ -16,8 +14,6 @@ extends Node2D
 ## flackert. Gezeichnet wird nur bei Zustandswechsel (und während der
 ## kurzen Übergangs-Tweens).
 
-const WATER := Color(0.45, 0.62, 0.78)
-
 var cell: Vector2i
 var cs: float  # Zellgröße
 var ink := Color(0.10, 0.09, 0.08)
@@ -26,13 +22,21 @@ var edge_width := 3.5
 var _progress := 0.0   # 0 = offen, 1 = voll Tinte
 var _impact_x := 0.5   # Aufschlagstelle relativ (0..1)
 var _tween: Tween
+var _water: StripSprite
 
-func setup(p_cell: Vector2i, top_left: Vector2, p_theme: WorldTheme) -> void:
+func setup(p_cell: Vector2i, top_left: Vector2, p_theme: WorldTheme,
+		run_start: Vector2i) -> void:
 	cell = p_cell
 	cs = PuzzleGrid.CELL_SIZE
 	position = top_left
 	ink = p_theme.wall_ink
 	edge_width = p_theme.wall_line_width
+	_water = StripSprite.make("pfuetze_wasser", Vector2(cs, cs) * 0.5)
+	_water.show_behind_parent = true
+	# Nebeneinander liegende Pfützen teilen das Startbild, sonst bricht die
+	# Welle an der Zellgrenze.
+	_water.loop(ObjectArt.start_of("pfuetze_wasser", run_start))
+	add_child(_water)
 	queue_redraw()
 
 ## Snap ohne Animation (Reset, Neuaufbau). Eine laufende Ausbreitung Richtung
@@ -44,8 +48,7 @@ func set_filled(filled: bool) -> void:
 			return
 		_tween.kill()
 	if not is_equal_approx(_progress, target):
-		_progress = target
-		queue_redraw()
+		_set_progress(target)
 
 ## Tinte trifft auf und breitet sich von der Aufschlagstelle aus.
 func fill_animated(impact_rel_x: float) -> void:
@@ -58,6 +61,7 @@ func fill_animated(impact_rel_x: float) -> void:
 
 func _set_progress(v: float) -> void:
 	_progress = v
+	_water.visible = v < 1.0
 	queue_redraw()
 
 func _h(i: int) -> float:
@@ -65,23 +69,8 @@ func _h(i: int) -> float:
 
 func _draw() -> void:
 	var surface := cs * 0.5
-	if _progress < 1.0:
-		_draw_water(surface)
 	if _progress > 0.0:
 		_draw_ink(surface)
-
-func _draw_water(surface: float) -> void:
-	# transparente Füllung
-	draw_rect(Rect2(1.0, surface, cs - 2.0, cs - surface - 1.0), Color(WATER, 0.22))
-	# zwei bis drei versetzte Wellenlinien, die oberste trägt die Lesbarkeit
-	for line in 3:
-		var y := surface + float(line) * 5.0
-		var pts := PackedVector2Array()
-		for i in 7:
-			var x := cs * float(i) / 6.0
-			pts.append(Vector2(x, y + sin(x * 0.22 + float(line) * 1.7 + _h(3) * 2.0) * 2.2))
-		var alpha := 0.85 if line == 0 else 0.4
-		draw_polyline(pts, Color(WATER, alpha), 2.6 if line == 0 else 1.5, true)
 
 func _draw_ink(surface: float) -> void:
 	var p := _progress

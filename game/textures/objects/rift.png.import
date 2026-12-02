@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c83eodt7t738e"
-path="res://.godot/imported/Spikes.png-acf5c1adf7cea484e5e4cbf79bd69b48.ctex"
+uid="uid://cy2cqqrlskh4r"
+path="res://.godot/imported/rift.png-1b6ba836bec24b3394a2ddfd2a3ecd00.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/quirks/Spikes.png"
-dest_files=["res://.godot/imported/Spikes.png-acf5c1adf7cea484e5e4cbf79bd69b48.ctex"]
+source_file="res://textures/objects/rift.png"
+dest_files=["res://.godot/imported/rift.png-1b6ba836bec24b3394a2ddfd2a3ecd00.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
