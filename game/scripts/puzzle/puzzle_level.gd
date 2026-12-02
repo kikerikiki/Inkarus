@@ -40,6 +40,7 @@ var manifest: LevelManifest
 var rooms: Array[RoomView] = []
 var room_index := 0
 var theme_res: WorldTheme
+var backdrop: LevelBackdrop
 
 # Aktueller Raum — `data`/`grid`/`state` zeigen immer auf ihn.
 var data: PuzzleLevelData
@@ -220,28 +221,13 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 	hud.feedback_pressed.connect(_open_feedback)
 	Ink.changed.connect(_on_ink_changed)
 
-## Welt-Hintergrund: mittiger Crop ohne Verzerrung, fest hinter allen Räumen
-## (eigene Ebene, damit die Kamerafahrt ihn nicht mitnimmt). Ohne Textur
-## trägt eine Farbfläche. mouse_filter IGNORE, sonst frisst das Control die
-## Taps vor _unhandled_input.
+## Welt-Hintergrund (Ebenen, Boss-Ebene, Parallaxe): LevelBackdrop.
 func _build_background() -> void:
-	var layer := CanvasLayer.new()
-	layer.layer = -1
-	add_child(layer)
-	if theme_res.background != null:
-		var bg := TextureRect.new()
-		bg.texture = theme_res.background
-		bg.modulate = theme_res.background_modulate
-		bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-		layer.add_child(bg)
-	else:
-		var solid := ColorRect.new()
-		solid.color = theme_res.background_modulate
-		solid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		solid.set_anchors_preset(Control.PRESET_FULL_RECT)
-		layer.add_child(solid)
+	backdrop = LevelBackdrop.new()
+	backdrop.name = "Backdrop"
+	backdrop.scene = self
+	backdrop.theme_res = theme_res
+	add_child(backdrop)
 
 ## Player als AnimatedSprite2D aus den A3-Strips (tools/dev/make_player_anim.py).
 ## Die Animationen sind rein kosmetisch: Aktionen tweenen die Node-Position mit

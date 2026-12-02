@@ -1,20 +1,23 @@
-[gd_resource type="Resource" script_class="WorldTheme" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="WorldTheme" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/puzzle/world_theme.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://textures/bg/EgyptBackground.png" id="2_bg"]
-[ext_resource type="Texture2D" path="res://textures/bg/liniert.png" id="10_paper"]
+[ext_resource type="Texture2D" path="res://textures/worlds/w2_1_hinten.jpg" id="2_bg"]
+[ext_resource type="Texture2D" path="res://textures/worlds/w2_2_mitte.png" id="3_mid"]
+[ext_resource type="Texture2D" path="res://textures/worlds/w2_3_vorne.png" id="4_front"]
+[ext_resource type="Texture2D" path="res://textures/walls/w2_sandstein_voll.png" id="5_wall"]
 
 [resource]
 script = ExtResource("1_script")
 background = ExtResource("2_bg")
 background_modulate = Color(1, 1, 1, 1)
-field_paper = ExtResource("10_paper")
-field_paper_modulate = Color(1, 0.96, 0.88, 1)
+layer_middle = ExtResource("3_mid")
+layer_front = ExtResource("4_front")
+front_still = true
+boss_layer = "res://textures/worlds/boss_w2_auge.png"
+boss_drop = 110.0
+field_sheet = Color(0.972, 0.945, 0.88, 1)
 wall_ink = Color(0.32, 0.21, 0.11, 1)
 wall_line_width = 3.2
 wall_wobble = 1.8
 wall_line_double = true
-wall_corner_rivets = false
-wall_fill_pattern = 1
-wall_fill_color = Color(0.45, 0.31, 0.16, 0.5)
-wall_fill_spacing = 15.0
+wall_fill_texture = ExtResource("5_wall")

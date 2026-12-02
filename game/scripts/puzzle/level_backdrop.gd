@@ -1,0 +1,170 @@
+class_name LevelBackdrop
+extends CanvasLayer
+
+## Der Hintergrund der Level-Szene: Ebene 1 (hinten), 2 (Mitte), im
+## Abschlusslevel die Boss-Ebene, 3 (vorn), alles HINTER den Räumen und mit
+## Parallaxe nach Inkys Abstand zur Raummitte. Reine Darstellung.
+##
+## Wo das Spielfeld liegt, werden die Ebenen 2, Boss und 3 ausgeblendet
+## (weicher Rand): Dort steht nur das ruhige Papier. Die Kamerafahrt nimmt
+## den Hintergrund nicht mit; Verschiebung und Maske gleiten ihren Zielen
+## nach, also springt auch bei Undo und Raumwechsel nichts.
+
+const FACTOR_BACK := 0.03
+const FACTOR_MIDDLE := 0.08
+const FACTOR_FRONT := 0.16
+const OVERSIZE := 1.08
+## Ebene 1 braucht für ihren kleinen Weg selbst etwas Rand.
+const OVERSIZE_BACK := 1.04
+const GLIDE := 6.0
+## Was im Bereich des Spielfelds von jeder Ebene übrig bleibt.
+const FIELD_MIDDLE := 0.0
+const FIELD_FRONT := 0.0
+const FIELD_BOSS := 0.12
+const BREATH_SECONDS := 5.0
+
+const MASK_SHADER := "
+shader_type canvas_item;
+uniform vec4 field = vec4(0.0);   // Mitte, halbe Größe (Bildschirm)
+uniform float inside = 0.0;
+uniform float feather = 34.0;
+varying vec2 at;
+void vertex() {
+	at = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+}
+void fragment() {
+	vec2 d = abs(at - field.xy) - field.zw;
+	float outside = length(max(d, vec2(0.0))) + min(max(d.x, d.y), 0.0);
+	COLOR.a *= mix(inside, 1.0, smoothstep(0.0, feather, outside));
+}
+"
+
+var scene: PuzzleLevelScene
+var theme_res: WorldTheme
+var back: Layer
+var middle: Layer
+var boss: Layer
+var front: Layer
+var _shift := Vector2.ZERO      # geglätteter Abstand Inkys zur Raummitte
+var _field := Vector2.ZERO      # geglättete halbe Feldgröße
+var _fresh := true
+var _t := 0.0
+
+func _ready() -> void:
+	layer = -1
+	if theme_res.background != null:
+		back = _add(theme_res.background, "cover", OVERSIZE_BACK, FACTOR_BACK)
+		back.modulate = theme_res.background_modulate
+	else:
+		var solid := ColorRect.new()
+		solid.color = theme_res.background_modulate
+		solid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		solid.set_anchors_preset(Control.PRESET_FULL_RECT)
+		add_child(solid)
+	middle = _add(theme_res.layer_middle, "cover", OVERSIZE, FACTOR_MIDDLE, FIELD_MIDDLE)
+	if scene.manifest != null and scene.manifest.type == "boss" and theme_res.boss_layer != "":
+		boss = _add(load(theme_res.boss_layer) as Texture2D, "top", OVERSIZE, FACTOR_MIDDLE, FIELD_BOSS)
+		boss.drop = theme_res.boss_drop
+	front = _add(theme_res.layer_front, "split",
+		1.0 if theme_res.front_still else OVERSIZE,
+		0.0 if theme_res.front_still else FACTOR_FRONT, FIELD_FRONT)
+	get_viewport().size_changed.connect(_resize)
+	_resize()
+
+func _add(tex: Texture2D, fit: String, scale_f: float, factor: float, inside := 1.0) -> Layer:
+	if tex == null:
+		return null
+	var l := Layer.new()
+	l.tex = tex
+	l.fit = fit
+	l.scale_f = scale_f
+	l.factor = factor
+	if inside < 1.0:
+		var sh := Shader.new()
+		sh.code = MASK_SHADER
+		var mat := ShaderMaterial.new()
+		mat.shader = sh
+		mat.set_shader_parameter("inside", inside)
+		l.material = mat
+	add_child(l)
+	return l
+
+func _resize() -> void:
+	for l: Layer in [back, middle, boss, front]:
+		if l != null:
+			l.view = get_viewport().get_visible_rect().size
+			l.queue_redraw()
+	_fresh = true
+
+func _process(delta: float) -> void:
+	if scene.rooms.is_empty() or scene.player_node == null:
+		return
+	var calm := bool(GameState.setting("reduce_motion"))
+	if boss != null and theme_res.boss_breathes:
+		_t = 0.0 if calm else _t + delta
+		boss.modulate.a = 0.93 + 0.07 * cos(_t * TAU / BREATH_SECONDS)
+	var view := get_viewport().get_visible_rect().size
+	var room := scene.current_room()
+	var want := Vector2.ZERO
+	if not calm:
+		want = (scene.player_node.position - room.position - view * 0.5) * room.zoom
+	var half := Vector2(room.data.cols, room.data.rows) * PuzzleGrid.CELL_SIZE * room.zoom * 0.5
+	if not _fresh and want.distance_to(_shift) < 0.05 and half.distance_to(_field) < 0.05:
+		return
+	var k := 1.0 if _fresh or calm else 1.0 - exp(-GLIDE * delta)
+	_fresh = false
+	_shift = _shift.lerp(want, k)
+	_field = _field.lerp(half, k)
+	for l: Layer in [back, middle, boss, front]:
+		if l == null:
+			continue
+		l.place(_shift)
+		if l.material != null:
+			(l.material as ShaderMaterial).set_shader_parameter("field",
+				Vector4(view.x * 0.5, view.y * 0.5, _field.x, _field.y))
+
+## Eine Ebene. Sie hält ihre Textur selbst fest (`_draw` tut das nicht).
+##   cover  deckt den Schirm, mittig; bewegt sich in beide Richtungen
+##   top    hängt an der Oberkante (Auge, Lampe); bewegt sich nur waagerecht
+##   split  obere Hälfte an der Oberkante, untere an der Unterkante (Rollen,
+##          Spiralbindung): auf kurzen Schirmen fällt die Mitte weg, nicht
+##          der Rand; bewegt sich nur waagerecht
+class Layer:
+	extends Node2D
+	var tex: Texture2D
+	var fit := "cover"
+	var scale_f := 1.0
+	var factor := 0.0
+	var drop := 0.0
+	var view := Vector2(720, 1280)
+
+	func _k() -> float:
+		var ts := tex.get_size()
+		var k := view.x / ts.x
+		if fit != "split":
+			k = maxf(k, view.y / ts.y)
+		return k * scale_f
+
+	## Nie weiter, als die Ebene über den Schirm hinausreicht.
+	func place(distance: Vector2) -> void:
+		var slack := (tex.get_size() * _k() - view) * 0.5
+		var off := -distance * factor
+		off.x = clampf(off.x, -maxf(slack.x, 0.0), maxf(slack.x, 0.0))
+		off.y = clampf(off.y, -maxf(slack.y, 0.0), maxf(slack.y, 0.0)) if fit == "cover" else 0.0
+		position = off
+
+	func _draw() -> void:
+		var ts := tex.get_size()
+		var k := _k()
+		var w := ts.x * k
+		var x := (view.x - w) * 0.5
+		match fit:
+			"cover":
+				draw_texture_rect(tex, Rect2(x, (view.y - ts.y * k) * 0.5, w, ts.y * k), false)
+			"top":
+				draw_texture_rect(tex, Rect2(x, drop, w, ts.y * k), false)
+			_:
+				var h := minf(ts.y * k, view.y) * 0.5
+				draw_texture_rect_region(tex, Rect2(x, 0.0, w, h), Rect2(0, 0, ts.x, h / k))
+				draw_texture_rect_region(tex, Rect2(x, view.y - h, w, h),
+					Rect2(0, ts.y - h / k, ts.x, h / k))

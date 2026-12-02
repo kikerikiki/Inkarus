@@ -33,6 +33,20 @@ static func cover_background(tex: Texture2D, tint := Color.WHITE) -> TextureRect
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	return bg
 
+## Glattes Papierblatt mit weichem Schatten; frisst keine Taps.
+static func paper_sheet(rect: Rect2, color: Color) -> Panel:
+	var sheet := Panel.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = color
+	sb.shadow_color = Color(0, 0, 0, 0.28)
+	sb.shadow_size = 12
+	sb.shadow_offset = Vector2(4, 6)
+	sheet.add_theme_stylebox_override("panel", sb)
+	sheet.position = rect.position
+	sheet.size = rect.size
+	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return sheet
+
 static var _tex_cache: Dictionary = {}
 
 ## Hält die Bilder fest: Wer in `_draw` zeichnet, hält selbst keine Referenz,
@@ -206,6 +220,7 @@ class IconButton:
 	extends Button
 	const ICONS := {"menu": "pause", "undo": "zurueck", "restart": "neustart", "map": "karte"}
 	var glyph := "menu"
+	var halo := false            # heller Papierkreis dahinter (über dunklem Grund)
 	var dimmed := false:
 		set(v):
 			dimmed = v
@@ -242,6 +257,8 @@ class RoundFace:
 		var d := minf(size.x, size.y)
 		var k := d / UiKit.ROUND_DIAMETER
 		var c := size * 0.5
+		if b.halo:
+			draw_circle(c, d * 0.5 + 5.0, Color(UiKit.COLOR_PAPER, 0.92), true, -1.0, true)
 		var tint := Color(1, 1, 1, 0.4 if b.dimmed or b.disabled else 1.0)
 		draw_texture_rect(tex, Rect2(c - UiKit.ROUND_CENTER * k, tex.get_size() * k), false, tint)
 		if IconButton.ICONS.has(b.glyph):

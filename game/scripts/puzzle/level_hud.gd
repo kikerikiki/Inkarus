@@ -18,6 +18,7 @@ const STAR_LABELS := ["Geschafft", "Sparsam", "Tropfen"]
 const STAR_PX := 150.0
 
 var title: Label
+var head_paper: HeadPaper
 var budget_label: Label
 var feedback: Label
 var dots: RoomDots
@@ -33,6 +34,15 @@ var pause_overlay: Control
 var _card_tween: Tween
 
 func build(level_name: String, room_count: int, has_drop: bool) -> void:
+	# Heller Zettel hinter Titel, Ziel, Punkten und Tinte: Der Hintergrund darf
+	# dahinter voll (Welt 1) oder dunkel (Welt 3) sein.
+	head_paper = HeadPaper.new()
+	head_paper.name = "HeadPaper"
+	head_paper.set_anchors_preset(Control.PRESET_FULL_RECT)
+	head_paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head_paper.hud = self
+	add_child(head_paper)
+
 	title = Label.new()
 	title.text = level_name
 	title.add_theme_font_size_override("font_size", 34)
@@ -87,6 +97,7 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 
 	var back := UiKit.IconButton.new("menu", 84.0)
 	back.custom_minimum_size = Vector2(84, 84)
+	back.halo = true
 	back.position = Vector2(16, 48)
 	back.pressed.connect(func() -> void: menu_pressed.emit())
 	add_child(back)
@@ -94,6 +105,7 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 	# Fragezeichen: holt die Erklärkarte des Raums jederzeit zurück.
 	help_button = UiKit.IconButton.new("help", 84.0)
 	help_button.custom_minimum_size = Vector2(84, 84)
+	help_button.halo = true
 	help_button.anchor_left = 1.0
 	help_button.anchor_right = 1.0
 	help_button.offset_left = -100
@@ -138,6 +150,7 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 func _bottom_button(glyph: String, left: float) -> UiKit.IconButton:
 	var b := UiKit.IconButton.new(glyph, 104.0)
 	b.custom_minimum_size = Vector2(104, 104)
+	b.halo = true
 	b.anchor_left = 0.5
 	b.anchor_right = 0.5
 	b.anchor_top = 1.0
@@ -151,6 +164,7 @@ func _bottom_button(glyph: String, left: float) -> UiKit.IconButton:
 
 func set_par(par: int) -> void:
 	budget_label.text = "Ziel: %d" % par
+	head_paper.queue_redraw()
 
 func set_undo_available(available: bool) -> void:
 	undo_button.dimmed = not available
@@ -176,10 +190,13 @@ func clear_message() -> void:
 func set_ink(spent: int, budget: int, bound: int) -> void:
 	if ink_row != null:
 		ink_row.set_ink(spent, budget, bound)
+		head_paper.budget = budget
+		head_paper.queue_redraw()
 
 ## Dauerhafte Ansage abweichender Raumregeln; leer = Standard.
 func set_rules(parts: PackedStringArray) -> void:
 	rules_label.text = "  ·  ".join(parts)
+	head_paper.queue_redraw()
 
 func notes_visible() -> bool:
 	return card_box.get_child_count() > 0 and card_box.modulate.a > 0.5
@@ -422,6 +439,29 @@ func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
 	vbox.add_child(fb)
 
 # ---------------------------------------------------------------- Bausteine
+
+## Der helle Zettel hinter der Kopfzeile, so breit wie sein Inhalt.
+class HeadPaper:
+	extends Control
+	var hud: LevelHud
+	var budget := 0
+
+	func _width_of(l: Label) -> float:
+		return l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			l.get_theme_font_size("font_size")).x
+
+	func _draw() -> void:
+		var w := maxf(_width_of(hud.title), _width_of(hud.rules_label))
+		w = maxf(w, (float(budget) * InkDrops.STEP + 26.0) * 1.7)
+		w = maxf(w, float(hud.dots.room_count) * 30.0 + 40.0)
+		# zwischen die beiden runden Knöpfe
+		w = clampf(w + 56.0, 260.0, size.x - 236.0)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.972, 0.952, 0.905, 0.88)
+		sb.set_corner_radius_all(22)
+		sb.shadow_color = Color(0, 0, 0, 0.16)
+		sb.shadow_size = 5
+		draw_style_box(sb, Rect2((size.x - w) * 0.5, 54.0, w, 182.0))
 
 ## Räume des Levels als Punkte: geschafft = gefüllt, aktuell = Akzentring,
 ## offen = blasser Ring. Rechts daneben der Tropfen (Umriss / gefüllt).

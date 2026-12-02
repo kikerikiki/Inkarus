@@ -31,6 +31,9 @@ func setup(p_data: PuzzleLevelData, p_grid: PuzzleGrid, p_theme: WorldTheme) -> 
 	data = p_data
 	grid = p_grid
 	theme_res = p_theme
+	if theme_res.wall_fill_texture != null:
+		texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	queue_redraw()
 
 func _is_wall(cell: Vector2i) -> bool:
@@ -133,6 +136,9 @@ func _draw_rivets(corner_edges: Dictionary) -> void:
 # ---------------------------------------------------------------- Füllungen
 
 func _draw_fills() -> void:
+	if theme_res.wall_fill_texture != null:
+		_draw_texture_fill()
+		return
 	if theme_res.wall_fill_pattern == FILL_NONE:
 		return
 	for r in data.rows:
@@ -140,6 +146,17 @@ func _draw_fills() -> void:
 			var cell := Vector2i(c, r)
 			if _is_wall(cell):
 				_fill_cell(cell)
+
+## Kachel an Raumkoordinaten ausgerichtet (nicht an der Zelle): Die Füllung
+## läuft ohne Naht über alle Zellgrenzen. `theme_res` hält die Textur fest.
+func _draw_texture_fill() -> void:
+	var tex := theme_res.wall_fill_texture
+	for r in data.rows:
+		for c in data.cols:
+			var cell := Vector2i(c, r)
+			if _is_wall(cell):
+				var rect := grid.cell_rect(cell)
+				draw_texture_rect_region(tex, rect, rect, theme_res.wall_fill_modulate)
 
 func _fill_cell(cell: Vector2i) -> void:
 	var rect := grid.cell_rect(cell)

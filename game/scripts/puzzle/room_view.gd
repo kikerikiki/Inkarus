@@ -110,18 +110,12 @@ func _build_paper() -> void:
 			Vector2(data.cols, data.rows) * PuzzleGrid.CELL_SIZE + Vector2(m, m) * 2.0)
 		add_child(torn)
 		return
-	if theme_res.field_paper == null:
+	if theme_res.field_sheet.a <= 0.0:
 		return
-	var paper := TextureRect.new()
-	paper.texture = theme_res.field_paper
-	paper.modulate = theme_res.field_paper_modulate
-	paper.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var margin := PuzzleGrid.CELL_SIZE * 0.35
-	paper.position = grid.cell_top_left(Vector2i.ZERO) - Vector2(margin, margin)
-	paper.size = Vector2(data.cols, data.rows) * PuzzleGrid.CELL_SIZE + Vector2(margin, margin) * 2.0
-	paper.clip_contents = true
-	add_child(paper)
+	add_child(UiKit.paper_sheet(Rect2(grid.cell_top_left(Vector2i.ZERO) - Vector2(margin, margin),
+		Vector2(data.cols, data.rows) * PuzzleGrid.CELL_SIZE + Vector2(margin, margin) * 2.0),
+		theme_res.field_sheet))
 
 ## Das Blatt eines Bonuslevels: die herausgerissene letzte Seite.
 class TornSheet:

@@ -2,21 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bt2q6cwpouwox"
-path="res://.godot/imported/liniert.png-99a43b96ed60d115ac0c93f1a1591dcb.ctex"
+uid="uid://bksiy757mh8ge"
+path.bptc="res://.godot/imported/w2_3_vorne.png-1a9b98e848cdff064817a48ae96051a6.bptc.ctex"
+path.astc="res://.godot/imported/w2_3_vorne.png-1a9b98e848cdff064817a48ae96051a6.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://textures/bg/liniert.png"
-dest_files=["res://.godot/imported/liniert.png-99a43b96ed60d115ac0c93f1a1591dcb.ctex"]
+source_file="res://textures/worlds/w2_3_vorne.png"
+dest_files=["res://.godot/imported/w2_3_vorne.png-1a9b98e848cdff064817a48ae96051a6.bptc.ctex", "res://.godot/imported/w2_3_vorne.png-1a9b98e848cdff064817a48ae96051a6.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

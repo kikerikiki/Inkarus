@@ -11,10 +11,21 @@ extends Resource
 
 @export var background: Texture2D
 @export var background_modulate: Color = Color.WHITE
-## Optionales Papierblatt hinter dem Spielfeld (z. B. Schreibtisch: das Puzzle
-## liegt als Blatt auf dem Tisch). Null = Hintergrund ist selbst das Papier.
-@export var field_paper: Texture2D
-@export var field_paper_modulate: Color = Color.WHITE
+## Ebenen 2 und 3 über dem Hintergrund (Parallaxe, siehe LevelBackdrop).
+@export var layer_middle: Texture2D
+@export var layer_front: Texture2D
+## Ebene 3 ist ein fester Rahmen (Schriftrolle) und bewegt sich nie.
+@export var front_still: bool = false
+## Zusatzebene des Abschlusslevels. Pfad statt Textur: Geladen wird sie nur dort.
+@export_file("*.png") var boss_layer: String = ""
+## So weit hängt sie tiefer (das Auge schaut unter der Kopfzeile hervor).
+@export var boss_drop: float = 0.0
+@export var boss_breathes: bool = false
+## Papierblatt hinter dem Spielfeld (Deckung 0 = keins, der Hintergrund ist
+## selbst das Papier).
+@export var field_sheet: Color = Color(1, 1, 1, 0)
+## Die Levelkarte liegt als Blatt auf dem (dunklen) Hintergrund.
+@export var map_sheet: bool = false
 
 @export_group("Wandstil")
 @export var wall_ink: Color = Color(0.10, 0.09, 0.08)
@@ -31,6 +42,9 @@ extends Resource
 var wall_fill_pattern: int = 0
 @export var wall_fill_color: Color = Color(0.10, 0.09, 0.08, 0.45)
 @export var wall_fill_spacing: float = 14.0
+## Gekachelte Füllung, ersetzt das gezeichnete Muster.
+@export var wall_fill_texture: Texture2D
+@export var wall_fill_modulate: Color = Color.WHITE
 
 const _THEME_DIR := "res://themes"
 
