@@ -118,6 +118,9 @@ func _check_art() -> void:
 		dirs[str(skin.get("anim_dir", skins.DEFAULT_ANIM_DIR))] = true
 	check(skins.all().size() >= 6, "sechs Farben geladen (%d)" % skins.all().size())
 	for dir: String in dirs:
+		if dir != skins.DEFAULT_ANIM_DIR:
+			_check_style_art(dir, skins.DEFAULT_ANIM_DIR)
+			continue
 		for anim_name: String in ["idle", "run", "fall"]:
 			var tex := load("%s/%s.png" % [dir, anim_name]) as Texture2D
 			if tex == null:
@@ -156,6 +159,37 @@ func _check_art() -> void:
 		ok = ok and inky.facing_of(spr) == 1 and signf(spr.scale.x) == float(inky.ART_FACING)
 		check(ok, "InkySprite.face dreht Farbe %s richtig herum" % skin["id"])
 		spr.free()
+
+## Stil-Strips: Farbe und Auge sehen in jedem Stil anders aus, der Umriss
+## nicht. Er muss Bild für Bild auf dem des Standard-Strips (dessen Richtung
+## oben an den Pixeln gemessen ist) besser sitzen als gespiegelt.
+func _check_style_art(dir: String, base: String) -> void:
+	for anim_name: String in ["idle", "run", "jump", "fall", "land", "death"]:
+		var a := _alpha_image("%s/%s.png" % [base, anim_name])
+		var b := _alpha_image("%s/%s.png" % [dir, anim_name])
+		if a == null or b == null or a.get_size() != b.get_size():
+			check(false, "Stil-Strip %s/%s fehlt oder hat andere Maße" % [dir, anim_name])
+			continue
+		var same := 0
+		var mirrored := 0
+		for y in range(0, a.get_height(), 2):
+			for x in range(0, a.get_width(), 2):
+				if a.get_pixel(x, y).a < 0.5:
+					continue
+				var fx := x - x % 96
+				same += int(b.get_pixel(x, y).a >= 0.5)
+				mirrored += int(b.get_pixel(fx + 95 - x % 96, y).a >= 0.5)
+		check(same > mirrored, "Stil-Strip %s/%s schaut wie der Standard-Strip (Deckung %d, gespiegelt %d)"
+			% [dir.get_file(), anim_name, same, mirrored])
+
+func _alpha_image(path: String) -> Image:
+	var tex := load(path) as Texture2D
+	if tex == null:
+		return null
+	var img := tex.get_image()
+	if img.is_compressed():
+		img.decompress()
+	return img
 
 func _check_walk_throw() -> void:
 	await load_room("gehen", "##########\n#........E\n#........#\n#...S....#\n##########\n")

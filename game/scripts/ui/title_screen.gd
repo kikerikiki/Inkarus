@@ -177,6 +177,7 @@ func _build() -> void:
 	_inky_base = absf(inky.scale.y)
 	var inky_mat := _shader_mat("title_inky.gdshader")
 	inky_mat.set_shader_parameter("ink", Skins.color())
+	inky_mat.set_shader_parameter("tint", 0.0 if Skins.is_style(str(Skins.current()["id"])) else 1.0)
 	inky_mat.set_shader_parameter("rim", PAPER)
 	inky_mat.set_shader_parameter("rim_px", RIM_WIDTH / _inky_base)
 	inky.material = inky_mat

@@ -1,13 +1,14 @@
 class_name Skins
 extends RefCounted
 
-## Inkys Skins. Vorerst Farbvarianten: Die schwarze Tinte wird per Shader
-## (shaders/ink_tint.gdshader) eingefärbt — Inky und alle NASSE Tinte
-## (Geschoss, wachsendes und zerfließendes Echo) tragen die gewählte Farbe.
-## Das trockene Echo bleibt grau und bekommt kein Material (EchoSprite).
-## Daten: res://data/skins.json.
-## Ein Skin kann später ein eigenes `anim_dir` (andere Form) mitbringen;
-## alle Stellen im Spiel fragen nur diese Klasse.
+## Inkys Skins. Daten: res://data/skins.json.
+## Farb-Skins: Die schwarze Tinte wird per Shader (shaders/ink_tint.gdshader)
+## eingefärbt — Inky und alle NASSE Tinte (Geschoss, wachsendes und
+## zerfließendes Echo) tragen die gewählte Farbe. Das trockene Echo bleibt
+## grau und bekommt kein Material (EchoSprite).
+## Stil-Skins (eigenes `anim_dir`): fertig eingefärbte Strips, Inky OHNE
+## Material. Für Wurf, Einsaugen, Echo und Effekte gibt es dort keine Strips;
+## sie bleiben in Tintenschwarz.
 
 const PATH := "res://data/skins.json"
 const SHADER := "res://shaders/ink_tint.gdshader"
@@ -61,8 +62,31 @@ static func select(id: String) -> bool:
 	GameState.set_setting("skin", id)
 	return true
 
-## Material, das eine schwarze Tintengrafik in der Farbe `id` zeichnet.
+## Stil-Skin mit eigenen, schon eingefärbten Strips?
+static func is_style(id: String) -> bool:
+	return get_skin(id).has("anim_dir")
+
+## Blässe beim Tintenverbrauch: Helle Stile verschwinden sonst im Papier.
+## Das volle Spiel (1.0 bis fast durchsichtig) rückt in den Bereich ab
+## `fade_floor`; blasser bleibt blasser.
+static func fade(alpha: float) -> float:
+	return lerpf(float(current().get("fade_floor", 0.0)), 1.0, alpha)
+
+## Wie die Strips des Skins gezeichnet werden: grobe Pixel ungefiltert.
+static func body_filter(id: String) -> CanvasItem.TextureFilter:
+	return CanvasItem.TEXTURE_FILTER_NEAREST \
+		if str(get_skin(id).get("filter", "")) == "nearest" \
+		else CanvasItem.TEXTURE_FILTER_PARENT_NODE
+
+## Material von Inky selbst auf den eigenen Strips des Skins (Stil: keines).
+static func body_material(id: String) -> ShaderMaterial:
+	return null if is_style(id) else material_for(id)
+
+## Material, das eine schwarze Tintengrafik in der Farbe `id` zeichnet; bei
+## Stil-Skins immer Tintenschwarz.
 static func material_for(id: String) -> ShaderMaterial:
+	if is_style(id):
+		id = str(all()[0]["id"])
 	if _materials.has(id):
 		return _materials[id]
 	var m := ShaderMaterial.new()
@@ -71,11 +95,8 @@ static func material_for(id: String) -> ShaderMaterial:
 	_materials[id] = m
 	return m
 
-## Material der Effekt-Streifen: Inkys Farbe, bei Stil-Skins (eigenes
-## `anim_dir`) immer Tintenschwarz.
+## Material der Effekt-Streifen: Inkys Tinte.
 static func ink_material() -> ShaderMaterial:
-	if current().has("anim_dir"):
-		return material_for(str(all()[0]["id"]))
 	return material()
 
 static func material() -> ShaderMaterial:

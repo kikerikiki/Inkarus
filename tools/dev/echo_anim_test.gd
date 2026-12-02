@@ -15,6 +15,8 @@ extends SceneTree
 ##     wenn die Regeln es trocknen
 ##   - Undo und Neustart: die Echo-Nodes entsprechen genau dem Zustand
 ##   - Skin: nasse Bilder in Skin-Farbe, trockenes Echo ohne
+##   - Stil-Skin: Inky ohne Material, Wurf, Einsaugen, Geschoss und nasses Echo
+##     in Tintenschwarz, danach wieder ohne; nur `pixel` ungefiltert
 ##   - eine vorgemerkte Eingabe wird nicht später ausgeführt als früher
 ## Exit-Code 0 = alles grün.
 
@@ -265,6 +267,7 @@ func _run() -> void:
 	await _check_wet()
 	await _check_undo_restart()
 	await _check_skin()
+	await _check_styles()
 	await _check_buffer()
 	await _check_plate()
 	gs.settings["skin"] = "schwarz"
@@ -488,6 +491,93 @@ func _check_skin() -> void:
 	check(mixed > 0, "Skin rot: beim Trocknen läuft die Skin-Farbe aus")
 	await check_dry(cell, "Skin rot: trockenes Echo")
 	root.get_node("GameState").settings["skin"] = "schwarz"
+
+## Stimmen Material und Filter zur laufenden Animation?
+func style_look_ok(id: String, ink: Material) -> bool:
+	var ps: AnimatedSprite2D = scene.player_sprite
+	var gesture: bool = ps.animation == &"throw" or ps.animation == &"suck"
+	var nearest: bool = ps.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST
+	return ps.material == (ink if gesture else null) and nearest == (id == "pixel" and not gesture)
+
+func _check_styles() -> void:
+	var gs := root.get_node("GameState")
+	for i in range(40, 60):
+		gs.progress["x%02d" % i] = {"done": true, "thrifty": true, "drop": true}
+	var ink: Material = skins.material_for("schwarz")
+	var inky: GDScript = load("res://scripts/ui/inky_sprite.gd")
+	var me := Vector2i(4, 2)
+	var cell := Vector2i(6, 2)
+	var styles := 0
+	for skin: Dictionary in skins.all():
+		if not skin.has("anim_dir"):
+			continue
+		styles += 1
+		var id := str(skin["id"])
+		gs.settings["skin"] = id
+		check(skins.current()["id"] == id, "Stil %s: gewählt" % id)
+		check(ResourceLoader.exists(str(skin["anim_dir"]) + "/vorschau.png"), "Stil %s: Vorschaubild da" % id)
+		var menu: AnimatedSprite2D = inky.build(80.0, id)
+		check(menu.material == null and (menu.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST) == (id == "pixel"),
+			"Stil %s: Karte und Menü ohne Material, Filter passt" % id)
+		menu.free()
+		await load_room("stil_" + id, FLAT)
+		var ps: AnimatedSprite2D = scene.player_sprite
+		check(ps.animation == &"idle" and style_look_ok(id, ink), "Stil %s: Idle ohne Material" % id)
+		var seen := {}
+		var wrong := 0
+		for step: Array in [["tap", Vector2i(3, 2)], ["tap", me], ["throw", cell], ["suck", cell],
+				["throw", cell], ["undo", me]]:
+			match step[0]:
+				"tap": await tap(step[1])
+				"throw": await drag(me, step[1])
+				"suck": await drag(step[1], me)
+				"undo":
+					scene.undo()
+			for i in 200000:
+				await process_frame
+				seen[ps.animation] = true
+				if not style_look_ok(id, ink):
+					wrong += 1
+				for fx: Node in scene.anim.shots():
+					seen[&"shot"] = true
+					wrong += int(fx.spr.material != ink)
+				var n: Node2D = scene.current_room().echo_node(cell)
+				if n != null and n.fig.animation == &"echo_spawn":
+					wrong += int(n.fig.material != ink)
+				if not scene._busy and not scene.anim.visuals_busy():
+					break
+			await process_frame
+			if step[0] == "suck":
+				check(ps.animation == &"idle" and ps.material == null, "Stil %s: nach dem Einsaugen ohne Material" % id)
+		for a: StringName in [&"idle", &"run", &"throw", &"suck", &"shot"]:
+			check(seen.has(a), "Stil %s: %s kam vor" % [id, a])
+		check(wrong == 0, "Stil %s: Material und Filter in jedem Bild richtig (%d falsch)" % [id, wrong])
+		check(ps.animation == &"idle" and style_look_ok(id, ink), "Stil %s: nach Undo wieder ohne Material" % id)
+	check(styles == 7, "sieben Stile geladen (%d)" % styles)
+	# Abbruch mitten im Wurf: kein Material bleibt hängen
+	await load_room("stil_abbruch", FLAT)
+	await drag(me, cell)
+	for i in 200000:
+		await process_frame
+		if scene.player_sprite.animation == &"throw":
+			break
+	check(scene.player_sprite.material == ink, "Stil: im Wurf Tintenschwarz")
+	scene.undo()
+	await process_frame
+	check(scene.player_sprite.animation == &"idle" and scene.player_sprite.material == null,
+		"Stil: Undo mitten im Wurf, kein Material bleibt")
+	# nasses Echo in Tintenschwarz, trockenes ohne
+	await load_room("stil_nass", FLAT, "# ink: 3\n# wet: on\n")
+	await drag(me, cell)
+	await settle()
+	var wet: Node2D = scene.current_room().echo_node(cell)
+	check(wet != null and wet.fig.animation == &"echo_wet" and wet.fig.material == ink, "Stil: nasses Echo tintenschwarz")
+	# unbekannter Skin im Spielstand: Tusche
+	gs.settings["skin"] = "gibtsnicht"
+	check(skins.current()["id"] == "schwarz", "unbekannter Skin: Tusche")
+	await load_room("stil_unbekannt", FLAT)
+	check(scene.player_sprite.material == ink, "unbekannter Skin: Inky in Tusche")
+	gs.settings["skin"] = "schwarz"
 
 ## Eine vorgemerkte Eingabe läuft nicht später los als vor dem Umbau
 ## (gemessen: Wurf rund 170 ms, Zurückholen rund 155 ms; frei 267 / 190 ms).

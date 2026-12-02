@@ -245,34 +245,18 @@ func _build_background() -> void:
 ## verzögert eine Animation die Aktion. Ohne Strips: ein Frame inky_idle.
 func _build_player_sprite() -> AnimatedSprite2D:
 	var spr := AnimatedSprite2D.new()
-	var frame_h := 0.0
-	var char_h := 0.0
 	var anim_dir := Skins.anim_dir()
-	var meta_file := FileAccess.open(anim_dir + "/meta.json", FileAccess.READ)
-	if meta_file != null:
-		var meta: Variant = JSON.parse_string(meta_file.get_as_text())
-		if typeof(meta) == TYPE_DICTIONARY:
-			var fw := int(meta["frame_w"])
-			var fh := int(meta["frame_h"])
-			frame_h = float(fh)
-			char_h = float(meta.get("char_h", fh))
-			var sf := SpriteFrames.new()
-			for anim_name: String in (meta["anims"] as Dictionary):
-				var info: Dictionary = meta["anims"][anim_name]
-				var tex := load("%s/%s.png" % [anim_dir, anim_name]) as Texture2D
-				if tex == null:
-					continue
-				sf.add_animation(anim_name)
-				sf.set_animation_speed(anim_name, float(info["fps"]))
-				sf.set_animation_loop(anim_name, bool(info["loop"]))
-				for i in int(info["frames"]):
-					if InkySprite.SKIP_FRAMES.get(anim_name, []).has(i):
-						continue
-					var at := AtlasTexture.new()
-					at.atlas = tex
-					at.region = Rect2(i * fw, 0, fw, fh)
-					sf.add_frame(anim_name, at)
-			spr.sprite_frames = sf
+	var meta := InkySprite.read_meta(anim_dir)
+	var frame_h := float(meta.get("frame_h", 0))
+	var char_h := float(meta.get("char_h", frame_h))
+	var ink_anims: Array[StringName] = []
+	if frame_h > 0.0:
+		spr.sprite_frames = SpriteFrames.new()
+		InkySprite.add_strips(spr.sprite_frames, anim_dir, meta)
+		if anim_dir != Skins.DEFAULT_ANIM_DIR:
+			# Stil-Skin: fehlende Strips (Wurf, Einsaugen) in Tintenschwarz
+			ink_anims = InkySprite.add_strips(spr.sprite_frames, Skins.DEFAULT_ANIM_DIR,
+				InkySprite.read_meta(Skins.DEFAULT_ANIM_DIR))
 	if frame_h == 0.0 or not spr.sprite_frames.has_animation("idle"):
 		# Fallback ohne Anim-Strips: ein Frame inky_idle
 		var sf2 := SpriteFrames.new()
@@ -296,7 +280,7 @@ func _build_player_sprite() -> AnimatedSprite2D:
 		if spr.animation != "death":
 			spr.speed_scale = 1.0
 			play_anim("idle"))
-	spr.material = Skins.material()
+	InkySprite.dress(spr, str(Skins.current()["id"]), ink_anims)
 	spr.play("idle")
 	return spr
 
@@ -778,6 +762,9 @@ func update_budget_ui() -> void:
 	Ink.report(state.spent)
 
 func _ink_alpha() -> float:
+	return Skins.fade(_ink_alpha_base())
+
+func _ink_alpha_base() -> float:
 	var frac := 0.0 if Ink.budget <= 0 else float(Ink.spent) / float(Ink.budget)
 	# Im letzten Raum des Finales gibt Inky mehr von sich her als irgendwo
 	# sonst: Er geht blasser hinaus als in jedem anderen Raum (Runde 5, D).

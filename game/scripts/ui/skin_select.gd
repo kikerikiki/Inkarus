@@ -1,8 +1,8 @@
 class_name SkinSelect
 extends Control
 
-## Farben für Inky. Vorerst reine Farbvarianten (Daten: res://data/skins.json),
-## freigeschaltet über Gesamtsterne. Jede Karte zeigt Inky in der Farbe und,
+## Skins für Inky: erst die Farben, dann die Stile (Daten: res://data/skins.json),
+## freigeschaltet über Gesamtsterne. Jede Karte zeigt Inky im Skin und,
 ## solange sie gesperrt ist, wie viele Sterne noch fehlen.
 
 const BG_TEX := "res://textures/bg/NotebookBackground.png"
@@ -33,7 +33,7 @@ func _ready() -> void:
 	info.offset_top = 206
 	add_child(info)
 
-	# Erst die Farben, dann (Phase 6) die Stile, in der Reihenfolge der Daten.
+	# Erst die Farben, dann die Stile, in der Reihenfolge der Daten.
 	# Die Liste scrollt, es dürfen beliebig viele werden.
 	var list := ScrollContainer.new()
 	list.name = "List"
@@ -92,13 +92,16 @@ class SkinCard:
 
 	const PREVIEW := 206.0
 	var skin_id := ""
+	var _preview: Texture2D
 	var _press := Vector2.ZERO
 	var _pressed := false
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_PASS
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		if not ResourceLoader.exists(_preview_path()):
+		if ResourceLoader.exists(_preview_path()):
+			_preview = load(_preview_path()) as Texture2D   # draw hält keine Referenz
+		else:
 			# Skin ohne Vorschaubild: ein echter Inky in seiner Farbe
 			var inky := InkySprite.build(150.0, skin_id)
 			inky.position = Vector2(custom_minimum_size.x * 0.5, 190)
@@ -106,6 +109,8 @@ class SkinCard:
 			add_child(inky)
 
 	func _preview_path() -> String:
+		if Skins.is_style(skin_id):
+			return str(Skins.get_skin(skin_id)["anim_dir"]) + "/vorschau.png"
 		return UiKit.MENU_TEX + "skins/skin_%s.png" % skin_id
 
 	func _gui_input(event: InputEvent) -> void:
@@ -124,8 +129,8 @@ class SkinCard:
 		var active := str(Skins.current()["id"]) == skin_id
 		var at := Vector2((size.x - PREVIEW) * 0.5, 0)
 		var rect := Rect2(at, Vector2(PREVIEW, PREVIEW))
-		if ResourceLoader.exists(_preview_path()):
-			draw_texture_rect(UiKit.menu_tex("skins/skin_" + skin_id), rect, false)
+		if _preview != null:
+			draw_texture_rect(_preview, rect, false)
 		if not open:
 			draw_texture_rect(UiKit.menu_tex("skins/skin_gesperrt_auflage"), rect, false)
 		var font := load(UiKit.BUTTON_FONT) as Font
