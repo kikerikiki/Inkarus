@@ -33,6 +33,11 @@ func _ready():
 		$VBoxContainer/NameInput.visible = false
 		$VBoxContainer/FeedbackInput.grab_focus()
 	
+	for b: Button in [$VBoxContainer/ButtonGroup/SubmitButton, $VBoxContainer/ButtonGroup/SkipButton]:
+		b.text = b.text.strip_edges()
+		b.custom_minimum_size = Vector2(250, 88)
+		# Der Hintergrund ist schwarz: hier trägt nur der Umriss-Knopf.
+		UiKit.dress(b, 26, false)
 	$VBoxContainer/ButtonGroup/SubmitButton.pressed.connect(_on_submit_pressed)
 	$VBoxContainer/ButtonGroup/SkipButton.pressed.connect(_on_skip_pressed)
 	

@@ -33,31 +33,41 @@ func _ready() -> void:
 	info.offset_top = 206
 	add_child(info)
 
+	# Erst die Farben, dann (Phase 6) die Stile, in der Reihenfolge der Daten.
+	# Die Liste scrollt, es dürfen beliebig viele werden.
+	var list := ScrollContainer.new()
+	list.name = "List"
+	list.set_anchors_preset(Control.PRESET_FULL_RECT)
+	list.offset_top = 256
+	list.offset_bottom = -196
+	list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	list.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	add_child(list)
+	var wrap := CenterContainer.new()
+	wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	wrap.mouse_filter = Control.MOUSE_FILTER_PASS
+	list.add_child(wrap)
 	grid = GridContainer.new()
 	grid.name = "Grid"
 	grid.columns = 2
+	grid.mouse_filter = Control.MOUSE_FILTER_PASS
 	grid.add_theme_constant_override("h_separation", 24)
-	grid.add_theme_constant_override("v_separation", 24)
-	grid.anchor_left = 0.5
-	grid.anchor_right = 0.5
-	grid.offset_left = -292
-	grid.offset_right = 292
-	grid.offset_top = 270
-	add_child(grid)
+	grid.add_theme_constant_override("v_separation", 20)
+	wrap.add_child(grid)
 	for skin: Dictionary in Skins.all():
 		var card := SkinCard.new()
 		card.skin_id = str(skin["id"])
-		card.custom_minimum_size = Vector2(280, 230)
+		card.custom_minimum_size = Vector2(280, 290)
 		card.chosen.connect(_on_chosen)
 		grid.add_child(card)
 
-	var back := UiKit.button("Zurück", Vector2(240, 96), 24)
+	var back := UiKit.button("Zurück", Vector2(276, 96), 30, true)
 	back.anchor_left = 0.5
 	back.anchor_right = 0.5
 	back.anchor_top = 1.0
 	back.anchor_bottom = 1.0
-	back.offset_left = -120
-	back.offset_right = 120
+	back.offset_left = -138
+	back.offset_right = 138
 	back.offset_top = -152
 	back.offset_bottom = -56
 	back.pressed.connect(func() -> void: SceneFade.change_scene(WorldMap.SCENE))
@@ -73,23 +83,30 @@ func _on_chosen(id: String) -> void:
 	for card in grid.get_children():
 		card.queue_redraw()
 
-## Eine Farbkarte: Vorschau, Name, Schwelle. Gezeichnet; die Vorschau ist ein
-## echter Inky in der Farbe.
+## Ein Skin: Vorschaubild, Name, darunter die nötigen Sterne (gesperrt) oder
+## der Haken (gewählt). Das Bild ist nur Vorschau, im Spiel färbt das Material.
 class SkinCard:
 	extends Control
 
 	signal chosen(id: String)
 
+	const PREVIEW := 206.0
 	var skin_id := ""
 	var _press := Vector2.ZERO
 	var _pressed := false
 
 	func _ready() -> void:
-		var inky := InkySprite.build(110.0, skin_id)
-		inky.position = Vector2(custom_minimum_size.x * 0.5, 150)
-		if not Skins.is_unlocked(skin_id):
-			inky.modulate.a = 0.4
-		add_child(inky)
+		mouse_filter = Control.MOUSE_FILTER_PASS
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		if not ResourceLoader.exists(_preview_path()):
+			# Skin ohne Vorschaubild: ein echter Inky in seiner Farbe
+			var inky := InkySprite.build(150.0, skin_id)
+			inky.position = Vector2(custom_minimum_size.x * 0.5, 190)
+			inky.show_behind_parent = true
+			add_child(inky)
+
+	func _preview_path() -> String:
+		return UiKit.MENU_TEX + "skins/skin_%s.png" % skin_id
 
 	func _gui_input(event: InputEvent) -> void:
 		if event is InputEventScreenTouch:
@@ -105,19 +122,21 @@ class SkinCard:
 		var ink := UiKit.COLOR_INK
 		var open := Skins.is_unlocked(skin_id)
 		var active := str(Skins.current()["id"]) == skin_id
-		var rect := Rect2(Vector2.ZERO, size)
-		draw_rect(Rect2(rect.position + Vector2(4, 5), rect.size), Color(0, 0, 0, 0.12))
-		draw_rect(rect, Color(0.99, 0.975, 0.93, 0.95 if open else 0.6))
-		draw_rect(rect, UiKit.COLOR_ACCENT if active else Color(ink, 0.9 if open else 0.3), false,
-			6.0 if active else 3.0)
-		# Farbtupfer oben links
-		draw_circle(Vector2(30, 30), 14.0, Color(Skins.color_of(skin_id), 1.0 if open else 0.4))
-		var font := get_theme_default_font()
+		var at := Vector2((size.x - PREVIEW) * 0.5, 0)
+		var rect := Rect2(at, Vector2(PREVIEW, PREVIEW))
+		if ResourceLoader.exists(_preview_path()):
+			draw_texture_rect(UiKit.menu_tex("skins/skin_" + skin_id), rect, false)
+		if not open:
+			draw_texture_rect(UiKit.menu_tex("skins/skin_gesperrt_auflage"), rect, false)
+		var font := load(UiKit.BUTTON_FONT) as Font
 		var name := str(Skins.get_skin(skin_id)["name"])
-		var ts := font.get_string_size(name, HORIZONTAL_ALIGNMENT_CENTER, -1, 24)
-		draw_string(font, Vector2((size.x - ts.x) * 0.5, 186), name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24,
-			Color(ink, 1.0 if open else 0.45))
-		var sub := "gewählt" if active else ("frei" if open else "noch %d Sterne" % Skins.stars_missing(skin_id))
-		var ss := font.get_string_size(sub, HORIZONTAL_ALIGNMENT_CENTER, -1, 20)
-		draw_string(font, Vector2((size.x - ss.x) * 0.5, 214), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 20,
-			UiKit.COLOR_ACCENT if active else Color(ink, 0.65))
+		_text(font, name, 26, 236.0, Color(ink, 1.0 if open else 0.7))
+		if active:
+			draw_texture_rect(UiKit.icon("haken", false), Rect2(size.x * 0.5 - 22, 242, 44, 44), false)
+			draw_rect(Rect2(Vector2(3, 3), size - Vector2(6, 6)), UiKit.COLOR_ACCENT, false, 4.0)
+		elif not open:
+			_text(font, "%d Sterne" % int(Skins.get_skin(skin_id)["stars"]), 21, 266.0, Color(ink, 0.75))
+
+	func _text(font: Font, text: String, fs: int, y: float, color: Color) -> void:
+		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		draw_string(font, Vector2((size.x - w) * 0.5, y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)

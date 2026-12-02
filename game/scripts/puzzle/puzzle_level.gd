@@ -541,6 +541,7 @@ func _update_hud() -> void:
 	hud.dots.set_state(rooms.size() if level_done else room_index,
 		run_drop or (state != null and state.drop))
 	hud.set_undo_available(not _undo.is_empty())
+	_show_ink()
 
 # ---------------------------------------------------------------- Aktionen
 
@@ -744,6 +745,25 @@ func _ink_alpha() -> float:
 		return 0.26
 	return maxf(lerpf(1.0, 0.4, frac), 0.35)
 
+## Von der hergegebenen Tinte der Teil, der als Echo noch dasteht und sich
+## zurückholen lässt (festgeklebte Echos nicht: PuzzleRules.can_suck).
+func bound_ink() -> int:
+	if state == null:
+		return 0
+	var n := 0
+	for group: Dictionary in [state.statues, state.wet]:
+		for cell: Vector2i in group:
+			if data.at(cell) != "t":
+				n += 1
+	return mini(n, Ink.spent)
+
+func _show_ink() -> void:
+	if state == null or _inkbar == null:
+		return
+	var bound := bound_ink()
+	_inkbar.update_value(Ink.spent, Ink.budget, bound)
+	hud.set_ink(Ink.spent, Ink.budget, bound)
+
 ## Nur noch Inky selbst übrig: der nächste Wurf löst ihn auf.
 func last_piece() -> bool:
 	return state != null and not state.dead and state.spent >= PuzzleRules.budget_of(data, state)
@@ -776,8 +796,7 @@ func is_final_room() -> bool:
 ## unter dem Player liefert die exakte Restmenge; die Kopfzeile nennt nur das
 ## Ziel. Alpha 1.0..0.35, nie darunter; Tween 0.15 s.
 func _on_ink_changed(spent: int, budget: int) -> void:
-	_inkbar.update_value(spent, budget)
-	hud.set_ink(spent, budget)
+	_show_ink()
 	_update_tremble()
 	var frac := 0.0 if budget <= 0 else float(spent) / float(budget)
 	var squeeze := lerpf(1.0, 0.88, frac)
@@ -791,34 +810,6 @@ func _on_ink_changed(spent: int, budget: int) -> void:
 
 func _set_squeeze(v: float) -> void:
 	player_sprite.scale.x = absf(player_scale.x) * v * InkySprite.scale_sign(_facing)
-
-## Tintenreihe: Tropfen für die Echos, am Ende Inky selbst als kleiner Helm.
-## Ist alles hergegeben, ist der Helm rot gestrichelt umrandet: Der nächste
-## Wurf wäre er selbst.
-static func draw_ink_row(ci: CanvasItem, center: Vector2, spent: int, budget: int, k: float) -> void:
-	var n := maxi(budget, 0)
-	var step := 15.0 * k
-	var total := float(n) * step + 16.0 * k
-	var x := center.x - total * 0.5 + step * 0.5
-	for i in n:
-		var have := i < n - spent
-		draw_drop(ci, Vector2(x, center.y), 6.0 * k, COLOR_ACCENT if have else Color(COLOR_INK, 0.55), have)
-		x += step
-	var c := Vector2(x + 2.0 * k, center.y)
-	var r := 7.0 * k
-	var last := spent >= n
-	var pts := PackedVector2Array()
-	for i in 9:
-		pts.append(c + Vector2.from_angle(PI + PI * float(i) / 8.0) * r + Vector2(0, r * 0.2))
-	pts.append(c + Vector2(r, r * 0.9))
-	pts.append(c + Vector2(-r, r * 0.9))
-	ci.draw_colored_polygon(pts, Color(COLOR_INK, 0.45 if last else 0.95))
-	ci.draw_line(c + Vector2(-r * 0.55, r * 0.35), c + Vector2(r * 0.55, r * 0.35), COLOR_PAPER, 1.6 * k, true)
-	if last:
-		var box := Rect2(c - Vector2(r + 3.0 * k, r + 2.0 * k), Vector2(2.0 * r + 6.0 * k, 2.0 * r + 5.0 * k))
-		var q := [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]
-		for i in 4:
-			ci.draw_dashed_line(q[i], q[(i + 1) % 4], COLOR_DANGER, 1.6 * k, 4.0 * k, true)
 
 ## Tintentropfen-Form (Raum, HUD, Level-Ende): Spitze oben, runder Bauch.
 static func draw_drop(ci: CanvasItem, center: Vector2, r: float, color: Color,
@@ -847,19 +838,17 @@ static func draw_drop(ci: CanvasItem, center: Vector2, r: float, color: Color,
 ## ablesbar. Kein HUD-Balken oben.
 class MiniInkbar:
 	extends Node2D
-	## Die Tinte unter Inky als Tropfenreihe (Runde 6): ein Tropfen pro Echo,
-	## voll = noch in Inky, hohl = hergegeben. Am Ende der Reihe steht Inky
-	## selbst, anders gezeichnet: Er ist das letzte Stück.
-	var _spent := 0
-	var _budget := 1
+	## Die Tinte unter Inky, dieselbe Reihe wie im HUD (InkDrops).
+	var drops := InkDrops.new(1.0)
 
 	func _ready() -> void:
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		modulate = Color(1, 1, 1, 0.9)
+		drops.backing = true
+		drops.attach(self)
 
-	func update_value(spent: int, budget: int) -> void:
-		_spent = spent
-		_budget = budget
-		queue_redraw()
+	func update_value(spent: int, budget: int, bound: int) -> void:
+		drops.set_ink(spent, budget, bound)
 
 	func _draw() -> void:
-		PuzzleLevelScene.draw_ink_row(self, Vector2.ZERO, _spent, _budget, 1.0)
+		drops.draw(Vector2.ZERO)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b0ka3n2ihuygn"
-path="res://.godot/imported/ProgressFrame.png-1684b91c56b38b906993810cabdd8227.ctex"
+uid="uid://beaskn7vynkg2"
+path="res://.godot/imported/knopf_gross_gedrueckt.png-5729035dbc0bb952eb80e1211e7d51e4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/ui/ProgressFrame.png"
-dest_files=["res://.godot/imported/ProgressFrame.png-1684b91c56b38b906993810cabdd8227.ctex"]
+source_file="res://textures/menu/knopf_gross_gedrueckt.png"
+dest_files=["res://.godot/imported/knopf_gross_gedrueckt.png-5729035dbc0bb952eb80e1211e7d51e4.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

@@ -224,7 +224,7 @@ func _run() -> void:
 	print("== Durchgang B: Wiedereinstieg, geheimer Ausgang, nicht sparsam ==")
 	var again: Button = null
 	for b: Button in scene.find_children("*", "Button", true, false):
-		if b.text == "Nochmal":
+		if b.name == "Again":
 			again = b
 	await press(again)
 	check(not scene.level_done and scene.room_index == 0 and camera_on(0) \

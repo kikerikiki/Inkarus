@@ -16,6 +16,10 @@ var wipe_btn: Button
 var haptics_btn: Button
 var motion_btn: Button
 var volume_slider: HSlider
+var volume_icon: TextureRect
+
+func _refresh_volume() -> void:
+	volume_icon.texture = UiKit.icon("ton_an" if volume_slider.value > 0.0 else "ton_aus", false)
 
 func _refresh_haptics() -> void:
 	haptics_btn.text = "Vibration: an" if bool(GameState.setting("haptics")) else "Vibration: aus"
@@ -54,7 +58,7 @@ func _ready() -> void:
 	stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(stars)
 
-	haptics_btn = UiKit.button("", Vector2(360, 96), 24)
+	haptics_btn = UiKit.button("", Vector2(364, 96), 28)
 	haptics_btn.pressed.connect(func() -> void:
 		GameState.set_setting("haptics", not bool(GameState.setting("haptics")))
 		_refresh_haptics()
@@ -64,7 +68,7 @@ func _ready() -> void:
 
 	# Weniger Bewegung: auf dem Titel kein Kamerastoß, keine Parallaxe, das
 	# Leuchten des Schriftzugs steht still.
-	motion_btn = UiKit.button("", Vector2(360, 96), 22)
+	motion_btn = UiKit.button("", Vector2(364, 96), 28)
 	motion_btn.name = "ReduceMotion"
 	motion_btn.pressed.connect(func() -> void:
 		GameState.set_setting("reduce_motion", not bool(GameState.setting("reduce_motion")))
@@ -78,7 +82,13 @@ func _ready() -> void:
 	volume_label.add_theme_font_size_override("font_size", 24)
 	volume_label.add_theme_color_override("font_color", COLOR_INK)
 	volume_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(volume_label)
+	var volume_row := HBoxContainer.new()
+	volume_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	volume_row.add_theme_constant_override("separation", 8)
+	volume_icon = UiKit.icon_rect("ton_an", false, 52.0)
+	volume_row.add_child(volume_icon)
+	volume_row.add_child(volume_label)
+	box.add_child(volume_row)
 	volume_slider = HSlider.new()
 	volume_slider.name = "Volume"
 	volume_slider.min_value = 0.0
@@ -87,17 +97,19 @@ func _ready() -> void:
 	volume_slider.value = float(GameState.setting("volume"))
 	volume_slider.custom_minimum_size = Vector2(360, 64)
 	volume_slider.focus_mode = Control.FOCUS_NONE
+	volume_slider.value_changed.connect(func(_v: float) -> void: _refresh_volume())
+	_refresh_volume()
 	# Erst beim Loslassen speichern und einen Probeton spielen
 	volume_slider.drag_ended.connect(func(_changed: bool) -> void:
 		GameState.set_setting("volume", volume_slider.value)
 		SoundBank.play("ui_tap"))
 	box.add_child(volume_slider)
 
-	wipe_btn = UiKit.button("Fortschritt löschen", Vector2(360, 96), 24)
+	wipe_btn = UiKit.button("Fortschritt löschen", Vector2(364, 96), 28)
 	wipe_btn.pressed.connect(_on_wipe)
 	box.add_child(wipe_btn)
 
-	var back := UiKit.button("Zurück", Vector2(360, 96), 24)
+	var back := UiKit.button("Zurück", Vector2(360, 96), 30, true)
 	back.pressed.connect(func() -> void:
 		SceneFade.change_scene(return_scene))
 	box.add_child(back)

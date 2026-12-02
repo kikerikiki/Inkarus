@@ -85,9 +85,9 @@ func _build_chrome() -> void:
 	star_label.z_index = 5
 	add_child(star_label)
 
-	worlds_button = UiKit.button("Welten", Vector2(150, 76), 22)
+	worlds_button = UiKit.button("Welten", Vector2(170, 76), 26)
 	worlds_button.name = "Worlds"
-	worlds_button.position = Vector2(20, 52)
+	worlds_button.position = Vector2(14, 52)
 	worlds_button.z_index = 6
 	worlds_button.pressed.connect(func() -> void: _show_overview(true))
 	add_child(worlds_button)
@@ -124,7 +124,7 @@ func _build_chrome() -> void:
 	start_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	start_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(start_title)
-	start_button = UiKit.button("Start", Vector2(190, 100), 30, true)
+	start_button = UiKit.button("Start", Vector2(230, 100), 36, true)
 	start_button.name = "Start"
 	start_button.pressed.connect(_start_level)
 	row.add_child(start_button)
@@ -145,7 +145,7 @@ func _build_chrome() -> void:
 	var bar := HBoxContainer.new()
 	bar.name = "Bar"
 	bar.alignment = BoxContainer.ALIGNMENT_CENTER
-	bar.add_theme_constant_override("separation", 14)
+	bar.add_theme_constant_override("separation", 8)
 	bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	bar.offset_top = -150
 	bar.offset_bottom = -54
@@ -153,7 +153,7 @@ func _build_chrome() -> void:
 	add_child(bar)
 	for entry: Array in [["Farben", _open_skins], ["Notizen", _open_notes],
 			["Einstellungen", _open_settings]]:
-		var b := UiKit.button(entry[0], Vector2(214, 96), 22)
+		var b := UiKit.button(entry[0], Vector2(224, 96), 28)
 		b.name = entry[0]
 		b.pressed.connect(entry[1])
 		bar.add_child(b)
@@ -196,6 +196,8 @@ func _show_world(w: int) -> void:
 	world = w
 	_set_background(w)
 	worlds_button.visible = true
+	for l: Label in [header, star_label]:
+		l.offset_left = 180.0      # neben dem Knopf „Welten“
 	header.text = "Welt %d — %s" % [w, WorldInfo.name_of(w)]
 	var stars := WorldInfo.stars_of(w)
 	star_label.text = "%d von %d Sternen" % [stars.x, stars.y]
@@ -460,7 +462,7 @@ func _show_credits() -> void:
 		label.add_theme_font_size_override("font_size", int(line[1]))
 		label.add_theme_color_override("font_color", Color(UiKit.COLOR_PAPER, float(line[2])))
 		col.add_child(label)
-	var ok := UiKit.button("Zur Karte", Vector2(260, 100), 28, true)
+	var ok := UiKit.button("Zur Karte", Vector2(380, 100), 32)   # Umriss: Tinte auf Schwarz sähe man nicht
 	ok.name = "CreditsOk"
 	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(ok)
@@ -490,6 +492,8 @@ func _show_overview(from_world: bool) -> void:
 	overview = true
 	_set_background(1)
 	worlds_button.visible = false
+	for l: Label in [header, star_label]:
+		l.offset_left = 0.0
 	start_panel.visible = false
 	header.text = "Weltkarte"
 	star_label.text = "%d Sterne" % GameState.total_stars()

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bo7ugfh7vherd"
-path="res://.godot/imported/EndOfLvlUI.png-977b958658c912a28778aceb197b5bd5.ctex"
+uid="uid://35kmq68xf0ko"
+path="res://.godot/imported/ton_aus_hell.png-1e416a8dcb9bfe211a54f57a451ab68f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/ui/EndOfLvlUI.png"
-dest_files=["res://.godot/imported/EndOfLvlUI.png-977b958658c912a28778aceb197b5bd5.ctex"]
+source_file="res://textures/menu/icons/ton_aus_hell.png"
+dest_files=["res://.godot/imported/ton_aus_hell.png-1e416a8dcb9bfe211a54f57a451ab68f.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

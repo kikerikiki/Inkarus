@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b3574hooalefx"
-path="res://.godot/imported/pokal fin.png-2e5848a7b8d52deccf3f637795aae3d2.ctex"
+uid="uid://b5gft3vwmhhvu"
+path="res://.godot/imported/skin_schwarz.png-dda279b3c18c3effdd7bd7e355ee5b60.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/ui/pokal fin.png"
-dest_files=["res://.godot/imported/pokal fin.png-2e5848a7b8d52deccf3f637795aae3d2.ctex"]
+source_file="res://textures/menu/skins/skin_schwarz.png"
+dest_files=["res://.godot/imported/skin_schwarz.png-dda279b3c18c3effdd7bd7e355ee5b60.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

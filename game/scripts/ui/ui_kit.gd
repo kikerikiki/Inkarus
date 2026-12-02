@@ -1,19 +1,27 @@
 class_name UiKit
 extends RefCounted
 
-## Gemeinsame UI-Bausteine für Menüs: Nine-Patch-Buttons aus den vorhandenen
-## Tusche-Grafiken, Cover-Hintergründe und der Tinten-Fortschrittsbalken.
-## Alles statisch — kein Zustand, keine Nodes im Baum außer dem, was die
-## Screens selbst einhängen.
+## Gemeinsame UI-Bausteine für Menüs und HUD: Tintenpillen in drei Größen,
+## runde Icon-Knöpfe, Papierkarten, Cover-Hintergründe. Alle Bilder liegen in
+## textures/menu/ (Grafikpaket). Alles statisch, kein Zustand.
 
 const COLOR_INK := Color(0.10, 0.09, 0.08)
 const COLOR_PAPER := Color(0.965, 0.945, 0.905)
 const COLOR_ACCENT := Color(0.16, 0.30, 0.62)
 
-const BUTTON_TEX := "res://textures/ui/Button.png"
-const BUTTON_DARK_TEX := "res://textures/ui/EndOfLvlBtn1.png"
-const PROGRESS_FRAME_TEX := "res://textures/ui/ProgressFrame.png"
-const PROGRESS_FILL_TEX := "res://textures/ui/ProgressFill.png"
+const MENU_TEX := "res://textures/menu/"
+const EFFECT_TEX := "res://textures/effects/"
+const BUTTON_FONT := "res://addons/coldrock-theme/assets/fonts/clean-bold.ttf"
+
+## Die Pille im Bild (ohne Tropfen und Spritzer), gemessen. Alle Bilder einer
+## Größe haben dieselbe Pille; `_gedrueckt` ist innen etwas flacher.
+const PILLS := {
+	"gross": Rect2(18, 14, 604, 132),
+	"mittel": Rect2(18, 14, 424, 112),
+	"klein": Rect2(18, 14, 264, 92),
+}
+const ROUND_CENTER := Vector2(82, 78)
+const ROUND_DIAMETER := 124.0
 
 ## Vollflächiger Hintergrund, mittiger Crop ohne Verzerrung; frisst keine Taps.
 static func cover_background(tex: Texture2D, tint := Color.WHITE) -> TextureRect:
@@ -25,74 +33,280 @@ static func cover_background(tex: Texture2D, tint := Color.WHITE) -> TextureRect
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	return bg
 
-# Inhalts-Region (Alpha-Bounding-Box, gemessen) und Nine-Patch-Ränder der
-# Button-Texturen — die PNGs haben große transparente Canvas-Ränder, die
-# sonst als Border mitgedehnt würden.
-const _BTN_REGION := Rect2(40, 62, 366, 143)       # Button.png
-const _BTN_DARK_REGION := Rect2(15, 29, 567, 206)  # EndOfLvlBtn1.png
+static var _tex_cache: Dictionary = {}
 
-static func stylebox(tex: Texture2D, region: Rect2, margin_lr: float,
-		margin_t: float, margin_b: float, tint := Color.WHITE) -> StyleBoxTexture:
-	var sb := StyleBoxTexture.new()
-	sb.texture = tex
-	sb.region_rect = region
-	sb.modulate_color = tint
-	for side in [SIDE_LEFT, SIDE_RIGHT]:
-		sb.set_texture_margin(side, margin_lr)
-		sb.set_content_margin(side, margin_lr * 0.8)
-	sb.set_texture_margin(SIDE_TOP, margin_t)
-	sb.set_texture_margin(SIDE_BOTTOM, margin_b)  # Tintentropfen unten nicht dehnen
-	sb.set_content_margin(SIDE_TOP, margin_t * 0.5)
-	sb.set_content_margin(SIDE_BOTTOM, margin_b * 0.6)
-	return sb
+## Hält die Bilder fest: Wer in `_draw` zeichnet, hält selbst keine Referenz,
+## und ein frei gewordenes Bild erscheint als weiße Fläche.
+static func menu_tex(file: String) -> Texture2D:
+	if not _tex_cache.has(file):
+		_tex_cache[file] = load(MENU_TEX + file + ".png") as Texture2D
+	return _tex_cache[file]
 
-## Tusche-Button: hell (Button.png, Tinten-Schrift) oder dunkel
-## (EndOfLvlBtn1.png, Papier-Schrift). Trefferfläche über min_size sichern.
-static func button(text: String, min_size: Vector2, font_size: int, dark := false) -> Button:
+## `light` = Papierfarbe (auf Tinte), sonst Tintenfarbe (auf Papier).
+static func icon(name: String, light: bool) -> Texture2D:
+	return menu_tex("icons/%s_%s" % [name, "hell" if light else "dunkel"])
+
+static func icon_rect(name: String, light: bool, px: float) -> TextureRect:
+	return picture(icon(name, light), px)
+
+static func picture(tex: Texture2D, px: float) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = tex
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.custom_minimum_size = Vector2(px, px)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
+
+## Tintenknopf. `filled`: gefüllte Pille (Hauptaktion), sonst Umriss
+## (Nebenaktion). Die Trefferfläche ist `min_size`; die Pille wird hinein
+## eingepasst, nie verzerrt. Passt der Text nicht, wird er kleiner.
+static func button(text: String, min_size: Vector2, font_size: int, filled := false) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = min_size
-	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size", font_size)
-	var tex := load(BUTTON_DARK_TEX if dark else BUTTON_TEX) as Texture2D
-	if tex != null:
-		var region := _BTN_DARK_REGION if dark else _BTN_REGION
-		var mb := 55.0 if dark else 40.0
-		b.add_theme_stylebox_override("normal", stylebox(tex, region, 32.0, 26.0, mb))
-		b.add_theme_stylebox_override("hover", stylebox(tex, region, 32.0, 26.0, mb, Color(1.06, 1.06, 1.06)))
-		b.add_theme_stylebox_override("pressed", stylebox(tex, region, 32.0, 26.0, mb, Color(0.78, 0.78, 0.78)))
-		b.add_theme_stylebox_override("disabled", stylebox(tex, region, 32.0, 26.0, mb, Color(1, 1, 1, 0.45)))
-	var fc := COLOR_PAPER if dark else COLOR_INK
-	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		b.add_theme_color_override(state, fc)
-	b.add_theme_color_override("font_disabled_color", Color(fc, 0.5))
+	dress(b, font_size, filled)
 	return b
 
-## Fortschrittsbalken: ProgressFill hinter ProgressFrame, Füllung wird
-## horizontal beschnitten (nicht gestaucht). Zeichnet ohne Allokationen.
-class ProgressInk:
-	extends Control
-	var value := 0.0:  # 0..1
-		set(v):
-			value = clampf(v, 0.0, 1.0)
-			queue_redraw()
-	var _frame: Texture2D
-	var _fill: Texture2D
+## Zieht einem vorhandenen Knopf die Tintenpille an. `size_name` erzwingt eine
+## der drei Größen, sonst gewinnt die, die den Platz am besten füllt.
+static func dress(b: Button, font_size: int, filled: bool, size_name := "", squash := true) -> Pill:
+	_strip(b)
+	b.clip_text = true
+	b.add_theme_font_override("font", load(BUTTON_FONT) as Font)
+	b.add_theme_font_size_override("font_size", font_size)
+	var pill := Pill.new()
+	pill.name = "Pill"
+	pill.font_size = font_size
+	pill.filled = filled
+	pill.size_name = size_name
+	_attach(b, pill, squash)
+	return pill
 
-	func _ready() -> void:
-		_frame = load(UiKit.PROGRESS_FRAME_TEX)
-		_fill = load(UiKit.PROGRESS_FILL_TEX)
+## Umschalten zwischen gefüllter Pille und Umriss (Reiter).
+static func set_filled(b: Button, filled: bool) -> void:
+	var pill := b.get_node_or_null("Pill") as Pill
+	if pill != null:
+		pill.filled = filled
+		pill.refresh()
+
+static func _strip(b: Button) -> void:
+	b.focus_mode = Control.FOCUS_NONE
+	var empty := StyleBoxEmpty.new()
+	for st in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		b.add_theme_stylebox_override(st, empty)
+
+static func _attach(b: Button, skin: Control, squash: bool) -> void:
+	skin.show_behind_parent = true
+	skin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	skin.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	skin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	b.add_child(skin)
+	b.draw.connect(skin.call.bind("refresh"))
+	if squash:
+		b.button_down.connect(func() -> void: squash_button(b))
+
+## Kurzes Stauchen beim Antippen; verändert keine Trefferfläche dauerhaft.
+static func squash_button(b: Control) -> void:
+	if bool(GameState.setting("reduce_motion")) or not b.is_inside_tree():
+		return
+	b.pivot_offset = b.size * 0.5
+	var tw := b.create_tween()
+	tw.tween_property(b, "scale", Vector2(1.05, 0.88), 0.05)
+	tw.tween_property(b, "scale", Vector2.ONE, 0.16) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+## Die Pille hinter der Schrift eines Knopfs.
+class Pill:
+	extends Control
+	var filled := true
+	var size_name := ""
+	var font_size := 24
+	var tint_text := true        # setzt die Schriftfarbe selbst
+	var _seen := []
+
+	func chosen_size() -> String:
+		if size_name != "":
+			return size_name
+		# Von den drei Größen die, deren Pille den Knopf am besten füllt.
+		var best := "gross"
+		var area := -1.0
+		for key: String in UiKit.PILLS:
+			var p: Rect2 = UiKit.PILLS[key]
+			var k := minf(size.x / p.size.x, size.y / p.size.y)
+			if p.size.x * p.size.y * k * k > area:
+				area = p.size.x * p.size.y * k * k
+				best = key
+		return best
+
+	## Die Pille (ohne Tropfen) in Knopfkoordinaten.
+	func pill_rect() -> Rect2:
+		var p: Rect2 = UiKit.PILLS[chosen_size()]
+		var k := minf(size.x / p.size.x, size.y / p.size.y)
+		return Rect2((size - p.size * k) * 0.5, p.size * k)
+
+	func refresh() -> void:
+		var b := get_parent() as Button
+		var now := [b.text, b.disabled, b.get_draw_mode(), filled, size]
+		if now == _seen:
+			return
+		_seen = now
+		queue_redraw()
+		_fit.call_deferred()
+
+	func _fit() -> void:
+		var b := get_parent() as Button
+		if b == null:
+			return
+		var r := pill_rect()
+		var font := b.get_theme_font("font")
+		var room := r.size.x - r.size.y * 0.55
+		var fs := font_size
+		while fs > 12 and (font.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room
+				or font.get_height(fs) > r.size.y):
+			fs -= 1
+		if b.get_theme_font_size("font_size") != fs:
+			b.add_theme_font_size_override("font_size", fs)
+		if tint_text:
+			var c := UiKit.COLOR_PAPER if filled else UiKit.COLOR_INK
+			if b.get_theme_color("font_color") != c or not b.has_theme_color_override("font_color"):
+				for st in ["font_color", "font_hover_color", "font_pressed_color",
+						"font_focus_color", "font_hover_pressed_color"]:
+					b.add_theme_color_override(st, c)
+				b.add_theme_color_override("font_disabled_color", Color(c, 0.55))
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_RESIZED:
+			refresh()
 
 	func _draw() -> void:
-		if _frame == null or _fill == null:
-			draw_rect(Rect2(Vector2.ZERO, size), Color(UiKit.COLOR_INK, 0.2), false, 2.0)
-			draw_rect(Rect2(Vector2.ZERO, Vector2(size.x * value, size.y)), UiKit.COLOR_ACCENT)
+		var b := get_parent() as Button
+		var key := chosen_size()
+		var file := "knopf_" + key
+		var mode := b.get_draw_mode()
+		var pressed := mode == BaseButton.DRAW_PRESSED or mode == BaseButton.DRAW_HOVER_PRESSED
+		if not filled:
+			file += "_umriss"
+		elif pressed:
+			file += "_gedrueckt"
+		var tex := UiKit.menu_tex(file)
+		var src: Rect2 = UiKit.PILLS[key]
+		var r := pill_rect()
+		var k := r.size.x / src.size.x
+		var tint := Color.WHITE
+		if b.disabled:
+			tint.a = 0.5
+		elif pressed and not filled:
+			tint = Color(0.84, 0.83, 0.81)
+		draw_texture_rect(tex, Rect2(r.position - src.position * k, tex.get_size() * k), false, tint)
+
+## Runder Tintenknopf mit einem Icon. `glyph` ist die Aufgabe des Knopfs.
+class IconButton:
+	extends Button
+	const ICONS := {"menu": "pause", "undo": "zurueck", "restart": "neustart", "map": "karte"}
+	var glyph := "menu"
+	var dimmed := false:
+		set(v):
+			dimmed = v
+			if _face != null:
+				_face.refresh()
+	var _face: RoundFace
+
+	func _init(p_glyph: String, px: float = 84.0) -> void:
+		glyph = p_glyph
+		custom_minimum_size = Vector2(px, px)
+		UiKit._strip(self)
+		_face = RoundFace.new()
+		_face.name = "Face"
+		UiKit._attach(self, _face, true)
+
+class RoundFace:
+	extends Control
+	var _seen := []
+
+	func refresh() -> void:
+		var b := get_parent() as IconButton
+		if b == null:
 			return
-		if value > 0.02:
-			var pad := size * Vector2(0.045, 0.1)
-			var inner := Rect2(pad, size - pad * 2.0)
-			var w := inner.size.x * value
-			draw_texture_rect_region(_fill,
-				Rect2(inner.position, Vector2(w, inner.size.y)),
-				Rect2(Vector2.ZERO, Vector2(_fill.get_width() * value, _fill.get_height())))
-		draw_texture_rect(_frame, Rect2(Vector2.ZERO, size), false)
+		var now := [b.dimmed, b.disabled, b.get_draw_mode(), size]
+		if now != _seen:
+			_seen = now
+			queue_redraw()
+
+	func _draw() -> void:
+		var b := get_parent() as IconButton
+		var mode := b.get_draw_mode()
+		var pressed := mode == BaseButton.DRAW_PRESSED or mode == BaseButton.DRAW_HOVER_PRESSED
+		var tex := UiKit.menu_tex("knopf_rund_gedrueckt" if pressed else "knopf_rund")
+		var d := minf(size.x, size.y)
+		var k := d / UiKit.ROUND_DIAMETER
+		var c := size * 0.5
+		var tint := Color(1, 1, 1, 0.4 if b.dimmed or b.disabled else 1.0)
+		draw_texture_rect(tex, Rect2(c - UiKit.ROUND_CENTER * k, tex.get_size() * k), false, tint)
+		if IconButton.ICONS.has(b.glyph):
+			# 0,66: das Bild hat rundum Rand, das Zeichen füllt etwa den halben Kreis
+			var s := d * 0.66
+			draw_texture_rect(UiKit.icon(IconButton.ICONS[b.glyph], true),
+				Rect2(c - Vector2(s, s) * 0.5, Vector2(s, s)), false, tint)
+		else:
+			# Für das Fragezeichen gibt es kein Icon: Schrift in Papierfarbe.
+			var font := load(UiKit.BUTTON_FONT) as Font
+			var fs := int(d * 0.56)
+			var w := font.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			draw_string(font, c + Vector2(-w * 0.5, (font.get_ascent(fs) - font.get_descent(fs)) * 0.5), "?",
+				HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(UiKit.COLOR_PAPER, tint.a))
+
+## Papierkarte (karte_levelende / karte_dialog) als Hintergrund eines
+## Containers. Nicht verzerrt: Ist der Inhalt höher als das Bild, wiederholt
+## sich der Streifen zwischen zwei Heftlinien (alle 64 px im Bild), ist er
+## niedriger, fehlt ein solcher Streifen.
+class PaperCard:
+	extends MarginContainer
+	const PERIOD := 64.0
+	const PAPER_LEFT := 40.0       # Papierkante im Bild
+	const PAPER_RIGHT := 841.0
+	var _tex: Texture2D
+	const _top := 222.0            # Bildzeile der Schnittkante, mitten zwischen zwei Linien
+	var _tail := 105.0             # Papier unter dem letzten Streifen
+	var _periods := 0              # ganze Linienabstände im Bild ab dort
+	var _k := 1.0
+
+	## `kind`: "levelende" oder "dialog"; `paper_width`: Breite des Papiers.
+	func _init(kind: String, paper_width: float) -> void:
+		_tex = UiKit.menu_tex("karte_" + kind)
+		_periods = 3 if kind == "dialog" else 9
+		_tail = 124.0 if kind == "dialog" else 105.0
+		_k = paper_width / (PAPER_RIGHT - PAPER_LEFT)
+		custom_minimum_size.x = paper_width
+		add_theme_constant_override("margin_left", int(70 * _k))
+		add_theme_constant_override("margin_right", int(70 * _k))
+		add_theme_constant_override("margin_top", int((100.0 if kind == "levelende" else 74.0) * _k))
+		add_theme_constant_override("margin_bottom", int(104 * _k))
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_RESIZED:
+			queue_redraw()
+
+	func _draw() -> void:
+		var paper_top := 47.0
+		var tail := _tex.get_height() - _top - PERIOD * _periods   # Rest unter den Streifen
+		var paper_tail := _tail
+		var want := size.y / _k - (_top - paper_top) - paper_tail
+		var n := maxi(1, int(round(want / PERIOD)))
+		var w := _tex.get_width()
+		var x := -PAPER_LEFT * _k
+		# Höhe des Papiers springt in Linienabständen; der Rest verteilt sich oben.
+		var y := (size.y - ((_top - paper_top) + paper_tail + PERIOD * n) * _k) * 0.5 - paper_top * _k
+		draw_texture_rect_region(_tex, Rect2(x, y, w * _k, _top * _k), Rect2(0, 0, w, _top))
+		y += _top * _k
+		var left := n
+		while left > 0:
+			var take := mini(left, _periods)
+			var h := PERIOD * take
+			draw_texture_rect_region(_tex, Rect2(x, y, w * _k, h * _k), Rect2(0, _top, w, h))
+			y += h * _k
+			left -= take
+		draw_texture_rect_region(_tex, Rect2(x, y, w * _k, tail * _k),
+			Rect2(0, _top + PERIOD * _periods, w, tail))

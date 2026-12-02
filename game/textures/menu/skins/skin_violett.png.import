@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dl58fqrifh532"
-path="res://.godot/imported/EndOfLvlBtn2.png-97097ff1891826d56f25b4a606d23fea.ctex"
+uid="uid://3jxj2mlohc6g"
+path="res://.godot/imported/skin_violett.png-393565ca25892fbe47534abe4c9a1699.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/ui/EndOfLvlBtn2.png"
-dest_files=["res://.godot/imported/EndOfLvlBtn2.png-97097ff1891826d56f25b4a606d23fea.ctex"]
+source_file="res://textures/menu/skins/skin_violett.png"
+dest_files=["res://.godot/imported/skin_violett.png-393565ca25892fbe47534abe4c9a1699.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

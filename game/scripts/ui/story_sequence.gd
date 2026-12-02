@@ -79,7 +79,7 @@ func _ready() -> void:
 	_counter.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_counter)
 
-	var skip := UiKit.button("Überspringen", Vector2(260, 84), 22)
+	var skip := UiKit.button("Überspringen", Vector2(260, 90), 26)
 	skip.name = "Skip"
 	skip.anchor_left = 0.5
 	skip.anchor_right = 0.5
@@ -87,7 +87,7 @@ func _ready() -> void:
 	skip.anchor_bottom = 1.0
 	skip.offset_left = -130
 	skip.offset_right = 130
-	skip.offset_top = -150
+	skip.offset_top = -156
 	skip.offset_bottom = -66
 	skip.pressed.connect(_finish)
 	add_child(skip)

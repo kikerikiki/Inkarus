@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c8ngvje5dsrcl"
-path="res://.godot/imported/EndOfLvlBtn1.png-17a2720ec17cbf03e4e4ad4e818eb901.ctex"
+uid="uid://d38r7p5xj332s"
+path="res://.godot/imported/stern_leer.png-65c7ae6231f62c94e59f00df02d4c01c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/ui/EndOfLvlBtn1.png"
-dest_files=["res://.godot/imported/EndOfLvlBtn1.png-17a2720ec17cbf03e4e4ad4e818eb901.ctex"]
+source_file="res://textures/effects/stern_leer.png"
+dest_files=["res://.godot/imported/stern_leer.png-65c7ae6231f62c94e59f00df02d4c01c.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

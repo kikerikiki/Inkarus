@@ -36,11 +36,11 @@ func _ready() -> void:
 	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
 	tabs.add_theme_constant_override("separation", 18)
 	tabs.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	tabs.offset_top = 136
-	tabs.offset_bottom = 216
+	tabs.offset_top = 134
+	tabs.offset_bottom = 212
 	add_child(tabs)
 	for entry: Array in [["karten", "Karten"], ["geschichte", "Geschichte"]]:
-		var b := UiKit.button(entry[1], Vector2(250, 78), 22)
+		var b := UiKit.button(entry[1], Vector2(250, 78), 26)
 		b.name = "Tab_" + str(entry[0])
 		b.pressed.connect(show_tab.bind(str(entry[0])))
 		tabs.add_child(b)
@@ -52,26 +52,26 @@ func _ready() -> void:
 	_count.add_theme_color_override("font_color", Color(UiKit.COLOR_INK, 0.6))
 	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_count.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	_count.offset_top = 224
+	_count.offset_top = 246
 	add_child(_count)
 
 	_scroll = ScrollContainer.new()
 	_scroll.name = "Scroll"
 	_scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_scroll.offset_top = 262
+	_scroll.offset_top = 284
 	_scroll.offset_bottom = -176
 	_scroll.offset_left = 60
 	_scroll.offset_right = -40
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(_scroll)
 
-	var back := UiKit.button("Zurück", Vector2(240, 96), 24)
+	var back := UiKit.button("Zurück", Vector2(276, 96), 30, true)
 	back.anchor_left = 0.5
 	back.anchor_right = 0.5
 	back.anchor_top = 1.0
 	back.anchor_bottom = 1.0
-	back.offset_left = -120
-	back.offset_right = 120
+	back.offset_left = -138
+	back.offset_right = 138
 	back.offset_top = -152
 	back.offset_bottom = -56
 	back.pressed.connect(func() -> void:
@@ -83,7 +83,7 @@ func _ready() -> void:
 func show_tab(name: String) -> void:
 	tab = name
 	for key: String in _tab_buttons:
-		(_tab_buttons[key] as Button).modulate = Color.WHITE if key == tab else Color(1, 1, 1, 0.55)
+		UiKit.set_filled(_tab_buttons[key] as Button, key == tab)
 	if _box != null:
 		_scroll.remove_child(_box)
 		_box.queue_free()
@@ -136,7 +136,7 @@ func _fill_story() -> void:
 			head.add_theme_color_override("font_color", UiKit.COLOR_INK)
 			_box.add_child(head)
 			any = true
-		var b := UiKit.button(str(Story.SEQUENCE_TITLES.get(seq, seq)), Vector2(420, 84), 22)
+		var b := UiKit.button(str(Story.SEQUENCE_TITLES.get(seq, seq)), Vector2(420, 92), 28)
 		b.name = "Seq_" + seq
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		b.pressed.connect(func() -> void: StorySequence.play(self, seq))

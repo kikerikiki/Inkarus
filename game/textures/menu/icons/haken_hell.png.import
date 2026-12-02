@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b5koylvffxviv"
-path="res://.godot/imported/inkbar_inside.png-1b6e02622049b0d9a66062c228cd3f92.ctex"
+uid="uid://6uqdm7dxnxn0"
+path="res://.godot/imported/haken_hell.png-255e7dde52cda50229bdfd67dd9967e7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/ui/inkbar_inside.png"
-dest_files=["res://.godot/imported/inkbar_inside.png-1b6e02622049b0d9a66062c228cd3f92.ctex"]
+source_file="res://textures/menu/icons/haken_hell.png"
+dest_files=["res://.godot/imported/haken_hell.png-255e7dde52cda50229bdfd67dd9967e7.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

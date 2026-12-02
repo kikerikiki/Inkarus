@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bkkgvju46t2nc"
-path="res://.godot/imported/Button.png-c738e66254e3a5017d56054663c8d2b5.ctex"
+uid="uid://bjxeat6yeksgj"
+path="res://.godot/imported/zurueck_dunkel.png-2a9f67972f6f17bca387261b6eb89afd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/ui/Button.png"
-dest_files=["res://.godot/imported/Button.png-c738e66254e3a5017d56054663c8d2b5.ctex"]
+source_file="res://textures/menu/icons/zurueck_dunkel.png"
+dest_files=["res://.godot/imported/zurueck_dunkel.png-2a9f67972f6f17bca387261b6eb89afd.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

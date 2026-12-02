@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cwdi0fajqef1n"
-path="res://.godot/imported/ProgressFill.png-b3f5877593684e68319ff4d2cdb81931.ctex"
+uid="uid://ufnyqiyp1du4"
+path="res://.godot/imported/zurueck_hell.png-8f3960d090a41419bf72308bf23981d0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/ui/ProgressFill.png"
-dest_files=["res://.godot/imported/ProgressFill.png-b3f5877593684e68319ff4d2cdb81931.ctex"]
+source_file="res://textures/menu/icons/zurueck_hell.png"
+dest_files=["res://.godot/imported/zurueck_hell.png-8f3960d090a41419bf72308bf23981d0.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
