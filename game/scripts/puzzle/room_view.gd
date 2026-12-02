@@ -683,6 +683,8 @@ func _move_objects(desired: Dictionary) -> void:
 		elif dy < 0:
 			tw.tween_property(n, "position:y", grid.cell_center(dest).y, clampf(0.05 * float(-dy), 0.05, 0.2))
 		tw.tween_property(n, "position", grid.cell_center(dest), 0.0)
+		if dy > 0 and kind != "e" and scene != null and scene.fx != null:
+			tw.tween_callback(scene.fx.dust.bind(cell_center(dest)))   # Block, Brocken setzt auf
 		# Der Tween endet und ist dann weg: Ein stehendes Echo hat keinen.
 		tw.finished.connect(func() -> void:
 			if is_instance_valid(n) and n.has_meta("move") and n.get_meta("move") == tw:

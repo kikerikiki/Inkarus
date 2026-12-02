@@ -96,6 +96,10 @@ func _resize() -> void:
 			l.queue_redraw()
 	_fresh = true
 
+## Harter Schnitt (Raumwechsel unter dem Wisch): nicht gleiten.
+func jump() -> void:
+	_fresh = true
+
 func _process(delta: float) -> void:
 	if scene.rooms.is_empty() or scene.player_node == null:
 		return

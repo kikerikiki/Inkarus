@@ -274,6 +274,36 @@ class RoundFace:
 			draw_string(font, c + Vector2(-w * 0.5, (font.get_ascent(fs) - font.get_descent(fs)) * 0.5), "?",
 				HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(UiKit.COLOR_PAPER, tint.a))
 
+## Kleiner Papierzettel aus karte_dialog (Papier, Schatten, Risskante unten),
+## ohne Heftlinien und Randlinie. `r`: das Papier, `k`: Maßstab der Grafik.
+static func paper_slip(ci: CanvasItem, r: Rect2, k: float, alpha := 1.0) -> void:
+	const SEAM := 104.0            # rechts davon beginnt im Bild die rote Randlinie
+	const BLANK := Vector2(60, 185)  # Zeilen ohne Linie
+	const FOOT := 140.0            # Zeilen unter der letzten Linie, mit Risskante
+	var tex := menu_tex("karte_dialog")
+	var ts := tex.get_size()
+	k = maxf(k, r.size.x / 780.0)
+	var left := r.position.x - 40.0 * k
+	var total_w := r.size.x / k + 40.0 + (ts.x - 841.0)
+	var mid := r.size.y / k + 47.0 + (ts.y - 530.0) - FOOT
+	var rows: Array[Vector2] = []      # [Bildzeile, Höhe]
+	var take := minf(mid, BLANK.y)
+	rows.append(Vector2(0, take))
+	mid -= take
+	while mid > 0.5:
+		take = minf(mid, BLANK.y - BLANK.x)
+		rows.append(Vector2(BLANK.x, take))
+		mid -= take
+	rows.append(Vector2(ts.y - FOOT, FOOT))
+	var y := r.position.y - 47.0 * k
+	var tint := Color(1, 1, 1, alpha)
+	for row in rows:
+		ci.draw_texture_rect_region(tex, Rect2(left, y, SEAM * k, row.y * k),
+			Rect2(0, row.x, SEAM, row.y), tint)
+		ci.draw_texture_rect_region(tex, Rect2(left + SEAM * k, y, (total_w - SEAM) * k, row.y * k),
+			Rect2(ts.x - (total_w - SEAM), row.x, total_w - SEAM, row.y), tint)
+		y += row.y * k
+
 ## Papierkarte (karte_levelende / karte_dialog) als Hintergrund eines
 ## Containers. Nicht verzerrt: Ist der Inhalt höher als das Bild, wiederholt
 ## sich der Streifen zwischen zwei Heftlinien (alle 64 px im Bild), ist er

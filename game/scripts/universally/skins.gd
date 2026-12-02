@@ -71,5 +71,12 @@ static func material_for(id: String) -> ShaderMaterial:
 	_materials[id] = m
 	return m
 
+## Material der Effekt-Streifen: Inkys Farbe, bei Stil-Skins (eigenes
+## `anim_dir`) immer Tintenschwarz.
+static func ink_material() -> ShaderMaterial:
+	if current().has("anim_dir"):
+		return material_for(str(all()[0]["id"]))
+	return material()
+
 static func material() -> ShaderMaterial:
 	return material_for(str(current()["id"]))

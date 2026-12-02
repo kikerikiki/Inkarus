@@ -1,0 +1,58 @@
+{
+ "spritzer_landung": {
+  "frame_w": 192,
+  "frame_h": 192,
+  "frames": 8,
+  "fps": 16,
+  "loop": false
+ },
+ "spritzer_wurf": {
+  "frame_w": 192,
+  "frame_h": 192,
+  "frames": 6,
+  "fps": 16,
+  "loop": false
+ },
+ "spritzer_tod": {
+  "frame_w": 288,
+  "frame_h": 288,
+  "frames": 10,
+  "fps": 14,
+  "loop": false
+ },
+ "staub": {
+  "frame_w": 192,
+  "frame_h": 96,
+  "frames": 6,
+  "fps": 14,
+  "loop": false
+ },
+ "funkeln": {
+  "frame_w": 192,
+  "frame_h": 192,
+  "frames": 8,
+  "fps": 14,
+  "loop": false
+ },
+ "tropfspur": {
+  "frame_w": 64,
+  "frame_h": 64,
+  "frames": 5,
+  "fps": 1,
+  "loop": false
+ },
+ "stern_plopp": {
+  "frame_w": 240,
+  "frame_h": 240,
+  "frames": 8,
+  "fps": 18,
+  "loop": false
+ },
+ "stern_plopp_blau": {
+  "frame_w": 240,
+  "frame_h": 240,
+  "frames": 8,
+  "fps": 18,
+  "loop": false
+ }
+}

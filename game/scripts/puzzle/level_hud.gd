@@ -16,6 +16,11 @@ signal leave_pressed
 
 const STAR_LABELS := ["Geschafft", "Sparsam", "Tropfen"]
 const STAR_PX := 150.0
+## Level-Ende: Beginn des ersten Plopps und Abstand der nächsten.
+const PLOPP_START := 0.12
+const PLOPP_GAP := 0.25
+## Oberkante der Erklärkarten, direkt unter der Kopfzeile.
+const CARD_TOP := 240.0
 
 var title: Label
 var head_paper: HeadPaper
@@ -27,11 +32,15 @@ var restart_button: UiKit.IconButton
 var win_overlay: Control
 var _feedback_tween: Tween
 var help_button: UiKit.IconButton
-var card_box: VBoxContainer
+var card_box: HBoxContainer
+## Von der Szene gesetzt: Größe der Karten -> linke obere Ecke.
+var card_spot := Callable()
 var rules_label: Label
 var ink_row: InkRow
 var pause_overlay: Control
 var _card_tween: Tween
+## Ob Karten liegen, unabhängig davon, wie weit sie schon eingeblendet sind.
+var _notes_shown := false
 
 func build(level_name: String, room_count: int, has_drop: bool) -> void:
 	# Heller Zettel hinter Titel, Ziel, Punkten und Tinte: Der Hintergrund darf
@@ -93,6 +102,7 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 	dots.offset_top = 132
 	dots.offset_bottom = 160
 	dots.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dots.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(dots)
 
 	var back := UiKit.IconButton.new("menu", 84.0)
@@ -116,14 +126,10 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 	help_button.pressed.connect(func() -> void: help_pressed.emit())
 	add_child(help_button)
 
-	# Erklärkarten liegen am oberen Rand über dem Raum und fressen keine Taps.
-	card_box = VBoxContainer.new()
+	# Erklärkarten liegen über dem Raum, wo sie am wenigsten verdecken, mehrere
+	# nebeneinander, und fressen keine Taps.
+	card_box = HBoxContainer.new()
 	card_box.name = "Cards"
-	card_box.anchor_left = 0.5
-	card_box.anchor_right = 0.5
-	card_box.offset_left = -NoteCard.CARD_SIZE.x * 0.5
-	card_box.offset_right = NoteCard.CARD_SIZE.x * 0.5
-	card_box.offset_top = 236
 	card_box.add_theme_constant_override("separation", 8)
 	card_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card_box.modulate.a = 0.0
@@ -199,31 +205,44 @@ func set_rules(parts: PackedStringArray) -> void:
 	head_paper.queue_redraw()
 
 func notes_visible() -> bool:
-	return card_box.get_child_count() > 0 and card_box.modulate.a > 0.5
+	return _notes_shown
 
 ## Legt die Karten des Raums an den Rand. Blockiert nichts.
 func show_notes(ids: PackedStringArray) -> void:
 	for child in card_box.get_children():
 		card_box.remove_child(child)
 		child.queue_free()
+	var known := 0
+	for id in ids:
+		known += 1 if Notes.has(id) else 0
 	for id in ids:
 		if Notes.has(id):
-			card_box.add_child(NoteCard.new(id))
+			var card := NoteCard.new(id, false, true,
+				NoteCard.TALL_SMALL if known > 2 else NoteCard.TALL_WIDTH)
+			card.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			card_box.add_child(card)
 	if _card_tween != null:
 		_card_tween.kill()
-	if card_box.get_child_count() == 0:
+	_notes_shown = card_box.get_child_count() > 0
+	if not _notes_shown:
 		card_box.modulate.a = 0.0
 		return
 	card_box.modulate.a = 0.0
-	card_box.position.y = 236 - 16
+	var card_size := card_box.get_combined_minimum_size()
+	card_box.size = card_size
+	var spot := Vector2((get_viewport().get_visible_rect().size.x - card_size.x) * 0.5, CARD_TOP)
+	if card_spot.is_valid():
+		spot = card_spot.call(card_size)
+	card_box.position = spot - Vector2(0, 16)
 	_card_tween = create_tween().set_parallel(true)
 	_card_tween.tween_property(card_box, "modulate:a", 1.0, 0.18)
-	_card_tween.tween_property(card_box, "position:y", 236.0, 0.22) \
+	_card_tween.tween_property(card_box, "position:y", spot.y, 0.22) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func hide_notes() -> void:
-	if card_box.get_child_count() == 0 or card_box.modulate.a == 0.0:
+	if not _notes_shown:
 		return
+	_notes_shown = false
 	if _card_tween != null:
 		_card_tween.kill()
 	_card_tween = create_tween()
@@ -329,6 +348,7 @@ func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
 	star_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	star_row.add_theme_constant_override("separation", 8)
 	vbox.add_child(star_row)
+	var plopps := 0
 	for i in 3:
 		var earned: bool = flags[i]
 		var before: bool = kept[i]
@@ -370,14 +390,8 @@ func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
 		col.add_child(sub)
 		# Sterne erscheinen nacheinander, jeder mit eigenem kleinen Moment.
 		if earned:
-			star.modulate.a = 0.0
-			var tw := star.create_tween()
-			tw.tween_interval(0.12 + 0.16 * float(i))
-			tw.tween_property(star, "modulate:a", 1.0, 0.1)
-			star.scale = Vector2(0.4, 0.4)
-			tw.parallel().tween_property(star, "scale", Vector2.ONE, 0.2) \
-				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			tw.parallel().tween_callback(func() -> void: SoundBank.play("star"))
+			_plopp(slot, star, i, PLOPP_START + PLOPP_GAP * float(plopps))
+			plopps += 1
 
 	# Der Text des Fetzens gehört zum dritten Stern (Runde 5, B1).
 	if has_drop and (flags[2] or kept[2]) and scrap != "":
@@ -438,6 +452,36 @@ func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
 		feedback_pressed.emit())
 	vbox.add_child(fb)
 
+## Ein verdienter Stern ploppt nach `delay` in seinen Platz (stern_plopp), mit
+## Ton; danach steht das volle Bild. "Bewegung reduzieren": nur das volle Bild.
+func _plopp(slot: Control, star: Control, i: int, delay: float) -> void:
+	var tw := star.create_tween()
+	tw.tween_interval(delay)
+	tw.tween_callback(func() -> void: SoundBank.play("star"))
+	if ObjectArt.reduced():
+		return
+	var strip := "stern_plopp_blau" if i == 2 else "stern_plopp"
+	var tex := load(UiKit.EFFECT_TEX + strip + ".png") as Texture2D
+	var meta := LevelFx.info(strip)
+	var n := int(meta.get("frames", 8))
+	var side := float(tex.get_height())
+	var art := AtlasTexture.new()
+	art.atlas = tex
+	art.region = Rect2(0, 0, side, side)
+	# Im Streifen ist der Stern größer gemalt: In STAR_PX liegt er genau auf
+	# dem vollen Bild.
+	var pop := UiKit.picture(art, STAR_PX)
+	pop.name = "Plopp%d" % i
+	pop.size = Vector2(STAR_PX, STAR_PX)
+	slot.add_child(pop)
+	star.modulate.a = 0.0
+	tw.tween_method(func(v: float) -> void:
+		art.region.position.x = side * float(mini(int(v), n - 1)),
+		0.0, float(n), float(n) / float(meta.get("fps", 18.0)))
+	tw.tween_callback(func() -> void:
+		star.modulate.a = 1.0
+		pop.hide())
+
 # ---------------------------------------------------------------- Bausteine
 
 ## Der helle Zettel hinter der Kopfzeile, so breit wie sein Inhalt.
@@ -464,7 +508,7 @@ class HeadPaper:
 		draw_style_box(sb, Rect2((size.x - w) * 0.5, 54.0, w, 182.0))
 
 ## Räume des Levels als Punkte: geschafft = gefüllt, aktuell = Akzentring,
-## offen = blasser Ring. Rechts daneben der Tropfen (Umriss / gefüllt).
+## offen = blass. Rechts daneben der Fetzen (blass / gefunden).
 class RoomDots:
 	extends Control
 	var room_count := 1
@@ -488,28 +532,32 @@ class RoomDots:
 		queue_redraw()
 
 	func _draw() -> void:
-		var ink := PuzzleLevelScene.COLOR_INK
 		var accent := PuzzleLevelScene.COLOR_ACCENT
 		var gap := 30.0
 		var n := room_count if room_count > 1 else 0
 		var total := float(maxi(n - 1, 0)) * gap + (38.0 if has_drop else 0.0)
 		var x := size.x * 0.5 - total * 0.5
 		var y := size.y * 0.5
+		var blot := WorldMap.node_tex("pfad_punkt")
 		for i in n:
 			var p := Vector2(x + float(i) * gap, y)
+			# Kleckse der Karte (pfad_punkt): voll, umringt, blass.
+			var px := 30.0
+			var a := 1.0
 			if i < current:
-				var r := 7.0 * (lerpf(1.5, 1.0, _pop) if i == current - 1 else 1.0)
-				draw_circle(p, r, ink)
+				px *= lerpf(1.5, 1.0, _pop) if i == current - 1 else 1.0
 			elif i == current:
-				draw_arc(p, 8.0, 0.0, TAU, 20, accent, 3.0, true)
-				draw_circle(p, 3.0, accent)
+				draw_arc(p, 11.0, 0.0, TAU, 24, accent, 3.0, true)
+				px = 24.0
 			else:
-				draw_arc(p, 6.5, 0.0, TAU, 18, Color(ink, 0.35), 2.0, true)
+				a = 0.25
+			draw_texture_rect(blot, Rect2(p - Vector2(px, px) * 0.5, Vector2(px, px)), false, Color(1, 1, 1, a))
 		if has_drop:
 			var dp := Vector2(x + total, y)
 			var scale_f := lerpf(1.6, 1.0, _pop) if drop_found else 1.0
-			PuzzleLevelScene.draw_drop(self, dp, 10.0 * scale_f,
-				accent if drop_found else Color(ink, 0.4), drop_found)
+			var s := 50.0 * scale_f
+			ObjectArt.draw(self, "fetzen", 0, Rect2(dp - Vector2(s, s) * 0.5, Vector2(s, s)),
+				ObjectArt.FULL, Color(1, 1, 1, 1.0 if drop_found else 0.32))
 
 ## Tintenreihe im HUD: Tropfen, am Ende Inky selbst.
 class InkRow:

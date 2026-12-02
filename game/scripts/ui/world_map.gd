@@ -145,13 +145,12 @@ func _build_chrome() -> void:
 	# die drei Wege aus der Karte hinaus.
 	start_panel = PanelContainer.new()
 	start_panel.name = "StartPanel"
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.99, 0.975, 0.93, 0.96)
-	sb.border_color = UiKit.COLOR_INK
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(10)
-	sb.set_content_margin_all(14)
+	var sb := StyleBoxEmpty.new()
+	sb.set_content_margin_all(16)
+	sb.content_margin_left = 26
 	start_panel.add_theme_stylebox_override("panel", sb)
+	start_panel.draw.connect(func() -> void:
+		UiKit.paper_slip(start_panel, Rect2(Vector2.ZERO, start_panel.size), 0.5))
 	start_panel.anchor_left = 0.5
 	start_panel.anchor_right = 0.5
 	start_panel.anchor_top = 1.0

@@ -35,7 +35,11 @@ const CATCH_POINT := Vector2(80, 51)
 ## Größe des Geschosses gegenüber Inkys Maßstab: so dick wie die Kugel in
 ## `throw` Bild 7 (14 px gegen 30 px im Strip `ink_shot`).
 const SHOT_SCALE := 0.47
-const CAMERA_TIME := 0.35
+## Raumwechsel: so lange ist zu sehen, wie Inky im Ausgang verschwindet und die
+## Echos zerfließen, bevor die Tinte das Bild zuzieht.
+const EXIT_TIME := 0.1
+## Dasselbe beim harten Schnitt ("Bewegung reduzieren").
+const EXIT_TIME_CUT := 0.2
 
 var scene: PuzzleLevelScene
 ## Generation: Jeder Abbruch erhöht sie; laufende Coroutinen prüfen sie nach
@@ -70,6 +74,8 @@ func cancel() -> void:
 	EchoSprite.rush = 1.0
 	for effect in scene.effects.get_children():
 		effect.queue_free()
+	scene.fx.clear()
+	scene.wipe.abort_cover()
 	# Geschosse sind weg: Kein Echo wartet mehr auf seine Ankunft.
 	for room in scene.rooms:
 		room.release_holds()
@@ -161,6 +167,8 @@ func play(events: Array) -> Dictionary:
 				scene.play_anim("run")
 				await _player_to(e["to"], maxf(STEP_TIME_MIN, STEP_TIME - STEP_ACCEL * _streak))
 				_streak += 1
+				if my_run == run_id:
+					scene.fx.on_step(e["from"], e["to"])
 			"step_up":
 				scene.play_anim("jump")
 				await _climb(e["to"])
@@ -179,6 +187,8 @@ func play(events: Array) -> Dictionary:
 					return {}
 				scene.play_anim("land")
 				_land_squash(cells)
+				if _on_floor(events, i):
+					scene.fx.landing(e["to"], cells)
 			"throw":
 				await _throw(events, i, owned)
 			"echo_fall":
@@ -203,7 +213,10 @@ func play(events: Array) -> Dictionary:
 				scene.update_budget_ui()
 			"ink_pickup", "ink_drain":
 				scene.update_budget_ui()
+				if type == "ink_pickup":
+					scene.fx.sparkle(e["at"])
 			"drop":
+				scene.fx.sparkle(e["at"])
 				scene.on_drop_collected()
 			"echo_lost":
 				if not owned.has(i):
@@ -293,6 +306,17 @@ func strain(dir: int) -> void:
 	tw.tween_property(spr, "scale", Vector2(absf(base.x) * sx, absf(base.y)), 0.08) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
+## Endet der Fall `events[i]` auf festem Boden? Nicht, wenn Inky darin stirbt,
+## in einen Riss fällt oder sich an einer Leiter hält.
+func _on_floor(events: Array, i: int) -> bool:
+	for j in range(i + 1, events.size()):
+		var t: String = events[j]["t"]
+		if t == "death" or t == "teleport":
+			return false
+		if t == "fall" or t == "step":
+			break
+	return scene.data.at(events[i]["to"]) != "H"
+
 ## Landung: kurz stauchen, zurückfedern. Tiefe Fälle stauchen stärker.
 ## Läuft nebenher und hält die nächste Aktion nicht auf.
 func _land_squash(cells: int) -> void:
@@ -350,6 +374,7 @@ func _throw(events: Array, index: int, owned: Dictionary) -> void:
 		break
 	scene.effects.add_child(fx)
 	fx.windup(scene.play_once("throw", 0, _speed))
+	scene.fx.watch_shot(fx)
 	await _wait(0.2)
 
 ## Zurückholen (LIESMICH): Das Echo zerfließt (`echo_dissolve`), die Tinte
@@ -610,6 +635,7 @@ func _death(cause: String = "") -> void:
 			scene.play_anim("death")
 			tw.tween_property(spr, "modulate", Color(1, 0.3, 0.3, 0.6), 0.25)
 	last_death = cause
+	scene.fx.death(cause, node.position)
 	await tw.finished
 	if my_run != run_id:
 		return
@@ -709,9 +735,10 @@ class InkDot:
 # ---------------------------------------------------------------- Raumwechsel
 
 ## Raum geschafft -> nächster Raum (E2): Echos fließen zurück, Inky
-## verschwindet im Ausgang, die Kamera fährt 0,35 s mit weicher Kurve, Inky
-## tritt am Spawn des nächsten Raums ein. `enter` setzt den neuen Zustand,
-## sobald Inky unsichtbar ist. Rückgabe false = abgebrochen.
+## verschwindet im Ausgang, Tinte zieht über das Bild (InkWipe). Unter der
+## Tinte wird getauscht: `enter` setzt den neuen Zustand, die Kamera steht
+## sofort auf dem neuen Raum. Ab da gilt der Wechsel als fertig und Eingaben
+## zählen; die Tinte läuft nebenher ab. Rückgabe false = abgebrochen.
 func room_transition(from_room: RoomView, to_room: RoomView, echoes: Array[Vector2i],
 		enter: Callable) -> bool:
 	var my_run := run_id
@@ -738,29 +765,28 @@ func room_transition(from_room: RoomView, to_room: RoomView, echoes: Array[Vecto
 		scene.effects.add_child(fx)
 	from_room.clear_objects()
 	var out := tween()
-	out.tween_property(node, "scale", Vector2(0.2, 0.2), 0.14) \
+	out.tween_interval(EXIT_TIME_CUT if ObjectArt.reduced() else EXIT_TIME)
+	scene.wipe.cover(out)
+	var shrink := tween()
+	shrink.tween_property(node, "scale", Vector2(0.2, 0.2), 0.14) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	shrink.tween_callback(node.hide)
 	await out.finished
 	if my_run != run_id:
 		return false
-	node.visible = false
+	# Alles verdeckt: Was aus dem alten Raum noch läuft, endet hier.
+	for effect in scene.effects.get_children():
+		effect.queue_free()
+	scene.fx.clear()
+	if shrink.is_valid():
+		shrink.kill()
+	scene.apply_camera(scene.rooms.find(to_room))
 	enter.call()
 	node.position = to_room.cell_center(scene.state.player)
-	var pan := tween()
-	var to_index := scene.rooms.find(to_room)
-	scene.zoom = to_room.zoom
-	pan.tween_property(scene.world, "position", scene.camera_pos(to_index), CAMERA_TIME) 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	pan.parallel().tween_property(scene.world, "scale", Vector2(to_room.zoom, to_room.zoom), CAMERA_TIME) 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	# Inky tritt ein, während die Kamera ausläuft.
-	pan.parallel().tween_callback(func() -> void:
-		node.visible = true).set_delay(CAMERA_TIME - 0.12)
-	pan.parallel().tween_property(node, "scale", Vector2.ONE, 0.14) \
-		.set_delay(CAMERA_TIME - 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	await pan.finished
-	if my_run != run_id:
-		return false
+	scene.backdrop.jump()
 	node.visible = true
 	node.scale = Vector2.ONE
+	scene.wipe.reveal()
 	return true
 
 # ---------------------------------------------------------------- Vorführen

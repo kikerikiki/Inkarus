@@ -51,6 +51,8 @@ var world: Node2D
 var effects: Node2D
 var _effects: Node2D:
 	get: return effects
+var fx: LevelFx
+var wipe: InkWipe
 var player_node: Node2D
 var player_sprite: AnimatedSprite2D
 var player_scale := Vector2.ONE
@@ -189,6 +191,9 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 		room.setup(self, i, room_data[i], theme_res, view)
 		rooms.append(room)
 
+	fx = LevelFx.new()
+	fx.setup(self, world)
+	add_child(fx)
 	player_node = Node2D.new()
 	player_sprite = _build_player_sprite()
 	player_scale = player_sprite.scale
@@ -200,6 +205,10 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 	effects = Node2D.new()
 	effects.name = "Effects"
 	world.add_child(effects)
+	world.move_child(fx.air, -1)
+	wipe = InkWipe.new()
+	wipe.name = "Wipe"
+	add_child(wipe)
 
 	anim = LevelAnimator.new()
 	anim.scene = self
@@ -219,6 +228,7 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 	hud.restart_pressed.connect(restart_level)
 	hud.again_pressed.connect(replay_level)
 	hud.feedback_pressed.connect(_open_feedback)
+	hud.card_spot = _card_spot
 	Ink.changed.connect(_on_ink_changed)
 
 ## Welt-Hintergrund (Ebenen, Boss-Ebene, Parallaxe): LevelBackdrop.
@@ -419,6 +429,51 @@ func _show_notes(extra := PackedStringArray()) -> void:
 	for id in ids:
 		GameState.mark_note(id)
 
+## Wo die Erklärkarten liegen: unter der Kopfzeile oder über den Knöpfen,
+## links, mittig oder rechts. Gewählt wird, was am wenigsten vom Raum verdeckt.
+## Inky und seine Nachbarzellen wiegen am schwersten, dann Ausgang, Vorführung
+## und Elemente; Wand zählt fast nichts.
+func _card_spot(size: Vector2) -> Vector2:
+	var view := get_viewport_rect().size
+	var xs := [(view.x - size.x) * 0.5, 10.0, view.x - size.x - 10.0]
+	var ys := [LevelHud.CARD_TOP, view.y - 208.0 - size.y]
+	var best := Vector2(xs[0], ys[0])
+	var best_cost := INF
+	for yi in ys.size():
+		for xi in xs.size():
+			var r := Rect2(Vector2(xs[xi], ys[yi]), size)
+			var cost := 1.5 * float(yi) + 0.5 * float(mini(xi, 1)) + _hidden_weight(r)
+			if cost < best_cost:
+				best_cost = cost
+				best = r.position
+	return best
+
+func _hidden_weight(r: Rect2) -> float:
+	var sum := 0.0
+	var cell_px := PuzzleGrid.CELL_SIZE * zoom
+	for y in data.rows:
+		for x in data.cols:
+			var cell := Vector2i(x, y)
+			var box := Rect2(cell_screen(cell) - Vector2(cell_px, cell_px) * 0.5, Vector2(cell_px, cell_px))
+			var part := box.intersection(r)
+			if part.get_area() <= 0.0:
+				continue
+			var w := 1.0
+			var ch := data.at(cell)
+			if ch == "#":
+				w = 0.1
+			elif ch != "." and ch != " ":
+				w = 4.0
+			if cell == data.exit_cell or cell == data.demo_cell:
+				w = 40.0
+			if state.statues.has(cell) or state.wet.has(cell):
+				w = 40.0
+			var d := cell - state.player
+			if maxi(absi(d.x), absi(d.y)) <= 1:
+				w += 1000.0 if d == Vector2i.ZERO else 25.0
+			sum += w * part.get_area() / box.get_area()
+	return sum
+
 func _toggle_notes() -> void:
 	if hud.notes_visible():
 		hud.hide_notes()
@@ -508,7 +563,9 @@ func undo() -> void:
 
 ## Vom Animator nach der Todesanimation: nur der aktuelle Raum beginnt neu.
 func on_death() -> void:
+	fx.keep_death = true
 	_reset_room()
+	fx.keep_death = false
 	# Das erste Auflösen überhaupt: Die Karte „Das letzte Stück“ kommt noch
 	# einmal, egal in welchem Raum (Regie zu Runde 6, Phase 1).
 	if anim.last_death == "dissolve" and not GameState.note_seen(DISSOLVED_FLAG):
