@@ -90,6 +90,9 @@ func _add(tex: Texture2D, fit: String, scale_f: float, factor: float, inside := 
 	return l
 
 func _resize() -> void:
+	# Das Signal kann beim Szenenwechsel nach dem Entfernen noch kommen.
+	if not is_inside_tree():
+		return
 	for l: Layer in [back, middle, boss, front]:
 		if l != null:
 			l.view = get_viewport().get_visible_rect().size

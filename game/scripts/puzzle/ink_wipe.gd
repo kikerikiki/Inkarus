@@ -13,13 +13,20 @@ const FADE_TIME := 0.18
 const INK := Color(0.078, 0.078, 0.086)
 
 var _rect := ColorRect.new()
+## Bleibt zwischen den Leveln geladen: Das Laden kostete sonst bei jedem
+## Level-Start Zeit, und der erste Zug kam ein Bild später.
+static var _shader: Shader
+static var _map: Texture2D
 var _mat := ShaderMaterial.new()
 var _reveal: Tween
 
 func _ready() -> void:
 	layer = 60   # über dem HUD, unter SceneFade (100)
-	_mat.shader = load("res://shaders/ink_wipe.gdshader")
-	_mat.set_shader_parameter("map", load(UiKit.EFFECT_TEX + "wisch_karte.png"))
+	if _map == null:
+		_shader = load("res://shaders/ink_wipe.gdshader")
+		_map = load(UiKit.EFFECT_TEX + "wisch_karte.png")
+	_mat.shader = _shader
+	_mat.set_shader_parameter("map", _map)
 	_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rect.visible = false
