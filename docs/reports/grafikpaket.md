@@ -95,7 +95,7 @@ Elf große Ebenen kosten je 3,6 MB. Geladen ist immer nur die aktuelle Welt.
 
 ## Offen
 
-1. **Stempel (130) und Leuchtstift (160) sind unerreichbar:** Es gibt 117 Sterne. Vorschlag 110 und 117.
+1. **Erledigt:** Stempel (130) und Leuchtstift (160) waren mit 117 Sternen unerreichbar, jetzt 110 und 117.
 2. „Das letzte Stück“ hat keine Zeichnung. Die Skin-Auswahl heißt noch „Farben“.
 3. **Alt geblieben:** Hintergrund von Einstellungen und Skin-Auswahl, Bildfolge und Abspann,
    Feedback-Menü. In der Skin-Auswahl liegt „Leuchtstift“ auf der dunklen Schraffur; auf der
