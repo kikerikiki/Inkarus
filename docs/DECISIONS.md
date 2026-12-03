@@ -529,3 +529,44 @@ Wiederholung gewesen; der Zielwert ist deshalb verfehlt, nicht erschummelt.
 - **"Bewegung reduzieren"** ist eine neue Einstellung (`reduce_motion`): kein
   Kamerastoß, keine Parallaxe, kein Atmen der Knöpfe, keine Lichtpunkte, das
   Leuchten des Schriftzugs steht auf mittlerer Stärke.
+
+## Origami und Tuschebild, Lauf A, A0: Welt 3 „Schreibtisch“ geparkt
+
+Auftrag `auftraege/origami_tusche/PLAN.md`, Teil 6.
+
+- **Ort.** Alles der alten Welt 3 liegt unter
+  `game/levels/_parked/schreibtisch/`: die 13 Manifeste, `rooms/` (41 Räume),
+  `plans/w03.txt`, der Katalog `LEVELS.md` und unter `theme/` das Welt-Thema
+  `world_3.tres` mit Hintergrund, Vordergrund, Wandkachel, Boss-Ebene (Lampe)
+  und Weltkartenbild. Nichts ist gelöscht. Der Ordner hat dieselbe Form wie
+  `game/levels`, darum lesen ihn die Werkzeuge ohne Sonderweg
+  (`levels.parked_manifests()`).
+- **Nicht im Export.** `levels/_parked/*` steht im `exclude_filter` aller drei
+  Presets (`export_presets.example.cfg`, `.ci.cfg`, lokales `export_presets.cfg`).
+- **Der Code der alten Mechaniken bleibt** (nass, Lampe, Presse, Kaffeefleck,
+  dünnes Papier, Zahnlücke), ebenso ihre Erklärkarten in `notes.json`.
+- **Die geparkten Räume laufen weiter:** `tools/dev/parked_replay.gd` (spielt
+  jede gespeicherte Lösung aus `tools/dev/solutions_parked.json` durch die
+  echten Regeln und lädt das geparkte Thema) und
+  `python tools/solver/verify_all.py --parked`. Beides blockiert nichts.
+  `export_solutions.py` schreibt beide Lösungsdateien.
+- **Spielstand Version 3.** Version 2 wird migriert (`GameState._migrate_v2`):
+  Einträge `w03_*` (Sterne, Fetzen, laufender Durchgang), der geheime Ausgang
+  von Welt 3, die Bildfolge `finale` und die Erklärkarten, die es nur in der
+  alten Welt 3 gab (nass, lampe, papier, presse, kaffee, zahnluecke,
+  dauernass, nassplatte), verfallen. Welt 1 und 2 bleiben unverändert. Der
+  gewählte Skin bleibt, wenn die Sterne noch reichen, sonst Tusche.
+  Getestet in `smoke_test`.
+- **Die Fetzen-Texte der alten Welt 3** stehen in `story.json` unverändert
+  unter dem Schlüssel `geparkt_schreibtisch` statt `3` (in `scraps` und
+  `order`). Sonst hätten die neuen Level von Welt 3 die Schreibtisch-Texte
+  gezeigt. Kein Wort ist geändert.
+- **Das Finale gehört zur LETZTEN Welt** (`LevelCatalog.is_finale`): die
+  Inszenierung „Das letzte Stück“, die Bildfolge `finale`, der Abspann, der
+  goldene Rand der Spur des Ersten und in `check_rooms` die Regeln A2 bis A4.
+  Solange die letzte Welt kein Abschlusslevel hat, spielt nichts davon; nach
+  Welt 2 kommt `welt2` und dann die Weltkarte, kein Abspann.
+- **Unvollständige Welten** sind in `check_rooms` und `check_challenge` ein
+  Hinweis („Welt N unvollstaendig“), kein Fehler, aber nur für die Welten in
+  `levels.WORLDS_IN_PROGRESS`. Welt 1 und 2 werden ohne Abstriche geprüft,
+  `--partial` wird dafür nicht gebraucht.

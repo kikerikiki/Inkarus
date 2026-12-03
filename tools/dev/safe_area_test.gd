@@ -143,11 +143,15 @@ func _case(view: Vector2) -> void:
 	check(not last.intersects(rect_of(back)), "Das Listenende liegt frei vom Knopf Zurück")
 
 	# --- Levelkarte aller Welten, Notizen, Abspann
-	for w in [1, 2, 3]:
+	var catalog: GDScript = load("res://scripts/puzzle/level_catalog.gd")
+	for w in range(1, catalog.WORLD_COUNT + 1):
+		if catalog.ids_for_world(w).is_empty():
+			continue  # Welt im Bau, noch ohne Level: keine Levelkarte
 		gs.map_pos = {"world": w}
-		for id: String in load("res://scripts/puzzle/level_catalog.gd").path_ids(w):
+		for id: String in catalog.path_ids(w):
 			gs.progress[id] = {"done": true, "thrifty": true, "drop": false}
 		await go("res://scenes/ui/world_map.tscn")
+		check(current_scene.world == w and not current_scene.overview, "Levelkarte %d öffnet" % w)
 		var map: Node = current_scene
 		map.hint.text = "Erst das Level davor schaffen."
 		await screen("Levelkarte %d" % w, map)
@@ -179,7 +183,7 @@ func _case(view: Vector2) -> void:
 	current_scene.hint.text = "Schaffe erst das Abschlusslevel von Welt 1."
 	await screen("Weltkarte", current_scene)
 	var wc: Control = current_scene.world_canvas
-	for w in [1, 2, 3]:
+	for w in range(1, catalog.WORLD_COUNT + 1):
 		var c: Vector2 = wc.get_global_transform_with_canvas() * wc.center_of(w)
 		inside(Rect2(c - Vector2(110, 110), Vector2(220, 220)), "Welt %d" % w)
 		check(c.y + 210.0 < rect_of(current_scene.hint).position.y + 1.0, "Der Name von Welt %d liegt über dem Hinweis" % w)
@@ -190,7 +194,8 @@ func _case(view: Vector2) -> void:
 	await screen("Bildfolge", current_scene)
 
 	# --- Level: HUD, Erklärkarten, Pause, Notizen, Levelende, Feedback
-	for id in ["w01_01", "w03_12"]:
+	# ein normales Level und ein Abschlusslevel (früher w03_12; das ist geparkt)
+	for id in ["w01_01", "w02_12"]:
 		load("res://scripts/puzzle/puzzle_level.gd").set("next_level_path", "res://levels/%s.level" % id)
 		await go("res://scenes/puzzle/puzzle_level.tscn", 0.9)
 		var lv: Node = current_scene

@@ -74,6 +74,8 @@ TARGETS = {
     3: dict(min_states=300, median_states=450, deadly=1.0, rd2=1.0, traps=1.0,
             lost=2 / 3, dead_ends=0.25, par_at=3, par_count=1, ink_eq=1.0, length=(8, 16)),
 }
+# Welten, deren Zielwerte noch nicht von der Regie bestaetigt sind.
+PROVISIONAL: set = set()
 HAZARD_NOTES = {"pfuetze", "radierer", "spikes", "presse", "fresser", "sperrzone", "lichtfalle"}
 MAX_FIRST_MOVE_DEATHS = 2  # pro Welt: erster Zug, der sofort toetet
 MAX_STATES = 400_000
@@ -440,6 +442,16 @@ def main() -> int:
             print(f"{lid}: " + ("getroffen" if not miss else "VERFEHLT  " + "; ".join(miss)))
         bad = sum(1 for _l, miss in res if miss)
         print(f"{len(res)} Level geprueft, {bad} mit verfehlten Zielwerten")
+        # Welten im Bau: Die Zielwerte gelten fuer die Level, die es gibt; dass
+        # Level fehlen, ist ein Hinweis und kein Fehler.
+        manifests = levels.all_manifests(os.path.join(ROOT, "game", "levels"))
+        for w in range(1, getattr(levels, "WORLD_COUNT", 0) + 1):  # --root: alter Stand ohne
+            if levels.world_complete(manifests, w):
+                continue
+            have = sum(1 for m in manifests if not m.error and m.world == w)
+            word = "HINWEIS" if w in levels.WORLDS_IN_PROGRESS else "FEHLER"
+            print(f"{word} Welt {w} unvollstaendig: {have} von {levels.LEVELS_PER_WORLD} Level"
+                  + (", Zielwerte vorlaeufig" if w in PROVISIONAL else ""))
     summ = summary(rows)
     print()
     keys = [k for k in summ[0] if k != "world"]

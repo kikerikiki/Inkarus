@@ -1,8 +1,9 @@
 extends SceneTree
 
 ## Bildschirmfotos der ersten Räume ausgewählter Level (nur mit Fenster):
-##   godot --path game --script res://../tools/dev/room_shot.gd -- w03_03 w03_05
+##   godot --path game --script res://../tools/dev/room_shot.gd -- w02_03 w02_05
 ## Ergebnis: build/shots/room_<level>.png
+## Level einer geparkten Welt mit Ordner: -- _parked/schreibtisch/w03_03
 
 func _init() -> void:
 	_run()
@@ -21,6 +22,6 @@ func _run() -> void:
 		change_scene_to_file("res://scenes/puzzle/puzzle_level.tscn")
 		await create_timer(1.6).timeout
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png("res://../build/shots/room_%s.png" % id)
+		root.get_texture().get_image().save_png("res://../build/shots/room_%s.png" % id.get_file())
 		print("Bild: room_", id)
 	quit(0)

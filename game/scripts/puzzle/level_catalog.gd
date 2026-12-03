@@ -49,7 +49,12 @@ static func worlds() -> PackedInt32Array:
 	return out
 
 ## Alle Welten des Spiels, auch solche ohne fertige Level (Karte zeigt sie
-## gesperrt). Reihenfolge = Spielreihenfolge.
+## gesperrt). Reihenfolge = Spielreihenfolge. Gespiegelt in
+## tools/solver/levels.py (WORLD_COUNT).
+##
+## Eine Welt darf unvollständig sein, solange sie im Bau ist: Lücken in den
+## Levelnummern, noch kein Abschlusslevel, gar kein Level. Alles hier rechnet
+## deshalb mit den Leveln, die es GIBT (path_ids), nie mit festen Nummern.
 const WORLD_COUNT := 3
 const BOSS_NUMBER := 12
 const BONUS_NUMBER := 13
@@ -88,12 +93,38 @@ static func path_ids(world: int) -> PackedStringArray:
 			out.append(id)
 	return out
 
-## Welt 1 ist offen; jede weitere öffnet nach dem Abschlusslevel der vorigen.
+## Die letzte Welt: Ihr Abschlusslevel ist das Finale des Spiels.
+static func is_finale(id: String) -> bool:
+	return world_of(id) == WORLD_COUNT and type_of(id) == "boss"
+
+## Ist die Welt "durch"? Mit Abschlusslevel: wenn es geschafft ist. Eine Welt
+## im Bau ohne Abschlusslevel ist durch, wenn jedes Level des Hauptpfads
+## geschafft ist, das es gibt; eine Welt ganz ohne Level hält niemanden auf.
+static func world_done(world: int) -> bool:
+	var boss := boss_of(world)
+	if boss != "":
+		return GameState.is_solved(boss)
+	for id in path_ids(world):
+		if not GameState.is_solved(id):
+			return false
+	return true
+
+## Die erste Welt vor `world`, die noch nicht durch ist (0 = keine): Sie
+## sperrt `world`.
+static func blocking_world(world: int) -> int:
+	for w in range(1, world):
+		if not world_done(w):
+			return w
+	return 0
+
+## Welt 1 ist offen; jede weitere öffnet, wenn alle Welten davor durch sind
+## (siehe world_done). So bleibt die Reihenfolge auch über eine Welt im Bau
+## hinweg erhalten: Nach dem Abschlusslevel von Welt 2 kommen die Level der
+## nächsten Welt, die welche hat, in ihrer Reihenfolge.
 static func world_unlocked(world: int) -> bool:
 	if world <= 1:
 		return true
-	var boss := boss_of(world - 1)
-	return boss != "" and GameState.is_solved(boss) and not ids_for_world(world).is_empty()
+	return not ids_for_world(world).is_empty() and blocking_world(world) == 0
 
 ## Nächstes Level auf dem Hauptpfad derselben Welt, "" nach dem Abschlusslevel.
 static func next_id(id: String) -> String:
@@ -103,7 +134,8 @@ static func next_id(id: String) -> String:
 		return ""
 	return ids[i + 1]
 
-## Hauptpfad linear: Level 1 ist frei, danach jeweils nach dem vorigen. Das
+## Hauptpfad linear: Das erste Level, das es gibt, ist frei, danach jeweils
+## nach dem vorigen vorhandenen (Lücken in den Nummern zählen nicht). Das
 ## Bonuslevel öffnet der geheime Ausgang der Welt.
 static func is_unlocked(id: String) -> bool:
 	var world := world_of(id)

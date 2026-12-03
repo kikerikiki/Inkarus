@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dvq20ilsn2jex"
-path="res://.godot/imported/welt_3.png-ec8f3c949532926c51867c16bcfb3c9f.ctex"
+path="res://.godot/imported/welt_3.png-ecc9af2b71871456998812d7767fa86b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/map/welt_3.png"
-dest_files=["res://.godot/imported/welt_3.png-ec8f3c949532926c51867c16bcfb3c9f.ctex"]
+source_file="res://levels/_parked/schreibtisch/theme/welt_3.png"
+dest_files=["res://.godot/imported/welt_3.png-ecc9af2b71871456998812d7767fa86b.ctex"]
 
 [params]
 

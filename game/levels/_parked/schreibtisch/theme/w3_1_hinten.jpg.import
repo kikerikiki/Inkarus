@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://djg354w0qr22p"
-path.bptc="res://.godot/imported/w3_1_hinten.jpg-386729d0232359dc25ae1d01dacb80c4.bptc.ctex"
-path.astc="res://.godot/imported/w3_1_hinten.jpg-386729d0232359dc25ae1d01dacb80c4.astc.ctex"
+path.bptc="res://.godot/imported/w3_1_hinten.jpg-4063be9adc67c8198f70dfa1cc1cd07d.bptc.ctex"
+path.astc="res://.godot/imported/w3_1_hinten.jpg-4063be9adc67c8198f70dfa1cc1cd07d.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://textures/worlds/w3_1_hinten.jpg"
-dest_files=["res://.godot/imported/w3_1_hinten.jpg-386729d0232359dc25ae1d01dacb80c4.bptc.ctex", "res://.godot/imported/w3_1_hinten.jpg-386729d0232359dc25ae1d01dacb80c4.astc.ctex"]
+source_file="res://levels/_parked/schreibtisch/theme/w3_1_hinten.jpg"
+dest_files=["res://.godot/imported/w3_1_hinten.jpg-4063be9adc67c8198f70dfa1cc1cd07d.bptc.ctex", "res://.godot/imported/w3_1_hinten.jpg-4063be9adc67c8198f70dfa1cc1cd07d.astc.ctex"]
 
 [params]
 

@@ -27,6 +27,12 @@ static func _load() -> void:
 	if typeof(parsed) == TYPE_DICTIONARY:
 		_data = parsed
 
+## Hat die Welt dieses Levels schon Fetzen-Texte? Eine Welt im Bau hat noch
+## keine: Ihre Level haben den Tropfen (dritter Stern), aber keinen Fetzen,
+## und zählen in keiner Fetzen-Summe mit.
+static func has_scrap(level_id: String) -> bool:
+	return scrap_text(level_id) != ""
+
 ## Nummer des Textes (1..13), der in diesem Level liegt.
 static func scrap_number(level_id: String) -> int:
 	_load()
@@ -54,7 +60,8 @@ static func scrap_found(level_id: String) -> bool:
 static func levels_in_text_order(world: int) -> Array[String]:
 	var by_number: Dictionary = {}
 	for id in LevelCatalog.ids_for_world(world):
-		by_number[scrap_number(id)] = id
+		if has_scrap(id):
+			by_number[scrap_number(id)] = id
 	var out: Array[String] = []
 	var keys := by_number.keys()
 	keys.sort()
@@ -66,14 +73,16 @@ static func found_count() -> int:
 	var n := 0
 	for w in range(1, LevelCatalog.WORLD_COUNT + 1):
 		for id in LevelCatalog.ids_for_world(w):
-			if scrap_found(id):
+			if has_scrap(id) and scrap_found(id):
 				n += 1
 	return n
 
 static func total_count() -> int:
 	var n := 0
 	for w in range(1, LevelCatalog.WORLD_COUNT + 1):
-		n += LevelCatalog.ids_for_world(w).size()
+		for id in LevelCatalog.ids_for_world(w):
+			if has_scrap(id):
+				n += 1
 	return n
 
 static func frames(sequence: String) -> Array:
@@ -86,12 +95,13 @@ static func seen(sequence: String) -> bool:
 static func mark_seen(sequence: String) -> void:
 	GameState.mark_note("seq:" + sequence)
 
-## Bildfolge, die nach dem ersten Abschluss dieses Abschlusslevels kommt.
+## Bildfolge, die nach dem ersten Abschluss dieses Abschlusslevels kommt:
+## `welt<N>` nach Welt N, `finale` nach dem Abschlusslevel der LETZTEN Welt.
+## Gibt es die Folge (noch) nicht, kommt nichts.
 static func sequence_after(level_id: String) -> String:
 	if LevelCatalog.type_of(level_id) != "boss":
 		return ""
-	match LevelCatalog.world_of(level_id):
-		1: return "welt1"
-		2: return "welt2"
-		3: return "finale"
-	return ""
+	var name := "welt%d" % LevelCatalog.world_of(level_id)
+	if LevelCatalog.is_finale(level_id):
+		name = "finale"
+	return name if SEQUENCES.has(name) and not frames(name).is_empty() else ""

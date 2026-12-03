@@ -2,7 +2,7 @@ extends SceneTree
 
 ## Bildfolge der Kletter-Animation (Runde 5, F3), nur mit Fenster:
 ##   godot --path game --script res://../tools/dev/climb_shot.gd
-## Spielt in w03_01 Raum 1: eine Stufe an der WAND hinauf, dann ein Echo
+## Spielt in w03_01 Raum 1 der geparkten Welt „Schreibtisch“ (nasse Echos): eine Stufe an der WAND hinauf, dann ein Echo
 ## werfen, warten, und am ECHO hinauf. Jede Bewegung wird in Einzelbildern
 ## festgehalten und zu einem Streifen zusammengesetzt:
 ##   build/shots/climb_wall.png, build/shots/climb_echo.png
@@ -45,7 +45,7 @@ func _run() -> void:
 	gs.notes = {}
 	root.size = Vector2i(360, 800)
 	var level_script: GDScript = load("res://scripts/puzzle/puzzle_level.gd")
-	level_script.next_level_path = "res://levels/w03_01.level"
+	level_script.next_level_path = "res://levels/_parked/schreibtisch/w03_01.level"
 	change_scene_to_file("res://scenes/puzzle/puzzle_level.tscn")
 	await create_timer(1.2).timeout
 	var scene: Node = current_scene

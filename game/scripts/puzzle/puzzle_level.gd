@@ -847,7 +847,9 @@ func _update_tremble() -> void:
 		stop_tremble()
 
 func is_final_room() -> bool:
-	return manifest != null and manifest.type == "boss" 		and LevelCatalog.world_of(manifest.id) == LevelCatalog.WORLD_COUNT 		and room_index == rooms.size() - 1
+	# Der letzte Raum des Abschlusslevels der LETZTEN Welt („Das letzte Stück“).
+	return (manifest != null and LevelCatalog.is_finale(manifest.id)
+		and room_index == rooms.size() - 1)
 
 ## Vom Ink-Signal getrieben (Pillar: Budget am Player selbst — er wird blasser
 ## und leicht schmaler, je mehr von ihm in der Welt steckt). Die Mini-Inkbar

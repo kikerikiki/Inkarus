@@ -528,14 +528,18 @@ static func draw_glow(ci: CanvasItem, c: Vector2, radius: float, strength: float
 
 ## Abschlussmoment einer Welt: einmal, direkt nachdem das Abschlusslevel zum
 ## ersten Mal geschafft ist. Seit Runde 5 erzählt das eine Bildfolge
-## (`welt1`, `welt2`, `finale`); nach dem Finale folgt der Abspann.
+## (`welt1`, `welt2`, ..., `finale`); nach dem Finale, dem Abschlusslevel der
+## letzten Welt, folgt der Abspann. Eine Welt, deren Folge es noch nicht gibt,
+## endet still.
 func _show_world_done(w: int) -> void:
 	if has_node("WorldDone"):
 		return
 	var id := LevelCatalog.boss_of(w)
 	var name := Story.sequence_after(id)
-	var last := w >= LevelCatalog.WORLD_COUNT 		or LevelCatalog.ids_for_world(w + 1).is_empty()
+	var last := LevelCatalog.is_finale(id)
 	if name == "":
+		if last:
+			_show_credits()
 		return
 	SoundBank.play("world_done")
 	var seq := StorySequence.play(self, name)
@@ -569,17 +573,20 @@ func _show_credits() -> void:
 		SafeArea.fit([col], SafeArea.push(SafeArea.view_of(col), Vector4(120, 120, 60, 60))))
 	var total := 0
 	var bonus_open := 0
+	var bonus_all := 0      # gezählt wird, was es gibt
 	for w in range(1, LevelCatalog.WORLD_COUNT + 1):
 		total += LevelCatalog.ids_for_world(w).size() * 3
-		if GameState.has_secret(w):
-			bonus_open += 1
+		if LevelCatalog.bonus_of(w) != "":
+			bonus_all += 1
+			if GameState.has_secret(w):
+				bonus_open += 1
 	var scraps := Story.found_count()
 	var all_scraps := Story.total_count()
 	var missing := PackedStringArray()
 	if scraps < all_scraps:
 		missing.append("%d Fetzen der Seite fehlen noch." % (all_scraps - scraps))
-	if bonus_open < LevelCatalog.WORLD_COUNT:
-		missing.append("%d geheime Ausgänge sind unentdeckt." % (LevelCatalog.WORLD_COUNT - bonus_open))
+	if bonus_open < bonus_all:
+		missing.append("%d geheime Ausgänge sind unentdeckt." % (bonus_all - bonus_open))
 	if GameState.total_stars() < total:
 		missing.append("%d Sterne sind noch offen." % (total - GameState.total_stars()))
 	if missing.is_empty():
@@ -663,7 +670,9 @@ func _on_world_tapped(w: int) -> void:
 		SoundBank.play("reject")
 		return
 	if not LevelCatalog.world_unlocked(w):
-		hint.text = "Schaffe erst das Abschlusslevel von Welt %d." % (w - 1)
+		var block := LevelCatalog.blocking_world(w)
+		var what := "das Abschlusslevel" if LevelCatalog.boss_of(block) != "" else "alle Level"
+		hint.text = "Schaffe erst %s von Welt %d." % [what, block]
 		SoundBank.play("reject")
 		return
 	if w == world:
@@ -1057,7 +1066,7 @@ class OverviewCanvas:
 			if not built:
 				sub = "noch nicht gebaut"
 			elif not open:
-				sub = "nach Abschluss von Welt %d" % (w - 1)
+				sub = "nach Abschluss von Welt %d" % LevelCatalog.blocking_world(w)
 			else:
 				var stars := WorldInfo.stars_of(w)
 				sub = "%d von %d Sternen" % [stars.x, stars.y]
@@ -1091,8 +1100,11 @@ void fragment() {
 			WorldMap.draw_glow(self, at, 110.0 + 200.0 * t, 0.18 + 0.36 * t)
 
 	## Weltbild als eigener Knoten (hält seine Textur, kann grau sein), unter
-	## Weg und Schrift. Nur die Weltkarte lädt die drei Bilder.
+	## Weg und Schrift. Nur die Weltkarte lädt die Bilder. Eine Welt ohne Bild
+	## (im Bau) bleibt leer.
 	func _picture(w: int, open: bool) -> void:
+		if not ResourceLoader.exists(MAP_TEX + "welt_%d.png" % w):
+			return
 		var r: TextureRect = _pictures.get(w)
 		if r == null:
 			r = UiKit.picture(load(MAP_TEX + "welt_%d.png" % w) as Texture2D, WORLD_PX)

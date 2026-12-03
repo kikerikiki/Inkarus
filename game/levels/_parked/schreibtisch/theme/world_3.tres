@@ -1,16 +1,16 @@
 [gd_resource type="Resource" script_class="WorldTheme" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/puzzle/world_theme.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://textures/worlds/w3_1_hinten.jpg" id="2_bg"]
-[ext_resource type="Texture2D" path="res://textures/worlds/w3_3_vorne_schatten.png" id="4_front"]
-[ext_resource type="Texture2D" path="res://textures/walls/w3_holz_voll.png" id="5_wall"]
+[ext_resource type="Texture2D" path="res://levels/_parked/schreibtisch/theme/w3_1_hinten.jpg" id="2_bg"]
+[ext_resource type="Texture2D" path="res://levels/_parked/schreibtisch/theme/w3_3_vorne_schatten.png" id="4_front"]
+[ext_resource type="Texture2D" path="res://levels/_parked/schreibtisch/theme/w3_holz_voll.png" id="5_wall"]
 
 [resource]
 script = ExtResource("1_script")
 background = ExtResource("2_bg")
 background_modulate = Color(1, 1, 1, 1)
 layer_front = ExtResource("4_front")
-boss_layer = "res://textures/worlds/boss_w3_lampe.png"
+boss_layer = "res://levels/_parked/schreibtisch/theme/boss_w3_lampe.png"
 boss_breathes = true
 field_sheet = Color(0.972, 0.952, 0.905, 1)
 map_sheet = true

@@ -630,28 +630,59 @@ func _pass() -> void:
 		"Danach steht der Bonusknoten da, die Risskante ist weg")
 	await snap("map_bonus")
 
-	# --- Finale: Bildfolge, dann Abspann
-	for wld in [2, 3]:
-		for id2: String in catalog.path_ids(wld):
-			if id2 != catalog.boss_of(3):
-				gs.complete_level(id2, false, false)
-	var last_boss: String = catalog.boss_of(3)
-	var before3: Array = gs.star_flags(last_boss)
-	gs.complete_level(last_boss, false, false)
-	map_script.pending_result = {"id": last_boss, "before": before3}
+	# --- Ende von Welt 2: Bildfolge welt2, danach die Weltkarte, KEIN Abspann
+	# (das Finale ist das Abschlusslevel der letzten Welt)
+	for id2: String in catalog.path_ids(2):
+		if id2 != catalog.boss_of(2):
+			gs.complete_level(id2, false, false)
+	var boss2: String = catalog.boss_of(2)
+	var before2: Array = gs.star_flags(boss2)
+	gs.complete_level(boss2, false, false)
+	map_script.pending_result = {"id": boss2, "before": before2}
 	change_scene_to_file("res://scenes/ui/world_map.tscn")
 	await wait(3.4)
 	map = current_scene
-	var fin: Node = map.get_node_or_null("WorldDone")
-	check(fin != null and fin.sequence == "finale", "Nach dem Finale startet die Bildfolge finale")
-	if fin != null:
-		await wait(0.5)
-		await snap("story_finale")
-		await press(fin.find_child("Skip", true, false), "Finale überspringen")
+	var w2done: Node = map.get_node_or_null("WorldDone")
+	check(w2done != null and w2done.sequence == "welt2", "Nach dem Abschlusslevel von Welt 2 startet die Bildfolge welt2")
+	if w2done != null:
+		await press(w2done.find_child("Skip", true, false), "welt2 überspringen")
 		await wait(1.2)
-		check(map.get_node_or_null("Credits") != null, "Danach kommt der Abspann")
-		await snap("credits")
-		var okb: Control = map.find_child("CreditsOk", true, false)
-		if okb != null:
-			await press(okb, "Abspann schließen")
-			await wait(0.3)
+		check(map.get_node_or_null("Credits") == null and map.overview,
+			"Danach kommt die Weltkarte, kein Abspann")
+
+	# --- Finale: Bildfolge, dann Abspann. Solange die letzte Welt noch kein
+	# Abschlusslevel hat (Lauf A), spielt nichts; der Abspann wird dann direkt
+	# geöffnet, damit er geprüft bleibt.
+	var last_world: int = catalog.WORLD_COUNT
+	var last_boss: String = catalog.boss_of(last_world)
+	if last_boss != "":
+		for wld in range(3, last_world + 1):
+			for id2: String in catalog.path_ids(wld):
+				if id2 != last_boss:
+					gs.complete_level(id2, false, false)
+		var before3: Array = gs.star_flags(last_boss)
+		gs.complete_level(last_boss, false, false)
+		map_script.pending_result = {"id": last_boss, "before": before3}
+		change_scene_to_file("res://scenes/ui/world_map.tscn")
+		await wait(3.4)
+		map = current_scene
+		var fin: Node = map.get_node_or_null("WorldDone")
+		check(fin != null and fin.sequence == "finale", "Nach dem Finale startet die Bildfolge finale")
+		if fin != null:
+			await wait(0.5)
+			await snap("story_finale")
+			await press(fin.find_child("Skip", true, false), "Finale überspringen")
+			await wait(1.2)
+	else:
+		check(not story_cls.seen("finale"), "Ohne Abschlusslevel der letzten Welt (%d) spielt kein Finale" % last_world)
+		change_scene_to_file("res://scenes/ui/world_map.tscn")
+		await wait(0.5)
+		map = current_scene
+		map._show_credits()
+		await wait(0.9)
+	check(map.get_node_or_null("Credits") != null, "Danach kommt der Abspann")
+	await snap("credits")
+	var okb: Control = map.find_child("CreditsOk", true, false)
+	if okb != null:
+		await press(okb, "Abspann schließen")
+		await wait(0.3)

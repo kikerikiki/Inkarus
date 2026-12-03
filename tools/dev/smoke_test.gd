@@ -149,6 +149,70 @@ func _init() -> void:
 	f = null
 	gs._load()
 	check(gs.progress.is_empty() and gs.total_stars() == 0, "alter Spielstand wird verworfen")
+	# Spielstand Version 2 (drei Welten) wird migriert: Die alte Welt 3 ist
+	# geparkt. Ihr Fortschritt, ihre Sterne und Fetzen, ihr laufender
+	# Durchgang, ihr geheimer Ausgang, ihre Bildfolge und ihre Erklärkarten
+	# verfallen; Welt 1 und 2 bleiben, wie sie waren.
+	var full := {"done": true, "thrifty": true, "drop": true, "room": 0, "run_thrifty": true, "run_drop": false}
+	var old_levels := {}
+	for n in range(1, 14):
+		old_levels["w01_%02d" % n] = full
+		old_levels["w03_%02d" % n] = full
+	old_levels["w02_01"] = {"done": true, "thrifty": false, "drop": true, "room": 0}
+	old_levels["w02_02"] = {"done": false, "room": 2, "run_thrifty": false, "run_drop": true}
+	old_levels["w03_13"] = {"done": false, "room": 1, "run_thrifty": true, "run_drop": true}
+	var v2 := {"version": 2, "levels": old_levels,
+		"secrets": {"1": true, "3": true},
+		"settings": {"haptics": false, "volume": 0.5, "skin": "nachtblau", "reduce_motion": true},
+		"notes": {"laufen": true, "platte": true, "nass": true, "lampe": true, "presse": true,
+			"seq:intro": true, "seq:welt1": true, "seq:welt2": true, "seq:finale": true},
+		"map": {"world": 3, "level": "w03_07"}}
+	f = FileAccess.open(gs.save_path, FileAccess.WRITE)
+	f.store_string(JSON.stringify(v2))
+	f = null
+	gs._load()
+	var lapsed := 0
+	for key: String in gs.progress:
+		if key.begins_with("w03"):
+			lapsed += 1
+	check(lapsed == 0 and gs.get_stars("w03_01") == 0 and gs.get_run("w03_13")["room"] == 0,
+		"v2: Fortschritt, Sterne und Durchgänge der alten Welt 3 verfallen")
+	check(gs.star_flags("w01_13") == [true, true, true] and gs.star_flags("w02_01") == [true, false, true],
+		"v2: Sterne und Fetzen von Welt 1 und 2 bleiben")
+	check(gs.total_stars() == 13 * 3 + 2, "v2: Gesamtsterne zählen nur noch Welt 1 und 2 (%d)" % gs.total_stars())
+	var kept_run: Dictionary = gs.get_run("w02_02")
+	check(kept_run["room"] == 2 and kept_run["thrifty"] == false and kept_run["drop"] == true,
+		"v2: ein laufender Durchgang in Welt 2 bleibt")
+	check(gs.has_secret(1) and not gs.has_secret(3), "v2: geheimer Ausgang von Welt 1 bleibt, der der alten Welt 3 verfällt")
+	check(gs.note_seen("seq:welt2") and gs.note_seen("seq:intro") and not gs.note_seen("seq:finale"),
+		"v2: die Bildfolge der alten Welt 3 gilt nicht mehr als gesehen, die anderen schon")
+	check(gs.note_seen("platte") and not gs.note_seen("nass") and not gs.note_seen("lampe") and not gs.note_seen("presse"),
+		"v2: Erklärkarten nur der alten Welt 3 verfallen, die anderen bleiben")
+	check(gs.map_pos.is_empty(), "v2: Inkys Platz auf der Karte der alten Welt 3 ist vergessen")
+	check(gs.setting("skin") == "nachtblau" and gs.setting("haptics") == false
+		and is_equal_approx(float(gs.setting("volume")), 0.5) and gs.setting("reduce_motion") == true,
+		"v2: Einstellungen bleiben, der gewählte Skin auch (noch frei)")
+	var on_disk: Variant = JSON.parse_string(FileAccess.get_file_as_string(gs.save_path))
+	check(typeof(on_disk) == TYPE_DICTIONARY and int(on_disk["version"]) == gs.SAVE_VERSION
+		and not (on_disk["levels"] as Dictionary).has("w03_01"),
+		"v2: die Datei ist nach dem Laden als Version %d gespeichert" % gs.SAVE_VERSION)
+	gs._load()
+	check(gs.total_stars() == 13 * 3 + 2 and gs.has_secret(1), "v2: zweites Laden ändert nichts mehr")
+	# Skin, für den die Sterne nach der Migration nicht mehr reichen: zurück auf Tusche
+	var few := {"version": 2, "levels": {"w01_01": full, "w03_01": full, "w03_02": full, "w03_03": full, "w03_04": full},
+		"settings": {"skin": "nachtblau"}}
+	f = FileAccess.open(gs.save_path, FileAccess.WRITE)
+	f.store_string(JSON.stringify(few))
+	f = null
+	gs._load()
+	check(gs.total_stars() == 3 and gs.setting("skin") == "schwarz",
+		"v2: ein Skin, der nur mit den Sternen der alten Welt 3 frei war, fällt auf Tusche zurück")
+	# Level einer Welt 3 in einem Spielstand der NEUEN Version sind die neuen und bleiben
+	f = FileAccess.open(gs.save_path, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"version": gs.SAVE_VERSION, "levels": {"w03_01": full}, "secrets": {"3": true}}))
+	f = null
+	gs._load()
+	check(gs.get_stars("w03_01") == 3 and gs.has_secret(3), "v3: Welt 3 im neuen Spielstand ist die neue und bleibt")
 	gs.complete_level("w01_01", true, true)
 	gs.wipe()
 	check(gs.get_stars("w01_01") == 0, "Wipe leert Fortschritt")

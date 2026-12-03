@@ -58,10 +58,19 @@ Tutorial und Form (Nachtrag Runde 4)
   S1  zwei Raeume hintereinander haben nicht dieselbe Silhouette
   S2  keine zwei Raeume einer Welt haben dieselbe Form
 
+Unvollstaendige Welten (Lauf A, vier Welten)
+  Die Welten in levels.WORLDS_IN_PROGRESS duerfen Luecken haben, solange sie
+  im Bau sind: W1, W2, die Kurvenregeln (W6, W6d, A1, A5) und die Regeln des
+  Finales (A2 bis A4, sie gelten dem Abschlusslevel der LETZTEN Welt) werden
+  fuer sie nicht erzwungen, sondern als "HINWEIS Welt N unvollstaendig"
+  gemeldet. Alle Regeln pro Raum und pro Level gelten dort trotzdem. Jede
+  andere Welt wird ohne Abstriche geprueft. Sobald eine Welt ihre 13 Level
+  hat, gelten fuer sie von selbst wieder alle Regeln.
+
 Aufruf: python tools/solver/check_rooms.py [--report] [--partial]
   --report   Tabelle aller Raeume
-  --partial  Welt-Vollstaendigkeit (W1, W2) und G3 nicht erzwingen — fuer
-             die Arbeit an einer unfertigen Welt. Nie fuer die Abnahme.
+  --partial  Welt-Vollstaendigkeit (W1, W2) und G3 fuer KEINE Welt erzwingen
+             — fuer die Arbeit an einer unfertigen Welt. Nie fuer die Abnahme.
 """
 
 from __future__ import annotations
@@ -167,6 +176,9 @@ def main() -> int:
     def warn(msg: str) -> None:
         warnings.append(msg)
 
+    # Hinweise zu Welten im Bau (levels.WORLDS_IN_PROGRESS): kein Fehler.
+    notes: list[str] = []
+
     import json
     import statistics
     challenge = {}
@@ -260,20 +272,28 @@ def main() -> int:
     rooms_lib.save_cache()
 
     solved = [x for x in rooms if not x[4]["error"] and x[4]["solvable"]]
-    worlds = sorted({m.world for m in manifests if not m.error})
+    worlds = sorted({m.world for m in manifests if not m.error}
+                    | set(range(1, levels.WORLD_COUNT + 1)))
     world_means = {}
+    building = set()   # Welten im Bau, die noch nicht alle 13 Level haben
     for w in worlds:
         wm = [m for m in manifests if not m.error and m.world == w]
         wr = [x for x in solved if x[0].world == w]
         kinds = Counter(m.type for m in wm)
-        if not partial:
+        if w in levels.WORLDS_IN_PROGRESS and not levels.world_complete(manifests, w):
+            building.add(w)
+            have_n = ", ".join(str(m.number) for m in wm) or "keine"
+            notes.append(f"Welt {w} unvollstaendig: {len(wm)} von {levels.LEVELS_PER_WORLD} "
+                         f"Level (Nummern: {have_n}), {len([x for x in rooms if x[0].world == w])} "
+                         "von 41 Raeumen. W1, W2, W6, A1 und A5 nicht erzwungen.")
+        if not partial and w not in building:
             if (kinds["normal"], kinds["boss"], kinds["bonus"]) != (11, 1, 1):
                 fail(f"Welt {w}: W1 {kinds['normal']} normale, {kinds['boss']} Abschluss-, "
                      f"{kinds['bonus']} Bonuslevel (verlangt 11, 1, 1)")
             if len([x for x in rooms if x[0].world == w]) != 41:
                 fail(f"Welt {w}: W1 {len([x for x in rooms if x[0].world == w])} Raeume (verlangt 41)")
         secrets = [x for x in wr if x[4]["has_secret"]]
-        if len(secrets) > 1 or (len(secrets) != 1 and not partial):
+        if len(secrets) > 1 or (len(secrets) != 1 and not partial and w not in building):
             fail(f"Welt {w}: W2 {len(secrets)} geheime Ausgaenge (genau einer verlangt)")
         for x in secrets:
             if x[0].type != "normal":
@@ -300,8 +320,10 @@ def main() -> int:
         if any(v is None for v in st_all):
             fail(f"Welt {w}: W6 challenge.json fehlt oder ist unvollstaendig "
                  "(erst tools/solver/check_challenge.py laufen lassen)")
-        else:
+        elif st_all and w not in building:
             world_means[w] = statistics.median(st_all)
+        if w in building:
+            continue  # die Kurve einer Welt mit Luecken sagt nichts
         thirds = []
         for lo, hi in ((1, 4), (5, 8), (9, 12)):
             vals = [v for n, v in level_score.items() if lo <= n <= hi]
@@ -404,7 +426,7 @@ def main() -> int:
             g = weight([x[1] for x in rs])
             if g is not None:
                 means[lid] = g
-        for w in sorted({k[0] for k in kind.values()}):
+        for w in sorted({k[0] for k in kind.values()} - building):
             ids = [lid for lid in means if kind[lid][0] == w]
             boss = [lid for lid in ids if kind[lid][1] == "boss"]
             bonus = [lid for lid in ids if kind[lid][1] == "bonus"]
@@ -421,9 +443,17 @@ def main() -> int:
                     if means[lid] >= means[bo]:
                         warn(f"A5 Bonuslevel {bo} (Gewicht {means[bo]:.0f}) liegt nicht ueber "
                              f"{lid} ({means[lid]:.0f})")
-        last = max({k[0] for k in kind.values()})
+        # Das Finale ist das Abschlusslevel der LETZTEN Welt des Spiels, nicht
+        # der letzten, die gerade Level hat.
+        last = levels.WORLD_COUNT
         finale = [lid for lid in means if kind[lid] == (last, "boss")]
-        if finale:
+        if not levels.world_complete(manifests, last):
+            if last in levels.WORLDS_IN_PROGRESS:
+                notes.append(f"Welt {last} unvollstaendig: Regeln des Finales (A2, A3, A4) "
+                             "nicht geprueft.")
+            else:
+                fail(f"Welt {last}: A2 das Finale fehlt")
+        elif finale:
             f = finale[0]
             for lid in means:
                 if lid != f and means[lid] >= means[f]:
@@ -532,10 +562,12 @@ def main() -> int:
 
     for p in warnings:
         print("WARN", p)
+    for p in notes:
+        print("HINWEIS", p)
     for p in problems:
         print("FAIL", p)
     print(f"{len(manifests)} Level, {len(rooms)} Raeume, {len(problems)} Fehler, "
-          f"{len(warnings)} Warnungen"
+          f"{len(warnings)} Warnungen, {len(notes)} Hinweise"
           + (" (PARTIAL: Vollstaendigkeit nicht geprueft)" if partial else ""))
     return 1 if problems else 0
 

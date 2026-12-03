@@ -1,5 +1,5 @@
 extends SceneTree
-## w03_13_01 im laufenden Spiel (Runde 6, Phase 5a, Punkt 5): Inky steht auf
+## w03_13_01 (geparkte Welt „Schreibtisch“) im laufenden Spiel (Runde 6, Phase 5a, Punkt 5): Inky steht auf
 ## der Platte unter dem Schacht und holt das Echo zurück, auf dem der Block
 ## liegt. Bildfolgen (Ausschnitt Schacht, Frame für Frame nebeneinander):
 ##   build/shots/5a/w03_13_01_saugen.png   das Zurückholen
@@ -53,7 +53,7 @@ func _run() -> void:
 	root.size = Vector2i(540, 960)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	var cls: GDScript = load("res://scripts/puzzle/puzzle_level.gd")
-	cls.next_level_path = "res://levels/rooms/w03_13_01.txt"
+	cls.next_level_path = "res://levels/_parked/schreibtisch/rooms/w03_13_01.txt"
 	change_scene_to_file("res://scenes/puzzle/puzzle_level.tscn")
 	await process_frame
 	await process_frame

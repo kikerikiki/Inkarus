@@ -6,7 +6,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 sys.path.insert(0, os.path.join(ROOT, "tools", "solver"))
 import levels
 rows = {r["id"]: r for r in json.load(open(os.path.join(ROOT, "tools", "solver", "challenge.json"), encoding="utf-8"))["rooms"]}
-for w in (1, 2, 3):
+for w in sorted({m.world for m in levels.all_manifests()}):
     out = [f"# Runde 6, Phase 4: Anhang, alle Räume von Welt {w}", "",
            "Zahlen aus `tools/solver/challenge.json` (Zustände ohne Tropfen). Lösung: `R`/`L` Schritt,",
            "`Tx,y` Wurf auf die Zelle, `Sx,y` Zurückholen. Zellen zählen ab 0, links oben.", ""]
@@ -19,7 +19,7 @@ for w in (1, 2, 3):
                 f"Sackgassen-Anteil Median {statistics.median(r['dead_ends'] for r in rs):.2f}.", ""]
         for i, rid in enumerate(m.room_ids):
             r, t = rows[rid], m.thoughts.get(rid, {})
-            lines = open(os.path.join(ROOT, "game", "levels", "rooms", rid + ".txt"), encoding="utf-8").read().splitlines()
+            lines = open(m.room_path(i), encoding="utf-8").read().splitlines()
             grid = [l for l in lines if not l.startswith("# ")]
             trap = ([l[2:] for l in lines if l.startswith("# trap:")] or ["kein trap"])[0]
             out += [f"### {rid}" + (" (Lehrraum)" if r.get("teaching") else ""), "", "```"] + grid + ["```", "",

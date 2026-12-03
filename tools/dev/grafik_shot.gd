@@ -41,6 +41,14 @@ func file(name: String, text: String) -> String:
 	f.close()
 	return p
 
+## Pfad eines Levels; was es im Spiel nicht mehr gibt, liegt in der
+## geparkten Welt.
+func level_path(id: String) -> String:
+	var path := "res://levels/%s.level" % id
+	if FileAccess.file_exists(path):
+		return path
+	return "res://levels/_parked/schreibtisch/%s.level" % id
+
 func _run() -> void:
 	await process_frame
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
@@ -50,19 +58,22 @@ func _run() -> void:
 	gs.settings["skin"] = "schwarz"
 	root.size = Vector2i(540, 1200)
 	cls = load("res://scripts/puzzle/puzzle_level.gd")
+	# Die w03-Level sind die der geparkten Welt „Schreibtisch“.
 	for r in [["w01_12", 0], ["w02_12", 0], ["w03_12", 4], ["w01_13", 2], ["w01_08", 1], ["w02_10", 2], ["w03_10", 2], ["w02_08", 2], ["w03_11", 2], ["w03_05", 1]]:
-		await level("res://levels/%s.level" % r[0], r[1])
+		await level(level_path(r[0]), r[1])
 		await snap("raum_%s_%d" % [r[0], r[1] + 1])
-	for w in range(1, 4):
+	for w in range(1, load("res://scripts/puzzle/level_catalog.gd").WORLD_COUNT + 1):
+		if not ResourceLoader.exists("res://themes/world_%d.tres" % w):
+			continue
 		for i in 2:
 			await level("res://levels/test_elements.level", i, w)
 			await snap("objekte_w%d_%d" % [w, i + 1])
 		await level(file("gefahren", DANGER), 0, w)
 		await snap("gefahren_w%d" % w)
-	await level(file("presse", PRESS), 0, 3)
+	await level(file("presse", PRESS), 0, 1)
 	await snap("presse")
 	for n in ["w01_05", "w02_04", "w03_05"]:
-		await level("res://levels/%s.level" % n, 0, 0, true)
+		await level(level_path(n), 0, 0, true)
 		await snap("karte_%s" % n)
 	var skins: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/skins.json"))["skins"]
 	# Nur fürs Bild: alle Skins frei (für zwei reichen selbst 117 Sterne nicht).

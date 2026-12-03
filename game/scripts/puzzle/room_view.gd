@@ -227,15 +227,15 @@ func _build_elements() -> void:
 	_build_runs(holder, run_cells)
 
 ## Der Erste als stumme Spur (Runde 5, E2): ab Welt 2, Level 4 liegt in
-## jedem dritten Level ein dunkler, trockener Fleck in Helmform, in Welt 3
-## mit goldenem Rand. Reine Dekoration mitten in einer Wandfläche (nie auf
+## jedem dritten Level ein dunkler, trockener Fleck in Helmform, in der
+## letzten Welt mit goldenem Rand. Reine Dekoration mitten in einer Wandfläche (nie auf
 ## oder neben einer Zelle, die man betreten kann), ohne Regel und ohne Solver.
 static func trace_level(level_id: String) -> bool:
 	var world := LevelCatalog.world_of(level_id)
 	var n := LevelCatalog.number_of(level_id)
 	if world == 2:
 		return n >= 4 and (n - 4) % 3 == 0
-	if world == 3:
+	if world >= 3:
 		return (n - 1) % 3 == 0
 	return false
 
@@ -262,7 +262,7 @@ func _build_trace() -> void:
 	if best.x < 0:
 		return
 	var mark := HelmetStain.new()
-	mark.gold_rim = LevelCatalog.world_of(scene.manifest.id) == 3
+	mark.gold_rim = LevelCatalog.world_of(scene.manifest.id) == LevelCatalog.WORLD_COUNT
 	mark.position = grid.cell_center(best)
 	mark.name = "FirstTrace"
 	add_child(mark)

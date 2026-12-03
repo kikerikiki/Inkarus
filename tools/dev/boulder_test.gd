@@ -201,7 +201,9 @@ func _run() -> void:
 	await snap("rahmen_gefuellt", Rect2i(0, 420, 720, 440))
 
 	# ---- C7: überall derselbe Streifen, ungefärbt
-	for world in [1, 2, 3]:
+	for world in range(1, load("res://scripts/puzzle/level_catalog.gd").WORLD_COUNT + 1):
+		if not ResourceLoader.exists("res://themes/world_%d.tres" % world):
+			continue  # Welt im Bau, noch ohne eigenes Thema
 		await load_path(file("########\n#S....E#\n##^^#.##\n#####.##"), world)
 		var n := 0
 		for s: Node in scene.current_room().find_children("*", "Node2D", true, false):

@@ -22,6 +22,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 LEVELS = os.path.join(ROOT, "game", "levels")
 ROOMS = os.path.join(LEVELS, "rooms")
 TYPES = ("normal", "boss", "bonus")
+# Geparkte Welten (Lauf A, A0): dieselbe Ordnerform wie game/levels (Manifeste,
+# rooms/, plans/), aber ausserhalb des Spiels und des Exports. Sie laufen nur
+# noch in `verify_all.py --parked` und tools/dev/parked_replay.gd.
+PARKED = os.path.join(LEVELS, "_parked")
+# Welten des Spiels (gespiegelt in level_catalog.gd, WORLD_COUNT) und die
+# Level einer vollstaendigen Welt: 11 normale, Abschluss, Bonus.
+WORLD_COUNT = 3
+LEVELS_PER_WORLD = 13
+# Welten im Bau: Fehlende Level sind dort ein Hinweis ("Welt N
+# unvollstaendig"), kein Fehler. Alle anderen Welten muessen vollstaendig sein.
+WORLDS_IN_PROGRESS = (3,)
 
 
 @dataclass
@@ -91,3 +102,22 @@ def all_manifests(levels_dir: str = LEVELS) -> list:
     """Alle Spiel-Level (w*.level) in Spielreihenfolge."""
     return [parse_manifest(p)
             for p in sorted(glob.glob(os.path.join(levels_dir, "w*.level")))]
+
+
+def parked_dirs() -> list:
+    """Ordner der geparkten Welten (game/levels/_parked/<name>)."""
+    return sorted(p for p in glob.glob(os.path.join(PARKED, "*")) if os.path.isdir(p))
+
+
+def parked_manifests() -> list:
+    """Alle Level aller geparkten Welten."""
+    out = []
+    for d in parked_dirs():
+        out += all_manifests(d)
+    return out
+
+
+def world_complete(manifests: list, world: int) -> bool:
+    """Hat die Welt ihre 11 normalen Level, ein Abschluss- und ein Bonuslevel?"""
+    kinds = [m.type for m in manifests if not m.error and m.world == world]
+    return (kinds.count("normal"), kinds.count("boss"), kinds.count("bonus")) == (11, 1, 1)

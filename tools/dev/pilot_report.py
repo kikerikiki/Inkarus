@@ -1,7 +1,7 @@
 """Schreibt den Anhang zum Pilot-Bericht (Runde 6, Phase 3): pro Raum Raster,
 Ideenzeile, Irrweg, Gedanke, Strafe, Kennzahlen und Loesung.
 Quelle: tools/solver/challenge.json (vorher check_challenge.py laufen lassen)
-und die Manifeste. Aufruf: python tools/dev/pilot_report.py w01_05 w02_06 w03_08"""
+und die Manifeste. Aufruf: python tools/dev/pilot_report.py w01_05 w02_06 w03_05"""
 import json, os, statistics, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 sys.path.insert(0, os.path.join(ROOT, "tools", "solver"))

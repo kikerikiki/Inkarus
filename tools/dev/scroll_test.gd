@@ -102,8 +102,17 @@ func _run() -> void:
 		return
 	await load_level("w01_04")
 	check(not is_scroll(), "Welt 1: Tintenwisch")
-	await load_level("w03_04")
-	check(not is_scroll(), "Welt 3: wie bisher")
+	# Welt 3 und 4 (im Bau) wechseln vorerst mit dem Tintenwisch: Es zählt das
+	# Welt-Thema, und nur das von Welt 2 trägt `scroll_wipe`.
+	var catalog: GDScript = load("res://scripts/puzzle/level_catalog.gd")
+	for w in range(1, catalog.WORLD_COUNT + 1):
+		var path := "res://themes/world_%d.tres" % w
+		if ResourceLoader.exists(path):
+			check((load(path) as WorldTheme).scroll_wipe == (w == 2), "Thema Welt %d: Schriftrolle nur in Welt 2" % w)
+		var first: PackedStringArray = catalog.ids_for_world(w)
+		if w >= 3 and not first.is_empty():
+			await load_level(first[0])
+			check(not is_scroll(), "Welt %d: Tintenwisch" % w)
 	for id in ["w02_12", "w02_13"]:
 		await load_level(id)
 		check(is_scroll(), "%s: Schriftrolle" % id)

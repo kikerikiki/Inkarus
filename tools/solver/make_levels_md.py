@@ -16,14 +16,16 @@ import rooms_lib  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "docs", "LEVELS.md")
-WORLDS = {1: "Notizbuch", 2: "Wüste", 3: "Schreibtisch"}
+WORLDS = {1: "Notizbuch", 2: "Wüste"}
+# Namen der Welten in den geparkten Ordnern (game/levels/_parked/<name>).
+PARKED_WORLDS = {"schreibtisch": {3: "Schreibtisch"}}
 TYPES = {"normal": "", "boss": " (Abschlusslevel)", "bonus": " (Bonuslevel)"}
 
 
-def main() -> int:
-    manifests = levels.all_manifests()
+def render(manifests: list, names: dict, head_note: str = "") -> tuple:
+    """Katalogtext fuer diese Manifeste. Rueckgabe: (Zeilen, Raumzahl)."""
     lines = [
-        "# Level-Katalog",
+        "# Level-Katalog" + head_note,
         "",
         "Erzeugt von `tools/solver/make_levels_md.py` aus den Manifesten und den",
         "Solver-Kennzahlen. Nicht von Hand ändern. Pro Raum: Ideenzeile, `par`",
@@ -36,7 +38,7 @@ def main() -> int:
         if m.world != world:
             world = m.world
             count = sum(len(x.room_ids) for x in manifests if x.world == world)
-            lines += [f"## Welt {world} — {WORLDS.get(world, '')}", "",
+            lines += [f"## Welt {world} — {names.get(world, '')}", "",
                       f"{sum(1 for x in manifests if x.world == world)} Level, {count} Räume.", ""]
         lines.append(f"### {m.id} — {m.name}{TYPES.get(m.type, '')}")
         lines.append("")
@@ -61,11 +63,35 @@ def main() -> int:
         lines.append(f"Tropfen: {drop_room}."
                      + (f" Geheimer Ausgang: Raum {secret_room}." if secret_room else ""))
         lines.append("")
-    rooms_lib.save_cache()
     lines.insert(5, f"Stand: {len(manifests)} Level, {total_rooms} Räume.")
-    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
+    return lines, total_rooms
+
+
+def write(path: str, lines: list) -> None:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines))
+
+
+def main() -> int:
+    manifests = levels.all_manifests()
+    lines, total_rooms = render(manifests, WORLDS)
+    missing = [w for w in range(1, levels.WORLD_COUNT + 1)
+               if not levels.world_complete(manifests, w)]
+    if missing:
+        lines.insert(6, "Im Bau (unvollständig): Welt "
+                     + ", ".join(str(w) for w in missing) + ".")
+    write(OUT, lines)
     print(f"{len(manifests)} Level, {total_rooms} Raeume -> {OUT}")
+    # Geparkte Welten: derselbe Katalog, neben ihren Leveln.
+    for folder in levels.parked_dirs():
+        name = os.path.basename(folder)
+        parked = levels.all_manifests(folder)
+        plines, prooms = render(parked, PARKED_WORLDS.get(name, {}),
+                                f" der geparkten Welt „{name}“")
+        out = os.path.join(folder, "LEVELS.md")
+        write(out, plines)
+        print(f"{len(parked)} Level, {prooms} Raeume -> {out}")
+    rooms_lib.save_cache()
     return 0
 
 

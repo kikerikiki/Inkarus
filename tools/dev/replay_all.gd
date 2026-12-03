@@ -14,6 +14,32 @@ const Rules := preload("res://scripts/puzzle/puzzle_rules.gd")
 
 var failures := 0
 
+## Woher die Lösungen kommen und welche Räume gespielt werden. parked_replay.gd
+## erbt von hier und spielt stattdessen die geparkten Welten.
+func _solutions_path() -> String:
+	return "res://../tools/dev/solutions.json"
+
+## Raum-ID -> Pfad für alle Räume, die gespielt werden.
+func _rooms() -> Dictionary:
+	var catalog_script: GDScript = load("res://scripts/puzzle/level_catalog.gd")
+	var rooms: Dictionary = {}
+	for id: String in catalog_script.all_ids():
+		_add_level(rooms, catalog_script.path_for(id))
+	return rooms
+
+func _add_level(rooms: Dictionary, path: String) -> void:
+	var manifest_script: GDScript = load("res://scripts/puzzle/level_manifest.gd")
+	var m = manifest_script.load_from_file(path)
+	if m.error != "":
+		_fail("%s: %s" % [m.id, m.error])
+		return
+	for i in m.room_ids.size():
+		rooms[m.room_ids[i]] = m.room_paths[i]
+
+## Zusätzliche Prüfungen nach dem Nachspielen.
+func _extra() -> void:
+	pass
+
 func _init() -> void:
 	_run()
 
@@ -36,18 +62,9 @@ func _play(data: PuzzleLevelData, actions: Array) -> PuzzleState:
 
 func _run() -> void:
 	await process_frame  # Autoloads müssen existieren, bevor der Katalog lädt.
-	var f := FileAccess.open("res://../tools/dev/solutions.json", FileAccess.READ)
+	var f := FileAccess.open(_solutions_path(), FileAccess.READ)
 	var solutions: Dictionary = JSON.parse_string(f.get_as_text())
-	var catalog_script: GDScript = load("res://scripts/puzzle/level_catalog.gd")
-	var manifest_script: GDScript = load("res://scripts/puzzle/level_manifest.gd")
-	var rooms: Dictionary = {}  # Raum-ID -> Pfad
-	for id: String in catalog_script.all_ids():
-		var m = manifest_script.load_from_file(catalog_script.path_for(id))
-		if m.error != "":
-			_fail("%s: %s" % [id, m.error])
-			continue
-		for i in m.room_ids.size():
-			rooms[m.room_ids[i]] = m.room_paths[i]
+	var rooms := _rooms()  # Raum-ID -> Pfad
 	for room_id: String in rooms:
 		if not solutions.has(room_id):
 			_fail("%s: Solver-Lösung fehlt" % room_id)
@@ -84,5 +101,6 @@ func _run() -> void:
 			var sx := _play(data, entry["secret_actions"])
 			if sx == null or not sx.won or sx.player != data.secret_cell:
 				_fail("%s: Lösung erreicht den geheimen Ausgang nicht" % room_id)
+	_extra()
 	print("== %d Räume gespielt, %d Fehler ==" % [played, failures])
 	quit(1 if failures > 0 or played == 0 else 0)

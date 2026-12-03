@@ -9,6 +9,8 @@ Mit Tropfen zusaetzlich {"drop_par", "drop_actions"}, mit geheimem Ausgang
 {"secret_par", "secret_actions"}.
 
 Aufruf: python tools/solver/export_solutions.py
+Schreibt beide Dateien: solutions.json (das Spiel) und solutions_parked.json
+(die geparkten Welten unter game/levels/_parked, fuer tools/dev/parked_replay.gd).
 """
 
 from __future__ import annotations
@@ -26,14 +28,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 OUT = os.path.join(ROOT, "tools", "dev", "solutions.json")
 
 
-def main() -> int:
+OUT_PARKED = os.path.join(ROOT, "tools", "dev", "solutions_parked.json")
+
+
+def export(manifests: list, extra_paths: list, out_path: str) -> int:
     paths = []
-    for m in levels.all_manifests():
+    for m in manifests:
         if m.error:
             print(f"{m.id}: Manifest-Fehler {m.error}")
             return 1
         paths += m.room_paths()
-    paths += sorted(glob.glob(os.path.join(levels.ROOMS, "test_rooms_*.txt")))
+    paths += extra_paths
     out = {}
     for path in paths:
         r = rooms_lib.room_metrics(path)
@@ -49,10 +54,16 @@ def main() -> int:
             entry["secret_actions"] = r["secret_actions"]
         out[r["id"]] = entry
     rooms_lib.save_cache()
-    with open(OUT, "w", encoding="utf-8") as f:
+    with open(out_path, "w", encoding="utf-8") as f:
         json.dump(out, f)
-    print(f"{len(out)} Raeume -> {OUT}")
+    print(f"{len(out)} Raeume -> {out_path}")
     return 0
+
+
+def main() -> int:
+    tests = sorted(glob.glob(os.path.join(levels.ROOMS, "test_rooms_*.txt")))
+    return (export(levels.all_manifests(), tests, OUT)
+            or export(levels.parked_manifests(), [], OUT_PARKED))
 
 
 if __name__ == "__main__":

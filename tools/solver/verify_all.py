@@ -14,6 +14,10 @@ Negativfaelle muessen sauber als UNLOESBAR erkannt werden.
 
 Die Regeln ueber Level und Welten (Duplikate, Vielfalt, Kurve) prueft
 check_rooms.py.
+
+  --parked   prueft statt des Spiels die geparkten Welten
+             (game/levels/_parked/*), damit sie nicht verrotten. Blockiert
+             nichts: Das Ergebnis gehoert in den Bericht.
 """
 
 from __future__ import annotations
@@ -59,9 +63,10 @@ def check_room(path: str, tutorial: bool) -> tuple[list[str], dict]:
 
 
 def main() -> int:
+    parked = "--parked" in sys.argv
     failures = 0
     todo = []
-    for m in levels.all_manifests():
+    for m in (levels.parked_manifests() if parked else levels.all_manifests()):
         if m.error:
             print(f"{m.id}: FAIL Manifest: {m.error}")
             failures += 1
@@ -69,7 +74,8 @@ def main() -> int:
         for path in m.room_paths():
             todo.append((path, m.world == 1 and m.number <= 2))
     game_rooms = len(todo)
-    todo += [(p, False) for p in sorted(glob.glob(TEST_ROOMS))]
+    if not parked:
+        todo += [(p, False) for p in sorted(glob.glob(TEST_ROOMS))]
 
     print(f"{'Raum':<14} {'par':>3} {'ink':>3} {'kuerz.':>6} {'MinLoes':>7}  Status")
     print("-" * 62)
@@ -88,7 +94,7 @@ def main() -> int:
     rooms_lib.save_cache()
 
     print("-" * 62)
-    negatives = sorted(glob.glob(os.path.join(NEGATIVE, "*.txt")))
+    negatives = [] if parked else sorted(glob.glob(os.path.join(NEGATIVE, "*.txt")))
     for path in negatives:
         r = solver.solve(path)
         ok = (not r["error"]) and (not r["solvable"])
@@ -100,7 +106,7 @@ def main() -> int:
             print(f"{r['id']:<28} OK (unloesbar, wie beabsichtigt)")
 
     print("-" * 62)
-    print(f"{game_rooms} Raeume, {len(todo) - game_rooms} Testraeume, "
+    print(f"{game_rooms} {'geparkte ' if parked else ''}Raeume, {len(todo) - game_rooms} Testraeume, "
           f"{len(negatives)} Negativfaelle, {failures} Fehler")
     return 1 if failures else 0
 

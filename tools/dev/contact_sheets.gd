@@ -29,7 +29,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../build/shots/rooms/" + mark))
 	var tw := int(CROP.size.x * SCALE)
 	var th := int(CROP.size.y * SCALE)
-	for w in range(1, 4):
+	for w in range(1, catalog.WORLD_COUNT + 1):
 		var ids: PackedStringArray = catalog.ids_for_world(w)
 		for half in 2:
 			var part: Array = []
@@ -37,6 +37,8 @@ func _run() -> void:
 				var n: int = catalog.number_of(id)
 				if (half == 0 and n <= 7) or (half == 1 and n > 7):
 					part.append(id)
+			if part.is_empty():
+				continue  # Welt im Bau: diese Hälfte hat noch kein Level
 			var sheet := Image.create(tw * 5, th * part.size(), false, Image.FORMAT_RGBA8)
 			sheet.fill(Color(0.2, 0.2, 0.2))
 			for row in part.size():

@@ -3,14 +3,25 @@ extends Node
 ## Autoload "GameState": Fortschritt pro Level, Einstellungen, Funde.
 ## Keine Zeiten, nirgends.
 ##
-## Savefile Version 2 (Runde 4). Ältere oder kaputte Dateien werden still
-## verworfen, nicht migriert. Pro Level:
+## Savefile Version 3. Version 2 (Runde 4 bis 6, drei Welten) wird migriert:
+## Die alte Welt 3 (Schreibtisch) ist geparkt, an ihrer Stelle stehen Origami
+## und Tuschebild. Fortschritt, Sterne und Fetzen der alten Welt 3 verfallen,
+## Welt 1 und 2 bleiben (siehe _migrate_v2). Noch ältere oder kaputte Dateien
+## werden still verworfen. Pro Level:
 ##   done / thrifty / drop  — die drei Sterne, einzeln und unabhängig
 ##   room                   — höchster erreichter Raum des laufenden Durchgangs
 ##   run_thrifty / run_drop — Zwischenstand dieses Durchgangs (für Wiedereinstieg)
 
 const SAVE_PATH := "user://progress.save"
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3
+## Was aus einem Spielstand der Version 2 verfällt: alles ab dieser Welt ...
+const V2_FIRST_LAPSED_WORLD := 3
+## ... die Bildfolge, die zur alten Welt 3 gehörte ...
+const V2_LAPSED_SEQUENCES := ["finale"]
+## ... und die Erklärkarten, die es nur dort gab. Ihre Mechaniken kommen in
+## den neuen Welten wieder und werden dann neu erklärt.
+const V2_LAPSED_NOTES := ["nass", "lampe", "papier", "presse", "kaffee",
+	"zahnluecke", "dauernass", "nassplatte"]
 const DEFAULT_SETTINGS := {"haptics": true, "volume": 0.8, "skin": "schwarz",
 	"reduce_motion": false}
 
@@ -178,8 +189,9 @@ func _load() -> void:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return  # kaputtes Savefile: leer starten statt crashen
 	var root: Dictionary = parsed
-	if int(root.get("version", 0)) != SAVE_VERSION:
-		return  # alter Spielstand: verwerfen, nicht migrieren
+	var version := int(root.get("version", 0))
+	if version != SAVE_VERSION and version != 2:
+		return  # noch älterer Spielstand: verwerfen
 	var levels: Variant = root.get("levels")
 	if typeof(levels) == TYPE_DICTIONARY:
 		for key: Variant in (levels as Dictionary).keys():
@@ -204,3 +216,48 @@ func _load() -> void:
 			if (stored as Dictionary).has(key) \
 					and typeof((stored as Dictionary)[key]) == typeof(DEFAULT_SETTINGS[key]):
 				settings[key] = (stored as Dictionary)[key]
+	if version == 2:
+		_migrate_v2()
+	var skin_before := str(settings.get("skin", ""))
+	_check_skin()
+	if version != SAVE_VERSION or skin_before != str(settings["skin"]):
+		_save()
+
+## Welt eines Level-Schlüssels ("w03_04" -> 3), 0 wenn er keiner ist.
+static func _world_of_key(key: String) -> int:
+	var cut := key.find("_")
+	if not key.begins_with("w") or cut < 2:
+		return 0
+	return int(key.substr(1, cut - 1))
+
+## Version 2 -> 3: Die alte Welt 3 verfällt mit allem, was an ihr hing.
+func _migrate_v2() -> void:
+	for key: String in progress.keys():
+		if _world_of_key(key) >= V2_FIRST_LAPSED_WORLD:
+			progress.erase(key)     # Sterne, Fetzen und laufender Durchgang
+	for key: String in secrets.keys():
+		if int(key) >= V2_FIRST_LAPSED_WORLD:
+			secrets.erase(key)
+	for seq: String in V2_LAPSED_SEQUENCES:
+		notes.erase("seq:" + seq)
+	for id: String in V2_LAPSED_NOTES:
+		notes.erase(id)
+	var at_world := int(map_pos.get("world", 1))
+	var at_level := _world_of_key(str(map_pos.get("level", "")))
+	if at_world >= V2_FIRST_LAPSED_WORLD or at_level >= V2_FIRST_LAPSED_WORLD:
+		map_pos = {}
+
+## Der gewählte Skin bleibt, wenn die Sterne noch für ihn reichen; sonst
+## zurück auf Tusche. Liest die Schwellen selbst aus skins.json: Die Klasse
+## Skins hängt an diesem Autoload und ist hier noch nicht benutzbar.
+func _check_skin() -> void:
+	var id := str(settings.get("skin", DEFAULT_SETTINGS["skin"]))
+	var need := -1
+	var f := FileAccess.open("res://data/skins.json", FileAccess.READ)
+	var parsed: Variant = JSON.parse_string(f.get_as_text()) if f != null else null
+	if typeof(parsed) == TYPE_DICTIONARY:
+		for entry: Variant in (parsed as Dictionary).get("skins", []):
+			if typeof(entry) == TYPE_DICTIONARY and str((entry as Dictionary).get("id", "")) == id:
+				need = int((entry as Dictionary).get("stars", 0))
+	if need < 0 or total_stars() < need:
+		settings["skin"] = DEFAULT_SETTINGS["skin"]
