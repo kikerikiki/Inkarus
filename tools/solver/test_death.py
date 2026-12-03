@@ -99,7 +99,7 @@ light1 = lvl("""
 ######
 """)
 check("+ Lichtfalle: im falschen Takt toetet", dead(run(light1, [R])))
-check("- gesperrte Lichtfalle (ungerader Takt) ist fest: Schritt ungueltig, kein Tod", run(light, [R, R]) is None)
+check("- Lichtfalle (Schere, Lauf B 0.1): nie fest, im geraden Takt betreten kein Tod", alive(run(light, [R, R])))
 pit = lvl("""
 #####
 #S.E#

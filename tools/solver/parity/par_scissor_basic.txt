@@ -1,0 +1,9 @@
+# name: Schere: gehen, werfen, fallen
+# par: 0
+# ink: 2
+########
+#S.....#
+#..L.#.#
+##L#..##
+##.#L.E#
+########

@@ -144,7 +144,7 @@ def likeness(a: list, b: list) -> float:
 
 def mechanics_of(text: str) -> frozenset:
     """Mechanik-Set eines Raums: aus den Zellzeichen plus Header (wet, wind,
-    fold: inverse, stroke: inverse)."""
+    fold: inverse)."""
     grid = grid_of(text)
     head = header_of(text)
     mechs = {MECHANIC_OF[ch] for row in grid for ch in row if ch in MECHANIC_OF}
@@ -154,8 +154,6 @@ def mechanics_of(text: str) -> frozenset:
         mechs.add("wind")
     if head.get("fold") == "inverse":
         mechs.add("falt_verkehrt")
-    if head.get("stroke") == "inverse":
-        mechs.add("strich_verkehrt")
     return frozenset(mechs)
 
 
@@ -169,7 +167,7 @@ import os  # noqa: E402
 _HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE_PATH = os.path.join(_HERE, ".rooms_cache.json")
 # Bei jeder Aenderung an Regeln oder Kennzahlen erhoehen: verwirft den Cache.
-CACHE_VERSION = 12
+CACHE_VERSION = 13
 _cache = None
 
 

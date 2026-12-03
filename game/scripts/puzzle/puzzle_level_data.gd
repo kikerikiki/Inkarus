@@ -46,15 +46,14 @@ var start_blocks: Array[Vector2i] = []
 var start_boulders: Array[Vector2i] = []
 var start_eaters: Array[Vector2i] = []
 ## Welt 3 / Welt 4 (Lauf A, A2). Header `fold: inverse`: Faltböden sind fest
-## und klappen WEG, solange ihre Platte gedrückt ist. Header `stroke: inverse`:
-## Striche liegen auf der Gegenseite des Pinselpunkts. Header `bamboo: n`:
+## und klappen WEG, solange ihre Platte gedrückt ist. Header `bamboo: n`:
 ## höchste Bambushöhe über dem Spross (Default 3).
 var fold_inverse: bool = false
-var stroke_inverse: bool = false
 var bamboo_max: int = 3
 var start_ships: Array[Vector2i] = []   # Papierschiff 'b' (die Zelle ist Wasser)
 var start_koi: Array[Vector2i] = []     # Koi 'C' (die Zelle ist Wasser), nach (y, x)
 var sprouts: Array[Vector2i] = []       # Bambus-Sprosse 'Y', nach (y, x)
+var scissors: Array[Vector2i] = []      # Scheren (Lichtfallen) 'L', zeilenweise
 var has_frog: bool = false
 var has_brush: bool = false
 var has_fold: bool = false
@@ -98,7 +97,6 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 				"wet_actions": d.wet_actions = int(value)
 				"wind": d.wind = int(value)
 				"fold": d.fold_inverse = value == "inverse"
-				"stroke": d.stroke_inverse = value == "inverse"
 				"bamboo": d.bamboo_max = int(value)
 				"note":
 					for n in value.split(","):
@@ -195,7 +193,9 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 					d.has_brush = true
 				"U", "W":
 					d.has_fold = true
-				".", "#", "x", "P", "Q", "D", "F", "~", "i", "V", "H", "L", \
+				"L":
+					d.scissors.append(cell)
+				".", "#", "x", "P", "Q", "D", "F", "~", "i", "V", "H", \
 				"N", "a", "^", "c", "z", "p", "f", "G", "j", "h", "t", "[", "]":
 					pass
 				_:

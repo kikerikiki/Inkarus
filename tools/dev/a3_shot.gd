@@ -182,8 +182,6 @@ func _run() -> void:
 	await drop()
 	await wait(1.6)
 	await snap("pinsel_7_nass_kein_strich")
-	await room("pinsel_umgekehrt", "##########\n#........#\n#S....w.E#\n##~~~~.###\n##########", 4, 3, "# stroke: inverse\n")
-	await snap("pinsel_8_umgekehrt")
 
 	# Strich als Leiter
 	await room("leiter", LADDER, 4)

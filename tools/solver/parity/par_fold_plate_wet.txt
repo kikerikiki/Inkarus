@@ -1,0 +1,12 @@
+# name: Platte ueber Faltboden, nass
+# par: 0
+# ink: 2
+# wet: on
+# wet_actions: 2
+#######
+#S....#
+#.....#
+#.P.Q.#
+#.U#W.#
+#.x..E#
+#######

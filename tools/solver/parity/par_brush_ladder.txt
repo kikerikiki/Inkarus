@@ -1,0 +1,9 @@
+# name: Strich endet vor der Leiter
+# par: 0
+# ink: 2
+#########
+#...H..E#
+#.e.H.###
+#...H...#
+#S.n.w..#
+#########

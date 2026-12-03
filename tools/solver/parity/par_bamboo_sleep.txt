@@ -1,0 +1,9 @@
+# name: Bambus schlaeft und wacht auf
+# par: 0
+# ink: 2
+########
+#......#
+#..B...#
+#SY..Y.#
+####Y#E#
+########

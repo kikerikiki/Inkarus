@@ -71,7 +71,7 @@ var _koi_nodes: Array[PaperArt.KoiNode] = []   # in der Reihenfolge von state.ko
 ## Der Animator spielt die Koi-Ereignisse dieser Aktion noch: Bis dahin
 ## bleiben die Koi stehen, wo sie gezeichnet sind.
 var _koi_wait := false
-## Was ein Koi in dieser Aktion noch trägt: Zielzelle -> Zelle, auf der das
+## Was ein Koi oder Schiff in dieser Aktion noch trägt: Zielzelle -> Zelle, auf der das
 ## Objekt bis zum Koi-Ereignis gezeichnet bleibt.
 var _carry_holds: Dictionary = {}
 ## Froschsprünge von Objekten dieser Aktion (nicht die eines Wurfs): Der
@@ -851,7 +851,13 @@ func koi_event(e: Dictionary, state: PuzzleState) -> void:
 		break
 	if e["t"] != "koi_move":
 		return
-	var dest: Vector2i = e["to"] + Vector2i.UP
+	for c: Dictionary in e["carried"]:
+		_release_carry(c["to"], PaperArt.KOI_TIME)
+	sync_objects(state)
+
+## Was bis jetzt an seiner alten Stelle gezeichnet blieb (hold_carry), gehört
+## ab jetzt zur Zelle `dest` und gleitet in `dur` dorthin (0 = steht schon da).
+func _release_carry(dest: Vector2i, dur: float) -> void:
 	if not _carry_holds.has(dest):
 		return
 	var src: Vector2i = _carry_holds[dest]
@@ -868,16 +874,33 @@ func koi_event(e: Dictionary, state: PuzzleState) -> void:
 		if kind == "e":
 			_echo_facing[dest] = (n as EchoSprite).facing
 		_stop_move(n)
+		if dur <= 0.0:
+			n.position = grid.cell_center(dest)
+			continue
 		var tw := n.create_tween()
 		n.set_meta("move", tw)
-		tw.tween_property(n, "position", grid.cell_center(dest), PaperArt.KOI_TIME) \
+		tw.tween_property(n, "position", grid.cell_center(dest), dur) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		tw.finished.connect(func() -> void:
 			if is_instance_valid(n) and n.has_meta("move") and n.get_meta("move") == tw:
 				n.remove_meta("move"))
-	sync_objects(state)
 
-## Ein Koi trägt in dieser Aktion das Objekt von `src` nach `dest`. Nur wenn es
+## Fracht einer Schiffsfahrt: der Node, der noch auf `src` gezeichnet ist und
+## nach `dest` fährt (null = keiner gehalten). Der Animator bewegt ihn.
+func carried_node(src: Vector2i, dest: Vector2i) -> Node2D:
+	if _carry_holds.get(dest, Vector2i(-1, -1)) != src:
+		return null
+	for kind: String in ["e", "b", "o"]:
+		var key := "%s:%s" % [kind, src]
+		if _obj_nodes.has(key):
+			return _obj_nodes[key]
+	return null
+
+## Ende der Fahrt: Die Fracht steht auf `dest`.
+func land_carry(dest: Vector2i) -> void:
+	_release_carry(dest, 0.0)
+
+## Ein Koi (oder Schiff) trägt in dieser Aktion das Objekt von `src` nach `dest`. Nur wenn es
 ## dort schon steht: Was erst in dieser Aktion ankommt (ein Wurf), entsteht
 ## gleich am Ziel.
 func hold_carry(src: Vector2i, dest: Vector2i) -> void:

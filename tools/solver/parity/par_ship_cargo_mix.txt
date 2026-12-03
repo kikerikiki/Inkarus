@@ -1,0 +1,9 @@
+# name: Fracht: toedlich, klebrig, Platte, Block
+# par: 0
+# ink: 2
+##########
+#..x.*...#
+#SB...e.E#
+##.b~~~~##
+##^#######
+##########

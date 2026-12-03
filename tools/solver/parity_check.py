@@ -46,7 +46,6 @@ FULL = ["par_fold_basic",
         "par_brush_basic",
         "par_brush_edge",
         "par_brush_wet",
-        "par_brush_inverse",
         "par_koi_basic",
         "par_koi_edge",
         "par_koi_mix",
@@ -54,7 +53,21 @@ FULL = ["par_fold_basic",
         "par_bamboo_edge",
         "par_bamboo_mix",
         "par_mix_ride", "par_mix_eater",
-        "par_mix_frog_rift", "par_mix_koi_rift"]
+        "par_mix_frog_rift", "par_mix_koi_rift",
+        # Lauf B, Teil 0
+        "par_scissor_basic",
+        "par_scissor_mix",
+        "par_fold_plate",
+        "par_fold_plate_wet",
+        "par_fold_plate_inv",
+        "par_ship_cargo",
+        "par_ship_cargo_mix",
+        "par_koi_fall",
+        "par_koi_stack",
+        "par_koi_stack_wet",
+        "par_bamboo_sleep",
+        "par_bamboo_lift",
+        "par_brush_ladder"]
 for par in FULL:
     LEVEL_DIRS[par] = os.path.join(ROOT, "tools", "solver", "parity", par + ".txt")
 FULL_CAP = 6000
@@ -80,7 +93,7 @@ def arr_str(items) -> str:
 
 def key_of(state) -> str:
     (player, statues, wet, filled, blocks, boulders, used, eaters, tick,
-     spent, dead, won, drop, ships, koi, bamboo, strokes) = state
+     spent, dead, won, drop, ships, koi, bamboo, strokes, awake) = state
     st = arr(v2(c) for c in sorted(statues))
     we = arr_str(sorted(f"{v2(c)}:{t}" for (c, t) in wet))
     fi = arr(v2(c) for c in sorted(filled))
@@ -90,13 +103,14 @@ def key_of(state) -> str:
     ea = arr_str(sorted(f"{v2(pos)}:{d}" for (pos, d) in eaters))
     base = (f"{v2(player)}|{st}|{we}|{fi}|{bl}|{bo}|{us}|{ea}|{tick % 2}|{spent}"
             f"|{int(drop)}")
-    if not (ships or koi or bamboo or strokes):
+    if not (ships or koi or bamboo or strokes or awake):
         return base  # wie PuzzleState.key(): der alte Schluessel
     sh = arr(v2(c) for c in sorted(ships))
     ko = arr_str(sorted(f"{v2(pos)}:{d}" for (pos, d) in koi))
     ba = arr_str(sorted(f"{v2(c)}:{h}" for (c, h) in bamboo))
     sk = arr_str(sorted(f"{v2(o)}>{arr(v2(c) for c in cells)}" for (o, cells) in strokes))
-    return f"{base}|{sh}|{ko}|{ba}|{sk}"
+    aw = arr(v2(c) for c in sorted(awake))
+    return f"{base}|{sh}|{ko}|{ba}|{sk}|{aw}"
 
 
 def enumerate_actions(d, state):

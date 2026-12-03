@@ -9,9 +9,11 @@ extends RefCounted
 ## Paritätsbeweis: tools/solver/parity_check.py.
 ##
 ## End-of-Action-Pipeline (exakt diese Reihenfolge, wie im Solver):
-##   tick+1 -> Trocknen (wet-1) -> Ink Eater -> Koi -> Förderband -> Magnet ->
-##   Presse/Lichtfalle (Schere) -> Bambus -> Schwerkraft-Fixpunkt ->
-##   Lampe (Sofort-Trocknung) -> Sticky-Note-Buchführung -> Sieg-Check.
+##   tick+1 -> Trocknen (wet-1) -> Ink Eater -> Koi (zuerst landet, was über ihm
+##   fällt, dann schwimmt er) -> Förderband -> Magnet -> Presse -> Bambus
+##   (wacher wächst) -> Schwerkraft-Fixpunkt -> Schere (Lichtfalle) ->
+##   Lampe (Sofort-Trocknung) -> Sticky-Note-Buchführung -> Bambus wacht auf ->
+##   Sieg-Check.
 ## Pinselstriche werden nach jedem Schritt nachgezogen (_strokes_update): Ein
 ## Strich ohne trockenes Pinsel-Echo verschwindet, ein trockenes Echo auf
 ## einem Pinselpunkt ohne Strich zieht ihn. Faltboden wird wie Türen bei jeder
@@ -216,17 +218,13 @@ static func bamboo_at(s: PuzzleState, cell: Vector2i) -> bool:
 	return false
 
 ## Richtung des Strichs eines Pinsel-Echos auf `owner`: 'e' rechts, 'w' links,
-## 'n' oben; mit Header `stroke: inverse` liegt der Strich auf der Gegenseite
-## (er läuft auf das Echo zu). Vector2i.ZERO, wenn dort kein Pinselpunkt ist.
+## 'n' oben. Vector2i.ZERO, wenn dort kein Pinselpunkt ist.
 static func stroke_dir(data: PuzzleLevelData, owner: Vector2i) -> Vector2i:
-	var v := Vector2i.ZERO
 	match data.at(owner):
-		"e": v = Vector2i(1, 0)
-		"w": v = Vector2i(-1, 0)
-		"n": v = Vector2i(0, -1)
-	if data.stroke_inverse:
-		v = -v
-	return v
+		"e": return Vector2i(1, 0)
+		"w": return Vector2i(-1, 0)
+		"n": return Vector2i(0, -1)
+	return Vector2i.ZERO
 
 ## 0 = kein Strich, 1 = waagerechter Strich (fest wie Wand), 2 = senkrechter
 ## Strich (Leiterzelle wie 'H', nicht fest).
@@ -262,9 +260,7 @@ static func is_solid(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> b
 		return not s.used.has(PuzzleState.used_key(cell, "p"))
 	if ch == "j":
 		return not s.used.has(PuzzleState.used_key(cell, "j"))
-	if ch == "L":
-		return s.tick % 2 == 1
-	if ch == "z":
+	if ch == "z":  # die Schere 'L' ist nie fest (Lauf B, 0.1)
 		return s.tick % 2 == 1
 	if ch == "G":
 		return not gear_open(data, s, cell)
@@ -366,14 +362,14 @@ static func arc_free(data: PuzzleLevelData, s: PuzzleState, pos: Vector2i, fd: i
 
 ## Hindernis für einen Pinselstrich: Raumrand, feste Zelle (Wand, geschlossene
 ## Tür, fester Faltboden, Bambus, Schiff, Koi), jedes Objekt, Inky, ein
-## Tintenfresser, ein anderer Pinselpunkt, 'x' '^' 'z' 'L' 'E' 'X' '*' und jede
-## Zelle eines schon gezogenen Strichs.
+## Tintenfresser, ein anderer Pinselpunkt, eine Leiter 'H', 'x' '^' 'z' 'L' 'E'
+## 'X' '*' und jede Zelle eines schon gezogenen Strichs.
 static func stroke_blocked(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> bool:
 	if not data.in_bounds(cell) or is_solid(data, s, cell) or cell == s.player:
 		return true
 	var ch := data.at(cell)
 	if is_brush(ch) or ch == "x" or ch == "^" or ch == "z" or ch == "L" \
-			or ch == "E" or ch == "X" or ch == "*":
+			or ch == "H" or ch == "E" or ch == "X" or ch == "*":
 		return true
 	if stroke_at(data, s, cell) != 0:
 		return true
@@ -424,10 +420,13 @@ static func _strokes_update(data: PuzzleLevelData, s: PuzzleState, events: Array
 				"dir": stroke_dir(data, cell), "ladder": data.at(cell) == "n"})
 	return gone
 
-## Bambus: Kann der Spross jetzt wachsen? Die Zelle über seiner Spitze muss
-## ganz leer sein (im Raum, nicht fest, kein Objekt, nicht Inky, kein Strich,
-## kein 'E', 'X', '*'), und die Höchstgrenze darf nicht erreicht sein.
+## Bambus: Kann der Spross jetzt wachsen? Er muss wach sein (Lauf B, 0.6), die
+## Zelle über seiner Spitze ganz leer (im Raum, nicht fest, kein Objekt, nicht
+## Inky, kein Strich, kein 'E', 'X', '*', keine Schere 'L'), und die
+## Höchstgrenze darf nicht erreicht sein.
 static func bamboo_can_grow(data: PuzzleLevelData, s: PuzzleState, sprout: Vector2i) -> bool:
+	if not s.awake.has(sprout):
+		return false
 	var height: int = s.bamboo.get(sprout, 0)
 	if height >= data.bamboo_max:
 		return false
@@ -435,7 +434,8 @@ static func bamboo_can_grow(data: PuzzleLevelData, s: PuzzleState, sprout: Vecto
 	if not data.in_bounds(above) or is_solid(data, s, above) or above == s.player:
 		return false
 	var ach := data.at(above)
-	return stroke_at(data, s, above) == 0 and ach != "E" and ach != "X" and ach != "*"
+	return stroke_at(data, s, above) == 0 and ach != "E" and ach != "X" and ach != "*" \
+		and ach != "L"
 
 ## Für die Darstellung: Wächst der Bambus bei der NÄCHSTEN Aktion, wenn sich
 ## sonst nichts ändert? (Der nächste Takt ist ungerade und der Platz frei.)
@@ -443,11 +443,24 @@ static func bamboo_grows_next(data: PuzzleLevelData, s: PuzzleState, sprout: Vec
 	return s.tick % 2 == 0 and bamboo_can_grow(data, s, sprout)
 
 ## Für die Darstellung: Schere 'L' und Siegel 'z' schlagen bei der NÄCHSTEN
-## Aktion zu (der nächste Takt ist ungerade).
+## Aktion zu (der nächste Takt ist ungerade). Die Schere schnappt an deren Ende
+## und ist danach wieder offen; sie ist nie fest.
 static func takt_strikes_next(s: PuzzleState) -> bool:
 	return s.tick % 2 == 0
 
 # ---------------------------------------------------------------- Fallenlassen
+
+## Lauf B, 0.8: Was auf einer Platte landet (trockenes Echo, Block, Brocken;
+## Inky ohnehin), hält den Faltboden SEINER Gruppe direkt darunter. Nasses
+## drückt keine Platte und fällt hindurch; mit `fold: inverse` öffnet das
+## Gewicht den Boden, hier wird also nichts gehalten. (Steht schon etwas in der
+## Faltbodenzelle, ist sie ohnehin belegt: der Aufrufer prüft das.)
+static func own_plate_holds(data: PuzzleLevelData, pos: Vector2i, below: Vector2i,
+		kind: String) -> bool:
+	if kind == "w" or data.fold_inverse:
+		return false
+	var pg := _plate_group(data.at(pos))
+	return pg >= 0 and pg == _fold_group(data.at(below))
 
 ## Lässt ein Objekt ab `cell` fallen. Rückgabe {"status": "rest"|"fill"|
 ## "gone"|"invalid", "cell": Vector2i}. "invalid" nur bei throw_probe.
@@ -498,7 +511,8 @@ static func drop_object(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 			if throw_probe:
 				return {"status": "invalid"}
 			break
-		if is_solid(data, s, below):
+		if is_solid(data, s, below) \
+				or (data.has_fold and own_plate_holds(data, pos, below, kind)):
 			var fd := frog_dir(data.at(below)) if data.has_frog and kind != "o" else 0
 			if fd == 0 or jumps >= FROG_JUMPS or not arc_free(data, s, pos, fd):
 				break
@@ -522,8 +536,12 @@ static func drop_object(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 
 # ---------------------------------------------------------------- Pipeline
 
-static func end_of_action(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
+## `tops`: was zu Beginn der Aktion auf den schlafenden Bambussen stand
+## (_bamboo_tops; {} in Räumen ohne Bambus).
+static func end_of_action(data: PuzzleLevelData, s: PuzzleState, events: Array,
+		tops: Dictionary = {}) -> void:
 	s.tick += 1
+	var left := _bamboo_left(s, tops)
 	_dry_step(data, s, events)
 	_strokes_update(data, s, events)  # fällige Pinselstriche entstehen beim Trocknen
 	_eater_step(data, s, events)
@@ -531,7 +549,7 @@ static func end_of_action(data: PuzzleLevelData, s: PuzzleState, events: Array) 
 	var was_dead := s.dead
 	_koi_step(data, s, events)
 	if s.dead and not was_dead:
-		return  # vom Koi in eine tödliche Zelle getragen (_die hat es gemeldet)
+		return  # im Fall auf den Koi oder vom Koi in Tödliches getragen (gemeldet)
 	_strokes_update(data, s, events)
 	_belt_step(data, s, events)
 	_strokes_update(data, s, events)
@@ -539,8 +557,11 @@ static func end_of_action(data: PuzzleLevelData, s: PuzzleState, events: Array) 
 	_strokes_update(data, s, events)
 	_press_step(data, s, events)
 	_strokes_update(data, s, events)
+	left.merge(_bamboo_left(s, tops))
 	_bamboo_step(data, s, events)
 	settle(data, s, events)
+	if not s.dead:
+		_scissor_step(data, s, events)
 	if s.dead:
 		if s.cause == "":
 			s.cause = cause_at(data, s, s.player)
@@ -549,6 +570,8 @@ static func end_of_action(data: PuzzleLevelData, s: PuzzleState, events: Array) 
 	_lamp_step(data, s, events)
 	_strokes_update(data, s, events)  # unter der Laterne ist der Strich sofort da
 	_note_step(data, s, events)
+	left.merge(_bamboo_left(s, tops))
+	_bamboo_wake(data, s, left, events)
 	if not s.dead and at_exit(data, s.player):
 		s.won = true
 		events.append({"t": "win", "at": s.player,
@@ -618,18 +641,141 @@ static func _passive_enter(data: PuzzleLevelData, s: PuzzleState, events: Array)
 			s.player = partner
 	_enter_cell_effects(data, s, events)
 
+## Die Säule auf einem Schiff oder Koi: ab `base` (Zelle darüber) nach oben
+## alles, was dort steht, bis zur ersten Lücke, als [[Zelle, Art], ...] von unten
+## nach oben; Art "player" ist Inky. Festgeklebte Tinte (Kaffeefleck,
+## Pinselpunkt) hängt am Papier und beendet die Säule.
+static func column_on(data: PuzzleLevelData, s: PuzzleState, base: Vector2i) -> Array:
+	var out: Array = []
+	var cur := base
+	while true:
+		if cur == s.player:
+			out.append([cur, "player"])
+		else:
+			var kind := obj_at(s, cur)
+			if kind == "" or ((kind == "s" or kind == "w") and _is_sticky(data.at(cur))):
+				return out
+			out.append([cur, kind])
+		cur += UP
+	return out
+
+## Kann ein Stück der Säule in diese Zelle getragen werden?
+static func _cargo_free(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> bool:
+	return data.in_bounds(cell) and not is_solid(data, s, cell) and cell != s.player
+
+## Die Stücke einer Säule für ein Ereignis: [{"kind", "from", "to"}, ...] von
+## unten nach oben (kind "player", "s", "w", "b", "o").
+static func _cargo_list(pieces: Array, dx: int) -> Array:
+	var out: Array = []
+	for p: Array in pieces:
+		out.append({"kind": p[1], "from": p[0], "to": (p[0] as Vector2i) + Vector2i(dx, 0)})
+	return out
+
+## Trägt die Stücke der Säule (von unten nach oben) eine Zelle weit. Erst
+## rücken alle, dann gelten die Zellen von unten nach oben als betreten: Inky
+## wie bei einem Schritt (_passive_enter; stirbt er, ist Schluss), Fracht wie
+## beim Hineinfallen (_cargo_enter). Das Ereignis hängt der Aufrufer vorher an.
+static func _carry(data: PuzzleLevelData, s: PuzzleState, pieces: Array, dx: int,
+		events: Array) -> void:
+	var timers: Array = []
+	for p: Array in pieces:
+		timers.append(int(s.wet.get(p[0], 0)))
+		if p[1] != "player":
+			_remove_obj(s, p[0])
+	for i in pieces.size():
+		var to: Vector2i = (pieces[i][0] as Vector2i) + Vector2i(dx, 0)
+		if pieces[i][1] == "player":
+			s.player = to
+		else:
+			_place_obj(s, to, pieces[i][1], timers[i])
+	for p: Array in pieces:
+		var to: Vector2i = (p[0] as Vector2i) + Vector2i(dx, 0)
+		if p[1] == "player":
+			_passive_enter(data, s, events)
+			if s.dead:
+				return
+		else:
+			_cargo_enter(data, s, to, p[1], events)
+
+## Fracht wird in eine Zelle getragen: 'x' und '^' zerstören sie, offenes Wasser
+## und Sand verschlucken sie (Tinte füllt), die Sperrzone löscht trockene Tinte.
+## Wie in drop_object.
+static func _cargo_enter(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
+		kind: String, events: Array) -> void:
+	var ch := data.at(cell)
+	if ch == "x" or ch == "^" or (ch == "f" and kind == "s"):
+		_remove_obj(s, cell)
+		events.append({"t": "obj_gone", "at": cell})
+	elif (ch == "~" or ch == "a") and not s.filled.has(cell):
+		_remove_obj(s, cell)
+		if kind == "s" or kind == "w":
+			s.filled[cell] = true
+			events.append({"t": "fill", "from": cell, "at": cell})
+		else:
+			events.append({"t": "obj_gone", "at": cell})
+
+## Lauf B, 0.3: Bevor die Koi schwimmen, landet, was in dieser Aktion in ihrer
+## Spalte auf sie fällt (Inky oder Objekt mit freiem Weg bis auf den Koi oder
+## auf seine Säule), von unten nach oben. Alles andere fällt erst in der
+## Schwerkraft. Stirbt Inky dabei, hängt der Aufrufer "death" an.
+static func _koi_land(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
+	for k: Array in s.koi:
+		var cur: Vector2i = (k[0] as Vector2i) + UP
+		while data.in_bounds(cur):
+			var below := cur + DOWN
+			if cur == s.player:
+				var moved := _player_fall(data, s, events)
+				if moved and not s.dead and data.has_frog:
+					_frog_player(data, s, events)  # über einen Riss auf einen Frosch
+				if s.dead:
+					return
+			else:
+				var kind := obj_at(s, cur)
+				if kind == "":
+					if is_solid(data, s, cur):
+						break
+				elif (kind == "s" or kind == "w") and _is_sticky(data.at(cur)):
+					break
+				elif below != s.player and not is_solid(data, s, below):
+					_fall_object(data, s, cur, kind, events)
+			cur += UP
+
+## Ein Objekt ohne Halt fällt ab der Zelle darunter (mit Ereignis). true, wenn
+## sich dabei etwas geändert hat.
+static func _fall_object(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
+		kind: String, events: Array) -> bool:
+	var timer: int = s.wet.get(cell, 0)
+	_remove_obj(s, cell)
+	var res := drop_object(data, s, cell + DOWN, kind, timer, false, events)
+	if res["status"] == "rest" and res.get("cell", cell) == cell:
+		return false
+	if res["status"] == "rest":
+		events.append({"t": "obj_fall", "from": cell, "to": res["cell"], "kind": kind})
+	elif res["status"] == "fill":
+		events.append({"t": "fill", "from": cell, "at": res["cell"]})
+	else:
+		events.append({"t": "obj_gone", "at": cell})
+	return true
+
 ## Koi 'C': schwimmt nach jeder Aktion eine Zelle in seiner Richtung, wenn dort
 ## offenes Wasser ist. Sonst dreht er um und schwimmt, wenn möglich, sofort
-## eine Zelle zurück. Geht beides nicht, bleibt er umgedreht stehen. Was direkt
-## auf ihm steht (Inky, Echo, Block, Brocken), trägt er mit, wenn die Zelle
-## darüber am Ziel frei ist; sonst schwimmt er allein, und das Getragene fällt
-## in der Schwerkraft. Festgeklebte Tinte (Kaffeefleck, Pinselpunkt) trägt er
-## nicht. Reihenfolge mehrerer Koi: nach (y, x).
+## eine Zelle zurück. Geht beides nicht, bleibt er umgedreht stehen. Vorher
+## landet, was auf ihn fällt (_koi_land). Er trägt die ganze Säule über sich
+## (column_on; Lauf B, 0.4). Ist die Zelle am Ziel eines Stücks nicht frei,
+## wird die Säule ab dort abgestreift: dieses Stück und alle darüber bleiben und
+## fallen in der Schwerkraft, die darunter fahren mit. Reihenfolge mehrerer
+## Koi: nach (y, x). Ereignis "koi_move": "carried" (Stücke, die mitfahren) und
+## "shed" (abgestreifte) als Listen wie _cargo_list, "player": Inky fährt mit.
 static func _koi_step(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
 	if s.koi.is_empty():
 		return
 	s.koi.sort_custom(func(a: Array, b: Array) -> bool:
 		return _cell_less(a[0], b[0]))
+	if not s.dead:
+		_koi_land(data, s, events)
+		if s.dead:
+			events.append({"t": "death", "at": s.player, "cause": s.cause})
+			return
 	for i in s.koi.size():
 		var pos: Vector2i = s.koi[i][0]
 		var direction: int = s.koi[i][1]
@@ -640,37 +786,29 @@ static func _koi_step(data: PuzzleLevelData, s: PuzzleState, events: Array) -> v
 				continue
 			s.koi[i] = [target, dir_try]
 			moved = true
-			var above := pos + UP
-			var above_to := target + UP
-			var free := data.in_bounds(above_to) and not is_solid(data, s, above_to) \
-				and above_to != s.player
-			var on_top := "player" if s.player == above else obj_at(s, above)
-			var carried := ""
-			if on_top == "player":
-				if free:
-					s.player = above_to
-					carried = "player"
-			elif on_top != "" and free \
-					and not ((on_top == "s" or on_top == "w") and _is_sticky(data.at(above))):
-				var timer: int = s.wet.get(above, 0)
-				_remove_obj(s, above)
-				_place_obj(s, above_to, on_top, timer)
-				carried = on_top
+			var column := column_on(data, s, pos + UP)
+			var keep := 0
+			while keep < column.size() and _cargo_free(data, s,
+					(column[keep][0] as Vector2i) + Vector2i(dir_try, 0)):
+				keep += 1
+			var riding := column.slice(0, keep)
+			var with_player := false
+			for p: Array in riding:
+				with_player = with_player or p[1] == "player"
 			events.append({"t": "koi_move", "from": pos, "to": target, "dir": dir_try,
-				"turned": dir_try != direction, "carried": carried,
-				"shed": on_top if carried == "" else ""})
-			if carried == "player":
-				_passive_enter(data, s, events)
-				if s.dead:
-					return
+				"turned": dir_try != direction, "carried": _cargo_list(riding, dir_try),
+				"shed": _cargo_list(column.slice(keep), dir_try), "player": with_player})
+			_carry(data, s, riding, dir_try, events)
+			if s.dead:
+				return
 			break
 		if not moved:
 			s.koi[i] = [pos, -direction]
 			events.append({"t": "koi_turn", "at": pos, "dir": -direction})
 
-## Bambus 'Y': wächst bei ungeradem Takt um eine Zelle nach oben, wenn die
-## Zelle über seiner Spitze ganz leer ist (bamboo_can_grow). Höchstens
-## bamboo_max Zellen über dem Spross. Gewachsenes bleibt für immer.
+## Bambus 'Y': Ist er wach, wächst er bei ungeradem Takt um eine Zelle nach
+## oben, wenn die Zelle über seiner Spitze ganz leer ist (bamboo_can_grow).
+## Höchstens bamboo_max Zellen über dem Spross. Gewachsenes bleibt für immer.
 static func _bamboo_step(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
 	if s.tick % 2 != 1:
 		return
@@ -681,6 +819,51 @@ static func _bamboo_step(data: PuzzleLevelData, s: PuzzleState, events: Array) -
 		s.bamboo[sprout] = height
 		events.append({"t": "bamboo_grow", "sprout": sprout,
 			"at": sprout + Vector2i(0, -height), "height": height})
+
+## Was auf der Spitze steht: "p" Inky, "i" Echo (nass oder trocken), "b" Block,
+## "o" Brocken, "" nichts.
+static func _bamboo_top(s: PuzzleState, sprout: Vector2i) -> String:
+	var cell := sprout + Vector2i(0, -int(s.bamboo.get(sprout, 0)) - 1)
+	if cell == s.player:
+		return "p"
+	var kind := obj_at(s, cell)
+	return "i" if kind == "s" or kind == "w" else kind
+
+## Zu Beginn einer Aktion: Was steht auf den schlafenden Bambussen?
+static func _bamboo_tops(data: PuzzleLevelData, s: PuzzleState) -> Dictionary:
+	var out: Dictionary = {}
+	for sprout in data.sprouts:
+		if not s.awake.has(sprout):
+			var top := _bamboo_top(s, sprout)
+			if top != "":
+				out[sprout] = top
+	return out
+
+## Schlafende Sprosse, die das, was zu Beginn der Aktion auf ihnen stand,
+## inzwischen verlassen hat (Inky geht, ein Echo wird zurückgeholt, gefressen
+## oder zerstört, ein Block geschoben, etwas weggetragen). Menge als Dictionary.
+static func _bamboo_left(s: PuzzleState, tops: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for sprout: Vector2i in tops:
+		if _bamboo_top(s, sprout) != tops[sprout]:
+			out[sprout] = true
+	return out
+
+## Lauf B, 0.6: Am Ende der Aktion wacht auf, wen etwas verlassen hat oder neben
+## dessen oberstem Stück (Spross oder Spitze) Inky steht. Er wächst also
+## frühestens in der nächsten Aktion. Einmal wach, immer wach. Ereignis
+## "bamboo_wake": "sprout", "by" ("left" verlassen, "near" Inky daneben).
+static func _bamboo_wake(data: PuzzleLevelData, s: PuzzleState, left: Dictionary,
+		events: Array) -> void:
+	for sprout in data.sprouts:
+		if s.awake.has(sprout):
+			continue
+		var tip_y: int = sprout.y - int(s.bamboo.get(sprout, 0))
+		var near := s.player.y == tip_y and absi(s.player.x - sprout.x) == 1
+		if left.has(sprout) or near:
+			s.awake[sprout] = true
+			events.append({"t": "bamboo_wake", "sprout": sprout,
+				"by": "left" if left.has(sprout) else "near"})
 
 static func _belt_step(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
 	var moves: Array = []
@@ -733,15 +916,15 @@ static func _magnet_step(data: PuzzleLevelData, s: PuzzleState, events: Array) -
 					break
 				cur += dirv
 
-## Takt-Stempel: Presse 'z' UND Lichtfalle 'L' schlagen bei ungeradem Takt
-## zu — Tinte in der Zelle wird zerstört, der Player stirbt.
+## Takt-Stempel: Die Presse 'z' schlägt bei ungeradem Takt zu — Tinte in der
+## Zelle wird zerstört, der Player stirbt.
 static func _press_step(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
 	if s.tick % 2 != 1:
 		return
 	for r in data.rows:
 		for c in data.cols:
 			var ch := data.at(Vector2i(c, r))
-			if ch != "z" and ch != "L":
+			if ch != "z":
 				continue
 			var cell := Vector2i(c, r)
 			var obj := obj_at(s, cell)
@@ -750,7 +933,32 @@ static func _press_step(data: PuzzleLevelData, s: PuzzleState, events: Array) ->
 				events.append({"t": "obj_gone", "at": cell})
 			if s.player == cell:
 				s.dead = true
-				s.cause = "press" if ch == "z" else "light"
+				s.cause = "press"
+
+## Schere (Lichtfalle) 'L', Lauf B, 0.1: nie fest. Am Ende jeder Aktion mit
+## ungeradem Takt, nach der Schwerkraft, schnappt sie: Inky in der Zelle stirbt,
+## Tinte in der Zelle wird zerstört (Block und Brocken nicht). Was dadurch
+## nachfällt, fällt sofort; fällt es in eine Schere, gilt dasselbe. Danach steht
+## am Ende einer ungeraden Aktion nie Inky oder Tinte in ihr.
+static func _scissor_step(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
+	if data.scissors.is_empty() or s.tick % 2 != 1:
+		return
+	while true:
+		var hit := false
+		for cell in data.scissors:
+			var obj := obj_at(s, cell)
+			if obj == "s" or obj == "w":
+				_remove_obj(s, cell)
+				events.append({"t": "obj_gone", "at": cell})
+				hit = true
+			if s.player == cell:
+				s.dead = true
+				s.cause = "light"
+		if s.dead or not hit:
+			return
+		settle(data, s, events)
+		if s.dead:
+			return
 
 static func _lamp_step(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
 	for lamp in data.lamps:
@@ -827,21 +1035,13 @@ static func settle(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void
 			var below := cell + DOWN
 			if data.in_bounds(below) and (below == s.player or is_solid(data, s, below)):
 				continue
-			var timer: int = s.wet.get(cell, 0)
-			_remove_obj(s, cell)
 			if not data.in_bounds(below):
+				_remove_obj(s, cell)
 				events.append({"t": "obj_gone", "at": cell})
 				changed = true
 				continue
-			var res := drop_object(data, s, below, kind, timer, false, events)
-			if res["status"] != "rest" or res.get("cell", cell) != cell:
+			if _fall_object(data, s, cell, kind, events):
 				changed = true
-				if res["status"] == "rest":
-					events.append({"t": "obj_fall", "from": cell, "to": res["cell"], "kind": kind})
-				elif res["status"] == "fill":
-					events.append({"t": "fill", "from": cell, "at": res["cell"]})
-				else:
-					events.append({"t": "obj_gone", "at": cell})
 		# Player fallen lassen
 		var moved := _player_fall(data, s, events)
 		if s.dead:
@@ -934,34 +1134,49 @@ static func _frog_player(data: PuzzleLevelData, s: PuzzleState, events: Array) -
 		if s.dead:
 			return
 
-## Papierschiff: Inky hat mit einem Schritt die Zelle direkt über einem Schiff
-## betreten. Das Schiff gleitet mit ihm in Schrittrichtung weiter, solange die
-## nächste Zelle der Wasserreihe offenes Wasser ist UND die Zelle darüber
-## frei. Überfahrene Zellen gelten als betreten (_passive_enter); ein Ausgang
-## beendet die Fahrt, ein Riss auch. Je Zelle ein Ereignis "ship_step".
+## Papierschiff: Inky ist mit einem Schritt von der Seite auf ein Schiff
+## getreten oder auf etwas, das (in beliebiger Höhe) auf ihm steht. Das Schiff
+## gleitet mit der ganzen Säule (column_on) in Schrittrichtung weiter, solange
+## die nächste Zelle der Wasserreihe offenes Wasser ist UND die Zielzelle JEDES
+## Stücks der Säule frei (Lauf B, 0.5). Überfahrene Zellen gelten für Inky als
+## betreten (_passive_enter), Fracht geht in tödlichen Zellen verloren
+## (_cargo_enter). Ein Ausgang oder Riss beendet die Fahrt; ebenso, wenn die
+## Säule unter Inky abreißt (Fracht zerstört oder an einem Pinselpunkt
+## festgeklebt). Je Zelle ein Ereignis "ship_step" mit "cargo" (_cargo_list
+## ohne Inky).
 static func _ship_ride(data: PuzzleLevelData, s: PuzzleState, dx: int, events: Array) -> void:
 	var ship := s.player + DOWN
+	while obj_at(s, ship) != "":
+		ship += DOWN
 	if not s.ships.has(ship):
 		return
 	while true:
+		var column := column_on(data, s, ship + UP)
+		var cargo: Array = []
+		for p: Array in column:
+			if p[1] != "player":
+				cargo.append(p)
+		if cargo.size() == column.size():
+			return
 		var nxt := ship + Vector2i(dx, 0)
-		var up := nxt + UP
 		if not open_water(data, s, nxt):
 			return
-		if not data.in_bounds(up) or is_solid(data, s, up):
-			return
+		for p: Array in column:
+			if not _cargo_free(data, s, (p[0] as Vector2i) + Vector2i(dx, 0)):
+				return
 		s.ships.erase(ship)
 		s.ships[nxt] = true
+		var to := s.player + Vector2i(dx, 0)
 		events.append({"t": "ship_step", "from": ship, "to": nxt,
-			"player_from": s.player, "player_to": up, "dir": dx})
+			"player_from": s.player, "player_to": to, "dir": dx,
+			"cargo": _cargo_list(cargo, dx)})
 		ship = nxt
-		s.player = up
-		_passive_enter(data, s, events)
-		if s.dead or s.player != up or at_exit(data, up):
+		_carry(data, s, column, dx, events)
+		if s.dead or s.player != to or at_exit(data, to):
 			return
 
 ## Was ein Schritt in derselben Aktion noch auslöst: Schiffsfahrt (nur
-## seitlicher Schritt, dx != 0), dann Froschsprung. Steht Inky schon im
+## seitlicher Schritt oder Stufe, dx != 0), dann Froschsprung. Steht Inky schon im
 ## Ausgang, passiert beides nicht.
 static func _after_step(data: PuzzleLevelData, s: PuzzleState, dx: int,
 		teleported: bool, events: Array) -> void:
@@ -1047,6 +1262,7 @@ static func _move(data: PuzzleLevelData, s: PuzzleState, dx: int) -> Array:
 	if s.dead or s.won:
 		return []
 	var events: Array = []
+	var tops := _bamboo_tops(data, s)
 	var teleported := false
 	var from := s.player
 	var t := from + Vector2i(dx, 0)
@@ -1101,7 +1317,7 @@ static func _move(data: PuzzleLevelData, s: PuzzleState, dx: int) -> Array:
 	_after_step(data, s, dx, teleported, events)
 	if s.dead:
 		return events
-	end_of_action(data, s, events)
+	end_of_action(data, s, events, tops)
 	return events
 
 ## Leiter: eine Zelle hoch/runter, wenn Start- oder Zielzelle Leiter ist.
@@ -1117,6 +1333,7 @@ static func _climb(data: PuzzleLevelData, s: PuzzleState, dy: int) -> Array:
 	if s.dead or s.won:
 		return []
 	var events: Array = []
+	var tops := _bamboo_tops(data, s)
 	var from := s.player
 	var t := from + Vector2i(0, dy)
 	if not data.in_bounds(t):
@@ -1143,7 +1360,7 @@ static func _climb(data: PuzzleLevelData, s: PuzzleState, dy: int) -> Array:
 	_after_step(data, s, 0, false, events)
 	if s.dead:
 		return events
-	end_of_action(data, s, events)
+	end_of_action(data, s, events, tops)
 	return events
 
 # ---------------------------------------------------------------- Werfen
@@ -1239,6 +1456,7 @@ static func _throw(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> Array:
 	if outcome.is_empty():
 		return []
 	var events: Array = []
+	var tops := _bamboo_tops(data, s)
 	events.append({"t": "throw", "from": s.player, "to": outcome.get("entry", t)})
 	s.spent += 1
 	s.peak = maxi(s.peak, s.spent)
@@ -1273,7 +1491,7 @@ static func _throw(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> Array:
 	if bool(outcome.get("dissolve", false)):
 		_die(s, events, "dissolve")  # R2: das letzte Stück geworfen
 		return events
-	end_of_action(data, s, events)
+	end_of_action(data, s, events, tops)
 	return events
 
 static func valid_throw_targets(data: PuzzleLevelData, s: PuzzleState) -> Array[Vector2i]:
@@ -1310,11 +1528,12 @@ static func _suck(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> Array:
 	if not can_suck(data, s, t):
 		return []
 	var events: Array = []
+	var tops := _bamboo_tops(data, s)
 	_remove_obj(s, t)
 	s.spent -= 1
 	events.append({"t": "suck", "from": t, "to": s.player})
 	_strokes_update(data, s, events)  # Pinsel-Echo zurückgeholt: der Strich ist sofort weg
-	end_of_action(data, s, events)
+	end_of_action(data, s, events, tops)
 	return events
 
 # ---------------------------------------------------------------- Pathfinding
@@ -1331,7 +1550,7 @@ static func _carried_from(events: Array, target: Vector2i) -> bool:
 		if (t == "step" or t == "step_up" or t == "climb") and e["to"] == target:
 			stepped = true
 		elif stepped and (t == "ship_step" or (t == "frog" and e["who"] == "player")
-				or (t == "koi_move" and e["carried"] == "player")):
+				or (t == "koi_move" and e["player"])):
 			return true
 	return false
 

@@ -244,13 +244,10 @@ static func lantern(ci: CanvasItem, o: Vector2, ink: Color) -> void:
 	ci.draw_circle(o + Vector2(36, 31) * U, 6.0 * U, Color(GOLD, 0.75))
 
 ## Pinselpunkt: ein offener Tuschering mit Punkt, daneben der Pfeil des
-## Strichs. `v` ist die Seite, auf der der Strich liegt (PuzzleRules.stroke_dir,
-## also schon umgedreht bei `stroke: inverse`); `toward`: Der Strich läuft auf
-## das Echo zu, die Pfeilspitze zeigt zum Punkt. `alpha` blass, sobald ein
-## Echo daraufsteht.
-## Streifen später: `pinselpunkt` (1 Bild, gedreht für w/n), dazu
-## `pinselpunkt_umgekehrt`.
-static func brush_point(ci: CanvasItem, o: Vector2, v: Vector2i, toward: bool, ink: Color,
+## Strichs. `v` ist die Seite, auf der der Strich liegt (PuzzleRules.stroke_dir).
+## `alpha` blass, sobald ein Echo daraufsteht.
+## Streifen später: `pinselpunkt` (1 Bild, gedreht für w/n).
+static func brush_point(ci: CanvasItem, o: Vector2, v: Vector2i, ink: Color,
 		alpha: float) -> void:
 	var c := o + Vector2(36, 36) * U
 	var col := Color(ink, alpha)
@@ -262,8 +259,8 @@ static func brush_point(ci: CanvasItem, o: Vector2, v: Vector2i, toward: bool, i
 	var a := c + dv * 18.0 * U
 	var b := c + dv * 34.0 * U
 	ci.draw_line(a, b, col, 4.6, true)
-	var tip := a if toward else b
-	var back := dv * (8.5 * U) * (-1.0 if toward else 1.0)
+	var tip := b
+	var back := dv * (8.5 * U)
 	var side := Vector2(-dv.y, dv.x) * 7.5 * U
 	ci.draw_colored_polygon(PackedVector2Array([tip - back + side, tip + back * 0.35, tip - back - side]), col)
 
@@ -597,7 +594,7 @@ class BrushCell:
 
 	func _draw() -> void:
 		PaperArt.brush_point(self, Vector2.ZERO, PuzzleRules.stroke_dir(data, cell),
-			data.stroke_inverse, ink, 0.3 if _dim else 0.92)
+			ink, 0.3 if _dim else 0.92)
 
 ## Bambus 'Y': der Spross und alles, was über ihm gewachsen ist.
 class BambooCell:
@@ -736,8 +733,7 @@ class KoiNode:
 		PaperArt.koi(self, Vector2.ZERO, _face, ink, PuzzleLevelScene.COLOR_ACCENT)
 
 ## Alle Pinselstriche eines Raums. Ein Strich zieht sich von der Quelle her
-## auf (bei `stroke: inverse` vom fernen Ende zum Echo hin) und verblasst,
-## wenn er verschwindet. Was steht, sagt der Zustand (`sync`).
+## auf und verblasst, wenn er verschwindet. Was steht, sagt der Zustand (`sync`).
 class StrokeLayer:
 	extends Node2D
 	var grid: PuzzleGrid
@@ -813,27 +809,22 @@ class StrokeLayer:
 		var last: Vector2i = cells[cells.size() - 1]
 		var col := Color(ink, 0.94 * alpha)
 		var seed := owner.x * 31 + owner.y * 17
-		var toward := data.stroke_inverse
 		if first.y == last.y and first.x != owner.x:
 			var sx := 1 if first.x > owner.x else -1
 			var near := grid.cell_top_left(first).x + (0.0 if sx > 0 else cs)
 			var far := grid.cell_top_left(last).x + (cs if sx > 0 else 0.0)
-			var from := far if toward else near
-			var to := near if toward else far
-			var head := lerpf(from, to, t)
+			var head := lerpf(near, far, t)
 			# das trockene Ende liegt immer am fernen Ende
-			var xa := minf(from, head)
-			var xb := maxf(from, head)
+			var xa := minf(near, head)
+			var xb := maxf(near, head)
 			PaperArt.stroke_h(self, xa, xb, grid.cell_top_left(first).y, sx, seed, col)
 		else:
 			var sy := 1 if first.y > owner.y else -1
 			var near_y := grid.cell_top_left(first).y + (0.0 if sy > 0 else cs)
 			var far_y := grid.cell_top_left(last).y + (cs if sy > 0 else 0.0)
-			var from_y := far_y if toward else near_y
-			var to_y := near_y if toward else far_y
-			var head_y := lerpf(from_y, to_y, t)
-			PaperArt.stroke_v(self, grid.cell_top_left(first).x, minf(from_y, head_y),
-				maxf(from_y, head_y), seed, col)
+			var head_y := lerpf(near_y, far_y, t)
+			PaperArt.stroke_v(self, grid.cell_top_left(first).x, minf(near_y, head_y),
+				maxf(near_y, head_y), seed, col)
 
 ## Der Fächer am Raumrand (Welt 3, Räume mit Wind).
 class Fan:

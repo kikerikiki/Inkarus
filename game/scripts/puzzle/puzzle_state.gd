@@ -17,6 +17,7 @@ var ships: Dictionary = {}     # Vector2i -> true (Papierschiff 'b', Wasserzelle
 var koi: Array = []            # [[Vector2i, dir], ...] nach (y, x) sortiert
 var bamboo: Dictionary = {}    # Spross-Zelle -> Höhe (nur Höhen > 0)
 var strokes: Dictionary = {}   # Pinsel-Echo-Zelle -> Array[Vector2i] Strichzellen
+var awake: Dictionary = {}     # Spross-Zelle -> true (wacher Bambus)
 var tick: int = 0              # Aktionszähler (Takt = tick % 2)
 var spent: int = 0             # aktuell verbrauchtes Budget
 var peak: int = 0              # höchster gleichzeitiger Verbrauch (Sterne)
@@ -42,6 +43,7 @@ func clone() -> PuzzleState:
 	s.koi = koi.duplicate(true)
 	s.bamboo = bamboo.duplicate()
 	s.strokes = strokes.duplicate(true)
+	s.awake = awake.duplicate()
 	s.tick = tick
 	s.spent = spent
 	s.peak = peak
@@ -76,7 +78,8 @@ func key() -> String:
 		player, st, we, fi, bl, bo, us, ea, tick % 2, spent, int(drop)]
 	# Räume ohne Schiff, Koi, Bambus und Strich behalten den alten Schlüssel
 	# (und die Wegsuche ihre Geschwindigkeit).
-	if ships.is_empty() and koi.is_empty() and bamboo.is_empty() and strokes.is_empty():
+	if ships.is_empty() and koi.is_empty() and bamboo.is_empty() and strokes.is_empty() \
+			and awake.is_empty():
 		return base
 	var sh: Array = ships.keys()
 	sh.sort()
@@ -92,4 +95,6 @@ func key() -> String:
 	for c: Vector2i in strokes:
 		sk.append("%s>%s" % [c, strokes[c]])
 	sk.sort()
-	return "%s|%s|%s|%s|%s" % [base, sh, ko, ba, sk]
+	var aw: Array = awake.keys()
+	aw.sort()
+	return "%s|%s|%s|%s|%s|%s" % [base, sh, ko, ba, sk, aw]

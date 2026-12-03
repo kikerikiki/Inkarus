@@ -43,10 +43,18 @@ Aufruf:
       misst einen anderen Stand des Repos mit DESSEN Regeln und Raeumen
       (Gegenprobe gegen einen alten Commit per git worktree)
   python tools/solver/check_challenge.py --room <datei>   ein einzelner Raum
+
+Zwischenspeicher (Lauf B): Die Messung eines Raums haengt nur an seinem Text
+und den Regeln. Sie liegt in tools/solver/.challenge_cache.json (nicht
+versioniert), Schluessel = Raumtext, gueltig fuer rooms_lib.CACHE_VERSION (bei
+Regelaenderungen erhoehen) und MEASURE_VERSION (bei Aenderungen an measure).
+Nur geaenderte Raeume werden neu gerechnet; --fresh rechnet alles neu. --root
+und --room benutzen ihn nicht.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import statistics
@@ -89,6 +97,8 @@ HAZARD_NOTES = {"pfuetze", "radierer", "spikes", "presse", "fresser", "sperrzone
 MAX_FIRST_MOVE_DEATHS = 2  # pro Welt: erster Zug, der sofort toetet
 MAX_STATES = 400_000
 OUT = os.path.join(HERE, "challenge.json")
+CACHE = os.path.join(HERE, ".challenge_cache.json")
+MEASURE_VERSION = 1  # bei jeder Aenderung an measure() erhoehen
 
 
 def actions_of(d, state):
@@ -306,6 +316,34 @@ def all_rooms():
             yield os.path.basename(path)[:-4], open(path, encoding="utf-8").read()
 
 
+def measure_all(rooms) -> list:
+    """measure() fuer viele Raeume, mit Zwischenspeicher (siehe Kopf)."""
+    version = [getattr(rooms_lib, "CACHE_VERSION", 0), MEASURE_VERSION]
+    use = "--root" not in sys.argv
+    cache: dict = {}
+    if use and "--fresh" not in sys.argv and os.path.exists(CACHE):
+        try:
+            data = json.load(open(CACHE, encoding="utf-8"))
+            if data.get("version") == version:
+                cache = data.get("rooms", {})
+        except (OSError, ValueError):
+            cache = {}
+    rows, keep, fresh = [], {}, 0
+    for text, rid in rooms:
+        key = rid + ":" + hashlib.sha1(text.encode("utf-8")).hexdigest()
+        row = cache.get(key)
+        if row is None:
+            row = measure(text, rid)
+            fresh += 1
+        keep[key] = row
+        rows.append(row)
+    if use:
+        with open(CACHE, "w", encoding="utf-8") as f:
+            json.dump({"version": version, "rooms": keep}, f)
+        print(f"{len(rows)} Raeume, {fresh} neu gerechnet")
+    return rows
+
+
 def summary(rows: list) -> list:
     out = []
     for w in sorted({r["world"] for r in rows}):
@@ -426,7 +464,7 @@ def main() -> int:
         r = measure(open(path, encoding="utf-8").read(), os.path.basename(path)[:-4])
         print(json.dumps(r, ensure_ascii=False, indent=1))
         return 0
-    rows = [measure(text, rid) for rid, text in all_rooms()]
+    rows = measure_all((text, rid) for rid, text in all_rooms())
     if "--summary" not in sys.argv:
         print(f"{'Raum':<10} {'Groesse':>7} {'par':>3} {'ink':>3} {'Lae':>3} {'min':>3} "
               f"{'Zust.':>6} {'toedl.':>6} {'Schr.':>5} {'Anteil':>6} {'Sackg.':>6} {'verl.':>5} Falle      Mechaniken")

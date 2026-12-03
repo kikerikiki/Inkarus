@@ -40,11 +40,18 @@ def export(manifests: list, extra_paths: list, out_path: str) -> int:
         paths += m.room_paths()
     paths += extra_paths
     out = {}
+    bad = 0
     for path in paths:
         r = rooms_lib.room_metrics(path)
         if r["error"] or not r["solvable"]:
-            print(f"{r['id']}: nicht loesbar ({r['error'] or 'unloesbar'})")
-            return 1
+            # Der Raum fehlt im Export (replay_all meldet ihn), der Rest steht.
+            # In einer Welt im Bau ist das ein Hinweis, sonst ein Fehler.
+            building = r["id"][:1] == "w" and r["id"][1:3].isdigit() \
+                and int(r["id"][1:3]) in levels.WORLDS_IN_PROGRESS
+            print(f"{'HINWEIS' if building else 'FEHLER'} {r['id']}: nicht loesbar, nicht exportiert "
+                  f"({r['error'] or 'unloesbar'})")
+            bad += 0 if building else 1
+            continue
         entry = {"par": r["par_solver"], "actions": r["actions"]}
         if r["drop_actions"] is not None:
             entry["drop_par"] = r["drop_par"]
@@ -57,7 +64,7 @@ def export(manifests: list, extra_paths: list, out_path: str) -> int:
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(out, f)
     print(f"{len(out)} Raeume -> {out_path}")
-    return 0
+    return 1 if bad else 0
 
 
 def main() -> int:

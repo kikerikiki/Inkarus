@@ -1,0 +1,11 @@
+# name: Platte ueber Faltboden, umgekehrt
+# par: 0
+# ink: 2
+# fold: inverse
+#######
+#S....#
+#..B..#
+#.P.P.#
+#.U#U.#
+#x...E#
+#######

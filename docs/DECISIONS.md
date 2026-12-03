@@ -766,3 +766,82 @@ etwas offen ließ, gilt das Folgende.
   Welt gehören ins Grafikpaket.
 - **Der Fächer** steht in Welt 3 auf der Wand am Raumrand, auf der Seite, von
   der der Wind kommt, auf halber Raumhöhe. Die Windstriche bleiben.
+
+## Lauf B, Teil 0: Regeländerungen nach Lauf A
+
+Auftrag: `docs/auftraege/origami_tusche/lauf_b/…/AUFTRAG_LAUF_B.md`, Teil 0.
+Umgesetzt in `puzzle_rules.gd` und `tools/solver/solver.py`, bewiesen durch
+`test_new_rules.py`, 13 neue Paritätsräume (ganzer Zustandsraum) und
+`new_rules_test.gd`/`new_view_test.gd`. 0.2, 0.11 und 0.12 ändern nichts am
+Code. Was Lauf A, A2 dazu sagte und hier anders steht, ist überholt.
+
+### 0.1 Schere
+- **Sie schnappt nach der Schwerkraft, nicht an der Stelle der Presse.** Der
+  Auftrag sagt „am Ende jeder Aktion“ und „nur der Stand am Ende zählt“. Vor
+  der Schwerkraft stünde Inky, der in ihre Zelle FÄLLT, am Ende einer ungeraden
+  Aktion unversehrt in der zugeschnappten Schere, und wer seitlich in eine
+  Schere über einem Schacht tritt, stürbe im Durchfallen. So gilt ohne
+  Ausnahme: Am Ende einer ungeraden Aktion steht nie Inky oder Tinte in ihr.
+  Die Presse bleibt, wo sie war.
+- **Was durch den Schnitt nachfällt, fällt sofort** (zweite Schwerkraft); liegt
+  es dann wieder in einer Schere, wird es auch geschnitten. Wer auf einem Echo
+  in der Schere steht, stirbt also mit ihm.
+- Blöcke und Brocken bleiben heil. Ein Strich endet weiter vor ihr. **Bambus
+  wächst nie in sie hinein** (bisher, weil sie dann fest war; jetzt als Tabu
+  wie `E`, `X`, `*`).
+- Hindurchfallen, Fahrt, Bogen: frei. `takt_strikes_next` bleibt (nächster Takt
+  ungerade). Die Wegsuche braucht keine Sonderregel: Sie rechnet mit dem Takt.
+
+### 0.3 und 0.4 Koi
+- **Landung vor dem Schwimmen, nur in der Spalte eines Koi:** Was dort freien
+  Weg bis auf den Koi (oder auf seine Säule) hat, fällt zuerst, alles andere wie
+  bisher in der Schwerkraft. **Grund:** Eine ganze Schwerkraft vor dem Koi hätte
+  in Räumen mit Koi die Reihenfolge gegen Presse und Bambus verschoben (dieselbe
+  Stelle verhielte sich je nach Raum anders) und den Fallenden ertränkt, unter
+  den ein Koi erst noch schwimmt. So fängt er beide.
+- Alle Koi: erst landet alles, dann schwimmen sie nacheinander.
+- **Säule:** von der Zelle über ihm nach oben alles bis zur ersten Lücke, auch
+  was auf Inkys Kopf liegt, und auch Inky an einer Leiter, wenn er lückenlos
+  darüber ist. Festgeklebte Tinte beendet sie. Abgestreift wird ab dem untersten
+  Stück, dessen Zielzelle nicht frei ist; geprüft vor dem Schwimmen.
+- **Fracht in `x`/`^` geht verloren, in offenem Wasser oder Sand wie beim
+  Hineinfallen, trocken auch in `f`.** Bisher überlebte ein getragenes Echo im
+  Radiergummi; jetzt dieselbe Regel wie beim Schiff.
+
+### 0.5 Schiff
+- **Säule wie beim Koi, aber ganz oder gar nicht:** Passt ein Stück nicht, hält
+  die Fahrt. Nach jeder Zelle wird sie neu bestimmt: Geht Fracht verloren oder
+  klebt sie fest, fährt nur weiter, was lückenlos auf dem Schiff steht; gehört
+  Inky nicht mehr dazu, endet die Fahrt und er fällt.
+- Risse wirken auf Fracht nicht (sie wird getragen, sie fällt nicht).
+- Festgeklebte Tinte über dem Schiff ist keine Fracht: kein Start von ihr aus.
+
+### 0.6 und 0.7 Bambus
+- **Geweckt wird am Ende der Aktion** (nach Schwerkraft, Schere, Lampe), er
+  wächst also frühestens in der nächsten. **Grund:** Die Ankündigung muss eine
+  Aktion lang zu sehen sein.
+- **„Neben dem obersten Stück“ ist genau die Zelle links oder rechts auf dessen
+  Höhe.** Ein bodengleicher Spross hat dort Wand: Ihn weckt nur, wer ihn verlässt.
+- **Beim Raumstart schläft er immer,** auch neben oder unter Inky.
+- **„Verlassen“** heißt: Zu Beginn der Aktion stand dort Inky, Tinte (nass oder
+  trocken), Block oder Brocken, und zu einem der drei Zeitpunkte (nach dem Zug,
+  vor dem Wachsen, am Ende) nicht mehr diese Art. Trocknen ist kein Verlassen;
+  gefressen oder zerschnitten werden schon; das untere von zwei Echos wegnehmen
+  auch. Hindurchfahren oder -fliegen innerhalb einer Aktion zählt nicht.
+- Wach steht im Zustandsschlüssel, nur in Räumen mit wachem Bambus.
+
+### 0.8 Platte über ihrem Faltboden
+- Gilt im Fall für trockene Echos, Blöcke, Brocken (auch geschleudert, gerollt,
+  geschoben). Nasses fällt hindurch. Nur die EIGENE Gruppe: Über einem Boden der
+  anderen Gruppe fällt es weiter, wenn den nichts hält. `fold: inverse`
+  unverändert: Das Gewicht öffnet den Boden.
+
+### 0.9 und 0.10
+- `H` ist Hindernis für waagerechte und senkrechte Striche. `stroke: inverse`
+  ist überall entfernt; der Header wird wie jeder unbekannte ignoriert.
+
+### Werkzeuge
+- `check_challenge.py` speichert je Raum (`.challenge_cache.json`, `--fresh`
+  rechnet neu). `solver._solvable_from` schlägt in einer einmal je Raum und
+  Budget gerechneten Karte nach (`_alive_map`), dieselben Antworten.
+- `export_solutions.py` lässt unlösbare Räume einer Welt im Bau aus (HINWEIS).

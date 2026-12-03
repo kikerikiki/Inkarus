@@ -24,7 +24,10 @@ const LADDER := "#########\n#....#E##\n#....####\n#....####\n#S.n.####\n########
 const KOI := "##########\n#........#\n#S......E#\n##C~~~~###\n##########"
 const KOI_ECHO := "##########\n#........#\n#.S.....E#\n###C~~~###\n##########"
 const KOI_TURN := "##########\n#........#\n#S......E#\n###C######\n##########"
-const BAMBOO := "#########\n#.......#\n#.......#\n#.......#\n#S.....E#\n####Y####\n#########"
+const BAMBOO := "#########\n#.......#\n#.......#\n#.......#\n#S..Y..E#\n#########"
+const CARGO := "##########\n#........#\n#........#\n#S......E#\n##b~~~~###\n##########"
+const KOI_FALL := "##########\n#........#\n#S.......#\n##......E#\n##C~~~~###\n##########"
+const KOI_STACK := "##########\n#........#\n#........#\n#.S.....E#\n###C~~~###\n##########"
 const FOLD := "##########\n#........#\n#S.P....E#\n#####U####\n#####.####\n##########"
 const TAKT := "##########\n#........#\n#S...L.zE#\n##########"
 
@@ -295,6 +298,32 @@ func _ship() -> void:
 	await key(KEY_R)
 	check(inky_at_state() and ships_match() and scene.state.ships.has(v(2, 3)), "Neustart: Schiff am Ufer")
 
+	# Fracht (Lauf B, 0.5): Schiff, Echo und Inky fahren gemeinsam.
+	await load_room("schiff_fracht", CARGO)
+	await throw_at(v(2, 3))
+	await settle()
+	ship = room().ship_node(v(2, 4))
+	var echo: Node2D = room().echo_node(v(2, 3))
+	await tap(v(2, 2))
+	var loose := 0.0
+	var seen := 0
+	for i in 5000:
+		await process_frame
+		if ship.driven and ship.position.x > room().grid.cell_center(v(2, 4)).x + 0.5:
+			seen += 1
+			loose = maxf(loose, absf(ship.position.x - echo.position.x))
+		if not scene._busy:
+			break
+	await settle()
+	check(scene.state.player == v(6, 2) and scene.state.statues.has(v(6, 3)) and inky_at_state() and ships_match(),
+		"Fracht: Inky steht nach der Fahrt auf dem Echo auf dem Schiff")
+	check(room().echo_node(v(6, 3)) == echo and node_in_cell(echo, v(6, 3)) and room().echo_sprites().size() == 1,
+		"Fracht: das Echo steht auf dem Schiff (derselbe Node)")
+	check(seen > 3 and loose < 1.0, "Fracht: Schiff und Echo gleiten gemeinsam (größter Abstand %.2f px)" % loose)
+	await key(KEY_Z)
+	check(node_in_cell(room().echo_node(v(2, 3)), v(2, 3)) and ships_match() and inky_at_state(),
+		"Fracht: Undo stellt alles zurück")
+
 	await load_room("schiff_tod", SHIP_DEATH)
 	scene.anim.last_death = ""
 	scene.act_step(1)   # die Wegsuche geht diesen Weg nicht: Schritt direkt
@@ -422,29 +451,60 @@ func _koi() -> void:
 	await key(KEY_Z)
 	check(node_in_cell(room().echo_node(v(4, 2)), v(4, 2)) and koi_match(), "Undo: Echo und Koi eine Zelle zurück")
 
+	# Lauf B, 0.3 und 0.4: auf den Koi fallen, Stapel
+	await load_room("koi_fall", KOI_FALL, 2, "", 4)
+	await tap(v(2, 2))
+	await settle()
+	check(scene.state.player == v(3, 3) and not scene.state.dead and inky_at_state() and koi_match(),
+		"Sprung auf den Koi: Inky steht auf ihm, eine Zelle weiter")
+	await load_room("koi_stapel", KOI_STACK, 2, "", 4)
+	await throw_at(v(3, 3))
+	await settle()
+	await throw_at(v(4, 2))
+	await settle()
+	check(scene.state.statues.has(v(5, 3)) and scene.state.statues.has(v(5, 2)) and koi_match()
+		and node_in_cell(room().echo_node(v(5, 3)), v(5, 3)) and node_in_cell(room().echo_node(v(5, 2)), v(5, 2))
+		and room().echo_sprites().size() == 2, "Stapel: beide Echos stehen, wohin der Koi sie getragen hat")
+	var low: Node2D = room().echo_node(v(5, 3))
+	var top: Node2D = room().echo_node(v(5, 2))
+	await tap(v(1, 3))
+	await settle()
+	check(room().echo_node(v(6, 3)) == low and room().echo_node(v(6, 2)) == top
+		and node_in_cell(low, v(6, 3)) and node_in_cell(top, v(6, 2)) and koi_match(),
+		"Stapel: der Koi trägt beide weiter (dieselben Nodes)")
+	await key(KEY_Z)
+	check(node_in_cell(room().echo_node(v(5, 3)), v(5, 3)) and node_in_cell(room().echo_node(v(5, 2)), v(5, 2))
+		and koi_match(), "Stapel: Undo")
+
 # ---------------------------------------------------------------- Bambus, Faltboden, Takt
 
 func _bamboo() -> void:
 	print("Bambus")
 	await load_room("bambus", BAMBOO, 2, "", 4)
-	var cell: Node = room().paper_at(v(4, 5))
-	check(cell.shown_height() == 0 and cell.grows_next_shown(), "Spross: Höhe 0, kündigt das Wachsen an")
+	var cell: Node = room().paper_at(v(4, 4))
+	check(cell.shown_height() == 0 and not cell.grows_next_shown(), "Spross: Höhe 0, schläft, kündigt nichts an")
+	await tap(v(3, 4))
+	await settle()
+	check(scene.state.awake.has(v(4, 4)) and cell.grows_next_shown() and cell.shown_height() == 0,
+		"Inky daneben: wach, kündigt das Wachsen an")
 	await tap(v(2, 4))
 	await settle()
-	check(scene.state.bamboo.get(v(4, 5), 0) == 1 and cell.shown_height() == 1
-		and is_equal_approx(cell._shown, 1.0), "nach einer Aktion ist ein Glied gewachsen")
-	check(cell.grows_next_shown() == Rules.bamboo_grows_next(scene.data, scene.state, v(4, 5))
+	check(scene.state.bamboo.get(v(4, 4), 0) == 1 and cell.shown_height() == 1
+		and is_equal_approx(cell._shown, 1.0), "nach der nächsten Aktion ist ein Glied gewachsen")
+	check(cell.grows_next_shown() == Rules.bamboo_grows_next(scene.data, scene.state, v(4, 4))
 		and not cell.grows_next_shown(), "jetzt kündigt er nichts an (gerader Takt folgt)")
 	await tap(v(1, 4))
 	await settle()
 	check(cell.grows_next_shown(), "eine Aktion später kündigt er wieder an")
 	await key(KEY_Z)
 	await key(KEY_Z)
-	check(cell.shown_height() == 0 and is_zero_approx(cell._shown), "Undo: der Bambus ist wieder ein Spross")
+	check(cell.shown_height() == 0 and is_zero_approx(cell._shown) and cell.grows_next_shown(),
+		"Undo: der Bambus ist wieder ein (wacher) Spross")
 	await tap(v(2, 4))
 	await settle()
 	await key(KEY_R)
-	check(cell.shown_height() == 0 and is_zero_approx(cell._shown) and cell.grows_next_shown(), "Neustart: Spross")
+	check(cell.shown_height() == 0 and is_zero_approx(cell._shown) and not cell.grows_next_shown(),
+		"Neustart: Spross, schläft")
 
 func _fold() -> void:
 	print("Faltboden")

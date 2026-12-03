@@ -377,6 +377,9 @@ func _on_floor(events: Array, i: int) -> bool:
 
 ## Das Schiff der laufenden Fahrt (von `_prepare` übernommen).
 var _ride_ship: PaperArt.ShipNode
+## Die Fracht der Fahrt: [{"src", "at", "to"}], Zellen beim Start, gerade jetzt
+## und am Ende der Fahrt.
+var _ride_cargo: Array = []
 ## Index des letzten Koi-Ereignisses der laufenden Liste (-1 = keins).
 var _last_koi := -1
 ## Ein Koi trägt Inky noch, während schon wieder Eingaben zählen.
@@ -398,6 +401,7 @@ func _settle_carry() -> void:
 func _prepare(events: Array) -> void:
 	var room := scene.current_room()
 	_ride_ship = null
+	_ride_cargo = []
 	_last_koi = -1
 	var chains: Array = []
 	var in_throw := false
@@ -414,11 +418,20 @@ func _prepare(events: Array) -> void:
 				if ship_from.x < 0:
 					ship_from = e["from"]
 				ship_to = e["to"]
+				for c: Dictionary in e["cargo"]:
+					var known := false
+					for ride: Dictionary in _ride_cargo:
+						if ride["to"] == c["from"]:
+							ride["to"] = c["to"]
+							known = true
+							break
+					if not known:
+						_ride_cargo.append({"src": c["from"], "at": c["from"], "to": c["to"]})
 			"koi_move", "koi_turn":
 				_last_koi = i
-				var carried := str(e.get("carried", ""))
-				if e["t"] == "koi_move" and carried != "" and carried != "player":
-					room.hold_carry(e["from"] + Vector2i.UP, e["to"] + Vector2i.UP)
+				for c: Dictionary in e.get("carried", []):
+					if c["kind"] != "player":
+						room.hold_carry(c["from"], c["to"])
 			"frog":
 				if e["who"] != "obj" or in_throw:
 					continue
@@ -429,6 +442,8 @@ func _prepare(events: Array) -> void:
 					chains.append({"kind": kind, "jumps": [e]})
 	if ship_from.x >= 0:
 		_ride_ship = room.ship_ride(ship_from, ship_to)
+	for ride: Dictionary in _ride_cargo:
+		room.hold_carry(ride["src"], ride["to"])
 	room.koi_hold(_last_koi >= 0)
 	room.set_flings(chains)
 
@@ -443,7 +458,7 @@ func _player_moves_after(events: Array, i: int) -> bool:
 				if e["who"] == "player":
 					return true
 			"koi_move":
-				if str(e["carried"]) == "player":
+				if e["player"]:
 					return true
 	return false
 
@@ -488,7 +503,7 @@ func _fling_player(events: Array, i: int) -> void:
 		_land_squash(1)
 		scene.fx.landing(e["to"], 1)
 
-## Eine Zelle Schiffsfahrt: Schiff und Inky gleiten gemeinsam weiter.
+## Eine Zelle Schiffsfahrt: Schiff, Inky und Fracht gleiten gemeinsam weiter.
 func _ship_step(events: Array, i: int) -> void:
 	var my_run := run_id
 	var e: Dictionary = events[i]
@@ -502,13 +517,25 @@ func _ship_step(events: Array, i: int) -> void:
 		if not ObjectArt.reduced():
 			ship.rotation = 0.06 * float(e["dir"])   # der Bug hebt sich in der Fahrt
 		tw.parallel().tween_property(ship, "position", room.grid.cell_center(e["to"]), dur)
+	for c: Dictionary in e["cargo"]:
+		for ride: Dictionary in _ride_cargo:
+			if ride["at"] != c["from"]:
+				continue
+			ride["at"] = c["to"]
+			var node := room.carried_node(ride["src"], ride["to"])
+			if node != null:
+				tw.parallel().tween_property(node, "position", room.grid.cell_center(c["to"]), dur)
+			break
 	await tw.finished
 	if my_run != run_id:
 		return
 	_streak += 1
 	if i + 1 < events.size() and events[i + 1]["t"] == "ship_step":
 		return
-	# die Fahrt ist zu Ende: Das Schiff gehört wieder dem Raum
+	# die Fahrt ist zu Ende: Schiff und Fracht gehören wieder dem Raum
+	for ride: Dictionary in _ride_cargo:
+		room.land_carry(ride["to"])
+	_ride_cargo = []
 	if is_instance_valid(ship):
 		ship.driven = false
 		ship.rotation = 0.0
@@ -525,9 +552,12 @@ func _koi_event(events: Array, i: int) -> void:
 	room.koi_event(e, scene.state)
 	if i >= _last_koi:
 		room.koi_hold(false)
-	if e["t"] != "koi_move" or str(e["carried"]) != "player":
+	if e["t"] != "koi_move" or not e["player"]:
 		return
-	var target := scene.cell_pos(e["to"] + Vector2i.UP)
+	var target := Vector2.ZERO
+	for c: Dictionary in e["carried"]:
+		if c["kind"] == "player":
+			target = scene.cell_pos(c["to"])
 	var tw := tween()
 	tw.tween_property(scene.player_node, "position", target, PaperArt.KOI_TIME) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -604,10 +634,16 @@ func _throw(events: Array, index: int, owned: Dictionary) -> void:
 		# Das Geschoss kommt dort an, wo das Echo danach steht.
 		for j in range(index + 1, events.size()):
 			var ev: Dictionary = events[j]
-			if ev["t"] == "koi_move" and (ev["carried"] == "s" or ev["carried"] == "w") \
-					and (ev["from"] as Vector2i) + Vector2i.UP == fx.rest:
-				fx.carry_to = (ev["to"] as Vector2i) + Vector2i.UP
-				room.move_echo_hold(fx.rest, fx.carry_to)
+			if ev["t"] != "koi_move":
+				continue
+			var found := false
+			for c: Dictionary in ev["carried"]:
+				if (c["kind"] == "s" or c["kind"] == "w") and c["from"] == fx.rest:
+					fx.carry_to = c["to"]
+					room.move_echo_hold(fx.rest, fx.carry_to)
+					found = true
+					break
+			if found:
 				break
 	scene.effects.add_child(fx)
 	fx.windup(scene.play_once("throw", 0, _speed))

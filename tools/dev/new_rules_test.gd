@@ -1,5 +1,5 @@
 extends SceneTree
-## Lauf A, A2: die neuen Mechaniken von Welt 3 und 4 im SPIEL.
+## Lauf A, A2 und Lauf B, Teil 0: die Mechaniken von Welt 3 und 4 im SPIEL.
 ## Teil 1 prüft, was die Regeln der Darstellung (A3) liefern: die Ereignisse
 ## (frog, ship_step, stroke, stroke_gone, koi_move, koi_turn, bamboo_grow,
 ## fold), die Wurfvorschau (flings, stroke) und die Abfragen (fold_solid,
@@ -18,7 +18,7 @@ const FROG := "##########\n#........#\n#S......E#\n##)#######"
 const SHIP := "##########\n#S......E#\n##b~~~~###\n##########"
 const BRIDGE := "##########\n#........#\n#S......E#\n##e~~~~###\n##########"
 const KOI := "##########\n#S......E#\n##C~~~~###\n##########"
-const BAMBOO := "#########\n#.......#\n#.......#\n#.......#\n#S.....E#\n####Y####"
+const BAMBOO := "#########\n#.......#\n#.......#\n#.......#\n#S..Y..E#\n#########"
 const FOLD := "#########\n#.......#\n#S.P...E#\n#####U###\n#####x###\n#########"
 const LADDER := "#########\n#....#E##\n#....####\n#....####\n#S.n.####\n#########"
 
@@ -133,8 +133,10 @@ func _rules() -> void:
 	ev = Rules.apply_move(d, s, 1)
 	var km := first(ev, "koi_move")
 	check(km.get("from") == Vector2i(2, 2) and km.get("to") == Vector2i(3, 2) and km.get("dir") == 1
-		and km.get("turned") == false and km.get("carried") == "player" and s.player == Vector2i(3, 1),
-		"koi_move: von, nach, Richtung, getragen")
+		and km.get("turned") == false and km.get("player") == true and s.player == Vector2i(3, 1)
+		and km.get("carried") == [{"kind": "player", "from": Vector2i(2, 1), "to": Vector2i(3, 1)}]
+		and km.get("shed") == [],
+		"koi_move: von, nach, Richtung, getragene Säule")
 	check(Rules.pathfind(d, Rules.initial_state(d), Vector2i(2, 1)) == [["m", 1]],
 		"Wegsuche: die Zelle über dem Koi antippen gilt als Ziel")
 	d = room("##########\n#S......E#\n###C######\n##########")
@@ -147,18 +149,83 @@ func _rules() -> void:
 	Rules.apply_move(d, s, 1)
 	Rules.apply_throw(d, s, Vector2i(1, 1))
 	ev = Rules.apply_throw(d, s, Vector2i(2, 1))
-	check(first(ev, "koi_move").get("shed") == "player" and s.dead and s.cause == "puddle",
+	km = first(ev, "koi_move")
+	check(km.get("player") == false and km.get("carried") == [] and (km.get("shed") as Array).size() == 1
+		and km["shed"][0]["kind"] == "player" and s.dead and s.cause == "puddle",
 		"koi_move.shed: an der Decke abgestreift, Inky ertrinkt (Todesart puddle)")
+	# Koi: Fall auf ihn, Säule
+	d = room("##########\n#S.......#\n##......E#\n##C~~~~###\n##########")
+	s = Rules.initial_state(d)
+	ev = Rules.apply_move(d, s, 1)
+	var order: Array = []
+	for e: Dictionary in ev:
+		order.append(e["t"])
+	check(order == ["step", "fall", "koi_move"] and s.player == Vector2i(3, 2) and not s.dead,
+		"Sprung auf den Koi: step, fall, dann koi_move mit Inky (war %s)" % [order])
+	check(Rules.pathfind(d, Rules.initial_state(d), Vector2i(2, 1)) == [["m", 1]],
+		"Wegsuche: die Zelle, von der Inky auf den Koi fällt, gilt als Ziel")
+	d = room("##########\n#........#\n#........#\n#.S.....E#\n###C~~~###\n##########")
+	s = Rules.initial_state(d)
+	Rules.apply_throw(d, s, Vector2i(3, 3))
+	ev = Rules.apply_throw(d, s, Vector2i(4, 2))
+	km = first(ev, "koi_move")
+	check(km.get("carried") == [{"kind": "s", "from": Vector2i(4, 3), "to": Vector2i(5, 3)},
+		{"kind": "s", "from": Vector2i(4, 2), "to": Vector2i(5, 2)}],
+		"koi_move.carried: der Stapel von unten nach oben")
+	# Schiff mit Fracht
+	d = room("##########\n#........#\n#S......E#\n##b~~~~###\n##########")
+	s = Rules.initial_state(d)
+	Rules.apply_throw(d, s, Vector2i(2, 2))
+	check(Rules.pathfind(d, s, Vector2i(2, 1)) == [["m", 1]],
+		"Wegsuche: auf die Fracht getippt gilt als Ziel (das Schiff fährt von dort weiter)")
+	ev = Rules.apply_move(d, s, 1)
+	st = first(ev, "ship_step")
+	check(count_of(ev, "ship_step") == 4 and st.get("cargo") == [{"kind": "s", "from": Vector2i(2, 2), "to": Vector2i(3, 2)}]
+		and st.get("player_to") == Vector2i(3, 1) and s.player == Vector2i(6, 1) and s.statues.has(Vector2i(6, 2)),
+		"ship_step.cargo: die Fracht fährt je Zelle mit")
+	# Schere
+	d = room("#######\n#S.L.E#\n#######")
+	s = Rules.initial_state(d)
+	check(Rules.pathfind(d, s, Vector2i(5, 1)).size() == 4 and not Rules.is_solid(d, s, Vector2i(3, 1)),
+		"Schere: nie fest, im richtigen Takt führt die Wegsuche hindurch")
+	d = room("########\n#S..L.E#\n########")
+	s = Rules.initial_state(d)
+	check(Rules.pathfind(d, s, Vector2i(6, 1)).is_empty(),
+		"Schere: im falschen Takt geht die Wegsuche nie durch den Tod")
+	check(Rules.pathfind(d, s, Vector2i(4, 1)).size() == 3, "Schere: direkt angetippt geht Inky in den Tod (R1)")
+	Rules.apply_move(d, s, 1)
+	Rules.apply_move(d, s, 1)
+	ev = Rules.apply_move(d, s, 1)
+	check(s.dead and s.cause == "light" and first(ev, "death").get("at") == Vector2i(4, 1) and count_of(ev, "death") == 1,
+		"Schere: Tod am Ende der ungeraden Aktion, Todesart light")
 	# Bambus
 	d = room(BAMBOO)
 	s = Rules.initial_state(d)
-	check(Rules.bamboo_grows_next(d, s, Vector2i(4, 5)) and Rules.takt_strikes_next(s),
-		"bamboo_grows_next: vor einer Aktion mit ungeradem Takt")
+	check(not Rules.bamboo_grows_next(d, s, Vector2i(4, 4)) and Rules.takt_strikes_next(s) and s.awake.is_empty(),
+		"Bambus schläft: er kündigt kein Wachsen an")
 	ev = Rules.apply_move(d, s, 1)
+	check(count_of(ev, "bamboo_wake") == 0 and count_of(ev, "bamboo_grow") == 0, "Inky zwei Zellen entfernt: er schläft weiter")
+	ev = Rules.apply_move(d, s, 1)
+	check(first(ev, "bamboo_wake").get("sprout") == Vector2i(4, 4) and first(ev, "bamboo_wake").get("by") == "near"
+		and s.awake.has(Vector2i(4, 4)) and Rules.bamboo_grows_next(d, s, Vector2i(4, 4)),
+		"bamboo_wake: Inky daneben; jetzt kündigt er das Wachsen an")
+	ev = Rules.apply_move(d, s, -1)
 	var bg := first(ev, "bamboo_grow")
-	check(bg.get("sprout") == Vector2i(4, 5) and bg.get("at") == Vector2i(4, 4) and bg.get("height") == 1
-		and not Rules.bamboo_grows_next(d, s, Vector2i(4, 5)),
+	check(bg.get("sprout") == Vector2i(4, 4) and bg.get("at") == Vector2i(4, 3) and bg.get("height") == 1
+		and not Rules.bamboo_grows_next(d, s, Vector2i(4, 4)),
 		"bamboo_grow: Spross, neue Zelle, Höhe; danach eine Aktion Pause")
+	s = Rules.initial_state(d)
+	Rules.apply_move(d, s, 1)
+	Rules.apply_throw(d, s, Vector2i(4, 3))
+	ev = Rules.apply_suck(d, s, Vector2i(4, 3))
+	check(first(ev, "bamboo_wake").get("by") == "left", "bamboo_wake: das Echo auf ihm zurückgeholt")
+	# Platte über ihrem Faltboden
+	d = room("#########\n#.......#\n#S......#\n###P...E#\n###U#####\n###x#####\n#########")
+	s = Rules.initial_state(d)
+	out = Rules.throw_outcome(d, s, Vector2i(3, 2))
+	ev = Rules.apply_throw(d, s, Vector2i(3, 2))
+	check(out.get("cell") == Vector2i(3, 3) and s.statues.has(Vector2i(3, 3)) and first(ev, "fold").get("solid") == true,
+		"Platte über ihrem Faltboden: das Echo landet, der Boden faltet sich auf (fold)")
 	# Faltboden
 	d = room(FOLD)
 	s = Rules.initial_state(d)
@@ -176,7 +243,7 @@ func _rules() -> void:
 	Rules.apply_throw(d, s, Vector2i(3, 2))
 	var c := s.clone()
 	check(c.key() == s.key() and c.ships == s.ships and c.koi == s.koi and c.strokes == s.strokes
-		and c.bamboo == s.bamboo, "clone() kopiert Schiffe, Koi, Bambus und Striche; gleicher Schlüssel")
+		and c.bamboo == s.bamboo and c.awake == s.awake, "clone() kopiert Schiffe, Koi, Bambus und Striche; gleicher Schlüssel")
 	Rules.apply_move(d, c, 1)
 	check(c.key() != s.key() and s.koi[0][0] != c.koi[0][0], "die Kopie ist unabhängig (Undo)")
 
@@ -273,9 +340,12 @@ func _scene() -> void:
 	check(scene.state.player == Vector2i(3, 1) and scene.state.koi[0][0] == Vector2i(3, 2),
 		"Koi: Inky steigt auf und wird getragen (Zustand)")
 	await load_room("bambus", BAMBOO, 1)
+	await tap(Vector2i(3, 4))
+	await idle()
+	check(scene.state.awake.has(Vector2i(4, 4)), "Bambus: Inky daneben, er wacht auf")
 	await tap(Vector2i(2, 4))
 	await idle()
-	check(scene.state.bamboo.get(Vector2i(4, 5), 0) == 1, "Bambus: wächst mit der ersten Aktion")
+	check(scene.state.bamboo.get(Vector2i(4, 4), 0) == 1, "Bambus: wach wächst er mit der nächsten ungeraden Aktion")
 	await load_room("faltboden", FOLD, 1)
 	await tap(Vector2i(3, 2))
 	await idle()
@@ -287,7 +357,7 @@ func _scene() -> void:
 	await load_room("schere", "##########\n#S..L...E#\n##b~~~~###\n##########", 1)
 	await tap(Vector2i(2, 1))
 	await idle()
-	check(scene.state.player == Vector2i(6, 1), "Schere über dem Wasser: die Fahrt geht bei offenem Takt hindurch")
+	check(scene.state.player == Vector2i(6, 1), "Schere über dem Wasser: die Fahrt geht hindurch")
 
 func _run() -> void:
 	await process_frame

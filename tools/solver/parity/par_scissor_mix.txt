@@ -1,0 +1,9 @@
+# name: Schere mit Schiff, Frosch, Block, Bambus
+# par: 0
+# ink: 2
+#########
+#...L...#
+#SB..L.E#
+#b~~L).##
+##~##.Y##
+#########

@@ -52,7 +52,6 @@ const LEVELS := [
 	"res://../tools/solver/parity/par_brush_basic.txt",
 	"res://../tools/solver/parity/par_brush_edge.txt",
 	"res://../tools/solver/parity/par_brush_wet.txt",
-	"res://../tools/solver/parity/par_brush_inverse.txt",
 	"res://../tools/solver/parity/par_koi_basic.txt",
 	"res://../tools/solver/parity/par_koi_edge.txt",
 	"res://../tools/solver/parity/par_koi_mix.txt",
@@ -63,6 +62,20 @@ const LEVELS := [
 	"res://../tools/solver/parity/par_mix_eater.txt",
 	"res://../tools/solver/parity/par_mix_frog_rift.txt",
 	"res://../tools/solver/parity/par_mix_koi_rift.txt",
+	# Lauf B, Teil 0
+	"res://../tools/solver/parity/par_scissor_basic.txt",
+	"res://../tools/solver/parity/par_scissor_mix.txt",
+	"res://../tools/solver/parity/par_fold_plate.txt",
+	"res://../tools/solver/parity/par_fold_plate_wet.txt",
+	"res://../tools/solver/parity/par_fold_plate_inv.txt",
+	"res://../tools/solver/parity/par_ship_cargo.txt",
+	"res://../tools/solver/parity/par_ship_cargo_mix.txt",
+	"res://../tools/solver/parity/par_koi_fall.txt",
+	"res://../tools/solver/parity/par_koi_stack.txt",
+	"res://../tools/solver/parity/par_koi_stack_wet.txt",
+	"res://../tools/solver/parity/par_bamboo_sleep.txt",
+	"res://../tools/solver/parity/par_bamboo_lift.txt",
+	"res://../tools/solver/parity/par_brush_ladder.txt",
 ]
 const STEPS := 80
 ## Räume mit vollständigem Zustandsraum-Vergleich (Spur "<raum>#voll").
@@ -79,7 +92,6 @@ const FULL := [
 	"par_brush_basic",
 	"par_brush_edge",
 	"par_brush_wet",
-	"par_brush_inverse",
 	"par_koi_basic",
 	"par_koi_edge",
 	"par_koi_mix",
@@ -90,6 +102,20 @@ const FULL := [
 	"par_mix_eater",
 	"par_mix_frog_rift",
 	"par_mix_koi_rift",
+	# Lauf B, Teil 0
+	"par_scissor_basic",
+	"par_scissor_mix",
+	"par_fold_plate",
+	"par_fold_plate_wet",
+	"par_fold_plate_inv",
+	"par_ship_cargo",
+	"par_ship_cargo_mix",
+	"par_koi_fall",
+	"par_koi_stack",
+	"par_koi_stack_wet",
+	"par_bamboo_sleep",
+	"par_bamboo_lift",
+	"par_brush_ladder",
 ]
 ## Höchstzahl ausgewerteter Zustände je Raum (Breitensuche, feste Reihenfolge).
 const FULL_CAP := 6000

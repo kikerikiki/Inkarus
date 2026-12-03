@@ -6,13 +6,14 @@ aendert sie auch hier — sonst luegt der Solver. Paritaet: parity_check.py.
 
 Zustand (Tupel, alles hashbar):
   (player, statues, wet, filled, blocks, boulders, used, eaters, tick,
-   spent, dead, won, drop, ships, koi, bamboo, strokes)
+   spent, dead, won, drop, ships, koi, bamboo, strokes, awake)
   - drop:    Tintentropfen '*' dieses Raums eingesammelt (Index 12)
   - ships:   frozenset Wasserzellen mit Papierschiff 'b' (Index 13)
   - koi:     Tupel ((Zelle, Richtung), ...) sortiert nach (y, x) (Index 14)
   - bamboo:  frozenset (Spross-Zelle, Hoehe) fuer Hoehen > 0 (Index 15)
   - strokes: frozenset (Pinsel-Echo-Zelle, Tupel der Strichzellen) —
              einmal festgelegt, auch leer (Index 16)
+  - awake:   frozenset wacher Bambus-Sprosse (Index 17)
   - statues: frozenset Zellen (trockene Statuen)
   - wet:     frozenset (Zelle, Restaktionen) — nasse Echos (D2)
   - filled:  frozenset gefuellter Pfuetzen-/Sandzellen
@@ -25,9 +26,11 @@ Zustand (Tupel, alles hashbar):
   - tick:    Aktionszahl (im Key nur tick % 2 — der globale Takt)
 
 End-of-Action-Pipeline (exakt diese Reihenfolge, gespiegelt in GDScript):
-  tick+1 -> Trocknen (wet-1) -> Ink Eater -> Koi -> Foerderband -> Magnet ->
-  Presse/Lichtfalle (Schere) -> Bambus -> Schwerkraft-Fixpunkt ->
-  Lampe (Sofort-Trocknung) -> Sticky-Note-Buchfuehrung -> Sieg-Check.
+  tick+1 -> Trocknen (wet-1) -> Ink Eater -> Koi (zuerst landet, was ueber ihm
+  faellt, dann schwimmt er) -> Foerderband -> Magnet -> Presse -> Bambus
+  (wacher waechst) -> Schwerkraft-Fixpunkt -> Schere (Lichtfalle) ->
+  Lampe (Sofort-Trocknung) -> Sticky-Note-Buchfuehrung -> Bambus wacht auf ->
+  Sieg-Check.
   Pinselstriche werden nach jedem Schritt nachgezogen (_strokes_update):
   Ein Strich ohne trockenes Pinsel-Echo verschwindet, ein trockenes Echo auf
   einem Pinselpunkt ohne Strich zieht ihn. Faltboden wird wie Tueren bei
@@ -50,7 +53,7 @@ BRUSH = "ewn"          # Pinselpunkte: Strich nach rechts, links, oben
 STICKY = "cewn"        # Tinte bleibt kleben: Kaffeefleck und Pinselpunkte
 STROKE_MAX = 6         # hoechste Strichlaenge in Zellen
 FROG_JUMPS = 8         # Abbruch einer Froschkette
-STROKE_STOP = "ewnx^zLEX*"  # Zellzeichen, vor denen ein Strich endet
+STROKE_STOP = "ewnx^zLHEX*"  # Zellzeichen, vor denen ein Strich endet
 
 
 @dataclass
@@ -85,17 +88,19 @@ class Level:
     start_eaters: tuple = ()
     # Welt 3 / Welt 4 (Lauf A, A2)
     fold_inverse: bool = False      # Header "fold: inverse"
-    stroke_inverse: bool = False    # Header "stroke: inverse"
     bamboo_max: int = 3             # Header "bamboo: n"
     start_ships: frozenset = frozenset()
     start_koi: tuple = ()
     sprouts: tuple = ()             # Bambus-Sprosse 'Y', sortiert (y, x)
+    scissors: tuple = ()            # Scheren (Lichtfallen) 'L', zeilenweise
     has_frog: bool = False
     has_brush: bool = False
+    has_fold: bool = False
     # Irgendeine Zelle der Welten 3/4 im Raum? Sonst ueberspringt is_solid
     # die neuen Abfragen (reine Beschleunigung, keine Regel).
     has_new: bool = False
     _plates: dict = field(default_factory=dict)
+    _alive: dict = field(default_factory=dict)   # siehe _alive_map
     error: str = ""
 
     def at(self, cell):
@@ -149,8 +154,6 @@ def parse(text: str, level_id: str) -> Level:
                 d.wind = int(value)
             elif key == "fold":
                 d.fold_inverse = value == "inverse"
-            elif key == "stroke":
-                d.stroke_inverse = value == "inverse"
             elif key == "bamboo":
                 d.bamboo_max = int(value)
             elif key == "trap":
@@ -174,7 +177,7 @@ def parse(text: str, level_id: str) -> Level:
         d.error = f"Grid zu gross: {d.cols}x{d.rows}"
         return d
     blocks, boulders, eaters = set(), set(), []
-    ships, koi, sprouts = set(), [], []
+    ships, koi, sprouts, scissors = set(), [], [], []
     for r, line in enumerate(grid_lines):
         if len(line) != d.cols:
             d.error = f"Zeile {r} hat Laenge {len(line)}, erwartet {d.cols}"
@@ -236,7 +239,11 @@ def parse(text: str, level_id: str) -> Level:
                 d.has_frog = True
             elif ch in BRUSH:
                 d.has_brush = True
-            elif ch not in ".#xPQDF~iVHLRNa^clzpfGjmht[]<>UW":  # '*', 'X' oben
+            elif ch in "UW":
+                d.has_fold = True
+            elif ch == "L":
+                scissors.append(cell)
+            elif ch not in ".#xPQDF~iVHRNa^clzpfGjmht[]<>":  # '*', 'X' oben
                 d.error = f"unbekanntes Zeichen '{ch}' bei {c},{r}"
                 return d
         d.lines.append("".join(chars))
@@ -246,8 +253,9 @@ def parse(text: str, level_id: str) -> Level:
     d.start_ships = frozenset(ships)
     d.start_koi = tuple(sorted(koi, key=lambda k: (k[0][1], k[0][0])))
     d.sprouts = tuple(sorted(sprouts, key=lambda p: (p[1], p[0])))
+    d.scissors = tuple(scissors)
     d.has_new = bool(ships or koi or sprouts or d.has_frog or d.has_brush
-                     or any(ch in row for row in d.lines for ch in "UW"))
+                     or d.has_fold)
     if len(d.rifts) not in (0, 2):
         d.error = "Rift braucht genau 2 Zellen"
     elif (d.scale_l is None) != (d.scale_r is None):
@@ -264,18 +272,19 @@ def parse(text: str, level_id: str) -> Level:
 def initial_state(d: Level):
     return (d.spawn, frozenset(), frozenset(), frozenset(), d.start_blocks,
             d.start_boulders, frozenset(), d.start_eaters, 0, 0, False, False,
-            False, d.start_ships, d.start_koi, frozenset(), frozenset())
+            False, d.start_ships, d.start_koi, frozenset(), frozenset(),
+            frozenset())
 
 
 def key_of(state):
     (player, statues, wet, filled, blocks, boulders, used, eaters, tick,
-     spent, dead, won, drop, ships, koi, bamboo, strokes) = state
-    if not (ships or koi or bamboo or strokes):
+     spent, dead, won, drop, ships, koi, bamboo, strokes, awake) = state
+    if not (ships or koi or bamboo or strokes or awake):
         # Raum ohne Schiff, Koi, Bambus, Strich: der alte, kuerzere Schluessel
         return (player, statues, wet, filled, blocks, boulders, used, eaters,
                 tick % 2, spent, drop)
     return (player, statues, wet, filled, blocks, boulders, used, eaters,
-            tick % 2, spent, drop, ships, koi, bamboo, strokes)
+            tick % 2, spent, drop, ships, koi, bamboo, strokes, awake)
 
 
 def is_exit_char(ch):
@@ -311,12 +320,14 @@ class W:
 
     __slots__ = ("player", "statues", "wet", "filled", "blocks", "boulders",
                  "used", "eaters", "tick", "spent", "dead", "won", "drop",
-                 "ships", "koi", "bamboo", "strokes")
+                 "ships", "koi", "bamboo", "strokes", "awake", "tops")
 
     def __init__(self, state):
         (self.player, statues, wet, filled, blocks, boulders, used, eaters,
          self.tick, self.spent, self.dead, self.won, self.drop,
-         ships, koi, bamboo, strokes) = state
+         ships, koi, bamboo, strokes, awake) = state
+        self.awake = set(awake) if awake else set()
+        self.tops = None    # nur waehrend einer Aktion (_bamboo_tops)
         self.ships = set(ships) if ships else set()
         self.koi = list(koi) if koi else []
         self.bamboo = dict(bamboo) if bamboo else {}
@@ -339,7 +350,8 @@ class W:
                 tuple(sorted(self.koi, key=lambda k: (k[0][1], k[0][0])))
                 if self.koi else (),
                 frozenset(self.bamboo.items()) if self.bamboo else _NONE,
-                frozenset(self.strokes.items()) if self.strokes else _NONE)
+                frozenset(self.strokes.items()) if self.strokes else _NONE,
+                frozenset(self.awake) if self.awake else _NONE)
 
     def collect_drop(self, d):
         """Tintentropfen '*': eingesammelt beim Betreten oder Hindurchfallen."""
@@ -426,20 +438,15 @@ def bamboo_at(d: Level, w: W, cell):
 
 def stroke_dir(d: Level, owner):
     """Richtung des Strichs eines Pinsel-Echos auf `owner`. 'e' rechts, 'w'
-    links, 'n' oben; mit Header 'stroke: inverse' liegt der Strich auf der
-    Gegenseite (er laeuft auf das Echo zu)."""
+    links, 'n' oben."""
     ch = d.at(owner)
     if ch == "e":
-        v = (1, 0)
-    elif ch == "w":
-        v = (-1, 0)
-    elif ch == "n":
-        v = (0, -1)
-    else:
-        return None
-    if d.stroke_inverse:
-        v = (-v[0], -v[1])
-    return v
+        return (1, 0)
+    if ch == "w":
+        return (-1, 0)
+    if ch == "n":
+        return (0, -1)
+    return None
 
 
 def stroke_at(d: Level, w: W, cell):
@@ -480,9 +487,7 @@ def is_solid(d: Level, w: W, cell):
         return (cell, "p") not in w.used  # gebrochen = weg
     if ch == "j":
         return (cell, "j") not in w.used  # gefuellt = offen
-    if ch == "L":
-        return w.tick % 2 == 1  # gesperrt bei ungeradem Takt
-    if ch == "z":
+    if ch == "z":  # die Schere 'L' ist nie fest (Lauf B, 0.1)
         return w.tick % 2 == 1  # Stempel unten bei ungeradem Takt
     if ch == "G":
         return not gear_open(d, w, cell)
@@ -610,8 +615,8 @@ def arc_free(d: Level, w: W, pos, fd):
 def stroke_blocked(d: Level, w: W, cell):
     """Hindernis fuer einen Pinselstrich: Raumrand, feste Zelle (Wand,
     geschlossene Tuer, fester Faltboden, Bambus, Schiff, Koi), jedes Objekt,
-    Inky, ein Tintenfresser, ein anderer Pinselpunkt, 'x' '^' 'z' 'L' 'E' 'X'
-    '*' und jede Zelle eines schon gezogenen Strichs."""
+    Inky, ein Tintenfresser, ein anderer Pinselpunkt, eine Leiter 'H', 'x' '^'
+    'z' 'L' 'E' 'X' '*' und jede Zelle eines schon gezogenen Strichs."""
     if not d.in_bounds(cell) or is_solid(d, w, cell) or cell == w.player:
         return True
     if d.at(cell) in STROKE_STOP:
@@ -691,6 +696,18 @@ def _place_obj(w: W, cell, kind, wet_timer=0):
         w.boulders.add(cell)
 
 
+def own_plate_holds(d: Level, pos, below, kind):
+    """Lauf B, 0.8: Was auf einer Platte landet (trockenes Echo, Block,
+    Brocken; Inky ohnehin), haelt den Faltboden SEINER Gruppe direkt darunter.
+    Nasses drueckt keine Platte und faellt hindurch; mit 'fold: inverse' oeffnet
+    das Gewicht den Boden, hier wird also nichts gehalten. (Steht schon etwas in
+    der Faltbodenzelle, ist sie ohnehin belegt: der Aufrufer prueft das.)"""
+    if kind == "w" or d.fold_inverse:
+        return False
+    pg = plate_group(d.at(pos))
+    return pg >= 0 and pg == fold_group(d.at(below))
+
+
 def drop_object(d: Level, w: W, cell, kind, wet_timer=0, throw_probe=False,
                 flings=None):
     """Laesst ein Objekt ab `cell` fallen und wendet Lande-Regeln an.
@@ -745,7 +762,8 @@ def drop_object(d: Level, w: W, cell, kind, wet_timer=0, throw_probe=False,
             if throw_probe:
                 return ("invalid", None)
             break
-        if is_solid(d, w, below):
+        if is_solid(d, w, below) or (d.has_fold
+                                     and own_plate_holds(d, pos, below, kind)):
             fd = frog_dir(d.at(below)) if d.has_frog and kind != "o" else 0
             if fd == 0 or jumps >= FROG_JUMPS or not arc_free(d, w, pos, fd):
                 break
@@ -782,11 +800,15 @@ def end_of_action(d: Level, w: W):
         settle(d, w)
         if w.dead:
             return
+        _scissor_step(d, w)
+        if w.dead:
+            return
         _lamp_step(d, w)
         _note_step(d, w)
         if not w.dead and at_exit(d, w.player):
             w.won = True
         return
+    left = _bamboo_left(d, w)
     _dry_step(d, w)
     _strokes_update(d, w)   # faellige Pinselstriche entstehen beim Trocknen
     _eater_step(d, w)
@@ -794,7 +816,7 @@ def end_of_action(d: Level, w: W):
     was_dead = w.dead
     _koi_step(d, w)
     if w.dead and not was_dead:
-        return  # vom Koi in eine toedliche Zelle getragen
+        return  # im Fall auf den Koi oder vom Koi in Toedliches getragen
     _strokes_update(d, w)
     _belt_step(d, w)
     _strokes_update(d, w)
@@ -802,13 +824,18 @@ def end_of_action(d: Level, w: W):
     _strokes_update(d, w)
     _press_step(d, w)
     _strokes_update(d, w)
+    left |= _bamboo_left(d, w)
     _bamboo_step(d, w)
     settle(d, w)
+    if w.dead:
+        return
+    _scissor_step(d, w)
     if w.dead:
         return
     _lamp_step(d, w)
     _strokes_update(d, w)   # unter der Laterne ist der Strich sofort da
     _note_step(d, w)
+    _bamboo_wake(d, w, left | _bamboo_left(d, w))
     if not w.dead and at_exit(d, w.player):
         w.won = True
 
@@ -871,17 +898,113 @@ def _passive_enter(d: Level, w: W):
     _enter_cell_effects(d, w)
 
 
+def column_on(d: Level, w: W, base):
+    """Die Saeule auf einem Schiff oder Koi: ab `base` (Zelle darueber) nach
+    oben alles, was dort steht, bis zur ersten Luecke, als [(Zelle, Art)] von
+    unten nach oben; Art "p" ist Inky. Festgeklebte Tinte (Kaffeefleck,
+    Pinselpunkt) haengt am Papier und beendet die Saeule."""
+    out = []
+    cur = base
+    while True:
+        if cur == w.player:
+            out.append((cur, "p"))
+        else:
+            kind = _obj_at(w, cur)
+            if kind is None or (kind in ("s", "w") and d.at(cur) in STICKY):
+                return out
+            out.append((cur, kind))
+        cur = (cur[0], cur[1] - 1)
+
+
+def _cargo_free(d: Level, w: W, cell):
+    """Kann ein Stueck der Saeule in diese Zelle getragen werden?"""
+    return d.in_bounds(cell) and not is_solid(d, w, cell) and cell != w.player
+
+
+def _carry(d: Level, w: W, pieces, dx):
+    """Traegt die Stuecke der Saeule (von unten nach oben) eine Zelle weit.
+    Erst ruecken alle, dann gelten die Zellen von unten nach oben als
+    betreten: Inky wie bei einem Schritt (_passive_enter; stirbt er, ist
+    Schluss), Fracht wie beim Hineinfallen (_cargo_enter)."""
+    timers = [w.wet.get(cell, 0) for (cell, _k) in pieces]
+    for (cell, kind) in pieces:
+        if kind != "p":
+            _remove_obj(w, cell)
+    moved = []
+    for (cell, kind), timer in zip(pieces, timers):
+        to = (cell[0] + dx, cell[1])
+        if kind == "p":
+            w.player = to
+        else:
+            _place_obj(w, to, kind, timer)
+        moved.append((to, kind))
+    for (to, kind) in moved:
+        if kind == "p":
+            _passive_enter(d, w)
+            if w.dead:
+                return
+        else:
+            _cargo_enter(d, w, to, kind)
+
+
+def _cargo_enter(d: Level, w: W, cell, kind):
+    """Fracht wird in eine Zelle getragen: 'x' und '^' zerstoeren sie, offenes
+    Wasser und Sand verschlucken sie (Tinte fuellt), die Sperrzone loescht
+    trockene Tinte. Wie in drop_object."""
+    ch = d.at(cell)
+    if ch in "x^" or (ch == "f" and kind == "s"):
+        _remove_obj(w, cell)
+    elif ch in "~a" and cell not in w.filled:
+        _remove_obj(w, cell)
+        if kind in ("s", "w"):
+            w.filled.add(cell)
+
+
+def _koi_land(d: Level, w: W):
+    """Lauf B, 0.3: Bevor die Koi schwimmen, landet, was in dieser Aktion in
+    ihrer Spalte auf sie faellt (Inky oder Objekt mit freiem Weg bis auf den
+    Koi oder auf seine Saeule), von unten nach oben. Alles andere faellt erst
+    in der Schwerkraft."""
+    for (pos, _dir) in w.koi:
+        cur = (pos[0], pos[1] - 1)
+        while d.in_bounds(cur):
+            below = (cur[0], cur[1] + 1)
+            if cur == w.player:
+                moved = _player_fall(d, w)
+                if moved and not w.dead and d.has_frog:
+                    _frog_player(d, w)  # ueber einen Riss auf einen Frosch
+                if w.dead:
+                    return
+            else:
+                kind = _obj_at(w, cur)
+                if kind is None:
+                    if is_solid(d, w, cur):
+                        break
+                elif kind in ("s", "w") and d.at(cur) in STICKY:
+                    break
+                elif below != w.player and not is_solid(d, w, below):
+                    timer = w.wet.get(cur, 0)
+                    _remove_obj(w, cur)
+                    drop_object(d, w, below, kind, timer)
+            cur = (cur[0], cur[1] - 1)
+
+
 def _koi_step(d: Level, w: W):
     """Koi 'C': schwimmt nach jeder Aktion eine Zelle in seiner Richtung, wenn
     dort offenes Wasser ist. Sonst dreht er um und schwimmt, wenn moeglich,
     sofort eine Zelle zurueck. Geht beides nicht, bleibt er umgedreht stehen.
-    Was direkt auf ihm steht (Inky, Echo, Block, Brocken), traegt er mit, wenn
-    die Zelle darueber am Ziel frei ist; sonst schwimmt er allein, und das
-    Getragene faellt in der Schwerkraft. Festgeklebte Tinte (Kaffeefleck,
-    Pinselpunkt) traegt er nicht. Reihenfolge mehrerer Koi: nach (y, x)."""
+    Vorher landet, was auf ihn faellt (_koi_land). Er traegt die ganze Saeule
+    ueber sich (column_on; Lauf B, 0.4). Ist die Zelle am Ziel eines Stuecks
+    nicht frei, wird die Saeule ab dort abgestreift: dieses Stueck und alle
+    darueber bleiben und fallen in der Schwerkraft, die darunter fahren mit.
+    Reihenfolge mehrerer Koi: nach (y, x)."""
     if not w.koi:
         return
     w.koi.sort(key=lambda k: (k[0][1], k[0][0]))
+    if not w.dead:
+        _koi_land(d, w)
+        if w.dead:
+            return
     for i in range(len(w.koi)):
         pos, direction = w.koi[i]
         moved = False
@@ -891,33 +1014,24 @@ def _koi_step(d: Level, w: W):
                 continue
             w.koi[i] = (target, dir_try)
             moved = True
-            above = (pos[0], pos[1] - 1)
-            above_to = (target[0], target[1] - 1)
-            free = d.in_bounds(above_to) and not is_solid(d, w, above_to) \
-                and above_to != w.player
-            if w.player == above:
-                if free:
-                    w.player = above_to
-                    _passive_enter(d, w)
-                    if w.dead:
-                        return
-            else:
-                kind = _obj_at(w, above)
-                if kind is not None and free \
-                        and not (kind in ("s", "w") and d.at(above) in STICKY):
-                    timer = w.wet.get(above, 0)
-                    _remove_obj(w, above)
-                    _place_obj(w, above_to, kind, timer)
+            column = column_on(d, w, (pos[0], pos[1] - 1))
+            keep = 0
+            while keep < len(column) and _cargo_free(
+                    d, w, (column[keep][0][0] + dir_try, column[keep][0][1])):
+                keep += 1
+            _carry(d, w, column[:keep], dir_try)
+            if w.dead:
+                return
             break
         if not moved:
             w.koi[i] = (pos, -direction)
 
 
 def _bamboo_step(d: Level, w: W):
-    """Bambus 'Y': waechst bei ungeradem Takt um eine Zelle nach oben, wenn
-    die Zelle ueber seiner Spitze ganz leer ist (im Raum, nicht fest, kein
-    Objekt, nicht Inky, kein Strich, kein 'E', 'X', '*'). Hoechstens
-    bamboo_max Zellen ueber dem Spross. Gewachsenes bleibt fuer immer."""
+    """Bambus 'Y': Ist er wach, waechst er bei ungeradem Takt um eine Zelle
+    nach oben, wenn die Zelle ueber seiner Spitze ganz leer ist
+    (bamboo_can_grow). Hoechstens bamboo_max Zellen ueber dem Spross.
+    Gewachsenes bleibt fuer immer."""
     if w.tick % 2 != 1:
         return
     for sprout in d.sprouts:
@@ -926,16 +1040,62 @@ def _bamboo_step(d: Level, w: W):
 
 
 def bamboo_can_grow(d: Level, w: W, sprout):
-    """Kann der Spross jetzt wachsen? Die Zelle ueber seiner Spitze muss ganz
-    leer sein (im Raum, nicht fest, kein Objekt, nicht Inky, kein Strich, kein
-    'E', 'X', '*'), und die Hoechstgrenze darf nicht erreicht sein."""
+    """Kann der Spross jetzt wachsen? Er muss wach sein (Lauf B, 0.6), die
+    Zelle ueber seiner Spitze ganz leer (im Raum, nicht fest, kein Objekt,
+    nicht Inky, kein Strich, kein 'E', 'X', '*', keine Schere 'L'), und die
+    Hoechstgrenze darf nicht erreicht sein."""
+    if sprout not in w.awake:
+        return False
     height = w.bamboo.get(sprout, 0)
     if height >= d.bamboo_max:
         return False
     above = (sprout[0], sprout[1] - height - 1)
     if not d.in_bounds(above) or is_solid(d, w, above) or above == w.player:
         return False
-    return stroke_at(d, w, above) == 0 and d.at(above) not in ("E", "X", "*")
+    return stroke_at(d, w, above) == 0 and d.at(above) not in ("E", "X", "*", "L")
+
+
+def _bamboo_top(d: Level, w: W, sprout):
+    """Was auf der Spitze steht: "p" Inky, "i" Echo (nass oder trocken), "b"
+    Block, "o" Brocken, None nichts."""
+    cell = (sprout[0], sprout[1] - w.bamboo.get(sprout, 0) - 1)
+    if cell == w.player:
+        return "p"
+    kind = _obj_at(w, cell)
+    return "i" if kind in ("s", "w") else kind
+
+
+def _bamboo_tops(d: Level, w: W):
+    """Zu Beginn einer Aktion: Was steht auf den schlafenden Bambussen?"""
+    out = {}
+    for sprout in d.sprouts:
+        if sprout not in w.awake:
+            top = _bamboo_top(d, w, sprout)
+            if top is not None:
+                out[sprout] = top
+    return out
+
+
+def _bamboo_left(d: Level, w: W):
+    """Schlafende Sprosse, die das, was zu Beginn der Aktion auf ihnen stand,
+    inzwischen verlassen hat (Inky geht, ein Echo wird zurueckgeholt, gefressen
+    oder zerstoert, ein Block geschoben, etwas weggetragen)."""
+    if not w.tops:
+        return set()
+    return {s for (s, top) in w.tops.items() if _bamboo_top(d, w, s) != top}
+
+
+def _bamboo_wake(d: Level, w: W, left):
+    """Lauf B, 0.6: Am Ende der Aktion wacht auf, wen etwas verlassen hat oder
+    neben dessen oberstem Stueck (Spross oder Spitze) Inky steht. Er waechst
+    also fruehestens in der naechsten Aktion. Einmal wach, immer wach."""
+    for sprout in d.sprouts:
+        if sprout in w.awake:
+            continue
+        tip_y = sprout[1] - w.bamboo.get(sprout, 0)
+        if sprout in left or (w.player[1] == tip_y
+                              and abs(w.player[0] - sprout[0]) == 1):
+            w.awake.add(sprout)
 
 
 def _belt_step(d: Level, w: W):
@@ -988,20 +1148,43 @@ def _magnet_step(d: Level, w: W):
 
 
 def _press_step(d: Level, w: W):
-    """Takt-Stempel: Presse 'z' UND Lichtfalle 'L' schlagen bei ungeradem
-    Takt zu — Tinte in der Zelle wird zerstoert, der Player stirbt."""
+    """Takt-Stempel: Die Presse 'z' schlaegt bei ungeradem Takt zu — Tinte in
+    der Zelle wird zerstoert, der Player stirbt."""
     if w.tick % 2 != 1:
         return
     for r in range(d.rows):
         for c in range(d.cols):
             ch = d.lines[r][c]
-            if ch not in ("z", "L"):
+            if ch != "z":
                 continue
             cell = (c, r)
             if _obj_at(w, cell) in ("s", "w"):
                 _remove_obj(w, cell)
             if w.player == cell:
                 w.dead = True
+
+
+def _scissor_step(d: Level, w: W):
+    """Schere (Lichtfalle) 'L', Lauf B, 0.1: nie fest. Am Ende jeder Aktion mit
+    ungeradem Takt, nach der Schwerkraft, schnappt sie: Inky in der Zelle
+    stirbt, Tinte in der Zelle wird zerstoert (Block und Brocken nicht). Was
+    dadurch nachfaellt, faellt sofort; faellt es in eine Schere, gilt dasselbe.
+    Danach steht am Ende einer ungeraden Aktion nie Inky oder Tinte in ihr."""
+    if not d.scissors or w.tick % 2 != 1:
+        return
+    while True:
+        hit = False
+        for cell in d.scissors:
+            if _obj_at(w, cell) in ("s", "w"):
+                _remove_obj(w, cell)
+                hit = True
+            if w.player == cell:
+                w.dead = True
+        if w.dead or not hit:
+            return
+        settle(d, w)
+        if w.dead:
+            return
 
 
 def _lamp_step(d: Level, w: W):
@@ -1159,33 +1342,42 @@ def _frog_player(d: Level, w: W):
 
 
 def _ship_ride(d: Level, w: W, dx):
-    """Papierschiff: Inky hat mit einem Schritt die Zelle direkt ueber einem
-    Schiff betreten. Das Schiff gleitet mit ihm in Schrittrichtung weiter,
+    """Papierschiff: Inky ist mit einem Schritt von der Seite auf ein Schiff
+    getreten oder auf etwas, das (in beliebiger Hoehe) auf ihm steht. Das
+    Schiff gleitet mit der ganzen Saeule (column_on) in Schrittrichtung weiter,
     solange die naechste Zelle der Wasserreihe offenes Wasser ist UND die
-    Zelle darueber frei. Ueberfahrene Zellen gelten als betreten
-    (_passive_enter); ein Ausgang beendet die Fahrt, ein Riss auch."""
+    Zielzelle JEDES Stuecks der Saeule frei (Lauf B, 0.5). Ueberfahrene Zellen
+    gelten fuer Inky als betreten (_passive_enter), Fracht geht in toedlichen
+    Zellen verloren (_cargo_enter). Ein Ausgang oder Riss beendet die Fahrt;
+    ebenso, wenn die Saeule unter Inky abreisst (Fracht zerstoert oder an einem
+    Pinselpunkt festgeklebt)."""
     ship = (w.player[0], w.player[1] + 1)
+    while _obj_at(w, ship) is not None:
+        ship = (ship[0], ship[1] + 1)
     if ship not in w.ships:
         return
     while True:
+        column = column_on(d, w, (ship[0], ship[1] - 1))
+        if all(kind != "p" for (_c, kind) in column):
+            return
         nxt = (ship[0] + dx, ship[1])
-        up = (nxt[0], nxt[1] - 1)
         if not open_water(d, w, nxt):
             return
-        if not d.in_bounds(up) or is_solid(d, w, up):
-            return
+        for (cell, _k) in column:
+            if not _cargo_free(d, w, (cell[0] + dx, cell[1])):
+                return
         w.ships.discard(ship)
         w.ships.add(nxt)
         ship = nxt
-        w.player = up
-        _passive_enter(d, w)
-        if w.dead or w.player != up or at_exit(d, up):
+        to = (w.player[0] + dx, w.player[1])
+        _carry(d, w, column, dx)
+        if w.dead or w.player != to or at_exit(d, to):
             return
 
 
 def _after_step(d: Level, w: W, dx, teleported):
     """Was ein Schritt in derselben Aktion noch ausloest: Schiffsfahrt
-    (nur seitlicher Schritt, dx != 0), dann Froschsprung. Steht Inky schon im
+    (nur seitlicher Schritt oder Stufe, dx != 0), dann Froschsprung. Steht Inky schon im
     Ausgang, passiert beides nicht."""
     if at_exit(d, w.player):
         return
@@ -1203,6 +1395,8 @@ def apply_move(d: Level, state, dx):
     w = W(state)
     if w.dead or w.won:
         return None
+    if d.sprouts:
+        w.tops = _bamboo_tops(d, w)
     t = (w.player[0] + dx, w.player[1])
     if not d.in_bounds(t):
         return None
@@ -1263,6 +1457,8 @@ def apply_climb(d: Level, state, dy):
     w = W(state)
     if w.dead or w.won:
         return None
+    if d.sprouts:
+        w.tops = _bamboo_tops(d, w)
     t = (w.player[0], w.player[1] + dy)
     if not d.in_bounds(t):
         return None
@@ -1413,6 +1609,8 @@ def apply_throw(d: Level, state, t):
     if out is None:
         return None
     w = W(state)
+    if d.sprouts:
+        w.tops = _bamboo_tops(d, w)
     kind, cell, entry = out
     dissolve = w.spent >= budget_of(d, w.used)
     w.spent += 1
@@ -1451,6 +1649,8 @@ def apply_suck(d: Level, state, t):
     if not can_suck(d, state, t):
         return None
     w = W(state)
+    if d.sprouts:
+        w.tops = _bamboo_tops(d, w)
     _remove_obj(w, t)
     w.spent -= 1
     if d.has_brush:
@@ -1579,8 +1779,12 @@ def bfs(d: Level, budget, max_states=400_000, collect=True, goal=goal_main):
 
 def count_min_solutions(d: Level, budget, length, dist, cap=4,
                         max_visits=200_000, goal=goal_main):
+    """Zahl der verschiedenen Endlagen (Statuen, Nasses, Gefuelltes) unter allen
+    Loesungen der Laenge `length`, hoechstens `cap`. Die Endlage haengt nur vom
+    Zustand ab, nicht vom Weg dorthin: Jeder Zustand wird einmal besucht."""
     start = start_state(d)
     signatures = set()
+    seen = set()
     visits = 0
 
     def dfs(state, depth):
@@ -1597,7 +1801,9 @@ def count_min_solutions(d: Level, budget, length, dist, cap=4,
                 continue
             if depth + 1 >= length:
                 continue
-            if dist.get(key_of(nxt)) == depth + 1:
+            k = key_of(nxt)
+            if k not in seen and dist.get(k) == depth + 1:
+                seen.add(k)
                 dfs(nxt, depth + 1)
 
     dfs(start, 0)
@@ -1682,10 +1888,62 @@ def metrics(d: Level, budget, length, dist, states):
             "slack": slack}
 
 
+def _alive_map(d: Level, budget, goal, max_states=120_000):
+    """Schluessel -> loesbar? fuer ALLE vom Start erreichbaren Zustaende beim
+    Budget, einmal je Raum gerechnet (rueckwaerts vom Ziel). Nur eine
+    Beschleunigung von _solvable_from: dieselbe Antwort, statt einer Suche je
+    Frage. None, wenn der Zustandsraum zu gross ist."""
+    slot = (budget, goal)
+    if slot in d._alive:
+        return d._alive[slot]
+    start = start_state(d)
+    index = {key_of(start): 0}
+    back = [[]]
+    todo = []
+    q = deque([start])
+    if start[10] or start[11]:
+        d._alive[slot] = None
+        return None
+    while q:
+        if len(index) > max_states:
+            d._alive[slot] = None
+            return None
+        cur = q.popleft()
+        ci = index[key_of(cur)]
+        for _a, nxt in successors(d, cur, budget):
+            if nxt[11]:
+                if goal(d, nxt):
+                    todo.append(ci)
+                continue
+            k = key_of(nxt)
+            j = index.get(k)
+            if j is None:
+                j = len(back)
+                index[k] = j
+                back.append([])
+                q.append(nxt)
+            back[j].append(ci)
+    alive = [False] * len(back)
+    for c in todo:
+        alive[c] = True
+    while todo:
+        for p in back[todo.pop()]:
+            if not alive[p]:
+                alive[p] = True
+                todo.append(p)
+    d._alive[slot] = {k: alive[i] for (k, i) in index.items()}
+    return d._alive[slot]
+
+
 def _solvable_from(d: Level, state, budget, max_states=120_000,
                    goal=goal_main):
     if state[11]:
         return goal(d, state)
+    known = _alive_map(d, budget, goal)
+    if known is not None:
+        hit = known.get(key_of(state))
+        if hit is not None:
+            return hit
     dist = {key_of(state)}
     q = deque([state])
     while q:

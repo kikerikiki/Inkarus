@@ -1,0 +1,9 @@
+# name: Bambus als Aufzug, mit Schere und Koi
+# par: 0
+# ink: 1
+#########
+#..E....#
+#..#.L..#
+#..#....#
+#S...#..#
+####Y#C~#

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regeltests Lauf A, A2: die neuen Mechaniken von Welt 3 (Origami) und
+"""Regeltests Lauf A, A2 und Lauf B, Teil 0: die neuen Mechaniken von Welt 3 (Origami) und
 Welt 4 (Tuschebild). Je Mechanik Grundfall, Grenzfall und Zusammenspiel,
 dazu die Faelle aus PLAN.md 2.4 und die ausgelegten Zweifelsfaelle.
 Exit-Code 0 nur, wenn alle Erwartungen stimmen.
@@ -21,7 +21,7 @@ import solver  # noqa: E402
 
 PLAYER, STATUES, WET, FILLED, BLOCKS, BOULDERS = 0, 1, 2, 3, 4, 5
 TICK, SPENT, DEAD, WON, DROP = 8, 9, 10, 11, 12
-SHIPS, KOI, BAMBOO, STROKES = 13, 14, 15, 16
+SHIPS, KOI, BAMBOO, STROKES, AWAKE = 13, 14, 15, 16, 17
 fails = 0
 count = 0
 section = ""
@@ -103,6 +103,10 @@ def strokes(s):
 
 def bamboo(s):
     return dict(s[BAMBOO])
+
+
+def awake(s):
+    return s is not None and set(s[AWAKE])
 
 
 def T(x, y):
@@ -245,6 +249,119 @@ check("fester Faltboden sperrt die Sichtlinie wie eine Wand",
       solver.throw_outcome(lvl(LOSROOM, extra="# fold: inverse\n"),
                            solver.start_state(lvl(LOSROOM, extra="# fold: inverse\n")), (4, 1)) is None)
 
+OWNT = """
+#########
+#.......#
+#S......#
+###.....#
+###P...E#
+###U#####
+###x#####
+#########
+"""
+own = lvl(OWNT)
+s = run(own, [T(3, 2)])
+check("0.8: ein fallendes Echo landet auf der Platte ueber ihrem Faltboden und haelt ihn",
+      s is not None and s[STATUES] == frozenset({(3, 4)}) and fold(own, s, (3, 5)))
+check("0.8: die Vorschau nennt die Plattenzelle als Endzelle",
+      solver.throw_outcome(own, solver.start_state(own), (3, 2)) == ("rest", (3, 4), (3, 2)))
+ownw = lvl(OWNT, extra=WETROOM)
+s = run(ownw, [T(3, 2)])
+check("0.8: ein nasses Echo drueckt keine Platte und faellt hindurch (hier in den Radiergummi)",
+      s is not None and not s[WET] and not s[STATUES] and s[SPENT] == 1)
+ownq = lvl(OWNT.replace("P", "Q"))
+check("0.8: fremde Gruppe: durch den Boden der anderen Platte faellt es weiter",
+      solver.throw_outcome(ownq, solver.start_state(ownq), (3, 2)) == ("lost", (3, 6), (3, 2)))
+owni = lvl(OWNT, extra="# fold: inverse\n")
+check("0.8: fold: inverse: das Gewicht auf der Platte OEFFNET den Boden, es faellt hindurch",
+      solver.throw_outcome(owni, solver.start_state(owni), (3, 2)) == ("rest", (3, 4), (3, 2))
+      and not run(owni, [T(3, 2)])[STATUES])
+ownf = lvl("""
+#########
+#S......#
+##......#
+###P...E#
+###U#####
+#########
+""")
+s = run(ownf, [R, R])
+check("0.8: Inky faellt auf die Platte und steht (wie bisher); geht er, klappt der Boden weg",
+      at(s, (3, 3)) and fold(ownf, s, (3, 4)) and not fold(ownf, run(ownf, [R, R, R]), (3, 4)))
+ownb = lvl("""
+#########
+#SB.....#
+###.....#
+###P...E#
+###U#####
+###x#####
+#########
+""")
+s = run(ownb, [R])
+check("0.8: ein hinuntergeschobener Block landet auf der Platte und haelt den Boden",
+      s is not None and s[BLOCKS] == frozenset({(3, 3)}) and fold(ownb, s, (3, 4)))
+owno = lvl("""
+#########
+#SO.....#
+###....##
+###P....#
+###U####E
+###x#####
+#########
+""")
+s = run(owno, [R])
+check("0.8: ein Brocken rollt ueber die Platte, ohne durch ihren Boden zu fallen",
+      s is not None and s[BOULDERS] == frozenset({(7, 3)}))
+owng = lvl("""
+##########
+#........#
+#S...P..E#
+##)##U####
+#####x####
+##########
+""")
+s = run(owng, [T(2, 2)])
+check("0.8: auch ein geschleudertes Echo landet auf der Platte und haelt ihren Boden",
+      s is not None and s[STATUES] == frozenset({(5, 2)}) and fold(owng, s, (5, 3)))
+check("0.8: Inky vom Frosch auf dieselbe Platte geschleudert: er steht",
+      at(run(owng, [R]), (5, 2)))
+cross = lvl("""
+##########
+#........#
+#S.P.Q..E#
+###W#U####
+###x#x####
+##########
+""")
+s = run(cross, [T(3, 1)])
+check("0.8: zwei Platten ueber den Boeden der anderen: allein faellt das Echo durch den fremden Boden",
+      s is not None and not s[STATUES])
+check("0.8: auch Inky faellt durch den fremden Boden (tot im Radiergummi)", dead(run(cross, [R, R])))
+double = lvl("""
+#########
+#S......#
+##......#
+###P....#
+###P...E#
+###U#####
+###x#####
+#########
+""")
+s = run(double, [T(3, 2)])
+check("0.8: zwei Platten uebereinander: es landet auf der unteren", s is not None
+      and s[STATUES] == frozenset({(3, 4)}) and fold(double, s, (3, 5)))
+held = lvl("""
+##########
+#........#
+#.S.P...E#
+#Q##W#####
+####x#####
+##########
+""", extra="# radius: 6\n")
+s = run(held, [L, T(4, 1)])
+check("0.8: haelt Inky die fremde Platte gedrueckt, traegt der Boden das Echo auf der Platte darueber; "
+      "geht er, faellt es", s is not None and (4, 2) in s[STATUES] and fold(held, s, (4, 3))
+      and not run(held, [L, T(4, 1), R])[STATUES])
+
 # ---------------------------------------------------------------------
 head("Papierschiff b")
 SHIP = """
@@ -317,8 +434,14 @@ s = run(cargo, [T(2, 2)])
 check("Tinte auf dem Schiff bleibt obenauf und fuellt das Wasser nicht",
       s is not None and (2, 2) in s[STATUES] and not s[FILLED])
 s = run(cargo, [T(2, 2), R])
-check("Objekt auf dem Schiff: Inky steigt auf das Objekt, das Schiff faehrt nicht",
-      at(s, (2, 1)) and s[SHIPS] == frozenset({(2, 3)}))
+check("0.5: Schritt auf ein Echo auf dem Schiff startet die Fahrt mit Echo und Inky",
+      at(s, (6, 1)) and s[STATUES] == frozenset({(6, 2)}) and s[SHIPS] == frozenset({(6, 3)})
+      and s[TICK] == 2)
+check("0.5: ein Echo allein auf dem Schiff ist kein Anker mehr: Fracht hinueber, absteigen, zurueckholen",
+      at(run(cargo, [T(2, 2), R, R, S(6, 2)]), (7, 2)) and won(run(cargo, [T(2, 2), R, R, S(6, 2), R])))
+s = run(cargo, [T(2, 2), R, R, L])
+check("0.5: vom anderen Ufer wieder aufsteigen faehrt mit der Fracht zurueck",
+      at(s, (2, 1)) and s[STATUES] == frozenset({(2, 2)}) and s[SHIPS] == frozenset({(2, 3)}))
 check("Wurf auf die Schiffszelle selbst ist ungueltig (fest)",
       solver.throw_outcome(cargo, solver.start_state(cargo), (2, 3)) is None)
 s = run(lvl("""
@@ -359,15 +482,15 @@ s = run(lvl("""
 ###b~~~###
 ##########
 """), [R, R])
-check("Zusammenspiel Schere: bei ungeradem Takt ist sie zu, die Fahrt haelt davor",
-      at(s, (4, 1)) and s[SHIPS] == frozenset({(4, 2)}))
+check("0.1: die Schere ist nie fest: auch bei ungeradem Takt geht die Fahrt hindurch",
+      at(s, (6, 1)) and s[SHIPS] == frozenset({(6, 2)}))
 s = run(lvl("""
 ##########
 #S..L...E#
 ##b~~~~###
 ##########
 """), [R])
-check("bei geradem Takt ist die Schere offen, die Fahrt geht hindurch",
+check("0.1: Fahrt durch die Schere in einer Aktion, die ungerade endet: durchgefahren ist frei",
       at(s, (6, 1)) and s[SHIPS] == frozenset({(6, 2)}))
 s = run(lvl("""
 ##########
@@ -375,7 +498,7 @@ s = run(lvl("""
 ##b~~~~###
 ##########
 """), [R])
-check("endet die Fahrt IN der offenen Schere, schnappt sie in derselben Aktion zu", dead(s))
+check("0.1: endet die Fahrt IN der Schere und die Aktion ungerade, stirbt Inky", dead(s))
 s = run(lvl("""
 ##########
 #S...D..E#
@@ -383,6 +506,149 @@ s = run(lvl("""
 ##########
 """), [R])
 check("Schiff unter einer geschlossenen Tuer: die Fahrt haelt davor", at(s, (4, 1)))
+low = lvl("""
+##########
+#...#....#
+#S......E#
+##b~~~~###
+##########
+""")
+s = run(low, [T(2, 2), R])
+check("0.5: die ganze Saeule braucht Platz: Inkys Zelle waere Wand, die Fahrt haelt davor",
+      at(s, (3, 1)) and s[STATUES] == frozenset({(3, 2)}) and s[SHIPS] == frozenset({(3, 3)}))
+check("0.5: ohne Fracht faehrt das Schiff unter derselben Wand hindurch", at(run(low, [R]), (6, 2)))
+tall = lvl("""
+##########
+#........#
+#S.......#
+##......E#
+##b~~~~###
+##########
+""")
+s = run(tall, [T(2, 3), T(2, 2), R])
+check("0.5: jede Hoehe der Saeule zaehlt: Echo auf Echo auf dem Schiff, Stufe hinauf, alles faehrt",
+      at(s, (6, 1)) and s[STATUES] == frozenset({(6, 3), (6, 2)}) and s[SHIPS] == frozenset({(6, 4)}))
+s = run(tall, [T(2, 3), R])
+check("0.5: ebener Schritt auf die Saeule startet auch",
+      at(s, (6, 2)) and s[STATUES] == frozenset({(6, 3)}) and s[SHIPS] == frozenset({(6, 4)}))
+s = run(tall, [R])
+check("0.5: wer von oben auf das Schiff faellt, faehrt nicht", at(s, (2, 3)) and s[SHIPS] == frozenset({(2, 4)}))
+fallc = lvl("""
+##########
+#S.......#
+##.......#
+##......E#
+##b~~~~###
+##########
+""")
+s = run(fallc, [T(2, 2), R])
+check("0.5: wer von oben auf die Fracht faellt, faehrt auch nicht",
+      at(s, (2, 2)) and s[STATUES] == frozenset({(2, 3)}) and s[SHIPS] == frozenset({(2, 4)}))
+blockc = lvl("""
+##########
+#........#
+#S.B....E#
+###b~~~###
+##########
+""")
+s = run(blockc, [R, R])
+check("0.5: etwas vom Schiff geschoben (es versinkt im Wasser) und selbst gefahren: zaehlt als Aufsteigen",
+      at(s, (6, 2)) and not s[BLOCKS] and s[SHIPS] == frozenset({(6, 3)}))
+headc = lvl("""
+##########
+#........#
+#........#
+#S......E#
+##b~~~~###
+##########
+""")
+s = run(headc, [R])
+check("0.5: ohne Fracht wie bisher", at(s, (6, 3)) and s[SHIPS] == frozenset({(6, 4)}))
+for ch, name in (("x", "Radiergummi"), ("^", "Dornen")):
+    dc = lvl(f"""
+##########
+#........#
+#S..{ch}...E#
+##b~~~~###
+##########
+""")
+    s = run(dc, [T(2, 2), R])
+    check(f"0.5: Fracht, die durch {name} faehrt, geht verloren; Inkys Stuetze fehlt, die Fahrt endet, er faellt in die Zelle und stirbt",
+          dead(s) and not s[STATUES] and s[PLAYER] == (4, 2) and s[SHIPS] == frozenset({(4, 3)}))
+upx = lvl("""
+##########
+#...x....#
+#S......E#
+##b~~~~###
+##########
+""")
+s = run(upx, [T(2, 2), R])
+check("0.5: Inkys Zelle toedlich: er stirbt auf der Fahrt (R1), die Fracht ist mitgekommen",
+      dead(s) and s[PLAYER] == (4, 1) and (4, 2) in s[STATUES])
+dropc = lvl("""
+##########
+#...*E...#
+#S.......#
+##b~~~~###
+##########
+""")
+s = run(dropc, [T(2, 2), R])
+check("0.5: auf der Fracht: Tropfen und Ausgang gelten fuer Inky wie bisher",
+      won(s) and s[DROP] and s[PLAYER] == (5, 1) and s[SHIPS] == frozenset({(5, 3)}))
+gluec = lvl("""
+##########
+#........#
+#S..e...E#
+##b~~~~###
+##########
+""")
+s = run(gluec, [T(2, 2), R])
+check("0.5: Fracht klebt an einem Pinselpunkt fest, die Saeule reisst ab, die Fahrt endet dort; der Strich entsteht",
+      at(s, (4, 1)) and s[STATUES] == frozenset({(4, 2)}) and s[SHIPS] == frozenset({(4, 3)})
+      and len(strokes(s)[(4, 2)]) > 0)
+glue0 = lvl("""
+##########
+#........#
+#Sc.....E#
+##b~~~~###
+##########
+""")
+s = run(glue0, [T(2, 2), R])
+check("0.5: festgeklebte Tinte ueber dem Schiff ist keine Fracht: kein Start",
+      at(s, (2, 1)) and s[SHIPS] == frozenset({(2, 3)}))
+platc = lvl("""
+##########
+#........#
+#S....P.D#
+##b~~~~##E
+##########
+""")
+s = run(platc, [T(2, 2), R])
+check("0.5: Fracht auf einer Platte drueckt sie (Tuer offen)",
+      at(s, (6, 1)) and (6, 2) in s[STATUES] and solver.door_open(platc, solver.W(s), (8, 2)))
+scic = lvl("""
+##########
+#........#
+#S....L.E#
+##b~~~~###
+##########
+""")
+s = run(scic, [T(2, 2), R])
+check("0.1 mit 0.5: Fahrt endet gerade (Takt 2): Fracht und Inky ueberstehen die Schere",
+      at(s, (6, 1)) and (6, 2) in s[STATUES])
+s = run(scic, [T(2, 2), R, R])
+check("0.1 mit 0.5: die naechste Aktion schnappt: die Fracht in der Schere ist weg",
+      s is not None and not s[STATUES])
+wetc = lvl("""
+##########
+#........#
+#S......E#
+##b~~~~###
+##########
+""", extra=WETROOM)
+s = run(wetc, [T(2, 2), R])
+check("0.5: ein nasses Echo wird vom Schiff geschoben (fuellt das Wasser), das zaehlt als Aufsteigen, die Fahrt haelt sofort",
+      at(s, (2, 2)) and (3, 3) in s[FILLED] and s[SHIPS] == frozenset({(2, 3)}))
 check("das Schiff ist nicht saugbar (kein Objekt)",
       not solver.can_suck(sh, run(sh, [R]), (6, 2)))
 shipfrog = lvl("""
@@ -616,9 +882,9 @@ scis = lvl("""
 ##)#######
 """)
 s = run(scis, [T(2, 2)])
-check("Echo in die offene Schere geschleudert: es landet und wird in derselben Aktion zerschnitten",
+check("Echo in die Schere geschleudert, Aktion endet ungerade: es wird in derselben Aktion zerschnitten",
       s is not None and not s[STATUES] and s[SPENT] == 1)
-check("Inky in die offene Schere geschleudert: sie schnappt in derselben Aktion zu", dead(run(scis, [R])))
+check("Inky in die Schere geschleudert, Aktion endet ungerade: tot", dead(run(scis, [R])))
 scis2 = lvl("""
 ##########
 #........#
@@ -626,8 +892,9 @@ scis2 = lvl("""
 ###)######
 """)
 s = run(scis2, [L, T(3, 2)])
-check("geschlossene Schere im Ziel (ungerader Takt): Bogen belegt, das Echo bleibt auf dem Frosch",
-      s is not None and s[STATUES] == frozenset({(3, 2)}))
+check("0.1: Schere im Ziel, Wurf endet gerade: das Echo landet in ihr und ueberlebt diese Aktion",
+      s is not None and s[STATUES] == frozenset({(6, 2)}))
+check("0.1: die naechste (ungerade) Aktion zerschneidet es", not run(scis2, [L, T(3, 2), R])[STATUES])
 over = lvl("""
 ##########
 #........#
@@ -679,41 +946,153 @@ check("mit einem Echo auf der Platte traegt der Faltboden am Ziel",
 
 # ---------------------------------------------------------------------
 head("Schere (Lichtfalle L)")
-check("offen (gerader Takt) betreten: sie schnappt mit diesem Schritt zu, Inky stirbt",
+check("0.1: betreten, Aktion endet ungerade: Inky stirbt in der Zelle (R1: begehbar, toedlich)",
       dead(run(lvl("""
 ######
 #SL.E#
 ######
-"""), [R])))
+"""), [R])) and run(lvl("""
+######
+#SL.E#
+######
+"""), [R])[PLAYER] == (2, 1))
 one = lvl("""
 #######
 #S.L.E#
 #######
 """)
-check("zu (ungerader Takt) ist sie fest: kein Schritt hinein, kein Tod", run(one, [R, R]) is None)
-check("BEFUND: ein Gang mit einer Schere ist zu Fuss nie passierbar (beide Takte, unloesbar)",
-      solver.bfs(one, 3)[0] is None and solver.bfs(lvl("""
+s = run(one, [R])
+check("0.1: sie ist nie fest, auch bei ungeradem Takt", not solid(one, s, (3, 1))
+      and not solid(one, solver.start_state(one), (3, 1)))
+check("0.1: betreten, Aktion endet gerade: Inky steht unversehrt in ihr", at(run(one, [R, R]), (3, 1)))
+check("0.1: bleibt er eine Aktion laenger darin (Wurf), schnappt sie", dead(run(one, [R, R, T(2, 1)])))
+check("0.1 (frueher BEFUND, unloesbar): #S.L.E# geht zu Fuss, vier Aktionen, kein Echo",
+      solver.bfs(one, 0)[0] == 4)
+odd = lvl("""
 ########
 #S..L.E#
 ########
-"""), 3)[0] is None)
+""")
+check("0.1: im falschen Takt zu Fuss: tot, und Hin und Her aendert nichts (ohne Wurf unloesbar)",
+      dead(run(odd, [R, R, R])) and dead(run(odd, [R, L, R, R, R])) and solver.bfs(odd, 0)[0] is None)
+check("0.1: ein Wurf dreht den Takt: loesbar mit einem Echo", solver.bfs(odd, 1)[0] is not None)
 s = run(lvl("""
 #######
 #....E#
 #S.L.##
 #######
 """, ink=1), [T(3, 2)])
-check("ein Echo in der offenen Schere wird beim Zuschnappen zerschnitten, die Tinte ist weg",
+check("0.1: Wurf in die Schere ist erlaubt; endet er ungerade, ist das Echo weg und die Tinte auch",
       s is not None and not s[STATUES] and s[SPENT] == 1)
-drop_l = lvl("""
+check("0.1: Sichtlinie und Wurf gehen durch die Schere hindurch (beide Takte)",
+      solver.throw_outcome(one, solver.start_state(one), (4, 1)) == ("rest", (4, 1), (4, 1))
+      and solver.throw_outcome(one, run(one, [R]), (4, 1)) == ("rest", (4, 1), (4, 1)))
+evn = lvl("""
+#######
+#....E#
+#S.L.##
+#######
+""", ink=1)
+s = run(evn, [R, T(3, 2)])
+check("0.1: Wurf, der gerade endet: das Echo steht in der Schere, eine Aktion lang, und ist dann weg",
+      s is not None and s[STATUES] == frozenset({(3, 2)}) and not run(evn, [R, T(3, 2), L])[STATUES])
+shaft = """
 #####
 #S.##
 ##L##
-##.E#
+##.##
+##E##
 #####
-""", ink=1)
-check("auf der geschlossenen Schere steht man; oeffnet sie sich, faellt Inky hindurch (senkrecht geht es)",
-      at(run(drop_l, [R]), (2, 1)) and at(run(drop_l, [R, T(1, 1)]), (2, 3)))
+"""
+sf = lvl(shaft)
+check("0.1: durch die Schere fallen ist frei (Aktion endet ungerade)", won(run(sf, [R])))
+rest = lvl("""
+######
+#S..##
+##L#E#
+######
+""")
+check("0.1: in die Schere fallen und darin liegen bleiben, Aktion endet ungerade: tot", dead(run(rest, [R])))
+rest2 = lvl("""
+######
+#.S.E#
+#..L##
+######
+""")
+check("0.1: dasselbe, Aktion endet gerade: unversehrt", at(run(rest2, [T(1, 2), R]), (3, 2)))
+air = lvl("""
+######
+#S...#
+##L..#
+##...#
+##..E#
+######
+""")
+check("0.1: durch eine Schere im freien Fall stuerzen: frei", at(run(air, [R]), (2, 4)))
+side = lvl("""
+######
+#.####
+#SL..#
+##...#
+##..E#
+######
+""")
+check("0.1: seitlich in eine Schere ueber dem Abgrund treten: am Ende der Aktion ist Inky unten, frei",
+      at(run(side, [R]), (2, 4)))
+blk = lvl("""
+########
+#......#
+#SBL..E#
+########
+""")
+s = run(blk, [R])
+check("0.1: ein Block in der Schere bleibt heil (ungerade)", s is not None and s[BLOCKS] == frozenset({(3, 2)}))
+step = lvl("""
+########
+#......#
+#S.L..E#
+########
+""")
+s = run(step, [R, T(3, 2), R])
+check("0.1: auf das Echo in der Schere gestiegen (ungerade): es wird zerschnitten, Inky faellt nach und stirbt",
+      dead(s) and s[PLAYER] == (3, 2) and not s[STATUES])
+stk = lvl("""
+########
+#......#
+#......#
+#S.L..E#
+########
+""")
+s = run(stk, [R, T(3, 3), T(3, 2)])
+check("0.1: zwei Echos uebereinander: das untere wird zerschnitten, das obere faellt nach und wird es auch",
+      s is not None and not s[STATUES] and s[SPENT] == 2)
+dbl = lvl("""
+#######
+#S....#
+##....#
+##L...#
+##L..E#
+#######
+""", ink=2)
+s = run(dbl, [T(2, 2)])
+check("0.1: zwei Scheren uebereinander: was am Ende in einer liegt, ist weg", s is not None and not s[STATUES])
+bl = lvl("""
+#########
+#.......#
+#...L...#
+#S..Y..E#
+#########
+""")
+check("0.1: Bambus waechst nie in eine Schere", bamboo(run(bl, [R, R, L, R, L, R])) == {}
+      and awake(run(bl, [R, R])) == {(4, 3)})
+koiL = lvl("""
+##########
+#S..L...E#
+##C~~~~###
+##########
+""")
+check("0.1: vom Koi in die Schere getragen, Aktion endet gerade: frei; eine Aktion laenger faehrt er heraus",
+      at(run(koiL, [R, T(1, 1)]), (4, 1)) and at(run(koiL, [R, T(1, 1), T(2, 1)]), (5, 1)))
 
 # ====================================================================== W4
 head("Pinselpunkt e w n")
@@ -766,8 +1145,19 @@ check("Strich geht durch offenen Faltboden", stroke_len("U") == 6)
 pl = stroke_room("P")
 check("Strich geht ueber eine Platte hinweg und drueckt sie nicht",
       stroke_len("P") == 6 and not solver.plate_pressed(pl, solver.W(run(pl, [T(2, 1)])), 0))
-check("Strich geht durch Leiter, Sand und Kaffeefleck",
-      stroke_len("H") == 6 and stroke_len("a") == 6 and stroke_len("c") == 6)
+check("0.9: Strich endet vor: Leiter", stroke_len("H") == 2)
+check("Strich geht durch Sand und Kaffeefleck", stroke_len("a") == 6 and stroke_len("c") == 6)
+nH = lvl("""
+#########
+#.......#
+#...H...#
+#...H...#
+#.......#
+#S..n..E#
+#########
+""")
+s = run(nH, [R, T(4, 5)])
+check("0.9: auch der senkrechte Strich endet vor einer Leiter", s is not None and strokes(s)[(4, 5)] == ((4, 4),))
 edge = lvl("""
 ##########
 #e.......#
@@ -1002,26 +1392,14 @@ losb = lvl("""
 check("ein waagerechter Strich sperrt die Sichtlinie",
       solver.line_of_sight(losb, solver.W(run(losb, [R, R, R])), (4, 3), (4, 1))
       and not solver.line_of_sight(losb, solver.W(run(losb, [T(2, 2), R, R, R])), (4, 3), (4, 1)))
-invs = lvl("""
+check("0.10: 'stroke: inverse' gibt es nicht mehr (Header wird ignoriert)",
+      strokes(run(lvl("""
 ##########
 #........#
-#....e.SE#
+#.e......#
+#S......E#
 ##########
-""", extra="# stroke: inverse\n")
-s = run(invs, [T(5, 2)])
-check("stroke: inverse: 'e' liegt links vom Echo (der Strich laeuft auf das Echo zu)",
-      s is not None and strokes(s)[(5, 2)] == ((4, 2), (3, 2), (2, 2), (1, 2)))
-invn = lvl("""
-#########
-#S.n...E#
-###.#####
-###.#####
-###.#####
-#########
-""", extra="# stroke: inverse\n")
-s = run(invn, [T(3, 1)])
-check("stroke: inverse: 'n' zieht die Leiter nach unten",
-      s is not None and strokes(s)[(3, 1)] == ((3, 2), (3, 3), (3, 4)))
+""", extra="# stroke: inverse\n"), [T(2, 2)]))[(2, 2)] == tuple((x, 2) for x in range(3, 9)))
 two = lvl("""
 ##########
 #........#
@@ -1194,8 +1572,216 @@ stack = lvl("""
 ##########
 """)
 s = run(stack, [T(3, 3), T(4, 2)])
-check("nur was DIREKT auf dem Koi steht, faehrt mit: ein zweites Echo obenauf faellt ins Wasser",
-      s is not None and s[STATUES] == frozenset({(5, 3)}) and s[FILLED] == frozenset({(4, 4)}))
+check("0.4: der Koi traegt den Stapel: zwei Echos uebereinander fahren beide",
+      s is not None and s[STATUES] == frozenset({(5, 3), (5, 2)}) and not s[FILLED])
+kl = lvl("""
+##########
+#S.......#
+##......E#
+##C~~~~###
+##########
+""")
+s = run(kl, [R])
+check("0.3: Sprung auf den Koi direkt darunter: Inky landet auf ihm und wird getragen",
+      at(s, (3, 2)) and s[KOI] == (((3, 3), 1),))
+deepk = lvl("""
+##########
+#S.......#
+##.......#
+##.......#
+##......E#
+##C~~~~###
+##########
+""")
+check("0.3: auch aus grosser Hoehe (der Weg bis auf den Koi ist frei)", at(run(deepk, [R]), (3, 4)))
+aside = lvl("""
+##########
+#..S.....#
+####.....#
+##C~~~~#E#
+##########
+""")
+check("0.3: neben dem Koi faellt Inky wie bisher ins Wasser", dead(run(aside, [R])))
+later = lvl("""
+##########
+#.S......#
+###......#
+###.....E#
+##C~~~~###
+##########
+""")
+s = run(later, [R])
+check("Bestand: ein Koi, der unter den Fallenden SCHWIMMT, faengt ihn (ohne ihn in dieser Aktion weiterzutragen)",
+      at(s, (3, 3)) and s[KOI] == (((3, 4), 1),))
+echok = lvl("""
+##########
+#........#
+#S.......#
+##......E#
+##C~~~~###
+##########
+""")
+s = run(echok, [T(2, 1)])
+check("0.3: ein geworfenes Echo faellt auf den Koi und wird getragen",
+      s is not None and s[STATUES] == frozenset({(3, 3)}) and not s[FILLED])
+pushk = lvl("""
+##########
+#SB......#
+###......#
+###.....E#
+###C~~~###
+##########
+""")
+s = run(pushk, [R])
+check("0.3: ein hinuntergeschobener Block landet auf dem Koi und wird getragen",
+      s is not None and s[BLOCKS] == frozenset({(4, 3)}) and s[KOI] == (((4, 4), 1),))
+foldk = lvl("""
+##########
+#........#
+#.SP.....#
+####.U...#
+####...E##
+####C~~###
+##########
+""")
+s = run(foldk, [R, T(5, 2), T(1, 2), L])
+check("0.3: ein Echo, dessen Faltboden wegklappt, landet auf dem Koi darunter und faehrt sofort mit",
+      s is not None and s[STATUES] == frozenset({(1, 2), (4, 4)}) and not s[FILLED])
+s = run(foldk, [R, T(5, 2), T(5, 1), L])
+check("0.3 mit 0.4: ein fallender Stapel landet als Saeule und faehrt als Saeule",
+      s is not None and s[STATUES] == frozenset({(4, 4), (4, 3)}) and not s[FILLED])
+strk = lvl("""
+##########
+#........#
+#Se......#
+##......E#
+##C~######
+##########
+""")
+s = run(strk, [T(2, 2), R, R, S(2, 2)])
+check("0.3: der Strich unter Inky verschwindet, er landet auf dem Koi darunter und faehrt mit",
+      at(s, (2, 3)) and s[KOI] == (((2, 4), -1),))
+ladk = lvl("""
+##########
+#S.H.....#
+###H....E#
+###C~~~###
+##########
+""")
+check("0.3: an der Leiter faellt niemand: Inky haengt ueber dem Teich", at(run(ladk, [R, R]), (3, 1)))
+killf = lvl("""
+##########
+#S.......#
+##x......#
+##......E#
+##C~~~~###
+##########
+""")
+s = run(killf, [R])
+check("0.3: Toedliches auf dem Weg toetet vor der Landung", dead(s) and s[PLAYER] == (2, 2))
+zk = lvl("""
+##########
+#S.......#
+##.z....E#
+##C~~~~###
+##########
+""")
+s = run(zk, [R])
+check("0.3 mit Siegel: getragen wird in ein Siegel bei ungeradem Takt nicht (fest): abgestreift, Inky faellt",
+      dead(s) and s[PLAYER] == (2, 3))
+Lk = lvl("""
+##########
+#S.......#
+##.L....E#
+##C~~~~###
+##########
+""")
+s = run(Lk, [R])
+check("0.3 mit 0.1: gelandet, in die Schere getragen, ungerade: tot in der Schere", dead(s) and s[PLAYER] == (3, 2))
+BACK = """
+##########
+#........#
+#....{}...#
+#.S.....E#
+###C~~~###
+##########
+"""
+WAIT = [T(3, 3), L, R, L, R, T(1, 3)]
+inkyk = lvl(BACK.format("."))
+s = run(inkyk, WAIT + [R])
+check("0.4: Inky auf einem Echo auf dem Koi: beide fahren",
+      at(s, (4, 2)) and (4, 3) in s[STATUES] and s[KOI] == (((4, 4), 1),))
+s = run(inkyk, WAIT + [R, T(3, 2)])
+check("0.4: und weiter", at(s, (5, 2)) and (5, 3) in s[STATUES])
+inkyw = lvl(BACK.format("#"))
+s = run(inkyw, WAIT + [R, T(3, 2)])
+check("0.4: Inkys Zelle am Ziel ist Wand: er wird abgestreift und faellt ins Wasser, das Echo faehrt weiter",
+      dead(s) and s[PLAYER] == (4, 4) and (5, 3) in s[STATUES])
+twoh = lvl("""
+##########
+#........#
+#.....#..#
+#.S......#
+###C~~~#E#
+##########
+""")
+s = run(twoh, [T(3, 3), T(4, 2), L])
+check("0.4: das obere Echo trifft auf eine Wand und wird abgestreift (es fuellt das Wasser), das untere faehrt weiter",
+      s is not None and s[STATUES] == frozenset({(6, 3)}) and s[FILLED] == frozenset({(5, 4)}))
+lowb = lvl("""
+##########
+#........#
+#........#
+#.S...#..#
+###C~~~#E#
+##########
+""")
+s = run(lowb, [T(3, 3), T(4, 2), L])
+check("0.4: trifft das unterste Stueck auf Festes, bleibt die ganze Saeule: es fuellt, das obere landet darauf",
+      s is not None and s[FILLED] == frozenset({(5, 4)}) and s[STATUES] == frozenset({(5, 3)}))
+xk = lvl("""
+##########
+#........#
+#.S..x...#
+###C~~~#E#
+##########
+""")
+s = run(xk, [T(3, 2), L])
+check("0.4: Fracht, die der Koi in den Radiergummi traegt, geht verloren (wie beim Hineinfallen)",
+      s is not None and not s[STATUES] and s[SPENT] == 1 and s[KOI] == (((5, 3), 1),))
+wetst = lvl("""
+##########
+#........#
+#........#
+#.S.....E#
+###C~~~###
+##########
+""", extra="# wet: on\n# wet_actions: 4\n")
+s = run(wetst, [T(3, 3), T(4, 2)])
+check("0.4: auch nasse Stapel fahren und behalten ihren Trockentimer",
+      s is not None and dict(s[WET]) == {(5, 3): 3, (5, 2): 4})
+blst = lvl("""
+##########
+#........#
+#........#
+#SB.....E#
+###C~~~###
+##########
+""")
+s = run(blst, [R, T(4, 2)])
+check("0.4: ein Echo auf einem Block auf dem Koi: beide fahren",
+      s is not None and s[BLOCKS] == frozenset({(5, 3)}) and s[STATUES] == frozenset({(5, 2)}))
+glst = lvl("""
+##########
+#........#
+#...e....#
+#.S.....E#
+###C~~~###
+##########
+""")
+s = run(glst, [T(3, 3), T(4, 2), L])
+check("0.4: klebt das obere Stueck (Pinselpunkt), bleibt es haengen, das untere faehrt allein",
+      s is not None and (4, 2) in s[STATUES] and (6, 3) in s[STATUES] and not s[FILLED])
 s = run(lvl("""
 ##########
 #SO....#E#
@@ -1233,9 +1819,20 @@ check("ein Block auf dem Koi faehrt mit", s is not None and s[BLOCKS] == frozens
 head("Bambus Y")
 
 
+def up(d):
+    """Startzustand mit wachem Bambus (fuer die Wachstumsregeln)."""
+    st = solver.start_state(d)
+    return st[:AWAKE] + (frozenset(d.sprouts),)
+
+
+def runw(d, actions):
+    return run(d, actions, up(d))
+
+
 def heights(d, n, pre=(), first=R):
-    """Bambushoehe nach jeder von n Aktionen, in denen Inky hin und her geht."""
-    st = run(d, list(pre))
+    """Bambushoehe nach jeder von n Aktionen, in denen Inky hin und her geht
+    (der Bambus ist von Anfang an wach)."""
+    st = runw(d, list(pre))
     out = []
     moves = [first, L if first == R else R]
     for i in range(n):
@@ -1256,17 +1853,17 @@ WIDE = """
 wide = lvl(WIDE)
 check("Grundfall: waechst nur bei ungeradem Takt (jede zweite Aktion), hoechstens drei",
       heights(wide, 8) == [1, 1, 2, 2, 3, 3, 3, 3])
-s = run(wide, [R, L, R, L, R])
+s = runw(wide, [R, L, R, L, R])
 check("gewachsene Zellen sind fest", solid(wide, s, (4, 4)) and solid(wide, s, (4, 2))
       and not solid(wide, s, (4, 1)))
 check("Header bamboo: 1 begrenzt die Hoehe",
       heights(lvl(WIDE, extra="# bamboo: 1\n"), 6) == [1, 1, 1, 1, 1, 1])
 check("Header bamboo: 0: er waechst nie", heights(lvl(WIDE, extra="# bamboo: 0\n"), 4) == [0] * 4)
-s = run(wide, [T(4, 4)])
+s = runw(wide, [T(4, 4)])
 check("ein Echo auf dem Spross haelt ihn klein",
       s is not None and s[STATUES] == frozenset({(4, 4)}) and heights(wide, 6, [T(4, 4)]) == [0] * 6)
 check("ist er schon gewachsen, ist die Zelle fest: kein Wurfziel mehr",
-      solver.throw_outcome(wide, run(wide, [R]), (4, 4)) is None)
+      solver.throw_outcome(wide, runw(wide, [R]), (4, 4)) is None)
 doorb = lvl("""
 #########
 #.......#
@@ -1274,7 +1871,7 @@ doorb = lvl("""
 ####Y####
 """)
 check("AUSLEGUNG: er waechst in eine offene Tuerzelle hinein und versperrt sie fuer immer",
-      bamboo(run(doorb, [R])) == {(4, 3): 1} and solid(doorb, run(doorb, [R, R]), (4, 2)))
+      bamboo(runw(doorb, [R])) == {(4, 3): 1} and solid(doorb, runw(doorb, [R, R]), (4, 2)))
 xb = lvl("""
 #########
 #.......#
@@ -1282,9 +1879,9 @@ xb = lvl("""
 ####Y####
 """)
 check("AUSLEGUNG: er waechst auch in Radiergummi und andere nicht feste Zellen (nur E, X, * sind tabu)",
-      bamboo(run(xb, [R])) == {(4, 3): 1} and solid(xb, run(xb, [R]), (4, 2)))
+      bamboo(runw(xb, [R])) == {(4, 3): 1} and solid(xb, runw(xb, [R]), (4, 2)))
 check("nimmt man das Echo weg, waechst er wieder (im naechsten ungeraden Takt)",
-      bamboo(run(wide, [T(4, 4), R, S(4, 4)])) == {(4, 5): 1}
+      bamboo(runw(wide, [T(4, 4), R, S(4, 4)])) == {(4, 5): 1}
       and heights(wide, 4, [T(4, 4), R, S(4, 4)], first=L) == [1, 2, 2, 3])
 near = lvl("""
 #########
@@ -1294,9 +1891,9 @@ near = lvl("""
 #..S...E#
 ####Y####
 """)
-s = run(near, [R, T(2, 4), S(2, 4)])
+s = runw(near, [R, T(2, 4), S(2, 4)])
 check("steht Inky auf dem Spross, waechst er nicht", at(s, (4, 4)) and bamboo(s) == {})
-s = run(wide, [R, R, R, T(2, 3), T(1, 3)])
+s = runw(wide, [R, R, R, T(2, 3), T(1, 3)])
 check("steht Inky auf der Spitze, waechst er nicht weiter",
       at(s, (4, 3)) and bamboo(s) == {(4, 5): 1})
 bs = lvl("""
@@ -1307,11 +1904,11 @@ bs = lvl("""
 #S.....E#
 ####Y####
 """)
-s = run(bs, [T(2, 3)])
+s = runw(bs, [T(2, 3)])
 check("der Strich deckelt den Bambus: er stoppt unter dem Strich",
       s is not None and (4, 3) in strokes(s)[(2, 3)] and bamboo(s) == {(4, 5): 1}
       and heights(bs, 4, [T(2, 3)]) == [1] * 4)
-s = run(bs, [R, L, R, T(2, 3)])
+s = runw(bs, [R, L, R, T(2, 3)])
 check("der Strich endet vor gewachsenem Bambus",
       s is not None and bamboo(s)[(4, 5)] == 2 and strokes(s)[(2, 3)] == ((3, 3),))
 check("waechst nicht in den Tropfen",
@@ -1345,20 +1942,22 @@ blockb = lvl("""
 #.SB...E#
 ####Y####
 """)
-s = run(blockb, [R])
+s = runw(blockb, [R])
 check("ein Block auf dem Spross haelt ihn klein",
       s is not None and s[BLOCKS] == frozenset({(4, 3)}) and heights(blockb, 4, [R], first=L) == [0] * 4)
-check("Bambus wird zur Stufe: gewachsen laesst er sich besteigen", at(run(wide, [R, R, R]), (4, 3)))
-LOW = """
+check("Bambus wird zur Stufe: gewachsen laesst er sich besteigen", at(runw(wide, [R, R, R]), (4, 3)))
+FLUSH = """
 #########
 #{}...E#
 ####Y####
 #########
 """
-check("er waechst zu: wer zu spaet kommt, steht vor einer Wand (unloesbar)",
-      solver.bfs(lvl(LOW.format("S..")), 0)[0] is None)
-check("schnell hindurch: wer im ersten Takt auf dem Spross steht, kommt durch",
-      solver.bfs(lvl(LOW.format("..S")), 0)[0] == 4)
+check("0.6: ein bodengleicher Spross hat keine Nachbarzelle: Hinuebergehen weckt ihn erst beim Verlassen",
+      not run(lvl(FLUSH.format("S..")), [R, R])[AWAKE]
+      and awake(run(lvl(FLUSH.format("S..")), [R, R, R, R])) == {(4, 2)})
+check("0.6: (frueher unloesbar) man kommt hinueber; hinter einem waechst der Gang zu",
+      solver.bfs(lvl(FLUSH.format("S..")), 0)[0] == 6
+      and bamboo(run(lvl(FLUSH.format("S..")), [R, R, R, R, R])) == {(4, 2): 1})
 lid2 = lvl("""
 #########
 #.......#
@@ -1366,8 +1965,131 @@ lid2 = lvl("""
 ####Y####
 #########
 """, ink=1)
-check("zwei Zellen hoher Gang: der Bambus wird hoechstens zur Stufe, wenn ein Echo ihn deckelt",
-      solver.bfs(lid2, 1)[0] is not None)
+check("zwei Zellen hoher Gang: loesbar", solver.bfs(lid2, 1)[0] is not None)
+STAND = """
+#########
+#.......#
+#.......#
+#.......#
+#.......#
+#S..Y..E#
+#########
+"""
+st = lvl(STAND)
+check("0.6: er startet schlafend und waechst nie, solange niemand ihn weckt",
+      not solver.start_state(st)[AWAKE] and bamboo(run(st, [R, L, R, L, R, L])) == {}
+      and not run(st, [R, L, R, L, R, L])[AWAKE])
+s = run(st, [R, R])
+check("0.6: Inky in der Zelle links neben dem Spross weckt ihn (am Ende der Aktion)",
+      at(s, (3, 5)) and awake(s) == {(4, 5)} and bamboo(s) == {})
+check("0.6: wach waechst er bei der naechsten ungeraden Aktion und immer weiter, auch wenn Inky geht",
+      bamboo(run(st, [R, R, L])) == {(4, 5): 1} and bamboo(run(st, [R, R, L, L, R])) == {(4, 5): 2})
+near2 = lvl(STAND.replace("S..Y", ".S.Y"))
+s = run(near2, [R])
+check("0.6: geweckt in einer ungeraden Aktion: er waechst nicht in derselben, sondern zwei spaeter",
+      awake(s) == {(4, 5)} and bamboo(s) == {} and bamboo(run(near2, [R, L])) == {}
+      and bamboo(run(near2, [R, L, R])) == {(4, 5): 1})
+right = lvl("""
+#########
+#.......#
+#.......#
+#E..Y..S#
+#########
+""")
+check("0.6: auch von rechts", awake(run(right, [L, L])) == {(4, 3)})
+high = lvl(STAND.replace("#.......#\n#S..Y..E#", "#..S....#\n####Y..E#"))
+check("0.6: eine Zelle hoeher daneben (auf der Stufe neben ihm) weckt nicht: gezaehlt wird die Hoehe des obersten Stuecks",
+      not run(high, [L, R])[AWAKE])
+spawn = lvl(STAND.replace("S..Y", "..SY"))
+check("0.6: beim Raumstart schlaeft er immer, auch neben Inky; die erste Aktion, an deren Ende Inky noch dort steht, weckt ihn",
+      not solver.start_state(spawn)[AWAKE] and awake(run(spawn, [T(2, 4)])) == {(4, 5)}
+      and not run(spawn, [L])[AWAKE])
+s = run(st, [R, T(4, 4)])
+check("0.6: ein Echo auf ihm weckt nicht", s is not None and (4, 4) in s[STATUES] and not s[AWAKE])
+s = run(st, [R, T(4, 4), S(4, 4)])
+check("0.6: das Echo auf ihm zurueckgeholt: er wacht auf", s is not None and awake(s) == {(4, 5)} and bamboo(s) == {})
+st4 = lvl(STAND, extra="# radius: 5\n")
+s = run(st4, [R, T(4, 4), T(4, 3), S(4, 4)])
+check("0.6: das untere von zwei Echos weg, das obere faellt nach: verlassen ist verlassen",
+      s is not None and (4, 4) in s[STATUES] and awake(s) == {(4, 5)})
+s = run(st4, [R, T(4, 4), T(4, 3), S(4, 3)])
+check("0.6: nur das obere weg: er schlaeft weiter", s is not None and not s[AWAKE])
+blkb = lvl("""
+#########
+#.......#
+#SB.....#
+##Y....E#
+#########
+""")
+s = run(blkb, [R])
+check("0.6: ein Block, der auf ihm stand, wird heruntergeschoben und Inky steht nun auf ihm: geweckt",
+      at(s, (2, 2)) and awake(s) == {(2, 3)})
+walk = lvl("""
+#########
+#.......#
+#S.....E#
+##Y######
+#########
+""")
+check("0.6: Inky steht auf ihm: schlaeft; geht herunter: wach",
+      not run(walk, [R])[AWAKE] and awake(run(walk, [R, R])) == {(2, 3)})
+wetk2 = lvl(STAND, extra="# wet: on\n# wet_actions: 1\n")
+s = run(wetk2, [R, T(4, 4), L])
+check("0.6: ein Echo, das auf ihm trocknet, hat ihn nicht verlassen", s is not None and (4, 4) in s[STATUES] and not s[AWAKE])
+eatb = lvl("""
+##########
+#........#
+#......SE#
+#.k....###
+####Y#####
+##########
+""", extra="# radius: 4\n")
+s = run(eatb, [T(4, 3), T(6, 3)])
+check("0.6: der Fresser frisst das Echo auf ihm: verlassen, er wacht auf",
+      s is not None and s[STATUES] == frozenset({(6, 3)}) and awake(s) == {(4, 4)})
+presb = lvl("""
+#########
+#.......#
+#...L...#
+#S..Y..E#
+#########
+""")
+s = run(presb, [R, T(4, 2), L])
+check("0.6: ein Echo auf ihm wird von der Schere zerschnitten: verlassen, er wacht auf",
+      s is not None and not s[STATUES] and awake(s) == {(4, 3)})
+two = lvl("""
+##########
+#........#
+#........#
+#S..Y.Y.E#
+##########
+""")
+s = run(two, [R, R])
+check("0.6: jeder Spross schlaeft fuer sich", awake(s) == {(4, 3)})
+mid = lvl("""
+##########
+#........#
+#........#
+#S..Y.Y.E#
+##########
+""")
+s = run(mid, [R, R, R, R])
+check("0.6: zwischen zwei Sprossen weckt Inky beide", at(s, (5, 3)) and awake(s) == {(4, 3), (6, 3)})
+LIFT = """
+#########
+#..E....#
+#..#....#
+#..#....#
+#S...#..#
+####Y####
+"""
+check("0.7: der Aufzug ist erlaubt: ab- und wieder aufsteigen hebt Inky bis zum Ausgang, ohne Echo",
+      solver.bfs(lvl(LIFT), 0)[0] is not None and solver.bfs(lvl(LIFT, extra="# bamboo: 1\n"), 0)[0] is None)
+tipn = lvl(STAND, extra="# bamboo: 1\n")
+check("0.6: einmal wach, immer wach", awake(run(tipn, [R, R, L, L, R, L])) == {(4, 5)})
+s = run(near2, [R])
+check("0.6: wach und schlafend sind verschiedene Zustaende (Schluessel)",
+      solver.key_of(s) != solver.key_of(s[:AWAKE] + (frozenset(),)))
 
 # ---------------------------------------------------------------------
 head("R1 bis R3 mit den neuen Mechaniken")
