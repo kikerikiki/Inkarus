@@ -25,7 +25,7 @@ var _tween: Tween
 var _water: StripSprite
 
 func setup(p_cell: Vector2i, top_left: Vector2, p_theme: WorldTheme,
-		run_start: Vector2i) -> void:
+		run_start: Vector2i, p_data: PuzzleLevelData) -> void:
 	cell = p_cell
 	cs = PuzzleGrid.CELL_SIZE
 	position = top_left
@@ -37,7 +37,25 @@ func setup(p_cell: Vector2i, top_left: Vector2, p_theme: WorldTheme,
 	# Welle an der Zellgrenze.
 	_water.loop(ObjectArt.start_of("pfuetze_wasser", run_start))
 	add_child(_water)
+	# Rahmen, wo das Wasser sonst offen endete (Korrektur C8). Er hängt nur am
+	# Raumplan: Füllen und Undo ändern nichts daran.
+	for side in frame_sides(p_data, cell):
+		add_child(StripSprite.make("pfuetze_rand_links" if side < 0 else "pfuetze_rand_rechts",
+			Vector2(cs, cs) * 0.5))
 	queue_redraw()
+
+## Nachbarn, an denen das Wasser von selbst endet: Wand, Wasser (auch gefüllt) und
+## Sand, der die ganze Zelle füllt. Alles andere gilt als nichts.
+const CLOSED := "#~a"
+
+## Seiten (-1 links, +1 rechts), an denen neben der Pfütze nichts ist.
+static func frame_sides(d: PuzzleLevelData, at: Vector2i) -> Array[int]:
+	var out: Array[int] = []
+	for side: int in [-1, 1]:
+		var n := at + Vector2i(side, 0)
+		if not d.in_bounds(n) or not CLOSED.contains(d.at(n)):
+			out.append(side)
+	return out
 
 ## Snap ohne Animation (Reset, Neuaufbau). Eine laufende Ausbreitung Richtung
 ## "voll" bleibt unangetastet; Richtung "leer" (Reset) wird hart geschnitten.

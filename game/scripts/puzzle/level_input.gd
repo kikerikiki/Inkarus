@@ -141,6 +141,12 @@ func _walk(cell: Vector2i) -> void:
 		cell += Vector2i.UP
 	var moves := PuzzleRules.pathfind(scene.data, state, cell)
 	if moves.is_empty():
+		# Von unten daneben auf den Brocken wollen: hinauf geht es nicht.
+		var side := cell.x - state.player.x
+		if absi(side) == 1 and cell.y == state.player.y - 1 \
+				and state.boulders.has(cell + Vector2i.DOWN):
+			scene.slip(side)
+			return
 		scene.reject(cell, "Kein sicherer Weg")
 		return
 	scene.act_walk(moves)
@@ -158,9 +164,25 @@ func _push(cell: Vector2i) -> void:
 		if moves.is_empty():
 			scene.reject(cell, "Kein sicherer Weg")
 			return
+		if state.boulders.has(cell):
+			# Steht der Brocken nach dem Weg noch da und lässt sich nicht
+			# schieben, rutscht Inky an ihm ab, statt nichts zu tun.
+			var end := state.clone()
+			for m: Array in moves:
+				if m[0] == "m":
+					PuzzleRules.apply_move(scene.data, end, m[1])
+				else:
+					PuzzleRules.apply_climb(scene.data, end, m[1])
+			var here := end.boulders.has(cell) and end.player == approach
+			if here and PuzzleRules.apply_move(scene.data, end, dir).is_empty() and not end.dead:
+				scene.act_walk(moves, dir)
+				return
 	else:
 		var probe := state.clone()
 		if PuzzleRules.apply_move(scene.data, probe, dir).is_empty():
+			if state.boulders.has(cell):
+				scene.slip(dir)
+				return
 			scene.reject(cell, "Lässt sich nicht weiterschieben")
 			return
 	moves.append(["m", dir])

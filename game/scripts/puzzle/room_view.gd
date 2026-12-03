@@ -183,7 +183,7 @@ func _build_elements() -> void:
 					var first := cell
 					while data.at(first + Vector2i.LEFT) == "~":
 						first += Vector2i.LEFT
-					puddle.setup(cell, grid.cell_top_left(cell), theme_res, first)
+					puddle.setup(cell, grid.cell_top_left(cell), theme_res, first, data)
 					_puddles[cell] = puddle
 				"P", "Q":
 					var plate := PlateCell.new()
@@ -296,31 +296,28 @@ func _build_runs(holder: Node2D, run_cells: Dictionary) -> void:
 			node.setup(ch, run, grid, theme_res, data)
 			_runs.append(node)
 
-## Offener Boden: Wer hier hinausfällt, stirbt. Unter jeder offenen Zelle der
-## untersten Reihe sitzt ein gezeichneter Abgrund (Risskante mit Zähnen).
+## Offener Boden: Wer hier hinausfällt, stirbt. In jeder offenen Zelle der
+## untersten Reihe stehen dieselben Stacheln wie überall (Korrektur C7; vorher
+## kleine rote Zähne, in Welt 1 die einzigen "Stacheln"). Wo die Zelle schon
+## selbst tötet (Pfütze, Radiergummi, Stacheln), liegt nur die Kante darunter.
 class AbyssMark:
 	extends Node2D
 	var cs: float
-	var seed_x := 0
 	func _draw() -> void:
-		var danger := Color(0.78, 0.22, 0.16)
 		draw_rect(Rect2(0, 0, cs, 18), Color(0.08, 0.07, 0.07, 0.9))
-		var pts := PackedVector2Array([Vector2(0, 0)])
-		var n := 6
-		for i in n:
-			var x1 := cs * (float(i) + 0.5) / float(n)
-			pts.append(Vector2(x1, -9.0 - 3.0 * WallPainter._h01(seed_x, i, 3)))
-			pts.append(Vector2(cs * float(i + 1) / float(n), 0))
-		draw_colored_polygon(pts, danger)
-		draw_polyline(pts, Color(0.08, 0.07, 0.07), 2.0, true)
 
 func _add_abyss(holder: Node2D, cell: Vector2i) -> void:
+	if abyss_spikes(data, cell):
+		_add_strip(holder, "stacheln", cell)
+		return
 	var mark := AbyssMark.new()
 	mark.cs = PuzzleGrid.CELL_SIZE
-	mark.seed_x = cell.x
 	mark.position = grid.cell_top_left(cell) + Vector2(0, PuzzleGrid.CELL_SIZE)
 	mark.z_index = 2
 	holder.add_child(mark)
+
+static func abyss_spikes(d: PuzzleLevelData, cell: Vector2i) -> bool:
+	return cell.y == d.rows - 1 and not "#~ax^".contains(d.at(cell))
 
 ## Ein Streifen in einer Zelle, der immer läuft (Startbild aus der Zelle).
 func _add_strip(holder: Node2D, strip: String, cell: Vector2i) -> StripSprite:
@@ -957,6 +954,26 @@ class Board:
 			_reject_strength = v
 			queue_redraw(), 1.0, 0.0, 0.28)
 
+	## Was die Vorschau zeigt, solange der Finger zieht: {} = nichts, sonst
+	## {"valid", "mark" (gerahmte Zelle), "line_to", "outcome"}. Bei Wind zählt
+	## nur die Zelle, in der das Echo landet (Korrektur C5): Rahmen, Ring und
+	## Linie liegen dort, die Zelle unter dem Finger bleibt unmarkiert.
+	func preview() -> Dictionary:
+		var gesture := scene.gesture
+		if gesture.finger == -1 or gesture.intent == "" or not gesture.dragged \
+				or gesture.intent == "walk":
+			return {}
+		var target := room.grid.world_to_cell(gesture.position)
+		var valid: bool = room.grid.in_bounds(target) \
+			and scene.input.gesture_reason(gesture.intent, gesture.source, target) == ""
+		var out := {"valid": valid, "mark": target, "line_to": gesture.position, "outcome": {}}
+		if valid and gesture.intent == "throw":
+			out["outcome"] = PuzzleRules.throw_outcome(room.data, scene.state, target)
+			if room.data.wind != 0:
+				out["mark"] = out["outcome"]["cell"]
+				out["line_to"] = room.grid.cell_center(out["mark"])
+		return out
+
 	func _draw() -> void:
 		var g := room.grid
 		if scene.rooms.size() <= scene.room_index or scene.current_room() != room:
@@ -966,20 +983,20 @@ class Board:
 			return
 		var gesture := scene.gesture
 		var live := gesture.finger != -1 and gesture.intent != ""
-		if live and gesture.dragged and gesture.intent != "walk":
-			var target := g.world_to_cell(gesture.position)
-			var valid := g.in_bounds(target) \
-				and scene.input.gesture_reason(gesture.intent, gesture.source, target) == ""
+		var shown := preview()
+		if not shown.is_empty():
+			var target: Vector2i = shown["mark"]
+			var valid: bool = shown["valid"]
 			var color := PuzzleLevelScene.COLOR_ACCENT if valid else PuzzleLevelScene.COLOR_DANGER
 			var start := g.cell_center(gesture.source)
-			draw_line(start, gesture.position, Color(color, 0.75), 4, true)
+			draw_line(start, shown["line_to"], Color(color, 0.75), 4, true)
 			if g.in_bounds(target):
 				draw_rect(g.cell_rect(target).grow(-5), color, false, 4)
 				if not valid:
 					var c := g.cell_center(target)
 					draw_line(c - Vector2(10, 10), c + Vector2(10, 10), color, 4, true)
 				if valid and gesture.intent == "throw":
-					var outcome := PuzzleRules.throw_outcome(room.data, s, target)
+					var outcome: Dictionary = shown["outcome"]
 					var land := g.cell_center(outcome.cell)
 					if outcome.get("kind", "") == "lost":
 						# geht verloren: gestrichelter Ring mit Kreuz

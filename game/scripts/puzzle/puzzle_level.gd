@@ -593,7 +593,18 @@ func reject(cell: Vector2i, reason: String = "Hier geht es nicht weiter") -> voi
 func act_step(dx: int) -> void:
 	if _busy or state.dead or state.won or level_done:
 		return
+	if state.boulders.has(state.player + Vector2i(dx, 0)) \
+			and PuzzleRules.apply_move(data, state.clone(), dx).is_empty():
+		slip(dx)
+		return
 	act_walk([["m", dx]])
+
+## Auf einen Brocken kommt Inky nicht (Korrektur C6): Er greift hinauf und
+## rutscht ab. Keine Aktion: kein Zug, kein Undo, kein Takt, hält nichts auf.
+func slip(dir: int) -> void:
+	hud.message("Zu rund, Inky rutscht ab")
+	SoundBank.play("reject")
+	anim.slip(dir)
 
 ## Führt die Aktionsliste des Pathfindings aus: ["m", dx] oder ["c", dy].
 ## Ein Tap ist EINE rücknehmbare Aktion, egal wie viele Schritte er auslöst.
@@ -603,13 +614,14 @@ func _hint_done(kind: String) -> void:
 	if room.hint != null:
 		room.hint.mark_done(kind)
 
-func act_walk(moves: Array) -> void:
+## `slip_dir`: Nach dem Weg rutscht Inky an dem Brocken auf dieser Seite ab.
+func act_walk(moves: Array, slip_dir: int = 0) -> void:
 	_hint_done("tap")
 	_undo.append(state.clone())
 	_busy = true
-	_walk_async(moves)
+	_walk_async(moves, slip_dir)
 
-func _walk_async(moves: Array) -> void:
+func _walk_async(moves: Array, slip_dir: int = 0) -> void:
 	var my_run := anim.run_id
 	var won: Dictionary = {}
 	var acted := false
@@ -634,6 +646,10 @@ func _walk_async(moves: Array) -> void:
 	if not acted:
 		_undo.pop_back()
 	_finish_action(won)
+	# Läuft schon die vorgemerkte nächste Aktion, entfällt das Abrutschen.
+	if slip_dir != 0 and acted and not _busy and not level_done \
+			and state.boulders.has(state.player + Vector2i(slip_dir, 0)):
+		slip(slip_dir)
 
 func act_throw(cell: Vector2i) -> void:
 	var snapshot := state.clone()
@@ -872,8 +888,8 @@ func player_drawn() -> Vector2:
 	return player_node.position + Vector2(0, _sink)
 
 ## Oberkante von Brocken und Schiebeblock unter der Zelloberkante (gemessen an
-## den Streifen: Zeile 24 und 12 von 144).
-const BOULDER_DROP := PuzzleGrid.CELL_SIZE * 24.0 / 144.0
+## den Streifen: Zeile 17 (tools/dev/make_boulder.py) und 12 von 144).
+const BOULDER_DROP := PuzzleGrid.CELL_SIZE * 17.0 / 144.0
 const BLOCK_DROP := PuzzleGrid.CELL_SIZE * 12.0 / 144.0
 
 ## Versatz für jemanden, der auf der Zelle `cell` steht.
@@ -927,11 +943,19 @@ func follow_stand(delta: float = 0.0) -> void:
 func _snap_stand() -> void:
 	_set_sink(_sink_goal(0.0))
 
+## Versatz des Sprites beim Abrutschen; Node und Tintenreihe bleiben stehen.
+var _slip := Vector2.ZERO
+
+func set_slip(off: Vector2, tilt: float) -> void:
+	_slip = off
+	player_sprite.position = _sprite_rest + Vector2(0, _sink) + off
+	player_sprite.rotation = tilt
+
 func _set_sink(v: float) -> void:
 	if v == _sink:
 		return
 	_sink = v
-	player_sprite.position = _sprite_rest + Vector2(0, v)
+	player_sprite.position = _sprite_rest + Vector2(0, v) + _slip
 	_inkbar.position.y = INKBAR_Y + INKBAR_SINK * v
 
 ## Inkys Node. Meldet jede Bewegung sofort, noch im selben Bild (auch vom Tween),

@@ -71,6 +71,7 @@ func cancel() -> void:
 	_tweens.clear()
 	_speed = 1.0
 	_streak = 0
+	stop_slip()
 	EchoSprite.rush = 1.0
 	for effect in scene.effects.get_children():
 		effect.queue_free()
@@ -144,6 +145,7 @@ func play(events: Array) -> Dictionary:
 	var my_run := run_id
 	var won: Dictionary = {}
 	action_seq += 1
+	stop_slip()
 	# Fliegt noch ein Wurf der vorigen Aktion, zeigen Platten und Türen ab
 	# jetzt den echten Zustand (siehe RoomView._plate_state).
 	if scene.current_room().has_holds():
@@ -305,6 +307,48 @@ func strain(dir: int) -> void:
 	tw.tween_property(spr, "scale", Vector2(absf(base.x) * 1.06 * sx, absf(base.y) * 0.9), 0.07)
 	tw.tween_property(spr, "scale", Vector2(absf(base.x) * sx, absf(base.y)), 0.08) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+## Am Brocken: Inky springt an, greift ins Runde und rutscht zurück. Bewegt
+## wird nur das Sprite; die nächste Aktion beendet es sofort (`stop_slip`).
+const SLIP_TIME := 0.34
+var _slip_tween: Tween
+
+func slip(dir: int) -> void:
+	stop_slip()
+	scene.set_facing(dir)
+	var reach := Vector2(float(dir) * 0.42, -0.34) * PuzzleGrid.CELL_SIZE
+	var tilt := 0.2 * float(dir)
+	if ObjectArt.reduced():
+		reach = Vector2(float(dir) * 4.0, 0.0)
+		tilt = 0.0
+	elif PuzzleRules.is_solid(scene.data, scene.state, scene.state.player + Vector2i.UP):
+		reach.y *= 0.4   # Decke über dem Kopf
+	if not ObjectArt.reduced():
+		scene.play_anim("jump")
+	_slip_tween = tween()
+	# hinauf, kurz hängen, abrutschen (erst langsam, dann schnell)
+	_slip_tween.tween_method(_slip_to.bind(reach, tilt), 0.0, 1.0, SLIP_TIME * 0.3) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_slip_tween.tween_interval(SLIP_TIME * 0.12)
+	_slip_tween.tween_method(_slip_to.bind(reach, tilt), 1.0, 0.0, SLIP_TIME * 0.58) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_slip_tween.tween_callback(stop_slip)
+	_slip_tween.tween_callback(scene.play_anim.bind("idle"))
+
+func _slip_to(v: float, reach: Vector2, tilt: float) -> void:
+	# Beim Hängen und Rutschen kippt Inky vom Stein weg.
+	scene.set_slip(reach * v, -tilt * v)
+
+func is_slipping() -> bool:
+	return _slip_tween != null
+
+func stop_slip() -> void:
+	if _slip_tween == null:
+		return
+	if _slip_tween.is_valid():
+		_slip_tween.kill()
+	_slip_tween = null
+	scene.set_slip(Vector2.ZERO, 0.0)
 
 ## Endet der Fall `events[i]` auf festem Boden? Nicht, wenn Inky darin stirbt,
 ## in einen Riss fällt oder sich an einer Leiter hält.
@@ -584,7 +628,11 @@ func _death(cause: String = "") -> void:
 	var sunk := Vector2(0, scene.stand_drop())
 	scene.stop_tremble()
 	var tw := tween()
-	match cause:
+	# Im Abgrund stehen Stacheln (Korrektur C7): Man stirbt dort auch so.
+	var look := cause
+	if cause == "abyss" and RoomView.abyss_spikes(scene.data, scene.state.player):
+		look = "spikes"
+	match look:
 		"puddle":
 			# In der Pfütze zerfließen: Inky sinkt ein, wird breit und blau.
 			tw.tween_property(spr, "scale", Vector2(absf(base.x) * 1.7 * sx, absf(base.y) * 0.12), 0.32) \
@@ -637,7 +685,7 @@ func _death(cause: String = "") -> void:
 			scene.play_anim("death")
 			tw.tween_property(spr, "modulate", Color(1, 0.3, 0.3, 0.6), 0.25)
 	last_death = cause
-	scene.fx.death(cause, node.position + sunk)
+	scene.fx.death(look, node.position + sunk)
 	await tw.finished
 	if my_run != run_id:
 		return
