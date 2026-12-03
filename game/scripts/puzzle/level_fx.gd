@@ -76,9 +76,10 @@ func running() -> int:
 
 ## Inky landet nach `cells` Zellen Fall in `cell`.
 func landing(cell: Vector2i, cells: int) -> void:
-	dust(scene.cell_pos(cell))
+	var at := scene.cell_pos(cell) + Vector2(0, scene.support_drop(cell + Vector2i.DOWN))
+	dust(at)
 	if cells >= 2 and not ObjectArt.reduced():
-		var s := _play("spritzer_landung", scene.cell_pos(cell) + Vector2(0, _half()),
+		var s := _play("spritzer_landung", at + Vector2(0, _half()),
 			clampf(0.46 + 0.06 * float(cells), 0.55, 0.75))
 		s.material = Skins.ink_material()
 

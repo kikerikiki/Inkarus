@@ -47,9 +47,8 @@ static func read_meta(dir: String) -> Dictionary:
 	return parsed if typeof(parsed) == TYPE_DICTIONARY else {}
 
 ## Fügt alle Strips aus `dir` (Maße: `meta`) als Animationen hinzu, die `sf`
-## noch nicht hat. Rückgabe: ihre Namen.
-static func add_strips(sf: SpriteFrames, dir: String, meta: Dictionary) -> Array[StringName]:
-	var added: Array[StringName] = []
+## noch nicht hat.
+static func add_strips(sf: SpriteFrames, dir: String, meta: Dictionary) -> void:
 	var fw := int(meta["frame_w"])
 	var fh := int(meta["frame_h"])
 	for anim_name: String in (meta["anims"] as Dictionary):
@@ -59,7 +58,6 @@ static func add_strips(sf: SpriteFrames, dir: String, meta: Dictionary) -> Array
 		var tex := load("%s/%s.png" % [dir, anim_name]) as Texture2D
 		if tex == null:
 			continue
-		added.append(StringName(anim_name))
 		sf.add_animation(anim_name)
 		sf.set_animation_speed(anim_name, float(info["fps"]))
 		sf.set_animation_loop(anim_name, bool(info["loop"]))
@@ -70,21 +68,11 @@ static func add_strips(sf: SpriteFrames, dir: String, meta: Dictionary) -> Array
 			at.atlas = tex
 			at.region = Rect2(i * fw, 0, fw, fh)
 			sf.add_frame(anim_name, at)
-	return added
 
-## Material und Filter des Skins. `ink_anims`: Animationen, die der Skin nicht
-## selbst mitbringt (Wurf, Einsaugen); sie kommen aus den Standard-Strips und
-## tragen das Tintenmaterial, alle anderen das des Skins. Hängt am Wechsel der
-## Animation, damit kein Abbruch ein falsches Material stehen lässt.
-static func dress(spr: AnimatedSprite2D, skin_id: String, ink_anims: Array[StringName] = []) -> void:
-	_apply_look(spr, skin_id, ink_anims)
-	if not ink_anims.is_empty():
-		spr.animation_changed.connect(_apply_look.bind(spr, skin_id, ink_anims))
-
-static func _apply_look(spr: AnimatedSprite2D, skin_id: String, ink_anims: Array[StringName]) -> void:
-	var ink := ink_anims.has(spr.animation)
-	spr.material = Skins.material_for(skin_id) if ink else Skins.body_material(skin_id)
-	spr.texture_filter = CanvasItem.TEXTURE_FILTER_PARENT_NODE if ink else Skins.body_filter(skin_id)
+## Material und Filter des Skins; gelten für alle seine Strips.
+static func dress(spr: AnimatedSprite2D, skin_id: String) -> void:
+	spr.material = Skins.body_material(skin_id)
+	spr.texture_filter = Skins.body_filter(skin_id)
 
 ## Blickrichtung der Quellgrafik: Alle Strips (idle, run, jump, fall, land,
 ## death) zeigen Inky nach RECHTS — Auge, Kapuzenspitze und Füße weisen nach

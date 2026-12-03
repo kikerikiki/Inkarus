@@ -441,7 +441,7 @@ class ShotFx:
 		spr.sprite_frames = EchoSprite.frames()
 		var sc := EchoSprite.art_scale() * LevelAnimator.SHOT_SCALE
 		spr.scale = Vector2(sc, sc)
-		spr.material = Skins.material()
+		InkySprite.dress(spr, str(Skins.current()["id"]))
 		spr.play(EchoSprite.A_SHOT)
 		add_child(spr)
 		z_index = 20
@@ -539,7 +539,7 @@ class ShotFx:
 	func _catch_point() -> Vector2:
 		if catch_anim and _can_catch():
 			return scene.player_art_point(LevelAnimator.CATCH_POINT)
-		return scene.player_node.position
+		return scene.player_drawn()
 
 	func _can_catch() -> bool:
 		var a := scene.player_sprite.animation
@@ -580,6 +580,8 @@ func _death(cause: String = "") -> void:
 	var base := scene.player_scale
 	var sx := signf(spr.scale.x) if spr.scale.x != 0.0 else 1.0
 	var cs := PuzzleGrid.CELL_SIZE
+	# Effekte gehören dorthin, wo Inky gezeichnet ist (auf einem Echo tiefer).
+	var sunk := Vector2(0, scene.stand_drop())
 	scene.stop_tremble()
 	var tw := tween()
 	match cause:
@@ -589,20 +591,20 @@ func _death(cause: String = "") -> void:
 				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			tw.parallel().tween_property(node, "position:y", node.position.y + cs * 0.38, 0.32)
 			tw.parallel().tween_property(spr, "modulate", Color(0.45, 0.62, 0.9, 0.0), 0.36)
-			_ring(node.position + Vector2(0, cs * 0.3), Color(0.45, 0.62, 0.78), 0.34)
+			_ring(node.position + sunk + Vector2(0, cs * 0.3), Color(0.45, 0.62, 0.78), 0.34)
 		"eraser":
 			# Ausradiert: Strich für Strich weg, es bleiben Krümel.
 			for i in 3:
 				tw.tween_property(node, "position:x", node.position.x + (6.0 if i % 2 == 0 else -6.0), 0.05)
 				tw.parallel().tween_property(spr, "modulate:a", maxf(0.0, spr.modulate.a * (0.6 - 0.25 * float(i))), 0.05)
 			tw.tween_property(spr, "modulate:a", 0.0, 0.08)
-			_burst(node.position, Color(0.75, 0.72, 0.68), 9, cs * 0.35, 0.3, 3.0)
+			_burst(node.position + sunk, Color(0.75, 0.72, 0.68), 9, cs * 0.35, 0.3, 3.0)
 		"spikes":
 			# An Dornen zerplatzen: kurz prall, dann Tropfen in alle Richtungen.
 			tw.tween_property(spr, "scale", Vector2(absf(base.x) * 1.3 * sx, absf(base.y) * 1.3), 0.07)
 			tw.tween_property(spr, "modulate:a", 0.0, 0.04)
 			tw.tween_callback(func() -> void:
-				_burst(node.position, Skins.color(), 12, cs * 0.75, 0.3, 5.0))
+				_burst(node.position + sunk, Skins.color(), 12, cs * 0.75, 0.3, 5.0))
 			tw.tween_interval(0.24)
 		"press":
 			# Gestampft: platt auf den Boden der Zelle, ein Fleck bleibt.
@@ -624,7 +626,7 @@ func _death(cause: String = "") -> void:
 			tw.tween_property(spr, "modulate:a", 0.5, 0.08)
 			tw.tween_interval(0.1)
 			tw.tween_callback(func() -> void:
-				_rise(node.position, Skins.color(), 16, cs))
+				_rise(node.position + sunk, Skins.color(), 16, cs))
 			tw.tween_property(spr, "scale", Vector2(absf(base.x) * 0.82 * sx, absf(base.y) * 1.12), 0.2)
 			tw.parallel().tween_property(spr, "modulate:a", 0.12, 0.2)
 			tw.tween_property(spr, "scale", Vector2(absf(base.x) * 0.5 * sx, absf(base.y) * 0.2), 0.22) \
@@ -635,7 +637,7 @@ func _death(cause: String = "") -> void:
 			scene.play_anim("death")
 			tw.tween_property(spr, "modulate", Color(1, 0.3, 0.3, 0.6), 0.25)
 	last_death = cause
-	scene.fx.death(cause, node.position)
+	scene.fx.death(cause, node.position + sunk)
 	await tw.finished
 	if my_run != run_id:
 		return

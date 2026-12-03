@@ -118,6 +118,8 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if Ink.changed.is_connected(_on_ink_changed):
 		Ink.changed.disconnect(_on_ink_changed)
+	if GameState.changed.is_connected(_update_tremble):
+		GameState.changed.disconnect(_update_tremble)
 
 # ---------------------------------------------------------------- Abfragen
 
@@ -194,14 +196,16 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 	fx = LevelFx.new()
 	fx.setup(self, world)
 	add_child(fx)
-	player_node = Node2D.new()
+	player_node = PlayerBody.new()
 	player_sprite = _build_player_sprite()
 	player_scale = player_sprite.scale
+	_sprite_rest = player_sprite.position
 	player_node.add_child(player_sprite)
 	_inkbar = MiniInkbar.new()
-	_inkbar.position = Vector2(0, PuzzleGrid.CELL_SIZE * 0.62)
+	_inkbar.position = Vector2(0, INKBAR_Y)
 	player_node.add_child(_inkbar)
 	world.add_child(player_node)
+	(player_node as PlayerBody).scene = self
 	effects = Node2D.new()
 	effects.name = "Effects"
 	world.add_child(effects)
@@ -230,6 +234,7 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 	hud.feedback_pressed.connect(_open_feedback)
 	hud.card_spot = _card_spot
 	Ink.changed.connect(_on_ink_changed)
+	GameState.changed.connect(_update_tremble)   # „Bewegung reduzieren“ umgestellt
 
 ## Welt-Hintergrund (Ebenen, Boss-Ebene, Parallaxe): LevelBackdrop.
 func _build_background() -> void:
@@ -249,14 +254,9 @@ func _build_player_sprite() -> AnimatedSprite2D:
 	var meta := InkySprite.read_meta(anim_dir)
 	var frame_h := float(meta.get("frame_h", 0))
 	var char_h := float(meta.get("char_h", frame_h))
-	var ink_anims: Array[StringName] = []
 	if frame_h > 0.0:
 		spr.sprite_frames = SpriteFrames.new()
 		InkySprite.add_strips(spr.sprite_frames, anim_dir, meta)
-		if anim_dir != Skins.DEFAULT_ANIM_DIR:
-			# Stil-Skin: fehlende Strips (Wurf, Einsaugen) in Tintenschwarz
-			ink_anims = InkySprite.add_strips(spr.sprite_frames, Skins.DEFAULT_ANIM_DIR,
-				InkySprite.read_meta(Skins.DEFAULT_ANIM_DIR))
 	if frame_h == 0.0 or not spr.sprite_frames.has_animation("idle"):
 		# Fallback ohne Anim-Strips: ein Frame inky_idle
 		var sf2 := SpriteFrames.new()
@@ -280,7 +280,7 @@ func _build_player_sprite() -> AnimatedSprite2D:
 		if spr.animation != "death":
 			spr.speed_scale = 1.0
 			play_anim("idle"))
-	InkySprite.dress(spr, str(Skins.current()["id"]), ink_anims)
+	InkySprite.dress(spr, str(Skins.current()["id"]))
 	spr.play("idle")
 	return spr
 
@@ -474,6 +474,7 @@ func _place_player() -> void:
 	player_sprite.scale = player_scale
 	player_sprite.speed_scale = 1.0
 	player_sprite.play("idle")
+	_snap_stand()
 	_update_tremble()
 
 ## Deterministischer Raum-Reset ohne Szenenreload: Zustand neu aus den
@@ -808,7 +809,7 @@ func stop_tremble() -> void:
 		player_sprite.offset.x = 0.0
 
 func _update_tremble() -> void:
-	var want := last_piece()
+	var want := last_piece() and not ObjectArt.reduced()
 	if want and _tremble == null:
 		_tremble = create_tween().set_loops()
 		_tremble.tween_property(player_sprite, "offset:x", 5.0, 0.05)
@@ -840,6 +841,117 @@ func _on_ink_changed(spent: int, budget: int) -> void:
 
 func _set_squeeze(v: float) -> void:
 	player_sprite.scale.x = absf(player_scale.x) * v * InkySprite.scale_sign(_facing)
+
+# ---------------------------------------------------------------- Stand auf Echo, Brocken, Block
+
+## Ein Echo ist kleiner als seine Zelle (Brocken und Block auch). Damit Inky nicht darüber schwebt, wird
+## er auf ihm tiefer GEZEICHNET: Nur Sprite und Tintenreihe rücken, der Node
+## (Logik, Tipps, Kamera) bleibt auf der Zellmitte.
+##
+## Der Versatz hängt nur daran, wo Inky gerade gezeichnet ist. Steht er genau
+## auf einer Fläche, gilt ihr Versatz. Ist er um `h` Pixel davon entfernt
+## (Fall, Klettern), darf der Versatz um h/2 abweichen: So läuft jeder Übergang
+## weich mit der Bewegung, und wer vom zerfließenden Echo fällt, sinkt nicht
+## erst zurück. Zwischen zwei Spalten wird gemischt.
+const INKBAR_Y := PuzzleGrid.CELL_SIZE * 0.62
+## Auf dem Echo rückt die Tintenreihe doppelt so weit: auf seine Brust statt
+## vor sein Auge.
+const INKBAR_SINK := 2.0
+## Ändert sich der Untergrund unter dem stehenden Inky (px/s).
+const SINK_RATE := 400.0
+
+var _sprite_rest := Vector2.ZERO
+var _sink := 0.0
+
+## Versatz, mit dem Inky gerade gezeichnet ist.
+func stand_drop() -> float:
+	return _sink
+
+## Wo Inky gezeichnet ist (seine Zellmitte samt Versatz).
+func player_drawn() -> Vector2:
+	return player_node.position + Vector2(0, _sink)
+
+## Oberkante von Brocken und Schiebeblock unter der Zelloberkante (gemessen an
+## den Streifen: Zeile 24 und 12 von 144).
+const BOULDER_DROP := PuzzleGrid.CELL_SIZE * 24.0 / 144.0
+const BLOCK_DROP := PuzzleGrid.CELL_SIZE * 12.0 / 144.0
+
+## Versatz für jemanden, der auf der Zelle `cell` steht.
+func support_drop(cell: Vector2i) -> float:
+	if state == null:
+		return 0.0
+	if state.statues.has(cell) or state.wet.has(cell):
+		return EchoSprite.head_drop()
+	if state.boulders.has(cell):
+		return BOULDER_DROP
+	return BLOCK_DROP if state.blocks.has(cell) else 0.0
+
+## Erlaubter Versatz [von, bis] über der Spalte `col`, wenn Inky auf `pos`
+## (Feldkoordinate) ist.
+func _sink_window(col: int, pos: Vector2) -> Vector2:
+	var cs := PuzzleGrid.CELL_SIZE
+	var cell := Vector2i(col, grid.world_to_cell(pos).y)
+	var stand_y := INF
+	var drop := 0.0
+	while data.in_bounds(cell):
+		if PuzzleRules.is_solid(data, state, cell):
+			stand_y = grid.cell_center(cell).y - cs
+			drop = support_drop(cell)
+			break
+		if data.at(cell) == "H" and support_drop(cell + Vector2i.DOWN) == 0.0:
+			stand_y = grid.cell_center(cell).y   # an der Leiter steht er überall
+			break
+		cell.y += 1
+	if stand_y == INF:
+		return Vector2(-cs, cs)
+	var slack := absf(stand_y - pos.y) * 0.5
+	return Vector2(drop - slack, drop + slack)
+
+func _sink_goal(from: float) -> float:
+	var pos := player_node.position - current_room().position
+	var x := (pos.x - grid.origin.x) / PuzzleGrid.CELL_SIZE - 0.5
+	var col := floori(x + 0.001)
+	var part := x - float(col)
+	var win := _sink_window(col, pos)
+	if part > 0.002:
+		win = win.lerp(_sink_window(col + 1, pos), part)
+	return clampf(from, win.x, win.y)
+
+## Inky hat sich bewegt (PlayerBody) oder steht (`delta` > 0: gemächlich).
+func follow_stand(delta: float = 0.0) -> void:
+	if state == null or not player_node.visible:
+		return
+	var goal := _sink_goal(_sink)
+	_set_sink(goal if delta <= 0.0 else move_toward(_sink, goal, SINK_RATE * delta))
+
+func _snap_stand() -> void:
+	_set_sink(_sink_goal(0.0))
+
+func _set_sink(v: float) -> void:
+	if v == _sink:
+		return
+	_sink = v
+	player_sprite.position = _sprite_rest + Vector2(0, v)
+	_inkbar.position.y = INKBAR_Y + INKBAR_SINK * v
+
+## Inkys Node. Meldet jede Bewegung sofort, noch im selben Bild (auch vom Tween),
+## damit der Versatz nie ein Bild nachhängt.
+class PlayerBody:
+	extends Node2D
+	var scene: PuzzleLevelScene
+	var _moved_to := Vector2.INF
+
+	func _ready() -> void:
+		set_notify_local_transform(true)
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_LOCAL_TRANSFORM_CHANGED and scene != null and position != _moved_to:
+			_moved_to = position
+			scene.follow_stand()
+
+	func _process(delta: float) -> void:
+		if scene != null:
+			scene.follow_stand(delta)
 
 ## Tintentropfen-Form (Raum, HUD, Level-Ende): Spitze oben, runder Bauch.
 static func draw_drop(ci: CanvasItem, center: Vector2, r: float, color: Color,

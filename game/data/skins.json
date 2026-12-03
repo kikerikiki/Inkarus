@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Inkys Skins, erst die Farben, dann die Stile. Freischaltung nur über Gesamtsterne (stars). Farb-Skins färben die schwarzen Strips mit `color`. Stil-Skins tragen `anim_dir` (eigene, schon eingefärbte Strips idle, run, jump, fall, land, death) und werden ohne Farbmaterial gezeichnet; Wurf, Einsaugen, Echo und Effekte bleiben bei ihnen in Tintenschwarz (`color`). `filter`: \"nearest\" = ungefiltert zeichnen. `fade_floor`: helle Stile verblassen beim Tintenverbrauch weniger weit.",
+  "_hinweis": "Inkys Skins, erst die Farben, dann die Stile. Freischaltung nur über Gesamtsterne (stars). Farb-Skins färben die schwarzen Strips mit `color`. Stil-Skins tragen `anim_dir` (eigene, schon eingefärbte Strips wie im Ordner anim) und werden ohne Farbmaterial gezeichnet; nur die Effekte (Spritzer, Tropfspur) bleiben bei ihnen in Tintenschwarz (`color`). `filter`: \"nearest\" = ungefiltert zeichnen. `fade_floor`: helle Stile verblassen beim Tintenverbrauch weniger weit.",
   "skins": [
     {"id": "schwarz", "name": "Tusche", "color": "1a1714", "stars": 0},
     {"id": "nachtblau", "name": "Nachtblau", "color": "2148b0", "stars": 12},

@@ -4,18 +4,21 @@ extends RefCounted
 ## Inkys Skins. Daten: res://data/skins.json.
 ## Farb-Skins: Die schwarze Tinte wird per Shader (shaders/ink_tint.gdshader)
 ## eingefärbt — Inky und alle NASSE Tinte (Geschoss, wachsendes und
-## zerfließendes Echo) tragen die gewählte Farbe. Das trockene Echo bleibt
-## grau und bekommt kein Material (EchoSprite).
-## Stil-Skins (eigenes `anim_dir`): fertig eingefärbte Strips, Inky OHNE
-## Material. Für Wurf, Einsaugen, Echo und Effekte gibt es dort keine Strips;
-## sie bleiben in Tintenschwarz.
+## zerfließendes Echo) tragen die gewählte Farbe. Das trockene Echo trägt
+## einen hellen, gedeckten Ton davon (shaders/echo_tint.gdshader); bei Tusche
+## bleibt es grau und ohne Material.
+## Stil-Skins (eigenes `anim_dir`): fertig eingefärbte Strips für alles, auch
+## Wurf, Einsaugen, Geschoss und Echo, OHNE Material. Nur die Effekte
+## (Spritzer, Tropfspur) bleiben bei ihnen in Tintenschwarz.
 
 const PATH := "res://data/skins.json"
 const SHADER := "res://shaders/ink_tint.gdshader"
+const ECHO_SHADER := "res://shaders/echo_tint.gdshader"
 const DEFAULT_ANIM_DIR := "res://textures/player/anim"
 
 static var _list: Array = []
 static var _materials: Dictionary = {}
+static var _echo_materials: Dictionary = {}
 
 static func all() -> Array:
 	if not _list.is_empty():
@@ -94,6 +97,33 @@ static func material_for(id: String) -> ShaderMaterial:
 	m.set_shader_parameter("ink", color_of(id))
 	_materials[id] = m
 	return m
+
+## Ton des trockenen Echos: die Skin-Farbe, aufgehellt und halb mit Weiß
+## gemischt. Tusche: Weiß, also das Grau der Bilder.
+static func dry_color(id: String) -> Color:
+	if id == str(all()[0]["id"]) or is_style(id):
+		return Color.WHITE
+	return color_of(id).lightened(0.15).lerp(Color.WHITE, 0.5)
+
+## Material eines Echo-Bilds, das zu `wetness` (0..1) nass ist. Eines je Skin
+## und Stufe, fest; Stil-Skins und das trockene Echo in Tusche haben keines.
+static func echo_material(id: String, wetness: float) -> ShaderMaterial:
+	if is_style(id):
+		return null
+	if wetness >= 1.0:
+		return material_for(id)
+	var tone := dry_color(id)
+	if wetness <= 0.0 and tone == Color.WHITE:
+		return null
+	var key := "%s:%.2f" % [id, wetness]
+	if not _echo_materials.has(key):
+		var m := ShaderMaterial.new()
+		m.shader = load(ECHO_SHADER)
+		m.set_shader_parameter("ink", color_of(id))
+		m.set_shader_parameter("dry", tone)
+		m.set_shader_parameter("wetness", wetness)
+		_echo_materials[key] = m
+	return _echo_materials[key]
 
 ## Material der Effekt-Streifen: Inkys Tinte.
 static func ink_material() -> ShaderMaterial:

@@ -3,9 +3,9 @@ extends SceneTree
 ## Wurf, Echo und Zurückholen (Auftrag Wurf/Echo, Fassung 3):
 ##   godot --headless --path game --script res://../tools/dev/echo_anim_test.gd
 ## Geprüft wird über echte Touch-Ereignisse, was man sieht:
-##   - das stehende Echo ist `echo_dry`: kein Material, Modulate Weiß, kein
-##     laufender Tween, 60 Frames lang dieselbe Position, Fußlinie und Maßstab
-##     wie Inky
+##   - das stehende Echo ist `echo_dry`: höchstens das feste Material seines
+##     Skins (Tusche und Stile: keines), Modulate Weiß, kein laufender Tween,
+##     60 Frames lang dieselbe Position, Fußlinie und Maßstab wie Inky
 ##   - das Geschoss erscheint am Abwurfpunkt (86, 36) des 96er-Bilds, nach
 ##     links gespiegelt; nie zugleich mit der Kugel im Streifen; es fliegt in
 ##     Flugrichtung gedreht und nicht in Zellschritten
@@ -14,9 +14,12 @@ extends SceneTree
 ##   - nasses Echo (Welt 3): steht als `echo_wet` mit Tropfen, wird `echo_dry`,
 ##     wenn die Regeln es trocknen
 ##   - Undo und Neustart: die Echo-Nodes entsprechen genau dem Zustand
-##   - Skin: nasse Bilder in Skin-Farbe, trockenes Echo ohne
-##   - Stil-Skin: Inky ohne Material, Wurf, Einsaugen, Geschoss und nasses Echo
-##     in Tintenschwarz, danach wieder ohne; nur `pixel` ungefiltert
+##   - Skin: nasse Bilder in Skin-Farbe, trockenes Echo in deren gedecktem Ton
+##   - Stil-Skin: eigene Streifen für alles, nirgends ein Material; nur `pixel`
+##     ungefiltert
+##   - Inky auf einem Echo ist tiefer gezeichnet, sein Node nicht; am Boden,
+##     nach dem Absteigen und nach Undo ist der Versatz weg
+##   - Zittern beim letzten Stück nicht bei „Bewegung reduzieren“
 ##   - eine vorgemerkte Eingabe wird nicht später ausgeführt als früher
 ## Exit-Code 0 = alles grün.
 
@@ -134,9 +137,14 @@ func check_dry(cell: Vector2i, what: String) -> void:
 	check(n.fig.animation == &"echo_dry" and n.fig.animation == &"echo_dry",
 		"%s: Sprite ist echo_dry (ist %s)" % [what, n.fig.animation])
 	var tex: AtlasTexture = n.fig.sprite_frames.get_frame_texture(n.fig.animation, n.fig.frame)
-	check(tex.atlas.resource_path.ends_with("anim/echo_dry.png"), "%s: Bild stammt aus echo_dry.png" % what)
-	check(n.fig.material == null and n.material == null and not n.fig.use_parent_material,
-		"%s: kein Material, keine Skin-Farbe" % what)
+	check(tex.atlas.resource_path == skins.anim_dir() + "/echo_dry.png", "%s: Bild stammt aus echo_dry.png des Skins" % what)
+	var id := str(skins.current()["id"])
+	var mat: Material = skins.echo_material(id, 0.0)
+	var plain: bool = id == "schwarz" or skins.is_style(id)
+	check((mat == null) == plain and n.fig.material == mat and n.material == null and not n.fig.use_parent_material,
+		"%s: %s" % [what, "kein Material" if plain else "festes Material des Skins"])
+	if mat != null:
+		check(not (mat as ShaderMaterial).shader.code.contains("TIME"), "%s: im Material läuft nichts" % what)
 	check(is_white(n.modulate) and is_white(n.self_modulate) and is_white(n.fig.modulate)
 		and is_white(n.fig.self_modulate), "%s: Modulate genau Weiß" % what)
 	# auch kein Vorfahr färbt oder blendet
@@ -170,7 +178,7 @@ func check_dry(cell: Vector2i, what: String) -> void:
 		await process_frame
 		same = same and n.fig.global_position == pos and n.fig.global_transform == xf \
 			and n.fig.frame == frame and n.fig.animation == &"echo_dry" \
-			and n.fig.material == null and is_white(n.fig.modulate) and is_white(n.modulate)
+			and n.fig.material == mat and is_white(n.fig.modulate) and is_white(n.modulate)
 	check(same, "%s: 60 Frames lang dieselbe Pixelposition, dasselbe Bild" % what)
 	# Fußlinie und Maßstab wie Inky
 	var ps: AnimatedSprite2D = scene.player_sprite
@@ -270,6 +278,8 @@ func _run() -> void:
 	await _check_styles()
 	await _check_buffer()
 	await _check_plate()
+	await _check_stand()
+	await _check_tremble()
 	gs.settings["skin"] = "schwarz"
 	print("== %d Fehler ==" % failures)
 	quit(1 if failures > 0 else 0)
@@ -359,8 +369,8 @@ func _check_wet() -> void:
 	if n == null:
 		return
 	var tex: AtlasTexture = n.fig.sprite_frames.get_frame_texture(n.fig.animation, n.fig.frame)
-	check(tex.atlas.resource_path.ends_with("anim/echo_spawn.png") and int(tex.region.position.x) == 7 * 96,
-		"nass: steht auf dem letzten nassen Bild von echo_spawn (Bild 8)")
+	check(tex.atlas.resource_path.ends_with("anim/echo_spawn.png") and int(tex.region.position.x) == 6 * 96,
+		"nass: steht auf dem letzten nassen Bild von echo_spawn (Bild 7)")
 	check(n.fig.material == skins.material(), "nass: in Skin-Farbe wie Inky")
 	check(n.drops.visible and n.drops.count == int(scene.state.wet[cell]),
 		"nass: Tropfen zeigen die Restaktionen (%d)" % n.drops.count)
@@ -384,7 +394,7 @@ func _check_wet() -> void:
 		if not scene._busy and not scene.anim.visuals_busy():
 			break
 	check(scene.state.statues.has(cell) and not scene.state.wet.has(cell), "nass: die Regeln haben es getrocknet")
-	check(saw_drying, "nass: trocknet sichtbar (Bild 9 bis 12)")
+	check(saw_drying, "nass: trocknet sichtbar (Bild 8 bis 12)")
 	check(is_instance_valid(n) and scene.current_room().echo_node(cell) == n, "nass: derselbe Node trocknet")
 	await check_dry(cell, "getrocknetes Echo")
 	# Undo: wieder nass, mit dem alten Zeitzünder, sofort
@@ -470,6 +480,8 @@ func _check_skin() -> void:
 	var wet_ok := true
 	var saw_wet := false
 	var mixed := 0
+	var last_w := 1.0
+	var steady := true
 	for i in 200000:
 		await process_frame
 		for fx: Node in scene.anim.shots():
@@ -479,25 +491,31 @@ func _check_skin() -> void:
 		if n != null and n.fig.animation == &"echo_spawn":
 			saw_wet = true
 			wet_ok = wet_ok and n.fig.material == skins.material_for("rot")
-		if n != null and n.fig.animation == &"echo_drying" and n.fig.frame < 3:
+		if n != null and n.fig.animation == &"echo_drying" and n.fig.frame < 4:
 			var m := n.fig.material as ShaderMaterial
 			if m != null and m != skins.material_for("rot") \
 					and (m.get_shader_parameter("ink") as Color).is_equal_approx(skins.color_of("rot")):
 				mixed += 1
+				# von nass nach trocken, nie zurück
+				var w := float(m.get_shader_parameter("wetness"))
+				steady = steady and w <= last_w and last_w - w < 0.25
+				last_w = w
 		if not scene._busy and not scene.anim.visuals_busy():
 			break
 	check(saw_shot and shot_ok, "Skin rot: Geschoss in Skin-Farbe")
 	check(saw_wet and wet_ok, "Skin rot: nasse Bilder von echo_spawn in Skin-Farbe")
-	check(mixed > 0, "Skin rot: beim Trocknen läuft die Skin-Farbe aus")
+	check(mixed > 0 and steady, "Skin rot: beim Trocknen geht die Farbe in kleinen Stufen in den trockenen Ton über")
+	check(skins.dry_color("schwarz") == Color.WHITE and skins.dry_color("rot") != Color.WHITE,
+		"trockener Ton: Tusche grau, Rot getönt")
 	await check_dry(cell, "Skin rot: trockenes Echo")
 	root.get_node("GameState").settings["skin"] = "schwarz"
 
-## Stimmen Material und Filter zur laufenden Animation?
-func style_look_ok(id: String, ink: Material) -> bool:
-	var ps: AnimatedSprite2D = scene.player_sprite
-	var gesture: bool = ps.animation == &"throw" or ps.animation == &"suck"
-	var nearest: bool = ps.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST
-	return ps.material == (ink if gesture else null) and nearest == (id == "pixel" and not gesture)
+## Stil-Skin: kein Material, Filter und Streifen aus dem eigenen Ordner.
+func style_look_ok(id: String, spr: AnimatedSprite2D) -> bool:
+	var nearest: bool = spr.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST
+	var tex: AtlasTexture = spr.sprite_frames.get_frame_texture(spr.animation, spr.frame)
+	return spr.material == null and nearest == (id == "pixel") \
+		and tex.atlas.resource_path.begins_with(skins.anim_dir() + "/")
 
 func _check_styles() -> void:
 	var gs := root.get_node("GameState")
@@ -522,7 +540,7 @@ func _check_styles() -> void:
 		menu.free()
 		await load_room("stil_" + id, FLAT)
 		var ps: AnimatedSprite2D = scene.player_sprite
-		check(ps.animation == &"idle" and style_look_ok(id, ink), "Stil %s: Idle ohne Material" % id)
+		check(ps.animation == &"idle" and style_look_ok(id, ps), "Stil %s: Idle ohne Material" % id)
 		var seen := {}
 		var wrong := 0
 		for step: Array in [["tap", Vector2i(3, 2)], ["tap", me], ["throw", cell], ["suck", cell],
@@ -536,23 +554,25 @@ func _check_styles() -> void:
 			for i in 200000:
 				await process_frame
 				seen[ps.animation] = true
-				if not style_look_ok(id, ink):
+				if not style_look_ok(id, ps):
 					wrong += 1
 				for fx: Node in scene.anim.shots():
 					seen[&"shot"] = true
-					wrong += int(fx.spr.material != ink)
+					wrong += int(not style_look_ok(id, fx.spr))
 				var n: Node2D = scene.current_room().echo_node(cell)
-				if n != null and n.fig.animation == &"echo_spawn":
-					wrong += int(n.fig.material != ink)
+				if n != null:
+					seen[n.fig.animation] = true
+					wrong += int(not style_look_ok(id, n.fig))
 				if not scene._busy and not scene.anim.visuals_busy():
 					break
 			await process_frame
 			if step[0] == "suck":
 				check(ps.animation == &"idle" and ps.material == null, "Stil %s: nach dem Einsaugen ohne Material" % id)
-		for a: StringName in [&"idle", &"run", &"throw", &"suck", &"shot"]:
+		for a: StringName in [&"idle", &"run", &"throw", &"suck", &"shot",
+				&"echo_spawn", &"echo_drying", &"echo_dry"]:
 			check(seen.has(a), "Stil %s: %s kam vor" % [id, a])
-		check(wrong == 0, "Stil %s: Material und Filter in jedem Bild richtig (%d falsch)" % [id, wrong])
-		check(ps.animation == &"idle" and style_look_ok(id, ink), "Stil %s: nach Undo wieder ohne Material" % id)
+		check(wrong == 0, "Stil %s: eigene Streifen, kein Material, Filter in jedem Bild richtig (%d falsch)" % [id, wrong])
+		check(ps.animation == &"idle" and style_look_ok(id, ps), "Stil %s: nach Undo wieder ohne Material" % id)
 	check(styles == 7, "sieben Stile geladen (%d)" % styles)
 	# Abbruch mitten im Wurf: kein Material bleibt hängen
 	await load_room("stil_abbruch", FLAT)
@@ -561,17 +581,22 @@ func _check_styles() -> void:
 		await process_frame
 		if scene.player_sprite.animation == &"throw":
 			break
-	check(scene.player_sprite.material == ink, "Stil: im Wurf Tintenschwarz")
+	check(scene.player_sprite.material == null, "Stil: auch im Wurf ohne Material")
 	scene.undo()
 	await process_frame
 	check(scene.player_sprite.animation == &"idle" and scene.player_sprite.material == null,
 		"Stil: Undo mitten im Wurf, kein Material bleibt")
-	# nasses Echo in Tintenschwarz, trockenes ohne
+	await load_room("stil_trocken", FLAT)
+	await drag(me, cell)
+	await settle()
+	await check_dry(cell, "Stil: trockenes Echo")
+	# nasses Echo aus dem Stil-Ordner, ohne Material
 	await load_room("stil_nass", FLAT, "# ink: 3\n# wet: on\n")
 	await drag(me, cell)
 	await settle()
 	var wet: Node2D = scene.current_room().echo_node(cell)
-	check(wet != null and wet.fig.animation == &"echo_wet" and wet.fig.material == ink, "Stil: nasses Echo tintenschwarz")
+	check(wet != null and wet.fig.animation == &"echo_wet" and style_look_ok(str(skins.current()["id"]), wet.fig),
+		"Stil: nasses Echo aus den eigenen Streifen")
 	# unbekannter Skin im Spielstand: Tusche
 	gs.settings["skin"] = "gibtsnicht"
 	check(skins.current()["id"] == "schwarz", "unbekannter Skin: Tusche")
@@ -673,3 +698,75 @@ func _check_plate() -> void:
 		"eilig: Mit dem nächsten Zug öffnet die Tür sofort")
 	await settle()
 	nodes_match_state("Wurf auf die Platte, eilig")
+
+## Inky auf dem Echo: tiefer gezeichnet, Logik unverändert.
+func _check_stand() -> void:
+	await load_room("stand", "#######\n#.....#\n#.S...E\n#######\n")
+	var me := Vector2i(2, 2)
+	var echo := Vector2i(3, 2)
+	var top := Vector2i(3, 1)
+	var ps: AnimatedSprite2D = scene.player_sprite
+	var rest: float = ps.position.y
+	var bar: float = scene._inkbar.position.y
+	check(scene.stand_drop() == 0.0, "Stand: am Boden kein Versatz")
+	await drag(me, echo)
+	await settle()
+	check(scene.stand_drop() == 0.0 and ps.position.y == rest, "Stand: neben dem Echo kein Versatz")
+	await tap(top)
+	for i in 200000:
+		await process_frame
+		if not scene._busy and not scene.anim.visuals_busy():
+			break
+	var drop: float = scene.stand_drop()
+	check(scene.state.player == top and drop > 72.0 * 0.15 and drop < 72.0 * 0.28,
+		"Stand: auf dem Echo rund ein Fünftel Zelle tiefer (%.1f px)" % drop)
+	check(is_equal_approx(drop, echo_cls.head_drop()) and is_equal_approx(ps.position.y, rest + drop),
+		"Stand: genau der Versatz des Echo-Kopfs, am Sprite")
+	check(scene.player_node.position.is_equal_approx(scene.cell_pos(top)), "Stand: Inkys Node bleibt auf der Zellmitte")
+	check(scene._inkbar.position.y > bar + drop, "Stand: die Tintenreihe rückt mit, aus der Lücke aufs Echo")
+	# Wurfpunkt folgt der Zeichnung (watch_throw rechnet ihn am Sprite nach)
+	await watch_throw(top, Vector2i(5, 2), 1, "Wurf vom Echo")
+	check(is_equal_approx(scene.stand_drop(), drop), "Stand: nach dem Wurf unverändert")
+	# Absteigen, Undo, Undo
+	await tap(me)
+	await settle()
+	check(scene.state.player == me and scene.stand_drop() == 0.0 and is_equal_approx(ps.position.y, rest)
+		and is_equal_approx(scene._inkbar.position.y, bar), "Stand: abgestiegen, Versatz weg")
+	scene.undo()
+	await process_frame
+	check(scene.state.player == top and is_equal_approx(scene.stand_drop(), drop), "Stand: Undo zurück aufs Echo, Versatz sofort da")
+	scene.undo()
+	scene.undo()
+	await process_frame
+	check(scene.state.player == me and scene.stand_drop() == 0.0, "Stand: Undo auf den Boden, Versatz sofort weg")
+	# Das Echo wird unter ihm weggesaugt: er fällt, ohne sich erst zu heben
+	await tap(top)
+	await settle()
+	await drag(echo, top)
+	var highest := 0.0
+	var from: float = scene.player_drawn().y
+	for i in 200000:
+		await process_frame
+		highest = maxf(highest, from - scene.player_drawn().y)
+		if not scene._busy and not scene.anim.visuals_busy():
+			break
+	check(scene.state.player == echo and scene.stand_drop() == 0.0, "Stand: Echo weggesaugt, unten kein Versatz")
+	check(highest < 1.0, "Stand: beim Wegsaugen hebt er sich nicht (%.1f px)" % highest)
+	scene.restart_level()
+	await process_frame
+	check(scene.stand_drop() == 0.0, "Stand: Neustart, kein Versatz")
+
+func _check_tremble() -> void:
+	var gs := root.get_node("GameState")
+	for calm: bool in [false, true]:
+		gs.settings["reduce_motion"] = calm
+		await load_room("zittern", FLAT, "# ink: 1\n")
+		await drag(Vector2i(4, 2), Vector2i(6, 2))
+		await settle()
+		var moved := 0.0
+		for i in 60:
+			await create_timer(0.02).timeout
+			moved = maxf(moved, absf(scene.player_sprite.offset.x))
+		check(scene.last_piece() and (moved == 0.0) == calm, "letztes Stück, Bewegung reduzieren %s: Ausschlag %.1f px" % [
+			"an" if calm else "aus", moved])
+	gs.settings["reduce_motion"] = false

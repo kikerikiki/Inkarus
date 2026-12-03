@@ -3,33 +3,36 @@ extends Node2D
 
 ## Ein Echo im Raum (Auftrag Wurf/Echo, Fassung 3). Es gibt nur noch die
 ## Bilder aus textures/player/anim:
-##   echo_spawn    Bild 1 bis 8: wächst aus der Lache und wackelt aus (nass,
-##                 in Skin-Farbe); Bild 9 bis 12: trocknet zu Grau
-##   echo_dry      das stehende Echo: grau, starr, ohne jede Einfärbung
+##   echo_spawn    Bild 1 bis 7: wächst aus der Lache und wackelt aus (nass,
+##                 in Skin-Farbe); Bild 8 bis 12: trocknet und reißt auf
+##   echo_dry      das stehende Echo: hell, rissig, starr, im gedeckten Ton
+##                 des Skins (Tusche: grau)
 ##   echo_dissolve wird wieder nass und zerfließt (Zurückholen, Verlust)
-## Ein NASSES Echo (Welt 3) bleibt auf dem letzten nassen Bild stehen (Bild 8)
+## Stil-Skins bringen alle Streifen fertig mit und tragen kein Material.
+## Ein NASSES Echo (Welt 3) bleibt auf dem letzten nassen Bild stehen (Bild 7)
 ## und trocknet erst, wenn die Regeln es trocknen. Seine Tropfen (`Drops`)
 ## zeigen die Restaktionen: Das ist eine Regelanzeige, kein Schmuck.
 ##
-## Das trockene Echo hat kein Material, Modulate Weiß, keinen Tween und
-## keinen laufenden _process: Es ist ein Standbild. Rein darstellend.
+## Das trockene Echo hat höchstens ein festes Material (Skins.echo_material),
+## Modulate Weiß, keinen Tween und keinen laufenden _process: Es ist ein
+## Standbild. Rein darstellend.
 
 ## Namen der Animationen im SpriteFrames (auch für Tests).
-const A_SPAWN := &"echo_spawn"      # Bild 1 bis 8
-const A_WET := &"echo_wet"          # Bild 8, steht
-const A_DRYING := &"echo_drying"    # Bild 9 bis 12
+const A_SPAWN := &"echo_spawn"      # Bild 1 bis 7
+const A_WET := &"echo_wet"          # Bild 7, steht
+const A_DRYING := &"echo_drying"    # Bild 8 bis 12
 const A_DRY := &"echo_dry"
 const A_DISSOLVE := &"echo_dissolve"
 const A_SHOT := &"ink_shot"
 
-## Letztes nasses Bild von echo_spawn (0-basiert) und erstes Bild, auf dem
-## die Figur steht (davor ist es eine Lache).
-const WET_FRAME := 7
+## Letztes nasses Bild von echo_spawn (0-basiert; Bild 8 hat schon Risse) und
+## erstes Bild, auf dem die Figur steht (davor ist es eine Lache).
+const WET_FRAME := 6
 const GROWN_FRAME := 4
-## Anteil Skin-Farbe pro Bild beim Trocknen (Bild 9 bis 12) und beim
-## Wieder-nass-Werden (echo_dissolve: Bild 1 grau, 2 halb, ab 3 nass).
-const DRYING_TINT := [0.75, 0.5, 0.25, 0.0]
-const DISSOLVE_TINT := [0.0, 0.5]
+## Wie nass die Bilder gezeichnet sind: beim Trocknen (Bild 8 bis 12) und
+## beim Wieder-nass-Werden (echo_dissolve: Bild 1 trocken, ab 3 nass).
+const DRYING_WET := [0.8, 0.6, 0.4, 0.2, 0.0]
+const DISSOLVE_WET := [0.0, 0.5]
 ## Ein nasses Echo zerfließt ab hier (die grauen Bilder davor entfallen).
 const DISSOLVE_WET_START := 2
 
@@ -39,6 +42,7 @@ static var rush := 1.0
 
 static var _frames_cache: Dictionary = {}
 static var _metrics: Dictionary = {}
+static var _head_cache: Dictionary = {}
 
 var fig: AnimatedSprite2D
 var drops: Drops
@@ -49,7 +53,6 @@ var facing := 1
 var phase := "dry"
 ## Zusätzliches Tempo nur für das Wachsen (wenn schon der nächste Zug läuft).
 var boost := 1.0
-var _mix: ShaderMaterial
 
 # ---------------------------------------------------------------- Bilder
 
@@ -105,6 +108,15 @@ static func art_scale() -> float:
 	frames()
 	return PuzzleGrid.CELL_SIZE * PuzzleLevelScene.INKY_HEIGHT / float(_metrics["char_h"])
 
+## Wie viele Pixel unter der Zelloberkante der Kopf des Echos liegt, auf dem
+## Inky steht (meta.json des Skins, `echo_head`: Zeile im 96er-Bild, in der
+## Inkys Fußlinie aufsitzt).
+static func head_drop() -> float:
+	var dir := Skins.anim_dir()
+	if not _head_cache.has(dir):
+		_head_cache[dir] = float(_meta(dir).get("echo_head", 17.0))
+	return art_point(Vector2(0, _head_cache[dir]), 1).y + PuzzleGrid.CELL_SIZE * 0.5
+
 ## Lage des Sprite-Mittelpunkts in der Zelle: Füße auf dem Zellboden, wie Inky.
 static func art_offset() -> Vector2:
 	var sc := art_scale()
@@ -134,6 +146,7 @@ func _build() -> void:
 	var sc := art_scale()
 	fig.scale = Vector2(sc * float(facing), sc)
 	fig.position = art_offset()
+	fig.texture_filter = Skins.body_filter(str(Skins.current()["id"]))
 	add_child(fig)
 	drops = Drops.new()
 	drops.name = "Mark"
@@ -168,7 +181,7 @@ func spawn(p_wet: bool, p_boost: float = 1.0) -> void:
 	_run()
 
 ## Die Regeln sagen nass oder trocken. Ein stehendes nasses Echo trocknet
-## sichtbar (Bild 9 bis 12); ohne `animate` steht es sofort richtig.
+## sichtbar (Bild 8 bis 12); ohne `animate` steht es sofort richtig.
 func set_wet(p_wet: bool, animate: bool) -> void:
 	if phase == "dissolve":
 		return
@@ -256,27 +269,17 @@ func _on_finished() -> void:
 		"dissolve":
 			queue_free()
 
-## Skin-Farbe nur auf nasser Tinte. Das trockene Bild bleibt unberührt.
+## Das Material zum Bild: nass, trocken oder dazwischen.
 func _apply_tint() -> void:
-	var t := 1.0
+	var w := 1.0
 	match fig.animation:
 		A_DRY:
-			t = 0.0
+			w = 0.0
 		A_DRYING:
-			t = DRYING_TINT[mini(fig.frame, DRYING_TINT.size() - 1)]
+			w = DRYING_WET[mini(fig.frame, DRYING_WET.size() - 1)]
 		A_DISSOLVE:
-			t = DISSOLVE_TINT[fig.frame] if fig.frame < DISSOLVE_TINT.size() else 1.0
-	if t >= 1.0:
-		fig.material = Skins.material()
-	elif t <= 0.0:
-		fig.material = null
-	else:
-		if _mix == null:
-			_mix = ShaderMaterial.new()
-			_mix.shader = load(Skins.SHADER)
-			_mix.set_shader_parameter("ink", Skins.color())
-		_mix.set_shader_parameter("tint", t)
-		fig.material = _mix
+			w = DISSOLVE_WET[fig.frame] if fig.frame < DISSOLVE_WET.size() else 1.0
+	fig.material = Skins.echo_material(str(Skins.current()["id"]), w)
 
 # ---------------------------------------------------------------- Tropfen
 

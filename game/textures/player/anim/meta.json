@@ -2,6 +2,7 @@
  "frame_w": 96,
  "frame_h": 96,
  "char_h": 81,
+ "echo_head": 17,
  "anims": {
   "idle": {
    "frames": 10,

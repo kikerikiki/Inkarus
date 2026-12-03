@@ -2,6 +2,7 @@
  "frame_w": 96,
  "frame_h": 96,
  "char_h": 81,
+ "echo_head": 17,
  "anims": {
   "idle": {
    "frames": 10,
@@ -31,6 +32,36 @@
   "death": {
    "frames": 8,
    "fps": 16,
+   "loop": false
+  },
+  "throw": {
+   "frames": 10,
+   "fps": 20,
+   "loop": false
+  },
+  "ink_shot": {
+   "frames": 6,
+   "fps": 14,
+   "loop": true
+  },
+  "echo_spawn": {
+   "frames": 12,
+   "fps": 20,
+   "loop": false
+  },
+  "echo_dry": {
+   "frames": 1,
+   "fps": 1,
+   "loop": false
+  },
+  "echo_dissolve": {
+   "frames": 8,
+   "fps": 16,
+   "loop": false
+  },
+  "suck": {
+   "frames": 8,
+   "fps": 18,
    "loop": false
   }
  }
