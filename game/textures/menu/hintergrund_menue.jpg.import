@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c2hj1jgkobafw"
-path="res://.godot/imported/NotebookBackground.png-f56baf50e2ab1b91cc9a3783a40f9656.ctex"
+uid="uid://ham158c001ok"
+path="res://.godot/imported/hintergrund_menue.jpg-10a85219fcd18f04f6ba860a1aea11b3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/bg/NotebookBackground.png"
-dest_files=["res://.godot/imported/NotebookBackground.png-f56baf50e2ab1b91cc9a3783a40f9656.ctex"]
+source_file="res://textures/menu/hintergrund_menue.jpg"
+dest_files=["res://.godot/imported/hintergrund_menue.jpg-10a85219fcd18f04f6ba860a1aea11b3.ctex"]
 
 [params]
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

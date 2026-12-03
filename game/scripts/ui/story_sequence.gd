@@ -38,9 +38,7 @@ func _ready() -> void:
 		pending = ""
 		finished.connect(func() -> void: SceneFade.change_scene(next_scene))
 	_frames = Story.frames(sequence)
-	var bg := ColorRect.new()
-	bg.color = Color(0.10, 0.09, 0.08)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var bg := UiKit.menu_background()
 	bg.mouse_filter = Control.MOUSE_FILTER_STOP
 	bg.gui_input.connect(_on_input)
 	add_child(bg)
@@ -49,7 +47,7 @@ func _ready() -> void:
 	_picture.name = "Picture"
 	_picture.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_picture.offset_top = 120
-	_picture.offset_bottom = -330
+	_picture.offset_bottom = -370
 	_picture.offset_left = 40
 	_picture.offset_right = -40
 	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -58,15 +56,15 @@ func _ready() -> void:
 	_caption = Label.new()
 	_caption.name = "Caption"
 	_caption.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_caption.offset_top = -310
-	_caption.offset_bottom = -190
+	_caption.offset_top = -350
+	_caption.offset_bottom = -236
 	_caption.offset_left = 50
 	_caption.offset_right = -50
 	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_caption.add_theme_font_size_override("font_size", 30)
-	_caption.add_theme_color_override("font_color", UiKit.COLOR_PAPER)
+	_caption.add_theme_color_override("font_color", UiKit.COLOR_INK)
 	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_caption)
 
@@ -75,7 +73,7 @@ func _ready() -> void:
 	_counter.offset_top = 70
 	_counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_counter.add_theme_font_size_override("font_size", 20)
-	_counter.add_theme_color_override("font_color", Color(UiKit.COLOR_PAPER, 0.5))
+	_counter.add_theme_color_override("font_color", Color(UiKit.COLOR_INK, 0.6))
 	_counter.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_counter)
 
@@ -91,6 +89,9 @@ func _ready() -> void:
 	skip.offset_bottom = -66
 	skip.pressed.connect(_finish)
 	add_child(skip)
+	SafeArea.watch(self, func() -> void:
+		SafeArea.fit([_picture, _caption, _counter, skip],
+			SafeArea.push(SafeArea.view_of(self), Vector4(70, 66, 40, 40))))
 
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.25)

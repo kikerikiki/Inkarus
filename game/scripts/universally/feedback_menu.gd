@@ -25,6 +25,7 @@ func _ready():
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	
 	_load_tester_name()
+	_build_look()
 	
 	if tester_name == "":
 		$VBoxContainer/NameInput.visible = true
@@ -36,8 +37,7 @@ func _ready():
 	for b: Button in [$VBoxContainer/ButtonGroup/SubmitButton, $VBoxContainer/ButtonGroup/SkipButton]:
 		b.text = b.text.strip_edges()
 		b.custom_minimum_size = Vector2(250, 88)
-		# Der Hintergrund ist schwarz: hier trägt nur der Umriss-Knopf.
-		UiKit.dress(b, 26, false, "", true, "Absenden" if b.name == "SubmitButton" else "Auslassen")
+		UiKit.dress(b, 26, b.name == "SubmitButton", "", true, "Absenden" if b.name == "SubmitButton" else "Auslassen")
 	$VBoxContainer/ButtonGroup/SubmitButton.pressed.connect(_on_submit_pressed)
 	$VBoxContainer/ButtonGroup/SkipButton.pressed.connect(_on_skip_pressed)
 	
@@ -46,6 +46,44 @@ func _ready():
 			child.toggled.connect(func(_toggled): _update_checkbox_visuals())
 	
 	_update_checkbox_visuals()
+
+## Papier statt Schwarz, Schrift in Tinte, alles im sicheren Bereich.
+func _build_look() -> void:
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	var tex := load(UiKit.MENU_BACKGROUND) as Texture2D
+	draw.connect(func() -> void:
+		var ts := tex.get_size()
+		var k := maxf(size.x / ts.x, size.y / ts.y)
+		draw_texture_rect(tex, Rect2((size - ts * k) * 0.5, ts * k), false))
+	var box := $VBoxContainer as VBoxContainer
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 12)
+	$VBoxContainer/GridContainer.add_theme_constant_override("h_separation", 12)
+	$VBoxContainer/GridContainer.add_theme_constant_override("v_separation", 10)
+	for l: Label in find_children("*", "Label", true, false):
+		l.label_settings = null
+		l.add_theme_font_size_override("font_size", 38 if l.get_parent() == box and l.text.begins_with("Feedback zum") else 24)
+		l.add_theme_color_override("font_color", UiKit.COLOR_INK)
+		l.add_theme_constant_override("outline_size", 0)
+	for c: CheckBox in find_children("*", "CheckBox", true, false):
+		c.custom_minimum_size = Vector2(56, 56)
+	$VBoxContainer/ButtonGroup.add_theme_constant_override("separation", 20)
+	var entry := $VBoxContainer/NameInput as LineEdit
+	entry.custom_minimum_size = Vector2(320, 60)
+	for st in ["normal", "focus"]:
+		entry.add_theme_stylebox_override(st, $VBoxContainer/FeedbackInput.get_theme_stylebox("normal"))
+	entry.add_theme_color_override("font_color", UiKit.COLOR_INK)
+	entry.add_theme_color_override("font_placeholder_color", Color(UiKit.COLOR_INK, 0.6))
+	for t: TextEdit in [$VBoxContainer/FeedbackInput, $VBoxContainer/BugInput]:
+		t.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	SafeArea.watch(self, func() -> void:
+		var i := SafeArea.insets(SafeArea.view_of(self))
+		var sb := StyleBoxEmpty.new()
+		sb.content_margin_top = maxf(i.x, 48.0)
+		sb.content_margin_bottom = maxf(i.y, 48.0)
+		sb.content_margin_left = maxf(i.z, 16.0)
+		sb.content_margin_right = maxf(i.w, 16.0)
+		add_theme_stylebox_override("panel", sb))
 
 # Findet das HUD und blendet es aus/ein
 func _set_game_ui_visible(is_visible: bool):

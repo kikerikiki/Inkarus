@@ -47,6 +47,7 @@ var boss: Layer
 var front: Layer
 var _shift := Vector2.ZERO      # geglätteter Abstand Inkys zur Raummitte
 var _field := Vector2.ZERO      # geglättete halbe Feldgröße
+var _mid := Vector2.ZERO
 var _fresh := true
 var _t := 0.0
 
@@ -116,10 +117,13 @@ func _process(delta: float) -> void:
 	if not calm:
 		want = (scene.player_node.position - room.position - view * 0.5) * room.zoom
 	var half := Vector2(room.data.cols, room.data.rows) * PuzzleGrid.CELL_SIZE * room.zoom * 0.5
-	if not _fresh and want.distance_to(_shift) < 0.05 and half.distance_to(_field) < 0.05:
+	# Der Raum sitzt zwischen Kopfzeile und Knöpfen, nicht immer genau mittig.
+	var mid := scene.to_screen(view * 0.5)
+	if not _fresh and want.distance_to(_shift) < 0.05 and half.distance_to(_field) < 0.05 and mid == _mid:
 		return
 	var k := 1.0 if _fresh or calm else 1.0 - exp(-GLIDE * delta)
 	_fresh = false
+	_mid = mid
 	_shift = _shift.lerp(want, k)
 	_field = _field.lerp(half, k)
 	for l: Layer in [back, middle, boss, front]:
@@ -128,7 +132,7 @@ func _process(delta: float) -> void:
 		l.place(_shift)
 		if l.material != null:
 			(l.material as ShaderMaterial).set_shader_parameter("field",
-				Vector4(view.x * 0.5, view.y * 0.5, _field.x, _field.y))
+				Vector4(mid.x, mid.y, _field.x, _field.y))
 
 ## Eine Ebene. Sie hält ihre Textur selbst fest (`_draw` tut das nicht).
 ##   cover  deckt den Schirm, mittig; bewegt sich in beide Richtungen

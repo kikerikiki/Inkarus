@@ -34,7 +34,7 @@ const ROUND_DIAMETER := 122.0
 const PILL_FORMS := {
 	"Spielen": 1, "Einstellungen": 2,                        # Titel (2 auch Kartenleiste)
 	"Weiter": 3, "Notizen": 1, "Zur Karte": 4,               # Pause, Levelende, Abspann
-	"Farben": 3, "Start": 4, "Welten": 2,                    # Karten
+	"Skins": 3,  "Start": 4, "Welten": 2,                    # Karten
 	"Vibration": 1, "Bewegung": 2, "Fortschritt löschen": 3, # Einstellungen
 	"Zurück": 4,
 	"Karten": 1, "Geschichte": 3,                            # Notizen, Reiter
@@ -73,6 +73,14 @@ static func cover_background(tex: Texture2D, tint := Color.WHITE) -> TextureRect
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	return bg
+
+const MENU_BACKGROUND := "res://textures/menu/hintergrund_menue.jpg"
+
+## Der Hintergrund aller Menüs: Papier mit Tinte in den Ecken, bis zum Rand.
+static func menu_background() -> TextureRect:
+	var bg := cover_background(load(MENU_BACKGROUND) as Texture2D)
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE   # das Bild ist größer als die Bühne
 	return bg
 
 ## Glattes Papierblatt mit weichem Schatten; frisst keine Taps.

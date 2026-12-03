@@ -79,6 +79,97 @@ func tap_node(id: String) -> void:
 	await process_frame
 	await tap_at(map.canvas.get_global_transform_with_canvas() * map.canvas.points[id])
 
+func drag_to(from: Vector2, to: Vector2, steps: int, seconds: float) -> void:
+	var last := from
+	for i in range(1, steps + 1):
+		if seconds > 0.0:
+			await wait(seconds / float(steps))
+		var at := from.lerp(to, float(i) / float(steps))
+		var e := InputEventScreenDrag.new()
+		e.position = root.get_final_transform() * at
+		e.relative = root.get_final_transform().basis_xform(at - last)
+		e.index = 0
+		Input.parse_input_event(e)
+		last = at
+		await process_frame
+
+## Wartet, bis die Karte ruht.
+func map_rest(map: Node) -> void:
+	for i in 2000:
+		if not map.scroll.is_moving():
+			return
+		await process_frame
+	check(false, "Die Karte kommt zur Ruhe")
+
+## Freies Scrollen der Levelkarte (Korrektur C3): Ziehen wählt nichts, Nachlauf,
+## weicher Anschlag an beiden Enden, der Finger unterbricht die Fahrt.
+func _map_scrolling(map: Node) -> void:
+	var sc: Control = map.scroll
+	var view := root.get_visible_rect().size
+	await map_rest(map)
+	var limit: float = sc.limit()
+	var node_y: float = map.canvas.points[map.current_id].y - sc.scroll_vertical
+	check(limit > 200.0 and node_y > 150.0 and node_y < view.y - 300.0,
+		"Die Karte öffnet beim aktuellen Level (y %.0f von %.0f)" % [node_y, view.y])
+	# Ziehen auf einem Knoten: folgt dem Finger, wählt nichts
+	var start: float = sc.scroll_vertical
+	var at: Vector2 = map.canvas.get_global_transform_with_canvas() * map.canvas.points["w01_01"]
+	var was: String = map.current_id
+	await touch(at, true)
+	await drag_to(at, at + Vector2(0, 240), 12, 0.2)
+	check(absf(sc.scroll_vertical - (start - 220.0)) < 22.0, "Die Karte folgt dem Finger (%.0f -> %.0f)" % [start, sc.scroll_vertical])
+	await wait(0.2)                # der Finger hält still: kein Nachlauf
+	await touch(at + Vector2(0, 240), false)
+	var held: float = sc.scroll_vertical
+	await wait(0.2)
+	check(absf(sc.scroll_vertical - held) < 2.0, "Nach stillem Halten gibt es keinen Nachlauf")
+	check(map.current_id == was and not map.is_walking() and is_scene("world_map.gd"), "Ziehen wählt kein Level")
+	# Schwung: läuft nach und wird langsamer
+	sc.scroll_vertical = limit * 0.8
+	var p := Vector2(view.x * 0.5, view.y * 0.3)
+	await touch(p, true)
+	await drag_to(p, p + Vector2(0, 160), 8, 0.06)
+	await touch(p + Vector2(0, 160), false)
+	var let_go: float = sc.scroll_vertical
+	check(sc.is_moving() and sc.velocity < 0.0, "Nach dem Loslassen läuft die Karte nach (%.0f/s)" % sc.velocity)
+	await map_rest(map)
+	check(sc.scroll_vertical < let_go - 30.0 and sc.scroll_vertical >= 0.0,
+		"Der Nachlauf trägt weiter und endet im Bereich (%.0f -> %.0f)" % [let_go, sc.scroll_vertical])
+	check(map.current_id == was, "Schwung wählt kein Level")
+	# Weicher Anschlag, oben und unten
+	for end: float in [0.0, limit]:
+		sc.scroll_vertical = end
+		var dir := 1.0 if end == 0.0 else -1.0
+		var q := Vector2(view.x * 0.5, view.y * 0.5)
+		await touch(q, true)
+		await drag_to(q, q + Vector2(0, 400.0 * dir), 10, 0.1)
+		var over: float = absf(sc.scroll_vertical - end)
+		check(over > 40.0 and over < 200.0 and signf(end - sc.scroll_vertical) == dir,
+			"Am Ende %.0f gibt die Karte weich nach (%.0f von 400)" % [end, over])
+		await touch(q + Vector2(0, 400.0 * dir), false)
+		await map_rest(map)
+		check(absf(sc.scroll_vertical - end) < 0.5, "und federt genau zurück")
+	# Anfang und Ende des Pfads liegen frei zwischen Kopf und Startfeld
+	var top_id: String = map.canvas.ids[map.canvas.ids.size() - 1]
+	sc.scroll_vertical = 0.0
+	check(map.canvas.points[top_id].y > map.head_paper.get_global_rect().end.y + 60.0, "Oben lässt sich der letzte Knoten freiscrollen")
+	sc.scroll_vertical = limit
+	check(map.canvas.points["w01_01"].y - limit < map.start_panel.get_global_rect().position.y - 60.0,
+		"Unten lässt sich der erste Knoten freiscrollen")
+	# Das Weltbild liegt im Inhalt und deckt auch den Überhang
+	check(map.canvas.ground.get_parent() == map.canvas and map.canvas.ground.extent == map.canvas.custom_minimum_size,
+		"Der Hintergrund scrollt mit den Knoten")
+	# Der Finger unterbricht eine Fahrt
+	map._center_on(top_id, true)
+	await wait(0.08)
+	await touch(p, true)
+	var caught: float = sc.scroll_vertical
+	await wait(0.5)
+	check(absf(sc.scroll_vertical - caught) < 1.0 and caught > 1.0, "Der Finger hält die Fahrt der Karte an (%.0f)" % caught)
+	await touch(p, false)
+	await map_rest(map)
+	map._center_on(map.current_id, false)
+
 func level_idle(scene: Node) -> void:
 	for i in 900:
 		await process_frame
@@ -89,7 +180,7 @@ func level_idle(scene: Node) -> void:
 func _run() -> void:
 	await process_frame
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../build/shots"))
-	create_timer(240).timeout.connect(func() -> void:
+	create_timer(420).timeout.connect(func() -> void:
 		print("  FAIL Zeitlimit")
 		quit(1))
 	gs = root.get_node("GameState")
@@ -285,6 +376,8 @@ func _pass() -> void:
 	check(map.current_id == "w01_01" and map.start_panel.visible, "Inky steht auf Level 1, Start ist sichtbar")
 	check(map.canvas.custom_minimum_size.y > root.get_visible_rect().size.y, "Die Karte ist höher als der Bildschirm und scrollt")
 	await snap("map_level")
+	await _map_scrolling(map)
+	check(map.current_id == "w01_01" and is_scene("world_map.gd"), "Nach allem Scrollen steht Inky noch auf Level 1")
 
 	# --- Weltkarte
 	await press(map.worlds_button, "Welten")
@@ -404,9 +497,9 @@ func _pass() -> void:
 	check(is_scene("world_map.gd"), "Überspringen startet das Level nicht")
 
 	# --- Farben
-	await press(button("Farben"), "Farben")
+	await press(button("Skins"), "Skins")
 	await wait(0.5)
-	check(is_scene("skin_select.gd"), "Farben öffnet die Auswahl")
+	check(is_scene("skin_select.gd"), "Skins öffnet die Auswahl")
 	var grid: Control = current_scene.grid
 	check(grid.get_child_count() >= 6, "Mindestens 6 Farben")
 	await tap_at(grid.get_child(1).get_global_transform_with_canvas() * (grid.get_child(1).size * 0.5))
@@ -421,7 +514,7 @@ func _pass() -> void:
 	await tap_at(grid.get_child(1).get_global_transform_with_canvas() * (grid.get_child(1).size * 0.5))
 	check(gs.setting("skin") == "nachtblau", "Freigeschaltete Farbe lässt sich wählen")
 	await snap("skins")
-	await press(button("Zurück"), "Farben zurück")
+	await press(button("Zurück"), "Skins zurück")
 	await wait(0.5)
 	check(is_scene("world_map.gd"), "Zurück führt auf die Karte")
 	map = current_scene

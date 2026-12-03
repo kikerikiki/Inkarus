@@ -21,6 +21,8 @@ const PLOPP_START := 0.12
 const PLOPP_GAP := 0.25
 ## Oberkante der Erklärkarten, direkt unter der Kopfzeile.
 const CARD_TOP := 240.0
+## Unterkante, über den Knöpfen (Abstand zum unteren Rand).
+const CARD_BOTTOM := 208.0
 
 var title: Label
 var head_paper: HeadPaper
@@ -29,6 +31,7 @@ var feedback: Label
 var dots: RoomDots
 var undo_button: UiKit.IconButton
 var restart_button: UiKit.IconButton
+var back_button: UiKit.IconButton
 var win_overlay: Control
 var _feedback_tween: Tween
 var help_button: UiKit.IconButton
@@ -105,12 +108,12 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 	dots.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(dots)
 
-	var back := UiKit.IconButton.new("menu", 84.0)
-	back.custom_minimum_size = Vector2(84, 84)
-	back.halo = true
-	back.position = Vector2(16, 48)
-	back.pressed.connect(func() -> void: menu_pressed.emit())
-	add_child(back)
+	back_button = UiKit.IconButton.new("menu", 84.0)
+	back_button.custom_minimum_size = Vector2(84, 84)
+	back_button.halo = true
+	back_button.position = Vector2(16, 48)
+	back_button.pressed.connect(func() -> void: menu_pressed.emit())
+	add_child(back_button)
 
 	# Fragezeichen: holt die Erklärkarte des Raums jederzeit zurück.
 	help_button = UiKit.IconButton.new("help", 84.0)
@@ -152,6 +155,23 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 	feedback.add_theme_color_override("font_outline_color", PuzzleLevelScene.COLOR_PAPER)
 	feedback.add_theme_constant_override("outline_size", 8)
 	add_child(feedback)
+	SafeArea.watch(self, _apply_safe_area)
+
+func _apply_safe_area() -> void:
+	SafeArea.fit([head_paper, title, budget_label, ink_row, rules_label, dots, back_button, help_button,
+		undo_button, restart_button, feedback], SafeArea.level_push(SafeArea.view_of(self)))
+
+## Überlagerungen (Pause, Levelende): die Mitte des sicheren Bereichs.
+func _fit_center(center: Control) -> void:
+	SafeArea.watch(center, func() -> void:
+		SafeArea.fit([center], SafeArea.insets(SafeArea.view_of(center))))
+
+## Platz für die Erklärkarten: unter der Kopfzeile bis über die Knöpfe.
+static func card_top(view: Vector2) -> float:
+	return CARD_TOP + SafeArea.level_push(view).x
+
+static func card_bottom(view: Vector2) -> float:
+	return view.y - CARD_BOTTOM - SafeArea.level_push(view).y
 
 func _bottom_button(glyph: String, left: float) -> UiKit.IconButton:
 	var b := UiKit.IconButton.new(glyph, 104.0)
@@ -233,6 +253,8 @@ func show_notes(ids: PackedStringArray) -> void:
 	var spot := Vector2((get_viewport().get_visible_rect().size.x - card_size.x) * 0.5, CARD_TOP)
 	if card_spot.is_valid():
 		spot = card_spot.call(card_size)
+	var view := get_viewport().get_visible_rect().size
+	spot.y = clampf(spot.y, card_top(view), maxf(card_top(view), card_bottom(view) - card_size.y))
 	card_box.position = spot - Vector2(0, 16)
 	_card_tween = create_tween().set_parallel(true)
 	_card_tween.tween_property(card_box, "modulate:a", 1.0, 0.18)
@@ -271,6 +293,7 @@ func open_pause() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.add_child(center)
+	_fit_center(center)
 	var card := UiKit.PaperCard.new("dialog", 600.0)
 	card.name = "PauseCard"
 	center.add_child(card)
@@ -324,6 +347,7 @@ func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.add_child(center)
+	_fit_center(center)
 
 	var panel := UiKit.PaperCard.new("levelende", 630.0)
 	panel.name = "EndCard"

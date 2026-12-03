@@ -6,7 +6,6 @@ extends Control
 
 const COLOR_PAPER := Color(0.965, 0.945, 0.905)
 const COLOR_INK := Color(0.10, 0.09, 0.08)
-const BG_TEX := "res://textures/bg/NotebookBackground.png"
 
 ## Wohin "Zurück" führt (Titel oder Karte).
 static var return_scene := "res://scenes/ui/title_screen.tscn"
@@ -29,7 +28,7 @@ func _refresh_motion() -> void:
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(UiKit.cover_background(load(BG_TEX) as Texture2D, Color(1.04, 1.03, 1.0)))
+	add_child(UiKit.menu_background())
 
 	var title := Label.new()
 	title.text = "Einstellungen"
@@ -114,6 +113,8 @@ func _ready() -> void:
 	back.pressed.connect(func() -> void:
 		SceneFade.change_scene(return_scene))
 	box.add_child(back)
+	SafeArea.watch(self, func() -> void:
+		SafeArea.fit([title, box], SafeArea.push(SafeArea.view_of(self), Vector4(120, 120, 60, 60))))
 
 func _on_wipe() -> void:
 	if not _confirm_armed:

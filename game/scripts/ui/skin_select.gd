@@ -5,17 +5,15 @@ extends Control
 ## freigeschaltet über Gesamtsterne. Jede Karte zeigt Inky im Skin und,
 ## solange sie gesperrt ist, wie viele Sterne noch fehlen.
 
-const BG_TEX := "res://textures/bg/NotebookBackground.png"
-
 var grid: GridContainer
 var info: Label
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(UiKit.cover_background(load(BG_TEX) as Texture2D, Color(1.04, 1.03, 1.0)))
+	add_child(UiKit.menu_background())
 
 	var title := Label.new()
-	title.text = "Farben"
+	title.text = "Skins"
 	title.add_theme_font_size_override("font_size", 40)
 	title.add_theme_color_override("font_color", UiKit.COLOR_INK)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -40,7 +38,7 @@ func _ready() -> void:
 	list.name = "List"
 	list.set_anchors_preset(Control.PRESET_FULL_RECT)
 	list.offset_top = 256
-	list.offset_bottom = -196
+	list.offset_bottom = -250      # über der Tinte unten rechts und frei vom Knopf
 	list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	list.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	add_child(list)
@@ -62,7 +60,7 @@ func _ready() -> void:
 		card.chosen.connect(_on_chosen)
 		grid.add_child(card)
 
-	var back := UiKit.button("Zurück", Vector2(276, 96), 30, true)
+	var back := UiKit.button("Zurück", Vector2(276, 96), 30)   # Umriss: daneben liegt Tinte
 	back.anchor_left = 0.5
 	back.anchor_right = 0.5
 	back.anchor_top = 1.0
@@ -73,6 +71,8 @@ func _ready() -> void:
 	back.offset_bottom = -56
 	back.pressed.connect(func() -> void: SceneFade.change_scene(WorldMap.SCENE))
 	add_child(back)
+	SafeArea.watch(self, func() -> void:
+		SafeArea.fit([title, info, list, back], SafeArea.push(SafeArea.view_of(self), Vector4(130, 56, 40, 40))))
 
 func _on_chosen(id: String) -> void:
 	if not Skins.select(id):

@@ -17,9 +17,8 @@ var _tab_buttons: Dictionary = {}
 func _ready() -> void:
 	# Im Baum gesetzt: Anker UND Abstände, sonst bleibt die Größe 0.
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var bg := ColorRect.new()
-	bg.color = Color(0.93, 0.91, 0.86, 0.98)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var bg := UiKit.menu_background()
+	bg.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(bg)
 
 	var title := Label.new()
@@ -65,7 +64,7 @@ func _ready() -> void:
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(_scroll)
 
-	var back := UiKit.button("Zurück", Vector2(276, 96), 30, true)
+	var back := UiKit.button("Zurück", Vector2(276, 96), 30)   # Umriss: daneben liegt Tinte
 	back.anchor_left = 0.5
 	back.anchor_right = 0.5
 	back.anchor_top = 1.0
@@ -78,6 +77,9 @@ func _ready() -> void:
 		closed.emit()
 		queue_free())
 	add_child(back)
+	SafeArea.watch(self, func() -> void:
+		SafeArea.fit([title, tabs, _count, _scroll, back],
+			SafeArea.push(SafeArea.view_of(self), Vector4(76, 56, 40, 40))))
 	show_tab(tab)
 
 func show_tab(name: String) -> void:

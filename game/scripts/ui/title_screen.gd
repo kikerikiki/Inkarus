@@ -64,6 +64,8 @@ const BTN2_Y := 420.0
 const BTN2_SIZE := Vector2(560, 124)
 const LOWER_END := 482.0       # Unterkante "Einstellungen" unter den Füßen
 const BOTTOM_MARGIN := 96.0    # Abstand zum unteren Displayrand
+const LOGO_TOP := 230.0         # Oberkante des Schriftzugs
+const SAFE_GAP := 16.0          # Luft zum sicheren Bereich
 const TOP_SLACK := 110.0       # so weit darf die Vorlage auf kurzen Displays nach oben
 
 ## Nur einmal pro App-Start: Der zweite Besuch zeigt sofort den Endzustand.
@@ -110,6 +112,7 @@ func _ready() -> void:
 	_rng.randomize()
 	_build()
 	_layout()
+	SafeArea.watch(self, _layout)
 	resized.connect(_layout)
 	if intro_played:
 		_finish(false)
@@ -260,12 +263,16 @@ func _layout() -> void:
 	var s := size.x / DESIGN.x
 	if s <= 0.0:
 		return
+	var safe := SafeArea.insets(size) / s
 	var avail := size.y / s
-	var need := FEET.y + LOWER_END + BOTTOM_MARGIN
-	var top_shift := clampf(need - avail, 0.0, TOP_SLACK)
+	var bottom := maxf(BOTTOM_MARGIN, safe.y + SAFE_GAP)
+	var need := FEET.y + LOWER_END + bottom
+	# nach oben nur, solange der Schriftzug unter der Aussparung bleibt
+	var slack := clampf(LOGO_TOP - safe.x - SAFE_GAP, 0.0, TOP_SLACK) if safe.x > 0.0 else TOP_SLACK
+	var top_shift := clampf(need - avail, 0.0, slack)
 	avail += top_shift
 	_k = clampf(remap(avail, need - 345.0, need, 0.8, 1.0), 0.8, 1.0)
-	_feet = Vector2(FEET.x, minf(FEET.y, avail - BOTTOM_MARGIN - LOWER_END * _k))
+	_feet = Vector2(FEET.x, minf(FEET.y, avail - bottom - LOWER_END * _k))
 	stage.scale = Vector2(s, s)
 	stage.position = Vector2(0, -top_shift * s)
 	stage.set_meta("home", stage.position)

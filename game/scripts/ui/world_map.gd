@@ -8,11 +8,11 @@ extends Control
 ##     ihrer Bedingung.
 ## Bilder aus textures/map/ (Welten, Knoten, Pfadpunkte), Sterne aus
 ## textures/effects/.
-## Von hier erreichbar: Farben (Skins), Notizen, Einstellungen.
+## Von hier erreichbar: Skins, Notizen, Einstellungen.
 
 const SCENE := "res://scenes/ui/world_map.tscn"
 const NODE_GAP := 176.0
-const MARGIN_TOP := 250.0
+const MARGIN_TOP := 270.0
 const MARGIN_BOTTOM := 440.0
 const MIDDLE_ALPHA := 0.45
 ## Die Kleckse füllen ihr Bild unterschiedlich weit; so wirken alle Körper
@@ -35,7 +35,7 @@ static var pending_result: Dictionary = {}
 
 var world := 1
 var overview := false
-var scroll: ScrollContainer
+var scroll: MapScroll
 var canvas: MapCanvas
 var world_canvas: OverviewCanvas
 var inky: AnimatedSprite2D
@@ -48,6 +48,8 @@ var head_paper: Panel
 var star_label: Label
 var hint: Label
 var worlds_button: Button
+var head: Control                # Kopfzeile, rückt in den sicheren Bereich
+var bar: HBoxContainer
 var _walk: Tween
 var _walk_target := ""
 var _busy_intro := false
@@ -63,12 +65,45 @@ func _ready() -> void:
 	overview = open_overview
 	open_overview = false
 	_build_chrome()
+	SafeArea.watch(self, _apply_safe_area)
 	if overview:
 		_show_overview(false)
 	else:
 		_show_world(world)
 		if not pending_result.is_empty():
 			_play_result.call_deferred()
+
+# ---------------------------------------------------------------- Sicherer Bereich
+
+const FLOORS := Vector4(52, 54, 14, 14)
+
+## So weit rückt alles Antippbare und jede Schrift nach innen.
+func safe_push() -> Vector4:
+	return SafeArea.push(get_viewport_rect().size, FLOORS)
+
+func _apply_safe_area() -> void:
+	var by := safe_push()
+	SafeArea.fit([head, start_panel, hint, bar], by)
+	if world_canvas != null:
+		SafeArea.fit([world_canvas], by)
+		if not is_walking():
+			world_canvas.place.call_deferred(inky, world)
+	if canvas != null:
+		_relayout()
+
+## Baut die Levelkarte auf neue Maße um (Fenster oder Ränder haben sich geändert).
+func _relayout() -> void:
+	var view := get_viewport_rect().size
+	if canvas.matches(view, safe_push()):
+		return
+	canvas.setup(world, view, safe_push())
+	canvas.queue_redraw()
+	if _walk != null and is_walking():
+		_skip_walk()
+	inky.position = canvas.stand_point(current_id)
+	_center_on.call_deferred(current_id, false)
+
+# ---------------------------------------------------------------- Bilder
 
 static var _tex_cache: Dictionary = {}
 
@@ -110,6 +145,12 @@ static func draw_text(ci: CanvasItem, font: Font, at: Vector2, text: String, fs:
 # ---------------------------------------------------------------- Rahmen
 
 func _build_chrome() -> void:
+	head = Control.new()
+	head.name = "Head"
+	head.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.z_index = 5
+	add_child(head)
 	head_paper = Panel.new()
 	var paper := StyleBoxFlat.new()
 	paper.bg_color = Color(0.972, 0.952, 0.905, 0.88)
@@ -121,8 +162,7 @@ func _build_chrome() -> void:
 	head_paper.offset_top = 54
 	head_paper.offset_bottom = 150
 	head_paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	head_paper.z_index = 5
-	add_child(head_paper)
+	head.add_child(head_paper)
 
 	header = Label.new()
 	header.add_theme_font_size_override("font_size", 38)
@@ -133,8 +173,7 @@ func _build_chrome() -> void:
 	header.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	header.offset_top = 64
 	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	header.z_index = 5
-	add_child(header)
+	head.add_child(header)
 
 	star_label = Label.new()
 	star_label.add_theme_font_size_override("font_size", 22)
@@ -145,16 +184,14 @@ func _build_chrome() -> void:
 	star_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	star_label.offset_top = 114
 	star_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	star_label.z_index = 5
 	UiKit.star_before(star_label)
-	add_child(star_label)
+	head.add_child(star_label)
 
 	worlds_button = UiKit.button("Welten", Vector2(170, 76), 26)
 	worlds_button.name = "Worlds"
 	worlds_button.position = Vector2(14, 52)
-	worlds_button.z_index = 6
 	worlds_button.pressed.connect(func() -> void: _show_overview(true))
-	add_child(worlds_button)
+	head.add_child(worlds_button)
 
 	# Unten: Start-Feld (erscheint, wenn Inky auf einem Level steht), darunter
 	# die drei Wege aus der Karte hinaus.
@@ -205,7 +242,7 @@ func _build_chrome() -> void:
 	hint.z_index = 6
 	add_child(hint)
 
-	var bar := HBoxContainer.new()
+	bar = HBoxContainer.new()
 	bar.name = "Bar"
 	bar.alignment = BoxContainer.ALIGNMENT_CENTER
 	bar.add_theme_constant_override("separation", 8)
@@ -214,7 +251,7 @@ func _build_chrome() -> void:
 	bar.offset_bottom = -54
 	bar.z_index = 6
 	add_child(bar)
-	for entry: Array in [["Farben", _open_skins], ["Notizen", _open_notes],
+	for entry: Array in [["Skins", _open_skins], ["Notizen", _open_notes],
 			["Einstellungen", _open_settings]]:
 		var b := UiKit.button(entry[0], Vector2(224, 96), 28)
 		b.name = entry[0]
@@ -244,7 +281,8 @@ func _set_background(w: int) -> void:
 		old.queue_free()
 	var theme_res := load("res://themes/world_%d.tres" % w) as WorldTheme
 	var bg: Control
-	if theme_res != null and theme_res.background != null:
+	# Auf der Levelkarte liegt das Weltbild im Inhalt und scrollt mit (MapGround).
+	if overview and theme_res != null and theme_res.background != null:
 		bg = _cover(theme_res.background, theme_res.background_modulate)
 	else:
 		var solid := ColorRect.new()
@@ -255,15 +293,6 @@ func _set_background(w: int) -> void:
 	bg.name = "Background"
 	add_child(bg)
 	move_child(bg, 0)
-	if theme_res == null:
-		return
-	# Ebene 2 gehört zur Levelkarte, blass: Pfad und Schrift liegen darüber.
-	if theme_res.layer_middle != null and not overview:
-		bg.add_child(_cover(theme_res.layer_middle, Color(1, 1, 1, MIDDLE_ALPHA)))
-	if theme_res.map_sheet and not overview:
-		# Auf dunklem Holz sähe man Tinte nicht: Die Karte ist ein Blatt darauf.
-		var view := get_viewport_rect().size
-		bg.add_child(UiKit.paper_sheet(Rect2(22, 26, view.x - 44, view.y - 52), theme_res.field_sheet))
 
 const OUTLINE_SHADER := "
 shader_type canvas_item;
@@ -318,18 +347,17 @@ func _show_world(w: int) -> void:
 	star_label.text = "%d von %d Sternen" % [stars.x, stars.y]
 	hint.text = ""
 
-	scroll = ScrollContainer.new()
+	scroll = MapScroll.new()
 	scroll.name = "MapScroll"
 	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	add_child(scroll)
 	move_child(scroll, 1)
 	canvas = MapCanvas.new()
 	canvas.name = "Canvas"
 	canvas.map = self
-	canvas.setup(w, get_viewport_rect().size)
-	scroll.add_child(canvas)
+	canvas.setup(w, get_viewport_rect().size, safe_push())
+	scroll.set_content(canvas)
+	scroll.tapped.connect(func(at: Vector2) -> void: canvas.tap(at))
 	canvas.node_tapped.connect(_on_node_tapped)
 
 	# Inky steht auf dem gemerkten Level, sonst auf dem ersten offenen.
@@ -350,15 +378,8 @@ func _show_world(w: int) -> void:
 func _center_on(id: String, animate: bool) -> void:
 	if scroll == null or canvas == null or not canvas.points.has(id):
 		return
-	var view_h := get_viewport_rect().size.y
-	var target := clampf(canvas.points[id].y - view_h * 0.55, 0.0,
-		maxf(0.0, canvas.custom_minimum_size.y - view_h))
-	if animate:
-		var tw := create_tween()
-		tw.tween_property(scroll, "scroll_vertical", int(target), 0.35) \
-			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	else:
-		scroll.scroll_vertical = int(target)
+	var target: float = canvas.points[id].y - get_viewport_rect().size.y * 0.55
+	scroll.glide_to(target, 0.35 if animate else 0.0)
 
 func is_walking() -> bool:
 	return _walk != null and _walk.is_valid() and _walk.is_running()
@@ -530,10 +551,9 @@ func _show_world_done(w: int) -> void:
 func _show_credits() -> void:
 	if has_node("Credits"):
 		return
-	var shade := ColorRect.new()
+	var shade := UiKit.menu_background()
 	shade.name = "Credits"
-	shade.color = Color(0.10, 0.09, 0.08, 0.96)
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	shade.z_index = 40
 	add_child(shade)
 	var col := VBoxContainer.new()
@@ -545,6 +565,8 @@ func _show_credits() -> void:
 	col.offset_top = 120
 	col.offset_bottom = -120
 	shade.add_child(col)
+	SafeArea.watch(shade, func() -> void:
+		SafeArea.fit([col], SafeArea.push(SafeArea.view_of(col), Vector4(120, 120, 60, 60))))
 	var total := 0
 	var bonus_open := 0
 	for w in range(1, LevelCatalog.WORLD_COUNT + 1):
@@ -576,9 +598,9 @@ func _show_credits() -> void:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.add_theme_font_size_override("font_size", int(line[1]))
-		label.add_theme_color_override("font_color", Color(UiKit.COLOR_PAPER, float(line[2])))
+		label.add_theme_color_override("font_color", Color(UiKit.COLOR_INK, float(line[2])))
 		col.add_child(label)
-	var ok := UiKit.button("Zur Karte", Vector2(380, 100), 32)   # Umriss: Tinte auf Schwarz sähe man nicht
+	var ok := UiKit.button("Zur Karte", Vector2(380, 100), 32, true)
 	ok.name = "CreditsOk"
 	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(ok)
@@ -621,6 +643,7 @@ func _show_overview(from_world: bool) -> void:
 	world_canvas.name = "Overview"
 	world_canvas.map = self
 	world_canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
+	SafeArea.fit([world_canvas], safe_push())
 	add_child(world_canvas)
 	move_child(world_canvas, 1)
 	world_canvas.world_tapped.connect(_on_world_tapped)
@@ -695,16 +718,33 @@ class MapCanvas:
 	var ink_hold := ""                  # Segment zu diesem Level zeichnet sich gerade nach
 	var ink_progress := 1.0
 	var bonus_progress := 1.0           # Abzweig zum Bonuslevel zeichnet sich nach
-	var _press := Vector2.ZERO
-	var _pressed := false
+	var ground: MapGround
+	var _made_for := []
 
-	func setup(p_world: int, view: Vector2) -> void:
+	func matches(view: Vector2, by: Vector4) -> bool:
+		return _made_for == [view, by]
+
+	## `by`: so weit rücken Kopfzeile und Leiste nach innen; Anfang und Ende des
+	## Pfads lassen sich damit immer frei scrollen.
+	func setup(p_world: int, view: Vector2, by: Vector4) -> void:
 		world = p_world
+		_made_for = [view, by]
+		points.clear()
 		ids = LevelCatalog.path_ids(world)
-		var height := maxf(view.y, MARGIN_TOP + MARGIN_BOTTOM + NODE_GAP * float(ids.size() - 1))
+		var below := MARGIN_BOTTOM + by.y
+		var height := maxf(view.y, MARGIN_TOP + by.x + below + NODE_GAP * float(ids.size() - 1))
 		custom_minimum_size = Vector2(view.x, height)
+		size = custom_minimum_size
+		var theme_res := load("res://themes/world_%d.tres" % world) as WorldTheme
+		if theme_res != null:
+			if ground == null:
+				ground = MapGround.new()
+				ground.name = "Ground"
+				ground.show_behind_parent = true
+				add_child(ground)
+			ground.setup(world, theme_res, custom_minimum_size, MIDDLE_ALPHA)
 		for i in ids.size():
-			var y := height - MARGIN_BOTTOM - NODE_GAP * float(i)
+			var y := height - below - NODE_GAP * float(i)
 			var x := view.x * 0.5 + sin(float(i) * 1.05 + float(world)) * view.x * 0.27
 			points[ids[i]] = Vector2(x, y)
 		# Der Abzweig zum Bonuslevel hängt an dem Level mit dem geheimen Ausgang.
@@ -761,16 +801,8 @@ class MapCanvas:
 			out.append(stand_point(bonus_id))
 		return out
 
-	func _gui_input(event: InputEvent) -> void:
-		# Tap = Drücken und Loslassen fast am selben Ort; alles andere ist Scrollen.
-		if event is InputEventScreenTouch:
-			if event.pressed:
-				_press = event.position
-				_pressed = true
-			elif _pressed:
-				_pressed = false
-				if _press.distance_to(event.position) < 24.0:
-					node_tapped.emit(node_at(event.position))
+	func tap(at: Vector2) -> void:
+		node_tapped.emit(node_at(at))
 
 	func node_at(pos: Vector2) -> String:
 		for id: String in points:
