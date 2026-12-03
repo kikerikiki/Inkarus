@@ -845,3 +845,32 @@ Code. Was Lauf A, A2 dazu sagte und hier anders steht, ist überholt.
   rechnet neu). `solver._solvable_from` schlägt in einer einmal je Raum und
   Budget gerechneten Karte nach (`_alive_map`), dieselben Antworten.
 - `export_solutions.py` lässt unlösbare Räume einer Welt im Bau aus (HINWEIS).
+
+## Lauf B, Teil 1: Grafik (nur Darstellung)
+
+- **Stehflächen nach den Streifen gemessen:** Schiff 9, Koi 6, Frosch 23 px (von
+  72) unter der Zelloberkante. Der Frosch ist um 1,12 vergrößert, sonst füllt er nur die
+  halbe Zelle. Fracht auf Schiff, Koi und Frosch ist um denselben Wert
+  tiefer gezeichnet (`PuzzleLevelScene.cargo_drop`), damit kein Stapel schwebt.
+- **Strich:** Zeilen 38 bis 110 des Streifens, bündig an der Zelloberkante, 60 von
+  72 px hoch; so bleibt unten Luft und er sieht nie wie eine Wand aus. Nach links
+  gespiegelt. Aufziehen 0,25 s, Rückzug 0,15 s zur Quelle.
+- **Schere:** Bild 2 mit roter Schraffur, wenn die nächste Aktion schnappt
+  (`takt_strikes_next`), sonst Bild 1. Das Schnappen hängt am ungeraden Takt am
+  Ende der Aktion; ein zerschnittenes Echo bleibt bis dahin zu sehen. Kein Zustand
+  zeichnet die Zelle als fest.
+- **Bambus:** schläft um 0,17 rad geneigt und blasser, wacht sichtbar auf;
+  „wächst gleich“ nur, wenn `bamboo_grows_next` es sagt.
+- **Faltboden:** gefaltet = schmales Paket plus gestrichelter Umriss in
+  Gruppenfarbe, fest = volle, dunkel gerandete Fläche mit Plakette.
+- **Wand Welt 4:** `wall_fill_modulate` 2,2 (die Kachel hat im Mittel Helligkeit
+  25 von 255). `w4_tusche_voll.png` ist waagerecht nicht nahtlos, deshalb legt
+  `wall_fill_mirror` sie an jeder Kante gespiegelt. Welt 1 bis 3 unverändert
+  gekachelt. Welt 3: Modulate weiß.
+- **Hintergrund Welt 4** ist oben ausgerichtet (`background_top`), damit das
+  Leuchten der Lampe auf jedem Seitenverhältnis im Bild bleibt. Der Kegel der
+  Boss-Ebene atmet (`boss_breathes`).
+- **Kranich:** nur Welt 3, höchstens einer je Raum, in etwa zwei von drei Räumen mit
+  mindestens drei freien Zellen unter der Decke, Deckkraft 0,6.
+- **Nicht benutzt:** `w3_falt_linien.png`, `w4_tusche_linien.png` (wie in Welt 1 und 2).
+- **Raumwechsel** in Welt 3 und 4: Tintenwisch von Welt 1.

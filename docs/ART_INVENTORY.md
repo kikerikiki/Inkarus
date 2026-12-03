@@ -299,6 +299,12 @@ Inky und seine Echos. Bilder aller Elemente in allen drei Welt-Stilen:
 
 ## Origami und Tuschebild, Lauf A, A1: Platzhalter für Welt 3 und 4
 
+**Stand Lauf B, Teil 1: ersetzt.** Das Grafikpaket
+(`docs/auftraege/origami_tusche/lauf_b/Inkarus_Welt3_Welt4_Grafik/`) ist eingebaut;
+die Tabelle beschreibt den Stand von Lauf A. Maße und Entscheidungen:
+`docs/DECISIONS.md`, „Lauf B, Teil 1“. Offen bleiben nur
+`knoten_boss_4.png` und `knoten_bonus_4.png` (nicht im Paket).
+
 Alles hier ist im Code gezeichnet oder aus vorhandenen Bildern eingefärbt.
 Keine neue Bilddatei. Kiki liefert die Grafiken später als Paket; die Spalte
 „Ersetzt durch“ nennt, was das Paket dann bringen muss.
@@ -319,6 +325,12 @@ eigenes Bild). Geparkt und nicht mehr im Spiel: die Bilder der Welt
 „Schreibtisch“ (`levels/_parked/schreibtisch/theme/`).
 
 ## Origami und Tuschebild, Lauf A, A3: Platzhalter der neuen Mechaniken
+
+**Stand Lauf B, Teil 1: ersetzt.** Das Grafikpaket
+(`docs/auftraege/origami_tusche/lauf_b/Inkarus_Welt3_Welt4_Grafik/`) ist eingebaut;
+die Tabelle beschreibt den Stand von Lauf A. Maße und Entscheidungen:
+`docs/DECISIONS.md`, „Lauf B, Teil 1“. Bilder:
+`docs/screenshots/lauf_b/`.
 
 Alles hier zeichnet der Code (`game/scripts/puzzle/paper_art.gd`, Klasse
 `PaperArt`), keine neue Bilddatei. **Eine Stelle je Mechanik:** Jede hat genau
