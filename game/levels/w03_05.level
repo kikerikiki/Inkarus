@@ -1,0 +1,17 @@
+# name: Faltfrosch
+# type: normal
+w03_05_01 | Was auf dem Frosch landet, fliegt: drei Felder weit, über die Grube hinweg.
+# irrweg w03_05_01: Der Spieler hält die Grube für das Hindernis und wirft sein zweites Echo hinein, um sie zu überbrücken. Es liegt zwei Felder zu tief und hilft nicht hinüber.
+# gedanke w03_05_01: Das Echo ist nur die Stufe auf die Kante. Über die Grube trägt dich der Frosch: Wer auf ihm landet, fliegt drei Felder weit.
+# strafe w03_05_01: Keine Gefahr. Wer von drüben in die Grube zurücksteigt, braucht ein Echo als Stufe heraus.
+# art w03_05_01: knappheit
+w03_05_02 | Der Frosch wirft dich über den Schacht hinaus: Komm von drüben zurück. Die Pfütze neben ihm geht dich nichts an.
+# irrweg w03_05_02: Der Spieler füllt die Pfütze hinter dem Frosch, wie er es immer tut, um zu Fuß zum Schacht zu kommen. Der Frosch schleudert ihn trotzdem darüber hinweg, und unten fehlt das Echo.
+# gedanke w03_05_02: Über die Pfütze trägt dich der Frosch von selbst, sogar zu weit. Vom anderen Ufer aus liegt der Schacht nur einen Schritt zurück. Beide Echos gehören nach unten: eines in die Pfütze, eines als Stufe zum Ausgang.
+# strafe w03_05_02: Die Tinte in der oberen Pfütze ist für immer gebunden; unten reicht ein Echo nicht für Pfütze und Stufe: Sackgasse. Wer unten in die offene Pfütze tritt, stirbt.
+# art w03_05_02: sicherer_weg_falsch
+w03_05_03 | Ein Echo in seiner Flugbahn macht den Frosch zahm: Dann ist er nur eine Stufe.
+# irrweg w03_05_03: Der Spieler steigt in die Senke zum Frosch, wie er es gelernt hat. Der schleudert ihn über den Absatz hinweg in die Dornen.
+# gedanke w03_05_03: Der Frosch springt nur, wenn seine Bahn frei ist. Ein Echo hinten auf dem Absatz steht ihm im Bogen: Jetzt ist der Frosch eine gewöhnliche Stufe, und dasselbe Echo ist die Stufe zum Ausgang.
+# strafe w03_05_03: Tod in den Dornen. Ein Echo vorn auf dem Absatz zähmt den Frosch auch, versperrt aber den Aufstieg aus der Senke. Ein Echo auf den Frosch fliegt selbst in die Dornen und ist verloren: Sackgasse.
+# art w03_05_03: stoeren

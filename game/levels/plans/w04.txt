@@ -1,0 +1,126 @@
+== w04_01 | Ein Strich | normal
+-- Ein Echo auf dem Pinselpunkt zieht die ganze Brücke.
+! irrweg: Der Spieler stellt das Echo als Stufe in die Grube, wie er es kennt. Die Wand drüben ist drei Zellen hoch, eine Stufe reicht nicht.
+! gedanke: Das Echo gehört nicht in die Grube, sondern auf den Punkt am Rand. Von dort zieht es den Strich bis an die Wand gegenüber.
+! strafe: Keine: Aus der Grube führt die Treppe zurück, und das Echo holt man wieder. Der erste Strich soll nichts kosten.
+! art: umdeutung
+@ par 1 ink 1 note pinsel
+#########
+#S.....E#
+###e...##
+####...##
+#####..##
+#########
+-- Der Strich endet vor dem Block: Erst muss er ins Wasser, und schieben kannst du nur von hinten.
+! irrweg: Der Spieler springt vom Block nach vorn zum Wasser hinunter. Von dort lässt sich der Block nur auf den Pinselpunkt schieben, und dort liegt er für immer. Oder er wirft zuerst auf den Punkt: Der Strich endet vor dem Block, kein einziges Feld weit.
+! gedanke: Der Block ist das Hindernis des Strichs. Steig hinter ihm ab, schieb ihn ins Wasser, geh zurück aufs Ufer und wirf erst dann: Jetzt reicht der Strich bis hinüber.
+! strafe: Der Block auf dem Pinselpunkt ist nicht mehr wegzubekommen: Sackgasse. Wer vorn weitergeht, stürzt in die Schlucht und ertrinkt.
+! art: richtung
+@ par 1 ink 1 trap m4,1
+##########
+#..S....E#
+##eB....##
+#####...##
+#####...##
+#####...##
+#####...##
+#####~~~##
+##########
+-- Der Strich als Deckel: Er hält den Block über dem Schacht, bis er auf der Platte liegt.
+! irrweg: Der Spieler schiebt den Block gleich los, zur Platte hin. Er fällt in das Loch mit dem Pinselpunkt und verstopft es.
+! gedanke: Erst der Strich, dann der Block. Wirf über den Block hinweg auf den Punkt: Echo und Strich schließen Loch und Schacht, der Block rollt darüber auf die Platte, und die Falltür unter dir geht auf.
+! strafe: Der Block im Pinselloch ist verloren, die Platte bleibt leer: Sackgasse. Wer selbst in den offenen Schacht tritt, fällt ins Wasser.
+! art: reihenfolge
+@ par 1 ink 1 trap m3,2
+##########
+#..*....##
+##SB....P#
+####e..D##
+#####~~.E#
+##########
+== w04_06 | Koi | normal
+-- Der Koi trägt dich über den Teich: Steig auf, wenn er am Ufer ankommt.
+! irrweg: Der Spieler läuft einfach weiter, bevor der Koi da ist, oder geht auf dem Koi gegen die Schwimmrichtung.
+! gedanke: Der Koi schwimmt hin und her. Wer mit ihm geht oder still auf ihm wirft, bleibt oben; am anderen Ufer steigt man ab und baut die Stufe wie immer.
+! strafe: Tod im Wasser.
+! art: zeit
+@ par 1 ink 1 note koi
+##########
+#S.#######
+##.#######
+##.###..E#
+##.....###
+##......##
+###~~C####
+##########
+-- Der Koi schwimmt unter der Tür durch, du nicht: Dein Echo hält sie auf, und du holst es zurück, während du in der Tür steckst.
+! irrweg: Der Spieler steigt auf den Koi, der gerade am Ufer liegt, und fährt los. Die Tür über dem Wasser ist zu: Der Koi schwimmt darunter durch, Inky wird abgestreift. Oder er legt das Echo auf die Platte und holt es zu früh zurück, eine Zelle vor der Tür.
+! gedanke: Erst das Echo auf die Platte, dann aufsteigen. Eine Tür schließt nie auf etwas: In der Türzelle kannst du das Echo gefahrlos zurückholen, und drüben ist es deine Stufe. Danach ist die Tür hinter dir zu: am Ende absteigen, bevor der Koi umkehrt.
+! strafe: Tod im Wasser an der geschlossenen Tür, beim ersten Zug, beim zu frühen Zurückholen und bei der Rückfahrt.
+! art: stuetze
+@ par 1 ink 1 trap m3,4
+##########
+#####...##
+#####...E#
+#..*#...##
+#PS.D...##
+###C~~####
+##########
+-- Das Echo fährt mit: Wirf es auf den Koi, nicht ins Wasser, und spring darauf, wenn er ankommt.
+! irrweg: Der Spieler will eine Stufe am hohen Ufer drüben und wirft das Echo dorthin. Der Koi ist gerade nicht dort: Das Echo versinkt und füllt das Wasser. Oder er springt selbst zum Koi hinunter, der unter ihm liegt: Der schwimmt weg, bevor Inky landet.
+! gedanke: Die Stufe muss auf dem Koi stehen. Wirf, wenn der Koi unter dem Ziel ist, und spring auf das Echo, wenn er auf dich zukommt. Dann geh mit ihm mit bis ans andere Ufer.
+! strafe: Die Tinte im Wasser ist gebunden: Sackgasse. Wer auf den Koi springt, der gerade da ist, oder dem Echo zu früh nachspringt, ertrinkt.
+! art: sicherer_weg_falsch
+@ par 1 ink 1 trap 6,1
+#########
+#..S...##
+####...E#
+####...##
+####...##
+####C~~##
+#########
+== w04_10 | Bildaufbau | normal
+-- Solange du auf dem Spross stehst, schläft er: Zieh den Strich über deinen Kopf, bevor du gehst. Er ist Deckel und Brücke zugleich.
+! irrweg: Der Spieler springt vom Sockel und läuft zur Leiter. Hinter ihm wächst der Bambus durch die Lücke im oberen Boden bis in den Gang: Der Pinselpunkt ist überwachsen, der Weg oben versperrt.
+! gedanke: Dein eigenes Gewicht hält den Bambus klein. Wirf zuerst auf den Punkt über dir: Das Echo deckelt den Spross, sein Strich schließt die Lücke. Das zweite Echo ist der Hocker unter der kurzen Leiter.
+! strafe: Gewachsener Bambus bleibt für immer: Sackgasse, die man von unten sieht.
+! art: stuetze
+@ par 2 ink 2 note bambus trap m4,3
+#########
+E......H#
+###e..#H#
+###S...H#
+###Y...H#
+####....#
+####....#
+#########
+-- Der Strich endet vor dem Koi: Wirf erst, wenn er drüben ist. Dann bleibt ihm kein Wasser mehr, und er steht still als Sockel.
+! irrweg: Der Spieler wirft sofort auf den Punkt, eine Brücke wie immer. Der Koi ist mitten im Teich, der Strich endet vor ihm, und der Koi pendelt weiter im Rest: Auf ein fahrendes Echo kommt man von der Brücke aus nicht hinauf.
+! gedanke: Der Koi ist das Hindernis des Strichs, und der Strich nimmt ihm die Bahn. Wirf, wenn der Koi am anderen Ufer ist: Die Brücke reicht bis zu ihm, er steht still, und das zweite Echo auf seinem Rücken ist die Stufe hinauf.
+! strafe: Der Wurf vom Kliff lässt sich von oben nicht zurückholen; unten kostet der Ausweg einen langen Umweg. Wer ohne Brücke vom Kliff springt, sitzt im Pinselloch fest; der nächste Schritt führt ins Wasser.
+! art: umdeutung
+@ par 2 ink 2 trap 3,1
+##########
+#.S.######
+###.###.E#
+###.....##
+###.....##
+###e~~C~##
+##########
+-- Stufe aus Bambus, Leiter aus Tusche: Der Bambus hebt dich nur, solange du ihn noch erreichst.
+! irrweg: Der Spieler steigt auf den Sims und wartet ab, was der Bambus tut, oder zeichnet von dort schon die Leiter und holt das Echo wieder. Nach der dritten Wachstumsstufe steht der Bambus zwei Zellen über ihm.
+! gedanke: Tritt zur Seite, damit er wächst, und steig wieder auf, bevor er dir davonwächst: erst vom rechten Sims, dann vom linken. Ganz oben reicht der Wurf zum Pinselpunkt: Das Echo ist die letzte Stufe, sein Strich die Leiter.
+! strafe: Ausgewachsener Bambus ist vom unteren Sims nicht mehr zu ersteigen: Sackgasse, die man sieht.
+! art: zeit
+@ par 1 ink 1 note pinsel_hoch
+#######
+#.....#
+#....E#
+#....##
+#*....#
+#...n.#
+###..##
+###..##
+###S###
+###Y###
+#######

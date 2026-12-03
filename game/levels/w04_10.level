@@ -1,0 +1,17 @@
+# name: Bildaufbau
+# type: normal
+w04_10_01 | Solange du auf dem Spross stehst, schläft er: Zieh den Strich über deinen Kopf, bevor du gehst. Er ist Deckel und Brücke zugleich.
+# irrweg w04_10_01: Der Spieler springt vom Sockel und läuft zur Leiter. Hinter ihm wächst der Bambus durch die Lücke im oberen Boden bis in den Gang: Der Pinselpunkt ist überwachsen, der Weg oben versperrt.
+# gedanke w04_10_01: Dein eigenes Gewicht hält den Bambus klein. Wirf zuerst auf den Punkt über dir: Das Echo deckelt den Spross, sein Strich schließt die Lücke. Das zweite Echo ist der Hocker unter der kurzen Leiter.
+# strafe w04_10_01: Gewachsener Bambus bleibt für immer: Sackgasse, die man von unten sieht.
+# art w04_10_01: stuetze
+w04_10_02 | Der Strich endet vor dem Koi: Wirf erst, wenn er drüben ist. Dann bleibt ihm kein Wasser mehr, und er steht still als Sockel.
+# irrweg w04_10_02: Der Spieler wirft sofort auf den Punkt, eine Brücke wie immer. Der Koi ist mitten im Teich, der Strich endet vor ihm, und der Koi pendelt weiter im Rest: Auf ein fahrendes Echo kommt man von der Brücke aus nicht hinauf.
+# gedanke w04_10_02: Der Koi ist das Hindernis des Strichs, und der Strich nimmt ihm die Bahn. Wirf, wenn der Koi am anderen Ufer ist: Die Brücke reicht bis zu ihm, er steht still, und das zweite Echo auf seinem Rücken ist die Stufe hinauf.
+# strafe w04_10_02: Der Wurf vom Kliff lässt sich von oben nicht zurückholen; unten kostet der Ausweg einen langen Umweg. Wer ohne Brücke vom Kliff springt, sitzt im Pinselloch fest; der nächste Schritt führt ins Wasser.
+# art w04_10_02: umdeutung
+w04_10_03 | Stufe aus Bambus, Leiter aus Tusche: Der Bambus hebt dich nur, solange du ihn noch erreichst.
+# irrweg w04_10_03: Der Spieler steigt auf den Sims und wartet ab, was der Bambus tut, oder zeichnet von dort schon die Leiter und holt das Echo wieder. Nach der dritten Wachstumsstufe steht der Bambus zwei Zellen über ihm.
+# gedanke w04_10_03: Tritt zur Seite, damit er wächst, und steig wieder auf, bevor er dir davonwächst: erst vom rechten Sims, dann vom linken. Ganz oben reicht der Wurf zum Pinselpunkt: Das Echo ist die letzte Stufe, sein Strich die Leiter.
+# strafe w04_10_03: Ausgewachsener Bambus ist vom unteren Sims nicht mehr zu ersteigen: Sackgasse, die man sieht.
+# art w04_10_03: zeit

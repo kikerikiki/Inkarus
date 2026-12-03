@@ -1,0 +1,17 @@
+# name: Koi
+# type: normal
+w04_06_01 | Der Koi trägt dich über den Teich: Steig auf, wenn er am Ufer ankommt.
+# irrweg w04_06_01: Der Spieler läuft einfach weiter, bevor der Koi da ist, oder geht auf dem Koi gegen die Schwimmrichtung.
+# gedanke w04_06_01: Der Koi schwimmt hin und her. Wer mit ihm geht oder still auf ihm wirft, bleibt oben; am anderen Ufer steigt man ab und baut die Stufe wie immer.
+# strafe w04_06_01: Tod im Wasser.
+# art w04_06_01: zeit
+w04_06_02 | Der Koi schwimmt unter der Tür durch, du nicht: Dein Echo hält sie auf, und du holst es zurück, während du in der Tür steckst.
+# irrweg w04_06_02: Der Spieler steigt auf den Koi, der gerade am Ufer liegt, und fährt los. Die Tür über dem Wasser ist zu: Der Koi schwimmt darunter durch, Inky wird abgestreift. Oder er legt das Echo auf die Platte und holt es zu früh zurück, eine Zelle vor der Tür.
+# gedanke w04_06_02: Erst das Echo auf die Platte, dann aufsteigen. Eine Tür schließt nie auf etwas: In der Türzelle kannst du das Echo gefahrlos zurückholen, und drüben ist es deine Stufe. Danach ist die Tür hinter dir zu: am Ende absteigen, bevor der Koi umkehrt.
+# strafe w04_06_02: Tod im Wasser an der geschlossenen Tür, beim ersten Zug, beim zu frühen Zurückholen und bei der Rückfahrt.
+# art w04_06_02: stuetze
+w04_06_03 | Das Echo fährt mit: Wirf es auf den Koi, nicht ins Wasser, und spring darauf, wenn er ankommt.
+# irrweg w04_06_03: Der Spieler will eine Stufe am hohen Ufer drüben und wirft das Echo dorthin. Der Koi ist gerade nicht dort: Das Echo versinkt und füllt das Wasser. Oder er springt selbst zum Koi hinunter, der unter ihm liegt: Der schwimmt weg, bevor Inky landet.
+# gedanke w04_06_03: Die Stufe muss auf dem Koi stehen. Wirf, wenn der Koi unter dem Ziel ist, und spring auf das Echo, wenn er auf dich zukommt. Dann geh mit ihm mit bis ans andere Ufer.
+# strafe w04_06_03: Die Tinte im Wasser ist gebunden: Sackgasse. Wer auf den Koi springt, der gerade da ist, oder dem Echo zu früh nachspringt, ertrinkt.
+# art w04_06_03: sicherer_weg_falsch

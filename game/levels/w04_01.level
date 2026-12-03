@@ -1,0 +1,17 @@
+# name: Ein Strich
+# type: normal
+w04_01_01 | Ein Echo auf dem Pinselpunkt zieht die ganze Brücke.
+# irrweg w04_01_01: Der Spieler stellt das Echo als Stufe in die Grube, wie er es kennt. Die Wand drüben ist drei Zellen hoch, eine Stufe reicht nicht.
+# gedanke w04_01_01: Das Echo gehört nicht in die Grube, sondern auf den Punkt am Rand. Von dort zieht es den Strich bis an die Wand gegenüber.
+# strafe w04_01_01: Keine: Aus der Grube führt die Treppe zurück, und das Echo holt man wieder. Der erste Strich soll nichts kosten.
+# art w04_01_01: umdeutung
+w04_01_02 | Der Strich endet vor dem Block: Erst muss er ins Wasser, und schieben kannst du nur von hinten.
+# irrweg w04_01_02: Der Spieler springt vom Block nach vorn zum Wasser hinunter. Von dort lässt sich der Block nur auf den Pinselpunkt schieben, und dort liegt er für immer. Oder er wirft zuerst auf den Punkt: Der Strich endet vor dem Block, kein einziges Feld weit.
+# gedanke w04_01_02: Der Block ist das Hindernis des Strichs. Steig hinter ihm ab, schieb ihn ins Wasser, geh zurück aufs Ufer und wirf erst dann: Jetzt reicht der Strich bis hinüber.
+# strafe w04_01_02: Der Block auf dem Pinselpunkt ist nicht mehr wegzubekommen: Sackgasse. Wer vorn weitergeht, stürzt in die Schlucht und ertrinkt.
+# art w04_01_02: richtung
+w04_01_03 | Der Strich als Deckel: Er hält den Block über dem Schacht, bis er auf der Platte liegt.
+# irrweg w04_01_03: Der Spieler schiebt den Block gleich los, zur Platte hin. Er fällt in das Loch mit dem Pinselpunkt und verstopft es.
+# gedanke w04_01_03: Erst der Strich, dann der Block. Wirf über den Block hinweg auf den Punkt: Echo und Strich schließen Loch und Schacht, der Block rollt darüber auf die Platte, und die Falltür unter dir geht auf.
+# strafe w04_01_03: Der Block im Pinselloch ist verloren, die Platte bleibt leer: Sackgasse. Wer selbst in den offenen Schacht tritt, fällt ins Wasser.
+# art w04_01_03: reihenfolge

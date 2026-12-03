@@ -1,0 +1,17 @@
+# name: Der erste Knick
+# type: normal
+w03_01_01 | Gefaltetes ist Luft: Erst ein Echo auf der Platte faltet den Boden auf.
+# irrweg w03_01_01: Der Spieler läuft los. Auf der Platte faltet sich der Boden vor ihm auf, aber mit dem nächsten Schritt lässt er sie los: Der Boden klappt weg, und er sackt in die Mulde.
+# gedanke w03_01_01: Gefaltetes ist Luft, bis ein Gewicht auf der Platte liegt, und zwar eines, das bleibt. Ein Echo auf der Platte hält den Boden aufgefaltet; über seinen Rücken steigst du hinüber.
+# strafe w03_01_01: Keine Gefahr: Aus der Mulde führen Stufen nach links zurück.
+# art w03_01_01: stuetze
+w03_01_02 | Die Platte liegt auf dem Faltboden, den sie halten soll: Dein Echo fällt hindurch. Erst muss ein anderes ihn auffalten.
+# irrweg w03_01_02: Die hintere Platte liegt genau dort, wo die Stufe hin muss: Der Spieler wirft sein Echo auf sie, eines für beides. Aber unter ihr ist der Boden noch Luft, und das Echo fällt durch die Platte hindurch in die Dornen.
+# gedanke w03_01_02: Der Faltboden trägt kein Echo, das ihn erst auffalten soll. Zuerst hält ein Echo auf der Platte neben dir den Boden; dann steht das zweite fest auf der hinteren Platte und ist deine Stufe. Von da an hält es den Boden selbst, und eines der beiden ist frei für die Pfütze oben.
+# strafe w03_01_02: Das Echo in den Dornen ist verloren, eines allein reicht nicht für Platte und Stufe: Sackgasse. Wer auf den offenen Faltboden tritt, stürzt in die Dornen; wer oben in die offene Pfütze tritt, stirbt.
+# art w03_01_02: umdeutung
+w03_01_03 | Ein Echo, drei Aufgaben: Platte, Stufe, und von oben durch den offenen Faltboden zurück auf die Platte.
+# irrweg w03_01_03: Der Spieler holt sein Echo von der Platte, weil er es drüben als Stufe braucht, steigt hinauf und läuft los. Aber die Platte unten ist jetzt frei und der Faltboden vor ihm Luft: Er fällt hindurch bis in die Mulde zurück.
+# gedanke w03_01_03: Das eine Echo wandert mit. Es hält die Platte, bis du drüben bist, dann ist es deine Stufe, und von oben wirfst du es durch den offenen Faltboden zurück in die Mulde: Es fällt durch genau den Boden, den es danach auffaltet.
+# strafe w03_01_03: Der Sturz in die Mulde ist harmlos, die Stufe steht noch. Wer aus der Mulde nach links tritt, lässt die Platte los und fällt ins Wasser. Ein Echo im Wasser unter dem Faltboden ist für immer gebunden: Sackgasse.
+# art w03_01_03: knappheit

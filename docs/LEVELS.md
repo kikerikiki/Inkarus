@@ -3,7 +3,7 @@
 Erzeugt von `tools/solver/make_levels_md.py` aus den Manifesten und den
 Solver-Kennzahlen. Nicht von Hand ändern. Pro Raum: Ideenzeile, `par`
 (Echos der Minimallösung), Länge der Minimallösung in Aktionen, Mechaniken.
-Stand: 26 Level, 82 Räume.
+Stand: 32 Level, 100 Räume.
 Im Bau (unvollständig): Welt 3, 4.
 
 ## Welt 1 — Notizbuch
@@ -277,3 +277,71 @@ Tropfen: Raum 4 (kostet 2 Aktionen mehr).
 | 3 | Der Brocken rollt, bis ihn etwas aufhält: Die Bremse muss liegen, bevor du hinuntersteigst. | 2 | 8 | boulder, mehrfach, pfuetze, platte, spikes |
 
 Tropfen: Raum 3 (kostet 6 Aktionen mehr).
+
+## Welt 3 — Origami
+
+3 Level, 9 Räume.
+
+### w03_01 — Der erste Knick
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Gefaltetes ist Luft: Erst ein Echo auf der Platte faltet den Boden auf. | 1 | 8 | faltboden, platte |
+| 2 | Die Platte liegt auf dem Faltboden, den sie halten soll: Dein Echo fällt hindurch. Erst muss ein anderes ihn auffalten. | 2 | 9 | faltboden, mehrfach, pfuetze, platte, saugen, spikes |
+| 3 | Ein Echo, drei Aufgaben: Platte, Stufe, und von oben durch den offenen Faltboden zurück auf die Platte. | 1 | 16 | faltboden, pfuetze, platte, saugen |
+
+Tropfen: Raum 1 (kostet 1 Echo mehr).
+
+### w03_05 — Faltfrosch
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Was auf dem Frosch landet, fliegt: drei Felder weit, über die Grube hinweg. | 1 | 5 | frosch |
+| 2 | Der Frosch wirft dich über den Schacht hinaus: Komm von drüben zurück. Die Pfütze neben ihm geht dich nichts an. | 2 | 9 | frosch, mehrfach, pfuetze |
+| 3 | Ein Echo in seiner Flugbahn macht den Frosch zahm: Dann ist er nur eine Stufe. | 1 | 7 | frosch, spikes |
+
+Tropfen: Raum 1 (kostet 4 Aktionen mehr).
+
+### w03_10 — Fähre
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Steig von der Seite aufs Schiff: Es trägt dich bis ans Ende des Wassers. | 1 | 4 | pfuetze, schiff |
+| 2 | Das Schiff soll liegen bleiben: Der Frosch setzt dich von oben darauf, dann fährt es nicht. | 1 | 10 | faltboden, frosch, leiter, pfuetze, platte, schiff |
+| 3 | Füll das Wasser nicht: Der Faltboden hält das Schiff an, und dasselbe Echo trägt dich oben. | 2 | 9 | faltboden, leiter, mehrfach, pfuetze, platte, schiff |
+
+Tropfen: Raum 2 (kostet 5 Aktionen mehr).
+
+## Welt 4 — Tuschebild
+
+3 Level, 9 Räume.
+
+### w04_01 — Ein Strich
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Ein Echo auf dem Pinselpunkt zieht die ganze Brücke. | 1 | 7 | pinsel |
+| 2 | Der Strich endet vor dem Block: Erst muss er ins Wasser, und schieben kannst du nur von hinten. | 1 | 14 | block, pfuetze, pinsel |
+| 3 | Der Strich als Deckel: Er hält den Block über dem Schacht, bis er auf der Platte liegt. | 1 | 7 | block, pfuetze, pinsel, platte |
+
+Tropfen: Raum 3 (kostet 6 Aktionen mehr).
+
+### w04_06 — Koi
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Der Koi trägt dich über den Teich: Steig auf, wenn er am Ufer ankommt. | 1 | 7 | koi, pfuetze |
+| 2 | Der Koi schwimmt unter der Tür durch, du nicht: Dein Echo hält sie auf, und du holst es zurück, während du in der Tür steckst. | 1 | 10 | koi, pfuetze, platte, saugen |
+| 3 | Das Echo fährt mit: Wirf es auf den Koi, nicht ins Wasser, und spring darauf, wenn er ankommt. | 1 | 7 | koi, pfuetze |
+
+Tropfen: Raum 2 (kostet 4 Aktionen mehr).
+
+### w04_10 — Bildaufbau
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Solange du auf dem Spross stehst, schläft er: Zieh den Strich über deinen Kopf, bevor du gehst. Er ist Deckel und Brücke zugleich. | 2 | 16 | bambus, leiter, mehrfach, pinsel |
+| 2 | Der Strich endet vor dem Koi: Wirf erst, wenn er drüben ist. Dann bleibt ihm kein Wasser mehr, und er steht still als Sockel. | 2 | 10 | koi, mehrfach, pfuetze, pinsel |
+| 3 | Stufe aus Bambus, Leiter aus Tusche: Der Bambus hebt dich nur, solange du ihn noch erreichst. | 1 | 10 | bambus, pinsel_hoch |
+
+Tropfen: Raum 3 (kostet 4 Aktionen mehr).
