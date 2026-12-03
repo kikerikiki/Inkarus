@@ -37,7 +37,8 @@ const BOTTOM_RESERVED := 215.0  # Undo, Restart, Meldungen
 static func fit_zoom(cols: int, rows: int, view: Vector2) -> float:
 	var cs := PuzzleGrid.CELL_SIZE
 	var by_w := (view.x - 2.0 * SIDE_MARGIN) / (float(cols) * cs)
-	var by_h := (view.y - TOP_RESERVED - BOTTOM_RESERVED) / (float(rows) * cs)
+	var push := SafeArea.level_push(view)
+	var by_h := (view.y - TOP_RESERVED - BOTTOM_RESERVED - push.x - push.y) / (float(rows) * cs)
 	return clampf(minf(by_w, by_h), 1.0, ZOOM_MAX)
 var _puddles: Dictionary = {}   # Vector2i -> PuddleCell
 var _doors: Dictionary = {}     # Vector2i -> DoorCell

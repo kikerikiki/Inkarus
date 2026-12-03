@@ -114,6 +114,8 @@ func _ready() -> void:
 	apply_camera(start)
 	_enter_room(start)
 	_place_player()
+	# iOS meldet den sicheren Bereich mitunter erst kurz nach dem Start.
+	SafeArea.watch(self, func() -> void: apply_camera(room_index))
 
 func _exit_tree() -> void:
 	if Ink.changed.is_connected(_on_ink_changed):
@@ -135,10 +137,14 @@ func is_busy() -> bool:
 ## zurückgerechnet, Raumkoordinaten bleiben, wie sie waren.
 var zoom := 1.0
 
+## Der Raum sitzt mittig zwischen Kopfzeile und Knöpfen (sicherer Bereich).
+func _room_shift() -> Vector2:
+	return Vector2(0.0, SafeArea.room_shift(get_viewport_rect().size))
+
 func camera_pos(index: int) -> Vector2:
 	var z := rooms[index].zoom
 	var center := get_viewport_rect().size * 0.5
-	return center * (1.0 - z) - rooms[index].position * z
+	return center * (1.0 - z) - rooms[index].position * z + _room_shift()
 
 func apply_camera(index: int) -> void:
 	zoom = rooms[index].zoom
@@ -148,12 +154,12 @@ func apply_camera(index: int) -> void:
 ## Bildschirmposition -> Feldkoordinate (die Koordinaten von `grid`).
 func to_field(screen: Vector2) -> Vector2:
 	var center := get_viewport_rect().size * 0.5
-	return center + (screen - center) / zoom
+	return center + (screen - _room_shift() - center) / zoom
 
 ## Feldkoordinate -> Bildschirmposition.
 func to_screen(field: Vector2) -> Vector2:
 	var center := get_viewport_rect().size * 0.5
-	return center + (field - center) * zoom
+	return center + (field - center) * zoom + _room_shift()
 
 ## Bildschirmposition der Mitte einer Zelle des aktuellen Raums (für Tests).
 func cell_screen(cell: Vector2i) -> Vector2:
@@ -420,7 +426,7 @@ func _show_notes(extra := PackedStringArray()) -> void:
 func _card_spot(size: Vector2) -> Vector2:
 	var view := get_viewport_rect().size
 	var xs := [(view.x - size.x) * 0.5, 10.0, view.x - size.x - 10.0]
-	var ys := [LevelHud.CARD_TOP, view.y - 208.0 - size.y]
+	var ys := [LevelHud.card_top(view), LevelHud.card_bottom(view) - size.y]
 	var best := Vector2(xs[0], ys[0])
 	var best_cost := INF
 	for yi in ys.size():
