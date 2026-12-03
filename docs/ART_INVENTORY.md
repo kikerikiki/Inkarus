@@ -317,3 +317,49 @@ Keine neue Bilddatei. Kiki liefert die Grafiken später als Paket; die Spalte
 Raumwechsel: Welt 3 und 4 nutzen vorerst den Tintenwisch von Welt 1 (kein
 eigenes Bild). Geparkt und nicht mehr im Spiel: die Bilder der Welt
 „Schreibtisch“ (`levels/_parked/schreibtisch/theme/`).
+
+## Origami und Tuschebild, Lauf A, A3: Platzhalter der neuen Mechaniken
+
+Alles hier zeichnet der Code (`game/scripts/puzzle/paper_art.gd`, Klasse
+`PaperArt`), keine neue Bilddatei. **Eine Stelle je Mechanik:** Jede hat genau
+eine Zeichenfunktion. Kommt Kikis Streifen (144 px je Bild wie alle Objekte,
+Eintrag in `data/object_strips.json`), ersetzt er den Rumpf dieser einen
+Funktion durch `ObjectArt.draw`; Zustand, Animation und Lage rechnen die
+Zell-Klassen darunter und bleiben. Die Fläche, auf der man steht, muss im
+Streifen dort liegen, wo sie der Platzhalter hat (Spalte „Standfläche“,
+Pixel unter der Zelloberkante im 72er-Raster; Konstanten `SHIP_DROP`,
+`KOI_DROP`, `FROG_DROP`), sonst schwebt oder versinkt Inky.
+
+| Platzhalter (Zeichen) | Zustände | Streifen im Paket: Name, Bilder | Standfläche | Wo im Code |
+|---|---|---|---|---|
+| Faltboden (`U`, `W`) | weggefaltet: gestrichelter Umriss mit Gruppenzeichen; fest: volle Fläche in Gruppenfarbe mit heller Knicklinie und Plakette; dazwischen klappt die Fläche in 0,16 s aus dem Knick auf. Gruppe 1 blau mit Raute, Gruppe 2 gelb mit Ring (`GroupStyle`, wie Platte und Tür). `fold: inverse` zeigt dieselben zwei Bilder, nur ist „fest“ der Ruhezustand | `faltboden`, 6 Bilder (0 = weg, 5 = fest), neutral gezeichnet und über `GroupStyle.material` eingefärbt wie `tuer_auf` | 0 (bündig) | `PaperArt.fold`, `PaperArt.FoldCell` |
+| Papierschiff (`b`) | eines; in der Fahrt hebt sich der Bug leicht | `schiff`, 4 Bilder (Schaukeln, Schleife) | 4 (der First der Mittelspitze) | `PaperArt.ship`, `PaperArt.ShipNode`; Fahrt: `LevelAnimator._ship_step` |
+| Faltfrosch (`(`, `)`) | Ruhe; ducken und nachfedern, wenn er schleudert. Schaut in Wurfrichtung (Kopf mit Auge, zwei Winkel auf der Flanke) | `frosch`, 5 Bilder (Ruhe, geduckt, gestreckt, nachfedern, Ruhe), nach rechts gezeichnet, für `(` gespiegelt | 6 (flacher Rücken) | `PaperArt.frog`, `PaperArt.FrogCell.spring` |
+| Schere (`L` in Welt 3) | offen: Klingen als Giebel, rote Schraffur mit Pfeilen nach innen und Zittern (der nächste Schnitt steht bevor, `takt_strikes_next`); zu: die Klingen stecken als Keil bis zum Boden in der Zelle | `schere`, 5 Bilder (offen, offen zitternd, halb, zu, zu) | 0 (auf der geschlossenen Schere steht man auf den Griffen) | `PaperArt.scissors`, `PaperArt.ScissorCell` |
+| Tod in der Schere (Todesart `light`) | Inky knickt ein, ein heller Schnitt geht quer durch, Tinte spritzt nach beiden Seiten | keiner nötig (Tween und `spritzer_tod`); optional `tod_schere`, 6 Bilder | | `LevelAnimator._death` („light“), `_slash` |
+| Fächer (Wind in Welt 3) | einer, wedelt leicht; steht am Raumrand auf der Seite, von der der Wind kommt | `faecher`, 4 Bilder (Schleife), nach rechts geöffnet, für Wind nach links gespiegelt | | `PaperArt.fan`, `PaperArt.Fan`, `RoomView._build_fan` |
+| Pinselpunkt (`e`, `w`, `n`) | frei: offener Tuschering mit Punkt und Pfeil in Strichrichtung; besetzt (Echo steht darauf): blass. Bei `stroke: inverse` liegt der Pfeil auf der Strichseite und zeigt zum Punkt | `pinselpunkt`, 1 Bild (nach rechts, für `w`/`n` gedreht), dazu `pinselpunkt_umgekehrt`, 1 Bild | | `PaperArt.brush_point`, `PaperArt.BrushCell` |
+| Strich, waagerecht | zieht sich von der Quelle her auf (0,045 s je Zelle), steht, verblasst in 0,15 s. Breiter schwarzer Pinselstrich, Oberkante bündig, das ferne Ende läuft trocken aus | `strich`, 3 Bilder (Ansatz, Mitte kachelbar, trockenes Ende); `strich_ziehen`, 6 Bilder (eine Zelle zieht sich auf) | 0 | `PaperArt.stroke_h`, `PaperArt.StrokeLayer` |
+| Strich, senkrecht (Leiter) | wie oben; zwei Holme mit Sprossen | `strich_leiter`, 2 Bilder (Mitte kachelbar, Ende) | | `PaperArt.stroke_v`, `PaperArt.StrokeLayer` |
+| Koi (`C`) | schwimmt nach rechts oder links (gespiegelt), dreht in 0,12 s um; ein Bogen aus dem Wasser, zwei Winkel auf dem Rücken zeigen die Schwimmrichtung, Tuscheflecken und ein blauer Fleck | `koi`, 6 Bilder (Schwimmen, Schleife), `koi_wende`, 4 Bilder; nach rechts gezeichnet | 5 (Scheitel des Rückens) | `PaperArt.koi`, `PaperArt.KoiNode`; `RoomView.koi_event` |
+| Bambus (`Y`) | Spross; je gewachsenes Glied eine Zelle (wächst in 0,16 s nach), oberstes mit Schnittkante, Blätter an den Knoten; Ankündigung über der Spitze: gestrichelter Umriss des nächsten Glieds mit zwei pulsierenden Winkeln (`bamboo_grows_next`) | `bambus`, 4 Bilder (Spross, Glied, Spitze, Glied im Wachsen); `bambus_bald`, 2 Bilder (Ankündigung) | 0 | `PaperArt.bamboo`, `PaperArt.bamboo_next`, `PaperArt.BambooCell` |
+| Siegel (`z` in Welt 4) | hängt oben und zittert, darunter die rote Schraffur der Presse; aufgesetzt | `siegel_ruhe`, 4 Bilder, und `siegel_schlag`, 7 Bilder (wie `presse_ruhe`/`presse_schlag`: Bild 4 ist der Aufschlag) | 0 | `PaperArt.seal`, `PaperArt.SealCell` |
+| Papierlaterne (`l` in Welt 4) | eine; der Lichtkegel bleibt der Streifen `lichtkegel` | `laterne`, 4 Bilder (Schleife wie `lampe`), Boden der Laterne in Zeile 100 von 144 (`MechCell.BULB`) | | `PaperArt.lantern`, `MechCell` (`look == 4`) |
+| Wurfvorschau über Frösche | Rahmen und Ring auf der Endzelle, die Wurflinie endet auf dem Frosch, der Bogen ist blass angedeutet | gezeichnet, bleibt | | `RoomView.Board.preview`, `fling_path` |
+| Wurfvorschau am Pinselpunkt | die Zellen des Strichs als Fläche in der Vorschaufarbe; im nassen Raum blasser und gestrichelt | gezeichnet, bleibt | | `PaperArt.stroke_preview` |
+| Symbole der zwölf neuen Erklärkarten | je eines | `textures/notes/<id>.png` (300x480 wie die anderen): `faltboden`, `schiff`, `schiff_stopp`, `frosch`, `frosch_wurf`, `schere`, `pinsel`, `pinsel_hoch`, `pinsel_weg`, `pinsel_nass`, `koi`, `bambus` | | `Notes.draw_symbol` |
+
+Welche Einkleidung gilt, sagt das Welt-Thema (`WorldTheme.look`: 3 = Origami,
+4 = Tuschebild, 0 = wie bisher). In Welt 1 und 2 bleiben Lichtfalle, Presse
+und Lampe, wie sie waren. Seidenpapier (`p`) und frische Tusche (`wet: on`)
+haben kein eigenes Bild: Sie zeigen den Streifen `duennes_papier` und das
+nasse Echo; das Paket darf `seidenpapier` (3 Bilder wie `duennes_papier`)
+bringen. Die Karten `papier`, `wind`, `nass`, `lampe`, `presse` behalten id,
+Text und Zeichnung und tragen in Welt 3 und 4 nur einen anderen Titel
+(`Notes.WORLD_TITLES`); eigene Zeichnungen je Welt (`papier_w3.png`,
+`wind_w3.png`, `nass_w4.png`, `lampe_w4.png`, `presse_w4.png`) wären fünf
+weitere Bilder.
+
+Bilder aller Platzhalter in jedem Zustand: `tools/dev/a3_shot.gd` (nach
+`build/a3/`), Auswahl in `docs/screenshots/lauf_a/`. Die zwei Elementräume
+dazu: `test_elements_04` (Welt 3) und `test_elements_05` (Welt 4).

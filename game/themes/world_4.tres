@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_script")
 background_modulate = Color(0.93, 0.915, 0.875, 1)
+look = 4
 field_sheet = Color(0.965, 0.955, 0.925, 1)
 wall_ink = Color(0.07, 0.065, 0.06, 1)
 wall_line_width = 7.0

@@ -104,6 +104,9 @@ func _ready() -> void:
 			return
 		room_data.append(d)
 		_has_drop = _has_drop or d.drop_cell.x >= 0
+	# Erklärkarten tragen in Welt 3 und 4 den Namen der Einkleidung.
+	Notes.world = theme_override_world if theme_override_world > 0 \
+		else (LevelCatalog.world_of(manifest.id) if manifest.id.begins_with("w") else 0)
 	_build_scene(room_data)
 	# Wiedereinstieg: Das Level öffnet beim höchsten erreichten Raum.
 	var run := GameState.get_run(manifest.id)
@@ -118,6 +121,7 @@ func _ready() -> void:
 	SafeArea.watch(self, func() -> void: apply_camera(room_index))
 
 func _exit_tree() -> void:
+	Notes.world = 0
 	if Ink.changed.is_connected(_on_ink_changed):
 		Ink.changed.disconnect(_on_ink_changed)
 	if GameState.changed.is_connected(_update_tremble):
@@ -913,7 +917,19 @@ func support_drop(cell: Vector2i) -> float:
 		return EchoSprite.head_drop()
 	if state.boulders.has(cell):
 		return BOULDER_DROP
-	return BLOCK_DROP if state.blocks.has(cell) else 0.0
+	if state.blocks.has(cell):
+		return BLOCK_DROP
+	# Welt 3 und 4: Schiff, Koi und Frosch sind kleiner als ihre Zelle
+	# (gemessen an den Zeichnungen in PaperArt). Faltboden, Strich und Bambus
+	# sind oben bündig mit der Zelle.
+	if data.has_new:
+		if state.ships.has(cell):
+			return PaperArt.SHIP_DROP
+		if not state.koi.is_empty() and PuzzleRules.koi_at(state, cell):
+			return PaperArt.KOI_DROP
+		if PuzzleRules.frog_dir(data.at(cell)) != 0:
+			return PaperArt.FROG_DROP
+	return 0.0
 
 ## Erlaubter Versatz [von, bis] über der Spalte `col`, wenn Inky auf `pos`
 ## (Feldkoordinate) ist.
@@ -927,7 +943,7 @@ func _sink_window(col: int, pos: Vector2) -> Vector2:
 			stand_y = grid.cell_center(cell).y - cs
 			drop = support_drop(cell)
 			break
-		if data.at(cell) == "H" and support_drop(cell + Vector2i.DOWN) == 0.0:
+		if PuzzleRules.is_ladder(data, state, cell) and support_drop(cell + Vector2i.DOWN) == 0.0:
 			stand_y = grid.cell_center(cell).y   # an der Leiter steht er überall
 			break
 		cell.y += 1

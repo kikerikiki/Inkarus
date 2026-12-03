@@ -146,6 +146,8 @@ func play(events: Array) -> Dictionary:
 	var won: Dictionary = {}
 	action_seq += 1
 	stop_slip()
+	_settle_carry()
+	_prepare(events)
 	# Fliegt noch ein Wurf der vorigen Aktion, zeigen Platten und Türen ab
 	# jetzt den echten Zustand (siehe RoomView._plate_state).
 	if scene.current_room().has_holds():
@@ -158,7 +160,7 @@ func play(events: Array) -> Dictionary:
 		if my_run != run_id:
 			return {}
 		var type: String = e["t"]
-		if type != "step":
+		if type != "step" and type != "ship_step":
 			_streak = 0
 		if not owned.has(i):
 			SoundBank.event(type)
@@ -224,6 +226,16 @@ func play(events: Array) -> Dictionary:
 				if not owned.has(i):
 					_echo_lost(scene.current_room(), e["at"], scene.facing())
 				await _wait(0.12)
+			"frog":
+				# Inky fliegt hier. Ein Echo fliegt als Geschoss (ShotFx), ein
+				# geschobenes oder gefallenes Objekt im Objekt-Abgleich
+				# (RoomView._fling_path); beide melden dem Frosch das Federn.
+				if e["who"] == "player":
+					await _fling_player(events, i)
+			"ship_step":
+				await _ship_step(events, i)
+			"koi_move", "koi_turn":
+				await _koi_event(events, i)
 			"death":
 				await _death(str(e.get("cause", "")))
 				return {}
@@ -359,7 +371,173 @@ func _on_floor(events: Array, i: int) -> bool:
 			return false
 		if t == "fall" or t == "step":
 			break
-	return scene.data.at(events[i]["to"]) != "H"
+	return not PuzzleRules.is_ladder(scene.data, scene.state, events[i]["to"])
+
+# ---------------------------------------------------------------- Frosch, Schiff, Koi
+
+## Das Schiff der laufenden Fahrt (von `_prepare` übernommen).
+var _ride_ship: PaperArt.ShipNode
+## Index des letzten Koi-Ereignisses der laufenden Liste (-1 = keins).
+var _last_koi := -1
+## Ein Koi trägt Inky noch, während schon wieder Eingaben zählen.
+var _carry: Tween
+var _carry_to := Vector2.INF
+
+## Trägt ein Koi Inky noch aus der vorigen Aktion, steht er jetzt am Ziel.
+func _settle_carry() -> void:
+	if _carry != null and _carry.is_valid():
+		_carry.kill()
+		scene.player_node.position = _carry_to
+	_carry = null
+
+## Vor dem Abspielen: Der Zustand steht schon fest, der Raum würde beim
+## ersten Abgleich alles sofort an sein Ziel setzen. Was die Ereignisse dieser
+## Liste erst später bewegen, wird hier festgehalten: das Schiff einer Fahrt,
+## die Koi samt dem, was sie tragen, und die Froschsprünge von Objekten, die
+## kein Wurf sind (geschobener Block, nasses Echo, etwas, das hinabfällt).
+func _prepare(events: Array) -> void:
+	var room := scene.current_room()
+	_ride_ship = null
+	_last_koi = -1
+	var chains: Array = []
+	var in_throw := false
+	var ship_from := Vector2i(-1, -1)
+	var ship_to := Vector2i(-1, -1)
+	for i in events.size():
+		var e: Dictionary = events[i]
+		match str(e["t"]):
+			"throw":
+				in_throw = true
+			"statue", "fill", "echo_lost", "jam":
+				in_throw = false
+			"ship_step":
+				if ship_from.x < 0:
+					ship_from = e["from"]
+				ship_to = e["to"]
+			"koi_move", "koi_turn":
+				_last_koi = i
+				var carried := str(e.get("carried", ""))
+				if e["t"] == "koi_move" and carried != "" and carried != "player":
+					room.hold_carry(e["from"] + Vector2i.UP, e["to"] + Vector2i.UP)
+			"frog":
+				if e["who"] != "obj" or in_throw:
+					continue
+				var kind := "b" if e["kind"] == "b" else "e"
+				if int(e["n"]) > 1 and not chains.is_empty() and chains[-1]["kind"] == kind:
+					(chains[-1]["jumps"] as Array).append(e)
+				else:
+					chains.append({"kind": kind, "jumps": [e]})
+	if ship_from.x >= 0:
+		_ride_ship = room.ship_ride(ship_from, ship_to)
+	room.koi_hold(_last_koi >= 0)
+	room.set_flings(chains)
+
+## Bewegt ein späteres Ereignis der Liste Inky noch (oder endet der Raum)?
+func _player_moves_after(events: Array, i: int) -> bool:
+	for j in range(i + 1, events.size()):
+		var e: Dictionary = events[j]
+		match str(e["t"]):
+			"fall", "teleport", "death", "win", "step", "step_up", "climb", "ship_step":
+				return true
+			"frog":
+				if e["who"] == "player":
+					return true
+			"koi_move":
+				if str(e["carried"]) == "player":
+					return true
+	return false
+
+## Der Frosch schleudert Inky: ducken, dann ein flacher Bogen über die zwei
+## Bogenzellen zur Zielzelle. Stirbt er in einer Bogenzelle, endet der Flug
+## dort. Gehört zur auslösenden Aktion wie ein Sturz.
+func _fling_player(events: Array, i: int) -> void:
+	var my_run := run_id
+	var e: Dictionary = events[i]
+	var path: Array = e["path"]
+	var cut := 1.0
+	var lands := true
+	for j in range(i + 1, events.size()):
+		var later: Dictionary = events[j]
+		var t := str(later["t"])
+		if t == "death":
+			for k in 2:
+				if later["at"] == path[k]:
+					cut = float(k + 1) / 3.0
+			lands = false
+			break
+		if t == "fall" or t == "teleport":
+			lands = false
+			break
+		if t == "frog" and later["who"] == "player":
+			break
+	scene.current_room().frog_spring(e["frog"])
+	scene.play_anim("jump")
+	var node := scene.player_node
+	var a := scene.cell_pos(e["from"])
+	var b := scene.cell_pos(e["to"])
+	var tw := tween()
+	tw.tween_interval(0.03)
+	tw.tween_method(func(t: float) -> void:
+		node.position = PaperArt.arc_point(a, b, t), 0.0, cut, PaperArt.FLING_TIME * cut)
+	await tw.finished
+	if my_run != run_id:
+		return
+	node.position = PaperArt.arc_point(a, b, cut)
+	if lands:
+		scene.play_anim("land")
+		_land_squash(1)
+		scene.fx.landing(e["to"], 1)
+
+## Eine Zelle Schiffsfahrt: Schiff und Inky gleiten gemeinsam weiter.
+func _ship_step(events: Array, i: int) -> void:
+	var my_run := run_id
+	var e: Dictionary = events[i]
+	var room := scene.current_room()
+	var dur := maxf(STEP_TIME_MIN, STEP_TIME - STEP_ACCEL * _streak)
+	scene.play_anim("idle")
+	var ship := _ride_ship
+	var tw := tween()
+	tw.tween_property(scene.player_node, "position", scene.cell_pos(e["player_to"]), dur)
+	if is_instance_valid(ship):
+		if not ObjectArt.reduced():
+			ship.rotation = 0.06 * float(e["dir"])   # der Bug hebt sich in der Fahrt
+		tw.parallel().tween_property(ship, "position", room.grid.cell_center(e["to"]), dur)
+	await tw.finished
+	if my_run != run_id:
+		return
+	_streak += 1
+	if i + 1 < events.size() and events[i + 1]["t"] == "ship_step":
+		return
+	# die Fahrt ist zu Ende: Das Schiff gehört wieder dem Raum
+	if is_instance_valid(ship):
+		ship.driven = false
+		ship.rotation = 0.0
+		ship.position = room.grid.cell_center(ship.cell)
+	_ride_ship = null
+
+## Der Koi schwimmt (oder dreht um) und trägt mit, was auf ihm steht. Läuft
+## nebenher; gewartet wird nur, wenn die Liste Inky danach noch bewegt (Sturz,
+## Tod, Ausgang), damit das am richtigen Ort geschieht.
+func _koi_event(events: Array, i: int) -> void:
+	var my_run := run_id
+	var e: Dictionary = events[i]
+	var room := scene.current_room()
+	room.koi_event(e, scene.state)
+	if i >= _last_koi:
+		room.koi_hold(false)
+	if e["t"] != "koi_move" or str(e["carried"]) != "player":
+		return
+	var target := scene.cell_pos(e["to"] + Vector2i.UP)
+	var tw := tween()
+	tw.tween_property(scene.player_node, "position", target, PaperArt.KOI_TIME) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if _player_moves_after(events, i):
+		await tw.finished
+		if my_run == run_id:
+			scene.player_node.position = target
+		return
+	_carry = tw
+	_carry_to = target
 
 ## Landung: kurz stauchen, zurückfedern. Tiefe Fälle stauchen stärker.
 ## Läuft nebenher und hält die nächste Aktion nicht auf.
@@ -397,6 +575,11 @@ func _throw(events: Array, index: int, owned: Dictionary) -> void:
 	for j in range(index + 1, events.size()):
 		var ev: Dictionary = events[j]
 		var t: String = ev["t"]
+		if t == "frog":
+			# Das Echo landet auf einem Frosch: Das Geschoss fliegt den Bogen.
+			fx.flings.append(ev)
+			owned[j] = true
+			continue
 		if t == "echo_fall":
 			fx.rest = ev["to"]
 			continue
@@ -416,6 +599,16 @@ func _throw(events: Array, index: int, owned: Dictionary) -> void:
 			break
 		owned[j] = true
 		break
+	if fx.outcome == "statue":
+		# Landet das Echo auf einem Koi, trägt er es in derselben Aktion weiter:
+		# Das Geschoss kommt dort an, wo das Echo danach steht.
+		for j in range(index + 1, events.size()):
+			var ev: Dictionary = events[j]
+			if ev["t"] == "koi_move" and (ev["carried"] == "s" or ev["carried"] == "w") \
+					and (ev["from"] as Vector2i) + Vector2i.UP == fx.rest:
+				fx.carry_to = (ev["to"] as Vector2i) + Vector2i.UP
+				room.move_echo_hold(fx.rest, fx.carry_to)
+				break
 	scene.effects.add_child(fx)
 	fx.windup(scene.play_once("throw", 0, _speed))
 	scene.fx.watch_shot(fx)
@@ -464,9 +657,16 @@ class ShotFx:
 	var fill_from := Vector2i.ZERO
 	var echo: EchoSprite         # das zerfließende Echo (Rückflug)
 	var catch_anim := true       # Rückflug endet mit `suck`
+	## Froschsprünge des Echos (frog-Ereignisse), in der Reihenfolge der Regeln.
+	var flings: Array = []
+	## Ein Koi trägt das gelandete Echo in derselben Aktion hierhin.
+	var carry_to := Vector2i(-1, -1)
 	var spr: AnimatedSprite2D
-	## 0 wartet (Ausholen / Zerfließen), 1 Bogen, 2 Fall
+	## 0 wartet (Ausholen / Zerfließen), 1 Bogen, 2 Fall, 3 Strecke danach
+	## (Froschbogen, Fall dazwischen, vom Koi getragen)
 	var phase := 0
+	var _legs: Array = []
+	var _leg: Dictionary = {}
 	## Wo das Geschoss erschienen ist (Tests).
 	var start_pos := Vector2.INF
 	var _a := Vector2.ZERO
@@ -520,16 +720,84 @@ class ShotFx:
 					2.0 * (1.0 - t) * (mid - _a) + 2.0 * t * (_b - mid))
 				spr.modulate.a = lerpf(_alpha0, 1.0, minf(t * 3.0, 1.0))
 				if _t >= 1.0:
-					if kind == "throw" and rest != entry:
+					if kind == "throw" and first_stop() != entry:
 						_begin_drop()
 					else:
-						_arrive(speed)
+						_next(speed)
 			2:
 				_t += delta * speed / _dur
 				var t2 := minf(_t, 1.0)
 				_place(_a.lerp(_b, t2 * t2), Vector2.DOWN)
 				if _t >= 1.0:
-					_arrive(speed)
+					_next(speed)
+			3:
+				_t += delta * speed / _dur
+				var t3 := minf(_t, 1.0)
+				var lift := float(_leg["lift"])
+				if lift > 0.0:
+					var tt := t3 * float(_leg["cut"])
+					_place(_a.lerp(_b, tt) + Vector2(0, -lift * 4.0 * tt * (1.0 - tt)),
+						(_b - _a) + Vector2(0, -lift * 4.0 * (1.0 - 2.0 * tt)))
+				elif bool(_leg.get("fall", false)):
+					_place(_a.lerp(_b, t3 * t3), Vector2.DOWN)
+				else:
+					_place(_a.lerp(_b, t3), _b - _a)
+				if _t >= 1.0:
+					_next(speed)
+
+	## Wo der Wurf zum ersten Mal liegen bleibt: auf dem ersten Frosch, sonst
+	## am Ende.
+	func first_stop() -> Vector2i:
+		return rest if flings.is_empty() else (flings[0]["from"] as Vector2i)
+
+	## Wo das Echo entsteht (nach einem Koi: dort, wohin er es getragen hat).
+	func spawn_cell() -> Vector2i:
+		return carry_to if carry_to.x >= 0 else rest
+
+	## Die Strecken nach dem ersten Liegenbleiben: je Froschsprung ein Bogen
+	## (der letzte endet in der Bogenzelle, wenn das Echo dort verloren geht),
+	## dazwischen und danach Fall, zuletzt die Zelle, die ein Koi es trägt.
+	func _build_legs() -> void:
+		_legs.clear()
+		var cur := first_stop()
+		for n in flings.size():
+			var f: Dictionary = flings[n]
+			var from: Vector2i = f["from"]
+			var to: Vector2i = f["to"]
+			if from != cur:
+				_legs.append({"b": _floor_point(from), "lift": 0.0, "cut": 1.0, "fall": true,
+					"dur": clampf(0.045 * float(from.y - cur.y), 0.04, 0.25)})
+			var cut := 1.0
+			if n == flings.size() - 1:
+				for k in 2:
+					if rest == (f["path"] as Array)[k]:
+						cut = float(k + 1) / 3.0
+			_legs.append({"b": _floor_point(to), "lift": PaperArt.FLING_LIFT, "cut": cut,
+				"dur": PaperArt.FLING_TIME * cut, "frog": f["frog"]})
+			cur = to
+			if cut < 1.0:
+				return
+		if not flings.is_empty() and rest != cur:
+			_legs.append({"b": room.cell_center(rest) if outcome == "fill" else _floor_point(rest),
+				"lift": 0.0, "cut": 1.0, "fall": true,
+				"dur": clampf(0.045 * float(rest.y - cur.y), 0.04, 0.25)})
+		if carry_to.x >= 0:
+			_legs.append({"b": _floor_point(carry_to), "lift": 0.0, "cut": 1.0,
+				"dur": PaperArt.KOI_TIME})
+
+	## Nächste Strecke, oder die Ankunft.
+	func _next(speed: float) -> void:
+		if _legs.is_empty():
+			_arrive(speed)
+			return
+		_leg = _legs.pop_front()
+		phase = 3
+		_t = 0.0
+		_a = position
+		_b = _leg["b"]
+		_dur = _leg["dur"]
+		if _leg.has("frog"):
+			room.frog_spring(_leg["frog"])
 
 	func _place(pos: Vector2, dir: Vector2) -> void:
 		position = pos
@@ -544,9 +812,11 @@ class ShotFx:
 		if _has_windup:
 			_alpha0 = scene.player_sprite.modulate.a
 		var dist := float(absi(entry.x - scene.state.player.x) + absi(entry.y - scene.state.player.y))
-		if rest != entry:
+		if kind == "throw" and (not flings.is_empty() or carry_to.x >= 0):
+			_build_legs()
+		if first_stop() != entry:
 			_b = room.cell_center(entry)
-		elif outcome == "fill":
+		elif outcome == "fill" and flings.is_empty():
 			_b = room.cell_center(entry)
 		else:
 			_b = _floor_point(entry)
@@ -575,8 +845,9 @@ class ShotFx:
 		phase = 2
 		_t = 0.0
 		_a = _b
-		_b = room.cell_center(rest) if outcome == "fill" else _floor_point(rest)
-		_dur = clampf(0.045 * float(rest.y - entry.y), 0.04, 0.25)
+		var stop := first_stop()
+		_b = room.cell_center(stop) if (outcome == "fill" and flings.is_empty()) else _floor_point(stop)
+		_dur = clampf(0.045 * float(stop.y - entry.y), 0.04, 0.25)
 
 	## Ziel des Rückflugs: Inkys Auffangpunkt, jedes Bild neu — er kann
 	## inzwischen weitergelaufen sein.
@@ -602,7 +873,7 @@ class ShotFx:
 		match outcome:
 			"statue":
 				SoundBank.event("statue")
-				room.spawn_echo(rest, scene.state if current else null, facing, boost)
+				room.spawn_echo(spawn_cell(), scene.state if current else null, facing, boost)
 				if current:
 					scene.sync_board()
 			"fill":
@@ -615,7 +886,8 @@ class ShotFx:
 ## lesbare Bewegung; danach setzt der Raum sofort zurück. Eigene Animation
 ## haben die Arten, die im Spiel vorkommen: Pfütze, Radiergummi, Dornen,
 ## Presse, Abgrund und Auflösen. Alles andere zeigt die allgemeine.
-const DEATH_OWN := ["puddle", "eraser", "spikes", "press", "abyss", "dissolve"]
+## Lauf A, A3: dazu "light", die Schere (Lichtfalle 'L').
+const DEATH_OWN := ["puddle", "eraser", "spikes", "press", "abyss", "dissolve", "light"]
 
 func _death(cause: String = "") -> void:
 	var my_run := run_id
@@ -660,6 +932,18 @@ func _death(cause: String = "") -> void:
 			tw.parallel().tween_property(node, "position:y", node.position.y + cs * 0.42, 0.06)
 			tw.tween_interval(0.16)
 			tw.tween_property(spr, "modulate:a", 0.0, 0.12)
+		"light":
+			# Von der Schere geschnitten: ein Ruck, Inky knickt in der Mitte
+			# ein, ein heller Schnitt geht quer durch, die Tinte spritzt nach
+			# beiden Seiten weg.
+			tw.tween_property(spr, "scale", Vector2(absf(base.x) * 1.2 * sx, absf(base.y) * 0.55), 0.05)
+			tw.tween_callback(func() -> void:
+				_slash(node.position + sunk, cs)
+				for side: float in [-1.0, 1.0]:
+					_burst(node.position + sunk + Vector2(side * cs * 0.18, 0), Skins.color(), 6, cs * 0.5, 0.28, 4.0))
+			tw.tween_property(spr, "modulate:a", 0.0, 0.08)
+			tw.parallel().tween_property(spr, "scale", Vector2(absf(base.x) * 1.5 * sx, absf(base.y) * 0.1), 0.08)
+			tw.tween_interval(0.16)
 		"abyss":
 			# Aus dem Raum gefallen: kleiner werden und nach unten verschwinden.
 			scene.play_anim("fall")
@@ -754,6 +1038,21 @@ func _ring(at: Vector2, col: Color, dur: float) -> void:
 	tw.tween_property(ring, "modulate:a", 0.0, dur)
 	tw.chain().tween_callback(ring.queue_free)
 
+## Der Schnitt der Schere: ein heller Strich quer durch Inky, der sich
+## öffnet und verblasst.
+func _slash(at: Vector2, cs: float) -> void:
+	var s := InkDot.new()
+	s.color = Color(0.97, 0.97, 0.95)
+	s.radius = cs * 0.2
+	s.slash = true
+	s.position = at
+	s.z_index = 26
+	scene.effects.add_child(s)
+	var tw := s.create_tween().set_parallel(true)
+	tw.tween_property(s, "scale", Vector2(2.6, 1.0), 0.12)
+	tw.tween_property(s, "modulate:a", 0.0, 0.2)
+	tw.chain().tween_callback(s.queue_free)
+
 func _cross(at: Vector2) -> void:
 	var x := InkDot.new()
 	x.color = PuzzleLevelScene.COLOR_DANGER
@@ -773,8 +1072,12 @@ class InkDot:
 	var radius := 3.0
 	var hollow := false
 	var cross := false
+	var slash := false
 	func _draw() -> void:
-		if cross:
+		if slash:
+			draw_line(Vector2(-radius, 0), Vector2(radius, 0), Color(0.1, 0.09, 0.08, 0.8), 6.0, true)
+			draw_line(Vector2(-radius, 0), Vector2(radius, 0), color, 3.0, true)
+		elif cross:
 			draw_line(Vector2(-radius, -radius), Vector2(radius, radius), color, 4.0, true)
 			draw_line(Vector2(radius, -radius), Vector2(-radius, radius), color, 4.0, true)
 		elif hollow:

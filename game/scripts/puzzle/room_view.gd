@@ -60,6 +60,23 @@ var _fill_hold: Dictionary = {}
 var _echo_facing: Dictionary = {}
 var _eater_nodes: Array = []
 var _objects: Node2D
+# Welt 3 und 4 (Lauf A, A3; Zeichnung und Zell-Klassen: PaperArt).
+var _folds: Dictionary = {}     # Vector2i -> PaperArt.FoldCell
+var _papers: Dictionary = {}    # Vector2i -> PaperArt.Cell (Frosch, Schere, Siegel, Pinselpunkt, Bambus)
+var stroke_layer: PaperArt.StrokeLayer
+var fan: PaperArt.Fan
+var _floaters: Node2D           # Schiffe und Koi: über dem Wasser, unter den Objekten
+var _ship_nodes: Dictionary = {}   # Vector2i -> PaperArt.ShipNode
+var _koi_nodes: Array[PaperArt.KoiNode] = []   # in der Reihenfolge von state.koi
+## Der Animator spielt die Koi-Ereignisse dieser Aktion noch: Bis dahin
+## bleiben die Koi stehen, wo sie gezeichnet sind.
+var _koi_wait := false
+## Was ein Koi in dieser Aktion noch trägt: Zielzelle -> Zelle, auf der das
+## Objekt bis zum Koi-Ereignis gezeichnet bleibt.
+var _carry_holds: Dictionary = {}
+## Froschsprünge von Objekten dieser Aktion (nicht die eines Wurfs): Der
+## Objekt-Abgleich fliegt sie als Bogen. [{"kind": "e"|"b", "jumps": [frog-Ereignisse]}]
+var _flings: Array = []
 var hint: GestureHint
 
 func setup(p_scene: PuzzleLevelScene, p_index: int, p_data: PuzzleLevelData,
@@ -83,6 +100,19 @@ func setup(p_scene: PuzzleLevelScene, p_index: int, p_data: PuzzleLevelData,
 		wind_layer.name = "Wind"
 		add_child(wind_layer)
 		wind_layer.setup(self)
+		if theme_res.look == 3:
+			_build_fan()
+	if data.has_brush:
+		stroke_layer = PaperArt.StrokeLayer.new()
+		stroke_layer.name = "Strokes"
+		stroke_layer.grid = grid
+		stroke_layer.data = data
+		stroke_layer.ink = theme_res.wall_ink
+		stroke_layer.set_process(false)
+		add_child(stroke_layer)
+	_floaters = Node2D.new()
+	_floaters.name = "Floaters"
+	add_child(_floaters)
 	board = Board.new()
 	board.scene = scene
 	board.room = self
@@ -170,8 +200,10 @@ func _build_elements() -> void:
 		for c in data.cols:
 			var cell := Vector2i(c, r)
 			var ch := data.at(cell)
-			if r == data.rows - 1 and ch != "#":
+			if r == data.rows - 1 and ch != "#" and not "()Y".contains(ch):
 				_add_abyss(holder, cell)
+			if _add_paper(holder, ch, cell):
+				continue
 			match ch:
 				"x":
 					_add_strip(holder, "radiergummi", cell)
@@ -225,6 +257,49 @@ func _build_elements() -> void:
 						point_cells.append(cell)
 						_add_strip(holder, "wurfpunkt", cell)
 	_build_runs(holder, run_cells)
+
+## Zellen der Welten 3 und 4 (PaperArt). Die Schere ist die Lichtfalle 'L' im
+## Origami-Stil, das Siegel die Presse 'z' im Tuschebild-Stil; in den anderen
+## Welten bleiben beide, wie sie waren (MechCell). Rückgabe: true = erledigt.
+func _add_paper(holder: Node2D, ch: String, cell: Vector2i) -> bool:
+	var node: PaperArt.Cell = null
+	match ch:
+		"U", "W":
+			node = PaperArt.FoldCell.new()
+		"(", ")":
+			node = PaperArt.FrogCell.new()
+		"e", "w", "n":
+			node = PaperArt.BrushCell.new()
+		"Y":
+			node = PaperArt.BambooCell.new()
+		"L":
+			if theme_res.look == 3:
+				node = PaperArt.ScissorCell.new()
+		"z":
+			if theme_res.look == 4:
+				node = PaperArt.SealCell.new()
+	if node == null:
+		return false
+	holder.add_child(node)
+	node.setup(ch, cell, grid.cell_top_left(cell), theme_res, data)
+	if node is PaperArt.FoldCell:
+		_folds[cell] = node
+	else:
+		_papers[cell] = node
+	return true
+
+## Der Fächer (Welt 3): am Raumrand auf der Seite, von der der Wind kommt, auf
+## halber Höhe, und er öffnet sich in den Raum.
+func _build_fan() -> void:
+	fan = PaperArt.Fan.new()
+	fan.name = "Fan"
+	fan.dir = signi(data.wind)
+	fan.ink = theme_res.wall_ink
+	var x := grid.origin.x + 7.0 if fan.dir > 0 \
+		else grid.origin.x + float(data.cols) * PuzzleGrid.CELL_SIZE - 7.0
+	fan.position = Vector2(x, grid.origin.y + float(data.rows) * PuzzleGrid.CELL_SIZE * 0.5)
+	fan.z_index = 4
+	add_child(fan)
 
 ## Der Erste als stumme Spur (Runde 5, E2): ab Welt 2, Level 4 liegt in
 ## jedem dritten Level ein dunkler, trockener Fleck in Helmform, in der
@@ -318,7 +393,8 @@ func _add_abyss(holder: Node2D, cell: Vector2i) -> void:
 	holder.add_child(mark)
 
 static func abyss_spikes(d: PuzzleLevelData, cell: Vector2i) -> bool:
-	return cell.y == d.rows - 1 and not "#~ax^".contains(d.at(cell))
+	# Frosch und Bambus-Spross sind fest wie Wand: Dort fällt niemand hinaus.
+	return cell.y == d.rows - 1 and not "#~ax^()Y".contains(d.at(cell))
 
 ## Ein Streifen in einer Zelle, der immer läuft (Startbild aus der Zelle).
 func _add_strip(holder: Node2D, strip: String, cell: Vector2i) -> StripSprite:
@@ -366,6 +442,13 @@ func refresh_elements(state: PuzzleState) -> void:
 		(_puddles[cell] as PuddleCell).set_filled(state.filled.has(cell))
 	for cell: Vector2i in _doors:
 		(_doors[cell] as DoorCell).set_solid(not _door_open(ps, cell), snap)
+	# Faltboden wie die Tür: nach dem Plattenstand, den man sieht.
+	for cell: Vector2i in _folds:
+		(_folds[cell] as PaperArt.FoldCell).refresh(ps, snap)
+	for cell: Vector2i in _papers:
+		(_papers[cell] as PaperArt.Cell).refresh(state, snap)
+	if stroke_layer != null:
+		stroke_layer.sync(state, ps, snap)
 	for cell: Vector2i in _mechs:
 		# Kaffeefleck und Licht merken ein Echo erst, wenn es angekommen ist.
 		var mech: MechCell = _mechs[cell]
@@ -403,6 +486,32 @@ func door_at(cell: Vector2i) -> DoorCell:
 func plate_at(cell: Vector2i) -> PlateCell:
 	return _plates.get(cell)
 
+func fold_at(cell: Vector2i) -> PaperArt.FoldCell:
+	return _folds.get(cell)
+
+## Frosch, Schere, Siegel, Pinselpunkt oder Bambus einer Zelle (null = keins).
+func paper_at(cell: Vector2i) -> PaperArt.Cell:
+	return _papers.get(cell)
+
+## Der Frosch auf `cell` duckt sich und federt (er schleudert gerade etwas).
+func frog_spring(cell: Vector2i) -> void:
+	var frog := _papers.get(cell) as PaperArt.FrogCell
+	if frog != null:
+		frog.spring()
+
+## Wo die Schiffe gezeichnet sind: Zelle -> Node.
+func ship_node(cell: Vector2i) -> PaperArt.ShipNode:
+	return _ship_nodes.get(cell)
+
+func ship_cells_shown() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for cell: Vector2i in _ship_nodes:
+		out.append(cell)
+	return out
+
+func koi_nodes() -> Array[PaperArt.KoiNode]:
+	return _koi_nodes
+
 ## Alle dynamischen Nodes sofort weg (Reset, Undo).
 func clear_objects() -> void:
 	for n: Node in _obj_nodes.values():
@@ -411,6 +520,12 @@ func clear_objects() -> void:
 	for n: Node in _eater_nodes:
 		n.queue_free()
 	_eater_nodes.clear()
+	for n: Node in _ship_nodes.values():
+		n.queue_free()
+	_ship_nodes.clear()
+	for n: Node in _koi_nodes:
+		n.queue_free()
+	_koi_nodes.clear()
 	release_holds()
 	_snap = true
 	_echo_facing.clear()
@@ -458,6 +573,13 @@ func echo_sprites() -> Array[EchoSprite]:
 func hold_echo(cell: Vector2i, action: int = 0) -> void:
 	_echo_holds[cell] = action
 
+## Das Echo eines laufenden Wurfs entsteht nicht auf `from`, sondern auf `to`
+## (ein Koi trägt es in derselben Aktion weiter).
+func move_echo_hold(from: Vector2i, to: Vector2i) -> void:
+	if _echo_holds.has(from):
+		_echo_holds[to] = _echo_holds[from]
+		_echo_holds.erase(from)
+
 func hold_fill(cell: Vector2i) -> void:
 	_fill_hold[cell] = true
 
@@ -474,6 +596,11 @@ func has_holds() -> bool:
 func release_holds() -> void:
 	_echo_holds.clear()
 	_fill_hold.clear()
+	_koi_wait = false
+	_carry_holds.clear()
+	_flings.clear()
+	for n: PaperArt.ShipNode in _ship_nodes.values():
+		n.driven = false
 
 ## Zustand für Platten und Türen: Solange ein Wurf DIESER Aktion noch fliegt,
 ## drückt sein Echo noch keine Platte — die Tür geht auf, wenn das Echo
@@ -554,6 +681,19 @@ func sync_objects(state: PuzzleState, animate: bool = true) -> void:
 		desired["b:%s" % cell] = [cell, "b"]
 	for cell: Vector2i in state.boulders:
 		desired["o:%s" % cell] = [cell, "o"]
+	# Was ein Koi in dieser Aktion noch trägt, bleibt bis zu seinem Ereignis
+	# stehen, wo es gezeichnet ist. `shown_at`: gezeichnete Zelle -> Zelle im
+	# Zustand.
+	var shown_at: Dictionary = {}
+	for dest: Vector2i in _carry_holds:
+		var src: Vector2i = _carry_holds[dest]
+		for kind: String in ["e", "b", "o"]:
+			var dk := "%s:%s" % [kind, dest]
+			var sk := "%s:%s" % [kind, src]
+			if desired.has(dk) and _obj_nodes.has(sk) and not desired.has(sk):
+				desired.erase(dk)
+				desired[sk] = [src, kind]
+				shown_at[src] = dest
 	if animate:
 		_move_objects(desired)
 	for key: String in _obj_nodes.keys():
@@ -592,13 +732,15 @@ func sync_objects(state: PuzzleState, animate: bool = true) -> void:
 		if en == null:
 			continue
 		var cell: Vector2i = en.get_meta("cell")
-		var is_wet := state.wet.has(cell)
+		var at: Vector2i = shown_at.get(cell, cell)
+		var is_wet := state.wet.has(at)
 		en.set_wet(is_wet, animate)
 		if is_wet:
-			en.set_drops(_drops_left(state, cell))
+			en.set_drops(_drops_left(state, at))
 		if not animate:
 			_stop_move(en)
 			en.position = grid.cell_center(cell)
+	_sync_floaters(state, animate)
 	# Ink Eater aus dem Zustand
 	while _eater_nodes.size() < state.eaters.size():
 		var en := _make_object_node("k")
@@ -617,6 +759,169 @@ func sync_objects(state: PuzzleState, animate: bool = true) -> void:
 			else:
 				node.position = target
 		node.scale.x = absf(node.scale.x) * float(e[1])
+
+# ---------------------------------------------------------------- Schiff, Koi
+
+## Schiffe und Koi nach dem Zustand. Ein Schiff, das fährt, führt der Animator
+## (`driven`); Koi, deren Ereignis noch kommt, bleiben stehen (`_koi_wait`).
+## Ohne `animate` steht alles sofort, wo der Zustand es nennt.
+func _sync_floaters(state: PuzzleState, animate: bool) -> void:
+	var missing: Array[Vector2i] = []
+	for cell: Vector2i in state.ships:
+		if not _ship_nodes.has(cell):
+			missing.append(cell)
+	for cell: Vector2i in _ship_nodes.keys():
+		if state.ships.has(cell):
+			continue
+		var ship: PaperArt.ShipNode = _ship_nodes[cell]
+		_ship_nodes.erase(cell)
+		var best := Vector2i(-1, -1)
+		for m in missing:
+			if m.y == cell.y and (best.x < 0 or absi(m.x - cell.x) < absi(best.x - cell.x)):
+				best = m
+		if best.x < 0:
+			ship.queue_free()
+			continue
+		missing.erase(best)
+		_ship_nodes[best] = ship
+		ship.cell = best
+		if animate and not ship.driven:
+			ship.stop()
+			ship.move = ship.create_tween()
+			ship.move.tween_property(ship, "position", grid.cell_center(best),
+				clampf(0.05 * float(absi(best.x - cell.x)), 0.05, 0.25))
+	for cell in missing:
+		var ship := PaperArt.ShipNode.new()
+		ship.cell = cell
+		ship.ink = theme_res.wall_ink
+		ship.position = grid.cell_center(cell)
+		_floaters.add_child(ship)
+		_ship_nodes[cell] = ship
+	if not animate:
+		for cell: Vector2i in _ship_nodes:
+			var ship: PaperArt.ShipNode = _ship_nodes[cell]
+			ship.stop()
+			ship.driven = false
+			ship.position = grid.cell_center(cell)
+	while _koi_nodes.size() < state.koi.size():
+		var k: Array = state.koi[_koi_nodes.size()]
+		var node := PaperArt.KoiNode.new()
+		node.ink = theme_res.wall_ink
+		node.position = grid.cell_center(k[0])
+		node.cell = k[0]
+		node.face(int(k[1]), true)
+		_floaters.add_child(node)
+		_koi_nodes.append(node)
+	while _koi_nodes.size() > state.koi.size():
+		(_koi_nodes.pop_back() as Node).queue_free()
+	if animate and _koi_wait:
+		return
+	for i in state.koi.size():
+		var k: Array = state.koi[i]
+		_koi_nodes[i].swim_to(grid.cell_center(k[0]), k[0], not animate)
+		_koi_nodes[i].face(int(k[1]), not animate)
+
+## Eine Schiffsfahrt beginnt: Das Schiff auf `from` gehört bis zum Ende der
+## Fahrt dem Animator und steht danach auf `to`. Rückgabe: sein Node.
+func ship_ride(from: Vector2i, to: Vector2i) -> PaperArt.ShipNode:
+	var ship: PaperArt.ShipNode = _ship_nodes.get(from)
+	if ship == null:
+		return null
+	_ship_nodes.erase(from)
+	_ship_nodes[to] = ship
+	ship.cell = to
+	ship.stop()
+	ship.driven = true
+	return ship
+
+## Die Koi-Ereignisse dieser Aktion spielt der Animator (`koi_event`).
+func koi_hold(on: bool) -> void:
+	_koi_wait = on
+
+## Ein Koi-Ereignis der Regeln: Der Koi schwimmt (koi_move) oder dreht nur um
+## (koi_turn). Was er trägt, wandert im selben Tempo mit.
+func koi_event(e: Dictionary, state: PuzzleState) -> void:
+	var from: Vector2i = e["from"] if e["t"] == "koi_move" else e["at"]
+	for node in _koi_nodes:
+		if node.cell != from:
+			continue
+		if e["t"] == "koi_move":
+			node.swim_to(grid.cell_center(e["to"]), e["to"], false)
+		node.face(int(e["dir"]), false)
+		break
+	if e["t"] != "koi_move":
+		return
+	var dest: Vector2i = e["to"] + Vector2i.UP
+	if not _carry_holds.has(dest):
+		return
+	var src: Vector2i = _carry_holds[dest]
+	_carry_holds.erase(dest)
+	for kind: String in ["e", "b", "o"]:
+		var sk := "%s:%s" % [kind, src]
+		var dk := "%s:%s" % [kind, dest]
+		if not _obj_nodes.has(sk) or _obj_nodes.has(dk):
+			continue
+		var n: Node2D = _obj_nodes[sk]
+		_obj_nodes.erase(sk)
+		_obj_nodes[dk] = n
+		n.set_meta("cell", dest)
+		if kind == "e":
+			_echo_facing[dest] = (n as EchoSprite).facing
+		_stop_move(n)
+		var tw := n.create_tween()
+		n.set_meta("move", tw)
+		tw.tween_property(n, "position", grid.cell_center(dest), PaperArt.KOI_TIME) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.finished.connect(func() -> void:
+			if is_instance_valid(n) and n.has_meta("move") and n.get_meta("move") == tw:
+				n.remove_meta("move"))
+	sync_objects(state)
+
+## Ein Koi trägt in dieser Aktion das Objekt von `src` nach `dest`. Nur wenn es
+## dort schon steht: Was erst in dieser Aktion ankommt (ein Wurf), entsteht
+## gleich am Ziel.
+func hold_carry(src: Vector2i, dest: Vector2i) -> void:
+	for kind: String in ["e", "b", "o"]:
+		if _obj_nodes.has("%s:%s" % [kind, src]):
+			_carry_holds[dest] = src
+			return
+
+## Froschsprünge von Objekten in dieser Aktion (siehe `_flings`).
+func set_flings(chains: Array) -> void:
+	_flings = chains
+
+func _take_fling(kind: String, dest: Vector2i) -> Array:
+	for i in _flings.size():
+		var chain: Dictionary = _flings[i]
+		var jumps: Array = chain["jumps"]
+		var last: Vector2i = jumps[jumps.size() - 1]["to"]
+		if chain["kind"] == kind and last.x == dest.x and dest.y >= last.y:
+			_flings.remove_at(i)
+			return jumps
+	return []
+
+## Ein Objekt fliegt seine Froschsprünge: zum ersten Frosch rutschen und
+## fallen, je Sprung ein flacher Bogen, danach fallen bis `dest`.
+func _fling_path(n: Node2D, tw: Tween, from: Vector2i, jumps: Array, dest: Vector2i) -> void:
+	var cur := from
+	for j: Dictionary in jumps:
+		var start: Vector2i = j["from"]
+		if start.x != cur.x:
+			tw.tween_property(n, "position:x", grid.cell_center(start).x, 0.05)
+		if start.y != cur.y:
+			tw.tween_property(n, "position:y", grid.cell_center(start).y,
+				clampf(0.05 * float(absi(start.y - cur.y)), 0.05, 0.25)) \
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_callback(frog_spring.bind(j["frog"]))
+		var a := grid.cell_center(start)
+		var b := grid.cell_center(j["to"])
+		tw.tween_method(func(t: float) -> void:
+			n.position = PaperArt.arc_point(a, b, t), 0.0, 1.0, PaperArt.FLING_TIME)
+		cur = j["to"]
+	if dest.y > cur.y:
+		tw.tween_property(n, "position:y", grid.cell_center(dest).y,
+			clampf(0.05 * float(dest.y - cur.y), 0.06, 0.28)) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 func _stop_move(n: Node2D) -> void:
 	if n.has_meta("move"):
@@ -672,6 +977,14 @@ func _move_objects(desired: Dictionary) -> void:
 		n.set_meta("move", tw)
 		var dx := absi(dest.x - from.x)
 		var dy := dest.y - from.y
+		var lands := dy > 0
+		var jumps := _take_fling(kind, dest)
+		if not jumps.is_empty():
+			# vom Frosch geschleudert: Bogen statt Rutschen
+			_fling_path(n, tw, from, jumps, dest)
+			dx = 0
+			dy = 0
+			lands = true
 		if kind == "o" and dx > 0:
 			_roll(n, from.x, dest.x)
 		if dx > 0:
@@ -681,7 +994,7 @@ func _move_objects(desired: Dictionary) -> void:
 		elif dy < 0:
 			tw.tween_property(n, "position:y", grid.cell_center(dest).y, clampf(0.05 * float(-dy), 0.05, 0.2))
 		tw.tween_property(n, "position", grid.cell_center(dest), 0.0)
-		if dy > 0 and kind != "e" and scene != null and scene.fx != null:
+		if lands and kind != "e" and scene != null and scene.fx != null:
 			tw.tween_callback(scene.fx.dust.bind(cell_center(dest)))   # Block, Brocken setzt auf
 		# Der Tween endet und ist dann weg: Ein stehendes Echo hat keinen.
 		tw.finished.connect(func() -> void:
@@ -959,6 +1272,9 @@ class Board:
 	## {"valid", "mark" (gerahmte Zelle), "line_to", "outcome"}. Bei Wind zählt
 	## nur die Zelle, in der das Echo landet (Korrektur C5): Rahmen, Ring und
 	## Linie liegen dort, die Zelle unter dem Finger bleibt unmarkiert.
+	## Dasselbe nach Froschsprüngen (Lauf A, A3): Rahmen und Ring liegen auf der
+	## Endzelle. Die Linie endet dort, wo der Wurf ankommt, von da an zeigt
+	## "path" (Feldkoordinaten) blass den Weg über die Frösche.
 	func preview() -> Dictionary:
 		var gesture := scene.gesture
 		if gesture.finger == -1 or gesture.intent == "" or not gesture.dragged \
@@ -973,7 +1289,36 @@ class Board:
 			if room.data.wind != 0:
 				out["mark"] = out["outcome"]["cell"]
 				out["line_to"] = room.grid.cell_center(out["mark"])
+			var flings: Array = out["outcome"].get("flings", [])
+			if not flings.is_empty():
+				var entry: Vector2i = out["outcome"].get("entry", target)
+				out["mark"] = out["outcome"]["cell"]
+				out["line_to"] = room.grid.cell_center(entry)
+				out["path"] = fling_path(entry, flings, out["outcome"]["cell"])
 		return out
+
+	## Der Weg eines Echos über die Frösche als Linienzug: fallen bis auf den
+	## Frosch, je Sprung ein Bogen, am Ende fallen bis zur Endzelle.
+	func fling_path(entry: Vector2i, flings: Array, final_cell: Vector2i) -> PackedVector2Array:
+		var g := room.grid
+		var pts := PackedVector2Array([g.cell_center(entry)])
+		for n in flings.size():
+			var f: Dictionary = flings[n]
+			var a := g.cell_center(f["from"])
+			var b := g.cell_center(f["to"])
+			pts.append(a)
+			var cut := 1.0
+			for k in 2:
+				if final_cell == (f["path"] as Array)[k] and n == flings.size() - 1:
+					cut = float(k + 1) / 3.0   # geht im Bogen verloren
+			var steps := 12
+			for i in range(1, steps + 1):
+				var t := cut * float(i) / float(steps)
+				pts.append(PaperArt.arc_point(a, b, t))
+			if cut < 1.0:
+				return pts
+		pts.append(g.cell_center(final_cell))
+		return pts
 
 	func _draw() -> void:
 		var g := room.grid
@@ -991,6 +1336,15 @@ class Board:
 			var color := PuzzleLevelScene.COLOR_ACCENT if valid else PuzzleLevelScene.COLOR_DANGER
 			var start := g.cell_center(gesture.source)
 			draw_line(start, shown["line_to"], Color(color, 0.75), 4, true)
+			if shown.has("path"):
+				var path: PackedVector2Array = shown["path"]
+				draw_polyline(path, Color(color, 0.42), 3.0, true)
+			if valid and gesture.intent == "throw" and (shown["outcome"] as Dictionary).has("stroke"):
+				# Pinselpunkt: der Strich, der entstehen würde (nass: blasser,
+				# er kommt erst beim Trocknen)
+				var oc: Dictionary = shown["outcome"]
+				PaperArt.stroke_preview(self, g, oc["stroke"], room.data.at(oc["cell"]) == "n",
+					bool(oc.get("stroke_wet", false)), color)
 			if g.in_bounds(target):
 				draw_rect(g.cell_rect(target).grow(-5), color, false, 4)
 				if not valid:

@@ -4,3 +4,5 @@
 test_elements_01 | Jedes Element einzeln, als Lauf und neben einer Wand.
 test_elements_02 | Elemente, die einen Zustand zeigen.
 test_elements_03 | Reserve.
+test_elements_04 | Welt 3: Faltboden, Frosch, Schere, Seidenpapier, Schiff, Fächer.
+test_elements_05 | Welt 4: Laterne, Siegel, Pinselpunkte, Koi, Bambus.

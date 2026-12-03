@@ -36,8 +36,23 @@ static func has(id: String) -> bool:
 	_load()
 	return _by_id.has(id)
 
+## In welcher Welt gerade gespielt wird (0 = keine, z. B. im Notizen-
+## Bildschirm). Die Level-Szene setzt es beim Laden und nimmt es beim
+## Verlassen zurück.
+static var world := 0
+
+## Alte Mechaniken heißen in Welt 3 und 4 anders (PLAN 5.4): Die Karte behält
+## ihre id und ihren Text, nur der Titel folgt der Einkleidung.
+const WORLD_TITLES := {
+	3: {"papier": "Seidenpapier", "wind": "Fächer", "wind_rechts": "Fächer", "wind_links": "Fächer"},
+	4: {"nass": "Frische Tusche", "lampe": "Papierlaterne", "presse": "Siegel"},
+}
+
 static func title(id: String) -> String:
 	_load()
+	var named: Dictionary = WORLD_TITLES.get(world, {})
+	if named.has(id):
+		return str(named[id])
 	return str((_by_id.get(id, {}) as Dictionary).get("title", id))
 
 static func text(id: String) -> String:
@@ -195,5 +210,84 @@ static func draw_symbol(ci: CanvasItem, id: String, c: Vector2, s: float,
 			ci.draw_rect(Rect2(c + Vector2(-h * 0.45, -h * 0.35), Vector2(h * 0.9, h * 0.9)), Color(ink, 0.45))
 			ci.draw_rect(Rect2(c + Vector2(-h * 0.45, -h * 0.35), Vector2(h * 0.9, h * 0.9)), ink, false, w * 0.8)
 			PuzzleLevelScene.draw_drop(ci, c + Vector2(0, -h * 0.75), h * 0.28, accent, true)
+		# Welt 3 (Origami) und Welt 4 (Tuschebild), Lauf A, A3
+		"faltboden":
+			# links weggefaltet (gestrichelt), rechts aufgefaltet (Fläche mit Knick)
+			var a := Rect2(c + Vector2(-h, -h * 0.45), Vector2(h * 0.85, h * 0.9))
+			var qa := [a.position, Vector2(a.end.x, a.position.y), a.end, Vector2(a.position.x, a.end.y)]
+			for i in 4:
+				ci.draw_dashed_line(qa[i], qa[(i + 1) % 4], accent, w * 0.8, h * 0.22, true)
+			var b := Rect2(c + Vector2(h * 0.15, -h * 0.45), Vector2(h * 0.85, h * 0.9))
+			ci.draw_rect(b, Color(accent, 0.55))
+			ci.draw_rect(b, ink, false, w * 0.8)
+			ci.draw_line(Vector2(b.position.x, c.y), Vector2(b.end.x, c.y), Color(1, 1, 1, 0.9), w * 0.7, true)
+		"schiff", "schiff_stopp":
+			var shift := Vector2(-h * 0.25, 0) if id == "schiff_stopp" else Vector2.ZERO
+			var hull := PackedVector2Array([c + shift + Vector2(-h * 0.8, -h * 0.05),
+				c + shift + Vector2(h * 0.8, -h * 0.05), c + shift + Vector2(h * 0.45, h * 0.55),
+				c + shift + Vector2(-h * 0.45, h * 0.55), c + shift + Vector2(-h * 0.8, -h * 0.05)])
+			ci.draw_polyline(hull, ink, w, true)
+			ci.draw_polyline(PackedVector2Array([c + shift + Vector2(-h * 0.35, -h * 0.05),
+				c + shift + Vector2(0, -h * 0.8), c + shift + Vector2(h * 0.35, -h * 0.05)]), ink, w, true)
+			ci.draw_line(c + Vector2(-h, h * 0.75), c + Vector2(h, h * 0.75), accent, w, true)
+			if id == "schiff_stopp":
+				ci.draw_rect(Rect2(c + Vector2(h * 0.55, h * 0.3), Vector2(h * 0.5, h * 0.6)), ink)
+		"frosch", "frosch_wurf":
+			# der Frosch als Keil unten links, darüber der Bogen des Sprungs
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-h, h * 0.85),
+				c + Vector2(-h * 0.75, h * 0.2), c + Vector2(-h * 0.2, h * 0.45), c + Vector2(-h * 0.3, h * 0.85)]),
+				Color(0.45, 0.72, 0.62))
+			ci.draw_arc(c + Vector2(h * 0.15, h * 0.2), h * 0.75, PI * 1.05, PI * 1.95, 14, accent, w, true)
+			ci.draw_polyline(PackedVector2Array([c + Vector2(h * 0.55, -h * 0.15),
+				c + Vector2(h * 0.88, h * 0.1), c + Vector2(h * 1.05, -h * 0.3)]), accent, w, true)
+			if id == "frosch_wurf":
+				ci.draw_circle(c + Vector2(-h * 0.6, -h * 0.05), h * 0.2, ink)
+				ci.draw_arc(c + Vector2(h * 0.85, h * 0.6), h * 0.2, 0.0, TAU, 14, accent, w * 0.8, true)
+			else:
+				ci.draw_line(c + Vector2(-h, h * 0.9), c + Vector2(h, h * 0.9), ink, w * 0.7, true)
+		"schere":
+			ci.draw_line(c + Vector2(-h * 0.2, -h * 0.55), c + Vector2(h * 0.7, h * 0.85), ink, w * 1.2, true)
+			ci.draw_line(c + Vector2(h * 0.2, -h * 0.55), c + Vector2(-h * 0.7, h * 0.85), ink, w * 1.2, true)
+			for side: float in [-1.0, 1.0]:
+				ci.draw_arc(c + Vector2(side * h * 0.42, -h * 0.72), h * 0.24, 0.0, TAU, 14, danger, w, true)
+		"pinsel", "pinsel_hoch", "pinsel_weg", "pinsel_nass":
+			var up := id == "pinsel_hoch"
+			var at := c + (Vector2(0, h * 0.7) if up else Vector2(-h * 0.75, 0))
+			ci.draw_arc(at, h * 0.22, 0.0, TAU, 14, ink, w * 0.9, true)
+			if up:
+				for x: float in [-0.22, 0.22]:
+					ci.draw_line(c + Vector2(h * x, h * 0.35), c + Vector2(h * x, -h), ink, w, true)
+				for i in 3:
+					var y := h * (0.15 - 0.45 * float(i))
+					ci.draw_line(c + Vector2(-h * 0.3, y), c + Vector2(h * 0.3, y), ink, w * 0.8, true)
+			elif id == "pinsel":
+				ci.draw_line(c + Vector2(-h * 0.4, 0), c + Vector2(h, 0), ink, w * 2.6, true)
+			elif id == "pinsel_weg":
+				ci.draw_dashed_line(c + Vector2(-h * 0.4, 0), c + Vector2(h, 0), Color(ink, 0.5), w * 2.2, h * 0.3, true)
+				ci.draw_polyline(PackedVector2Array([c + Vector2(-h * 0.4, -h * 0.8),
+					c + Vector2(-h * 0.8, -h * 0.5), c + Vector2(-h * 0.4, -h * 0.2)]), accent, w, true)
+				ci.draw_line(c + Vector2(-h * 0.8, -h * 0.5), c + Vector2(h * 0.2, -h * 0.5), accent, w, true)
+			else:
+				ci.draw_dashed_line(c + Vector2(-h * 0.4, 0), c + Vector2(h, 0), Color(ink, 0.5), w * 1.4, h * 0.3, true)
+				PuzzleLevelScene.draw_drop(ci, c + Vector2(-h * 0.75, -h * 0.65), h * 0.3, accent, true)
+		"koi":
+			var body := PackedVector2Array()
+			for i in 17:
+				var ang := TAU * float(i) / 16.0
+				body.append(c + Vector2(h * 0.15 + cos(ang) * h * 0.6, sin(ang) * h * 0.32))
+			ci.draw_polyline(body, ink, w, true)
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-h * 0.45, 0),
+				c + Vector2(-h, -h * 0.4), c + Vector2(-h, h * 0.4)]), ink)
+			ci.draw_circle(c + Vector2(h * 0.45, -h * 0.08), h * 0.08, ink)
+			ci.draw_line(c + Vector2(-h, h * 0.7), c + Vector2(h, h * 0.7), accent, w, true)
+			ci.draw_polyline(PackedVector2Array([c + Vector2(h * 0.55, -h * 0.9),
+				c + Vector2(h * 0.9, -h * 0.65), c + Vector2(h * 0.55, -h * 0.4)]), accent, w, true)
+		"bambus":
+			for x: float in [-0.25, 0.25]:
+				ci.draw_line(c + Vector2(h * x, h), c + Vector2(h * x, -h * 0.35), ink, w, true)
+			for y: float in [0.95, 0.3, -0.35]:
+				ci.draw_line(c + Vector2(-h * 0.38, h * y), c + Vector2(h * 0.38, h * y), ink, w, true)
+			ci.draw_polyline(PackedVector2Array([c + Vector2(-h * 0.3, -h * 0.6),
+				c + Vector2(0, -h * 0.95), c + Vector2(h * 0.3, -h * 0.6)]), accent, w, true)
 		_:
 			ci.draw_arc(c, h * 0.6, 0.0, TAU, 20, ink, w, true)

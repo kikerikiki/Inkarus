@@ -133,8 +133,36 @@ func _run() -> void:
 
 	# Eigene Animation für jede Art, die im Spiel vorkommen kann.
 	var own: Array = load("res://scripts/puzzle/level_animator.gd").DEATH_OWN
-	for cause in ["puddle", "eraser", "spikes", "press", "abyss", "dissolve"]:
+	for cause in ["puddle", "eraser", "spikes", "press", "abyss", "dissolve", "light"]:
 		check(own.has(cause), "eigene Animation für '%s'" % cause)
+
+	# Lauf A, A3: die Schere. Sie ist die Lichtfalle 'L' in der Einkleidung von
+	# Welt 3 und hat ihre eigene Todes-Animation ("light").
+	var level_cls: GDScript = load("res://scripts/puzzle/puzzle_level.gd")
+	level_cls.theme_override_world = 3
+	await load_room("schere", "########\n#S..L.E#\n########", 1)
+	var schere: Node = scene.current_room().paper_at(Vector2i(4, 1))
+	check(schere != null and schere.has_method("is_open_shown") and schere.is_open_shown(),
+		"schere: in Welt 3 steht auf 'L' die Schere, offen")
+	var schere_start: String = scene.state.key()
+	scene.anim.last_death = ""
+	await tap(Vector2i(2, 1))
+	await idle()
+	check(not schere.is_open_shown(), "schere: nach einer Aktion ist sie zu")
+	await tap(Vector2i(3, 1))
+	await idle()
+	var schere_before: String = scene.state.key()
+	check(schere.is_open_shown(), "schere: wieder offen, der nächste Schnitt steht bevor")
+	await tap(Vector2i(4, 1))
+	await idle()
+	check(scene.anim.last_death == "light", "schere: Todesart 'light' gespielt (war '%s')" % scene.anim.last_death)
+	check(scene.state.key() == schere_start and not scene.state.dead, "schere: Raum beginnt neu")
+	check(scene.player_node.visible and scene.player_sprite.modulate.a > 0.2
+		and is_equal_approx(absf(scene.player_sprite.scale.y), absf(scene.player_scale.y)),
+		"schere: Inky steht wieder ganz da")
+	await key(KEY_Z)
+	check(scene.state.key() == schere_before, "schere: Undo stellt den Zustand vor dem Tod wieder her")
+	level_cls.theme_override_world = 0
 
 	# Wegsuche: ein Tipp auf eine sichere Zelle führt nie durch Tödliches.
 	await load_room("weg", "######\n#S..E#\n###~##\n######", 1)

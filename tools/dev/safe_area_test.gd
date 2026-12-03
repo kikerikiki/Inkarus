@@ -260,6 +260,9 @@ func _moving() -> void:
 	where = "spät gemeldet"
 	safe_cls.stop_simulation()
 	root.size = Vector2i(393, 852)
+	# Die Karte von Welt 1: Sie ist länger als der Schirm. Eine Welt im Bau mit
+	# drei Leveln (Lauf A: Pilot) passt ganz auf den Schirm und wächst nicht.
+	gs.map_pos = {"world": 1}
 	await go("res://scenes/ui/world_map.tscn")
 	var map: Node = current_scene
 	var before: float = rect_of(map.worlds_button).position.y

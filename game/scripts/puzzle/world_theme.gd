@@ -28,6 +28,10 @@ extends Resource
 @export var field_sheet: Color = Color(1, 1, 1, 0)
 ## Die Levelkarte liegt als Blatt auf dem (dunklen) Hintergrund.
 @export var map_sheet: bool = false
+## Einkleidung der Mechaniken (Lauf A, A3): 3 = Origami (die Lichtfalle ist
+## die Schere, am Raumrand steht bei Wind der Fächer), 4 = Tuschebild (die
+## Presse ist das Siegel, die Lampe die Papierlaterne), 0 = wie bisher.
+@export var look: int = 0
 
 @export_group("Wandstil")
 @export var wall_ink: Color = Color(0.10, 0.09, 0.08)

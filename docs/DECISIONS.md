@@ -721,3 +721,48 @@ keine stille Änderung.
   gesetzt. Kartenlänge jetzt höchstens zwölf Wörter.
 - **D1 bleibt:** Die Schere (`L`, Todesart „light“) darf in keinem Raum
   stehen, bis A3 ihr die Todes-Animation gibt.
+
+## Lauf A, A3: Darstellung der neuen Mechaniken als Platzhalter
+
+Alle neuen Zellen sind im Code gezeichnet (`paper_art.gd`, eine Zeichenfunktion
+je Mechanik), bis das Grafikpaket kommt. Was gezeichnet ist und was das Paket
+bringen muss: `docs/ART_INVENTORY.md`, Abschnitt A3. Geprüft durch
+`tools/dev/new_view_test.gd`. Regeln und Solver sind unberührt. Wo der Auftrag
+etwas offen ließ, gilt das Folgende.
+
+- **Welche Einkleidung gilt, sagt das Welt-Thema** (`WorldTheme.look`: 3 oder
+  4). Die Schere ist die Lichtfalle `L` nur in Welt 3, das Siegel die Presse
+  `z` nur in Welt 4, die Papierlaterne die Lampe `l` nur in Welt 4. In den
+  anderen Welten bleiben alle drei, wie sie waren.
+- **Die Todesart „light“ hat ihre eigene Animation** (geschnitten) und steht
+  in `DEATH_OWN`: `check_rooms` D1 lässt `L` jetzt zu. Sie gilt für jede
+  Lichtfalle, auch außerhalb von Welt 3.
+- **Die offene Schere ist rot schraffiert wie die offene Presse.** Offen heißt
+  bei beiden: Die nächste Aktion schlägt zu (`takt_strikes_next`). Der
+  Kartentext „Offen ist sie harmlos“ passt dazu nicht (Befund aus A2, Frage an
+  die Regie): Wer bei offener Schere hineingeht, wird mit diesem Schritt
+  geschnitten.
+- **Standflächen fast bündig:** Schiff, Koi und Frosch tragen 4, 5 und 6 px
+  unter der Zelloberkante (im 72er-Raster), Inky wird dort um genau so viel
+  tiefer gezeichnet (`support_drop`). Bewusst klein gehalten, weil Echo und
+  Block auf ihnen NICHT tiefer gezeichnet werden (das werden sie nirgends).
+- **Nichts wird langsamer.** Froschflug und Schiffsfahrt gehören zur
+  auslösenden Aktion wie ein Sturz (Flug 0,2 s, Fahrt wie Schritte). Alles
+  andere läuft nebenher: Klappen, Strich aufziehen, Bambus, Koi. Trägt der Koi
+  Inky, läuft auch das nebenher (0,12 s); gewartet wird nur, wenn Inky danach
+  in derselben Aktion noch fällt, stirbt oder den Raum verlässt.
+- **Was der Zustand schon weiß, zeigt der Raum erst, wenn es sichtbar so weit
+  ist:** Faltboden und Strich folgen dem Echo erst, wenn das Geschoss
+  angekommen ist (wie Platte und Tür); die Koi schwimmen bei ihrem Ereignis,
+  mit dem, was sie tragen; ein Echo, das auf einen Koi geworfen wird, kommt
+  gleich dort an, wohin er es in derselben Aktion trägt.
+- **Wurfvorschau:** Rahmen und Ring liegen auf der Endzelle (wie bei Wind).
+  Nach Froschsprüngen endet die Wurflinie auf dem Frosch, der Bogen ist blass
+  angedeutet. Am Pinselpunkt zeigt sie die Zellen des Strichs, im nassen Raum
+  blasser und gestrichelt.
+- **Erklärkarten:** `papier`, `wind`, `nass`, `lampe`, `presse` tragen in Welt
+  3 und 4 den Titel der Einkleidung (Seidenpapier, Fächer, Frische Tusche,
+  Papierlaterne, Siegel). Text und Zeichnung bleiben; eigene Zeichnungen je
+  Welt gehören ins Grafikpaket.
+- **Der Fächer** steht in Welt 3 auf der Wand am Raumrand, auf der Seite, von
+  der der Wind kommt, auf halber Raumhöhe. Die Windstriche bleiben.
