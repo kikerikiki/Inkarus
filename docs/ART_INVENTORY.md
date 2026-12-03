@@ -296,3 +296,24 @@ Echo-Sockel, Helm-Fleck des Ersten. Weiter als Sprite aus früheren Runden:
 Radiergummi, Druckplatte, Ausgang, Block, Brocken, Riss, Zettel, Tintenfass,
 Inky und seine Echos. Bilder aller Elemente in allen drei Welt-Stilen:
 `docs/ELEMENT_SHEET.md`.
+
+## Origami und Tuschebild, Lauf A, A1: Platzhalter für Welt 3 und 4
+
+Alles hier ist im Code gezeichnet oder aus vorhandenen Bildern eingefärbt.
+Keine neue Bilddatei. Kiki liefert die Grafiken später als Paket; die Spalte
+„Ersetzt durch“ nennt, was das Paket dann bringen muss.
+
+| Platzhalter | Zustände | Bilder im Paket | Wo im Code | Ersetzt durch |
+|---|---|---|---|---|
+| Weltkartenbild Welt 3 „Origami“: gefalteter Kranich (Mint, Flieder, Petrol) auf einem cremefarbenen Faltblatt mit Knicklinien | offen (farbig), gesperrt oder nicht gebaut (grau) | 1 | `world_map.gd`, `WorldPlaceholder._draw_crane` | `textures/map/welt_3.png` (900x900 wie Welt 1 und 2). Sobald die Datei da ist, nimmt die Karte sie von selbst; ihre gemessene Bildmitte gehört in `OverviewCanvas.PICTURE_CENTER`. |
+| Weltkartenbild Welt 4 „Tuschebild“: Pinselkreis auf einer Hängerolle aus Reispapier, rotes Siegel | offen, gesperrt oder nicht gebaut (grau) | 1 | `world_map.gd`, `WorldPlaceholder._draw_brush_circle` | `textures/map/welt_4.png` |
+| Hintergrund Welt 3 (Level und Levelkarte): Fläche in Mint, das Spielfeld als cremefarbenes Blatt | einer | 3 Ebenen (hinten, Mitte, vorn) | `themes/world_3.tres` (`background_modulate`, `field_sheet`) | `textures/worlds/w3_1_hinten.jpg`, `w3_2_mitte.png`, `w3_3_vorne.png` (gefaltete Berge, hängende Kraniche) |
+| Wände Welt 3: fliederfarbene Papierblöcke mit harter, gerader Kante in Petrol | einer | 1 Kachel | `themes/world_3.tres` (Kachel `walls/w1_schraffur_voll.png`, eingefärbt über `wall_fill_modulate`) | `textures/walls/w3_faltpapier_voll.png` |
+| Hintergrund Welt 4: Fläche in Reispapier-Weiß, das Spielfeld als helleres Blatt | einer | 3 Ebenen | `themes/world_4.tres` | `textures/worlds/w4_1_hinten.jpg`, `w4_2_mitte.png`, `w4_3_vorne.png` (Berge im Nebel, Bambus, Teich) |
+| Wände Welt 4: fast schwarze Flächen mit breitem, unruhigem Tuscherand | einer | 1 Kachel | `themes/world_4.tres` (dieselbe Kachel, dunkel eingefärbt, `wall_line_width` 7, `wall_wobble` 2.6) | `textures/walls/w4_pinsel_voll.png` |
+| Boss-Ebene Welt 3 und Welt 4 | keine (kein Platzhalter: `boss_layer` ist leer) | je 1 | `themes/world_3.tres`, `world_4.tres` | `textures/worlds/boss_w3_*.png`, `boss_w4_lampe.png` (die Lampe der geparkten Welt liegt in `levels/_parked/schreibtisch/theme/`) |
+| Abschluss- und Bonusknoten der Levelkarte von Welt 4 | wie Welt 1 | je 1 | `world_map.gd`, `special_form` (nimmt das Bild von Welt 1) | `textures/map/knoten_boss_4.png`, `knoten_bonus_4.png` |
+
+Raumwechsel: Welt 3 und 4 nutzen vorerst den Tintenwisch von Welt 1 (kein
+eigenes Bild). Geparkt und nicht mehr im Spiel: die Bilder der Welt
+„Schreibtisch“ (`levels/_parked/schreibtisch/theme/`).

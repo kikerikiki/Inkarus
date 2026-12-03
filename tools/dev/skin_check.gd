@@ -43,7 +43,7 @@ func _run() -> void:
 	var cls: GDScript = load("res://scripts/puzzle/puzzle_level.gd")
 	var skins: GDScript = load("res://scripts/universally/skins.gd")
 	print("Skin        Welt  voll  blass  nass  grau  Urteil")
-	for world in [1, 2, 3]:
+	for world in range(1, load("res://scripts/puzzle/level_catalog.gd").WORLD_COUNT + 1):
 		var sheet: Image = null
 		var col := 0
 		for skin: Dictionary in skins.all():

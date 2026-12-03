@@ -76,7 +76,7 @@ func _run() -> void:
 		await level(level_path(n), 0, 0, true)
 		await snap("karte_%s" % n)
 	var skins: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/skins.json"))["skins"]
-	# Nur fürs Bild: alle Skins frei (für zwei reichen selbst 117 Sterne nicht).
+	# Nur fürs Bild: alle Skins frei (die letzten Stile brauchen 130 und 150 Sterne).
 	var skins_cls: GDScript = load("res://scripts/universally/skins.gd")
 	for s: Dictionary in skins_cls.all():
 		s["stars"] = 0

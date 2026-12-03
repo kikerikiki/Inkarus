@@ -180,7 +180,7 @@ func level_name() -> String:
 
 func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 	if theme_override_world > 0:
-		theme_res = load("res://themes/world_%d.tres" % theme_override_world) as WorldTheme
+		theme_res = WorldTheme.for_level("w%02d_01" % theme_override_world)
 	else:
 		theme_res = WorldTheme.for_level(manifest.id)
 	_build_background()

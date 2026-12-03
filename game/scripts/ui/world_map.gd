@@ -4,8 +4,8 @@ extends Control
 ## Die Karte: ein Ort, kein Menü. Zwei Ansichten in einer Szene:
 ##   Levelkarte — ein gewundener Tuschepfad durch die Landschaft der Welt,
 ##     ein Knoten pro Level mit drei Sternen, Inky läuft den Pfad entlang.
-##   Weltkarte  — alle Welten als zusammenhängende Karte; gesperrte blass mit
-##     ihrer Bedingung.
+##   Weltkarte  — alle vier Welten als zusammenhängende Karte; gesperrte blass
+##     mit ihrer Bedingung, noch nicht gebaute mit „noch nicht gebaut“.
 ## Bilder aus textures/map/ (Welten, Knoten, Pfadpunkte), Sterne aus
 ## textures/effects/.
 ## Von hier erreichbar: Skins, Notizen, Einstellungen.
@@ -132,6 +132,11 @@ static func dot_tex(i: int) -> Texture2D:
 ## Klecksform eines Levels: fest, in allen Zuständen dieselbe.
 static func node_form(world: int, level: int) -> int:
 	return (world * 5 + level * 7) % 6 + 1
+
+## Bild des Abschluss- und des Bonusknotens: eines je Welt. Es gibt drei;
+## Welt 4 nimmt bis zum Grafikpaket das von Welt 1.
+static func special_form(world: int) -> int:
+	return posmod(world - 1, 3) + 1
 
 ## Feste leichte Drehung in Grad, -12 bis 12.
 static func node_turn(world: int, level: int) -> float:
@@ -924,12 +929,12 @@ class MapCanvas:
 		match kind:
 			"boss":
 				file = "knoten_boss"
-				form = world
+				form = WorldMap.special_form(world)
 				px = NODE_PX_BOSS
 				tint.a = 1.0 if open else 0.4
 			"bonus":
 				file = "knoten_bonus"
-				form = world
+				form = WorldMap.special_form(world)
 				px = NODE_PX_BONUS
 			_:
 				if open:
@@ -989,17 +994,66 @@ class OverviewCanvas:
 	var _press := Vector2.ZERO
 	var _pressed := false
 
+	## Oberste Welt so weit unter der Kopfzeile, unterste so weit über der Leiste.
+	const TOP := 322.0
+	const BOTTOM := 426.0
+	## Abstand zweier Welten, ab dem alles in voller Größe steht. Auf kurzen
+	## Schirmen (16:9) liegen vier Welten enger: Dann werden Bilder, Abstände und
+	## Trefferflächen gemeinsam kleiner (`zoom`), die Schrift bleibt gleich groß.
+	const ROW_GAP := 266.0
+	const MIN_ZOOM := 0.55
+	## Vier Welten in zwei Spalten: Größer darf ein Bild nicht werden, sonst
+	## reicht es unter den Namen der Welt in der anderen Spalte.
+	const MAX_ZOOM := 0.92
+	const COLUMN := 150.0         # so weit stehen die Welten links und rechts der Mitte
+
+	func zoom() -> float:
+		var n := maxi(LevelCatalog.WORLD_COUNT - 1, 1)
+		return clampf((size.y - BOTTOM - TOP) / float(n) / ROW_GAP, MIN_ZOOM, MAX_ZOOM)
+
 	func center_of(w: int) -> Vector2:
 		var n := LevelCatalog.WORLD_COUNT
-		var top := 322.0
-		var bottom := size.y - 426.0
+		var top := TOP
+		var bottom := size.y - BOTTOM
 		var t := float(w - 1) / float(maxi(n - 1, 1))
-		var x := size.x * 0.5 + (-150.0 if w % 2 == 1 else 150.0)
+		var x := size.x * 0.5 + (-COLUMN if w % 2 == 1 else COLUMN)
 		return Vector2(x, lerpf(bottom, top, t))
 
 	func stand_point(w: int) -> Vector2:
 		# neben dem Bild, zur Schirmmitte hin: unter dem Bild steht der Name
-		return center_of(w) + Vector2(138.0 if w % 2 == 1 else -138.0, 78.0)
+		return center_of(w) + Vector2(138.0 if w % 2 == 1 else -138.0, 78.0) * zoom()
+
+	## Wo das Gemalte einer Welt liegt (Bild samt Klecksen oder Platzhalter).
+	func picture_rect(w: int) -> Rect2:
+		var z := zoom()
+		return Rect2(center_of(w) - Vector2(170.0, 170.0) * z, Vector2(340.0, 306.0) * z)
+
+	## Grundlinie des Weltnamens unter der Mitte: unter dem tiefsten Klecks.
+	func label_y() -> float:
+		var z := zoom()
+		return LABEL_Y * z + (1.0 - z) * 22.0
+
+	func name_of(w: int) -> String:
+		return WorldInfo.name_of(w)
+
+	## Zeile unter dem Namen: Sterne, Bedingung oder „noch nicht gebaut“.
+	func sub_of(w: int) -> String:
+		if LevelCatalog.ids_for_world(w).is_empty():
+			return "noch nicht gebaut"
+		if not LevelCatalog.world_unlocked(w):
+			return "nach Abschluss von Welt %d" % LevelCatalog.blocking_world(w)
+		var stars := WorldInfo.stars_of(w)
+		return "%d von %d Sternen" % [stars.x, stars.y]
+
+	## Fläche von Name und Zeile darunter (samt Stern davor).
+	func label_rect(w: int) -> Rect2:
+		var c := center_of(w)
+		var bold := load(UiKit.BUTTON_FONT) as Font
+		var ts := bold.get_string_size(name_of(w), HORIZONTAL_ALIGNMENT_CENTER, -1, 30)
+		var ss := get_theme_default_font().get_string_size(sub_of(w), HORIZONTAL_ALIGNMENT_CENTER, -1, 20)
+		var open := not LevelCatalog.ids_for_world(w).is_empty() and LevelCatalog.world_unlocked(w)
+		var half := maxf(ts.x * 0.5, ss.x * 0.5 + (36.0 if open else 0.0))
+		return Rect2(c.x - half, c.y + label_y() - 26.0, half * 2.0, 62.0)
 
 	func place(inky: AnimatedSprite2D, w: int) -> void:
 		inky.position = stand_point(w)
@@ -1014,11 +1068,12 @@ class OverviewCanvas:
 				_pressed = false
 				if _press.distance_to(event.position) < 24.0:
 					for w in range(1, LevelCatalog.WORLD_COUNT + 1):
-						if event.position.distance_to(center_of(w)) < 150.0:
+						if event.position.distance_to(center_of(w)) < 150.0 * zoom():
 							world_tapped.emit(w)
 							return
 
 	func _draw() -> void:
+		var z := zoom()
 		var solved := 0
 		var all := 0
 		for w0 in range(1, LevelCatalog.WORLD_COUNT + 1):
@@ -1032,23 +1087,25 @@ class OverviewCanvas:
 			_glow.show_behind_parent = true
 			add_child(_glow)
 			move_child(_glow, 0)
-		_glow.at = center_of(LevelCatalog.WORLD_COUNT) + Vector2(0, -150.0)
+		# Das Licht liegt über der letzten Welt: Dort endet das Spiel.
+		_glow.at = center_of(LevelCatalog.WORLD_COUNT) + Vector2(0, -150.0 * z)
 		_glow.t = t0
+		_glow.k = z
 		_glow.queue_redraw()
 		var ink := UiKit.COLOR_INK
 		var font := get_theme_default_font()
-		var px := Vector2(DOT_PX, DOT_PX) * 1.2
+		var px := Vector2(DOT_PX, DOT_PX) * 1.2 * lerpf(0.8, 1.0, z)
 		# Weg zwischen den Welten, vom Rand eines Bildes zum nächsten
 		for w in range(2, LevelCatalog.WORLD_COUNT + 1):
 			var a := center_of(w - 1)
 			var b := center_of(w)
 			var open := LevelCatalog.world_unlocked(w)
-			var bend := 60.0 * (1.0 if w % 2 == 0 else -1.0)
+			var bend := 60.0 * z * (1.0 if w % 2 == 0 else -1.0)
 			var n := maxi(4, int(a.distance_to(b) / 30.0))
 			for k in range(1, n):
 				var t := float(k) / float(n)
 				var p := a.lerp(b, t) + Vector2(sin(t * PI) * bend, 0)
-				if p.distance_to(a) < 124.0 or p.distance_to(b) < 124.0 or _on_label(p, a) or _on_label(p, b):
+				if p.distance_to(a) < 124.0 * z or p.distance_to(b) < 124.0 * z or _on_label(p, a) or _on_label(p, b):
 					continue
 				p += Vector2(WallPainter._hs(w, k, 21), WallPainter._hs(k, w, 23)) * 5.0
 				draw_texture_rect(WorldMap.dot_tex(w + k), Rect2(p - px * 0.5, px), false,
@@ -1058,30 +1115,26 @@ class OverviewCanvas:
 			var built := not LevelCatalog.ids_for_world(w).is_empty()
 			var open := built and LevelCatalog.world_unlocked(w)
 			_picture(w, open)
-			var name := WorldInfo.name_of(w)
+			var name := name_of(w)
 			var bold := load(UiKit.BUTTON_FONT) as Font
 			var ts := bold.get_string_size(name, HORIZONTAL_ALIGNMENT_CENTER, -1, 30)
-			WorldMap.draw_text(self, bold, c + Vector2(-ts.x * 0.5, LABEL_Y), name, 30, Color(ink, 1.0 if open else 0.7))
-			var sub := ""
-			if not built:
-				sub = "noch nicht gebaut"
-			elif not open:
-				sub = "nach Abschluss von Welt %d" % LevelCatalog.blocking_world(w)
-			else:
-				var stars := WorldInfo.stars_of(w)
-				sub = "%d von %d Sternen" % [stars.x, stars.y]
+			var ly := label_y()
+			WorldMap.draw_text(self, bold, c + Vector2(-ts.x * 0.5, ly), name, 30, Color(ink, 1.0 if open else 0.7))
+			var sub := sub_of(w)
 			var ss := font.get_string_size(sub, HORIZONTAL_ALIGNMENT_CENTER, -1, 20)
-			WorldMap.draw_text(self, font, c + Vector2(-ss.x * 0.5, LABEL_Y + 28.0), sub, 20, Color(ink, 0.9))
+			WorldMap.draw_text(self, font, c + Vector2(-ss.x * 0.5, ly + 28.0), sub, 20, Color(ink, 0.9))
 			if open:
 				draw_texture_rect(WorldMap.star_tex(1, true),
-					Rect2(c + Vector2(-ss.x * 0.5 - 36.0, LABEL_Y + 4.0), Vector2(34, 34)), false)
+					Rect2(c + Vector2(-ss.x * 0.5 - 36.0, ly + 4.0), Vector2(34, 34)), false)
 
 	func _on_label(p: Vector2, c: Vector2) -> bool:
-		return absf(p.x - c.x) < 135.0 and p.y > c.y + LABEL_Y - 60.0 and p.y < c.y + LABEL_Y + 44.0
+		var ly := label_y()
+		return absf(p.x - c.x) < 135.0 and p.y > c.y + ly - 60.0 and p.y < c.y + ly + 44.0
 
 	const LABEL_Y := 168.0        # unter dem tiefsten Klecks
-	## Mitte des Gemalten (samt Klecksen) in jedem Weltbild, gemessen.
-	const PICTURE_CENTER := [Vector2(465, 439), Vector2(453, 430), Vector2(438, 386)]
+	## Mitte des Gemalten (samt Klecksen) in jedem Weltbild, gemessen. Welten
+	## ohne Bild (3 und 4: Platzhalter aus dem Code) stehen hier nicht.
+	const PICTURE_CENTER := {1: Vector2(465, 439), 2: Vector2(453, 430)}
 	const LOCKED_SHADER := "
 shader_type canvas_item;
 void fragment() {
@@ -1096,24 +1149,40 @@ void fragment() {
 		extends Node2D
 		var at := Vector2.ZERO
 		var t := 0.0
+		var k := 1.0
 		func _draw() -> void:
-			WorldMap.draw_glow(self, at, 110.0 + 200.0 * t, 0.18 + 0.36 * t)
+			WorldMap.draw_glow(self, at, (110.0 + 200.0 * t) * k, 0.18 + 0.36 * t)
+
+	## Hat die Welt ein gemaltes Bild? Sonst zeichnet der Code einen Platzhalter.
+	static func has_picture(w: int) -> bool:
+		return ResourceLoader.exists(MAP_TEX + "welt_%d.png" % w)
 
 	## Weltbild als eigener Knoten (hält seine Textur, kann grau sein), unter
 	## Weg und Schrift. Nur die Weltkarte lädt die Bilder. Eine Welt ohne Bild
-	## (im Bau) bleibt leer.
+	## bekommt einen im Code gezeichneten Platzhalter (WorldPlaceholder).
 	func _picture(w: int, open: bool) -> void:
-		if not ResourceLoader.exists(MAP_TEX + "welt_%d.png" % w):
-			return
-		var r: TextureRect = _pictures.get(w)
+		var z := zoom()
+		var r: Control = _pictures.get(w)
 		if r == null:
-			r = UiKit.picture(load(MAP_TEX + "welt_%d.png" % w) as Texture2D, WORLD_PX)
+			if has_picture(w):
+				r = UiKit.picture(load(MAP_TEX + "welt_%d.png" % w) as Texture2D, WORLD_PX)
+			else:
+				var ph := WorldPlaceholder.new()
+				ph.world = w
+				ph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				r = ph
+			r.name = "Picture%d" % w
 			r.show_behind_parent = true
-			r.size = Vector2(WORLD_PX, WORLD_PX)
 			_pictures[w] = r
 			add_child(r)
-		r.position = center_of(w) - (PICTURE_CENTER[w - 1] as Vector2) * WORLD_PX / 900.0
-		if open:
+		r.custom_minimum_size = Vector2(WORLD_PX, WORLD_PX) * z
+		r.size = r.custom_minimum_size
+		var middle: Vector2 = PICTURE_CENTER.get(w, Vector2(450, 450))
+		r.position = center_of(w) - middle * WORLD_PX * z / 900.0
+		if r is WorldPlaceholder:
+			(r as WorldPlaceholder).open = open
+			r.queue_redraw()
+		elif open:
 			r.material = null
 		elif r.material == null:
 			var sh := Shader.new()
@@ -1121,3 +1190,89 @@ void fragment() {
 			var mat := ShaderMaterial.new()
 			mat.shader = sh
 			r.material = mat
+
+## Platzhalter für ein Weltbild, das es noch nicht gibt (Lauf A: Welt 3
+## „Origami“ und Welt 4 „Tuschebild“). Im Code gezeichnet, im Papier-und-
+## Tusche-Stil, ohne Bilddatei; gesperrt grau wie die gemalten Bilder.
+## Eingetragen in docs/ART_INVENTORY.md. Ersetzt wird er von selbst, sobald
+## `textures/map/welt_<N>.png` existiert.
+class WorldPlaceholder:
+	extends Control
+
+	var world := 3
+	var open := true
+
+	const MINT := Color(0.66, 0.86, 0.78)
+	const LILAC := Color(0.72, 0.64, 0.86)
+	const CREAM := Color(0.975, 0.955, 0.90)
+	const PETROL := Color(0.06, 0.36, 0.41)
+	const RICE := Color(0.955, 0.94, 0.90)
+	const SEAL := Color(0.70, 0.15, 0.12)
+
+	## Gesperrt: grau und dunkler, wie LOCKED_SHADER es mit den Bildern tut.
+	func tone(c: Color) -> Color:
+		if open:
+			return c
+		var g := (c.r * 0.3 + c.g * 0.59 + c.b * 0.11) * 0.62
+		return Color(g, g, g, c.a)
+
+	func _pt(x: float, y: float) -> Vector2:
+		return size * 0.5 + Vector2(x, y) * size.x * 0.36
+
+	func _poly(pts: Array, fill: Color, edge: Color, width: float) -> void:
+		var arr := PackedVector2Array()
+		for p: Array in pts:
+			arr.append(_pt(float(p[0]), float(p[1])))
+		draw_colored_polygon(arr, tone(fill))
+		if width > 0.0:
+			arr.append(arr[0])
+			draw_polyline(arr, tone(edge), width, true)
+
+	func _draw() -> void:
+		if world == 3:
+			_draw_crane()
+		else:
+			_draw_brush_circle()
+
+	## Welt 3: ein gefalteter Kranich auf einem Blatt Faltpapier.
+	func _draw_crane() -> void:
+		var w := maxf(2.0, size.x / 110.0)
+		# das Blatt: ein leicht gedrehtes Quadrat mit Knick
+		_poly([[-1.0, -0.72], [0.74, -1.0], [1.0, 0.72], [-0.76, 1.0]], CREAM, PETROL, w)
+		draw_line(_pt(-1.0, -0.72), _pt(1.0, 0.72), tone(Color(PETROL, 0.25)), w * 0.6, true)
+		draw_line(_pt(0.74, -1.0), _pt(-0.76, 1.0), tone(Color(PETROL, 0.25)), w * 0.6, true)
+		# der Kranich: hinterer Flügel, Schwanz, Leib, Hals mit Kopf, vorderer Flügel
+		_poly([[0.02, 0.10], [0.40, 0.12], [0.52, -0.78]], LILAC, PETROL, w)
+		_poly([[0.58, 0.30], [0.40, 0.12], [0.94, -0.30]], MINT, PETROL, w)
+		_poly([[-0.20, 0.30], [0.58, 0.30], [0.20, -0.02]], MINT, PETROL, w)
+		_poly([[-0.20, 0.30], [-0.06, 0.08], [-0.72, -0.46]], LILAC, PETROL, w)
+		_poly([[-0.72, -0.46], [-0.60, -0.40], [-0.92, -0.22]], PETROL, PETROL, w * 0.5)
+		_poly([[-0.06, 0.12], [0.30, 0.14], [-0.34, -0.70]], MINT.lightened(0.25), PETROL, w)
+		# helle Faltkanten
+		draw_line(_pt(0.20, -0.02), _pt(0.19, 0.30), tone(Color(1, 1, 1, 0.8)), w * 0.7, true)
+		draw_line(_pt(0.12, 0.13), _pt(-0.34, -0.70), tone(Color(1, 1, 1, 0.7)), w * 0.5, true)
+
+	## Welt 4: ein Pinselkreis auf Reispapier, mit rotem Siegel.
+	func _draw_brush_circle() -> void:
+		var w := maxf(2.0, size.x / 110.0)
+		var ink := Color(0.10, 0.09, 0.08)
+		# das Bild: eine Hängerolle
+		_poly([[-0.80, -1.0], [0.80, -1.0], [0.80, 1.0], [-0.80, 1.0]], RICE, Color(ink, 0.55), w * 0.8)
+		draw_line(_pt(-0.88, -1.0), _pt(0.88, -1.0), tone(ink), w * 2.0, true)
+		draw_line(_pt(-0.88, 1.0), _pt(0.88, 1.0), tone(ink), w * 2.0, true)
+		# der Pinselkreis: ein Zug, dick angesetzt, trocken auslaufend
+		var radius := size.x * 0.36 * 0.56
+		var mid := _pt(0.0, -0.08)
+		var steps := 56
+		for i in steps:
+			var f := float(i) / float(steps - 1)
+			var ang := -2.2 + f * TAU * 0.90
+			var dry := WallPainter._h01(i, world, 5)
+			if f > 0.72 and dry < (f - 0.72) * 2.6:
+				continue  # trockener Pinsel: Lücken zum Ende hin
+			var p := mid + Vector2.from_angle(ang) * (radius + WallPainter._hs(i, world, 9) * w * 0.6)
+			draw_circle(p, lerpf(w * 3.6, w * 1.3, f), tone(Color(ink, lerpf(0.95, 0.6, f))))
+		# Siegel unten rechts
+		_poly([[0.42, 0.62], [0.64, 0.62], [0.64, 0.84], [0.42, 0.84]], SEAL, SEAL, 0.0)
+		draw_line(_pt(0.48, 0.73), _pt(0.58, 0.73), tone(RICE), w * 0.7, true)
+		draw_line(_pt(0.53, 0.67), _pt(0.53, 0.79), tone(RICE), w * 0.7, true)

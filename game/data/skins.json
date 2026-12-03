@@ -12,7 +12,7 @@
     {"id": "aquarell", "name": "Aquarell", "color": "1a1714", "stars": 55, "anim_dir": "res://textures/player/skins/aquarell", "fade_floor": 0.2},
     {"id": "pixel", "name": "Pixel", "color": "1a1714", "stars": 80, "anim_dir": "res://textures/player/skins/pixel", "filter": "nearest"},
     {"id": "tippex", "name": "Tipp-Ex", "color": "1a1714", "stars": 105, "anim_dir": "res://textures/player/skins/tippex", "fade_floor": 0.4},
-    {"id": "stempel", "name": "Stempel", "color": "1a1714", "stars": 110, "anim_dir": "res://textures/player/skins/stempel", "fade_floor": 0.2},
-    {"id": "leuchtstift", "name": "Leuchtstift", "color": "1a1714", "stars": 117, "anim_dir": "res://textures/player/skins/leuchtstift"}
+    {"id": "stempel", "name": "Stempel", "color": "1a1714", "stars": 130, "anim_dir": "res://textures/player/skins/stempel", "fade_floor": 0.2},
+    {"id": "leuchtstift", "name": "Leuchtstift", "color": "1a1714", "stars": 150, "anim_dir": "res://textures/player/skins/leuchtstift"}
   ]
 }

@@ -71,11 +71,17 @@ TARGETS = {
             lost=1 / 3, dead_ends=0.15, par_at=2, par_count=1, ink_eq=1 / 3, length=(6, 14)),
     2: dict(min_states=200, median_states=300, deadly=1.0, rd2=2 / 3, traps=2 / 3,
             lost=2 / 3, dead_ends=0.20, par_at=2, par_count=2, ink_eq=1.0, length=(8, 16)),
-    3: dict(min_states=300, median_states=450, deadly=1.0, rd2=1.0, traps=1.0,
+    # Welt 3 (Origami) und 4 (Tuschebild): VORLAEUFIG, bis die Regie sie nach
+    # den Pilot-Raeumen bestaetigt (PROVISIONAL). Welt 3 liegt bewusst etwas
+    # unter Welt 2 (neue Welt, neues Denken: PLAN.md, Teil 3); Welt 4 traegt
+    # die Werte der alten Welt 3 (Schreibtisch).
+    3: dict(min_states=160, median_states=250, deadly=1.0, rd2=2 / 3, traps=2 / 3,
+            lost=2 / 3, dead_ends=0.18, par_at=2, par_count=1, ink_eq=2 / 3, length=(8, 16)),
+    4: dict(min_states=300, median_states=450, deadly=1.0, rd2=1.0, traps=1.0,
             lost=2 / 3, dead_ends=0.25, par_at=3, par_count=1, ink_eq=1.0, length=(8, 16)),
 }
 # Welten, deren Zielwerte noch nicht von der Regie bestaetigt sind.
-PROVISIONAL: set = set()
+PROVISIONAL: set = {3, 4}
 HAZARD_NOTES = {"pfuetze", "radierer", "spikes", "presse", "fresser", "sperrzone", "lichtfalle"}
 MAX_FIRST_MOVE_DEATHS = 2  # pro Welt: erster Zug, der sofort toetet
 MAX_STATES = 400_000

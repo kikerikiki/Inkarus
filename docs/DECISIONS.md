@@ -570,3 +570,53 @@ Auftrag `auftraege/origami_tusche/PLAN.md`, Teil 6.
   Hinweis („Welt N unvollstaendig“), kein Fehler, aber nur für die Welten in
   `levels.WORLDS_IN_PROGRESS`. Welt 1 und 2 werden ohne Abstriche geprüft,
   `--partial` wird dafür nicht gebraucht.
+
+## Origami und Tuschebild, Lauf A, A1: vier Welten
+
+- **Vier Welten:** 1 Notizbuch, 2 Wüste, 3 Origami, 4 Tuschebild
+  (`LevelCatalog.WORLD_COUNT`, `WorldInfo.NAMES`, gespiegelt in
+  `tools/solver/levels.py`). Vollständig sind das 52 Level, 164 Räume,
+  52 Fetzen, 156 Sterne. Welt 3 und 4 sind im Bau
+  (`levels.WORLDS_IN_PROGRESS`).
+- **Gezählt wird, was es gibt.** Sterne einer Welt und im Abspann: vorhandene
+  Level mal drei. Fetzen: vorhandene Level, deren Welt Texte hat
+  (`Story.has_scrap`); eine Welt ohne Texte hat im Reiter „Geschichte“ keine
+  Seite, ihre Level haben trotzdem den Tropfen als dritten Stern. Geheime
+  Ausgänge im Abspann: Welten mit Bonuslevel.
+- **Freischaltung über die Lücke, ohne Dev-Schalter.** Eine Welt öffnet, wenn
+  alle Welten davor „durch“ sind (`LevelCatalog.world_done`): mit
+  Abschlusslevel, wenn es geschafft ist; ohne Abschlusslevel (im Bau), wenn
+  alle ihre vorhandenen Level geschafft sind; eine Welt ganz ohne Level hält
+  niemanden auf, ist selbst aber zu („noch nicht gebaut“). Innerhalb einer
+  Welt öffnet ein Level nach dem vorigen VORHANDENEN; Lücken in den Nummern
+  zählen nicht. Folge für den Pilot (Level 1, 5, 10): nach dem Abschlusslevel
+  von Welt 2 kommt w03_01, dann w03_05, w03_10, dann die Level von Welt 4.
+  Sobald Welt 3 ein Abschlusslevel hat, gilt von selbst wieder nur dieses.
+- **Weltkarte.** Vier Welten in zwei Spalten, Welt 1 unten. Der Abstand der
+  Zeilen folgt der Höhe; Bilder, Abstände und Trefferflächen haben einen
+  gemeinsamen Maßstab (`OverviewCanvas.zoom`: 0.67 auf 16:9, 0.92 ab 20:9),
+  die Schrift bleibt gleich groß. Geprüft in `worlds_test` (16:9, 20:9, 21:9)
+  und `safe_area_test` (mit Rändern): kein Name unter einem fremden Bild oder
+  auf einem anderen Namen. Das Licht liegt über Welt 4.
+- **Platzhalter** für Welt 3 und 4 (Weltkartenbild, Hintergrund, Wände):
+  im Code gezeichnet oder eingefärbt, siehe `ART_INVENTORY.md`. Rot bleibt
+  tödlich, Blau gut, Gold dem Licht und den Sternen vorbehalten: Die Themen
+  nutzen Mint, Flieder, Creme, Petrol (Welt 3) und Reispapier, Schwarz
+  (Welt 4); das rote Siegel steht nur im Weltkartenbild von Welt 4.
+- **Raumwechsel:** Welt 1 Tintenwisch, Welt 2 Schriftrolle, Welt 3 und 4
+  vorerst Tintenwisch (`scroll_wipe` nur in `world_2.tres`).
+- **Skin-Schwellen:** Farben 0, 12, 25, 45, 70, 100; Stile 20, 35, 55, 80,
+  105, 130, 150 (vorher endeten sie bei 110 und 117). Mit den 78 Sternen, die
+  es in Lauf A gibt, sind die letzten vier Stile und Petrol nicht erreichbar.
+- **Geschichte.** `finale` läuft nach dem Abschlusslevel von Welt 4. Das gibt
+  es noch nicht: Es spielt nichts. `welt2` läuft weiter nach Welt 2. An den
+  Texten in `story.json` ist nichts geändert. Offen für Lauf B: Fetzen `3` und
+  `4` (PLAN 5.2, 5.3) mit `order`, Welt 2 Fetzen 11, `welt2` Bild 3, neue
+  Folge `welt3` (dazu `Story.SEQUENCES` und `SEQUENCE_TITLES`), `when` von
+  `finale`, der Hinweistext `_hinweis`.
+- **Zielwerte** (`check_challenge.TARGETS`): Welt 3 etwas unter Welt 2
+  (Zustände min 160, Median 250, Sackgassen 0.18, ein Raum mit par 2,
+  ink == par in 2 von 3), Welt 4 mit den Werten der alten Welt 3. Beide sind
+  vorläufig (`PROVISIONAL`).
+- **`worlds_test`** prüft das alles. Solange Welt 3 und 4 keine Level haben,
+  stellt er ihnen erfundene in den Katalog (nur im Speicher).

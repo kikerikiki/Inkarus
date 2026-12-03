@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WorldTheme" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle/world_theme.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://textures/walls/w1_schraffur_voll.png" id="5_wall"]
+
+[resource]
+script = ExtResource("1_script")
+background_modulate = Color(0.78, 0.9, 0.84, 1)
+field_sheet = Color(0.975, 0.955, 0.9, 1)
+wall_ink = Color(0.06, 0.36, 0.41, 1)
+wall_line_width = 4.0
+wall_wobble = 0.0
+wall_fill_texture = ExtResource("5_wall")
+wall_fill_modulate = Color(0.8, 0.72, 0.93, 1)

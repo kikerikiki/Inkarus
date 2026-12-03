@@ -4,7 +4,7 @@ Erzeugt von `tools/solver/make_levels_md.py` aus den Manifesten und den
 Solver-Kennzahlen. Nicht von Hand ändern. Pro Raum: Ideenzeile, `par`
 (Echos der Minimallösung), Länge der Minimallösung in Aktionen, Mechaniken.
 Stand: 26 Level, 82 Räume.
-Im Bau (unvollständig): Welt 3.
+Im Bau (unvollständig): Welt 3, 4.
 
 ## Welt 1 — Notizbuch
 

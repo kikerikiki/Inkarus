@@ -5,6 +5,7 @@ extends RefCounted
 ## `w<Welt>_<Nr>.level` (Räume: siehe LevelManifest). Welt und Nummer sind
 ## zweistellig, damit die String-Sortierung die Spielreihenfolge ist.
 ## Pro Welt: Level 01 bis 11 normal, 12 Abschlusslevel, 13 Bonuslevel.
+## Vier Welten: 52 Level, 164 Räume, 156 Sterne, wenn alles gebaut ist.
 
 const LEVELS_DIR := "res://levels"
 
@@ -55,7 +56,7 @@ static func worlds() -> PackedInt32Array:
 ## Eine Welt darf unvollständig sein, solange sie im Bau ist: Lücken in den
 ## Levelnummern, noch kein Abschlusslevel, gar kein Level. Alles hier rechnet
 ## deshalb mit den Leveln, die es GIBT (path_ids), nie mit festen Nummern.
-const WORLD_COUNT := 3
+const WORLD_COUNT := 4
 const BOSS_NUMBER := 12
 const BONUS_NUMBER := 13
 

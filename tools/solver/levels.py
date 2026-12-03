@@ -28,11 +28,11 @@ TYPES = ("normal", "boss", "bonus")
 PARKED = os.path.join(LEVELS, "_parked")
 # Welten des Spiels (gespiegelt in level_catalog.gd, WORLD_COUNT) und die
 # Level einer vollstaendigen Welt: 11 normale, Abschluss, Bonus.
-WORLD_COUNT = 3
+WORLD_COUNT = 4
 LEVELS_PER_WORLD = 13
 # Welten im Bau: Fehlende Level sind dort ein Hinweis ("Welt N
 # unvollstaendig"), kein Fehler. Alle anderen Welten muessen vollstaendig sein.
-WORLDS_IN_PROGRESS = (3,)
+WORLDS_IN_PROGRESS = (3, 4)
 
 
 @dataclass
