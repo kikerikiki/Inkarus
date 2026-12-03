@@ -1,0 +1,7 @@
+# name: Frosch Grundfall, Stufe im Bogen
+# par: 0
+# ink: 2
+##########
+#........#
+#S.#....E#
+##)#######

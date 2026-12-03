@@ -1,0 +1,7 @@
+# name: Froschsprung in den Riss, Leiter, Kaffeefleck
+# par: 0
+# ink: 1
+##########
+#..c...R.#
+#S.H.R..E#
+##)#######

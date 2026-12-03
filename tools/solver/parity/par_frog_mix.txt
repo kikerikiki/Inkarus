@@ -1,0 +1,11 @@
+# name: Frosch: nass, Wind, Block, Papier, Schere, Gegenfrosch
+# par: 0
+# ink: 1
+# wet: on
+# wind: 1
+##########
+#........#
+#SB...L.E#
+###)#p(###
+#........#
+##########

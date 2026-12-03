@@ -38,7 +38,8 @@ Ueber alles
       vorkommt, enthaelt keine andere Mechanik
   G3  (entfallen mit Runde 5)
 Tutorial und Form (Nachtrag Runde 4)
-  T1  Erklaerkarten existieren in game/data/notes.json, hoechstens 10 Woerter
+  T1  Erklaerkarten existieren in game/data/notes.json, hoechstens 12 Woerter
+      (seit Lauf A: PLAN.md 5.4 erlaubt zwoelf)
   T2  (Runde 6) Im Einfuehrungsraum einer Gefahr ist der Tod angesagt und
       echt: Der Raum traegt die Karte der Gefahr, und man KANN dort an ihr
       sterben (danach kommt die Karte wieder). Die alte Regel "keine
@@ -52,7 +53,10 @@ Tutorial und Form (Nachtrag Runde 4)
       (seit dem Ende von Phase 4 FEHLER)
   D1  jede toedliche Mechanik in einem Raum hat eine eigene Todes-Animation
       (level_animator.gd, DEATH_OWN); Sperrzone, Tintenfresser und
-      Lichtfalle haben keine und duerfen deshalb in keinem Raum stehen
+      Lichtfalle haben keine und duerfen deshalb in keinem Raum stehen.
+      Die Schere von Welt 3 IST die Lichtfalle 'L' (Todesart "light"): Sie
+      bleibt gesperrt, bis A3 ihr die Animation gibt und "light" in DEATH_OWN
+      eintraegt. Schiff 'b' und Koi 'C' stehen in Wasser (Todesart "puddle").
   T3  jede Mechanik hat dort, wo sie zuerst vorkommt, ihre Erklaerkarte; der
       erste Tropfen ebenso; die Grundlagen stehen in Welt 1, Level 1 bis 3
   S1  zwei Raeume hintereinander haben nicht dieselbe Silhouette
@@ -103,15 +107,22 @@ NOTE_OF_MECHANIC = {
     "waage": "waage", "nass": "nass", "lampe": "lampe", "papier": "papier",
     "presse": "presse", "kaffee": "kaffee", "zahnrad": "zahnrad",
     "zahnluecke": "zahnluecke", "sperrzone": "sperrzone", "sauger": "sauger",
+    # Welt 3 und 4 (PLAN.md 5.4). Die Technik-Karten schiff_stopp,
+    # frosch_wurf, pinsel_weg und pinsel_nass haengen an keinem Zellzeichen.
+    "faltboden": "faltboden", "schiff": "schiff", "frosch": "frosch",
+    "lichtfalle": "schere", "pinsel": "pinsel", "pinsel_hoch": "pinsel_hoch",
+    "koi": "koi", "bambus": "bambus",
 }
 NOTES_JSON = os.path.join(levels.ROOT, "game", "data", "notes.json")
+MAX_NOTE_WORDS = 12
 NOTE_IDS = set()
 # Karten, die eine Gefahr einfuehren: In ihrem Raum muss man sterben koennen.
 HAZARD_NOTES = {"pfuetze", "radierer", "spikes", "presse", "fresser",
-                "sperrzone", "letztes"}
+                "sperrzone", "letztes", "schere"}
 # Todesart je Zellzeichen (puzzle_rules.gd, cause_at). Fuer D1.
 CAUSE_OF_CHAR = {"~": "puddle", "x": "eraser", "^": "spikes", "z": "press",
-                 "f": "zone", "k": "eater", "L": "light", "V": "dissolve"}
+                 "f": "zone", "k": "eater", "L": "light", "V": "dissolve",
+                 "b": "puddle", "C": "puddle"}
 
 
 def death_own() -> set:
@@ -142,7 +153,8 @@ def can_die(text: str, rid: str) -> bool:
                 todo.append(nxt)
     return False
 # Mechaniken, die nur zusammen mit einer anderen etwas tun.
-G2_REQUIRES = {"lampe": {"nass"}}
+G2_REQUIRES = {"lampe": {"nass"}, "faltboden": {"platte"},
+               "schiff": {"pfuetze"}, "koi": {"pfuetze"}}
 # Irrweg-Arten (Runde 6, Phase 4, Regel A). Neue Arten hier eintragen.
 ARTEN = {
     "reihenfolge": "Zwei Dinge sind zu tun, und nur eine Reihenfolge geht",
@@ -200,8 +212,8 @@ def main() -> int:
 
     for note in json.load(open(NOTES_JSON, encoding="utf-8"))["notes"]:
         NOTE_IDS.add(note["id"])
-        if len(note["text"].split()) > 10:
-            fail(f"T1 Erklaerkarte '{note['id']}' hat mehr als 10 Woerter")
+        if len(note["text"].split()) > MAX_NOTE_WORDS:
+            fail(f"T1 Erklaerkarte '{note['id']}' hat mehr als {MAX_NOTE_WORDS} Woerter")
     manifests = levels.all_manifests()
     if not manifests:
         print("keine Level gefunden")

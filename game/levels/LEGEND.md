@@ -19,11 +19,17 @@ w01_03_03 | Die Stufe muss erst eine Tür aufhalten.
 
 | Key | Pflicht | Bedeutung |
 |---|---|---|
-| `name` | ja | Name des Raums (im Spiel steht der Levelname oben) |
+| `name` | ja | Name des Levels (steht im Spiel oben) |
 | `type` | nein | `normal` (3 Räume, Default), `boss` (Abschlusslevel, 5 Räume), `bonus` (3 Räume, über den geheimen Ausgang) |
 
 Pro Level liegt genau ein Tintentropfen `*` in irgendeinem Raum. Pro Welt hat
 genau ein normales Level einen geheimen Ausgang `X`.
+
+Die vier Welten: 1 Notizbuch, 2 Wüste, 3 Origami, 4 Tuschebild (dort endet das
+Spiel). Die frühere Welt 3 (Schreibtisch) ist geparkt unter
+`game/levels/_parked/schreibtisch/`; ihre Mechaniken (nass, Lampe, Presse,
+Kaffeefleck, dünnes Papier, Zahnlücke) bleiben im Code, Welt 4 nutzt einen
+Teil davon.
 
 ## Raumdatei
 
@@ -45,9 +51,12 @@ in `tools/solver/solver.py`. **Bei Regeländerungen beide anpassen und
 | `par` | ja | Minimale Echo-Anzahl laut Solver (Peak gleichzeitig verbraucht) |
 | `ink` | ja | Budget: maximale gleichzeitig verbrauchte Echos. par oder par+1 |
 | `radius` | nein | Wurf-/Saugreichweite in Manhattan-Zellen (Default 3) |
-| `wet` | nein | `on`: geworfene Echos sind erst nass (D2). `forever`: nass, bis eine Lampe sie trocknet (Abschlusslevel Welt 3; im Bauplan `wetlock`). Default `off` |
+| `wet` | nein | `on`: geworfene Echos sind erst nass (D2; in Welt 4 „frische Tusche“). `forever`: nass, bis eine Lampe sie trocknet (für das Finale in Welt 4, früher Abschlusslevel der geparkten Welt 3; im Bauplan `wetlock`). Default `off` |
 | `wet_actions` | nein | Aktionen bis ein nasses Echo trocknet (Default 2) |
-| `wind` | nein | `-1`/`1`: jedes geworfene Echo driftet 1 Zelle in Windrichtung |
+| `wind` | nein | `-1`/`1`: jedes geworfene Echo driftet 1 Zelle in Windrichtung (in Welt 3 der Fächer). Froschsprünge driften nicht |
+| `fold` | nein | `inverse`: Faltböden `U`/`W` sind fest und klappen WEG, solange eine Platte ihrer Gruppe gedrückt ist (Bonuslevel Welt 3). Im Bauplan `fold inverse` |
+| `stroke` | nein | `inverse`: Pinselstriche liegen auf der Gegenseite des Pinselpunkts und laufen auf das Echo zu; `n` zieht die Leiter nach unten (Bonuslevel Welt 4). Im Bauplan `stroke inverse` |
+| `bamboo` | nein | Höchste Bambushöhe über dem Spross in Zellen (Default 3). Im Bauplan `bamboo 2` |
 | `trap` | nein | `x,y`: der naheliegende erste Zug als Wurf auf die Zelle; `mx,y`: als Schritt in Richtung der Zelle. Im Pilot von Hand der erste Zug des Irrwegs; als Falle zählt nur „tot“ oder „unlösbar“ (`check_challenge.py`, `trap_kind`) |
 | `mechanics` | nein | Komma-Liste, rein dokumentarisch |
 | `note` | nein | Erklärkarte(n) dieses Raums, IDs aus `game/data/notes.json`, mit Komma getrennt. Im Einführungsraum einer Gefahr muss man an ihr sterben können (`check_rooms`, T2) |
@@ -87,7 +96,7 @@ beiden Zuständen.
 | `H` | Leiter | Auf Leiterzellen bewegt sich der Player pro Aktion eine Zelle hoch/runter und fällt nicht |
 | `B` | Schiebeblock | Rutscht eine Zelle weiter, wenn der Player dagegen läuft, und fällt; nicht saugbar, drückt Platten |
 | `O` | Boulder | Rollt nach dem Anschieben geradeaus und Kanten hinab, bis etwas ihn stoppt; versinkt spurlos in `~`/`a` |
-| `L` | Lichtfalle | Jede zweite Aktion (ungerader Takt) gesperrt: Tinte in der Zelle wird zerstört, der Player stirbt |
+| `L` | Lichtfalle, in Welt 3 die **Schere** | Jede zweite Aktion (ungerader Takt) zu: die Zelle ist dann fest, Tinte in ihr wird zerstört, der Player stirbt. Sonst offen und frei. Wie die Presse: Wer bei geradem Takt hineingeht, wird mit diesem Schritt geschnitten; zu Fuß kommt man nie hindurch, wohl aber mit Schiff, Frosch oder im Fall |
 | `R` | Rift-Paar | Wer eine Rift-Zelle betritt oder hineinfällt, erscheint an der Partner-Rift (genau 2 pro Level) |
 | `N` | Sticky Note | Feste Plattform, trägt den Player genau einmal: verlässt er sie, verschwindet sie |
 | `a` | Sand | Trägt nichts — alles fällt hindurch; versunkene Tinte macht die Zelle zu festem Boden |
@@ -106,6 +115,28 @@ beiden Zuständen.
 | `k` | Ink Eater | Läuft pro Aktion einen Schritt auf seiner Pendelroute, frisst Tinte auf dem Weg, tötet den Player bei Berührung |
 | `<` `>` | Waage | Zwei Schalen: die schwerere hängt eine Zelle tiefer (Gewicht = Player/Objekte auf der Schale) |
 
+## Zellzeichen — Welt 3: Origami (Lauf A)
+
+| Zeichen | Mechanik | Regel |
+|---|---|---|
+| `U`/`W` | Faltboden Gruppe 1/2 | Fest, solange eine Platte `P`/`Q` seiner Gruppe gedrückt ist, sonst Luft (begehbar, Dinge fallen hindurch, Würfe gehen hindurch). Das Gegenstück zur Tür. Er faltet sich nie in etwas hinein: Steht Inky oder ein Objekt in der Zelle, bleibt sie offen, bis sie frei ist (`fold_solid`). Fest ist er kein Wurfziel und sperrt die Sichtlinie. Nasse Echos drücken keine Platte und falten nichts auf. Header `fold: inverse` dreht ihn um |
+| `b` | Papierschiff | Wasserzelle mit Schiff (Position im Zustand). Die Schiffszelle ist fester Boden; Tinte bleibt obenauf und füllt das Wasser nicht. **Fahrt:** Betritt Inky mit einem Schritt (seitlich, auch nach einer Stufe oder nachdem er etwas Schiebbares vom Schiff geschoben hat) die Zelle direkt über dem Schiff, gleitet es mit ihm in Schrittrichtung, solange die nächste Zelle der Wasserreihe offenes Wasser ist (ungefüllt, ohne Schiff, Koi, Strich) und die Zelle darüber frei. Eine Aktion. Überfahrene Zellen gelten als betreten (Tropfen, Tod nach R1, Ausgang beendet die Fahrt mit Sieg). Kein Start bei Fall von oben; steht ein Objekt auf dem Schiff, steigt Inky auf das Objekt. Nicht schiebbar, nicht saugbar. Brocken rollen darüber |
+| `(` `)` | Faltfrosch, schleudert nach links / rechts | Feste Zelle. LANDET Inky, ein Echo (auch nass) oder ein Block in der Zelle direkt über dem Frosch (Schritt, Stufe, Leiter, Fall, Wurf, Schieben, anderer Frosch), fliegt es zur Zelle drei weiter auf gleicher Höhe und fällt dort sofort normal weiter. Bogen: die zwei Zellen dazwischen eine Reihe höher und die Zielzelle müssen frei sein (nicht fest, kein Objekt, nicht Inky), sonst passiert nichts und der Frosch ist eine normale Stufe. Bogenzellen und Ziel gelten als durchflogen wie Zellen eines Sturzes (Tropfen, `x`, `^`). Ketten bis acht Sprünge. Kein Wind, keine Reichweite, keine Sichtlinie. Brocken und festgeklebte Tinte werden nicht geschleudert |
+| `L` | Schere | die Lichtfalle, siehe oben |
+
+Seidenpapier ist das dünne Papier `p`, der Fächer der Wind aus dem Header.
+
+## Zellzeichen — Welt 4: Tuschebild (Lauf A)
+
+| Zeichen | Mechanik | Regel |
+|---|---|---|
+| `e` `w` `n` | Pinselpunkt, Strich nach rechts / links / oben | Leere, begehbare Zelle; immer ein gültiges Wurfziel (auch wenn Ringe `o` im Raum sind). Tinte, die in der Zelle landet (Wurf, Fall, Schieben, Koi), bleibt kleben wie am Kaffeefleck: das Pinsel-Echo (fest, eine Stufe, saugbar, zählt im Budget; nass noch schiebbar). **Sobald es trocken ist, zieht es einen Strich:** ab der Nachbarzelle in seiner Richtung bis vor das erste Hindernis, höchstens sechs Zellen. Hindernis: Raumrand, jede feste Zelle (Wand, geschlossene Tür, fester Faltboden, Bambus, Schiff, Koi, gefülltes Wasser), jedes Objekt, Inky, ein anderer Pinselpunkt, `x` `^` `z` `L` `E` `X` `*`, jede Zelle eines anderen Strichs. Über Wasser, Sand, Luft, Platten, Leitern geht er hinweg. Waagerecht: die Zellen sind fest wie Wand (Brücke, Deckel), drücken aber keine Platte. Senkrecht (`n`): Leiterzellen wie `H`, nicht fest. Der Strich wird einmal festgelegt (Zustand) und wächst nicht nach. Ist das Pinsel-Echo weg (zurückgesaugt, zerstört, weggezogen), verschwindet der Strich sofort, und was darauf stand, fällt. Header `stroke: inverse` dreht die Seite um |
+| `C` | Koi | Wasserzelle mit Koi (Position und Richtung im Zustand, Start nach rechts). Fester Boden wie das Schiff. Nach jeder Aktion schwimmt er eine Zelle in seiner Richtung, wenn dort offenes Wasser ist; sonst dreht er um und schwimmt, wenn möglich, sofort eine Zelle zurück (geht beides nicht, dreht er nur um). Was direkt auf ihm steht (Inky, Echo, Block), trägt er mit, wenn die Zelle darüber am Ziel frei ist; sonst schwimmt er allein, und das Getragene fällt (Inky ins Wasser: tot, ein Echo füllt das Wasser). Mehrere Koi ziehen nach Zeile, dann Spalte |
+| `Y` | Bambus | Der Spross ist fest. Bei ungeradem Takt wächst er um eine Zelle nach oben, wenn die Zelle über seiner Spitze leer ist (im Raum, nicht fest, kein Objekt, nicht Inky, kein Strich, kein `E` `X` `*`), höchstens `bamboo` Zellen (Default 3). Gewachsenes ist fest und bleibt. Steht etwas auf der Spitze, wächst er nicht |
+
+Frische Tusche ist `wet: on`, die Papierlaterne die Lampe `l`, das Siegel die
+Presse `z`.
+
 ## Regeln in Kurzform
 
 - Bewegung zellweise links/rechts, Stufen von genau 1 Zelle, Fallen beliebig
@@ -117,5 +148,11 @@ beiden Zuständen.
   Ausgang berührt oder auf Inky landet. Ohne verfügbare Tinte wirft Inky sein
   letztes Stück: Der Wurf gilt, danach löst er sich auf.
 - Zurücksaugen: Statue oder nasses Echo in Reichweite + Sichtlinie antippen.
-- End-of-Action-Pipeline: Takt+1 → Trocknen → Ink Eater → Förderband →
-  Magnet → Presse/Lichtfalle → Schwerkraft → Lampe → Sticky-Note → Sieg.
+- End-of-Action-Pipeline: Takt+1 → Trocknen (dabei entstehen fällige
+  Pinselstriche) → Ink Eater → **Koi** → Förderband → Magnet →
+  Presse/Lichtfalle (Schere) → **Bambus** → Schwerkraft → Lampe →
+  Sticky-Note → Sieg. Nach jedem Schritt werden die Pinselstriche nachgezogen
+  (ein Strich ohne trockenes Pinsel-Echo verschwindet, ein trockenes Echo auf
+  einem Pinselpunkt zieht seinen Strich). Faltboden wird wie Türen bei jeder
+  Abfrage aus dem Plattenstand bestimmt. Schiffsfahrt und Froschsprung laufen
+  innerhalb der auslösenden Aktion, vor der Pipeline.

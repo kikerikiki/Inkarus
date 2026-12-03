@@ -1,0 +1,9 @@
+# name: Bambus: Hoehe 2, Block, Siegel, Tropfen
+# par: 0
+# ink: 1
+# bamboo: 2
+#########
+#...*...#
+#.....z.#
+#SB....E#
+###Y#YY##

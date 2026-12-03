@@ -620,3 +620,104 @@ Auftrag `auftraege/origami_tusche/PLAN.md`, Teil 6.
   vorläufig (`PROVISIONAL`).
 - **`worlds_test`** prüft das alles. Solange Welt 3 und 4 keine Level haben,
   stellt er ihnen erfundene in den Katalog (nur im Speicher).
+
+## Lauf A, A2: Regeln der Welten 3 und 4
+
+Die Regeln aus `docs/auftraege/origami_tusche/PLAN.md`, Teil 2, stehen in
+`puzzle_rules.gd` und `tools/solver/solver.py`. Der Zustand trägt neu:
+Schiffe, Koi mit Richtung, Bambushöhen, Strichzellen je Pinsel-Echo. Bewiesen
+durch `tools/solver/test_new_rules.py` (Regelfälle), den Paritätscheck (ganzer
+Zustandsraum der Paritätsräume und aller Testräume, mit Wurfvorschau) und
+`tools/dev/new_rules_test.gd` (Ereignisse, Vorschau, Szene). Wo der Plan etwas
+offen ließ, gilt das Folgende. Jede Auslegung ist ein Vorschlag an die Regie,
+keine stille Änderung.
+
+### Faltboden
+- **Platte direkt über einem Faltboden ihrer Gruppe:** Ein Objekt, das in die
+  Plattenzelle fällt, fällt durch (im Fall drückt es die Platte noch nicht).
+  Inky bleibt stehen (er drückt sie mit dem Schritt). **Grund:** Der Faltboden
+  wird wie die Tür abgeleitet; ein fallendes Objekt steht nirgends.
+- **`fold: inverse`:** Auch der verkehrte Boden faltet sich nie in etwas
+  hinein. Ein offener Faltboden ist Luft und damit ein gültiges Wurfziel.
+
+### Papierschiff
+- **Ein Schritt, der etwas vom Schiff schiebt, zählt als Schritt aufs Schiff:**
+  Inky schiebt Block oder nasses Echo hinunter, steht auf dem Schiff, es fährt.
+  Ein Kletterschritt (Leiter) startet keine Fahrt.
+- **Überfahrene Zellen gelten als betreten, mit allem:** Tropfen, Fass, Sauger,
+  Tod (R1), Ausgang (Ende mit Sieg), Riss (versetzt Inky, die Fahrt endet).
+- **„Frei“ über dem Wasser heißt: nicht fest.** Tödliche Zellen sind frei.
+- **Die Fahrt läuft vor der Pipeline.** Für die Schere über dem Wasser zählt
+  der Takt VOR der Aktion: offen bei geradem Takt.
+- Die Schiffszelle ist fest und kein Wurfziel; Tinte fürs Schiff wirft man auf
+  die Zelle darüber.
+
+### Faltfrosch
+- **„Landet“ ist die Ankunft, nicht der Zustand.** Wer auf einem blockierten
+  Frosch steht, fliegt nicht, wenn der Bogen später frei wird. Was beim
+  Raumstart über einem Frosch steht, bleibt stehen. **Grund:** Der Plan sagt
+  „landet“ und „bleibt auf dem Frosch stehen wie auf einer normalen Stufe“.
+- **Der Sprung läuft sofort, vor der Pipeline,** und am Ziel fällt Inky oder
+  das Objekt sofort weiter (Ketten auch über einen Sturz hinweg). Für eine
+  Schere im Bogen oder Ziel zählt der Takt vor der Aktion. Landet Inky erst in
+  der Schwerkraft am Ende der Aktion auf einem Frosch, springt er dort.
+- **Bogenzellen und Ziel sind durchflogen wie Zellen eines Sturzes:** Inky
+  sammelt den Tropfen, stirbt an `x`, `^`, Wasser, Sperrzone; ein Echo geht an
+  `x`/`^` verloren. Ein Riss wirkt nur am Ziel. Ein WURF, dessen Echo dabei
+  einen Ausgang berührt, bleibt ungültig (wie bisher).
+- **Festgeklebte Tinte wird nicht geschleudert** (Kaffeefleck oder Pinselpunkt
+  über dem Frosch). Vom Magneten Gezogenes „landet“ nicht.
+- **Nach acht Sprüngen** bleibt es auf dem Frosch stehen, auf dem es zuletzt
+  gelandet ist. Ein nasses Echo behält im Flug seinen Trockentimer.
+
+### Schere
+- Keine neue Regel, der Code entspricht dem Plantext. **Aber:** Wie die Presse
+  ist sie bei ungeradem Takt fest und schneidet, wer bei geradem Takt
+  hineingeht, mit diesem Schritt. Zu Fuß ist sie nie passierbar (Test „BEFUND“
+  in `test_new_rules.py`). Hindurch geht es nur innerhalb einer Aktion: mit
+  dem Schiff, im Froschbogen, im Fall. Siehe Bericht A2, Frage an die Regie.
+
+### Pinselpunkt
+- **Hindernisse:** die Liste des Plans, dazu jede Zelle eines schon gezogenen
+  Strichs (Striche kreuzen sich nie), Schiff, Koi, gefülltes Wasser (alle
+  fest) und ein Tintenfresser. Alles andere Nichtfeste wird überstrichen:
+  Platte, Leiter, Riss, Kaffeefleck, Ring, Sand, offene Tür, offener
+  Faltboden. Ein waagerechter Strich macht die Zelle fest, ihre Funktion ruht
+  (eine überstrichene Platte lässt sich nicht drücken).
+- **Kleben wie am Kaffeefleck:** auch Tinte, die hineinfällt, hineingeschoben
+  oder vom Koi hineingetragen wird. Nass lässt sich das Pinsel-Echo vom Punkt
+  schieben, trocken nicht.
+- **Der Strich entsteht, sobald ein trockenes Echo ohne Strich auf dem Punkt
+  steht** (geprüft nach dem Wurf und nach jedem Schritt der Pipeline), einmal
+  und endgültig, auch wenn er leer bleibt. Er verschwindet, sobald dort kein
+  trockenes Echo mehr steht, auch durch Magnet oder Fresser.
+- **`stroke: inverse`:** Der Strich liegt auf der Gegenseite und läuft auf das
+  Echo zu. Seine Zellen sind dieselben wie beim Gegen-Zeichen (`e` wie `w`);
+  neu ist nur `n`: die Leiter hängt nach unten. Die andere Lesart (Strich
+  beginnt an der fernen Wand) unterscheidet sich im 10 Zellen breiten Raum
+  fast nie und ist nicht gebaut.
+- Senkrechte Strichzellen sind Leitern: Würfe und Objekte gehen hindurch.
+
+### Koi
+- **Eingeklemmt** (weder vor noch zurück) dreht er jede Aktion um, wörtlich
+  nach Plan. Mehrere Koi ziehen nach Zeile, dann Spalte.
+- **Er trägt nur, was direkt auf ihm steht** (auch einen Brocken). Was darauf
+  gestapelt ist, fällt. Festgeklebte Tinte trägt er nicht.
+- **Getragen betritt Inky die Zielzelle** wie bei der Schiffsfahrt. Stirbt er
+  dabei, endet die Aktion dort.
+
+### Bambus
+- **„Ganz leer“ ist die Klammer des Plans, wörtlich:** Er wächst in jede nicht
+  feste Zelle ohne Objekt, Inky, Strich, `E`, `X`, `*`, also auch in `x`,
+  `^`, eine offene Tür, einen offenen Faltboden, eine Platte, einen
+  Pinselpunkt. Die Zelle ist danach für immer Bambus.
+- Er wächst nach Presse und Schere: Im selben Takt sind sie fest, er wächst
+  nie in sie hinein.
+
+### Sonstiges
+- **Wegsuche:** Ein Tipp auf die Zelle über Schiff, Frosch oder Koi gilt als
+  Ziel, auch wenn Inky von dort weitergetragen wird (`_carried_from`).
+- **Erklärkarten:** die zwölf Texte aus PLAN 5.4 wörtlich; die Titel sind neu
+  gesetzt. Kartenlänge jetzt höchstens zwölf Wörter.
+- **D1 bleibt:** Die Schere (`L`, Todesart „light“) darf in keinem Raum
+  stehen, bis A3 ihr die Todes-Animation gibt.

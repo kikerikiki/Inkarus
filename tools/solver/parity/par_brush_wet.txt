@@ -1,0 +1,9 @@
+# name: Pinsel nass, Laterne, schieben
+# par: 0
+# ink: 2
+# wet: on
+##########
+#..l.....#
+#S..e...E#
+##e~~~####
+##########

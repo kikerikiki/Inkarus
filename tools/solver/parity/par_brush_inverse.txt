@@ -1,0 +1,10 @@
+# name: Pinsel verkehrt: Strich zum Echo hin, Leiter nach unten
+# par: 0
+# ink: 2
+# stroke: inverse
+#########
+#S.n.e.E#
+###.#####
+###.#####
+###..####
+#########

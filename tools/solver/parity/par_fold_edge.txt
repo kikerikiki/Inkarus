@@ -1,0 +1,9 @@
+# name: Faltboden: zwei Gruppen, Tuer, Block, Echo in der Zelle
+# par: 0
+# ink: 2
+##########
+#........#
+#SBP.U.DE#
+####W#Q###
+####.#.###
+####x#####

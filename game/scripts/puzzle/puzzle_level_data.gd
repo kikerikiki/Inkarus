@@ -45,6 +45,22 @@ var scale_r: Vector2i = Vector2i(-1, -1)
 var start_blocks: Array[Vector2i] = []
 var start_boulders: Array[Vector2i] = []
 var start_eaters: Array[Vector2i] = []
+## Welt 3 / Welt 4 (Lauf A, A2). Header `fold: inverse`: Faltböden sind fest
+## und klappen WEG, solange ihre Platte gedrückt ist. Header `stroke: inverse`:
+## Striche liegen auf der Gegenseite des Pinselpunkts. Header `bamboo: n`:
+## höchste Bambushöhe über dem Spross (Default 3).
+var fold_inverse: bool = false
+var stroke_inverse: bool = false
+var bamboo_max: int = 3
+var start_ships: Array[Vector2i] = []   # Papierschiff 'b' (die Zelle ist Wasser)
+var start_koi: Array[Vector2i] = []     # Koi 'C' (die Zelle ist Wasser), nach (y, x)
+var sprouts: Array[Vector2i] = []       # Bambus-Sprosse 'Y', nach (y, x)
+var has_frog: bool = false
+var has_brush: bool = false
+var has_fold: bool = false
+## Irgendeine Zelle der Welten 3/4 im Raum? Sonst überspringt is_solid die
+## neuen Abfragen (reine Beschleunigung, keine Regel).
+var has_new: bool = false
 var error: String = ""
 
 # Grid als Array von Strings (eine Zeile pro Reihe); 'S' ist bereits zu '.'
@@ -81,6 +97,9 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 					d.wet_forever = value == "forever"
 				"wet_actions": d.wet_actions = int(value)
 				"wind": d.wind = int(value)
+				"fold": d.fold_inverse = value == "inverse"
+				"stroke": d.stroke_inverse = value == "inverse"
+				"bamboo": d.bamboo_max = int(value)
 				"note":
 					for n in value.split(","):
 						if n.strip_edges() != "":
@@ -162,6 +181,20 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 				"k":
 					d.start_eaters.append(cell)
 					line[c] = "."
+				"b":
+					d.start_ships.append(cell)
+					line[c] = "~"
+				"C":
+					d.start_koi.append(cell)
+					line[c] = "~"
+				"Y":
+					d.sprouts.append(cell)
+				"(", ")":
+					d.has_frog = true
+				"e", "w", "n":
+					d.has_brush = true
+				"U", "W":
+					d.has_fold = true
 				".", "#", "x", "P", "Q", "D", "F", "~", "i", "V", "H", "L", \
 				"N", "a", "^", "c", "z", "p", "f", "G", "j", "h", "t", "[", "]":
 					pass
@@ -169,6 +202,8 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 					d.error = "Unbekanntes Zeichen '%s' bei %d,%d" % [ch, c, r]
 					return d
 		d._lines.append(line)
+	d.has_new = d.has_frog or d.has_brush or d.has_fold or not d.start_ships.is_empty() \
+		or not d.start_koi.is_empty() or not d.sprouts.is_empty()
 	if d.rifts.size() != 0 and d.rifts.size() != 2:
 		d.error = "Rift braucht genau 2 Zellen"
 	elif (d.scale_l.x >= 0) != (d.scale_r.x >= 0):
@@ -197,6 +232,10 @@ func at(cell: Vector2i) -> String:
 
 func plate_cells(group: int) -> Array[Vector2i]:
 	return _find_all("P" if group == 0 else "Q")
+
+## Faltboden-Zellen einer Gruppe ('U' = 0, 'W' = 1).
+func fold_cells(group: int) -> Array[Vector2i]:
+	return _find_all("U" if group == 0 else "W")
 
 func door_cells(group: int) -> Array[Vector2i]:
 	return _find_all("D" if group == 0 else "F")

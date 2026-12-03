@@ -1,0 +1,8 @@
+# name: Pinsel Grundfall: Bruecke ueber Wasser
+# par: 0
+# ink: 2
+##########
+#........#
+#S......E#
+##e~~~~###
+##########

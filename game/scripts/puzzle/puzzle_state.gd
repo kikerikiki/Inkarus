@@ -13,6 +13,10 @@ var blocks: Dictionary = {}    # Vector2i -> true (Schiebeblöcke 'B')
 var boulders: Dictionary = {}  # Vector2i -> true (Boulder 'O')
 var used: Dictionary = {}      # "x,y|tag" -> true (Einmal-Bits i/V/N/p/j)
 var eaters: Array = []         # [[Vector2i, dir], ...]
+var ships: Dictionary = {}     # Vector2i -> true (Papierschiff 'b', Wasserzelle)
+var koi: Array = []            # [[Vector2i, dir], ...] nach (y, x) sortiert
+var bamboo: Dictionary = {}    # Spross-Zelle -> Höhe (nur Höhen > 0)
+var strokes: Dictionary = {}   # Pinsel-Echo-Zelle -> Array[Vector2i] Strichzellen
 var tick: int = 0              # Aktionszähler (Takt = tick % 2)
 var spent: int = 0             # aktuell verbrauchtes Budget
 var peak: int = 0              # höchster gleichzeitiger Verbrauch (Sterne)
@@ -34,6 +38,10 @@ func clone() -> PuzzleState:
 	s.boulders = boulders.duplicate()
 	s.used = used.duplicate()
 	s.eaters = eaters.duplicate(true)
+	s.ships = ships.duplicate()
+	s.koi = koi.duplicate(true)
+	s.bamboo = bamboo.duplicate()
+	s.strokes = strokes.duplicate(true)
 	s.tick = tick
 	s.spent = spent
 	s.peak = peak
@@ -64,5 +72,24 @@ func key() -> String:
 	for e: Array in eaters:
 		ea.append("%s:%d" % [e[0], e[1]])
 	ea.sort()
-	return "%s|%s|%s|%s|%s|%s|%s|%s|%d|%d|%d" % [
+	var base := "%s|%s|%s|%s|%s|%s|%s|%s|%d|%d|%d" % [
 		player, st, we, fi, bl, bo, us, ea, tick % 2, spent, int(drop)]
+	# Räume ohne Schiff, Koi, Bambus und Strich behalten den alten Schlüssel
+	# (und die Wegsuche ihre Geschwindigkeit).
+	if ships.is_empty() and koi.is_empty() and bamboo.is_empty() and strokes.is_empty():
+		return base
+	var sh: Array = ships.keys()
+	sh.sort()
+	var ko: Array = []
+	for k: Array in koi:
+		ko.append("%s:%d" % [k[0], k[1]])
+	ko.sort()
+	var ba: Array = []
+	for c: Vector2i in bamboo:
+		ba.append("%s:%d" % [c, bamboo[c]])
+	ba.sort()
+	var sk: Array = []
+	for c: Vector2i in strokes:
+		sk.append("%s>%s" % [c, strokes[c]])
+	sk.sort()
+	return "%s|%s|%s|%s|%s" % [base, sh, ko, ba, sk]

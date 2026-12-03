@@ -32,6 +32,35 @@ for par in ["par_wet", "par_ladder", "par_blocks", "par_takt", "par_rift_wind",
             "par_scale", "par_lamp", "par_drop", "par_wet_forever",
             "par_door_jam", "par_door_block"]:
     LEVEL_DIRS[par] = os.path.join(ROOT, "tools", "solver", "parity", par + ".txt")
+# Lauf A, A2: Raeume der neuen Mechaniken. Fuer sie wird zusaetzlich der GANZE
+# Zustandsraum verglichen (Spur "<raum>#voll", siehe parity_dump.gd).
+FULL = ["par_fold_basic",
+        "par_fold_edge",
+        "par_fold_inverse",
+        "par_ship_basic",
+        "par_ship_edge",
+        "par_ship_mix",
+        "par_frog_basic",
+        "par_frog_chain",
+        "par_frog_mix",
+        "par_brush_basic",
+        "par_brush_edge",
+        "par_brush_wet",
+        "par_brush_inverse",
+        "par_koi_basic",
+        "par_koi_edge",
+        "par_koi_mix",
+        "par_bamboo_basic",
+        "par_bamboo_edge",
+        "par_bamboo_mix",
+        "par_mix_ride", "par_mix_eater",
+        "par_mix_frog_rift", "par_mix_koi_rift"]
+for par in FULL:
+    LEVEL_DIRS[par] = os.path.join(ROOT, "tools", "solver", "parity", par + ".txt")
+FULL_CAP = 6000
+# Die Testraeume aus test_new_rules.py (dort --export), je CASE_CAP Zustaende.
+CASES = os.path.join(ROOT, "tools", "solver", "parity", "new_rule_cases.txt")
+CASE_CAP = 400
 
 STEPS = 80
 
@@ -51,7 +80,7 @@ def arr_str(items) -> str:
 
 def key_of(state) -> str:
     (player, statues, wet, filled, blocks, boulders, used, eaters, tick,
-     spent, dead, won, drop) = state
+     spent, dead, won, drop, ships, koi, bamboo, strokes) = state
     st = arr(v2(c) for c in sorted(statues))
     we = arr_str(sorted(f"{v2(c)}:{t}" for (c, t) in wet))
     fi = arr(v2(c) for c in sorted(filled))
@@ -59,8 +88,15 @@ def key_of(state) -> str:
     bo = arr(v2(c) for c in sorted(boulders))
     us = arr_str(sorted(f"{c[0]},{c[1]}|{tag}" for (c, tag) in used))
     ea = arr_str(sorted(f"{v2(pos)}:{d}" for (pos, d) in eaters))
-    return (f"{v2(player)}|{st}|{we}|{fi}|{bl}|{bo}|{us}|{ea}|{tick % 2}|{spent}"
+    base = (f"{v2(player)}|{st}|{we}|{fi}|{bl}|{bo}|{us}|{ea}|{tick % 2}|{spent}"
             f"|{int(drop)}")
+    if not (ships or koi or bamboo or strokes):
+        return base  # wie PuzzleState.key(): der alte Schluessel
+    sh = arr(v2(c) for c in sorted(ships))
+    ko = arr_str(sorted(f"{v2(pos)}:{d}" for (pos, d) in koi))
+    ba = arr_str(sorted(f"{v2(c)}:{h}" for (c, h) in bamboo))
+    sk = arr_str(sorted(f"{v2(o)}>{arr(v2(c) for c in cells)}" for (o, cells) in strokes))
+    return f"{base}|{sh}|{ko}|{ba}|{sk}"
 
 
 def enumerate_actions(d, state):
@@ -73,8 +109,7 @@ def enumerate_actions(d, state):
         nxt = solver.apply_climb(d, state, dy)
         if nxt is not None and not nxt[10]:
             out.append(("c", dy))
-    (player, statues, wet, filled, blocks, boulders, used, eaters, tick,
-     spent, dead, won, drop) = state
+    statues, wet, used, spent = state[1], state[2], state[6], state[9]
     if spent < solver.budget_of(d, used):
         for r in range(d.rows):
             for c in range(d.cols):
@@ -139,6 +174,56 @@ def trace_all(d) -> list[str]:
     return keys
 
 
+def preview(d, state, t) -> str:
+    """Wurfvorschau als Text, exakt wie _preview in parity_dump.gd."""
+    out = solver.throw_preview(d, state, t)
+    flings = ", ".join(f"{v2(a)}>{v2(b)}" for (a, b) in out["flings"])
+    stroke = "-"
+    if "stroke" in out:
+        stroke = arr(v2(c) for c in out["stroke"]) + ("w" if out["stroke_wet"] else "")
+    return "{%s,%s,[%s],%s}" % (out["kind"], v2(out["cell"]), flings, stroke)
+
+
+def full(d, cap=FULL_CAP) -> list[str]:
+    """Der ganze Zustandsraum als Zeilen, exakt wie _full in parity_dump.gd."""
+    start = solver.start_state(d)
+    order = [start]
+    seen = {key_of(start)}
+    out = []
+    i = 0
+    while i < len(order) and i < cap:
+        state = order[i]
+        i += 1
+        line = key_of(state)
+        if state[10] or state[11]:
+            out.append(line + "|ende")
+            continue
+        for (kind, arg), nxt in solver.all_actions(d, state):
+            if kind in ("m", "c"):
+                word = f"{kind}{arg}"
+            elif kind == "t":
+                word = f"t{v2(arg)}{preview(d, state, arg)}"
+            else:
+                word = f"s{v2(arg)}"
+            k = key_of(nxt)
+            line += f" ;{word}={k}" + ("|tot" if nxt[10] else ("|sieg" if nxt[11] else ""))
+            if not nxt[10] and not nxt[11] and k not in seen:
+                seen.add(k)
+                order.append(nxt)
+        out.append(line)
+    return out
+
+
+def sums(lines) -> list[str]:
+    """Je Zeile die ersten acht Zeichen ihres MD5 (wie _sums im Godot-Dump)."""
+    import hashlib
+    return [hashlib.md5(ln.encode("utf-8")).hexdigest()[:8] for ln in lines]
+
+
+def chunks(text) -> list[str]:
+    return [text[i:i + 8] for i in range(0, len(text or ""), 8)]
+
+
 def main() -> int:
     with open(TRACE, encoding="utf-8") as f:
         godot_traces = json.load(f)
@@ -147,6 +232,56 @@ def main() -> int:
     for level_id, path in LEVEL_DIRS.items():
         jobs.append((level_id, path, False))
         jobs.append((level_id + "#toedlich", path, True))
+    total = 0
+    for level_id in FULL:
+        d = solver.parse(open(LEVEL_DIRS[level_id], encoding="utf-8").read(), level_id)
+        lines = full(d)
+        if "--debug" in sys.argv and sys.argv[sys.argv.index("--debug") + 1] == level_id:
+            print(lines[int(sys.argv[sys.argv.index("--debug") + 2])])
+        py = sums(lines)
+        gd = godot_traces.get(level_id + "#voll")
+        gd = None if gd is None else chunks(gd)
+        if gd is None:
+            print(f"{level_id}#voll: fehlt im Godot-Dump")
+            failures += 1
+        elif py == gd:
+            total += len(py)
+            capped = " (gedeckelt)" if len(py) >= FULL_CAP else " (vollstaendig)"
+            print(f"{level_id}#voll: OK ({len(py)} Zustaende mit allen Aktionen identisch{capped})")
+        else:
+            failures += 1
+            n = min(len(py), len(gd))
+            diff = next((i for i in range(n) if py[i] != gd[i]), n)
+            print(f"{level_id}#voll: DIVERGENZ in Zustand {diff} (python {len(py)}, godot {len(gd)} Zeilen)")
+            print(f"  python: {lines[diff] if diff < len(lines) else '<ende>'}")
+            print(f"  godot:  ... parity_dump.gd -- {level_id} {diff}")
+    print(f"Zustandsraum-Paritaet: {total} Zustaende ueber {len(FULL)} Raeume")
+    case_total = case_bad = case_count = 0
+    for block in open(CASES, encoding="utf-8").read().split("=== "):
+        if not block.strip():
+            continue
+        name, _, text = block.partition("\n")
+        name = name.strip()
+        case_count += 1
+        d = solver.parse(text, name)
+        lines = full(d, CASE_CAP)
+        py = sums(lines)
+        gd = godot_traces.get(name + "#voll")
+        gd = None if gd is None else chunks(gd)
+        if py == gd:
+            case_total += len(py)
+            continue
+        case_bad += 1
+        failures += 1
+        if gd is None:
+            print(f"{name}#voll: fehlt im Godot-Dump")
+            continue
+        n = min(len(py), len(gd))
+        diff = next((i for i in range(n) if py[i] != gd[i]), n)
+        print(f"{name}#voll: DIVERGENZ in Zustand {diff} (python {len(py)}, godot {len(gd)} Zeilen)")
+        print(f"  python: {lines[diff] if diff < len(lines) else '<ende>'}")
+    print(f"Testraeume der neuen Regeln: {case_count} Raeume, {case_total} Zustaende identisch, "
+          f"{case_bad} Divergenzen")
     for level_id, path, deadly in jobs:
         d = solver.parse(open(path, encoding="utf-8").read(), level_id)
         if d.error:

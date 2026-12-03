@@ -1,0 +1,9 @@
+# name: Frosch: Kette, Pfuetze, Dornen, Platte und Tuer
+# par: 0
+# ink: 2
+##########
+#........#
+#S.....PDE
+##)##)~###
+#....^...#
+##########

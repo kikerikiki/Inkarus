@@ -1,0 +1,8 @@
+# name: Koi: Decke, zwei Koi, Radiergummi, Block
+# par: 0
+# ink: 1
+##########
+#....#...#
+#SB....xE#
+###C~~~C##
+##########

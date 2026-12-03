@@ -1,0 +1,7 @@
+# name: Koi Grundfall: mitfahren
+# par: 0
+# ink: 1
+##########
+#S......E#
+##C~~~~###
+##########

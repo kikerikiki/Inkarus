@@ -1,0 +1,8 @@
+# name: Koi traegt ueber Fass in den Riss, Sand
+# par: 0
+# ink: 1
+##########
+#.....R..#
+#S.iR...E#
+##C~~~a###
+##########

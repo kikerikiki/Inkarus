@@ -6,7 +6,14 @@ extends SceneTree
 ## tools/solver/parity_check.py spielt exakt dieselbe Folge über den
 ## Python-Solver und vergleicht. Ungleich = Regeldrift = Solver lügt.
 ##
+## Lauf A, A2: Für die Räume der neuen Mechaniken (FULL) zusätzlich der GANZE
+## Zustandsraum: Breitensuche über alle gültigen Aktionen (auch die tödlichen),
+## pro Zustand eine Zeile aus Schlüssel, jeder Aktion mit Folgeschlüssel und,
+## bei Würfen, der Wurfvorschau (Endzelle, Froschsprünge, Strich). In der Spur
+## stehen je Zeile acht Zeichen ihres MD5; parity_check.py baut dieselben Zeilen.
+##
 ##   godot --headless --path game --script res://../tools/dev/parity_dump.gd
+##   ... parity_dump.gd -- <raum> <index>   zeigt die Zeile im Klartext
 
 const LevelData := preload("res://scripts/puzzle/puzzle_level_data.gd")
 const Rules := preload("res://scripts/puzzle/puzzle_rules.gd")
@@ -33,8 +40,64 @@ const LEVELS := [
 	"res://../tools/solver/parity/par_wet_forever.txt",
 	"res://../tools/solver/parity/par_door_jam.txt",
 	"res://../tools/solver/parity/par_door_block.txt",
+	"res://../tools/solver/parity/par_fold_basic.txt",
+	"res://../tools/solver/parity/par_fold_edge.txt",
+	"res://../tools/solver/parity/par_fold_inverse.txt",
+	"res://../tools/solver/parity/par_ship_basic.txt",
+	"res://../tools/solver/parity/par_ship_edge.txt",
+	"res://../tools/solver/parity/par_ship_mix.txt",
+	"res://../tools/solver/parity/par_frog_basic.txt",
+	"res://../tools/solver/parity/par_frog_chain.txt",
+	"res://../tools/solver/parity/par_frog_mix.txt",
+	"res://../tools/solver/parity/par_brush_basic.txt",
+	"res://../tools/solver/parity/par_brush_edge.txt",
+	"res://../tools/solver/parity/par_brush_wet.txt",
+	"res://../tools/solver/parity/par_brush_inverse.txt",
+	"res://../tools/solver/parity/par_koi_basic.txt",
+	"res://../tools/solver/parity/par_koi_edge.txt",
+	"res://../tools/solver/parity/par_koi_mix.txt",
+	"res://../tools/solver/parity/par_bamboo_basic.txt",
+	"res://../tools/solver/parity/par_bamboo_edge.txt",
+	"res://../tools/solver/parity/par_bamboo_mix.txt",
+	"res://../tools/solver/parity/par_mix_ride.txt",
+	"res://../tools/solver/parity/par_mix_eater.txt",
+	"res://../tools/solver/parity/par_mix_frog_rift.txt",
+	"res://../tools/solver/parity/par_mix_koi_rift.txt",
 ]
 const STEPS := 80
+## Räume mit vollständigem Zustandsraum-Vergleich (Spur "<raum>#voll").
+const FULL := [
+	"par_fold_basic",
+	"par_fold_edge",
+	"par_fold_inverse",
+	"par_ship_basic",
+	"par_ship_edge",
+	"par_ship_mix",
+	"par_frog_basic",
+	"par_frog_chain",
+	"par_frog_mix",
+	"par_brush_basic",
+	"par_brush_edge",
+	"par_brush_wet",
+	"par_brush_inverse",
+	"par_koi_basic",
+	"par_koi_edge",
+	"par_koi_mix",
+	"par_bamboo_basic",
+	"par_bamboo_edge",
+	"par_bamboo_mix",
+	"par_mix_ride",
+	"par_mix_eater",
+	"par_mix_frog_rift",
+	"par_mix_koi_rift",
+]
+## Höchstzahl ausgewerteter Zustände je Raum (Breitensuche, feste Reihenfolge).
+const FULL_CAP := 6000
+## Die Testräume aus tools/solver/test_new_rules.py (dort `--export`): Jeder
+## Raum, an dem der Solver eine Regel behauptet, wird hier auch im Spiel
+## durchgespielt (Spur "case_NNN#voll", die ersten CASE_CAP Zustände).
+const CASES := "res://../tools/solver/parity/new_rule_cases.txt"
+const CASE_CAP := 400
 
 func _init() -> void:
 	var traces := {}
@@ -46,6 +109,26 @@ func _init() -> void:
 			return
 		traces[path.get_file().get_basename()] = _trace(data)
 		traces[path.get_file().get_basename() + "#toedlich"] = _trace_all(data)
+		if FULL.has(path.get_file().get_basename()):
+			var lines := _full(data, FULL_CAP)
+			var args := OS.get_cmdline_user_args()
+			if args.size() == 2 and args[0] == path.get_file().get_basename():
+				print(lines[int(args[1])])
+			traces[path.get_file().get_basename() + "#voll"] = _sums(lines)
+	var cases := FileAccess.open(CASES, FileAccess.READ)
+	if cases == null:
+		push_error("fehlt: " + CASES)
+		quit(1)
+		return
+	for block: String in cases.get_as_text().split("=== ", false):
+		var cut := block.find("\n")
+		var name := block.substr(0, cut).strip_edges()
+		var data := LevelData.parse(block.substr(cut + 1), name)
+		if data.error != "":
+			push_error(name + ": " + data.error)
+			quit(1)
+			return
+		traces[name + "#voll"] = _sums(_full(data, CASE_CAP))
 	var f := FileAccess.open("res://../tools/dev/parity_trace.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(traces, "  "))
 	print("trace geschrieben: ", traces.size(), " Level")
@@ -93,6 +176,63 @@ func _trace_all(data: PuzzleLevelData) -> Array:
 			"s": Rules.apply_suck(data, s, pick[1])
 		keys.append(s.key() + ("|tot" if s.dead else ""))
 	return keys
+
+## Der ganze Zustandsraum als Zeilen (siehe Kopf). Reihenfolge: Breitensuche
+## ab dem Startzustand, Aktionen in der Reihenfolge von _enumerate_all.
+func _full(data: PuzzleLevelData, cap: int) -> Array:
+	var start := Rules.initial_state(data)
+	var order: Array = [start]
+	var seen := {start.key(): true}
+	var out: Array = []
+	var i := 0
+	while i < order.size() and i < cap:
+		var s: PuzzleState = order[i]
+		i += 1
+		var line := s.key()
+		if s.dead or s.won:
+			out.append(line + "|ende")
+			continue
+		for pick: Array in _enumerate_all(data, s):
+			var n := s.clone()
+			var word := ""
+			match pick[0]:
+				"m":
+					Rules.apply_move(data, n, pick[1])
+					word = "m%d" % pick[1]
+				"c":
+					Rules.apply_climb(data, n, pick[1])
+					word = "c%d" % pick[1]
+				"t":
+					word = "t%s%s" % [pick[1], _preview(Rules.throw_outcome(data, s, pick[1]))]
+					Rules.apply_throw(data, n, pick[1])
+				"s":
+					Rules.apply_suck(data, n, pick[1])
+					word = "s%s" % pick[1]
+			var k := n.key()
+			line += " ;%s=%s%s" % [word, k, "|tot" if n.dead else ("|sieg" if n.won else "")]
+			if not n.dead and not n.won and not seen.has(k):
+				seen[k] = true
+				order.append(n)
+		out.append(line)
+	return out
+
+## Je Zeile die ersten acht Zeichen ihres MD5, aneinandergehängt (hält die
+## Spur klein; parity_check.py rechnet genauso).
+func _sums(lines: Array) -> String:
+	var out := ""
+	for line: String in lines:
+		out += line.md5_text().substr(0, 8)
+	return out
+
+## Wurfvorschau als Text: {Art,Endzelle,[von>nach, ...],Strich oder -,w?}
+func _preview(out: Dictionary) -> String:
+	var flings: Array = []
+	for e: Dictionary in out.get("flings", []):
+		flings.append("%s>%s" % [e["from"], e["to"]])
+	var stroke := "-"
+	if out.has("stroke"):
+		stroke = str(out["stroke"]) + ("w" if out["stroke_wet"] else "")
+	return "{%s,%s,[%s],%s}" % [out["kind"], out["cell"], ", ".join(flings), stroke]
 
 func _enumerate_all(data: PuzzleLevelData, s: PuzzleState) -> Array:
 	var out: Array = []

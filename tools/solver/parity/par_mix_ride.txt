@@ -1,0 +1,8 @@
+# name: Schiffsfahrt ueber Fass, Sauger und Riss
+# par: 0
+# ink: 1
+##########
+#.....R..#
+#S.iVR..E#
+##b~~~~###
+##########

@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Alle Erklärkarten des Spiels. Ein Eintrag pro Mechanik oder Grundlage. text: höchstens 10 Wörter, Du-Form, konkret. Reihenfolge = Reihenfolge im Notizen-Bildschirm. Räume verweisen per Header `note: <id>`.",
+  "_hinweis": "Alle Erklärkarten des Spiels. Ein Eintrag pro Mechanik oder Grundlage. text: höchstens 12 Wörter, Du-Form, konkret. Reihenfolge = Reihenfolge im Notizen-Bildschirm. Räume verweisen per Header `note: <id>`.",
   "notes": [
     {
       "id": "laufen",
@@ -180,6 +180,66 @@
       "id": "nassplatte",
       "title": "Nass auf der Platte",
       "text": "Nasse Tinte drückt keine Platte. Erst trocken wirkt sie."
+    },
+    {
+      "id": "faltboden",
+      "title": "Faltboden",
+      "text": "Gefaltet ist Luft. Eine gedrückte Platte faltet es zu Boden auf."
+    },
+    {
+      "id": "schiff",
+      "title": "Papierschiff",
+      "text": "Steig von der Seite auf: Das Schiff fährt, bis das Wasser endet."
+    },
+    {
+      "id": "schiff_stopp",
+      "title": "Schiff anhalten",
+      "text": "Mit Tinte gefülltes Wasser hält das Schiff an."
+    },
+    {
+      "id": "frosch",
+      "title": "Faltfrosch",
+      "text": "Was auf dem Frosch landet, fliegt drei Zellen weit."
+    },
+    {
+      "id": "frosch_wurf",
+      "title": "Weitwurf",
+      "text": "Auch dein Echo. So wirfst du weiter, als du kannst."
+    },
+    {
+      "id": "schere",
+      "title": "Schere",
+      "text": "Die Schere schnappt jede zweite Aktion zu. Offen ist sie harmlos."
+    },
+    {
+      "id": "pinsel",
+      "title": "Pinselpunkt",
+      "text": "Wirf ein Echo auf den Pinselpunkt: Es zieht einen Strich."
+    },
+    {
+      "id": "pinsel_hoch",
+      "title": "Strich nach oben",
+      "text": "Ein Strich nach oben ist eine Leiter."
+    },
+    {
+      "id": "pinsel_weg",
+      "title": "Wegwischen",
+      "text": "Holst du das Echo zurück, verschwindet der Strich."
+    },
+    {
+      "id": "pinsel_nass",
+      "title": "Nasser Pinselpunkt",
+      "text": "Frische Tusche zeichnet nicht. Der Strich kommt beim Trocknen."
+    },
+    {
+      "id": "koi",
+      "title": "Koi",
+      "text": "Der Koi schwimmt hin und her und trägt, was auf ihm steht."
+    },
+    {
+      "id": "bambus",
+      "title": "Bambus",
+      "text": "Bambus wächst jede zweite Aktion. Ein Echo obenauf hält ihn klein."
     }
   ]
 }

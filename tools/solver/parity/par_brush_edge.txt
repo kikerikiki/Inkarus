@@ -1,0 +1,9 @@
+# name: Pinsel: Leiter, Gegenstrich, Hindernisse, Ringe
+# par: 0
+# ink: 2
+#########
+#....#E##
+#..o.####
+#w..x####
+#S.n.####
+#########

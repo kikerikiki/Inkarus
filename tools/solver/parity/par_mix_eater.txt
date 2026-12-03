@@ -1,0 +1,8 @@
+# name: Tintenfresser, Strich als Boden, Magnet
+# par: 0
+# ink: 2
+##########
+#.m......#
+#S....k.E#
+##e~~~####
+##########

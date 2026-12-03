@@ -61,8 +61,10 @@ import levels  # noqa: E402
 import rooms_lib  # noqa: E402
 import solver  # noqa: E402
 
-DEADLY_CELLS = "x^~fkLz"
-SOLID_STATIC = "#DFjph"
+# 'b' (Schiff) und 'C' (Koi) sind Wasserzellen, 'L' ist in Welt 3 die Schere.
+DEADLY_CELLS = "x^~fkLzbC"
+# Boden fuer heights_of: auch Frosch, Bambus-Spross, Faltboden, Schiff, Koi.
+SOLID_STATIC = "#DFjph()YUWbC"
 
 # Zielwerte der Regie (Antwort auf Phase 3). Zustaende OHNE Tropfen.
 # "x von 3" ist als Anteil gefasst und gilt fuer die gezaehlten Raeume.
@@ -82,7 +84,8 @@ TARGETS = {
 }
 # Welten, deren Zielwerte noch nicht von der Regie bestaetigt sind.
 PROVISIONAL: set = {3, 4}
-HAZARD_NOTES = {"pfuetze", "radierer", "spikes", "presse", "fresser", "sperrzone", "lichtfalle"}
+HAZARD_NOTES = {"pfuetze", "radierer", "spikes", "presse", "fresser", "sperrzone", "lichtfalle",
+                "schere"}
 MAX_FIRST_MOVE_DEATHS = 2  # pro Welt: erster Zug, der sofort toetet
 MAX_STATES = 400_000
 OUT = os.path.join(HERE, "challenge.json")

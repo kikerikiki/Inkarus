@@ -1,0 +1,11 @@
+# name: Faltboden verkehrt, nass
+# par: 0
+# ink: 2
+# wet: on
+# fold: inverse
+#########
+#.......#
+#S.UP..E#
+###.#W###
+###x#.###
+#########

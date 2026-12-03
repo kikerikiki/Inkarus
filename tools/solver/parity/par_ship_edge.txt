@@ -1,0 +1,8 @@
+# name: Schiff: zweites Schiff, Wand, Radiergummi, Tropfen, Block
+# par: 0
+# ink: 1
+##########
+#....#...#
+#SB.*..xE#
+###b~~b~##
+##########

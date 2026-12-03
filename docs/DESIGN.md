@@ -215,7 +215,7 @@ eine Sache. Im Einführungsraum einer Gefahr ist der Tod angesagt und echt:
 Die Karte nennt ihn, man kann dort an ihr sterben, und nach dem ersten Tod
 kommt die Karte wieder (`check_rooms`, T2). Die frühere Regel „keine
 Sackgasse im Einführungsraum“ gilt seit Runde 6 nicht mehr. Beim ersten Betreten liegt eine Erklärkarte am
-oberen Rand (Symbol, Name, ein Satz mit höchstens 10 Wörtern). Sie
+oberen Rand (Symbol, Name, ein Satz mit höchstens 12 Wörtern). Sie
 verschwindet mit der ersten Aktion und kommt über das Fragezeichen zurück.
 Alle gesehenen Karten stehen unter „Notizen“. Wo Tinte von selbst etwas
 zeigen kann (Pfütze, Radiergummi), fällt zuerst ein Vorführ-Klecks. Die

@@ -4,6 +4,8 @@
 Bauplan (Text):
     == w01_03 | Türme | normal
     -- Ideenzeile des Raums            (optional: "par 2 ink 3 radius 2 wet wind -1 hint throw 4,4")
+                                       (Welt 3/4: "fold inverse", "stroke inverse", "bamboo 2";
+                                        jedes "schluessel wert"-Paar wird zum Raum-Header)
     @ par 2 ink 3
     #########
     #S.....E#

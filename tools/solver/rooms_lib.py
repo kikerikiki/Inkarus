@@ -15,6 +15,12 @@ MECHANIC_OF = {
     "f": "sperrzone", "G": "zahnrad", "j": "zahnluecke", "m": "magnet",
     "h": "redacted", "t": "klebe", "k": "fresser", "<": "waage", ">": "waage",
     "X": "geheim",
+    # Welt 3 (Origami) und Welt 4 (Tuschebild), Lauf A. Die Schere ist die
+    # Lichtfalle 'L'. 'n' ist eine eigene Mechanik (Leiter statt Bruecke, eigene
+    # Karte pinsel_hoch). Schiff 'b' und Koi 'C' stehen in Wasser.
+    "U": "faltboden", "W": "faltboden", "b": "schiff", "(": "frosch",
+    ")": "frosch", "e": "pinsel", "w": "pinsel", "n": "pinsel_hoch",
+    "C": "koi", "Y": "bambus",
 }
 # Fuer den Vergleich sind diese Zeichen gleichwertig mit "leer".
 _NEUTRAL = {"S": ".", "*": "."}
@@ -50,7 +56,8 @@ def _norm(grid: list) -> list:
 
 
 def _mirror(grid: list) -> list:
-    swap = {"[": "]", "]": "[", "<": ">", ">": "<"}
+    swap = {"[": "]", "]": "[", "<": ">", ">": "<", "(": ")", ")": "(",
+            "e": "w", "w": "e"}
     return ["".join(swap.get(ch, ch) for ch in reversed(row)) for row in grid]
 
 
@@ -136,7 +143,8 @@ def likeness(a: list, b: list) -> float:
 
 
 def mechanics_of(text: str) -> frozenset:
-    """Mechanik-Set eines Raums: aus den Zellzeichen plus Header (wet, wind)."""
+    """Mechanik-Set eines Raums: aus den Zellzeichen plus Header (wet, wind,
+    fold: inverse, stroke: inverse)."""
     grid = grid_of(text)
     head = header_of(text)
     mechs = {MECHANIC_OF[ch] for row in grid for ch in row if ch in MECHANIC_OF}
@@ -144,6 +152,10 @@ def mechanics_of(text: str) -> frozenset:
         mechs.add("nass")
     if head.get("wind", "0") not in ("0", ""):
         mechs.add("wind")
+    if head.get("fold") == "inverse":
+        mechs.add("falt_verkehrt")
+    if head.get("stroke") == "inverse":
+        mechs.add("strich_verkehrt")
     return frozenset(mechs)
 
 
@@ -157,7 +169,7 @@ import os  # noqa: E402
 _HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE_PATH = os.path.join(_HERE, ".rooms_cache.json")
 # Bei jeder Aenderung an Regeln oder Kennzahlen erhoehen: verwirft den Cache.
-CACHE_VERSION = 11
+CACHE_VERSION = 12
 _cache = None
 
 

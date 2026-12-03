@@ -7,7 +7,7 @@ extends RefCounted
 ## Hier außerdem: die kleinen gezeichneten Symbole der Karten.
 
 const PATH := "res://data/notes.json"
-const MAX_WORDS := 10
+const MAX_WORDS := 12
 
 static var _order: PackedStringArray = PackedStringArray()
 static var _by_id: Dictionary = {}

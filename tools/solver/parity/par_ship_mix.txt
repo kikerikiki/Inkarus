@@ -1,0 +1,8 @@
+# name: Schiff mit Schere, Frosch und Stufe
+# par: 0
+# ink: 1
+##########
+#........#
+#E..L...S#
+####(~~b##
+##########
