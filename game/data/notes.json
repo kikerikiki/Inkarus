@@ -24,7 +24,7 @@
     {
       "id": "werfen",
       "title": "Werfen",
-      "text": "Zieh von Inky weg und lass los."
+      "text": "Zieh von Inky zum Ziel und lass los."
     },
     {
       "id": "steigen",
@@ -49,12 +49,12 @@
     {
       "id": "undo",
       "title": "Zurück und Neustart",
-      "text": "Unten links: ein Schritt zurück. Daneben: Raum neu."
+      "text": "Unten: links ein Schritt zurück, rechts Raum neu."
     },
     {
       "id": "platte",
       "title": "Platte und Tür",
-      "text": "Die Tür ist offen, solange etwas daraufsteht."
+      "text": "Die Tür ist offen, solange Inky, Echo oder Block daraufsteht."
     },
     {
       "id": "pfuetze",
@@ -79,7 +79,7 @@
     {
       "id": "punkte",
       "title": "Markierte Stelle",
-      "text": "Hier hält Tinte nur an den Ringen."
+      "text": "Hier wirfst du nur auf Ringe oder Pfützen."
     },
     {
       "id": "riss",
@@ -144,7 +144,7 @@
     {
       "id": "presse",
       "title": "Presse",
-      "text": "Gestrichelt heißt: Der nächste Schritt hinein zerdrückt dich."
+      "text": "Offen und rot schraffiert: Wer hineingeht, wird zerdrückt."
     },
     {
       "id": "kaffee",

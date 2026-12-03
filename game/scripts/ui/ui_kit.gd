@@ -13,14 +13,19 @@ const MENU_TEX := "res://textures/menu/"
 const EFFECT_TEX := "res://textures/effects/"
 const BUTTON_FONT := "res://addons/coldrock-theme/assets/fonts/clean-bold.ttf"
 
-## Die Pille im Bild (ohne Tropfen und Spritzer), gemessen. Alle Bilder einer
-## Größe haben dieselbe Pille; `_gedrueckt` ist innen etwas flacher.
+## Die Pille im Bild (ohne Tropfen und Spritzer), gemessen. Alle Formen einer
+## Größe haben dieselbe Pille; gedrückt ist sie flacher und ihre Mitte liegt um
+## PRESSED_SINK tiefer (die Schrift wandert mit).
 const PILLS := {
 	"gross": Rect2(18, 14, 604, 132),
 	"mittel": Rect2(18, 14, 424, 112),
 	"klein": Rect2(18, 14, 264, 92),
 }
-const ROUND_CENTER := Vector2(84, 78.5)
+const PRESSED_SINK := {"gross": 6.0, "mittel": 5.0, "klein": 4.0}
+## Mitte des Körpers je runder Form (ohne Nasen und Rinner), gemessen; gedrückt
+## liegt sie auf einen halben Pixel genau gleich.
+const ROUND_CENTERS := [Vector2(84.8, 78.4), Vector2(84.6, 79.6), Vector2(85.1, 76.9),
+	Vector2(85.2, 78.5), Vector2(83.6, 78.4), Vector2(85.2, 78.4), Vector2(85.5, 77.2)]
 const ROUND_DIAMETER := 122.0
 
 ## Welcher Knopf welche Form hat (Nachtrag zum Grafikpaket): fest, überall
@@ -37,9 +42,11 @@ const PILL_FORMS := {
 	"Überspringen": 2,
 	"Absenden": 1, "Auslassen": 2,                           # Feedback
 }
-## Runde Knöpfe 1 bis 6, Schlüssel ist `glyph`.
-const ROUND_FORMS := {"menu": 1, "restart": 2, "undo": 3, "sound": 4, "map": 5, "help": 6,
-	"settings": 4, "close": 4}                               # 4: noch nirgends ein runder Knopf
+## Runde Knöpfe 1 bis 7, Schlüssel ist `glyph`. Jede der sieben Aufgaben hat ihre
+## eigene Form. „?“ teilt sich die 6 mit „settings“: Ton, Einstellungen und
+## Schließen gibt es noch nirgends als runden Knopf.
+const ROUND_FORMS := {"menu": 1, "restart": 2, "undo": 3, "sound": 4, "map": 5, "settings": 6,
+	"close": 7, "help": 6}
 
 static func form_suffix(form: int) -> String:
 	return "" if form == 1 else "_%d" % form
@@ -177,6 +184,7 @@ class Pill:
 	var font_size := 24
 	var tint_text := true        # setzt die Schriftfarbe selbst
 	var _seen := []
+	var _sink := 0.0
 
 	func chosen_size() -> String:
 		if size_name != "":
@@ -220,6 +228,18 @@ class Pill:
 			fs -= 1
 		if b.get_theme_font_size("font_size") != fs:
 			b.add_theme_font_size_override("font_size", fs)
+		# Gedrückt sinkt der gefüllte Körper: die Schrift sinkt mit.
+		var sink := 0.0
+		if filled:
+			var key := chosen_size()
+			sink = UiKit.PRESSED_SINK[key] * r.size.y / UiKit.PILLS[key].size.y
+			sink = clampf(sink * 2.0, 0.0, maxf(0.0, size.y - font.get_height(fs)))
+		if not is_equal_approx(sink, _sink):
+			_sink = sink
+			var down := StyleBoxEmpty.new()
+			down.content_margin_top = sink
+			for st in ["pressed", "hover_pressed"]:
+				b.add_theme_stylebox_override(st, down)
 		if tint_text:
 			var c := UiKit.COLOR_PAPER if filled else UiKit.COLOR_INK
 			if b.get_theme_color("font_color") != c or not b.has_theme_color_override("font_color"):
@@ -238,10 +258,11 @@ class Pill:
 		var file := "knopf_" + key
 		var mode := b.get_draw_mode()
 		var pressed := mode == BaseButton.DRAW_PRESSED or mode == BaseButton.DRAW_HOVER_PRESSED
-		if filled and pressed:
-			file += "_gedrueckt"       # gilt für alle Formen
-		else:
-			file += UiKit.form_suffix(form) + ("" if filled else "_umriss")
+		file += UiKit.form_suffix(form)
+		if not filled:
+			file += "_umriss"
+		elif pressed:
+			file += "_gedrueckt"
 		var tex := UiKit.menu_tex(file)
 		var src: Rect2 = UiKit.PILLS[key]
 		var r := pill_rect()
@@ -257,6 +278,8 @@ class Pill:
 class IconButton:
 	extends Button
 	const ICONS := {"menu": "pause", "undo": "zurueck", "restart": "neustart", "map": "karte"}
+	## Optische Mitte des Zeichens im 128er-Bild, gemessen; sonst die Bildmitte.
+	const ICON_CENTERS := {"zurueck": Vector2(65, 62), "neustart": Vector2(66, 65.7)}
 	var glyph := "menu"
 	var halo := false            # heller Papierkreis dahinter (über dunklem Grund)
 	var dimmed := false:
@@ -291,20 +314,22 @@ class RoundFace:
 		var b := get_parent() as IconButton
 		var mode := b.get_draw_mode()
 		var pressed := mode == BaseButton.DRAW_PRESSED or mode == BaseButton.DRAW_HOVER_PRESSED
-		var tex := UiKit.menu_tex("knopf_rund"
-			+ ("_gedrueckt" if pressed else UiKit.form_suffix(UiKit.ROUND_FORMS.get(b.glyph, 1))))
+		var form: int = UiKit.ROUND_FORMS.get(b.glyph, 1)
+		var tex := UiKit.menu_tex("knopf_rund" + UiKit.form_suffix(form)
+			+ ("_gedrueckt" if pressed else ""))
 		var d := minf(size.x, size.y)
 		var k := d / UiKit.ROUND_DIAMETER
 		var c := size * 0.5
 		if b.halo:
 			draw_circle(c, d * 0.5 + 5.0, Color(UiKit.COLOR_PAPER, 0.92), true, -1.0, true)
 		var tint := Color(1, 1, 1, 0.4 if b.dimmed or b.disabled else 1.0)
-		draw_texture_rect(tex, Rect2(c - UiKit.ROUND_CENTER * k, tex.get_size() * k), false, tint)
+		draw_texture_rect(tex, Rect2(c - (UiKit.ROUND_CENTERS[form - 1] as Vector2) * k, tex.get_size() * k), false, tint)
 		if IconButton.ICONS.has(b.glyph):
 			# 0,66: das Bild hat rundum Rand, das Zeichen füllt etwa den halben Kreis
 			var s := d * 0.66
-			draw_texture_rect(UiKit.icon(IconButton.ICONS[b.glyph], true),
-				Rect2(c - Vector2(s, s) * 0.5, Vector2(s, s)), false, tint)
+			var name: String = IconButton.ICONS[b.glyph]
+			var mid: Vector2 = IconButton.ICON_CENTERS.get(name, Vector2(64, 64))
+			draw_texture_rect(UiKit.icon(name, true), Rect2(c - mid * s / 128.0, Vector2(s, s)), false, tint)
 		else:
 			# Für das Fragezeichen gibt es kein Icon: Schrift in Papierfarbe.
 			var font := load(UiKit.BUTTON_FONT) as Font

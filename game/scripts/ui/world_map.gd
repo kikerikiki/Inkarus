@@ -951,7 +951,7 @@ class OverviewCanvas:
 	func center_of(w: int) -> Vector2:
 		var n := LevelCatalog.WORLD_COUNT
 		var top := 322.0
-		var bottom := size.y - 410.0
+		var bottom := size.y - 426.0
 		var t := float(w - 1) / float(maxi(n - 1, 1))
 		var x := size.x * 0.5 + (-150.0 if w % 2 == 1 else 150.0)
 		return Vector2(x, lerpf(bottom, top, t))
@@ -1036,9 +1036,11 @@ class OverviewCanvas:
 					Rect2(c + Vector2(-ss.x * 0.5 - 36.0, LABEL_Y + 4.0), Vector2(34, 34)), false)
 
 	func _on_label(p: Vector2, c: Vector2) -> bool:
-		return absf(p.x - c.x) < 135.0 and p.y > c.y + LABEL_Y - 36.0 and p.y < c.y + LABEL_Y + 44.0
+		return absf(p.x - c.x) < 135.0 and p.y > c.y + LABEL_Y - 60.0 and p.y < c.y + LABEL_Y + 44.0
 
-	const LABEL_Y := 152.0
+	const LABEL_Y := 168.0        # unter dem tiefsten Klecks
+	## Mitte des Gemalten (samt Klecksen) in jedem Weltbild, gemessen.
+	const PICTURE_CENTER := [Vector2(465, 439), Vector2(453, 430), Vector2(438, 386)]
 	const LOCKED_SHADER := "
 shader_type canvas_item;
 void fragment() {
@@ -1066,7 +1068,7 @@ void fragment() {
 			r.size = Vector2(WORLD_PX, WORLD_PX)
 			_pictures[w] = r
 			add_child(r)
-		r.position = center_of(w) - Vector2(WORLD_PX, WORLD_PX) * 0.5
+		r.position = center_of(w) - (PICTURE_CENTER[w - 1] as Vector2) * WORLD_PX / 900.0
 		if open:
 			r.material = null
 		elif r.material == null:

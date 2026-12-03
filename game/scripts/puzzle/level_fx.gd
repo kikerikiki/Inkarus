@@ -80,7 +80,6 @@ func landing(cell: Vector2i, cells: int) -> void:
 	if cells >= 2 and not ObjectArt.reduced():
 		var s := _play("spritzer_landung", scene.cell_pos(cell) + Vector2(0, _half()),
 			clampf(0.46 + 0.06 * float(cells), 0.55, 0.75))
-		s.offset.y = -float(s.texture.get_height()) * 0.5 + 5.0   # Lache auf dem Boden
 		s.material = Skins.ink_material()
 
 ## Aufsetzen in der Zelle mit der Mitte `center` (Inky, Block, Brocken).
@@ -159,6 +158,10 @@ func _play(strip: String, at: Vector2, k: float) -> FxSprite:
 	s.fps = float(i.get("fps", 16.0))
 	s.position = at
 	s.scale = Vector2(k, k)
+	# `ursprung` = der Punkt im Bild, der auf `at` gehört; ohne ihn die Bildmitte.
+	if i.has("ursprung"):
+		s.centered = false
+		s.offset = -Vector2(i["ursprung"][0], i["ursprung"][1])
 	air.add_child(s)
 	return s
 

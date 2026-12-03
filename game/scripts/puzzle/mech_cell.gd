@@ -17,7 +17,7 @@ var _spr: Sprite2D      # L, h
 var _art: StripSprite   # Streifen des Grafikpakets
 var _extra: StripSprite # l: Lichtkegel, Waage: Kette
 var _open := false      # L/z/G: Takt-Phase
-var _used := false      # i/V/N/j: Einmal-Bit
+var _used := false      # i/V/N: Einmal-Bit
 var _near := false      # h: Player angrenzend; N: Inky steht darauf; c: Tinte klebt
 var _known := false     # erster refresh: alles steht sofort
 var _pan_offset := 0    # </>: -1 oben, 0 home, +1 unten
@@ -66,7 +66,6 @@ func setup(p_ch: String, p_cell: Vector2i, top_left: Vector2,
 		add_child(_extra)
 	if STRIPS.has(ch):
 		_art = StripSprite.make(STRIPS[ch], Vector2(cs, cs) * 0.5)
-		_art.show_behind_parent = ch == "j"
 		add_child(_art)
 	match ch:
 		"R":
@@ -184,11 +183,7 @@ func refresh(s: PuzzleState, snap: bool = false) -> void:
 			_near = stuck
 		"j":
 			var f := s.used.has(PuzzleState.used_key(cell, "j"))
-			_art.still(1 if f else 0)
-			# Gefüllt ist offen: Das gebundene Echo tritt zurück, man geht hindurch.
-			_art.modulate.a = 0.55 if f else 1.0
-			changed = f != _used
-			_used = f
+			_art.still(1 if f else 0)   # 0: zu, ein Zahn fehlt; 1: offen, begehbar
 		"h":
 			var near := PuzzleRules.manhattan(s.player, cell) <= 1
 			changed = near != _near
@@ -274,11 +269,6 @@ func _draw() -> void:
 				var a := center + Vector2.from_angle(ang) * cs * 0.32
 				var b := center + Vector2.from_angle(ang) * cs * 0.44
 				draw_line(a, b, Color(ink, alpha), 3.0, true)
-		"j":
-			# Ungefüllt ist die Lücke fest: Tuschekante oben und unten.
-			if not _used:
-				draw_line(Vector2(1, 2), Vector2(cs - 1, 2), ink, 3.5, true)
-				draw_line(Vector2(1, cs - 2), Vector2(cs - 1, cs - 2), ink, 3.5, true)
 		"V":
 			# Tintensauger: Trichter, der nach dem Bezahlen voll ist
 			draw_colored_polygon(PackedVector2Array([

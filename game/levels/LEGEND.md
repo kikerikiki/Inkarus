@@ -62,7 +62,7 @@ in `tools/solver/solver.py`. **Bei Regeländerungen beide anpassen und
 | `#` | Wand (fest) |
 | `S` | Spawnpunkt Player (genau einer) |
 | `E` | Ausgang (genau einer). Kein Echo darf hinein oder hindurchfallen |
-| `X` | Geheimer Ausgang (höchstens einer). Verhält sich wie `E`, ist im Spiel nicht markiert und schaltet das Bonuslevel der Welt frei. Zählt für `par` und alle Metriken nie als Lösung |
+| `X` | Geheimer Ausgang (höchstens einer). Verhält sich wie `E`, ist im Spiel nur durch einen kleinen, ruhigen Riss im Papier zu erkennen und schaltet das Bonuslevel der Welt frei. Zählt für `par` und alle Metriken nie als Lösung |
 | `*` | Tintentropfen, der Fetzen der letzten Seite (höchstens einer). Eingesammelt, wenn der Player die Zelle betritt oder hindurchfällt. Kein Einfluss auf Budget oder Regeln; Echos fallen hindurch. Zählt erst, wenn der Raum mit ihm verlassen wird |
 | `o` | Platzierungspunkt. Sobald mindestens ein `o` im Level ist, sind nur noch `o`-Zellen (und Pfützen) gültige Wurfziele |
 | `x` | tödliche Zelle (Radiergummi). Begehbar: hineinlaufen und hineinfallen tötet. Echos, die hineingeworfen werden oder hineinfallen, gehen verloren (Tinte bleibt verbraucht) |
@@ -83,7 +83,7 @@ beiden Zuständen.
 | Zeichen | Mechanik | Regel in einem Satz |
 |---|---|---|
 | `i` | Tintenfass | Gibt beim ersten Betreten +1 Budget |
-| `V` | Tintensauger | Kostet beim ersten Betreten 1 Tinte; ohne verfügbares Budget ist er fest |
+| `V` | Tintensauger | Kostet beim ersten Betreten 1 Tinte; ohne verfügbares Budget ist er trotzdem betretbar, und Inky löst sich darin auf |
 | `H` | Leiter | Auf Leiterzellen bewegt sich der Player pro Aktion eine Zelle hoch/runter und fällt nicht |
 | `B` | Schiebeblock | Rutscht eine Zelle weiter, wenn der Player dagegen läuft, und fällt; nicht saugbar, drückt Platten |
 | `O` | Boulder | Rollt nach dem Anschieben geradeaus und Kanten hinab, bis etwas ihn stoppt; versinkt spurlos in `~`/`a` |
@@ -112,7 +112,10 @@ beiden Zuständen.
   tief ohne Schaden. Kein Sprung über Lücken — dafür gibt es Echos.
 - Wurfziel: Zelle frei, Manhattan-Distanz ≤ radius, Sichtlinie frei; das Echo
   fällt vom (ggf. wind-versetzten) Ziel senkrecht. Ein Wurf, der nichts
-  hinterlässt (x/^/Sperrzone/Rand), ist kein gültiger Zug.
+  hinterlässt (x/^/Sperrzone/Rand), ist gültig: Das Echo geht verloren, die
+  Tinte bleibt verbraucht. Ungültig ist ein Wurf nur, wenn das Echo einen
+  Ausgang berührt oder auf Inky landet. Ohne verfügbare Tinte wirft Inky sein
+  letztes Stück: Der Wurf gilt, danach löst er sich auf.
 - Zurücksaugen: Statue oder nasses Echo in Reichweite + Sichtlinie antippen.
 - End-of-Action-Pipeline: Takt+1 → Trocknen → Ink Eater → Förderband →
   Magnet → Presse/Lichtfalle → Schwerkraft → Lampe → Sticky-Note → Sieg.
