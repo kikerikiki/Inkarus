@@ -10,8 +10,8 @@ w03_05_02 | Der Frosch wirft dich über den Schacht hinaus: Komm von drüben zur
 # gedanke w03_05_02: Über die Pfütze trägt dich der Frosch von selbst, sogar zu weit. Vom anderen Ufer aus liegt der Schacht nur einen Schritt zurück. Beide Echos gehören nach unten: eines in die Pfütze, eines als Stufe zum Ausgang.
 # strafe w03_05_02: Die Tinte in der oberen Pfütze ist für immer gebunden; unten reicht ein Echo nicht für Pfütze und Stufe: Sackgasse. Wer unten in die offene Pfütze tritt, stirbt.
 # art w03_05_02: sicherer_weg_falsch
-w03_05_03 | Ein Echo in seiner Flugbahn macht den Frosch zahm: Dann ist er nur eine Stufe.
-# irrweg w03_05_03: Der Spieler steigt in die Senke zum Frosch, wie er es gelernt hat. Der schleudert ihn über den Absatz hinweg in die Dornen.
-# gedanke w03_05_03: Der Frosch springt nur, wenn seine Bahn frei ist. Ein Echo hinten auf dem Absatz steht ihm im Bogen: Jetzt ist der Frosch eine gewöhnliche Stufe, und dasselbe Echo ist die Stufe zum Ausgang.
-# strafe w03_05_03: Tod in den Dornen. Ein Echo vorn auf dem Absatz zähmt den Frosch auch, versperrt aber den Aufstieg aus der Senke. Ein Echo auf den Frosch fliegt selbst in die Dornen und ist verloren: Sackgasse.
+w03_05_03 | Der Frosch ist zahm, solange dein Echo an seinem Ziel steht: Hin zu Fuß, zurück im Flug.
+# irrweg w03_05_03: Der Spieler wirft sein Echo in das Loch vor dem Ausgang, um es zu füllen. Der Faltboden darin ist noch Luft, und das Echo fällt hindurch bis auf den Grund.
+# gedanke w03_05_03: Das Loch braucht seinen Boden, und die Platte liegt hinter dem Frosch. Wirf dein Echo über ihn an sein Ziel: Dort sperrt es ihm den Flug, und du gehst über ihn hinweg. Hol es von drüben zurück, leg es auf die Platte, und der Frosch bringt dich heim.
+# strafe w03_05_03: Das Echo am Grund ist außer Reichweite, eines allein reicht nicht für Platte und Stufe: Sackgasse. Auch die Pfütze links bindet Tinte für nichts; wer hineintritt, stirbt.
 # art w03_05_03: stoeren

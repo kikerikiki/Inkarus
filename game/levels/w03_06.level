@@ -1,0 +1,17 @@
+# name: Weitwurf
+# type: normal
+w03_06_01 | Auch dein Echo fliegt: Schick es über den Frosch auf die Platte, die du nicht erreichst.
+# irrweg w03_06_01: Der Spieler tritt selbst auf den Frosch, um zur Platte zu kommen. Er fliegt in den Schacht, steht auf ihr, und die Tür geht auf: drüben, wo er nicht mehr ist.
+# gedanke w03_06_01: Wirf dein Echo auf den Frosch und bleib hier. Es fliegt weiter, als du werfen kannst, hält drüben die Tür auf, und der Weg hinaus liegt hinter dir.
+# strafe w03_06_01: Aus dem Schacht führt kein Weg zurück: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
+# art w03_06_01: umdeutung
+w03_06_02 | Schick deine Echos voraus: Wo du landen wirst, muss vorher Boden sein.
+# irrweg w03_06_02: Der Spieler tritt auf den Frosch, der einzige Weg über die Mauer. Er fliegt um die Ecke in einen Schacht, den er von drüben nicht sehen konnte, drei Felder tief und ein Feld breit.
+# gedanke w03_06_02: Was du auf den Frosch wirfst, landet genau da, wo du landen würdest. Zwei Echos füllen den Schacht, bevor du selbst fliegst; eines davon holst du vom Rand wieder herauf.
+# strafe w03_06_02: Im Schacht kann niemand eine Stufe unter sich stellen: Sackgasse, auch wenn nur ein Echo vorausgeflogen ist. Wer in die offene Pfütze tritt, stirbt.
+# art w03_06_02: reihenfolge
+w03_06_03 | Zwei Frösche, zweimal derselbe Bogen: Das erste Echo zähmt den zweiten Frosch, das zweite den ersten.
+# irrweg w03_06_03: Der Spieler geht nach rechts zur Platte, um sie zu drücken oder sein Echo auf sie zu werfen. Der Frosch davor schleudert ihn über sie hinweg ans Ende des Gangs, und zurück führt kein Weg über die Dornen.
+# gedanke w03_06_03: Ein Frosch steht still, wenn sein Ziel besetzt ist. Das erste Echo springt über beide Frösche bis ans Ende und macht dir den rechten zur Stufe; das zweite bleibt auf dem linken liegen, weil du selbst an seinem Ziel stehst. Dann wandert das erste auf die Platte, und über das zweite gehst du hinaus.
+# strafe w03_06_03: Hinter den Dornen sitzt du fest: Sackgasse. Wer zurückgeht, ohne dass der linke Frosch zahm ist, fliegt wieder nach rechts; wer den Faltboden offen betritt, fällt in den Schacht. In den Dornen endet jeder Sturz tödlich.
+# art w03_06_03: nicht_zurueckholen

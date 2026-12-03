@@ -1,0 +1,17 @@
+# name: Auf und zu
+# type: normal
+w03_02_01 | Dieselbe Platte faltet den Boden auf und öffnet die Klappe, auf der du stehst: Geh erst von ihr herunter.
+# irrweg w03_02_01: Der Spieler sieht die Brücke im Plan und die Platte neben sich, und wirft sofort sein Echo auf sie. Die Brücke faltet sich auf, aber die Klappe unter seinen Füßen gehört zur selben Platte.
+# gedanke w03_02_01: Was auf derselben Platte liegt, geht zugleich auf und zu. Solange du die Klappe als Boden brauchst, muss die Platte frei bleiben: Geh erst auf die Säule hinter ihr und wirf von dort zurück.
+# strafe w03_02_01: Du fällst in den Schacht, und das Echo auf der Platte ist von unten nicht zu erreichen: Sackgasse. Wer ohne Gewicht auf die Brücke tritt, stürzt in die Dornen, wer in die offene Pfütze tritt, stirbt.
+# art w03_02_01: reihenfolge
+w03_02_02 | Die Klappe soll zu bleiben: Falte die Brücke über die zweite Platte, statt das Loch zu füllen.
+# irrweg w03_02_02: Der Spieler füllt die Mulde vor sich mit einem Echo, um darüberzugehen. Das Echo landet auf der Platte am Grund der Mulde, und die gehört zur Klappe unter dem Brocken.
+# gedanke w03_02_02: Zwei Gruppen, und nur eine davon willst du. Ein Echo auf die Platte hinter dir faltet die Brücke über der Mulde auf, die Platte darunter bleibt frei, und der Brocken bleibt oben liegen.
+# strafe w03_02_02: Der Brocken fällt in den Schacht und versperrt den Gang zum Ausgang: Sackgasse. Wer selbst in die Mulde steigt, löst ihn genauso aus. Wer unten in die offene Pfütze tritt, stirbt.
+# art w03_02_02: stoeren
+w03_02_03 | Nimm dir den Boden selbst weg: Stell dich über die trockene Stelle und hol dein Echo zurück.
+# irrweg w03_02_03: Der Spieler füllt das Wasser unter dem offenen Faltboden und springt hinterher, wie er es kennt. Unten braucht er dann zwei Echos, für die Pfütze und für die Stufe, und hat noch eines.
+# gedanke w03_02_03: Der Faltboden trägt dich über das Wasser hinweg, und weggeklappt lässt er dich genau dort fallen, wo du stehst. Das Echo von der Platte kommt dabei mit: Unten hast du beide.
+# strafe w03_02_03: Tinte im Wasser ist für immer gebunden: Sackgasse. Wer auf den offenen Faltboden tritt oder ihn über dem Wasser wegklappt, stirbt.
+# art w03_02_03: stuetze

@@ -12,18 +12,20 @@
 #####..###
 ######.###
 ##########
--- Die Platte liegt auf dem Faltboden, den sie halten soll: Dein Echo fällt hindurch. Erst muss ein anderes ihn auffalten.
-! irrweg: Die hintere Platte liegt genau dort, wo die Stufe hin muss: Der Spieler wirft sein Echo auf sie, eines für beides. Aber unter ihr ist der Boden noch Luft, und das Echo fällt durch die Platte hindurch in die Dornen.
-! gedanke: Der Faltboden trägt kein Echo, das ihn erst auffalten soll. Zuerst hält ein Echo auf der Platte neben dir den Boden; dann steht das zweite fest auf der hinteren Platte und ist deine Stufe. Von da an hält es den Boden selbst, und eines der beiden ist frei für die Pfütze oben.
-! strafe: Das Echo in den Dornen ist verloren, eines allein reicht nicht für Platte und Stufe: Sackgasse. Wer auf den offenen Faltboden tritt, stürzt in die Dornen; wer oben in die offene Pfütze tritt, stirbt.
-! art: umdeutung
-@ par 2 ink 2 trap 5,2
+-- Eine Platte auf ihrem eigenen Faltboden hält sich selbst: Dein Echo ist dort Gewicht und Stufe zugleich.
+! irrweg: Der Spieler sieht die Platte unten im Schacht und lässt sein Echo hineinfallen. Der Boden vor ihm faltet sich auf, er geht trocken hinüber und steht vor einer Kante, für die ihm die Stufe fehlt. Das Echo liegt zu tief, um es zu holen.
+! gedanke: Die Platte vor der Kante liegt auf dem Boden, den sie hält. Ein Echo auf ihr trägt sich selbst: Es hält den Faltboden auf und ist die Stufe an der Kante.
+! strafe: Das Echo im Schacht ist außer Reichweite: Sackgasse. Wer auf den offenen Faltboden tritt, stürzt in die Dornen.
+! art: sicherer_weg_falsch
+@ par 1 ink 1 trap 1,3
 ##########
-#####...E#
-##....#~##
-##PS.P####
-####UU####
-####^^####
+#........E
+#....#####
+#.S.P#####
+#.#UU#####
+#.#..#####
+#.#^^#####
+#P########
 ##########
 -- Ein Echo, drei Aufgaben: Platte, Stufe, und von oben durch den offenen Faltboden zurück auf die Platte.
 ! irrweg: Der Spieler holt sein Echo von der Platte, weil er es drüben als Stufe braucht, steigt hinauf und läuft los. Aber die Platte unten ist jetzt frei und der Faltboden vor ihm Luft: Er fällt hindurch bis in die Mulde zurück.
@@ -38,6 +40,135 @@
 ##UUP####
 ##~~#####
 #########
+== w03_02 | Auf und zu | normal
+-- Dieselbe Platte faltet den Boden auf und öffnet die Klappe, auf der du stehst: Geh erst von ihr herunter.
+! irrweg: Der Spieler sieht die Brücke im Plan und die Platte neben sich, und wirft sofort sein Echo auf sie. Die Brücke faltet sich auf, aber die Klappe unter seinen Füßen gehört zur selben Platte.
+! gedanke: Was auf derselben Platte liegt, geht zugleich auf und zu. Solange du die Klappe als Boden brauchst, muss die Platte frei bleiben: Geh erst auf die Säule hinter ihr und wirf von dort zurück.
+! strafe: Du fällst in den Schacht, und das Echo auf der Platte ist von unten nicht zu erreichen: Sackgasse. Wer ohne Gewicht auf die Brücke tritt, stürzt in die Dornen, wer in die offene Pfütze tritt, stirbt.
+! art: reihenfolge
+@ par 2 ink 2 trap 2,2
+##########
+#........#
+#.......##
+#.PS....E#
+###D#U#~##
+###.#^####
+###.######
+##########
+-- Die Klappe soll zu bleiben: Falte die Brücke über die zweite Platte, statt das Loch zu füllen.
+! irrweg: Der Spieler füllt die Mulde vor sich mit einem Echo, um darüberzugehen. Das Echo landet auf der Platte am Grund der Mulde, und die gehört zur Klappe unter dem Brocken.
+! gedanke: Zwei Gruppen, und nur eine davon willst du. Ein Echo auf die Platte hinter dir faltet die Brücke über der Mulde auf, die Platte darunter bleibt frei, und der Brocken bleibt oben liegen.
+! strafe: Der Brocken fällt in den Schacht und versperrt den Gang zum Ausgang: Sackgasse. Wer selbst in die Mulde steigt, löst ihn genauso aus. Wer unten in die offene Pfütze tritt, stirbt.
+! art: stoeren
+@ par 2 ink 2 trap 4,3
+##########
+#######O##
+#.....#F##
+#PS.....##
+####U##.##
+####Q##..E
+########~#
+##########
+-- Nimm dir den Boden selbst weg: Stell dich über die trockene Stelle und hol dein Echo zurück.
+! irrweg: Der Spieler füllt das Wasser unter dem offenen Faltboden und springt hinterher, wie er es kennt. Unten braucht er dann zwei Echos, für die Pfütze und für die Stufe, und hat noch eines.
+! gedanke: Der Faltboden trägt dich über das Wasser hinweg, und weggeklappt lässt er dich genau dort fallen, wo du stehst. Das Echo von der Platte kommt dabei mit: Unten hast du beide.
+! strafe: Tinte im Wasser ist für immer gebunden: Sackgasse. Wer auf den offenen Faltboden tritt oder ihn über dem Wasser wegklappt, stirbt.
+! art: stuetze
+@ par 2 ink 2 trap 4,1
+##########
+##......##
+##PS....##
+####UU####
+####....E#
+####....##
+####....##
+####~##~##
+##########
+== w03_03 | Schiffchen | normal
+-- Steig von der Seite aufs Schiff: Es trägt dich bis ans Ende des Wassers.
+! irrweg: Der Spieler will das Wasser füllen, wie er es gewohnt ist. Vier Felder, zwei Echos: Das reicht nicht, und schon das erste gefüllte Feld hält das Schiff an.
+! gedanke: Das Schiff ist die Brücke. Ein Schritt von der Seite darauf, und es gleitet mit dir, bis das Wasser endet. Vom Deck aus wirfst du die Stufe ans Ufer.
+! strafe: Gefülltes Wasser hält das Schiff für immer an: Sackgasse. Wer vom Schiff ins offene Wasser tritt, stirbt.
+! art: sicherer_weg_falsch
+@ par 1 ink 2 note schiff
+##########
+#######.E#
+######..##
+#S......##
+##b~~~~###
+##########
+-- Das Schiff liegt am falschen Ufer: Geh oben hin, es fährt dich unten zurück.
+! irrweg: Der Spieler füllt das Wasser unter dem Sand, um hindurchzuspringen, wie er es aus der Wüste kennt. Links und rechts von ihm ist danach immer noch Wasser, und das Schiff kommt an der gefüllten Stelle nicht mehr vorbei.
+! gedanke: Der Ausgang liegt links, das Schiff rechts, und es fährt nur in deine Schrittrichtung. Also füll den Sand, nicht das Wasser, geh oben über die Mauer ans andere Ufer und steig von rechts auf.
+! strafe: Gefülltes Wasser hält das Schiff für immer an: Sackgasse. Wer durch den offenen Sand fällt oder vom Schiff ins Wasser tritt, stirbt.
+! art: richtung
+@ par 2 ink 2 trap 5,5
+##########
+#........#
+#......#.#
+#...S..#.#
+#####a##.#
+E........#
+#~~~~~~b##
+##########
+-- Eine geschlossene Tür über dem Wasser hält das Schiff auf: Öffne sie, bevor du hinuntersteigst.
+! irrweg: Der Spieler lässt sich gleich zum Schiff hinunterfallen, es liegt ja bereit. Von unten erreicht er die Platte nicht mehr, und das Schiff bleibt mitten im Wasser vor der Tür stehen.
+! gedanke: Die Fahrt ist eine einzige Aktion, unterwegs öffnest du nichts. Erst von oben das Echo auf die Platte werfen, dann hinunter: Das zweite bleibt für die Stufe am anderen Ufer.
+! strafe: Vor der Tür gibt es kein Ufer, und hinauf führt kein Weg: Sackgasse. Wer vom Schiff ins Wasser tritt, stirbt.
+! art: reihenfolge
+@ par 2 ink 2 trap m2,2
+##########
+####....##
+#..S...P##
+#..#######
+#..####..E
+#.####...#
+#....D...#
+##b~~~~~##
+##########
+== w03_04 | Halbe Fahrt | normal
+-- Mitten im Wasser aussteigen: Ein Echo im Wasser hält das Schiff unter der Leiter an.
+! irrweg: Der Spieler steigt aufs Schiff. Es fährt unter der Leiter hindurch bis ans Ende des Wassers, und dort ist kein Ufer.
+! gedanke: Gefülltes Wasser ist keine Brücke, sondern eine Bremse. Ein Echo gleich hinter der Leiter, und das Schiff hält genau unter ihr; das andere bleibt für die Pfütze oben.
+! strafe: Am Ende des Wassers sitzt du fest: Sackgasse. Wer vom Schiff ins Wasser oder oben in die offene Pfütze tritt, stirbt.
+! art: umdeutung
+@ par 2 ink 2 note schiff_stopp trap m2,6
+##########
+####H....#
+####H...E#
+##..H#~###
+##..H#####
+#...H...##
+#S..H...##
+##b~~~~~##
+##########
+-- Von oben gelandet fährt das Schiff nicht: Füll das Wasser hinter dir, das ist dein Anlauf.
+! irrweg: Der Spieler füllt das Wasser vor dem Schiff, weil dort das Ziel liegt. Das Echo hilft ihm ein Feld weiter und sperrt dem Schiff für immer den Weg.
+! gedanke: Das Schiff fährt nur, wenn du es von der Seite betrittst. Füll die Stelle auf der falschen Seite, tritt zurück und wieder auf: Dort, wo du nicht hinwillst, entsteht das Ufer, das dir fehlt.
+! strafe: Das gefüllte Wasser bleibt für immer zu: Sackgasse. Jeder Schritt vom Schiff ins Wasser tötet, der in die Pfütze am anderen Ufer auch.
+! art: opfern
+@ par 3 ink 3 trap 3,2
+##########
+#S.......#
+##......E#
+#.......##
+#.......##
+#~b~~#~###
+##########
+-- Nimm die Stufe mit: Ein Echo auf dem Schiff fährt mit dir und hebt dich drüben auf die Kante.
+! irrweg: Der Spieler öffnet das Tor oder steigt gleich aufs Schiff, um drüben weiterzusehen. Drüben ist aber kein Ufer, nur eine Wand, und nichts, worauf eine Stufe stehen könnte.
+! gedanke: Die Stufe muss vorher aufs Schiff. Steig vom Ufer auf das Echo an Deck: Schiff, Echo und du fahren zusammen, und oben holst du es wieder zu dir. Eines hält das Tor, zwei reichen für Pfütze und Wand.
+! strafe: Wer ohne Fracht fährt, sitzt im Wasser fest, vor dem geschlossenen Tor oder vor der Wand: Sackgasse. Ein Echo im Wasser hält das Schiff zu früh an. Wer daneben tritt, stirbt.
+! art: reihenfolge
+@ par 3 ink 3 trap m3,5
+##########
+######..E#
+######..##
+#....D..##
+#....D#~##
+#PS..D####
+###b~~####
+##########
 == w03_05 | Faltfrosch | normal
 -- Was auf dem Frosch landet, fliegt: drei Felder weit, über die Grube hinweg.
 ! irrweg: Der Spieler hält die Grube für das Hindernis und wirft sein zweites Echo hinein, um sie zu überbrücken. Es liegt zwei Felder zu tief und hilft nicht hinüber.
@@ -67,18 +198,62 @@
 ##....####
 ###~######
 ##########
--- Ein Echo in seiner Flugbahn macht den Frosch zahm: Dann ist er nur eine Stufe.
-! irrweg: Der Spieler steigt in die Senke zum Frosch, wie er es gelernt hat. Der schleudert ihn über den Absatz hinweg in die Dornen.
-! gedanke: Der Frosch springt nur, wenn seine Bahn frei ist. Ein Echo hinten auf dem Absatz steht ihm im Bogen: Jetzt ist der Frosch eine gewöhnliche Stufe, und dasselbe Echo ist die Stufe zum Ausgang.
-! strafe: Tod in den Dornen. Ein Echo vorn auf dem Absatz zähmt den Frosch auch, versperrt aber den Aufstieg aus der Senke. Ein Echo auf den Frosch fliegt selbst in die Dornen und ist verloren: Sackgasse.
+-- Der Frosch ist zahm, solange dein Echo an seinem Ziel steht: Hin zu Fuß, zurück im Flug.
+! irrweg: Der Spieler wirft sein Echo in das Loch vor dem Ausgang, um es zu füllen. Der Faltboden darin ist noch Luft, und das Echo fällt hindurch bis auf den Grund.
+! gedanke: Das Loch braucht seinen Boden, und die Platte liegt hinter dem Frosch. Wirf dein Echo über ihn an sein Ziel: Dort sperrt es ihm den Flug, und du gehst über ihn hinweg. Hol es von drüben zurück, leg es auf die Platte, und der Frosch bringt dich heim.
+! strafe: Das Echo am Grund ist außer Reichweite, eines allein reicht nicht für Platte und Stufe: Sackgasse. Auch die Pfütze links bindet Tinte für nichts; wer hineintritt, stirbt.
 ! art: stoeren
-@ par 1 ink 1 trap m3,3
+@ par 2 ink 2 trap 8,2
 ##########
-#.......E#
-#.....####
-#.S....###
-###.##.###
-###)##^###
+#........E
+#P...S...#
+##~#)###.#
+########U#
+########.#
+##########
+== w03_06 | Weitwurf | normal
+-- Auch dein Echo fliegt: Schick es über den Frosch auf die Platte, die du nicht erreichst.
+! irrweg: Der Spieler tritt selbst auf den Frosch, um zur Platte zu kommen. Er fliegt in den Schacht, steht auf ihr, und die Tür geht auf: drüben, wo er nicht mehr ist.
+! gedanke: Wirf dein Echo auf den Frosch und bleib hier. Es fliegt weiter, als du werfen kannst, hält drüben die Tür auf, und der Weg hinaus liegt hinter dir.
+! strafe: Aus dem Schacht führt kein Weg zurück: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
+! art: umdeutung
+@ par 2 ink 2 note frosch_wurf trap m5,2
+##########
+####....##
+E..DS....#
+#~###)##.#
+#####.##.#
+########P#
+##########
+-- Schick deine Echos voraus: Wo du landen wirst, muss vorher Boden sein.
+! irrweg: Der Spieler tritt auf den Frosch, der einzige Weg über die Mauer. Er fliegt um die Ecke in einen Schacht, den er von drüben nicht sehen konnte, drei Felder tief und ein Feld breit.
+! gedanke: Was du auf den Frosch wirfst, landet genau da, wo du landen würdest. Zwei Echos füllen den Schacht, bevor du selbst fliegst; eines davon holst du vom Rand wieder herauf.
+! strafe: Im Schacht kann niemand eine Stufe unter sich stellen: Sackgasse, auch wenn nur ein Echo vorausgeflogen ist. Wer in die offene Pfütze tritt, stirbt.
+! art: reihenfolge
+@ par 3 ink 3 trap m3,4
+##########
+#####....#
+###.###..E
+#.......##
+#S.##...##
+##)##.#~##
+#####.####
+#####.####
+##########
+-- Zwei Frösche, zweimal derselbe Bogen: Das erste Echo zähmt den zweiten Frosch, das zweite den ersten.
+! irrweg: Der Spieler geht nach rechts zur Platte, um sie zu drücken oder sein Echo auf sie zu werfen. Der Frosch davor schleudert ihn über sie hinweg ans Ende des Gangs, und zurück führt kein Weg über die Dornen.
+! gedanke: Ein Frosch steht still, wenn sein Ziel besetzt ist. Das erste Echo springt über beide Frösche bis ans Ende und macht dir den rechten zur Stufe; das zweite bleibt auf dem linken liegen, weil du selbst an seinem Ziel stehst. Dann wandert das erste auf die Platte, und über das zweite gehst du hinaus.
+! strafe: Hinter den Dornen sitzt du fest: Sackgasse. Wer zurückgeht, ohne dass der linke Frosch zahm ist, fliegt wieder nach rechts; wer den Faltboden offen betritt, fällt in den Schacht. In den Dornen endet jeder Sturz tödlich.
+! art: nicht_zurueckholen
+@ par 2 ink 2 trap m5,3
+##########
+####.....X
+#........#
+E...S..P.#
+#U)##).###
+#.####^###
+#.########
+#.########
 ##########
 == w03_10 | Fähre | normal
 -- Steig von der Seite aufs Schiff: Es trägt dich bis ans Ende des Wassers.

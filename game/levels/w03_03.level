@@ -1,0 +1,17 @@
+# name: Schiffchen
+# type: normal
+w03_03_01 | Steig von der Seite aufs Schiff: Es trägt dich bis ans Ende des Wassers.
+# irrweg w03_03_01: Der Spieler will das Wasser füllen, wie er es gewohnt ist. Vier Felder, zwei Echos: Das reicht nicht, und schon das erste gefüllte Feld hält das Schiff an.
+# gedanke w03_03_01: Das Schiff ist die Brücke. Ein Schritt von der Seite darauf, und es gleitet mit dir, bis das Wasser endet. Vom Deck aus wirfst du die Stufe ans Ufer.
+# strafe w03_03_01: Gefülltes Wasser hält das Schiff für immer an: Sackgasse. Wer vom Schiff ins offene Wasser tritt, stirbt.
+# art w03_03_01: sicherer_weg_falsch
+w03_03_02 | Das Schiff liegt am falschen Ufer: Geh oben hin, es fährt dich unten zurück.
+# irrweg w03_03_02: Der Spieler füllt das Wasser unter dem Sand, um hindurchzuspringen, wie er es aus der Wüste kennt. Links und rechts von ihm ist danach immer noch Wasser, und das Schiff kommt an der gefüllten Stelle nicht mehr vorbei.
+# gedanke w03_03_02: Der Ausgang liegt links, das Schiff rechts, und es fährt nur in deine Schrittrichtung. Also füll den Sand, nicht das Wasser, geh oben über die Mauer ans andere Ufer und steig von rechts auf.
+# strafe w03_03_02: Gefülltes Wasser hält das Schiff für immer an: Sackgasse. Wer durch den offenen Sand fällt oder vom Schiff ins Wasser tritt, stirbt.
+# art w03_03_02: richtung
+w03_03_03 | Eine geschlossene Tür über dem Wasser hält das Schiff auf: Öffne sie, bevor du hinuntersteigst.
+# irrweg w03_03_03: Der Spieler lässt sich gleich zum Schiff hinunterfallen, es liegt ja bereit. Von unten erreicht er die Platte nicht mehr, und das Schiff bleibt mitten im Wasser vor der Tür stehen.
+# gedanke w03_03_03: Die Fahrt ist eine einzige Aktion, unterwegs öffnest du nichts. Erst von oben das Echo auf die Platte werfen, dann hinunter: Das zweite bleibt für die Stufe am anderen Ufer.
+# strafe w03_03_03: Vor der Tür gibt es kein Ufer, und hinauf führt kein Weg: Sackgasse. Wer vom Schiff ins Wasser tritt, stirbt.
+# art w03_03_03: reihenfolge
