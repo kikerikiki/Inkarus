@@ -60,11 +60,11 @@ var _fill_hold: Dictionary = {}
 var _echo_facing: Dictionary = {}
 var _eater_nodes: Array = []
 var _objects: Node2D
-# Welt 3 und 4 (Lauf A, A3; Zeichnung und Zell-Klassen: PaperArt).
+# Welt 3 und 4 (Streifen und Zell-Klassen: PaperArt).
 var _folds: Dictionary = {}     # Vector2i -> PaperArt.FoldCell
 var _papers: Dictionary = {}    # Vector2i -> PaperArt.Cell (Frosch, Schere, Siegel, Pinselpunkt, Bambus)
 var stroke_layer: PaperArt.StrokeLayer
-var fan: PaperArt.Fan
+var fan: StripSprite
 var _floaters: Node2D           # Schiffe und Koi: über dem Wasser, unter den Objekten
 var _ship_nodes: Dictionary = {}   # Vector2i -> PaperArt.ShipNode
 var _koi_nodes: Array[PaperArt.KoiNode] = []   # in der Reihenfolge von state.koi
@@ -77,6 +77,8 @@ var _carry_holds: Dictionary = {}
 ## Froschsprünge von Objekten dieser Aktion (nicht die eines Wurfs): Der
 ## Objekt-Abgleich fliegt sie als Bogen. [{"kind": "e"|"b", "jumps": [frog-Ereignisse]}]
 var _flings: Array = []
+## Tinte, die die Schere erst am Ende dieser Aktion zerschneidet: Zelle -> true.
+var _gone_holds: Dictionary = {}
 var hint: GestureHint
 
 func setup(p_scene: PuzzleLevelScene, p_index: int, p_data: PuzzleLevelData,
@@ -95,6 +97,8 @@ func setup(p_scene: PuzzleLevelScene, p_index: int, p_data: PuzzleLevelData,
 	wall_painter.setup(data, grid, theme_res)
 	_build_elements()
 	_build_trace()
+	if theme_res.look == 3:
+		_build_crane()
 	if data.wind != 0:
 		wind_layer = WindLayer.new()
 		wind_layer.name = "Wind"
@@ -107,7 +111,6 @@ func setup(p_scene: PuzzleLevelScene, p_index: int, p_data: PuzzleLevelData,
 		stroke_layer.name = "Strokes"
 		stroke_layer.grid = grid
 		stroke_layer.data = data
-		stroke_layer.ink = theme_res.wall_ink
 		stroke_layer.set_process(false)
 		add_child(stroke_layer)
 	_floaters = Node2D.new()
@@ -288,22 +291,58 @@ func _add_paper(holder: Node2D, ch: String, cell: Vector2i) -> bool:
 		_papers[cell] = node
 	return true
 
-## Der Fächer (Welt 3): am Raumrand auf der Seite, von der der Wind kommt, auf
-## halber Höhe, und er öffnet sich in den Raum.
+## Der Fächer (Welt 3): am Raumrand auf der Seite, von der der Wind kommt, in
+## der Wand auf halber Höhe, und er weht in den Raum.
+const FAN_SIZE := 1.25
+
 func _build_fan() -> void:
-	fan = PaperArt.Fan.new()
+	var dir := signi(data.wind)
+	var col := 0 if dir > 0 else data.cols - 1
+	var row := data.rows / 2
+	for k in data.rows:
+		var r := row + (k + 1) / 2 * (1 if k % 2 == 0 else -1)
+		if r >= 1 and r < data.rows - 1 and data.at(Vector2i(col, r)) == "#":
+			row = r
+			break
+	fan = StripSprite.make("faecher", grid.cell_center(Vector2i(col, row)))
 	fan.name = "Fan"
-	fan.dir = signi(data.wind)
-	fan.ink = theme_res.wall_ink
-	var x := grid.origin.x + 7.0 if fan.dir > 0 \
-		else grid.origin.x + float(data.cols) * PuzzleGrid.CELL_SIZE - 7.0
-	fan.position = Vector2(x, grid.origin.y + float(data.rows) * PuzzleGrid.CELL_SIZE * 0.5)
+	fan.scale = Vector2(FAN_SIZE * float(dir), FAN_SIZE)
 	fan.z_index = 4
+	fan.loop()
 	add_child(fan)
 
+## Ein Kranich am Faden (Welt 3), reine Deko und sparsam: höchstens einer je
+## Raum und nicht in jedem. Er hängt unter der Decke in freier Luft; rundum
+## liegt kein Spielelement und niemand kann dort stehen.
+func _build_crane() -> void:
+	if WallPainter._h01(data.cols, data.rows + index * 7, data.display_name.length()) < 0.34:
+		return
+	var best := Vector2i(-1, -1)
+	var best_score := -1.0
+	for r in range(1, data.rows - 2):
+		for c in range(1, data.cols - 1):
+			var at := Vector2i(c, r)
+			if data.at(at + Vector2i.UP) != "#":
+				continue
+			var free := true
+			for dy in range(0, 3):
+				for dx in range(-1, 2):
+					if data.at(at + Vector2i(dx, dy)) != ".":
+						free = false
+			var score := WallPainter._h01(c, r, 91)
+			if free and score > best_score:
+				best_score = score
+				best = at
+	if best.x < 0:
+		return
+	var crane := StripSprite.make("kranich", grid.cell_center(best))
+	crane.name = "Crane"
+	crane.modulate = Color(1, 1, 1, 0.6)
+	add_child(crane)
+
 ## Der Erste als stumme Spur (Runde 5, E2): ab Welt 2, Level 4 liegt in
-## jedem dritten Level ein dunkler, trockener Fleck in Helmform, in der
-## letzten Welt mit goldenem Rand. Reine Dekoration mitten in einer Wandfläche (nie auf
+## jedem dritten Level ein dunkler, trockener Fleck in Helmform; Welt 3 und 4
+## haben ihr eigenes Bild (`spur_w3`, `spur_w4`). Reine Dekoration mitten in einer Wandfläche (nie auf
 ## oder neben einer Zelle, die man betreten kann), ohne Regel und ohne Solver.
 static func trace_level(level_id: String) -> bool:
 	var world := LevelCatalog.world_of(level_id)
@@ -336,15 +375,20 @@ func _build_trace() -> void:
 					best = cell
 	if best.x < 0:
 		return
-	var mark := HelmetStain.new()
-	mark.gold_rim = LevelCatalog.world_of(scene.manifest.id) == LevelCatalog.WORLD_COUNT
+	var mark: Node2D
+	match theme_res.look:
+		3:
+			mark = StripSprite.make("spur_w3")   # zerdrückte Faltfigur, Tintenfleck
+		4:
+			mark = StripSprite.make("spur_w4")   # Helm mit Goldrand
+		_:
+			mark = HelmetStain.new()
 	mark.position = grid.cell_center(best)
 	mark.name = "FirstTrace"
 	add_child(mark)
 
 class HelmetStain:
 	extends Node2D
-	var gold_rim := false
 	func _draw() -> void:
 		var dark := Color(0.13, 0.11, 0.10, 0.82)
 		var r := PuzzleGrid.CELL_SIZE * 0.36
@@ -360,9 +404,6 @@ class HelmetStain:
 		draw_line(Vector2(-r * 0.6, r * 0.12), Vector2(r * 0.6, r * 0.12), Color(0.93, 0.91, 0.86, 0.55), 3.0, true)
 		draw_circle(Vector2(r * 0.9, r * 1.0), r * 0.12, dark)
 		draw_circle(Vector2(-r * 0.7, r * 1.15), r * 0.08, dark)
-		if gold_rim:
-			pts.append(pts[0])
-			draw_polyline(pts, Color(0.95, 0.78, 0.22, 0.9), 2.5, true)
 
 func _build_runs(holder: Node2D, run_cells: Dictionary) -> void:
 	for ch: String in run_cells:
@@ -599,6 +640,7 @@ func release_holds() -> void:
 	_koi_wait = false
 	_carry_holds.clear()
 	_flings.clear()
+	_gone_holds.clear()
 	for n: PaperArt.ShipNode in _ship_nodes.values():
 		n.driven = false
 
@@ -642,6 +684,10 @@ func spawn_echo(cell: Vector2i, state: PuzzleState, facing: int, boost: float = 
 	if not is_wet and not state.statues.has(cell):
 		return
 	var n := _add_echo(cell)
+	_sink_object(n, scene.cargo_drop(cell), false)
+	var frog := _papers.get(cell + Vector2i.DOWN) as PaperArt.FrogCell
+	if frog != null:
+		frog.duck()   # gelandet und liegen geblieben: sein Bogen ist blockiert
 	n.spawn(is_wet, boost)
 	if is_wet:
 		n.set_drops(_drops_left(state, cell))
@@ -698,6 +744,9 @@ func sync_objects(state: PuzzleState, animate: bool = true) -> void:
 		_move_objects(desired)
 	for key: String in _obj_nodes.keys():
 		if not desired.has(key):
+			if animate and key.begins_with("e:") \
+					and _gone_holds.has((_obj_nodes[key] as Node2D).get_meta("cell")):
+				continue   # die Schere schneidet erst am Ende der Aktion
 			var n: Node2D = _obj_nodes[key]
 			_obj_nodes.erase(key)
 			if not animate:
@@ -740,6 +789,10 @@ func sync_objects(state: PuzzleState, animate: bool = true) -> void:
 		if not animate:
 			_stop_move(en)
 			en.position = grid.cell_center(cell)
+	for key: String in _obj_nodes:
+		var on: Node2D = _obj_nodes[key]
+		var oc: Vector2i = on.get_meta("cell")
+		_sink_object(on, scene.cargo_drop(shown_at.get(oc, oc)), animate)
 	_sync_floaters(state, animate)
 	# Ink Eater aus dem Zustand
 	while _eater_nodes.size() < state.eaters.size():
@@ -759,6 +812,44 @@ func sync_objects(state: PuzzleState, animate: bool = true) -> void:
 			else:
 				node.position = target
 		node.scale.x = absf(node.scale.x) * float(e[1])
+
+## Objekt um `drop` px tiefer zeichnen (Fracht auf Schiff, Koi, Frosch). Der
+## Node bleibt in seiner Zelle, nur seine Kinder rücken.
+func _sink_object(n: Node2D, drop: float, animate: bool) -> void:
+	if is_equal_approx(float(n.get_meta("sink_goal", 0.0)), drop):
+		return
+	n.set_meta("sink_goal", drop)
+	var put := func(v: float) -> void:
+		var by := v - float(n.get_meta("sink", 0.0))
+		n.set_meta("sink", v)
+		for c in n.get_children():
+			if c is Node2D:
+				(c as Node2D).position.y += by
+	if n.has_meta("sink_tween"):
+		(n.get_meta("sink_tween") as Tween).kill()
+		n.remove_meta("sink_tween")
+	if not animate:
+		put.call(drop)
+		return
+	var tw := n.create_tween()
+	n.set_meta("sink_tween", tw)
+	tw.tween_method(put, float(n.get_meta("sink", 0.0)), drop, 0.12)
+
+## Eine Aktion ist fertig gespielt (LevelAnimator.play): Schere schnappt,
+## Bambus wacht auf, ein blockierter Frosch duckt sich.
+func action_end(state: PuzzleState) -> void:
+	if state == null:
+		return
+	for cell: Vector2i in _papers:
+		(_papers[cell] as PaperArt.Cell).action_end(state, _echo_holds.has(cell + Vector2i.UP))
+
+## Das Echo auf `cell` bleibt sichtbar, bis die Schere schnappt.
+func hold_gone(cell: Vector2i) -> void:
+	if _obj_nodes.has("e:%s" % cell):
+		_gone_holds[cell] = true
+
+func release_gone(cell: Vector2i) -> bool:
+	return _gone_holds.erase(cell)
 
 # ---------------------------------------------------------------- Schiff, Koi
 
@@ -793,7 +884,6 @@ func _sync_floaters(state: PuzzleState, animate: bool) -> void:
 	for cell in missing:
 		var ship := PaperArt.ShipNode.new()
 		ship.cell = cell
-		ship.ink = theme_res.wall_ink
 		ship.position = grid.cell_center(cell)
 		_floaters.add_child(ship)
 		_ship_nodes[cell] = ship
@@ -806,7 +896,6 @@ func _sync_floaters(state: PuzzleState, animate: bool) -> void:
 	while _koi_nodes.size() < state.koi.size():
 		var k: Array = state.koi[_koi_nodes.size()]
 		var node := PaperArt.KoiNode.new()
-		node.ink = theme_res.wall_ink
 		node.position = grid.cell_center(k[0])
 		node.cell = k[0]
 		node.face(int(k[1]), true)

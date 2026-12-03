@@ -184,12 +184,12 @@
     {
       "id": "faltboden",
       "title": "Faltboden",
-      "text": "Gefaltet ist Luft. Eine gedrückte Platte faltet es zu Boden auf."
+      "text": "Gefaltet ist er Luft. Eine gedrückte Platte faltet ihn zu Boden."
     },
     {
       "id": "schiff",
       "title": "Papierschiff",
-      "text": "Steig von der Seite auf: Das Schiff fährt, bis das Wasser endet."
+      "text": "Steig seitlich auf: Das Schiff fährt los und nimmt alle Fracht mit."
     },
     {
       "id": "schiff_stopp",
@@ -209,7 +209,7 @@
     {
       "id": "schere",
       "title": "Schere",
-      "text": "Die Schere schnappt jede zweite Aktion zu. Offen ist sie harmlos."
+      "text": "Sie schnappt am Ende jeder zweiten Aktion. Dann nicht darin stehen."
     },
     {
       "id": "pinsel",
@@ -234,12 +234,12 @@
     {
       "id": "koi",
       "title": "Koi",
-      "text": "Der Koi schwimmt hin und her und trägt, was auf ihm steht."
+      "text": "Der Koi schwimmt hin und her und trägt den ganzen Stapel."
     },
     {
       "id": "bambus",
       "title": "Bambus",
-      "text": "Bambus wächst jede zweite Aktion. Ein Echo obenauf hält ihn klein."
+      "text": "Schläft, bis du daneben stehst oder etwas ihn verlässt. Dann wächst er."
     }
   ]
 }

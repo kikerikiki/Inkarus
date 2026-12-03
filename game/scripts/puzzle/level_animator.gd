@@ -237,16 +237,27 @@ func play(events: Array) -> Dictionary:
 			"koi_move", "koi_turn":
 				await _koi_event(events, i)
 			"death":
+				scene.current_room().action_end(scene.state)
 				await _death(str(e.get("cause", "")))
 				return {}
 			"win":
 				won = e
+			"obj_gone":
+				_snipped(e["at"])
 			_:
-				pass  # obj_fall/obj_gone/eaten/... deckt der Objekt-Resync ab
+				pass  # obj_fall/eaten/... deckt der Objekt-Resync ab
 		if my_run != run_id:
 			return {}
 		scene.sync_board()
+	scene.current_room().action_end(scene.state)
 	return won
+
+## Die Schere zerschneidet Tinte in ihrer Zelle: Bis hierhin war das Echo noch
+## zu sehen (RoomView.hold_gone).
+func _snipped(cell: Vector2i) -> void:
+	var room := scene.current_room()
+	if room.release_gone(cell):
+		_slash(room.cell_center(cell), PuzzleGrid.CELL_SIZE)
 
 func _player_to(cell: Vector2i, dur: float, trans := Tween.TRANS_LINEAR,
 		ease := Tween.EASE_IN_OUT) -> void:
@@ -427,6 +438,9 @@ func _prepare(events: Array) -> void:
 							break
 					if not known:
 						_ride_cargo.append({"src": c["from"], "at": c["from"], "to": c["to"]})
+			"obj_gone":
+				if scene.data.scissors.has(e["at"]):
+					room.hold_gone(e["at"])
 			"koi_move", "koi_turn":
 				_last_koi = i
 				for c: Dictionary in e.get("carried", []):

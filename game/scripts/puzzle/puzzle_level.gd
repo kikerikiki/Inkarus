@@ -914,13 +914,27 @@ func support_drop(cell: Vector2i) -> float:
 	if state == null:
 		return 0.0
 	if state.statues.has(cell) or state.wet.has(cell):
-		return EchoSprite.head_drop()
+		return EchoSprite.head_drop() + cargo_drop(cell)
 	if state.boulders.has(cell):
-		return BOULDER_DROP
+		return BOULDER_DROP + cargo_drop(cell)
 	if state.blocks.has(cell):
-		return BLOCK_DROP
+		return BLOCK_DROP + cargo_drop(cell)
+	return _carrier_drop(cell)
+
+## Um so viel tiefer ist das Objekt auf `cell` gezeichnet (Lauf B, Teil 1): so
+## viel, wie Schiff, Koi oder Frosch unter seinem Stapel kleiner sind als ihre
+## Zelle. Sonst schwebte Fracht über dem Deck.
+func cargo_drop(cell: Vector2i) -> float:
+	if state == null or not data.has_new:
+		return 0.0
+	var at := cell + Vector2i.DOWN
+	while PuzzleRules.obj_at(state, at) != "":
+		at += Vector2i.DOWN
+	return _carrier_drop(at)
+
+func _carrier_drop(cell: Vector2i) -> float:
 	# Welt 3 und 4: Schiff, Koi und Frosch sind kleiner als ihre Zelle
-	# (gemessen an den Zeichnungen in PaperArt). Faltboden, Strich und Bambus
+	# (gemessen an den Streifen, PaperArt). Faltboden, Strich und Bambus
 	# sind oben bündig mit der Zelle.
 	if data.has_new:
 		if state.ships.has(cell):

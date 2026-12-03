@@ -14,7 +14,7 @@ var ink := Color(0.10, 0.09, 0.08)
 var accent := Color(0.16, 0.30, 0.62)
 var data: PuzzleLevelData
 ## Einkleidung der Welt (WorldTheme.look): in Welt 4 ist die Lampe eine
-## Papierlaterne (PaperArt.lantern statt des Streifens `lampe`).
+## Papierlaterne (Streifen `laterne` statt `lampe`).
 var look := 0
 var _spr: Sprite2D      # L, h
 var _art: StripSprite   # Streifen des Grafikpakets
@@ -68,8 +68,8 @@ func setup(p_ch: String, p_cell: Vector2i, top_left: Vector2,
 	elif ch == "<" or ch == ">":
 		_extra = StripSprite.make("waage_kette")
 		add_child(_extra)
-	if STRIPS.has(ch) and not (ch == "l" and look == 4):
-		_art = StripSprite.make(STRIPS[ch], Vector2(cs, cs) * 0.5)
+	if STRIPS.has(ch):
+		_art = StripSprite.make("laterne" if ch == "l" and look == 4 else str(STRIPS[ch]), Vector2(cs, cs) * 0.5)
 		add_child(_art)
 	match ch:
 		"R":
@@ -318,8 +318,6 @@ func _draw() -> void:
 				draw_rect(r, Color(GOLD, 0.30))
 				for x: float in [r.position.x, r.end.x]:
 					draw_line(Vector2(x, r.position.y), Vector2(x, r.end.y), Color(GOLD.darkened(0.15), 0.75), 2.0, true)
-			if look == 4:
-				PaperArt.lantern(self, Vector2.ZERO, ink)
 		_:
 			pass
 

@@ -14,6 +14,8 @@ var cells: Array[Vector2i] = []   # geordnet: oben->unten bzw. links->rechts
 var cs: float
 var data: PuzzleLevelData
 var ink := Color(0.10, 0.09, 0.08)
+## Welt 3: Seidenpapier (eigener Streifen mit eigener Kante).
+var silk := false
 var _flags: Dictionary = {}      # Zelle -> bool (Sand gefüllt, Papier gerissen)
 var _spr: Dictionary = {}        # Zelle -> StripSprite
 
@@ -47,11 +49,12 @@ func setup(p_kind: String, p_cells: Array[Vector2i], p_grid: PuzzleGrid,
 	cells = p_cells
 	data = p_data
 	ink = p_theme.wall_ink
+	silk = kind == "p" and p_theme.look == 3
 	cs = PuzzleGrid.CELL_SIZE
 	position = p_grid.cell_center(cells[0])
 	for c in cells:
 		var s := StripSprite.make(str({"H": "leiter", "a": "sand", "^": "stacheln",
-			"p": "duennes_papier"}[kind]), Vector2(c - cells[0]) * cs)
+			"p": "seidenpapier" if silk else "duennes_papier"}[kind]), Vector2(c - cells[0]) * cs)
 		match kind:
 			"a":
 				# Alle Sandzellen laufen gemeinsam, sonst sieht man Nähte. Die
@@ -126,7 +129,7 @@ func refresh(s: PuzzleState, snap: bool = false, held: Dictionary = {}, pending:
 
 ## Tuschekanten des heilen Papiers, der Bauch folgt dem Streifen.
 func _draw() -> void:
-	if kind != "p":
+	if kind != "p" or silk:
 		return
 	var h := cs * 0.5
 	for c in cells:

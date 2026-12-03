@@ -54,7 +54,8 @@ var _t := 0.0
 func _ready() -> void:
 	layer = -1
 	if theme_res.background != null:
-		back = _add(theme_res.background, "cover", OVERSIZE_BACK, FACTOR_BACK)
+		back = _add(theme_res.background, "top" if theme_res.background_top else "cover",
+			OVERSIZE_BACK, FACTOR_BACK)
 		back.modulate = theme_res.background_modulate
 	else:
 		var solid := ColorRect.new()
@@ -136,7 +137,7 @@ func _process(delta: float) -> void:
 
 ## Eine Ebene. Sie hält ihre Textur selbst fest (`_draw` tut das nicht).
 ##   cover  deckt den Schirm, mittig; bewegt sich in beide Richtungen
-##   top    hängt an der Oberkante (Auge, Lampe); bewegt sich nur waagerecht
+##   top    hängt an der Oberkante (Auge, Lampe, das Leuchten über Welt 4); bewegt sich nur waagerecht
 ##   split  obere Hälfte an der Oberkante, untere an der Unterkante (Rollen,
 ##          Spiralbindung): auf kurzen Schirmen fällt die Mitte weg, nicht
 ##          der Rand; bewegt sich nur waagerecht

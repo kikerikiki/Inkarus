@@ -11,6 +11,9 @@ extends Resource
 
 @export var background: Texture2D
 @export var background_modulate: Color = Color.WHITE
+## Ebene 1 hängt an der Oberkante, statt mittig zu sitzen: Was dort gemalt ist
+## (das Leuchten der Lampe in Welt 4), bleibt auf jedem Schirm im Bild.
+@export var background_top: bool = false
 ## Ebenen 2 und 3 über dem Hintergrund (Parallaxe, siehe LevelBackdrop).
 @export var layer_middle: Texture2D
 @export var layer_front: Texture2D
@@ -51,6 +54,8 @@ var wall_fill_pattern: int = 0
 ## Gekachelte Füllung, ersetzt das gezeichnete Muster.
 @export var wall_fill_texture: Texture2D
 @export var wall_fill_modulate: Color = Color.WHITE
+## Muster ohne nahtlosen Rand (w4_tusche_voll): an jeder Kante gespiegelt legen.
+@export var wall_fill_mirror: bool = false
 
 const _THEME_DIR := "res://themes"
 

@@ -1023,7 +1023,7 @@ class OverviewCanvas:
 		# neben dem Bild, zur Schirmmitte hin: unter dem Bild steht der Name
 		return center_of(w) + Vector2(138.0 if w % 2 == 1 else -138.0, 78.0) * zoom()
 
-	## Wo das Gemalte einer Welt liegt (Bild samt Klecksen oder Platzhalter).
+	## Wo das Gemalte einer Welt liegt (Bild samt Klecksen).
 	func picture_rect(w: int) -> Rect2:
 		var z := zoom()
 		return Rect2(center_of(w) - Vector2(170.0, 170.0) * z, Vector2(340.0, 306.0) * z)
@@ -1132,9 +1132,9 @@ class OverviewCanvas:
 		return absf(p.x - c.x) < 135.0 and p.y > c.y + ly - 60.0 and p.y < c.y + ly + 44.0
 
 	const LABEL_Y := 168.0        # unter dem tiefsten Klecks
-	## Mitte des Gemalten (samt Klecksen) in jedem Weltbild, gemessen. Welten
-	## ohne Bild (3 und 4: Platzhalter aus dem Code) stehen hier nicht.
-	const PICTURE_CENTER := {1: Vector2(465, 439), 2: Vector2(453, 430)}
+	## Mitte des Gemalten (samt Klecksen) in jedem Weltbild, gemessen.
+	const PICTURE_CENTER := {1: Vector2(465, 439), 2: Vector2(453, 430),
+		3: Vector2(430, 455), 4: Vector2(390, 420)}
 	const LOCKED_SHADER := "
 shader_type canvas_item;
 void fragment() {
@@ -1153,24 +1153,13 @@ void fragment() {
 		func _draw() -> void:
 			WorldMap.draw_glow(self, at, (110.0 + 200.0 * t) * k, 0.18 + 0.36 * t)
 
-	## Hat die Welt ein gemaltes Bild? Sonst zeichnet der Code einen Platzhalter.
-	static func has_picture(w: int) -> bool:
-		return ResourceLoader.exists(MAP_TEX + "welt_%d.png" % w)
-
 	## Weltbild als eigener Knoten (hält seine Textur, kann grau sein), unter
-	## Weg und Schrift. Nur die Weltkarte lädt die Bilder. Eine Welt ohne Bild
-	## bekommt einen im Code gezeichneten Platzhalter (WorldPlaceholder).
+	## Weg und Schrift. Nur die Weltkarte lädt die Bilder.
 	func _picture(w: int, open: bool) -> void:
 		var z := zoom()
 		var r: Control = _pictures.get(w)
 		if r == null:
-			if has_picture(w):
-				r = UiKit.picture(load(MAP_TEX + "welt_%d.png" % w) as Texture2D, WORLD_PX)
-			else:
-				var ph := WorldPlaceholder.new()
-				ph.world = w
-				ph.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				r = ph
+			r = UiKit.picture(load(MAP_TEX + "welt_%d.png" % w) as Texture2D, WORLD_PX)
 			r.name = "Picture%d" % w
 			r.show_behind_parent = true
 			_pictures[w] = r
@@ -1179,10 +1168,7 @@ void fragment() {
 		r.size = r.custom_minimum_size
 		var middle: Vector2 = PICTURE_CENTER.get(w, Vector2(450, 450))
 		r.position = center_of(w) - middle * WORLD_PX * z / 900.0
-		if r is WorldPlaceholder:
-			(r as WorldPlaceholder).open = open
-			r.queue_redraw()
-		elif open:
+		if open:
 			r.material = null
 		elif r.material == null:
 			var sh := Shader.new()
@@ -1190,89 +1176,3 @@ void fragment() {
 			var mat := ShaderMaterial.new()
 			mat.shader = sh
 			r.material = mat
-
-## Platzhalter für ein Weltbild, das es noch nicht gibt (Lauf A: Welt 3
-## „Origami“ und Welt 4 „Tuschebild“). Im Code gezeichnet, im Papier-und-
-## Tusche-Stil, ohne Bilddatei; gesperrt grau wie die gemalten Bilder.
-## Eingetragen in docs/ART_INVENTORY.md. Ersetzt wird er von selbst, sobald
-## `textures/map/welt_<N>.png` existiert.
-class WorldPlaceholder:
-	extends Control
-
-	var world := 3
-	var open := true
-
-	const MINT := Color(0.66, 0.86, 0.78)
-	const LILAC := Color(0.72, 0.64, 0.86)
-	const CREAM := Color(0.975, 0.955, 0.90)
-	const PETROL := Color(0.06, 0.36, 0.41)
-	const RICE := Color(0.955, 0.94, 0.90)
-	const SEAL := Color(0.70, 0.15, 0.12)
-
-	## Gesperrt: grau und dunkler, wie LOCKED_SHADER es mit den Bildern tut.
-	func tone(c: Color) -> Color:
-		if open:
-			return c
-		var g := (c.r * 0.3 + c.g * 0.59 + c.b * 0.11) * 0.62
-		return Color(g, g, g, c.a)
-
-	func _pt(x: float, y: float) -> Vector2:
-		return size * 0.5 + Vector2(x, y) * size.x * 0.36
-
-	func _poly(pts: Array, fill: Color, edge: Color, width: float) -> void:
-		var arr := PackedVector2Array()
-		for p: Array in pts:
-			arr.append(_pt(float(p[0]), float(p[1])))
-		draw_colored_polygon(arr, tone(fill))
-		if width > 0.0:
-			arr.append(arr[0])
-			draw_polyline(arr, tone(edge), width, true)
-
-	func _draw() -> void:
-		if world == 3:
-			_draw_crane()
-		else:
-			_draw_brush_circle()
-
-	## Welt 3: ein gefalteter Kranich auf einem Blatt Faltpapier.
-	func _draw_crane() -> void:
-		var w := maxf(2.0, size.x / 110.0)
-		# das Blatt: ein leicht gedrehtes Quadrat mit Knick
-		_poly([[-1.0, -0.72], [0.74, -1.0], [1.0, 0.72], [-0.76, 1.0]], CREAM, PETROL, w)
-		draw_line(_pt(-1.0, -0.72), _pt(1.0, 0.72), tone(Color(PETROL, 0.25)), w * 0.6, true)
-		draw_line(_pt(0.74, -1.0), _pt(-0.76, 1.0), tone(Color(PETROL, 0.25)), w * 0.6, true)
-		# der Kranich: hinterer Flügel, Schwanz, Leib, Hals mit Kopf, vorderer Flügel
-		_poly([[0.02, 0.10], [0.40, 0.12], [0.52, -0.78]], LILAC, PETROL, w)
-		_poly([[0.58, 0.30], [0.40, 0.12], [0.94, -0.30]], MINT, PETROL, w)
-		_poly([[-0.20, 0.30], [0.58, 0.30], [0.20, -0.02]], MINT, PETROL, w)
-		_poly([[-0.20, 0.30], [-0.06, 0.08], [-0.72, -0.46]], LILAC, PETROL, w)
-		_poly([[-0.72, -0.46], [-0.60, -0.40], [-0.92, -0.22]], PETROL, PETROL, w * 0.5)
-		_poly([[-0.06, 0.12], [0.30, 0.14], [-0.34, -0.70]], MINT.lightened(0.25), PETROL, w)
-		# helle Faltkanten
-		draw_line(_pt(0.20, -0.02), _pt(0.19, 0.30), tone(Color(1, 1, 1, 0.8)), w * 0.7, true)
-		draw_line(_pt(0.12, 0.13), _pt(-0.34, -0.70), tone(Color(1, 1, 1, 0.7)), w * 0.5, true)
-
-	## Welt 4: ein Pinselkreis auf Reispapier, mit rotem Siegel.
-	func _draw_brush_circle() -> void:
-		var w := maxf(2.0, size.x / 110.0)
-		var ink := Color(0.10, 0.09, 0.08)
-		# das Bild: eine Hängerolle
-		_poly([[-0.80, -1.0], [0.80, -1.0], [0.80, 1.0], [-0.80, 1.0]], RICE, Color(ink, 0.55), w * 0.8)
-		draw_line(_pt(-0.88, -1.0), _pt(0.88, -1.0), tone(ink), w * 2.0, true)
-		draw_line(_pt(-0.88, 1.0), _pt(0.88, 1.0), tone(ink), w * 2.0, true)
-		# der Pinselkreis: ein Zug, dick angesetzt, trocken auslaufend
-		var radius := size.x * 0.36 * 0.56
-		var mid := _pt(0.0, -0.08)
-		var steps := 56
-		for i in steps:
-			var f := float(i) / float(steps - 1)
-			var ang := -2.2 + f * TAU * 0.90
-			var dry := WallPainter._h01(i, world, 5)
-			if f > 0.72 and dry < (f - 0.72) * 2.6:
-				continue  # trockener Pinsel: Lücken zum Ende hin
-			var p := mid + Vector2.from_angle(ang) * (radius + WallPainter._hs(i, world, 9) * w * 0.6)
-			draw_circle(p, lerpf(w * 3.6, w * 1.3, f), tone(Color(ink, lerpf(0.95, 0.6, f))))
-		# Siegel unten rechts
-		_poly([[0.42, 0.62], [0.64, 0.62], [0.64, 0.84], [0.42, 0.84]], SEAL, SEAL, 0.0)
-		draw_line(_pt(0.48, 0.73), _pt(0.58, 0.73), tone(RICE), w * 0.7, true)
-		draw_line(_pt(0.53, 0.67), _pt(0.53, 0.79), tone(RICE), w * 0.7, true)

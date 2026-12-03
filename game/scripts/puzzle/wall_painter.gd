@@ -32,7 +32,8 @@ func setup(p_data: PuzzleLevelData, p_grid: PuzzleGrid, p_theme: WorldTheme) -> 
 	grid = p_grid
 	theme_res = p_theme
 	if theme_res.wall_fill_texture != null:
-		texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		texture_repeat = (CanvasItem.TEXTURE_REPEAT_MIRROR if theme_res.wall_fill_mirror
+			else CanvasItem.TEXTURE_REPEAT_ENABLED)
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	queue_redraw()
 

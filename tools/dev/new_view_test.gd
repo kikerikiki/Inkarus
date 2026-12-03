@@ -1,5 +1,5 @@
 extends SceneTree
-## Lauf A, A3: die Darstellung der neuen Mechaniken von Welt 3 und 4.
+## Lauf A, A3 und Lauf B, Teil 1: die Darstellung der neuen Mechaniken von Welt 3 und 4.
 ## Für jede Mechanik: Nach einer Aktion steht gezeichnet, was der Zustand
 ## nennt (Inky nach Sprung, Fahrt und Tragen; Schiff, Koi, Bambus, Strich,
 ## Faltboden), auch nach Undo und Neustart. Die Wurfvorschau markiert die
@@ -263,6 +263,14 @@ func _frog() -> void:
 	await tap(v(2, 3))
 	await settle()
 	check(scene.state.player == v(2, 3) and inky_at_state(), "blockierter Bogen: Inky bleibt auf dem Frosch stehen")
+	frog = room().paper_at(v(2, 4))
+	check(frog.springs == 0 and frog.ducks == 1, "blockierter Bogen: Der Frosch duckt sich nur")
+	frog.blink()
+	check(frog.blinks >= 1 and not frog.resting(), "der Frosch blinzelt")
+	frog.spring()
+	var count: int = frog.blinks
+	frog.blink()
+	check(frog.blinks == count, "kein Blinzeln während des Schleuderns")
 	check(is_equal_approx(scene.stand_drop(), art.FROG_DROP), "Inky steht auf dem Rücken des Froschs (Versatz %.1f)" % scene.stand_drop())
 
 # ---------------------------------------------------------------- Schiff
@@ -375,6 +383,13 @@ func _brush() -> void:
 	await throw_at(v(2, 3))
 	await settle()
 	await drag(v(2, 3), scene.state.player)
+	var fading := 0
+	for i in 600:
+		await process_frame
+		fading += room().stroke_layer.leaving()
+		if not scene._busy and room().stroke_layer.leaving() == 0 and fading > 0:
+			break
+	check(fading > 2, "zurückgeholt: der Strich zieht sich zusammen (%d Bilder)" % fading)
 	await settle()
 	check(scene.state.strokes.is_empty() and strokes_match() and room().echo_sprites().is_empty(),
 		"vom Ufer zurückgeholt: Strich und Echo sind weg")
@@ -482,11 +497,13 @@ func _bamboo() -> void:
 	print("Bambus")
 	await load_room("bambus", BAMBOO, 2, "", 4)
 	var cell: Node = room().paper_at(v(4, 4))
+	check(not cell.awake_shown() and absf(cell.tilt()) > 0.1, "schläft: leicht geneigt")
 	check(cell.shown_height() == 0 and not cell.grows_next_shown(), "Spross: Höhe 0, schläft, kündigt nichts an")
 	await tap(v(3, 4))
 	await settle()
 	check(scene.state.awake.has(v(4, 4)) and cell.grows_next_shown() and cell.shown_height() == 0,
 		"Inky daneben: wach, kündigt das Wachsen an")
+	check(cell.awake_shown() and is_zero_approx(cell.tilt()), "wach: steht gerade")
 	await tap(v(2, 4))
 	await settle()
 	check(scene.state.bamboo.get(v(4, 4), 0) == 1 and cell.shown_height() == 1
@@ -505,16 +522,17 @@ func _bamboo() -> void:
 	await key(KEY_R)
 	check(cell.shown_height() == 0 and is_zero_approx(cell._shown) and not cell.grows_next_shown(),
 		"Neustart: Spross, schläft")
+	check(not cell.awake_shown() and absf(cell.tilt()) > 0.1, "Neustart: wieder geneigt")
 
 func _fold() -> void:
 	print("Faltboden")
 	await load_room("faltboden", FOLD, 2, "", 3)
 	var fold: Node = room().fold_at(v(5, 3))
-	check(fold != null and not fold.shown_solid() and is_zero_approx(fold.amount()), "ohne Platte: weggefaltet")
+	check(fold != null and not fold.shown_solid() and is_zero_approx(fold.amount()) and fold.frame() == 0, "ohne Platte: weggefaltet")
 	await tap(v(3, 2))
 	await settle()
 	check(Rules.fold_solid(scene.data, scene.state, v(5, 3)) and fold.shown_solid()
-		and is_equal_approx(fold.amount(), 1.0), "Inky auf der Platte: aufgefaltet")
+		and is_equal_approx(fold.amount(), 1.0) and fold.frame() == 3, "Inky auf der Platte: aufgefaltet")
 	await tap(v(2, 2))
 	await settle()
 	check(not fold.shown_solid() and is_zero_approx(fold.amount()), "Platte frei: wieder weg")
@@ -540,12 +558,33 @@ func _takt() -> void:
 	await load_room("takt3", TAKT, 2, "", 3)
 	var sc: Node = room().paper_at(v(5, 2))
 	check(is_instance_of(sc, art.ScissorCell) and room()._mechs.has(v(7, 2)), "Welt 3: 'L' ist die Schere, 'z' bleibt die Presse")
-	check(sc.is_open_shown() and Rules.takt_strikes_next(scene.state), "offen: der nächste Schnitt steht bevor")
+	check(sc.warns() and sc.snips == 0 and sc.art.frame == 1 and Rules.takt_strikes_next(scene.state), "Bild 2: der nächste Schnitt steht bevor")
 	await tap(v(2, 2))
 	await settle()
-	check(not sc.is_open_shown() and is_equal_approx(sc._amount, 1.0), "nach einer Aktion ist sie zu")
+	check(sc.snips == 1 and not sc.warns() and not sc.snapping() and sc.art.frame == 0,
+		"nach der ersten Aktion hat sie geschnappt und steht auf Bild 1")
+	await tap(v(3, 2))
+	await settle()
+	check(sc.snips == 1 and sc.warns() and sc.art.frame == 1, "nach der zweiten Aktion: kein Schnapp, Bild 2 warnt")
 	await key(KEY_Z)
-	check(sc.is_open_shown() and is_zero_approx(sc._amount), "Undo: wieder offen")
+	check(sc.snips == 1 and not sc.warns() and sc.art.frame == 0, "Undo: wieder Bild 1, ohne Schnapp")
+	await key(KEY_R)
+	check(sc.warns() and sc.art.frame == 1, "Neustart: Bild 2")
+	# Ein Echo in der Schere ist zu sehen, bis sie schnappt, dann ist es weg.
+	await load_room("schere_echo", "########
+#......#
+#S..L.E#
+########", 2, "", 3)
+	await tap(v(2, 2))
+	await settle()
+	await throw_at(v(4, 2))
+	await settle()
+	check(scene.state.statues.has(v(4, 2)) and room().echo_node(v(4, 2)) != null, "Echo in der offenen Schere")
+	await tap(v(1, 2))
+	await settle()
+	await create_timer(0.8).timeout
+	check(not scene.state.statues.has(v(4, 2)) and room().echo_node(v(4, 2)) == null
+		and room().echo_sprites().is_empty(), "nach dem Schnapp ist das Echo auch gezeichnet weg")
 	await load_room("takt4", TAKT, 2, "", 4)
 	check(is_instance_of(room().paper_at(v(7, 2)), art.SealCell) and room()._mechs.has(v(5, 2)),
 		"Welt 4: 'z' ist das Siegel, 'L' bleibt die Lichtfalle")

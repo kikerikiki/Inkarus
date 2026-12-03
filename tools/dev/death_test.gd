@@ -142,17 +142,17 @@ func _run() -> void:
 	level_cls.theme_override_world = 3
 	await load_room("schere", "########\n#S..L.E#\n########", 1)
 	var schere: Node = scene.current_room().paper_at(Vector2i(4, 1))
-	check(schere != null and schere.has_method("is_open_shown") and schere.is_open_shown(),
-		"schere: in Welt 3 steht auf 'L' die Schere, offen")
+	check(schere != null and schere.has_method("warns") and schere.warns(),
+		"schere: in Welt 3 steht auf 'L' die Schere und warnt")
 	var schere_start: String = scene.state.key()
 	scene.anim.last_death = ""
 	await tap(Vector2i(2, 1))
 	await idle()
-	check(not schere.is_open_shown(), "schere: nach einer Aktion ist sie zu")
+	check(not schere.warns(), "schere: nach einer Aktion hat sie geschnappt und warnt nicht")
 	await tap(Vector2i(3, 1))
 	await idle()
 	var schere_before: String = scene.state.key()
-	check(schere.is_open_shown(), "schere: wieder offen, der nächste Schnitt steht bevor")
+	check(schere.warns(), "schere: warnt wieder, der nächste Schnitt steht bevor")
 	await tap(Vector2i(4, 1))
 	await idle()
 	check(scene.anim.last_death == "light", "schere: Todesart 'light' gespielt (war '%s')" % scene.anim.last_death)

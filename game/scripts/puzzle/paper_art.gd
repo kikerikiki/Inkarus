@@ -1,45 +1,51 @@
 class_name PaperArt
 extends RefCounted
 
-## Platzhalter für die Mechaniken von Welt 3 (Origami) und Welt 4 (Tuschebild),
-## Lauf A, A3. Alles hier ist im Code gezeichnet, im Papier-und-Tusche-Stil,
-## bis Kiki die Grafiken als Paket liefert.
-##
-## EINE Stelle je Mechanik: Jede hat genau eine Zeichenfunktion (fold, ship,
-## frog, scissors, seal, lantern, brush_point, bamboo, koi, stroke_h, stroke_v,
-## fan). Kommt der Streifen, ersetzt er den Rumpf dieser einen Funktion
-## (ObjectArt.draw mit dem Bild des Zustands); die Zell-Klassen darunter
-## rechnen nur Zustand und Animation und bleiben, wie sie sind. Namen, Zustände
-## und Bildzahlen der Streifen: docs/ART_INVENTORY.md, Abschnitt A3.
+## Die Mechaniken von Welt 3 (Origami) und Welt 4 (Tuschebild) aus den Streifen
+## des Grafikpakets (Lauf B, Teil 1; vorher Platzhalter aus Lauf A, A3). Die
+## Zell-Klassen rechnen nur, welches Bild zu welchem Zustand gehört; Bildzahl
+## und fps stehen in data/object_strips.json (ObjectArt).
 ##
 ## Reine Darstellung: Was fest ist, wer stirbt und wohin etwas fliegt, sagt
 ## allein PuzzleRules.
 
 const CS := PuzzleGrid.CELL_SIZE
-## Gezeichnet wird in einem 72er-Raster je Zelle.
+## Gemessen wird in einem 72er-Raster je Zelle.
 const U := CS / 72.0
 
-const MINT := Color(0.60, 0.83, 0.74)
-const LILAC := Color(0.77, 0.70, 0.90)
-const CREAM := Color(0.985, 0.965, 0.90)
-const PETROL := Color(0.06, 0.36, 0.41)
-const STEEL := Color(0.76, 0.80, 0.84)
 const DANGER := Color(0.78, 0.22, 0.16)
-const GOLD := Color(0.98, 0.80, 0.22)
-const WATER := Color(0.45, 0.62, 0.78)
-const STALK := Color(0.55, 0.60, 0.50)
 
-## Wie weit unter der Zelloberkante die Fläche liegt, auf der man steht
-## (gemessen an den Zeichnungen unten; PuzzleLevelScene.support_drop).
-const SHIP_DROP := 4.0 * U
-const KOI_DROP := 5.0 * U
-const FROG_DROP := 6.0 * U
+## Wie weit unter der Zelloberkante die Fläche liegt, auf der man steht,
+## gemessen an den Streifen (PuzzleLevelScene.support_drop).
+const SHIP_DROP := 9.0 * U
+const KOI_DROP := 6.0 * U
+const FROG_DROP := 23.0 * U
+
+## Der Frosch füllt im Streifen nur gut die halbe Zelle: so breit gezeichnet,
+## wie die Zelle es zulässt, die Füße auf dem Zellboden.
+const FROG_RECT := Rect2(-41.0 * U, -42.95 * U, 80.6 * U, 80.6 * U)
+## Faltboden: der Teil des Bildes, der die Zelle füllt (Bild 4 bündig).
+const FOLD_PART := Rect2(3.0 / 144.0, 4.0 / 144.0, 141.0 / 144.0, 135.0 / 144.0)
+## Strich: Zeilen 38 bis 110 des Streifens sind der Strich. Sie beginnen an der
+## Zelloberkante (dort steht man) und nehmen 60 von 72 px ein, damit man ihn
+## nie für eine Wand hält.
+const STROKE_TOP := 38.0 / 144.0
+const STROKE_PART := 72.0 / 144.0
+const STROKE_H := 60.0 * U
+## So viel des letzten Bildes reicht bis zum trockenen Ende.
+const STROKE_END := 122.0 / 144.0
+## Unterkante der Blätter im Bild der Bambusspitze: Darüber ist kein Halm.
+const BAMBOO_NECK := 46.0 / 144.0
 
 ## Dauer der kurzen Bewegungen. Nichts davon hält eine Aktion auf.
-const FOLD_TIME := 0.16
-const KOI_TIME := 0.12
-const STROKE_CELL_TIME := 0.045
-const STROKE_FADE := 0.15
+const FOLD_TIME := 0.19
+const KOI_TIME := 0.16
+const STROKE_DRAW := 0.25
+const STROKE_BACK := 0.15
+const WAKE_TIME := 0.22
+## Neigung und Ton des schlafenden Bambus.
+const SLEEP_TILT := 0.17
+const SLEEP_TONE := Color(0.82, 0.87, 0.82, 0.72)
 ## Froschsprung: ein flacher Bogen über drei Zellen. Mit dieser Höhe geht er
 ## bei einem und zwei Dritteln genau durch die Mitten der zwei Bogenzellen.
 const FLING_TIME := 0.2
@@ -50,27 +56,6 @@ static func arc_point(a: Vector2, b: Vector2, t: float) -> Vector2:
 	return a.lerp(b, t) + Vector2(0, -FLING_LIFT * 4.0 * t * (1.0 - t))
 
 # ---------------------------------------------------------------- Helfer
-
-static func _pts(o: Vector2, xy: Array, mirror: bool = false) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	for i in range(0, xy.size(), 2):
-		var x := float(xy[i])
-		if mirror:
-			x = 72.0 - x
-		out.append(o + Vector2(x, float(xy[i + 1])) * U)
-	return out
-
-static func _shape(ci: CanvasItem, pts: PackedVector2Array, fill: Color, line: Color,
-		w: float = 3.0) -> void:
-	ci.draw_colored_polygon(pts, fill)
-	if line.a > 0.0:
-		var closed := PackedVector2Array(pts)
-		closed.append(pts[0])
-		ci.draw_polyline(closed, line, w, true)
-
-static func _line(ci: CanvasItem, o: Vector2, xy: Array, col: Color, w: float,
-		mirror: bool = false) -> void:
-	ci.draw_polyline(_pts(o, xy, mirror), col, w, true)
 
 ## Rote Schraffur mit zwei Pfeilspitzen: "bei der nächsten Aktion schlägt es
 ## hier zu" (dieselbe Sprache wie unter der Presse). `inward`: Die Spitzen
@@ -96,295 +81,6 @@ static func strike_zone(ci: CanvasItem, o: Vector2, zone: Rect2, inward: bool) -
 			var y0 := z.position.y + z.size.y * (0.2 + 0.34 * float(i))
 			ci.draw_polyline(PackedVector2Array([Vector2(c.x - CS * 0.16, y0),
 				Vector2(c.x, y0 + CS * 0.13), Vector2(c.x + CS * 0.16, y0)]), DANGER, 4.5, true)
-
-# ---------------------------------------------------------------- Welt 3
-
-## Faltboden. `amount` 0 = weggefaltet (Luft): gestrichelter Umriss mit dem
-## Gruppenzeichen. 1 = fest: volle Fläche in der Gruppenfarbe mit Knicklinie
-## und Plakette. Dazwischen klappt die Fläche aus dem Knick auf.
-## Streifen später: `faltboden` (6 Bilder, 0 = weg, 5 = fest), eingefärbt wie
-## die Tür über GroupStyle.material.
-static func fold(ci: CanvasItem, o: Vector2, group: int, amount: float, ink: Color) -> void:
-	var col := GroupStyle.color(group)
-	var c := o + Vector2(36, 36) * U
-	if amount < 0.98:
-		var away := 1.0 - amount
-		var r := Rect2(o + Vector2(5, 5) * U, Vector2(62, 62) * U)
-		var q := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
-		for i in 4:
-			ci.draw_dashed_line(q[i], q[(i + 1) % 4], Color(col.darkened(0.2), 0.95 * away), 3.0, 8.0, true)
-		GroupStyle.draw_mark(ci, c, 8.0, group, Color(col.darkened(0.1), 0.6 * away))
-	if amount <= 0.02:
-		return
-	var top := lerpf(32.0, 1.5, amount)
-	var bottom := lerpf(40.0, 70.5, amount)
-	var light := col.lerp(CREAM, 0.42)
-	var upper := Rect2(o + Vector2(2, top) * U, Vector2(68, 36.0 - top) * U)
-	var lower := Rect2(o + Vector2(2, 36) * U, Vector2(68, bottom - 36.0) * U)
-	ci.draw_rect(upper, light)
-	ci.draw_rect(lower, light.darkened(0.10))
-	# Knicke: die waagerechte Faltkante hell, zwei schräge Nebenknicke blass
-	for x: float in [2.0, 70.0]:
-		ci.draw_line(o + Vector2(x, top) * U, c, Color(CREAM, 0.55), 1.6, true)
-	ci.draw_line(o + Vector2(2, 36) * U, o + Vector2(70, 36) * U, CREAM, 2.6, true)
-	ci.draw_line(o + Vector2(2, 38.2) * U, o + Vector2(70, 38.2) * U, Color(ink, 0.35), 1.2, true)
-	ci.draw_rect(Rect2(upper.position, Vector2(upper.size.x, (bottom - top) * U)), ink, false, 3.0)
-	if amount > 0.7:
-		GroupStyle.draw_badge(ci, c, 10.5, group, ink)
-
-## Papierschiff: Rumpf mit spitzen Enden, dahinter die Mittelspitze mit
-## flachem First, auf dem man steht (SHIP_DROP). Der Rumpf taucht ins Wasser.
-## Streifen später: `schiff` (4 Bilder Schaukeln, Schleife).
-static func ship(ci: CanvasItem, o: Vector2, ink: Color) -> void:
-	_shape(ci, _pts(o, [27, 4, 45, 4, 59, 38, 13, 38]), CREAM.darkened(0.07), ink, 2.6)
-	_line(ci, o, [36, 4, 36, 30], Color(ink, 0.35), 1.4)
-	_shape(ci, _pts(o, [0, 27, 72, 27, 55, 63, 17, 63]), CREAM, ink, 3.0)
-	_line(ci, o, [36, 28, 36, 62], Color(ink, 0.30), 1.4)
-	_line(ci, o, [8, 32, 64, 32], Color(1, 1, 1, 0.9), 2.0)
-	# Wasserlinie über dem Rumpf
-	var wave := PackedVector2Array()
-	for i in 9:
-		var t := float(i) / 8.0
-		wave.append(o + Vector2(lerpf(11.0, 61.0, t), 52.0 + (1.6 if i % 2 == 0 else -1.6)) * U)
-	var under := PackedVector2Array(wave)
-	under.append(o + Vector2(56, 62) * U)
-	under.append(o + Vector2(16, 62) * U)
-	ci.draw_colored_polygon(under, Color(WATER, 0.6))
-	ci.draw_polyline(wave, Color(WATER.darkened(0.25), 0.9), 2.0, true)
-
-## Faltfrosch im Profil, schaut in `dir` (dorthin schleudert er). Flacher
-## Rücken (FROG_DROP), Kopf mit Auge vorn, Hinterbein als dunkle Facette, zwei
-## Winkel auf der Flanke zeigen die Richtung noch einmal.
-## Streifen später: `frosch` (5 Bilder: Ruhe, geduckt, gestreckt, nachfedern,
-## Ruhe), gespiegelt für '('.
-static func frog(ci: CanvasItem, o: Vector2, dir: int, ink: Color) -> void:
-	var m := dir < 0
-	# Rumpf mit Augenwulst und Maul vorn, flacher Rücken
-	_shape(ci, _pts(o, [10, 71, 4, 44, 12, 6, 44, 6, 47, 0.5, 59, 0.5, 63, 9, 71, 25, 63, 40, 60, 71], m),
-		MINT, ink, 3.0)
-	# Hinterbein: große dunkle Facette, der Fuß zeigt nach vorn
-	_shape(ci, _pts(o, [2, 71, 19, 33, 33, 60, 46, 71], m), MINT.darkened(0.18), ink, 2.6)
-	_line(ci, o, [12, 6, 34, 38, 44, 6], Color(CREAM, 0.85), 1.8, m)
-	_line(ci, o, [34, 38, 63, 40], Color(CREAM, 0.85), 1.8, m)
-	_line(ci, o, [71, 26, 56, 30], ink, 2.4, m)
-	_line(ci, o, [54, 42, 60, 70], Color(ink, 0.55), 2.0, m)
-	for x: float in [40.0, 48.0]:
-		_line(ci, o, [x, 46, x + 6.0, 52, x, 58], ink, 3.0, m)
-	var eye := _pts(o, [53, 9], m)[0]
-	ci.draw_circle(eye, 5.6 * U, CREAM)
-	ci.draw_arc(eye, 5.6 * U, 0.0, TAU, 16, ink, 1.8, true)
-	ci.draw_circle(eye, 3.0 * U, ink)
-
-## Schere. `closed` 0 = offen (die Klingen stehen als Giebel über der Zelle),
-## 1 = zu (sie kreuzen sich in der Zellmitte, die Zelle ist fest). `jit`:
-## Zittern in px, solange der nächste Schnitt bevorsteht.
-## Streifen später: `schere` (5 Bilder: offen, offen zitternd, halb, zu, zu).
-static func scissors(ci: CanvasItem, o: Vector2, closed: float, jit: float, ink: Color) -> void:
-	var pivot := o + Vector2(36.0 + jit, 22.0) * U
-	var angle := deg_to_rad(lerpf(47.0, 4.0, closed))
-	for side: float in [-1.0, 1.0]:
-		var d := Vector2(side * sin(angle), cos(angle))
-		var n := Vector2(d.y, -d.x)
-		# Griff: roter Ring jenseits des Gelenks, auf der Gegenseite der Klinge
-		var ring := pivot - d * 13.0 * U - Vector2(side * 7.5 * U, 0)
-		ci.draw_line(pivot, ring + (pivot - ring).normalized() * 7.0 * U, ink, 5.0, true)
-		ci.draw_arc(ring, 7.0 * U, 0.0, TAU, 18, DANGER, 4.4, true)
-		# breite Klinge: zu steckt sie als Keil bis zum Boden in der Zelle
-		_shape(ci, PackedVector2Array([pivot + n * 9.0 * U - d * 6.0 * U, pivot + d * 49.0 * U,
-			pivot - n * 9.0 * U - d * 6.0 * U]), STEEL, ink, 2.6)
-		ci.draw_line(pivot + d * 4.0 * U, pivot + d * 42.0 * U, Color(1, 1, 1, 0.75), 1.6, true)
-	ci.draw_circle(pivot, 4.6 * U, ink)
-	ci.draw_circle(pivot, 1.8 * U, STEEL)
-
-## Der zerknüllte Fächer am Raumrand (Wind): Er steht auf der Seite, von der
-## der Wind kommt, und öffnet sich in den Raum. `sway`: leichtes Wedeln.
-## Streifen später: `faecher` (4 Bilder Wedeln, Schleife), gespiegelt.
-static func fan(ci: CanvasItem, pivot: Vector2, dir: int, sway: float, ink: Color) -> void:
-	var r := CS * 0.82
-	var base := 0.0 if dir > 0 else PI
-	var spread := deg_to_rad(58.0) * (1.0 + 0.06 * sway)
-	var pleats := 7
-	for i in pleats:
-		var a0 := base - spread + 2.0 * spread * float(i) / float(pleats)
-		var a1 := base - spread + 2.0 * spread * float(i + 1) / float(pleats)
-		var rr := r * (0.96 if i % 2 == 0 else 1.0)
-		_shape(ci, PackedVector2Array([pivot, pivot + Vector2.from_angle(a0) * rr,
-			pivot + Vector2.from_angle(a1) * rr]), MINT if i % 2 == 0 else LILAC, ink, 2.0)
-	ci.draw_circle(pivot, 5.5 * U, ink)
-	ci.draw_circle(pivot, 2.2 * U, CREAM)
-
-# ---------------------------------------------------------------- Welt 4
-
-## Siegel (die Presse in Welt 4): rotes rundes Stempelsiegel an einem Stiel.
-## `down` 0 = hängt oben, 1 = aufgesetzt (die Zelle ist fest).
-## Streifen später: `siegel_ruhe` (4 Bilder, Zittern) und `siegel_schlag`
-## (7 Bilder wie presse_schlag: Bild 4 ist der Aufschlag).
-static func seal(ci: CanvasItem, o: Vector2, down: float, jit: float, ink: Color) -> void:
-	var d := lerpf(0.0, 31.0, down)
-	var c := o + Vector2(36.0 + jit, 24.0 + d) * U
-	ci.draw_rect(Rect2(o + Vector2(31.0 + jit, 0) * U, Vector2(10, 12.0 + d) * U), ink)
-	ci.draw_circle(c, 16.5 * U, ink)
-	ci.draw_circle(c, 14.0 * U, DANGER)
-	ci.draw_arc(c, 9.5 * U, 0.0, TAU, 20, CREAM, 2.0, true)
-	ci.draw_line(c + Vector2(-4, -4) * U, c + Vector2(4, -4) * U, CREAM, 2.2, true)
-	ci.draw_line(c + Vector2(0, -4) * U, c + Vector2(0, 5) * U, CREAM, 2.2, true)
-	ci.draw_line(c + Vector2(-4, 5) * U, c + Vector2(4, 5) * U, CREAM, 2.2, true)
-
-## Papierlaterne (die Lampe in Welt 4). Ihr Boden sitzt dort, wo der
-## Lichtkegel beginnt (MechCell.BULB).
-## Streifen später: `laterne` (4 Bilder, Schleife wie `lampe`).
-static func lantern(ci: CanvasItem, o: Vector2, ink: Color) -> void:
-	_line(ci, o, [36, 0, 36, 9], ink, 2.0)
-	_shape(ci, _pts(o, [22, 13, 50, 13, 57, 24, 57, 38, 50, 49, 22, 49, 15, 38, 15, 24]),
-		GOLD.lerp(CREAM, 0.45), ink, 2.6)
-	for y: float in [22.0, 31.0, 40.0]:
-		_line(ci, o, [16, y, 56, y], Color(ink, 0.4), 1.3)
-	ci.draw_rect(Rect2(o + Vector2(26, 8) * U, Vector2(20, 5) * U), ink)
-	ci.draw_rect(Rect2(o + Vector2(28, 49) * U, Vector2(16, 4) * U), ink)
-	ci.draw_circle(o + Vector2(36, 31) * U, 6.0 * U, Color(GOLD, 0.75))
-
-## Pinselpunkt: ein offener Tuschering mit Punkt, daneben der Pfeil des
-## Strichs. `v` ist die Seite, auf der der Strich liegt (PuzzleRules.stroke_dir).
-## `alpha` blass, sobald ein Echo daraufsteht.
-## Streifen später: `pinselpunkt` (1 Bild, gedreht für w/n).
-static func brush_point(ci: CanvasItem, o: Vector2, v: Vector2i, ink: Color,
-		alpha: float) -> void:
-	var c := o + Vector2(36, 36) * U
-	var col := Color(ink, alpha)
-	ci.draw_arc(c, 11.5 * U, 0.5, TAU - 0.15, 22, col, 4.4, true)
-	ci.draw_circle(c, 4.0 * U, col)
-	var dv := Vector2(v)
-	if dv == Vector2.ZERO:
-		return
-	var a := c + dv * 18.0 * U
-	var b := c + dv * 34.0 * U
-	ci.draw_line(a, b, col, 4.6, true)
-	var tip := b
-	var back := dv * (8.5 * U)
-	var side := Vector2(-dv.y, dv.x) * 7.5 * U
-	ci.draw_colored_polygon(PackedVector2Array([tip - back + side, tip + back * 0.35, tip - back - side]), col)
-
-## Ein Bambusglied in der Zelle mit der linken oberen Ecke `o`. `frac`: wie
-## weit es gewachsen ist (von unten). `tip`: das oberste Glied (Schnittkante),
-## `sprout`: der Spross selbst (mit Blatt).
-## Streifen später: `bambus` (4 Bilder: Spross, Glied, Spitze, Glied im Wachsen).
-static func bamboo(ci: CanvasItem, o: Vector2, frac: float, tip: bool, sprout: bool,
-		ink: Color, leaf: int = 0) -> void:
-	var top := 72.0 * (1.0 - clampf(frac, 0.0, 1.0))
-	if top > 70.0:
-		return
-	ci.draw_rect(Rect2(o + Vector2(22, top) * U, Vector2(28, 72.0 - top) * U), STALK)
-	ci.draw_line(o + Vector2(29, top + 5.0) * U, o + Vector2(29, 66) * U, Color(1, 1, 1, 0.35), 3.0, true)
-	for x: float in [22.0, 50.0]:
-		ci.draw_line(o + Vector2(x, top) * U, o + Vector2(x, 72) * U, ink, 3.0, true)
-	# Knoten unten, Schnittkante oben
-	ci.draw_line(o + Vector2(19, 70) * U, o + Vector2(53, 70) * U, ink, 3.4, true)
-	if tip:
-		ci.draw_line(o + Vector2(20, top + 1.5) * U, o + Vector2(52, top + 1.5) * U, ink, 3.4, true)
-	# Blätter am Knoten: der Spross beidseitig, jedes Glied auf einer Seite
-	if (sprout or leaf > 0) and frac >= 1.0:
-		ci.draw_colored_polygon(_pts(o, [50, 66, 70, 50, 64, 68]), Color(ink, 0.9))
-		ci.draw_colored_polygon(_pts(o, [50, 62, 62, 40, 56, 62]), Color(ink, 0.9))
-	if (sprout or leaf < 0) and frac >= 1.0:
-		ci.draw_colored_polygon(_pts(o, [22, 66, 2, 50, 8, 68]), Color(ink, 0.9))
-		ci.draw_colored_polygon(_pts(o, [22, 62, 10, 40, 16, 62]), Color(ink, 0.9))
-
-## Ankündigung über der Bambusspitze: Bei der nächsten Aktion wächst hier ein
-## Glied (gestrichelter Umriss, zwei Winkel nach oben). `pulse` 0..1.
-static func bamboo_next(ci: CanvasItem, o: Vector2, pulse: float, ink: Color) -> void:
-	var col := Color(ink, 0.45 + 0.4 * pulse)
-	var r := Rect2(o + Vector2(22, 6) * U, Vector2(28, 66) * U)
-	ci.draw_dashed_line(r.position, Vector2(r.position.x, r.end.y), col, 2.4, 7.0, true)
-	ci.draw_dashed_line(Vector2(r.end.x, r.position.y), r.end, col, 2.4, 7.0, true)
-	ci.draw_dashed_line(r.position, Vector2(r.end.x, r.position.y), col, 2.4, 7.0, true)
-	for y: float in [34.0, 50.0]:
-		_line(ci, o, [28, y + 7.0 - 3.0 * pulse, 36, y - 3.0 * pulse, 44, y + 7.0 - 3.0 * pulse], col, 3.4)
-
-## Koi, um die Zellmitte `c` gezeichnet: ein Bogen, Kopf und Schwanz im Wasser,
-## der Rücken trägt (KOI_DROP). `face` +1 schaut nach rechts, -1 nach links
-## (dazwischen dreht er sich). Tuscheflecken, ein blauer Fleck.
-## Streifen später: `koi` (6 Bilder Schwimmen, Schleife) und `koi_wende`
-## (4 Bilder), gespiegelt.
-static func koi(ci: CanvasItem, c: Vector2, face: float, ink: Color, accent: Color) -> void:
-	var sx := face if absf(face) > 0.12 else (0.12 if face >= 0.0 else -0.12)
-	ci.draw_set_transform(c, 0.0, Vector2(sx, 1.0))
-	var o := Vector2(-36, -42) * U
-	_shape(ci, _pts(o, [13, 45, 0, 47, 6, 57, 1, 68, 18, 57]), CREAM.darkened(0.06), ink, 2.4)
-	_shape(ci, _pts(o, [8, 41, 20, 21, 36, 11, 52, 16, 66, 34, 67, 47, 59, 54, 48, 37, 36, 32, 24, 37, 16, 51]),
-		CREAM, ink, 3.0)
-	ci.draw_colored_polygon(_pts(o, [48, 18, 58, 24, 60, 33, 50, 29]), accent)
-	ci.draw_colored_polygon(_pts(o, [12, 35, 20, 25, 24, 35, 16, 44]), Color(ink, 0.92))
-	# zwei Winkel auf dem Rücken: dorthin schwimmt er
-	for x: float in [27.0, 36.0]:
-		_line(ci, o, [x, 15, x + 6.0, 22, x, 29], ink, 3.0)
-	ci.draw_circle(o + Vector2(61, 41) * U, 3.0 * U, ink)
-	_line(ci, o, [66, 45, 72, 50], ink, 1.8)
-	_line(ci, o, [64, 48, 68, 55], ink, 1.8)
-	# Wasserringe, wo er eintaucht
-	for x: float in [9.0, 62.0]:
-		ci.draw_arc(o + Vector2(x, 61) * U, 9.0 * U, PI * 1.15, PI * 1.85, 8, Color(WATER.darkened(0.25), 0.9), 2.0, true)
-	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-## Waagerechter Pinselstrich zwischen xa und xb (xa < xb) in der Zeile mit
-## der Oberkante `y`: breit, die Oberkante trägt (bündig mit der Zelle), das
-## Ende auf der Seite `fray` (-1 links, +1 rechts) läuft trocken aus.
-## Streifen später: `strich` (3 Bilder: Ansatz, Mitte, trockenes Ende; Mitte
-## kachelbar) und `strich_ziehen` (6 Bilder für das Aufziehen einer Zelle).
-static func stroke_h(ci: CanvasItem, xa: float, xb: float, y: float, fray: int, seed: int,
-		col: Color) -> void:
-	if xb - xa < 2.0:
-		return
-	var tail := minf(22.0 * U, (xb - xa) * 0.4)
-	var a := xa + (tail if fray < 0 else 0.0)
-	var b := xb - (tail if fray > 0 else 0.0)
-	var upper := PackedVector2Array()
-	var lower := PackedVector2Array()
-	var n := maxi(2, int(ceil((b - a) / (12.0 * U))))
-	for i in n + 1:
-		var x := lerpf(a, b, float(i) / float(n))
-		var k := int(round(x / (12.0 * U)))
-		upper.append(Vector2(x, y + (1.5 + 1.0 * WallPainter._hs(k, seed, 3)) * U))
-		lower.append(Vector2(x, y + (64.0 + 2.6 * WallPainter._hs(k, seed, 5)) * U))
-	var body := PackedVector2Array(upper)
-	for i in range(lower.size() - 1, -1, -1):
-		body.append(lower[i])
-	ci.draw_colored_polygon(body, col)
-	# trockenes Ende: einzelne Borstenspuren
-	var from_x := b if fray > 0 else a
-	for i in 7:
-		var yy := y + (5.0 + 8.6 * float(i) + 1.5 * WallPainter._hs(i, seed, 9)) * U
-		var reach := tail * (0.15 + 0.85 * WallPainter._h01(i, seed, 13))
-		ci.draw_line(Vector2(from_x - float(fray) * 2.0, yy), Vector2(from_x + float(fray) * reach, yy),
-			col, (5.0 + 4.0 * WallPainter._h01(i, seed, 17)) * U, true)
-	# helle Streifen im Strich: der Pinsel wird trocken
-	var span := b - a
-	for i in 3:
-		var yy2 := y + (16.0 + 17.0 * float(i) + 2.0 * WallPainter._hs(i, seed, 21)) * U
-		var s0 := (b - span * (0.28 + 0.12 * float(i))) if fray > 0 else a
-		var s1 := b if fray > 0 else (a + span * (0.28 + 0.12 * float(i)))
-		ci.draw_line(Vector2(s0, yy2), Vector2(s1, yy2), Color(1, 1, 1, 0.16 * col.a), 1.6, true)
-
-## Senkrechter Pinselstrich = Leiter aus Tusche: zwei Holme und Sprossen
-## zwischen ya und yb (ya < yb) in der Spalte mit der linken Kante `x`.
-## Streifen später: `strich_leiter` (2 Bilder: Mitte kachelbar, Ende).
-static func stroke_v(ci: CanvasItem, x: float, ya: float, yb: float, seed: int, col: Color) -> void:
-	if yb - ya < 2.0:
-		return
-	for rail: float in [19.0, 53.0]:
-		var pts := PackedVector2Array()
-		var n := maxi(2, int(ceil((yb - ya) / (14.0 * U))))
-		for i in n + 1:
-			var yy := lerpf(ya, yb, float(i) / float(n))
-			var k := int(round(yy / (14.0 * U)))
-			pts.append(Vector2(x + (rail + 1.3 * WallPainter._hs(k, seed, int(rail))) * U, yy))
-		ci.draw_polyline(pts, col, 7.5 * U, true)
-	# Sprossen im festen Raster der Zellen (18 px), nur wo der Strich schon ist
-	var step := 18.0 * U
-	var yr := floorf(ya / step) * step + 9.0 * U
-	while yr < yb:
-		if yr > ya + 2.0:
-			ci.draw_line(Vector2(x + 15.0 * U, yr + 1.0), Vector2(x + 57.0 * U, yr - 1.0), col, 5.0 * U, true)
-		yr += step
 
 ## Die Vorschau eines Strichs in der Wurfvorschau: dieselbe Fläche, die der
 ## Strich einnehmen würde, in der Vorschaufarbe; `wet` blasser und nur
@@ -418,6 +114,7 @@ class Cell:
 	var data: PuzzleLevelData
 	var ink := Color(0.10, 0.09, 0.08)
 	var _known := false
+	var art: StripSprite
 
 	func setup(p_ch: String, p_cell: Vector2i, top_left: Vector2, p_theme: WorldTheme,
 			p_data: PuzzleLevelData) -> void:
@@ -426,18 +123,31 @@ class Cell:
 		position = top_left
 		ink = p_theme.wall_ink
 		data = p_data
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		_built()
 		queue_redraw()
 
 	func _built() -> void:
 		pass
 
+	func _strip(strip: String) -> StripSprite:
+		var s := StripSprite.make(strip, Vector2(PaperArt.CS, PaperArt.CS) * 0.5)
+		add_child(s)
+		return s
+
 	## Zustandsabhängige Optik nachziehen. `snap`: ohne Animation.
 	func refresh(_s: PuzzleState, _snap: bool = false) -> void:
 		pass
 
-## Faltboden 'U'/'W'. Fest oder weg sagt PuzzleRules.fold_solid; hier nur die
-## kurze Klapp-Animation.
+	## Die Aktion ist fertig gespielt (bei einem Tod: kurz vor dessen
+	## Animation). `pending`: Auf der Zelle darüber entsteht noch ein Echo,
+	## dessen Geschoss fliegt.
+	func action_end(_s: PuzzleState, _pending: bool = false) -> void:
+		pass
+
+## Faltboden 'U'/'W'. Fest oder weg sagt PuzzleRules.fold_solid; hier nur das
+## Auf- und Zuklappen (Bild 1 bis 4, rückwärts beim Wegklappen). Der Streifen
+## ist neutral: Fläche und Umriss nehmen die Gruppenfarbe an.
 class FoldCell:
 	extends Cell
 	var group := 0
@@ -455,6 +165,9 @@ class FoldCell:
 	func amount() -> float:
 		return _amount
 
+	func frame() -> int:
+		return clampi(roundi(_amount * 3.0), 0, 3)
+
 	func refresh(s: PuzzleState, snap: bool = false) -> void:
 		set_solid(PuzzleRules.fold_solid(data, s, cell), snap or not _known)
 		_known = true
@@ -471,61 +184,185 @@ class FoldCell:
 			_set_amount(target)
 			return
 		_tween = create_tween()
-		_tween.tween_method(_set_amount, _amount, target, PaperArt.FOLD_TIME) \
-			.set_trans(Tween.TRANS_BACK if solid else Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		_tween.tween_method(_set_amount, _amount, target, PaperArt.FOLD_TIME)
 
 	func _set_amount(v: float) -> void:
 		_amount = v
 		queue_redraw()
 
 	func _draw() -> void:
-		PaperArt.fold(self, Vector2.ZERO, group, clampf(_amount, 0.0, 1.0), ink)
+		var f := frame()
+		var col := GroupStyle.color(group)
+		var r := Rect2(0, 0, PaperArt.CS, PaperArt.CS)
+		var mid := r.get_center()
+		if f == 0:
+			# gefaltet ist Luft: nur das Faltpaket am Rand und der Umriss in der
+			# Gruppenfarbe, das Zeichen blass in der Mitte
+			ObjectArt.draw(self, "faltboden", 0, r, PaperArt.FOLD_PART, col.lerp(Color.WHITE, 0.25))
+			var q := [Vector2(2, 2), Vector2(r.end.x - 2, 2), r.end - Vector2(2, 2), Vector2(2, r.end.y - 2)]
+			for i in 4:
+				draw_dashed_line(q[i], q[(i + 1) % 4], Color(col.darkened(0.15), 0.8), 2.6, 8.0, true)
+			GroupStyle.draw_mark(self, mid, 8.0, group, Color(col.darkened(0.1), 0.55))
+			return
+		ObjectArt.draw(self, "faltboden", f, r, PaperArt.FOLD_PART, col.lerp(Color.WHITE, 0.42))
+		if f == 3:
+			draw_rect(r.grow(-1.2), ink, false, 2.6)
+			GroupStyle.draw_badge(self, mid, 10.5, group, ink)
 
-## Faltfrosch '(' ')'. Duckt sich und federt, wenn er etwas schleudert.
+## Faltfrosch '(' ')'. Er duckt sich und schnellt (Bild 2 bis 4), wenn er etwas
+## schleudert; ist sein Bogen blockiert, duckt er sich nur. In Ruhe blinzelt er
+## alle 3 bis 5 Sekunden, jeder Frosch mit eigenem Zufall, nie im Schleudern.
 class FrogCell:
 	extends Cell
 	var dir := 1
-	var _q := 0.0
-	var _tween: Tween
-	## Wie oft er geschleudert hat (Tests).
+	var _rng := RandomNumberGenerator.new()
+	var _wait := 4.0
+	var _spring_mark := 0
+	var _had := ""
+	## Wie oft er geschleudert, sich nur geduckt und geblinzelt hat (Tests).
 	var springs := 0
+	var ducks := 0
+	var blinks := 0
 
 	func _built() -> void:
 		dir = PuzzleRules.frog_dir(ch)
+		_rng.randomize()
+		_wait = _rng.randf_range(3.0, 5.0)
+		art = _strip("faltfrosch")
+		art.set_parts([[PaperArt.FROG_RECT, ObjectArt.FULL]])
+		art.scale.x = float(dir)
+
+	func resting() -> bool:
+		return not art.is_playing_once()
 
 	func spring() -> void:
 		springs += 1
-		if _tween != null:
-			_tween.kill()
-		_tween = create_tween()
-		_tween.tween_method(_set_q, 0.0, 1.0, 0.04)
-		_tween.tween_method(_set_q, 1.0, -0.55, 0.07).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		_tween.tween_method(_set_q, -0.55, 0.0, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_play(PackedInt32Array([1, 2, 2, 3, 3, 0]), 1.6)
 
-	func _set_q(v: float) -> void:
-		_q = v
+	func duck() -> void:
+		ducks += 1
+		_play(PackedInt32Array([1, 1, 1, 0]), 1.0)
+
+	func _play(seq: PackedInt32Array, speed: float) -> void:
+		art.swap("faltfrosch")
+		art.once(seq, _rest, speed)
+		_wait = _rng.randf_range(3.0, 5.0)
+
+	func _rest() -> void:
+		art.swap("faltfrosch")
+		art.still(0)
+
+	func blink() -> void:
+		if not resting():
+			return
+		blinks += 1
+		art.swap("faltfrosch_blinzeln")
+		art.once(PackedInt32Array([0, 1, 2, 3]), _rest)
+
+	func _process(delta: float) -> void:
+		_wait -= delta
+		if _wait > 0.0:
+			return
+		_wait = _rng.randf_range(3.0, 5.0)
+		if not ObjectArt.reduced():
+			blink()
+
+	func _above(s: PuzzleState) -> String:
+		var up := cell + Vector2i.UP
+		return "p" if s.player == up else PuzzleRules.obj_at(s, up)
+
+	func refresh(s: PuzzleState, snap: bool = false) -> void:
+		if snap or not _known:
+			_had = _above(s)
+			_spring_mark = springs
+			_rest()
+		_known = true
+
+	## Etwas ist auf ihm gelandet und liegen geblieben: Der Bogen war blockiert.
+	func action_end(s: PuzzleState, pending: bool = false) -> void:
+		var now := _above(s)
+		if now != "" and _had == "" and springs == _spring_mark and not pending:
+			duck()
+		_had = now
+		_spring_mark = springs
+
+## Schere: die Lichtfalle 'L' in Welt 3 (Regel Lauf B, 0.1). Nie fest. Bild 1:
+## Die nächste Aktion ist harmlos. Bild 2, zitternd und rot schraffiert: Die
+## nächste Aktion schnappt (PuzzleRules.takt_strikes_next). Am Ende der
+## ungeraden Aktion kurz Bild 3 und 4, danach wieder Bild 1.
+class ScissorCell:
+	extends Cell
+	var _warn := false
+	var _beat := 0.0
+	## Wie oft sie geschnappt hat (Tests).
+	var snips := 0
+
+	func _built() -> void:
+		art = _strip("schere")
+
+	func warns() -> bool:
+		return _warn
+
+	func snapping() -> bool:
+		return art.is_playing_once()
+
+	func refresh(s: PuzzleState, snap: bool = false) -> void:
+		if snap or not _known:
+			_set_warn(PuzzleRules.takt_strikes_next(s), true)
+		_known = true
+
+	func action_end(s: PuzzleState, _pending: bool = false) -> void:
+		if PuzzleRules.takt_strikes_next(s):
+			_set_warn(true, false)
+			return
+		snips += 1
+		_set_warn(false, true)
+		art.once(PackedInt32Array([2, 3, 3]), _rest, 1.5)
+
+	func _rest() -> void:
+		art.still(1 if _warn else 0)
+		art.position.x = PaperArt.CS * 0.5
+
+	## `now`: sofort, sonst wartet ein laufender Schnapp das Ende ab.
+	func _set_warn(warn: bool, now: bool) -> void:
+		_warn = warn
+		set_process(warn)
+		if now or not snapping():
+			_rest()
 		queue_redraw()
 
-	func _draw() -> void:
-		var sc := Vector2(1.0 + 0.10 * _q, 1.0 - 0.30 * _q)
-		var anchor := Vector2(36, 72) * PaperArt.U
-		draw_set_transform(anchor * (Vector2.ONE - sc), 0.0, sc)
-		PaperArt.frog(self, Vector2.ZERO, dir, ink)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	func _process(delta: float) -> void:
+		if ObjectArt.reduced() or snapping():
+			art.position.x = PaperArt.CS * 0.5
+			return
+		_beat += delta
+		if _beat >= 0.07:
+			_beat = 0.0
+			var right := art.position.x > PaperArt.CS * 0.5
+			art.position.x = PaperArt.CS * 0.5 + (-1.3 if right else 1.3)
 
-## Gemeinsames von Schere und Siegel: der Takt. Offen (gerader Takt) heißt
-## immer: Die nächste Aktion schlägt zu (PuzzleRules.takt_strikes_next), also
-## rote Schraffur und Zittern.
-class TaktCell:
+	func _draw() -> void:
+		if _warn:
+			PaperArt.strike_zone(self, Vector2.ZERO, Rect2(7, 5, 58, 63), true)
+
+## Siegel: die Presse 'z' in Welt 4. Streifen und Ablauf wie die Presse
+## (MechCell): bei ungeradem Takt bleibt es unten, die Zelle ist dann fest;
+## bei geradem hängt es oben und zittert, darunter die rote Schraffur.
+class SealCell:
 	extends Cell
 	var _open := true
-	var _amount := 0.0     # 0 offen, 1 zu
-	var _tween: Tween
-	var _beat := 0.0
-	var _jit := 0.0
+
+	func _built() -> void:
+		art = _strip("siegel_ruhe")
+		_hang()
 
 	func is_open_shown() -> bool:
 		return _open
+
+	func _hang() -> void:
+		art.swap("siegel_ruhe")
+		art.shake = 1.2
+		art.loop(ObjectArt.start_of("siegel_ruhe", cell), false, 2.0)
 
 	func refresh(s: PuzzleState, snap: bool = false) -> void:
 		var open_now := s.tick % 2 == 0
@@ -534,77 +371,56 @@ class TaktCell:
 		if open_now == _open and not snap:
 			return
 		_open = open_now
-		if _tween != null:
-			_tween.kill()
-			_tween = null
-		var target := 0.0 if open_now else 1.0
-		if snap:
-			_set_amount(target)
-		else:
-			_tween = create_tween()
-			if open_now:
-				_tween.tween_method(_set_amount, _amount, target, 0.14)
-			else:
-				_tween.tween_method(_set_amount, _amount, target, 0.07) \
-					.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		set_process(open_now)
-
-	func _set_amount(v: float) -> void:
-		_amount = v
 		queue_redraw()
-
-	func _process(delta: float) -> void:
-		if not _open or ObjectArt.reduced():
-			if _jit != 0.0:
-				_jit = 0.0
-				queue_redraw()
+		if open_now and snap:
+			_hang()
 			return
-		_beat += delta
-		if _beat >= 0.09:
-			_beat = 0.0
-			_jit = 1.1 if _jit <= 0.0 else -1.1
-			queue_redraw()
+		art.shake = 0.0
+		art.swap("siegel_schlag")
+		if snap:
+			art.still(4)
+		elif open_now:
+			art.once(PackedInt32Array([5]), _hang)
+		else:
+			art.once(PackedInt32Array([2, 3, 4] if s.player == cell else [1, 2, 3, 4]))
 
-## Schere: die Lichtfalle 'L' in Welt 3.
-class ScissorCell:
-	extends TaktCell
 	func _draw() -> void:
 		if _open:
-			PaperArt.strike_zone(self, Vector2.ZERO, Rect2(10, 34, 52, 37), true)
-		PaperArt.scissors(self, Vector2.ZERO, _amount, _jit if _open else 0.0, ink)
+			PaperArt.strike_zone(self, Vector2.ZERO, Rect2(9, 36, 54, 35), false)
 
-## Siegel: die Presse 'z' in Welt 4.
-class SealCell:
-	extends TaktCell
-	func _draw() -> void:
-		if _open:
-			PaperArt.strike_zone(self, Vector2.ZERO, Rect2(9, 33, 54, 38), false)
-		PaperArt.seal(self, Vector2.ZERO, _amount, _jit if _open else 0.0, ink)
-
-## Pinselpunkt 'e' 'w' 'n'.
+## Pinselpunkt 'e' 'w' 'n': der blaue Pfeil zeigt die Strichrichtung. Blass,
+## solange ein Echo daraufsteht.
 class BrushCell:
 	extends Cell
 	var _dim := false
+
+	func _built() -> void:
+		var up := ch == "n"
+		art = _strip("pinselpunkt_hoch" if up else "pinselpunkt_rechts")
+		art.loop(ObjectArt.start_of(art.strip, cell))
+		if not up:
+			art.scale.x = float(PuzzleRules.stroke_dir(data, cell).x)
 
 	func refresh(s: PuzzleState, _snap: bool = false) -> void:
 		var dim := s.statues.has(cell) or s.wet.has(cell)
 		if dim != _dim:
 			_dim = dim
-			queue_redraw()
+			art.modulate.a = 0.35 if dim else 1.0
 
-	func _draw() -> void:
-		PaperArt.brush_point(self, Vector2.ZERO, PuzzleRules.stroke_dir(data, cell),
-			ink, 0.3 if _dim else 0.92)
-
-## Bambus 'Y': der Spross und alles, was über ihm gewachsen ist.
+## Bambus 'Y': Spross und alles, was über ihm gewachsen ist. Schlafend (Regel
+## Lauf B, 0.6) lehnt er blass und still zur Seite; wach steht er gerade. Wächst
+## er bei der nächsten Aktion, steht statt der Spitze `bambus_waechst_gleich`.
 class BambooCell:
 	extends Cell
 	var _height := 0       # laut Regeln
 	var _shown := 0.0      # gezeichnet (wächst kurz nach)
 	var _next := false
+	var _awake := false
+	var _sleep := 1.0      # 1 schläft, 0 wach
 	var _tween: Tween
+	var _wake_tween: Tween
 	var _t := 0.0
-	var _acc := 0.0
+	var _frame := 0
 
 	func shown_height() -> int:
 		return _height
@@ -612,15 +428,20 @@ class BambooCell:
 	func grows_next_shown() -> bool:
 		return _next
 
+	func awake_shown() -> bool:
+		return _awake
+
+	## Neigung in rad (0 = gerade).
+	func tilt() -> float:
+		return PaperArt.SLEEP_TILT * _sleep * (1.0 if (cell.x + cell.y) % 2 == 0 else -1.0)
+
 	func refresh(s: PuzzleState, snap: bool = false) -> void:
 		snap = snap or not _known
 		_known = true
 		var h := int(s.bamboo.get(cell, 0))
-		var nxt := PuzzleRules.bamboo_grows_next(data, s, cell)
-		if nxt != _next:
-			_next = nxt
-			set_process(nxt)
-			queue_redraw()
+		if snap:
+			_set_awake(s.awake.has(cell), true)
+			_set_next(PuzzleRules.bamboo_grows_next(data, s, cell))
 		if h == _height and not snap:
 			return
 		_height = h
@@ -630,39 +451,80 @@ class BambooCell:
 		if snap or h < _shown:
 			_set_shown(float(h))
 		else:
+			_set_next(false)
 			_tween = create_tween()
-			_tween.tween_method(_set_shown, _shown, float(h), 0.16) \
-				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			_tween.tween_method(_set_shown, _shown, float(h), 0.18) \
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+	func action_end(s: PuzzleState, _pending: bool = false) -> void:
+		_set_awake(s.awake.has(cell), false)
+		_set_next(PuzzleRules.bamboo_grows_next(data, s, cell))
+
+	func _set_awake(on: bool, instant: bool) -> void:
+		if on == _awake and not instant:
+			return
+		_awake = on
+		if _wake_tween != null:
+			_wake_tween.kill()
+			_wake_tween = null
+		var target := 0.0 if on else 1.0
+		if instant:
+			_set_sleep(target)
+			return
+		_wake_tween = create_tween()
+		_wake_tween.tween_method(_set_sleep, _sleep, target, PaperArt.WAKE_TIME) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	func _set_next(on: bool) -> void:
+		if on != _next:
+			_next = on
+			_t = 0.0
+			_frame = 0
+			queue_redraw()
+		set_process(on)
+
+	func _set_sleep(v: float) -> void:
+		_sleep = v
+		queue_redraw()
 
 	func _set_shown(v: float) -> void:
 		_shown = v
 		queue_redraw()
 
 	func _process(delta: float) -> void:
-		if ObjectArt.reduced():
-			if _t != 0.0:
-				_t = 0.0
-				queue_redraw()
-			return
 		_t += delta
-		_acc += delta
-		if _acc >= 1.0 / 15.0:
-			_acc = 0.0
+		var f := 0 if ObjectArt.reduced() else int(_t * ObjectArt.fps("bambus_waechst_gleich")) % 2
+		if f != _frame:
+			_frame = f
 			queue_redraw()
+
+	## Ein Halmbild in der Zelle `i` über dem Spross, oberhalb von `from_y`
+	## abgeschnitten (dort beginnt die Spitze).
+	func _stem(frame: int, i: int, from_y: float, tone: Color) -> void:
+		var cs := PaperArt.CS
+		var top := -cs * float(i)
+		var cut := clampf((from_y - top) / cs, 0.0, 1.0)
+		if cut < 1.0:
+			ObjectArt.draw(self, "bambus", frame, Rect2(0, top + cut * cs, cs, (1.0 - cut) * cs),
+				Rect2(0, cut, 1, 1.0 - cut), tone)
 
 	func _draw() -> void:
 		var cs := PaperArt.CS
-		var full := int(floor(_shown + 0.001))
-		var part := clampf(_shown - float(full), 0.0, 1.0)
-		PaperArt.bamboo(self, Vector2.ZERO, 1.0, full == 0 and part <= 0.0, false, ink, 0)
-		for i in range(1, full + 1):
-			PaperArt.bamboo(self, Vector2(0, -cs * float(i)), 1.0, i == full and part <= 0.0, false, ink,
-				1 if i % 2 == 1 else -1)
-		if part > 0.0:
-			PaperArt.bamboo(self, Vector2(0, -cs * float(full + 1)), part, true, false, ink)
+		var tone := Color.WHITE.lerp(PaperArt.SLEEP_TONE, clampf(_sleep, 0.0, 1.0))
+		# gekippt um den Fuß des Sprosses
+		var foot := Vector2(cs * 0.5, cs)
+		draw_set_transform(foot - foot.rotated(tilt()), tilt(), Vector2.ONE)
+		var tip := -cs * _shown
+		var neck := tip + PaperArt.BAMBOO_NECK * cs
+		_stem(0, 0, neck, tone)
+		for i in range(1, ceili(_shown - 0.001)):
+			_stem(1, i, neck, tone)
+		var r := Rect2(0, tip, cs, cs)
 		if _next:
-			PaperArt.bamboo_next(self, Vector2(0, -cs * float(_height + 1)),
-				0.5 + 0.5 * sin(_t * 5.0), ink)
+			ObjectArt.draw(self, "bambus_waechst_gleich", _frame, r, ObjectArt.FULL, tone)
+		else:
+			ObjectArt.draw(self, "bambus", 2, r, ObjectArt.FULL, tone)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 # ---------------------------------------------------------------- Bewegliches
 
@@ -671,9 +533,13 @@ class BambooCell:
 class ShipNode:
 	extends Node2D
 	var cell: Vector2i
-	var ink := Color(0.10, 0.09, 0.08)
 	var driven := false
 	var move: Tween
+
+	func _ready() -> void:
+		var art := StripSprite.make("papierschiff")
+		art.loop(ObjectArt.start_of("papierschiff", cell))
+		add_child(art)
 
 	func stop() -> void:
 		if move != null and move.is_valid():
@@ -681,19 +547,21 @@ class ShipNode:
 		move = null
 		rotation = 0.0
 
-	func _draw() -> void:
-		PaperArt.ship(self, Vector2(-36, -36) * PaperArt.U, ink)
-
 ## Koi: Node in der Mitte seiner Wasserzelle. `cell` und `dir` sind, was
-## gezeigt wird (das Ziel einer laufenden Bewegung).
+## gezeigt wird (das Ziel einer laufenden Bewegung). Er schaut, wohin er
+## schwimmt.
 class KoiNode:
 	extends Node2D
 	var cell: Vector2i
 	var dir := 1
-	var ink := Color(0.10, 0.09, 0.08)
+	var art := StripSprite.make("koi")
 	var _face := 1.0
 	var move: Tween
 	var _turn: Tween
+
+	func _ready() -> void:
+		art.loop(ObjectArt.start_of("koi", cell))
+		add_child(art)
 
 	func stop() -> void:
 		if move != null and move.is_valid():
@@ -727,22 +595,22 @@ class KoiNode:
 
 	func _set_face(v: float) -> void:
 		_face = v
-		queue_redraw()
+		art.scale.x = v if absf(v) > 0.12 else (0.12 if v >= 0.0 else -0.12)
 
-	func _draw() -> void:
-		PaperArt.koi(self, Vector2.ZERO, _face, ink, PuzzleLevelScene.COLOR_ACCENT)
-
-## Alle Pinselstriche eines Raums. Ein Strich zieht sich von der Quelle her
-## auf und verblasst, wenn er verschwindet. Was steht, sagt der Zustand (`sync`).
+## Alle Pinselstriche eines Raums. Ein Strich zieht sich in 0,25 s von der
+## Quelle her auf und in 0,15 s zu ihr zurück. Was steht, sagt der Zustand
+## (`sync`).
 class StrokeLayer:
 	extends Node2D
 	var grid: PuzzleGrid
 	var data: PuzzleLevelData
-	var ink := Color(0.07, 0.065, 0.06)
-	## Pinsel-Echo-Zelle -> {"cells", "t" (0..1 aufgezogen), "a" (Deckung), "gone"}
+	## Pinsel-Echo-Zelle -> {"cells", "t" (0..1 aufgezogen)}
 	var _strokes: Dictionary = {}
-	## Verblassende Striche, die keinem Echo mehr gehören.
+	## Striche, die sich zurückziehen und keinem Echo mehr gehören.
 	var _fading: Array = []
+
+	func _ready() -> void:
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 	## Die gezeigten Striche: Pinsel-Echo-Zelle -> Zellen (Tests).
 	func shown() -> Dictionary:
@@ -755,6 +623,10 @@ class StrokeLayer:
 	func progress(owner: Vector2i) -> float:
 		return float(_strokes[owner]["t"]) if _strokes.has(owner) else -1.0
 
+	## Wie viele Striche sich gerade zurückziehen (Tests).
+	func leaving() -> int:
+		return _fading.size()
+
 	## `state`: Regelzustand. `shown_state`: derselbe, aber ohne Echos, deren
 	## Geschoss noch fliegt (der Strich beginnt, wenn das Echo steht).
 	func sync(state: PuzzleState, shown_state: PuzzleState, snap: bool) -> void:
@@ -762,13 +634,13 @@ class StrokeLayer:
 			var cells: Array = _strokes[owner]["cells"]
 			if not state.strokes.has(owner) or state.strokes[owner] != cells:
 				if not snap and not cells.is_empty():
-					_fading.append({"owner": owner, "cells": cells, "t": 1.0, "a": 1.0})
+					_fading.append({"owner": owner, "cells": cells, "t": float(_strokes[owner]["t"])})
 				_strokes.erase(owner)
 		for owner: Vector2i in state.strokes:
 			if _strokes.has(owner) or not shown_state.statues.has(owner):
 				continue
 			_strokes[owner] = {"cells": (state.strokes[owner] as Array).duplicate(),
-				"t": 1.0 if snap else 0.0, "a": 1.0}
+				"t": 1.0 if snap else 0.0}
 		if snap:
 			_fading.clear()
 			for owner: Vector2i in _strokes:
@@ -785,66 +657,54 @@ class StrokeLayer:
 	func _process(delta: float) -> void:
 		for owner: Vector2i in _strokes:
 			var st: Dictionary = _strokes[owner]
-			if float(st["t"]) < 1.0:
-				var n := maxi(1, (st["cells"] as Array).size())
-				st["t"] = minf(1.0, float(st["t"]) + delta / (PaperArt.STROKE_CELL_TIME * float(n)))
+			st["t"] = minf(1.0, float(st["t"]) + delta / PaperArt.STROKE_DRAW)
 		for i in range(_fading.size() - 1, -1, -1):
-			_fading[i]["a"] = float(_fading[i]["a"]) - delta / PaperArt.STROKE_FADE
-			if float(_fading[i]["a"]) <= 0.0:
+			_fading[i]["t"] = float(_fading[i]["t"]) - delta / PaperArt.STROKE_BACK
+			if float(_fading[i]["t"]) <= 0.0:
 				_fading.remove_at(i)
 		_wake()
 		queue_redraw()
 
 	func _draw() -> void:
 		for st: Dictionary in _fading:
-			_draw_stroke(st["owner"], st["cells"], 1.0, float(st["a"]))
+			_draw_stroke(st["owner"], st["cells"], float(st["t"]))
 		for owner: Vector2i in _strokes:
-			_draw_stroke(owner, _strokes[owner]["cells"], float(_strokes[owner]["t"]), 1.0)
+			_draw_stroke(owner, _strokes[owner]["cells"], float(_strokes[owner]["t"]))
 
-	func _draw_stroke(owner: Vector2i, cells: Array, t: float, alpha: float) -> void:
-		if cells.is_empty():
+	## Gezeichnet wird von der Quelle weg: Anfang, Mitte (beliebig oft) und
+	## immer zuvorderst das trockene Ende, das mit dem Strich hinausläuft. Eine
+	## einzelne Zelle ist nur Ende.
+	func _draw_stroke(owner: Vector2i, cells: Array, t: float) -> void:
+		if cells.is_empty() or t <= 0.0:
 			return
 		var cs := PaperArt.CS
 		var first: Vector2i = cells[0]
-		var last: Vector2i = cells[cells.size() - 1]
-		var col := Color(ink, 0.94 * alpha)
-		var seed := owner.x * 31 + owner.y * 17
-		if first.y == last.y and first.x != owner.x:
-			var sx := 1 if first.x > owner.x else -1
-			var near := grid.cell_top_left(first).x + (0.0 if sx > 0 else cs)
-			var far := grid.cell_top_left(last).x + (cs if sx > 0 else 0.0)
-			var head := lerpf(near, far, t)
-			# das trockene Ende liegt immer am fernen Ende
-			var xa := minf(near, head)
-			var xb := maxf(near, head)
-			PaperArt.stroke_h(self, xa, xb, grid.cell_top_left(first).y, sx, seed, col)
+		var head := t * float(cells.size())   # so viele Zellen weit
+		var body := maxf(head - 1.0, 0.0)     # davor das Ende
+		var ends := clampf(head, 0.0, 1.0)
+		var top := grid.cell_top_left(first)
+		if first.y == owner.y:
+			var sx := 1.0 if first.x > owner.x else -1.0
+			draw_set_transform(Vector2(top.x + (0.0 if sx > 0.0 else cs), top.y), 0.0, Vector2(sx, 1.0))
+			var y0 := PaperArt.STROKE_TOP
+			for i in ceili(body):
+				var f := minf(1.0, body - float(i))
+				# Bild 1 hat links einen leeren Rand: Der Strich beginnt an der Zellkante
+				var lead := 10.0 / 144.0 if i == 0 else 0.0
+				ObjectArt.draw(self, "strich_waagerecht", 0 if i == 0 else 1,
+					Rect2(cs * float(i), 0, cs * f, PaperArt.STROKE_H),
+					Rect2(lead, y0, (1.0 - lead) * f, PaperArt.STROKE_PART))
+			var w := PaperArt.STROKE_END
+			ObjectArt.draw(self, "strich_waagerecht", 2,
+				Rect2(cs * body, 0, cs * ends, PaperArt.STROKE_H),
+				Rect2(w * (1.0 - ends), y0, w * ends, PaperArt.STROKE_PART))
 		else:
-			var sy := 1 if first.y > owner.y else -1
-			var near_y := grid.cell_top_left(first).y + (0.0 if sy > 0 else cs)
-			var far_y := grid.cell_top_left(last).y + (cs if sy > 0 else 0.0)
-			var head_y := lerpf(near_y, far_y, t)
-			PaperArt.stroke_v(self, grid.cell_top_left(first).x, minf(near_y, head_y),
-				maxf(near_y, head_y), seed, col)
-
-## Der Fächer am Raumrand (Welt 3, Räume mit Wind).
-class Fan:
-	extends Node2D
-	var dir := 1
-	var ink := Color(0.06, 0.36, 0.41)
-	var _t := 0.0
-	var _acc := 0.0
-
-	func _process(delta: float) -> void:
-		if ObjectArt.reduced():
-			if _t != 0.0:
-				_t = 0.0
-				queue_redraw()
-			return
-		_t += delta
-		_acc += delta
-		if _acc >= 1.0 / 20.0:
-			_acc = 0.0
-			queue_redraw()
-
-	func _draw() -> void:
-		PaperArt.fan(self, Vector2.ZERO, dir, sin(_t * 6.0), ink)
+			# die Leiter steht auf der Oberkante der Quelle
+			draw_set_transform(Vector2(top.x, top.y + cs))
+			for i in ceili(body):
+				var f := minf(1.0, body - float(i))
+				ObjectArt.draw(self, "strich_leiter", 0 if i == 0 else 1,
+					Rect2(0, -cs * (float(i) + f), cs, cs * f), Rect2(0, 1.0 - f, 1, f))
+			ObjectArt.draw(self, "strich_leiter", 2,
+				Rect2(0, -cs * head, cs, cs * ends), Rect2(0, 0, 1, ends))
+		draw_set_transform(Vector2.ZERO)
