@@ -30,6 +30,7 @@ const SLOTS := {
 	"death": "Inky stirbt",
 	"drop": "Tintentropfen eingesammelt",
 	"room_clear": "Raum geschafft (unter 0,5 s)",
+	"scroll_meet": "Welt 2, Raumwechsel: die Schriftrollen stoßen in der Mitte aneinander",
 	"level_clear": "Level geschafft",
 	"star": "Ein Stern erscheint im Level-Ende",
 	"secret": "Geheimer Ausgang gefunden",

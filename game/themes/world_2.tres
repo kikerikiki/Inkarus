@@ -13,6 +13,7 @@ background_modulate = Color(1, 1, 1, 1)
 layer_middle = ExtResource("3_mid")
 layer_front = ExtResource("4_front")
 front_still = true
+scroll_wipe = true
 boss_layer = "res://textures/worlds/boss_w2_auge.png"
 boss_drop = 110.0
 field_sheet = Color(0.972, 0.945, 0.88, 1)

@@ -815,7 +815,8 @@ func room_transition(from_room: RoomView, to_room: RoomView, echoes: Array[Vecto
 		scene.effects.add_child(fx)
 	from_room.clear_objects()
 	var out := tween()
-	out.tween_interval(EXIT_TIME_CUT if ObjectArt.reduced() else EXIT_TIME)
+	if scene.wipe.lead() > 0.0:
+		out.tween_interval(scene.wipe.lead())
 	scene.wipe.cover(out)
 	var shrink := tween()
 	shrink.tween_property(node, "scale", Vector2(0.2, 0.2), 0.14) \

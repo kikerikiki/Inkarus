@@ -35,6 +35,10 @@ func _ready() -> void:
 func is_running() -> bool:
 	return _rect.visible
 
+## So lange sieht man den alten Raum noch, bevor das Zudecken beginnt.
+func lead() -> float:
+	return LevelAnimator.EXIT_TIME_CUT if ObjectArt.reduced() else LevelAnimator.EXIT_TIME
+
 ## Hängt das Zudecken an `tw` (nicht bei "Bewegung reduzieren").
 func cover(tw: Tween) -> void:
 	_stop()

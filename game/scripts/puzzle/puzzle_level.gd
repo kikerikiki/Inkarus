@@ -216,7 +216,11 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 	effects.name = "Effects"
 	world.add_child(effects)
 	world.move_child(fx.air, -1)
-	wipe = InkWipe.new()
+	if theme_res.scroll_wipe:
+		wipe = ScrollWipe.new()
+		(wipe as ScrollWipe).scene = self
+	else:
+		wipe = InkWipe.new()
 	wipe.name = "Wipe"
 	add_child(wipe)
 
@@ -228,6 +232,7 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 	add_child(input)
 
 	hud = LevelHud.new()
+	hud.layer = 2   # über der Schriftrolle (ScrollWipe, 1)
 	add_child(hud)
 	hud.build(level_name(), rooms.size(), _has_drop)
 	hud.menu_pressed.connect(hud.open_pause)

@@ -16,6 +16,8 @@ extends Resource
 @export var layer_front: Texture2D
 ## Ebene 3 ist ein fester Rahmen (Schriftrolle) und bewegt sich nie.
 @export var front_still: bool = false
+## Raumwechsel als Schriftrolle (ScrollWipe) statt Tintenwisch.
+@export var scroll_wipe: bool = false
 ## Zusatzebene des Abschlusslevels. Pfad statt Textur: Geladen wird sie nur dort.
 @export_file("*.png") var boss_layer: String = ""
 ## So weit hängt sie tiefer (das Auge schaut unter der Kopfzeile hervor).

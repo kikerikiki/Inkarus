@@ -44,6 +44,7 @@ Lautstärke kommt aus Einstellungen → Lautstärke (`GameState.settings.volume`
 | `title_drop` | Titel: der Tintentropfen fällt von oben herein | Beginnt 0,4 s nach Start, der Einschlag folgt 0,5 s später; ein kurzes fallendes Pfeifen oder Stille mit Anlauf | – |
 | `title_burst` | Titel: der Tropfen schlägt ein, der Klecks platzt auf | Der lauteste Moment des Titels: nasses Platschen, 0,45 s Ausbreitung | – |
 | `title_land` | Titel: Inky landet aus dem Klecks in der Lache | Weiches Platschen, 2,9 s nach Start | – |
+| `scroll_meet` | Welt 2, Raumwechsel: die Schriftrollen stoßen aneinander | Kurz, dumpf, Holz auf Pergament | – |
 | `title_drip` | Titel: ein Tropfen fällt im Ruhezustand in die Lache | Leises einzelnes "Plip", alle 4 bis 7 s, nie zwei zugleich | – |
 
 Die Haptik (Spalte rechts) hängt am selben Slot und ist in den Einstellungen
