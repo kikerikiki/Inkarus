@@ -1,0 +1,61 @@
+{
+ "frame_w": 144,
+ "frame_h": 144,
+ "anims": {
+  "strich_waagerecht": {
+   "frames": 3,
+   "fps": 1,
+   "loop": false
+  },
+  "strich_leiter": {
+   "frames": 3,
+   "fps": 1,
+   "loop": false
+  },
+  "pinselpunkt_rechts": {
+   "frames": 4,
+   "fps": 6,
+   "loop": true
+  },
+  "pinselpunkt_hoch": {
+   "frames": 4,
+   "fps": 6,
+   "loop": true
+  },
+  "koi": {
+   "frames": 6,
+   "fps": 8,
+   "loop": true
+  },
+  "bambus": {
+   "frames": 3,
+   "fps": 1,
+   "loop": false
+  },
+  "bambus_waechst_gleich": {
+   "frames": 2,
+   "fps": 8,
+   "loop": true
+  },
+  "laterne": {
+   "frames": 1,
+   "fps": 1,
+   "loop": false
+  },
+  "siegel_ruhe": {
+   "frames": 4,
+   "fps": 8,
+   "loop": true
+  },
+  "siegel_schlag": {
+   "frames": 6,
+   "fps": 16,
+   "loop": false
+  },
+  "spur_w4": {
+   "frames": 1,
+   "fps": 1,
+   "loop": false
+  }
+ }
+}

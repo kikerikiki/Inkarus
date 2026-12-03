@@ -1,0 +1,51 @@
+{
+ "frame_w": 144,
+ "frame_h": 144,
+ "anims": {
+  "faltboden": {
+   "frames": 4,
+   "fps": 16,
+   "loop": false
+  },
+  "papierschiff": {
+   "frames": 4,
+   "fps": 6,
+   "loop": true
+  },
+  "faltfrosch": {
+   "frames": 4,
+   "fps": 14,
+   "loop": false
+  },
+  "faltfrosch_blinzeln": {
+   "frames": 4,
+   "fps": 14,
+   "loop": false
+  },
+  "schere": {
+   "frames": 4,
+   "fps": 12,
+   "loop": false
+  },
+  "seidenpapier": {
+   "frames": 3,
+   "fps": 12,
+   "loop": false
+  },
+  "faecher": {
+   "frames": 4,
+   "fps": 8,
+   "loop": true
+  },
+  "kranich": {
+   "frames": 1,
+   "fps": 1,
+   "loop": false
+  },
+  "spur_w3": {
+   "frames": 1,
+   "fps": 1,
+   "loop": false
+  }
+ }
+}
