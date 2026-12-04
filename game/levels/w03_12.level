@@ -1,0 +1,27 @@
+# name: Tausend Kraniche
+# type: boss
+w03_12_01 | Die Platte unter deinen Füßen öffnet die Tür: Dein Echo fällt hindurch auf die zweite Platte und hält den Boden unter dem Ausgang.
+# irrweg w03_12_01: Der Spieler wirft sein Echo hinunter in den Schacht, um damit die untere Platte zu erreichen. Es fällt bis auf den Grund, und von dort kommt es nie auf die Platte.
+# gedanke w03_12_01: Faltboden und Tür hängen an derselben Platte. Leg dein Echo oben auf die Tür und steig hinüber zur Platte vor dem Ausgang. Sobald du darauf trittst, springt die Tür auf, das Echo fällt hindurch auf die zweite Platte und hält den Boden fest, wenn du weitergehst.
+# strafe w03_12_01: Ein Echo auf dem Grund ist verloren: Sackgasse.
+# art w03_12_01: nicht_zurueckholen
+w03_12_02 | Die Fähre kostet dich einen Schritt: Ein Wurf, und du kommst im offenen Takt durch die Schere.
+# irrweg w03_12_02: Der Spieler geht nach rechts auf das Wasser zu, als läge die Fähre schon bereit.
+# gedanke w03_12_02: Tritt von der Seite auf das Schiff, dann fährt es dich hinüber, aber die Fahrt bringt dich im Schnapp-Takt vor die Schere. Wirf dein Echo davor in den Schacht, das dreht den Takt. Drüben hol es wieder; der Sog dreht den Takt ein zweites Mal, und du gehst offen zurück durch die Schere. Das letzte Echo gehört auf die Platte.
+# strafe w03_12_02: Wer ins Wasser tritt, stirbt, ebenso wer im Schnapp-Takt in die Schere geht.
+# art w03_12_02: zeit
+w03_12_03 | Erst fliegt dein Echo, dann du: Zweimal trägt dich der Frosch, und unten wartet die Schere auf deinen Takt.
+# irrweg w03_12_03: Der Spieler wirft sein Echo in die Schere neben sich, um sie zu blockieren. Sie schnappt zu, und das Echo ist zerschnitten.
+# gedanke w03_12_03: Schick ein Echo über den Frosch: Es landet in seinem Bogen und zähmt ihn, sodass du ruhig auf ihn steigen kannst. Leg es oben zurecht und hol es wieder. Dann wirft dich der Frosch hinüber, und du fällst durch den Schacht im offenen Takt in die untere Schere.
+# strafe w03_12_03: Ein zerschnittenes Echo ist verloren: Sackgasse. Wer im Schnapp-Takt in eine Schere geht, stirbt.
+# art w03_12_03: reihenfolge
+w03_12_04 | Drei Echos sind deine Treppe, doch nach unten führt nur das Papier: Eines holst du zurück und reißt es damit auf.
+# irrweg w03_12_04: Der Spieler steigt gleich in die Grube vor sich. Ohne Treppe kommt er nicht mehr heraus.
+# gedanke w03_12_04: Füll die Grube mit allen drei Echos und steig darüber hinaus. Das oberste holst du zurück und wirfst es auf das Seidenpapier: Es reißt und bleibt darunter liegen. Stell dich darauf, hol es zurück, und du fällst durch zum Ausgang.
+# strafe w03_12_04: In der Grube sitzt du fest: Sackgasse.
+# art w03_12_04: knappheit
+w03_12_05 | Alle vier Falten auf einmal: Ein Wurf dreht den Takt der Schere, die Fähre trägt dich, ein Echo hält den Boden, und der Frosch wirft dich über die Wand.
+# irrweg w03_12_05: Der Spieler wirft sein Echo vor sich in die Senke, um eine Stufe zu haben. Es fällt ins Wasser, und die Fähre fährt nicht mehr.
+# gedanke w03_12_05: Wirf zuerst ein Echo hinüber unter den Faltboden: Das dreht den Takt, und du trittst offen in die Schere. Von dort steigst du seitlich aufs Schiff, und es fährt dich hinüber. Das zweite Echo legst du aufs Schiff, es ist deine Stufe nach oben; das erste holst du zurück und wirfst es weit nach links auf die Platte. Jetzt ist der Boden fest, und der Frosch wirft dich über die Wand zurück auf deine Stufe.
+# strafe w03_12_05: Mit einem Echo im Wasser sitzt du fest: Sackgasse. Wer im Schnapp-Takt in die Schere geht, stirbt.
+# art w03_12_05: richtung
