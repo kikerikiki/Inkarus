@@ -368,3 +368,47 @@ E.....####
 ##.LS...##
 ####b~####
 ##########
+== w03_13 | Verkehrt gefaltet | bonus
+-- Hier ist die Platte der Schlüssel zum Loch: Steig in den offenen Boden und hol dein Echo zurück, dann schließt er sich unter dir.
+! irrweg: Der Spieler steigt links in den Schacht hinunter, um an die Platte zu kommen. Er fällt bis in den Gang am Grund, und von dort führt kein Weg mehr hinauf.
+! gedanke: Verkehrt gefaltet sind die Böden fest, solange die Platte frei ist. Ein Echo auf der Platte öffnet sie. Steig in das offene Feld unter dem Ausgang, und hol das Echo zurück: Der Boden faltet sich um dich herum zu und trägt dich hinauf.
+! strafe: Im Gang am Grund sitzt du fest: Sackgasse.
+! art: umdeutung
+@ par 2 ink 2 fold inverse trap m6,3
+#########
+#..E...##
+###U...U#
+#......S#
+####P..##
+#####U.^#
+##......#
+#####.#.#
+####..#.#
+#########
+-- Ein Echo auf der Platte öffnet dir das Loch nach unten; hol es zurück, bevor du zur Fähre gehst, sonst fehlt drüben der Boden.
+! irrweg: Der Spieler wirft sein Echo gleich hinüber in die Senke, als Stufe für später. Es fällt ins Wasser und versperrt der Fähre den Weg.
+! gedanke: Ein Echo auf der Platte faltet den Boden neben dir weg: Jetzt kommst du hinunter. Hol es zurück, sobald du unten stehst; erst dann sind drüben die Böden wieder fest. Die Fähre bringt dich hinüber, und zwei Echos werden deine Treppe.
+! strafe: Mit dem Echo im Wasser fährt die Fähre nicht mehr: Sackgasse.
+! art: reihenfolge
+@ par 2 ink 2 fold inverse trap 5,1
+##########
+##U.S...E#
+#*.##..###
+#..^.....#
+##P...UU##
+#.#b~~####
+##########
+-- Zwei Echos fliegen voraus und bauen dir drüben die Landung; dann fliegst du, gehst im offenen Takt durch die Schere und trittst auf die Platte, die dir den Boden öffnet.
+! irrweg: Der Spieler wirft sein Echo in die Schere neben sich, um sie aufzuhalten. Sie schnappt zu, und das Echo ist zerschnitten.
+! gedanke: Wirf beide Echos auf den Frosch: Er trägt sie hinüber, und sie stapeln sich zur Landung. Flieg hinterher, steig hinauf und hol das obere Echo zurück; der Sog bringt dich im offenen Takt durch die Schere. Verkehrt gefaltet öffnet die Platte den Boden unter dir, und du fällst zum Ausgang.
+! strafe: Mit einem Echo zu wenig fehlt dir drüben die Landung: Sackgasse. Wer im Schnapp-Takt in die Schere geht, stirbt.
+! art: stuetze
+@ par 2 ink 2 fold inverse trap 3,2
+##########
+##..#.#^.#
+#..L..LP.#
+#)S#.##U##
+####..#.E#
+#.....##U#
+#####....#
+##########
