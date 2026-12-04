@@ -126,6 +126,46 @@
 ###.E...##
 #####~~~##
 ##########
+== w04_04 | Frische Tusche | normal
+-- Frische Tusche trägt nicht: Wirf, warte zwei Aktionen, dann steig.
+! irrweg: Der Spieler wirft das Echo an die Wand und will sofort hinauf. Nasse Tinte trägt nicht: Er schiebt nur gegen das Echo.
+! gedanke: Geh einen Schritt weg und wieder zurück: Nach zwei Aktionen ist das Echo trocken und eine Stufe. Oben dasselbe noch einmal, mit dem zurückgeholten Echo.
+! strafe: Keine: Die Wand hält das nasse Echo fest. Wer wartet, kommt hinauf.
+! art: stuetze
+@ par 1 ink 1 wet note nass
+##########
+#####....#
+#.......E#
+#......###
+#......###
+#*..######
+#.S.######
+##########
+-- Zwei nasse Echos übereinander: Schieb das untere ins Wasser, das obere fällt nach und wird deine Stufe.
+! irrweg: Der Spieler wirft ein Echo ins Wasser und baut dann mit dem zweiten die Stufe. Am Wasser ist kein Platz zum Warten: Jeder Schritt gegen das nasse Echo schiebt es weg, der andere führt ins Wasser.
+! gedanke: Wirf beide Echos auf denselben Fleck, solange du noch Platz hast. Schieb den Stapel an: Das untere fällt nass ins Wasser und füllt es, das obere fällt auf den Boden und trocknet, während du davor stehst.
+! strafe: Wer ins Wasser tritt, ertrinkt. Ein einzelnes Echo im Wasser lässt dich am Ufer ohne Platz zum Warten zurück: Sackgasse.
+! art: opfern
+@ par 2 ink 2 wet trap 1,3
+##########
+##..E.####
+#..###..##
+#.S...####
+#~###..###
+##########
+-- Der Strich kommt erst beim Trocknen: zwei Aktionen ohne Brücke.
+! irrweg: Der Spieler wirft auf den Pinselpunkt und läuft sofort über die Lücke los. Frische Tusche zeichnet nicht: Er fällt ins Wasser. Fehler mitten im Raum: nach L T5,1 R L L T2,2 tötet L. Wer die Lücke gleich mit einem Echo füllen will, wirft es ins Wasser und hat keins mehr für die Stufe.
+! gedanke: Erst die Stufe aus dem Graben, dann der Strich. Wirf auf den Punkt, geh einen Schritt weg und wieder zurück. Wo du dann stehst, endet der Strich, und er reicht genau bis zu dir.
+! strafe: Tod im Wasser. Ein Echo im Wasser ist für immer gebunden: Sackgasse.
+! art: zeit
+@ par 2 ink 2 wet note pinsel_nass trap 4,2
+#########
+#.......#
+#.e....S#
+#.#....##
+#E#..####
+###~~####
+#########
 == w04_06 | Koi | normal
 -- Der Koi trägt dich über den Teich: Steig auf, wenn er am Ufer liegt oder gerade ankommt.
 ! irrweg: Der Spieler läuft einfach los, auch wenn der Koi am anderen Ende des Teichs ist, oder wirft sein Echo ins Wasser, um eine Stufe zu bauen. Drei Zellen Wasser füllt ein Echo nicht.
