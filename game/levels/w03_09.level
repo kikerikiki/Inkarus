@@ -1,0 +1,17 @@
+# name: Gegenwind
+# type: normal
+w03_09_01 | Der Frosch ist windfest, dein Wurf nicht: Den linken Frosch nutzt du, den rechten zähmt ein Echo, das der Wind in seinen Bogen legt.
+# irrweg w03_09_01: Der Spieler steigt gleich hinunter in die Senke vor sich. Von unten kommt er an keinen der beiden Frösche mehr heran, die ihn weitertragen könnten.
+# gedanke w03_09_01: Der linke Frosch wirft, was auf ihm landet, unbeirrt vom Wind drei Felder weit: erst dein zweites Echo, dann dich selbst. Der rechte Frosch würde dich zurückwerfen. Ein Echo, gegen den Wind über ihm gezielt, landet in seinem Bogen und macht ihn zur Stufe.
+# strafe w03_09_01: Unten in der Senke sitzt du fest: Sackgasse. Wer nach links auf die Dornen steigt, stirbt.
+# art w03_09_01: stoeren
+w03_09_02 | Ziel auf die Dornen: Der Fächer trägt dein Echo über sie hinweg auf den Absatz.
+# irrweg w03_09_02: Der Spieler wirft sein Echo in den Gang unter den Dornen, um dort eine Stufe zu haben. Der Wind trägt es ein Feld weiter auf das Seidenpapier; es reißt und fällt in die Kammer darunter.
+# gedanke w03_09_02: Der Wind trägt jedes Echo ein Feld nach rechts. Ziel auf die Dornen, und das Echo landet dahinter auf dem Absatz: deine Stufe aus dem Gang. Derselbe Wurf dreht den Takt, so fällst du offen in die Schere. Oben ziel noch einmal auf die Dornen; das andere Echo wird die Stufe im Schacht rechts.
+# strafe w03_09_02: Das Echo in der Kammer ist verloren: Sackgasse. Wer gleich losgeht, fällt im Schnapp-Takt in die Schere und stirbt.
+# art w03_09_02: gefahr_als_werkzeug
+w03_09_03 | Die Platte liegt unter einer Decke, die kein Wurf durchdringt: Der Wind trägt dein Echo hin, und der Faltboden trägt dich über die Dornen.
+# irrweg w03_09_03: Der Spieler zielt von unten in die Mulde vor der Platte, um sie von dort zu erreichen. Das Echo bleibt in der Mulde liegen, unerreichbar, und für Platte und Stufe fehlt ihm eines.
+# gedanke w03_09_03: Steig hinauf über die Decke. Von oben siehst du die Platte nicht, aber der Wind treibt jedes Echo ein Feld nach links: Ziel rechts neben die Platte, und das Echo fällt genau auf sie. Jetzt ist der Faltboden über den Dornen fest. Das zweite Echo wird die Stufe in der Senke vor dem Ausgang.
+# strafe w03_09_03: Ein Echo in der Mulde ist verloren: Sackgasse. Wer auf den offenen Faltboden tritt, stürzt in die Dornen.
+# art w03_09_03: umdeutung
