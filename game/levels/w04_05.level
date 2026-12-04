@@ -6,10 +6,10 @@ w04_05_01 | Unter der Laterne ist frische Tusche sofort trocken: Dort brauchst d
 # strafe w04_05_01: Wer nach links geht, fällt in die Grube. Mit einem Echo allein kommt er nicht mehr heraus.
 # art w04_05_01: umdeutung
 w04_05_02 | Erst der Steg über die Grube, dann die Treppe im Licht: Neben der Treppe ist kein Platz zum Warten.
-# irrweg w04_05_02: Der Spieler läuft los nach rechts. Über die Grube kommt er nicht hinweg: Er fällt hinein, und aus zwei Zellen Tiefe kommt er nicht mehr heraus.
-# gedanke w04_05_02: Ein Echo in die Grube macht sie flach, und du gehst hinüber. Drüben baust du die Treppe im Lichtkegel: erst ein Echo, dann das zurückgeholte aus der Grube obendrauf. Beide sind sofort trocken, sonst stündest du ohne Platz zum Warten davor.
-# strafe w04_05_02: In der leeren Grube sitzt du fest: Sackgasse.
-# art w04_05_02: reihenfolge
+# irrweg w04_05_02: Der Spieler wirft ein Echo in die Grube und steigt hinein. Die Grube ist drei Zellen tief: Mit einem Echo darin liegt der Rand drüben noch zwei Zellen über ihm, und er kommt nicht mehr heraus. Fehler nach dem ersten Wurf: nach T2,3 ist R unlösbar. Wer gleich ohne Echo nach rechts läuft, fällt ganz hinein.
+# gedanke w04_05_02: Zwei Echos machen die Grube flach, und du gehst hinüber. Das untere bleibt für immer dort, an das obere kommst du vom Rand drüben noch heran. Drüben wirfst du dein drittes Echo in den Lichtkegel, holst das obere aus der Grube zurück und setzt es obendrauf. Beide sind sofort trocken, sonst stündest du ohne Platz zum Warten davor.
+# strafe w04_05_02: In der Grube sitzt du fest: Sackgasse.
+# art w04_05_02: knappheit
 w04_05_03 | Am Rand ist kein Platz zum Warten: Nur der Pinselpunkt im Licht zieht den Strich sofort.
 # irrweg w04_05_03: Der Spieler wirft das Echo als Stufe ins Wasser vor sich, wie gewohnt. Es füllt eine Zelle von dreien und ist für immer gebunden.
 # gedanke w04_05_03: Wirf auf den Pinselpunkt unter der Laterne: Er ist sofort trocken und zieht die Brücke bis zu dir. Drüben holst du das Echo zurück und wirfst es als Stufe an den Ausgang. Über das nasse Echo kannst du hinweggehen.

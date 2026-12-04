@@ -182,16 +182,17 @@
 ##..###
 #######
 -- Erst der Steg über die Grube, dann die Treppe im Licht: Neben der Treppe ist kein Platz zum Warten.
-! irrweg: Der Spieler läuft los nach rechts. Über die Grube kommt er nicht hinweg: Er fällt hinein, und aus zwei Zellen Tiefe kommt er nicht mehr heraus.
-! gedanke: Ein Echo in die Grube macht sie flach, und du gehst hinüber. Drüben baust du die Treppe im Lichtkegel: erst ein Echo, dann das zurückgeholte aus der Grube obendrauf. Beide sind sofort trocken, sonst stündest du ohne Platz zum Warten davor.
-! strafe: In der leeren Grube sitzt du fest: Sackgasse.
-! art: reihenfolge
-@ par 2 ink 2 wet trap m2,3
+! irrweg: Der Spieler wirft ein Echo in die Grube und steigt hinein. Die Grube ist drei Zellen tief: Mit einem Echo darin liegt der Rand drüben noch zwei Zellen über ihm, und er kommt nicht mehr heraus. Fehler nach dem ersten Wurf: nach T2,3 ist R unlösbar. Wer gleich ohne Echo nach rechts läuft, fällt ganz hinein.
+! gedanke: Zwei Echos machen die Grube flach, und du gehst hinüber. Das untere bleibt für immer dort, an das obere kommst du vom Rand drüben noch heran. Drüben wirfst du dein drittes Echo in den Lichtkegel, holst das obere aus der Grube zurück und setzt es obendrauf. Beide sind sofort trocken, sonst stündest du ohne Platz zum Warten davor.
+! strafe: In der Grube sitzt du fest: Sackgasse.
+! art: knappheit
+@ par 3 ink 3 wet trap m2,3
 #########
 ##..l...#
 ###..##.#
 #S...##E#
 ##.#.####
+##.######
 ##..#####
 #########
 -- Am Rand ist kein Platz zum Warten: Nur der Pinselpunkt im Licht zieht den Strich sofort.
@@ -235,17 +236,17 @@
 ###C~~####
 ##########
 -- Wirf das Echo auf den Koi: Er trägt es unter die Kante, und dort ist es deine Stufe.
-! irrweg: Der Spieler will eine Stufe unter der Kante bauen und wirft das Echo ins Becken, während der Koi auf der anderen Seite ist. Das Echo füllt das Wasser, der Koi hat nur noch eine Zelle und bleibt am falschen Platz.
-! gedanke: Die Stufe muss auf dem Koi stehen, nicht im Wasser. Wirf auf den Koi, wenn er unter dir ist, und steig aufs Echo, während er es unter die Kante trägt. Oben holst du es zurück und baust aus beiden Echos die Treppe zum Ausgang.
-! strafe: Gefülltes Wasser ist für immer gefüllt: Sackgasse.
+! irrweg: Der Spieler lässt sich vom Sims auf den Koi fallen, wie er es in diesem Level gelernt hat. Der Koi allein trägt ihn nicht hoch genug: Die Kante ist eine Stufe zu hoch, und zurück auf den Sims sind es zwei Zellen. Schon der erste Schritt nach rechts ist unlösbar. Wer das Echo ins Becken wirft, während der Koi auf der anderen Seite ist, füllt das Wasser, und der Koi bleibt am falschen Platz.
+! gedanke: Die Stufe muss auf dem Koi stehen, nicht im Wasser und nicht du selbst. Wirf das Echo auf den Koi, solange er unter der Lücke liegt, und tritt vom Sims hinunter aufs Echo: Der Koi trägt euch beide unter die Kante, und von dort steigst du hinauf. Oben holst du es zurück und baust aus beiden Echos die Treppe zum Ausgang.
+! strafe: Auf dem Koi allein sitzt du fest: Sackgasse. Gefülltes Wasser ist für immer gefüllt: Sackgasse.
 ! art: sicherer_weg_falsch
-@ par 2 ink 2 trap 2,4
+@ par 2 ink 2 trap m2,3
 #########
 #.E..####
 ####..###
-###....##
-#...#..##
-#S..##~##
+#S.....##
+##..#..##
+##..#####
 ##~C#####
 #########
 == w04_07 | Gezeiten | normal
@@ -432,19 +433,20 @@ E......H#
 ###.######
 ###n######
 ##########
--- Im Schatten trocknet die Tusche in zwei Zügen, im Lampenlicht sofort: Leg den Pinselpunkt früh an und die letzte Stufe unter die Lampe.
-! irrweg: Der Spieler geht zuerst hinüber und lässt sich in die Grube fallen, um näher am Pinselpunkt zu sein. Unten fehlt ihm die Stufe, und er kommt nicht mehr hinauf.
-! gedanke: Wirf das erste Echo gleich vom Start auf den Pinselpunkt: Bis du unten bist, ist es trocken, und sein Strich liegt. Das zweite Echo wirfst du in die Grube vor dir; es fängt dich auf und ist die Stufe auf das Echo am Pinselpunkt. Hol es zurück und wirf es unter die Lampe auf den Strich: Dort trocknet es sofort, und du steigst weiter, bevor du wieder hinunterfallen müsstest.
-! strafe: Sackgasse in der Grube.
+-- Im Schatten braucht die Tusche zwei Züge, unten im Schacht hast du die nicht: Nimm dir ein Echo mit hinunter und wirf es unter die Lampe.
+! irrweg: Der Spieler füllt die Spalte, geht über den Strich und lässt sich in den Schacht fallen. Unten hat er kein Echo mehr, und keins liegt in Reichweite: Fehler mitten im Raum, nach T6,1 T7,1 T7,1 L L L L ist L unlösbar. Wer gleich zu Beginn auf den Pinselpunkt zugeht, fällt in die Spalte und kommt nicht mehr heraus.
+! gedanke: Wirf zuerst auf den Pinselpunkt: Er trocknet im Schatten, während du die Spalte mit zwei Echos füllst, und zieht die Brücke über die Lücke. Über die nasse Tusche in der Spalte gehst du hinweg. Vom Pinsel-Echo aus holst du das obere Echo aus der Spalte zurück, bevor du springst. Unten am Schacht ist kein Platz zum Warten: Wirf es unter die Lampe, dort ist es sofort trocken, und du steigst zum Ausgang.
+! strafe: Ohne Echo am Grund des Schachts: Sackgasse. In der leeren Spalte ebenso. Ein Echo in der Lücke vor dem Pfeiler versinkt im Wasser.
 ! art: knappheit
-@ par 2 ink 2 wet trap m2,1
-#########
-#S.#l...#
-##...##.#
-##...##E#
-##.e.####
-##......#
-#########
+@ par 3 ink 3 wet trap m7,2
+##########
+###......#
+###.#.w.S#
+#El.#.#.##
+##..#.#.##
+##..#.####
+#####~####
+##########
 -- Ruhe vor dem Ende: Hier kann dich nichts töten. Der Pinselpunkt hält dein erstes Echo fest, und der Bambus wächst neben deiner Treppe mit.
 ! irrweg: Der Spieler weckt den Bambus und geht dann ein Stück zur Seite, um in Ruhe zu überlegen. Der Bambus wächst ohne ihn weiter, über die Höhe der Echo-Treppe hinaus. Mitten im Raum: nach R L T4,5 ist L unlösbar.
 ! gedanke: Lass dich auf den Spross fallen und tritt herunter: Jetzt wächst er. Wirf dein Echo auf den Pinselpunkt daneben, steig auf den Bambus, und wirf das zweite Echo oben auf das erste. Der Bambus trägt dich hoch, die Echo-Treppe führt dich weiter zum Sims.

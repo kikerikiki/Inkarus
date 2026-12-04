@@ -5,10 +5,10 @@ w04_11_01 | Der Pinselpunkt liegt am Grund des Schachts: Wirf von oben. Wer zuer
 # gedanke w04_11_01: Die Leiter wächst aus dem Punkt nach oben, also muss das Echo vor dir unten sein: Wirf es vom Rand in den Schacht und spring hinterher. Die Leiter endet eine Stufe unter dem Sims: Das zweite Echo wirfst du von der Leiter aus als letzte Stufe hinauf.
 # strafe w04_11_01: Gefangen am Grund des Schachts.
 # art w04_11_01: richtung
-w04_11_02 | Im Schatten trocknet die Tusche in zwei Zügen, im Lampenlicht sofort: Leg den Pinselpunkt früh an und die letzte Stufe unter die Lampe.
-# irrweg w04_11_02: Der Spieler geht zuerst hinüber und lässt sich in die Grube fallen, um näher am Pinselpunkt zu sein. Unten fehlt ihm die Stufe, und er kommt nicht mehr hinauf.
-# gedanke w04_11_02: Wirf das erste Echo gleich vom Start auf den Pinselpunkt: Bis du unten bist, ist es trocken, und sein Strich liegt. Das zweite Echo wirfst du in die Grube vor dir; es fängt dich auf und ist die Stufe auf das Echo am Pinselpunkt. Hol es zurück und wirf es unter die Lampe auf den Strich: Dort trocknet es sofort, und du steigst weiter, bevor du wieder hinunterfallen müsstest.
-# strafe w04_11_02: Sackgasse in der Grube.
+w04_11_02 | Im Schatten braucht die Tusche zwei Züge, unten im Schacht hast du die nicht: Nimm dir ein Echo mit hinunter und wirf es unter die Lampe.
+# irrweg w04_11_02: Der Spieler füllt die Spalte, geht über den Strich und lässt sich in den Schacht fallen. Unten hat er kein Echo mehr, und keins liegt in Reichweite: Fehler mitten im Raum, nach T6,1 T7,1 T7,1 L L L L ist L unlösbar. Wer gleich zu Beginn auf den Pinselpunkt zugeht, fällt in die Spalte und kommt nicht mehr heraus.
+# gedanke w04_11_02: Wirf zuerst auf den Pinselpunkt: Er trocknet im Schatten, während du die Spalte mit zwei Echos füllst, und zieht die Brücke über die Lücke. Über die nasse Tusche in der Spalte gehst du hinweg. Vom Pinsel-Echo aus holst du das obere Echo aus der Spalte zurück, bevor du springst. Unten am Schacht ist kein Platz zum Warten: Wirf es unter die Lampe, dort ist es sofort trocken, und du steigst zum Ausgang.
+# strafe w04_11_02: Ohne Echo am Grund des Schachts: Sackgasse. In der leeren Spalte ebenso. Ein Echo in der Lücke vor dem Pfeiler versinkt im Wasser.
 # art w04_11_02: knappheit
 w04_11_03 | Ruhe vor dem Ende: Hier kann dich nichts töten. Der Pinselpunkt hält dein erstes Echo fest, und der Bambus wächst neben deiner Treppe mit.
 # irrweg w04_11_03: Der Spieler weckt den Bambus und geht dann ein Stück zur Seite, um in Ruhe zu überlegen. Der Bambus wächst ohne ihn weiter, über die Höhe der Echo-Treppe hinaus. Mitten im Raum: nach R L T4,5 ist L unlösbar.

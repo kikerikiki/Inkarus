@@ -11,7 +11,7 @@ w04_06_02 | Der Koi schwimmt unter der Tür durch, du nicht: Dein Echo hält sie
 # strafe w04_06_02: Tod im Wasser an der geschlossenen Tür, beim ersten Zug, beim zu frühen Zurückholen und bei der Rückfahrt.
 # art w04_06_02: stuetze
 w04_06_03 | Wirf das Echo auf den Koi: Er trägt es unter die Kante, und dort ist es deine Stufe.
-# irrweg w04_06_03: Der Spieler will eine Stufe unter der Kante bauen und wirft das Echo ins Becken, während der Koi auf der anderen Seite ist. Das Echo füllt das Wasser, der Koi hat nur noch eine Zelle und bleibt am falschen Platz.
-# gedanke w04_06_03: Die Stufe muss auf dem Koi stehen, nicht im Wasser. Wirf auf den Koi, wenn er unter dir ist, und steig aufs Echo, während er es unter die Kante trägt. Oben holst du es zurück und baust aus beiden Echos die Treppe zum Ausgang.
-# strafe w04_06_03: Gefülltes Wasser ist für immer gefüllt: Sackgasse.
+# irrweg w04_06_03: Der Spieler lässt sich vom Sims auf den Koi fallen, wie er es in diesem Level gelernt hat. Der Koi allein trägt ihn nicht hoch genug: Die Kante ist eine Stufe zu hoch, und zurück auf den Sims sind es zwei Zellen. Schon der erste Schritt nach rechts ist unlösbar. Wer das Echo ins Becken wirft, während der Koi auf der anderen Seite ist, füllt das Wasser, und der Koi bleibt am falschen Platz.
+# gedanke w04_06_03: Die Stufe muss auf dem Koi stehen, nicht im Wasser und nicht du selbst. Wirf das Echo auf den Koi, solange er unter der Lücke liegt, und tritt vom Sims hinunter aufs Echo: Der Koi trägt euch beide unter die Kante, und von dort steigst du hinauf. Oben holst du es zurück und baust aus beiden Echos die Treppe zum Ausgang.
+# strafe w04_06_03: Auf dem Koi allein sitzt du fest: Sackgasse. Gefülltes Wasser ist für immer gefüllt: Sackgasse.
 # art w04_06_03: sicherer_weg_falsch

@@ -3,8 +3,7 @@
 Erzeugt von `tools/solver/make_levels_md.py` aus den Manifesten und den
 Solver-Kennzahlen. Nicht von Hand ändern. Pro Raum: Ideenzeile, `par`
 (Echos der Minimallösung), Länge der Minimallösung in Aktionen, Mechaniken.
-Stand: 42 Level, 132 Räume.
-Im Bau (unvollständig): Welt 4.
+Stand: 52 Level, 164 Räume.
 
 ## Welt 1 — Notizbuch
 
@@ -416,7 +415,7 @@ Tropfen: Raum 2 (kostet 4 Aktionen mehr).
 
 ## Welt 4 — Tuschebild
 
-3 Level, 9 Räume.
+13 Level, 41 Räume.
 
 ### w04_01 — Ein Strich
 
@@ -428,22 +427,124 @@ Tropfen: Raum 2 (kostet 4 Aktionen mehr).
 
 Tropfen: Raum 3 (kostet 6 Aktionen mehr).
 
+### w04_02 — Nach oben
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Ein Echo auf dem Pinselpunkt, eine Leiter bis unter die Decke. | 1 | 10 | pinsel_hoch |
+| 2 | Ein Echo für zwei Striche: erst die Leiter hinunter, dann die Stufe drüben. | 1 | 11 | pfuetze, pinsel, pinsel_hoch, saugen |
+| 3 | Die Leiter hält dich auf Höhe des Blocks. Danach wird sie zur Stufe im Schacht. | 1 | 9 | block, pinsel_hoch, platte, saugen |
+
+Tropfen: Raum 3 (kostet 4 Aktionen mehr).
+
+### w04_03 — Wegwischen
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Hol das Echo unter deinen Füßen zurück: Du fällst mit allem, was auf dem Strich liegt. | 2 | 9 | mehrfach, pfuetze, pinsel, saugen |
+| 2 | Du stehst deinem eigenen Strich im Weg: Wisch ihn weg und zieh ihn neu, wenn du woanders stehst. | 2 | 13 | mehrfach, pfuetze, pinsel, pinsel_hoch, saugen |
+| 3 | Ein kurzer Strich lässt ein Fenster: Stell erst ein Echo in seine Bahn. | 2 | 14 | mehrfach, pfuetze, pinsel, saugen |
+
+Tropfen: Raum 2 (kostet 4 Aktionen mehr).
+
+### w04_04 — Frische Tusche
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Frische Tusche trägt nicht: Wirf, warte zwei Aktionen, dann steig. | 1 | 13 | nass, saugen |
+| 2 | Zwei nasse Echos übereinander: Schieb das untere ins Wasser, das obere fällt nach und wird deine Stufe. | 2 | 8 | mehrfach, nass, pfuetze |
+| 3 | Der Strich kommt erst beim Trocknen: zwei Aktionen ohne Brücke. | 2 | 12 | mehrfach, nass, pfuetze, pinsel |
+
+Tropfen: Raum 1 (kostet 6 Aktionen mehr).
+
+### w04_05 — Papierlaterne
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Unter der Laterne ist frische Tusche sofort trocken: Dort brauchst du nicht zu warten. | 1 | 6 | lampe, nass |
+| 2 | Erst der Steg über die Grube, dann die Treppe im Licht: Neben der Treppe ist kein Platz zum Warten. | 3 | 11 | lampe, mehrfach, nass, saugen |
+| 3 | Am Rand ist kein Platz zum Warten: Nur der Pinselpunkt im Licht zieht den Strich sofort. | 1 | 10 | lampe, nass, pfuetze, pinsel, saugen |
+
+Tropfen: Raum 1 (kostet 1 Echo mehr).
+
 ### w04_06 — Koi
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Der Koi trägt dich über den Teich: Steig auf, wenn er am Ufer ankommt. | 1 | 7 | koi, pfuetze |
+| 1 | Der Koi trägt dich über den Teich: Steig auf, wenn er am Ufer liegt oder gerade ankommt. | 1 | 7 | koi, pfuetze |
 | 2 | Der Koi schwimmt unter der Tür durch, du nicht: Dein Echo hält sie auf, und du holst es zurück, während du in der Tür steckst. | 1 | 10 | koi, pfuetze, platte, saugen |
-| 3 | Das Echo fährt mit: Wirf es auf den Koi, nicht ins Wasser, und spring darauf, wenn er ankommt. | 1 | 7 | koi, pfuetze |
+| 3 | Wirf das Echo auf den Koi: Er trägt es unter die Kante, und dort ist es deine Stufe. | 2 | 10 | koi, mehrfach, pfuetze, saugen |
 
 Tropfen: Raum 2 (kostet 4 Aktionen mehr).
+
+### w04_07 — Gezeiten
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Ein Echo füllt keinen Teich, und vom Ufer reicht kein Wurf bis zum Pinselpunkt: Lauf auf dem Koi mit und wirf von seinem Rücken. | 1 | 11 | koi, pfuetze, pinsel_hoch |
+| 2 | Dein Echo fährt auf dem Koi gegen die Wand: Sie streift es ab, und es füllt den Teich dort, wo du die nächste Stufe brauchst. | 2 | 11 | koi, mehrfach, pfuetze, pinsel, saugen |
+| 3 | Der Strich ist dein Boden über dem Teich und hält den Koi im Takt: Hol ihn zurück, wenn der Koi unter dir ist, dann fällst du auf seinen Rücken. | 2 | 14 | koi, mehrfach, pfuetze, pinsel, saugen |
+
+Tropfen: Raum 2 (kostet 1 Echo mehr). Geheimer Ausgang: Raum 2.
+
+### w04_08 — Bambus
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Neben dir wacht der Bambus auf, unter dir hält er still: Steig ab, damit er wächst, und im richtigen Moment wieder auf. | 1 | 10 | bambus |
+| 2 | Der Bambus wächst nur, wenn keiner auf ihm steht: Bau dir daneben einen Turm aus Echos, warte drüben, bis er hoch genug ist, und nimm dir dann ein Echo aus dem Turm für die letzte Stufe. | 2 | 14 | bambus, mehrfach, saugen |
+| 3 | Den Deckel brauchst du später: Erst trägt dein Echo dich über den Schacht, dann holst du es zurück, und der Bambus wächst darunter als Säule herauf. | 2 | 12 | bambus, mehrfach, saugen |
+
+Tropfen: Raum 1 (kostet 2 Aktionen mehr).
+
+### w04_09 — Das Siegel
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Das Siegel stampft jede zweite Aktion. Zu Fuß kommst du im falschen Takt an: Ein Wurf dreht ihn. | 1 | 8 | presse |
+| 2 | Das Siegel zerstört das Echo, das man hindurchschieben will: Wirf über das offene Siegel hinweg und schieb drüben. | 1 | 9 | nass, platte, presse |
+| 3 | Siegel und Bambus schlagen im selben Takt: Dein Echo dreht erst den Takt am Siegel und wird dann die Stufe neben dem wachsenden Bambus. | 2 | 13 | bambus, mehrfach, presse, saugen |
+
+Tropfen: Raum 1 (kostet 2 Aktionen mehr).
 
 ### w04_10 — Bildaufbau
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Solange du auf dem Spross stehst, schläft er: Zieh den Strich über deinen Kopf, bevor du gehst. Er ist Deckel und Brücke zugleich. | 2 | 16 | bambus, leiter, mehrfach, pinsel |
-| 2 | Der Strich endet vor dem Koi: Wirf erst, wenn er drüben ist. Dann bleibt ihm kein Wasser mehr, und er steht still als Sockel. | 2 | 10 | koi, mehrfach, pfuetze, pinsel |
-| 3 | Stufe aus Bambus, Leiter aus Tusche: Der Bambus hebt dich nur, solange du ihn noch erreichst. | 1 | 12 | bambus, pinsel_hoch |
+| 2 | Der Koi braucht freie Bahn, der Strich nimmt sie ihm: Mit dem Strich pendelt er im halben Teich und kommt im Takt unter die Lücke. Danach holst du dir die Tinte zurück. | 2 | 13 | koi, mehrfach, nass, pfuetze, pinsel, saugen |
+| 3 | Erst die Treppe aus Bambus, dann die Leiter aus Tusche: Für den Pinselpunkt holst du dir ein Echo von der Treppe zurück. | 2 | 14 | bambus, mehrfach, pinsel_hoch, saugen |
 
-Tropfen: Raum 3 (kostet 4 Aktionen mehr).
+Tropfen: Raum 1 (kostet 1 Echo mehr).
+
+### w04_11 — Leere
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Der Pinselpunkt liegt am Grund des Schachts: Wirf von oben. Wer zuerst hinunterspringt, steht selbst auf dem Punkt. | 2 | 7 | mehrfach, pinsel_hoch |
+| 2 | Im Schatten braucht die Tusche zwei Züge, unten im Schacht hast du die nicht: Nimm dir ein Echo mit hinunter und wirf es unter die Lampe. | 3 | 12 | lampe, mehrfach, nass, pfuetze, pinsel, saugen |
+| 3 | Ruhe vor dem Ende: Hier kann dich nichts töten. Der Pinselpunkt hält dein erstes Echo fest, und der Bambus wächst neben deiner Treppe mit. | 2 | 9 | bambus, mehrfach, pinsel |
+
+Tropfen: Raum 1 (kostet 4 Aktionen mehr).
+
+### w04_12 — Unter der Lampe (Abschlusslevel)
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Die Leiter aus Tusche ist dein Wartezimmer: Steig hinauf, bis der Koi unter dir ist, und lass sie los. | 2 | 11 | koi, mehrfach, pfuetze, pinsel_hoch, saugen |
+| 2 | Die Presse ist die Decke für den Bambus: Er wächst bis knapp unter sie und keine Zelle höher. Die zweite Stufe baust du dir, indem du den Block unter deinem Echo wegschiebst. | 2 | 16 | bambus, block, mehrfach, nass, presse, saugen |
+| 3 | Ewig nass trägt nur, was bündig liegt: Füll den Schacht bis zum Rand, dann gehst du über deine Echos. Der Block ist die einzige Stufe, die es gibt. | 3 | 11 | block, mehrfach, nass, saugen |
+| 4 | Die Lampe hängt über dem Pinselpunkt hinter dem Teich, nicht über deinem Weg: Nur dort wird eine Stufe trocken, und nur der Koi bringt dich hin. | 3 | 11 | koi, lampe, mehrfach, nass, pfuetze, pinsel |
+| 5 | Das letzte Stück: Dein Echo ist zuerst der Schirm über dem Fenster und am Ende der Boden darin. Dazwischen muss das Licht einmal hindurch. | 2 | 15 | faltboden, lampe, leiter, mehrfach, nass, pinsel_hoch, platte, saugen, spikes |
+
+Tropfen: Raum 4 (kostet 1 Echo mehr).
+
+### w04_13 — Die leere Seite (Bonuslevel)
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Hier ist die Falte umgekehrt: Solange die Platte frei ist, trägt der Boden. Geh zuerst hinüber, dann leg dein Echo auf die Platte, und der Boden vor dem Ausgang klappt weg. | 1 | 4 | falt_verkehrt, faltboden, platte |
+| 2 | Die Platte öffnet ein Loch im Boden, und durch das Loch wächst der Bambus zu dir herauf. Wecken musst du ihn von oben. | 2 | 12 | bambus, falt_verkehrt, faltboden, mehrfach, platte, saugen |
+| 3 | Auf der Platte klappt der Boden vor dir weg: Füll das Loch mit zwei Echos und geh drüber. Danach baust du aus denselben Echos die Stufe zum Ausgang. | 2 | 15 | falt_verkehrt, faltboden, mehrfach, nass, platte, saugen |
+
+Tropfen: Raum 1 (kostet 6 Aktionen mehr).
