@@ -914,3 +914,69 @@ Alle Texte wörtlich aus PLAN 5.1 bis 5.3 (aus der Datei übernommen, nicht abge
 - Die Spur des Ersten in Welt 3 und 4 (5.1, letzter Punkt) war schon aus Teil 1 da
   (`spur_w3`, `spur_w4`).
 - `geparkt_schreibtisch` unangetastet. `_hinweis` nennt die neuen Regeln.
+
+## Lauf C, Teil 2 bis 4
+
+Auftrag `auftraege/origami_tusche/lauf_c/Inkarus_Lauf_C/AUFTRAG_LAUF_C.md`. Nur
+Darstellung; `puzzle_rules.gd` und `solver.py` unverändert.
+
+### Teil 2: keine Tintenleiste mehr unter Inky
+
+- `MiniInkbar` (Kind von Inkys Node, `puzzle_level.gd`) ist weg, samt `INKBAR_Y`
+  und `INKBAR_SINK`. Die Tropfenreihe in der Kopfzeile (`LevelHud.InkRow`) ist die
+  einzige Tintenanzeige im Raum, in allen vier Welten. Damit verdeckt nichts mehr
+  Schiff oder Koi unter Inky.
+- Beide Reihen zeichneten dasselbe (`InkDrops`: voll = frei, leerer Umriss = liegt
+  in einem Echo, Umriss mit Klecks = verbraucht, Helm = Inky, rot gestrichelt und
+  pulsierend = der nächste Wurf löst ihn auf). Nur die Leiste unten hatte einen
+  hellen Streifen dahinter; den braucht die Kopfzeile nicht (heller Zettel).
+- **Neu oben: nass.** Liegt ein Echo, das noch nicht getrocknet ist, ist sein
+  Platz wasserblau gefüllt (`COLOR_WATER`) mit zwei blauen Spritzern darüber, wie
+  auf der Karte „Nasse Tinte“. Nass steht vor trocken. Gezählt werden nasse
+  Echos, die sich zurückholen lassen (`PuzzleLevelScene.wet_ink`, nicht auf `t`).
+  Die Kopfzeile wird nach jeder Aktion neu gesetzt (`_update_hud`), Trocknen
+  ohne Tintenänderung erscheint also sofort.
+- Die Reihe ist etwas größer (Faktor 2,0 statt 1,7, `InkRow.SCALE`), Unterkante
+  wie bisher bei 232 (die Erklärkarten liegen darunter, SafeArea wie bisher).
+- Farben unverändert: rot nur für tödlich, blau für gut bzw. Wasser.
+- Tests: `safe_area_test` prüft, dass unter Inky nichts hängt und die Reihe oben
+  steht; `echo_anim_test` statt „die Tintenreihe rückt mit“ jetzt „keine Leiste
+  unter Inky“; `new_view_test` prüft nass und trocken in der Kopfzeile;
+  `menu_shot` stellt die Zustände nur noch oben. Erklärkarten, Tutorial und
+  Titelbild zeigen keine Leiste (angesehen).
+
+### Teil 3: Grafik
+
+- Knoten: `special_form` kennt vier Formen (`SPECIAL_FORMS = 4`), Welt 4 nimmt
+  `knoten_boss_4` und `knoten_bonus_4`. Welt 1 bis 3 unverändert.
+- Bildfolge `welt3`: die drei Bilder liegen unter den Pfaden, die `story.json`
+  schon nannte; `StorySequence` nimmt eine Datei, sobald `ResourceLoader.exists`
+  sie findet. Kein Code.
+- Bambus-Streifen und Karte `bambus` ersetzt, `object_strips.json` unverändert.
+- Neue Karte `bambus_schlaf` („Schlafender Bambus“, Text wörtlich aus dem Auftrag,
+  11 Wörter). Die alte Karte `bambus` sagte das Schlafen schon; ihr Text heißt
+  jetzt wie ihr neues Bild: „Wach wächst er jede zweite Aktion. Ein Deckel hält
+  ihn klein.“ (11 Wörter; T1 hält). In der Kartenliste steht `bambus_schlaf` vor
+  `bambus`.
+- Reihenfolge der Karten im Raum: wie im Header (`note: a,b` → a links, b
+  rechts, `PuzzleLevelData` → `_show_notes` → `HBoxContainer`). Für w04_08_01
+  also `note: bambus_schlaf,bambus` (im Plan `note bambus_schlaf,bambus`).
+
+### Teil 4: Darstellungsfehler
+
+- **Sterne auf der Weltkarte:** Der Zähler war richtig (`WorldInfo.stars_of`:
+  drei je Level, das es gibt). `weltkarte.png` aus Lauf B stammt aus Teil 1, als
+  Welt 3 und 4 nur ihre drei Pilot-Level hatten (9 Sterne). Neu aufgenommen:
+  39 je Welt, 156 gesamt.
+- **Echo auf gefülltem Wasser:** Die Tinte einer gefüllten Pfütze stand am
+  Wasserspiegel (halbe Zelle), wer darauf stand, an der Zelloberkante. Jetzt
+  steigt die Tinte bis an die Oberkante (`PuddleCell.FILLED_TOP`); Echo und Inky
+  stehen bündig. Gilt in allen Welten, weil es derselbe Fehler war (in Welt 1
+  und 2 schwebte Inky auf gefüllten Pfützen genauso); Regeln unberührt.
+- **Strich über eine Zelle:** zweimal die Hälfte des trockenen Endes, eine
+  gespiegelt (`StrokeLayer._draw_stroke`); beide Enden laufen aus. Längere
+  Striche unverändert.
+- **Schlafender Bambus:** mit dem neuen, dickeren Halm angesehen (geneigt 0,17
+  rad, `SLEEP_TONE`): Knoten und Blätter sind klar zu sehen, er liest sich als
+  Bambus. Nichts geändert.
+- Bilder: `tools/dev/lauf_c_shot.gd` (`-- doc` nach `docs/screenshots/lauf_c/`).
