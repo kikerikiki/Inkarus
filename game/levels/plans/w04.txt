@@ -445,7 +445,8 @@ E......H#
 ###.....##
 ###.....##
 ###..#####
-###~~#####
+###......#
+###~~~~~~#
 ##########
 -- Ruhe vor dem Ende: Hier kann dich nichts töten. Der Pinselpunkt hält dein erstes Echo fest, und der Bambus wächst neben deiner Treppe mit.
 ! irrweg: Der Spieler weckt den Bambus und geht dann ein Stück zur Seite, um in Ruhe zu überlegen. Der Bambus wächst ohne ihn weiter, über die Höhe der Echo-Treppe hinaus. Mitten im Raum: nach R L T4,5 ist L unlösbar.
