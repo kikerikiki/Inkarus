@@ -265,6 +265,11 @@ Gerät.
 
 ## Runde 5: die Bilder der Geschichte (liefert Kiki; seit Lauf B 17)
 
+**Stand Lauf C:** `welt3/01.png` bis `03.png` sind da (900 x 1560, aus dem Paket
+`docs/auftraege/origami_tusche/lauf_c/Inkarus_Lauf_C/grafik/story_welt3/`,
+Import verlustbehaftet 0,85 wie die Welt-Hintergründe). `intro`, `welt1`,
+`welt2` und `finale` bleiben Platzhalter.
+
 Format hochkant, Richtwert 1080 x 1500 px (das Bild steht über einer
 Textzeile; die Szene skaliert es eingepasst). Solange eine Datei fehlt, zeigt
 `StorySequence` ein leeres Blatt mit der Beschreibung als Notiz. Kein Bild
@@ -305,8 +310,8 @@ Inky und seine Echos. Bilder aller Elemente in allen drei Welt-Stilen:
 **Stand Lauf B, Teil 1: ersetzt.** Das Grafikpaket
 (`docs/auftraege/origami_tusche/lauf_b/Inkarus_Welt3_Welt4_Grafik/`) ist eingebaut;
 die Tabelle beschreibt den Stand von Lauf A. Maße und Entscheidungen:
-`docs/DECISIONS.md`, „Lauf B, Teil 1“. Offen bleiben nur
-`knoten_boss_4.png` und `knoten_bonus_4.png` (nicht im Paket).
+`docs/DECISIONS.md`, „Lauf B, Teil 1“. `knoten_boss_4.png` und
+`knoten_bonus_4.png` kamen mit Lauf C (siehe unten).
 
 Alles hier ist im Code gezeichnet oder aus vorhandenen Bildern eingefärbt.
 Keine neue Bilddatei. Kiki liefert die Grafiken später als Paket; die Spalte
@@ -378,3 +383,19 @@ weitere Bilder.
 Bilder aller Platzhalter in jedem Zustand: `tools/dev/a3_shot.gd` (nach
 `build/a3/`), Auswahl in `docs/screenshots/lauf_a/`. Die zwei Elementräume
 dazu: `test_elements_04` (Welt 3) und `test_elements_05` (Welt 4).
+
+## Lauf C, Teil 3: Grafik aus dem Paket `lauf_c/Inkarus_Lauf_C/grafik/`
+
+| Datei im Paket | Im Spiel | Maße | Hinweis |
+|---|---|---|---|
+| `knoten/knoten_boss_4.png` | `game/textures/map/knoten_boss_4.png` | 200 x 200 | Abschlussknoten Welt 4; `WorldMap.special_form` kennt jetzt vier Formen (`SPECIAL_FORMS`), Welt N nimmt `_N` |
+| `knoten/knoten_bonus_4.png` | `game/textures/map/knoten_bonus_4.png` | 200 x 200 | Bonusknoten Welt 4 |
+| `story_welt3/01.png` bis `03.png` | `game/textures/story/welt3/01.png` bis `03.png` | 900 x 1560 | Bildfolge `welt3`; `story.json` nannte die Pfade schon, kein Code |
+| `welt4_objekte/bambus.png` | `game/textures/objects/bambus.png` | 432 x 144, 3 Bilder | Halm rund 30 von 72 px; `object_strips.json` unverändert |
+| `welt4_objekte/bambus_waechst_gleich.png` | `game/textures/objects/bambus_waechst_gleich.png` | 288 x 144, 2 Bilder | wie oben |
+| `welt4_erklaerkarten/bambus.png` | `game/textures/notes/bambus.png` | 480 x 300 | Karte „Bambus“: wächst, ein Deckel hält ihn klein |
+| `welt4_erklaerkarten/bambus_schlaf.png` | `game/textures/notes/bambus_schlaf.png` | 480 x 300 | neue Karte „Schlafender Bambus“ (`notes.json`, id `bambus_schlaf`) |
+
+Die `.import`-Dateien sind mit `godot --headless --path game --import` erzeugt und
+haben die Einstellungen ihrer Nachbarn (Knoten: Mipmaps; Karten: verlustbehaftet
+0,9 mit Mipmaps; Bildfolge: verlustbehaftet 0,85).

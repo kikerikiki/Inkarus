@@ -133,10 +133,11 @@ static func dot_tex(i: int) -> Texture2D:
 static func node_form(world: int, level: int) -> int:
 	return (world * 5 + level * 7) % 6 + 1
 
-## Bild des Abschluss- und des Bonusknotens: eines je Welt. Es gibt drei;
-## Welt 4 nimmt bis zum Grafikpaket das von Welt 1.
+## Bild des Abschluss- und des Bonusknotens: eines je Welt (knoten_boss_N,
+## knoten_bonus_N; Welt 4 seit Lauf C mit eigenem Bild).
+const SPECIAL_FORMS := 4
 static func special_form(world: int) -> int:
-	return posmod(world - 1, 3) + 1
+	return posmod(world - 1, SPECIAL_FORMS) + 1
 
 ## Feste leichte Drehung in Grad, -12 bis 12.
 static func node_turn(world: int, level: int) -> float:

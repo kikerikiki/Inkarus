@@ -237,9 +237,14 @@
       "text": "Der Koi schwimmt hin und her und trägt den ganzen Stapel."
     },
     {
+      "id": "bambus_schlaf",
+      "title": "Schlafender Bambus",
+      "text": "Er schläft, bis du neben ihm stehst oder von ihm steigst."
+    },
+    {
       "id": "bambus",
       "title": "Bambus",
-      "text": "Schläft, bis du daneben stehst oder etwas ihn verlässt. Dann wächst er."
+      "text": "Wach wächst er jede zweite Aktion. Ein Deckel hält ihn klein."
     }
   ]
 }
