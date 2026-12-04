@@ -462,7 +462,7 @@ Tropfen: Raum 1 (kostet 6 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Unter der Laterne ist frische Tusche sofort trocken: Dort brauchst du nicht zu warten. | 1 | 6 | lampe, nass |
-| 2 | Erst der Steg über die Grube, dann die Treppe im Licht: Neben der Treppe ist kein Platz zum Warten. | 3 | 11 | lampe, mehrfach, nass, saugen |
+| 2 | Das Pinsel-Echo im Licht wirft Schatten in den Schacht: Erst die Stufe unten, dann die Brücke oben. | 2 | 13 | lampe, mehrfach, nass, pinsel, saugen |
 | 3 | Am Rand ist kein Platz zum Warten: Nur der Pinselpunkt im Licht zieht den Strich sofort. | 1 | 10 | lampe, nass, pfuetze, pinsel, saugen |
 
 Tropfen: Raum 1 (kostet 1 Echo mehr).
