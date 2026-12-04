@@ -46,14 +46,14 @@
 ! gedanke: Was auf derselben Platte liegt, geht zugleich auf und zu. Solange du die Klappe als Boden brauchst, muss die Platte frei bleiben: Geh erst auf die Säule hinter ihr und wirf von dort zurück.
 ! strafe: Du fällst in den Schacht, und das Echo auf der Platte ist von unten nicht zu erreichen: Sackgasse. Wer ohne Gewicht auf die Brücke tritt, stürzt in die Dornen, wer in die offene Pfütze tritt, stirbt.
 ! art: reihenfolge
-@ par 2 ink 2 trap 2,2
+@ par 2 ink 2 trap 1,2
 ##########
 #........#
 #.......##
-#.PS....E#
-###D#U#~##
-###.#^####
-###.######
+#PS......E
+##D#U##~##
+##.#^#####
+##.#######
 ##########
 -- Die Klappe soll zu bleiben: Falte die Brücke über die zweite Platte, statt das Loch zu füllen.
 ! irrweg: Der Spieler füllt die Mulde vor sich mit einem Echo, um darüberzugehen. Das Echo landet auf der Platte am Grund der Mulde, und die gehört zur Klappe unter dem Brocken.
@@ -76,7 +76,7 @@
 ! art: stuetze
 @ par 2 ink 2 trap 4,1
 ##########
-##......##
+##...*..##
 ##PS....##
 ####UU####
 ####....E#
@@ -118,7 +118,7 @@ E........#
 ! art: reihenfolge
 @ par 2 ink 2 trap m2,2
 ##########
-####....##
+####.*..##
 #..S...P##
 #..#######
 #..####..E
@@ -138,7 +138,7 @@ E........#
 ####H...E#
 ##..H#~###
 ##..H#####
-#...H...##
+#.*.H...##
 #S..H...##
 ##b~~~~~##
 ##########
@@ -219,7 +219,7 @@ E........#
 ! art: umdeutung
 @ par 2 ink 2 note frosch_wurf trap m5,2
 ##########
-####....##
+####*...##
 E..DS....#
 #~###)##.#
 #####.##.#
