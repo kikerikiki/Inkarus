@@ -1,0 +1,13 @@
+# name: Unter der Lampe 5
+# par: 2
+# ink: 2
+# wet: forever
+# trap: m3,4
+##########
+#..l...###
+#.E....H.#
+#.#nU##H.#
+#.S....H.#
+###.#DD#.#
+###P#^^###
+##########

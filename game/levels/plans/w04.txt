@@ -79,6 +79,76 @@
 ####...##
 ####C~~##
 #########
+== w04_07 | Gezeiten | normal
+-- Ein Echo füllt keinen Teich, und vom Ufer reicht kein Wurf bis zum Pinselpunkt: Lauf auf dem Koi mit und wirf von seinem Rücken.
+! irrweg: Der Spieler macht, was die Welt ihm bisher beigebracht hat, und wirft sein Echo in den Teich, um sich eine Brücke zu bauen. Ein gefülltes Feld reicht nicht hinüber, und die einzige Tinte liegt im Wasser.
+! gedanke: Der Koi ist die Brücke. Steig auf, wenn er am Ufer ist, und geh auf seinem Rücken mit. Am anderen Ende bist du nah genug am Pinselpunkt: Wirf von dort, das Echo zeichnet die Leiter nach oben, und vom Koi kletterst du hinauf.
+! strafe: Die Tinte im Teich ist verloren: Sackgasse am Ufer. Wer neben den Koi tritt, ertrinkt.
+! art: sicherer_weg_falsch
+@ par 1 ink 1 trap 4,4
+##########
+########.E
+########.#
+#######..#
+#S......n#
+###~~~~C##
+##########
+-- Dein Echo fährt auf dem Koi gegen die Wand: Sie streift es ab, und es füllt den Teich dort, wo du die nächste Stufe brauchst.
+! irrweg: Der Spieler läuft los und springt den Schacht hinunter, um nach unten zu kommen. Unten ist kein Boden, nur der Teich.
+! gedanke: Der Pinselpunkt am Fuß des Schachts zieht dir einen Boden über den Teich. Wirf zuerst auf ihn, dann ein zweites Echo in den Schacht, und spring hinterher. Holst du den Strich zurück, fällt dein Echo auf den Koi und du mit. Der Koi fährt es gegen die Wand, die Wand streift es ab, und es füllt das Wasser. Mit der zurückgeholten Tinte baust du die Stufe zum Ausgang.
+! strafe: Tod im Teich.
+! art: opfern
+@ par 2 ink 2 trap m3,1
+##########
+#.S.######
+#.#.######
+##..######
+##..##...#
+##..#..#E#
+##e....###
+###...#.##
+###~~C~~##
+##########
+-- Der Strich ist dein Boden über dem Teich und hält den Koi im Takt: Hol ihn zurück, wenn der Koi unter dir ist, dann fällst du auf seinen Rücken.
+! irrweg: Der Spieler springt den Schacht hinunter, um nachzusehen, und landet selbst auf dem Pinselpunkt. Ohne Strich gibt es dort unten keinen Halt, und hinauf kommt er nicht mehr.
+! gedanke: Wirf zuerst von oben auf den Pinselpunkt. Der Strich endet vor dem Koi und lässt ihm nur die linke Hälfte des Teichs. Unten legst du ein Echo als Stufe in den linken Schacht. Dann stellst du dich auf den Strich und holst die Tinte zurück: Der Koi ist gerade unter dir, trägt dich zur Wand, und mit dem zweiten Echo steigst du hinauf.
+! strafe: Sackgasse unten am Teich, oder Tod im Wasser, wenn du den Strich zur falschen Zeit zurückholst.
+! art: reihenfolge
+@ par 2 ink 2 trap m7,1
+##########
+#######.S#
+E.#####.##
+#..####.##
+##.......#
+##.#.#..##
+##.#~C~w##
+##########
+== w04_08 | Bambus | normal
+-- Neben dir wacht der Bambus auf, unter dir hält er still: Steig ab, damit er wächst, und im richtigen Moment wieder auf.
+! irrweg: Der Spieler steigt auf den Spross und wartet, dass er ihn hochträgt. Solange er oben steht, schläft der Bambus.
+! gedanke: Der Bambus wächst nur, wenn keiner auf ihm steht. Stell dir ein Echo daneben, tritt hinüber und lass ihn wachsen. Dann steigst du wieder auf ihn und von dort auf den Sims.
+! strafe: Nichts passiert: Der Spross bleibt klein, bis du absteigst.
+! art: zeit
+@ par 1 ink 1 note bambus
+##########
+#E.......#
+####.....#
+####.....#
+####Y...S#
+##########
+-- Der Bambus wächst nur, wenn keiner auf ihm steht: Bau dir daneben einen Turm aus Echos, warte drüben, bis er hoch genug ist, und nimm dir dann ein Echo aus dem Turm für die letzte Stufe.
+! irrweg: Der Spieler bleibt auf dem Bambus stehen und wirft seine Echos als Treppe nach links zum Ausgang. Der Bambus wächst nicht, solange er oben steht, und zwei Echos reichen nicht hinauf.
+! gedanke: Tritt auf den Spross und gleich wieder herunter, dann wacht er auf. Steig auf den ersten Wuchs, stapel zwei Echos rechts daneben und geh auf den Sims dahinter. Jetzt ist der Bambus frei und wächst. Zurück über deinen Turm auf seine Spitze, hol dir das obere Echo und wirf es als Stufe vor den Ausgang.
+! strafe: Sackgasse: Wer seine Tinte links verbaut, bevor der Bambus gewachsen ist, kommt nicht mehr hinauf.
+! art: umdeutung
+@ par 2 ink 2
+########
+#E...###
+##.#..##
+##.....#
+####..##
+###.YS.#
+########
 == w04_09 | Das Siegel | normal
 -- Das Siegel stampft jede zweite Aktion. Zu Fuß kommst du im falschen Takt an: Ein Wurf dreht ihn.
 ! irrweg: Der Spieler geht geradeaus auf das offene Siegel zu und hinein. Es stampft, bevor er auf der anderen Seite ist.
@@ -122,11 +192,11 @@
 ! gedanke: Dein eigenes Gewicht hält den Bambus klein. Wirf zuerst auf den Punkt über dir: Das Echo deckelt den Spross, sein Strich schließt die Lücke. Das zweite Echo ist der Hocker unter der kurzen Leiter.
 ! strafe: Gewachsener Bambus bleibt für immer: Sackgasse, die man von unten sieht.
 ! art: stuetze
-@ par 2 ink 2 trap m4,3
+@ par 2 ink 3 trap m4,3
 #########
 E......H#
 ###e..#H#
-###S...H#
+###S.*.H#
 ###Y...H#
 ####....#
 ####....#
@@ -224,19 +294,20 @@ E......H#
 ###....##
 ##~~C~~##
 #########
--- Das Echo, das dir am Siegel den Takt dreht, ist auch deine letzte Stufe: Hol es zurück, sobald du drüben bist.
-! irrweg: Der Spieler läuft vom Sims hinunter und geradeaus weiter, wie im Gang davor. Er kommt am offenen Siegel an und geht hinein.
-! gedanke: Ein Wurf ohne Schritt dreht den Takt: Wirf ein Echo zurück auf den Sims, dann ist das Siegel zu, wenn du ankommst. Drüben weckst du den Bambus, stapelst zwei Echos neben ihm und holst das erste vom Sims zurück. Es ist die Stufe, die oben noch fehlt.
-! strafe: Tod im Siegel.
-! art: zeit
-@ par 3 ink 3 trap m4,5
-#########
-#E.######
-##..#####
-##...####
-##......#
-##.Yz.#S#
-#########
+-- Die Presse ist die Decke für den Bambus: Er wächst bis knapp unter sie und keine Zelle höher. Die zweite Stufe baust du dir, indem du den Block unter deinem Echo wegschiebst.
+! irrweg: Der Spieler wirft sein erstes Echo vor die Mauer, als Stufe zum Bambus. Dort liegt es genau da, wo der Block hin muss.
+! gedanke: Leg ein Echo auf den Block und schieb den Block darunter weg: Jetzt hast du zwei Stufen, das Echo am Boden und den Block davor. Vom Block aus weckst du den Bambus mit einem Echo, das du auf seinen Spross wirfst und zurückholst. Er wächst, bis die Presse ihn aufhält. Stapel dir auf dem Block noch eine Stufe, lass sie trocknen und tritt in die Presse, wenn sie oben ist.
+! strafe: Sackgasse: Das Echo versperrt dem Block den Weg.
+! art: stuetze
+@ par 2 ink 2 wet trap 3,4
+##########
+#........#
+#.....E..#
+#...z#####
+#....#####
+#SB..#####
+####Y#####
+##########
 -- Ewig nass trägt nur, was bündig liegt: Füll den Schacht bis zum Rand, dann gehst du über deine Echos. Der Block ist die einzige Stufe, die es gibt.
 ! irrweg: Der Spieler springt vom Block aus gleich nach rechts weiter, oder er wirft ein Echo als Stufe in den Schacht und will hinaufsteigen. Auf ein nasses Echo steigt man nicht; im leeren Schacht sitzt er fest.
 ! gedanke: Schieb den Block vom Sims, dann landest du auf ihm in Höhe des Schachtrands. Drei Echos füllen den Schacht, bis das oberste bündig liegt: Darüber gehst du wie über Boden. Das oberste holst du zurück und wirfst es in den zweiten Schacht, er braucht nur eins.
@@ -279,21 +350,19 @@ E...#####
 ###P#^^###
 ##########
 == w04_13 | Die leere Seite | bonus
--- Die Platte nimmt dir den Boden, also geh unten durch: Ein Echo im Schacht trägt dich, ein Echo auf der Platte hält dir oben die Decke offen.
-! irrweg: Der Spieler läuft über die Platte auf den Faltboden zu, der Ausgang ist ja nur zwei Schritte entfernt. Auf der Platte klappt der Boden vor ihm weg; geht er weiter, fällt er in den Schacht.
-! gedanke: Hier ist alles umgekehrt: Wer auf der Platte steht, öffnet das Loch. Wirf zuerst ein Echo in den Schacht, dann trägt dich der Boden unten. Hol die Leiter zurück, spring hinein und wirf das letzte Echo auf die Platte: Erst wenn das Loch offen bleibt, hast du über dir Platz zum Klettern.
-! strafe: Ohne Echo im Schacht sitzt du zwei Zellen tief fest.
+-- Hier ist die Falte umgekehrt: Solange die Platte frei ist, trägt der Boden. Geh zuerst hinüber, dann leg dein Echo auf die Platte, und der Boden vor dem Ausgang klappt weg.
+! irrweg: Der Spieler wirft das Echo gleich vom Start auf die Platte, wie er es von der Falte kennt. Der Boden unter ihm klappt weg, und er fällt in eine Grube, aus der er nicht mehr herauskommt.
+! gedanke: Die Platte öffnet hier, statt zu schließen. Geh einen Schritt nach rechts, weg vom Faltboden, und wirf dann dein Echo auf die Platte. Drüben ist der Boden über dem Ausgang jetzt offen: Geh hin und lass dich fallen.
+! strafe: Sackgasse in der Grube unter dem Start.
 ! art: sicherer_weg_falsch
-@ par 2 ink 2 fold inverse trap m2,1
-########
-#S....##
-##..#..#
-##n..###
-##..PUE#
-##.##.##
-##.##.##
-#....###
-########
+@ par 1 ink 1 fold inverse trap 4,1
+##########
+#.......*#
+#...PS...#
+#####U##U#
+#####.##E#
+##########
+
 -- Die Platte öffnet ein Loch im Boden, und durch das Loch wächst der Bambus zu dir herauf. Wecken musst du ihn von oben.
 ! irrweg: Der Spieler läuft vom Start nach links und fällt in den rechten Schacht, oder er steht auf der Platte und wartet, dass der Bambus von selbst kommt.
 ! gedanke: Zuerst brauchst du einen Hocker im rechten Schacht, sonst kommst du nicht zur Platte. Auf der Platte klappt der Boden links weg. Leg ein Echo neben den Spross und eins auf seine Spitze, dann hol das obere zurück: Was die Spitze verlässt, weckt ihn, und er wächst dir durch das Loch entgegen.
@@ -307,15 +376,16 @@ E...#####
 ###..##.##
 #...Y...##
 ##########
--- Auf der Platte klappt der Boden vor dir weg: Füll das Loch von unten, zwei Echos übereinander tragen dich hinüber.
-! irrweg: Der Spieler geht vom Sims nach rechts in den ersten Schacht, ohne etwas darin. Unten kommt er nicht mehr hinauf.
-! gedanke: Wirf zuerst einen Hocker in den linken Schacht, damit du wieder zur Platte kommst. Auf der Platte ist der Faltboden weg: Wirf ein Echo hinein, hol den Hocker zurück und wirf ihn hinterher. Der Stapel reicht bis unter den Faltboden: Du trittst von der Platte in die Lücke, stehst auf den Echos und gehst weiter zum Ausgang.
-! strafe: Sackgasse im linken Schacht.
+-- Auf der Platte klappt der Boden vor dir weg: Füll das Loch mit zwei Echos und geh drüber. Danach baust du aus denselben Echos die Stufe zum Ausgang.
+! irrweg: Der Spieler geht vom Start nach links und fällt in den Schacht, ohne etwas darin. Unten kommt er nicht mehr hinauf.
+! gedanke: Wirf zuerst einen Hocker in den Schacht, dann steigst du von unten auf die Platte. Auf der Platte ist der Faltboden weg: Wirf ein Echo ins Loch, hol den Hocker zurück und wirf ihn hinterher. Über den Stapel gehst du nach links. Dort holst du die Echos wieder und baust dir die Stufe unter dem Ausgang. Gib dem letzten Echo Zeit zum Trocknen, nass trägt es dich nicht.
+! strafe: Sackgasse im Schacht.
 ! art: knappheit
-@ par 2 ink 2 wet fold inverse trap m2,1
-#########
-#S.##..E#
-##.PU.###
-##.#.####
-#.......#
-#########
+@ par 2 ink 2 wet fold inverse trap m7,2
+##########
+#...######
+#E#..##.S#
+###..UP.##
+#####.#.##
+###......#
+##########
