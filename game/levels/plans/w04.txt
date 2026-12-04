@@ -105,8 +105,8 @@
 ##..######
 ##..##...#
 ##..#..#E#
-##e....###
-###...#.##
+##e....X##
+###...####
 ###~~C~~##
 ##########
 -- Der Strich ist dein Boden über dem Teich und hält den Koi im Takt: Hol ihn zurück, wenn der Koi unter dir ist, dann fällst du auf seinen Rücken.
@@ -133,7 +133,7 @@ E.#####.##
 ##########
 #E.......#
 ####.....#
-####.....#
+####...*.#
 ####Y...S#
 ##########
 -- Der Bambus wächst nur, wenn keiner auf ihm steht: Bau dir daneben einen Turm aus Echos, warte drüben, bis er hoch genug ist, und nimm dir dann ein Echo aus dem Turm für die letzte Stufe.
@@ -149,6 +149,20 @@ E.#####.##
 ####..##
 ###.YS.#
 ########
+-- Den Deckel brauchst du später: Erst trägt dein Echo dich über den Schacht, dann holst du es zurück, und der Bambus wächst darunter als Säule herauf.
+! irrweg: Der Spieler geht über den Schacht nach links, wo die Tinte liegt, die er braucht, und fällt hinein. Unten steht er auf dem Spross, und solange er dort steht, schläft der Bambus: Hinauf kommt er nicht mehr.
+! gedanke: Wirf dein Echo zuerst in den Schacht. Es liegt auf dem Spross wie ein Deckel, und du kannst darauf landen und hinausklettern. Links legst du eine Stufe. Dann holst du den Deckel zurück: Der Spross wacht auf und wächst bis an den Rand. Mit der zweiten Stufe steigst du hinauf, gehst über die Säule und bist am Ausgang.
+! strafe: Sackgasse am Grund des Schachts.
+! art: richtung
+@ par 2 ink 2 trap m5,3
+#########
+###...E##
+##..#.###
+#.....S.#
+#..##.#.#
+#.###.#.#
+#.###Y#.#
+#########
 == w04_09 | Das Siegel | normal
 -- Das Siegel stampft jede zweite Aktion. Zu Fuß kommst du im falschen Takt an: Ein Wurf dreht ihn.
 ! irrweg: Der Spieler geht geradeaus auf das offene Siegel zu und hinein. Es stampft, bevor er auf der anderen Seite ist.

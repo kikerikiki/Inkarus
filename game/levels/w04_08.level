@@ -1,0 +1,17 @@
+# name: Bambus
+# type: normal
+w04_08_01 | Neben dir wacht der Bambus auf, unter dir hält er still: Steig ab, damit er wächst, und im richtigen Moment wieder auf.
+# irrweg w04_08_01: Der Spieler steigt auf den Spross und wartet, dass er ihn hochträgt. Solange er oben steht, schläft der Bambus.
+# gedanke w04_08_01: Der Bambus wächst nur, wenn keiner auf ihm steht. Stell dir ein Echo daneben, tritt hinüber und lass ihn wachsen. Dann steigst du wieder auf ihn und von dort auf den Sims.
+# strafe w04_08_01: Nichts passiert: Der Spross bleibt klein, bis du absteigst.
+# art w04_08_01: zeit
+w04_08_02 | Der Bambus wächst nur, wenn keiner auf ihm steht: Bau dir daneben einen Turm aus Echos, warte drüben, bis er hoch genug ist, und nimm dir dann ein Echo aus dem Turm für die letzte Stufe.
+# irrweg w04_08_02: Der Spieler bleibt auf dem Bambus stehen und wirft seine Echos als Treppe nach links zum Ausgang. Der Bambus wächst nicht, solange er oben steht, und zwei Echos reichen nicht hinauf.
+# gedanke w04_08_02: Tritt auf den Spross und gleich wieder herunter, dann wacht er auf. Steig auf den ersten Wuchs, stapel zwei Echos rechts daneben und geh auf den Sims dahinter. Jetzt ist der Bambus frei und wächst. Zurück über deinen Turm auf seine Spitze, hol dir das obere Echo und wirf es als Stufe vor den Ausgang.
+# strafe w04_08_02: Sackgasse: Wer seine Tinte links verbaut, bevor der Bambus gewachsen ist, kommt nicht mehr hinauf.
+# art w04_08_02: umdeutung
+w04_08_03 | Den Deckel brauchst du später: Erst trägt dein Echo dich über den Schacht, dann holst du es zurück, und der Bambus wächst darunter als Säule herauf.
+# irrweg w04_08_03: Der Spieler geht über den Schacht nach links, wo die Tinte liegt, die er braucht, und fällt hinein. Unten steht er auf dem Spross, und solange er dort steht, schläft der Bambus: Hinauf kommt er nicht mehr.
+# gedanke w04_08_03: Wirf dein Echo zuerst in den Schacht. Es liegt auf dem Spross wie ein Deckel, und du kannst darauf landen und hinausklettern. Links legst du eine Stufe. Dann holst du den Deckel zurück: Der Spross wacht auf und wächst bis an den Rand. Mit der zweiten Stufe steigst du hinauf, gehst über die Säule und bist am Ausgang.
+# strafe w04_08_03: Sackgasse am Grund des Schachts.
+# art w04_08_03: richtung
