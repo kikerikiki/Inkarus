@@ -32,7 +32,7 @@ WORLD_COUNT = 4
 LEVELS_PER_WORLD = 13
 # Welten im Bau: Fehlende Level sind dort ein Hinweis ("Welt N
 # unvollstaendig"), kein Fehler. Alle anderen Welten muessen vollstaendig sein.
-WORLDS_IN_PROGRESS = (3, 4)
+WORLDS_IN_PROGRESS = ()
 
 
 @dataclass

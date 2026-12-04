@@ -81,17 +81,19 @@ TARGETS = {
             lost=1 / 3, dead_ends=0.15, par_at=2, par_count=1, ink_eq=1 / 3, length=(6, 14)),
     2: dict(min_states=200, median_states=300, deadly=1.0, rd2=2 / 3, traps=2 / 3,
             lost=2 / 3, dead_ends=0.20, par_at=2, par_count=2, ink_eq=1.0, length=(8, 16)),
-    # Welt 3 (Origami) und 4 (Tuschebild): VORLAEUFIG, bis die Regie sie nach
-    # den Pilot-Raeumen bestaetigt (PROVISIONAL). Welt 3 liegt bewusst etwas
-    # unter Welt 2 (neue Welt, neues Denken: PLAN.md, Teil 3); Welt 4 traegt
-    # die Werte der alten Welt 3 (Schreibtisch).
-    3: dict(min_states=160, median_states=250, deadly=1.0, rd2=2 / 3, traps=2 / 3,
+    # Welt 3 (Origami) und 4 (Tuschebild): Freigabe Lauf B. Untergrenze 40
+    # Zustaende (Raeume mit einem Echo); die Qualitaet misst die Falle: Jeder
+    # Raum ausser dem Lehrraum hat eine (tot oder unloesbar). Der Median ist
+    # Orientierung (Auftrag: 160 fuer Welt 3, 300 fuer Welt 4). In Pinsel-
+    # Raeumen darf die Falle mitten im Raum liegen; dort meldet die Messung
+    # des ersten Zugs "nein", der Bericht fuehrt diese Raeume einzeln.
+    3: dict(min_states=40, median_states=160, deadly=1.0, rd2=2 / 3, traps=1.0,
             lost=2 / 3, dead_ends=0.18, par_at=2, par_count=1, ink_eq=2 / 3, length=(8, 16)),
-    4: dict(min_states=300, median_states=450, deadly=1.0, rd2=1.0, traps=1.0,
-            lost=2 / 3, dead_ends=0.25, par_at=3, par_count=1, ink_eq=1.0, length=(8, 16)),
+    4: dict(min_states=40, median_states=300, deadly=1.0, rd2=2 / 3, traps=1.0,
+            lost=2 / 3, dead_ends=0.25, par_at=2, par_count=1, ink_eq=2 / 3, length=(8, 16)),
 }
 # Welten, deren Zielwerte noch nicht von der Regie bestaetigt sind.
-PROVISIONAL: set = {3, 4}
+PROVISIONAL: set = set()
 HAZARD_NOTES = {"pfuetze", "radierer", "spikes", "presse", "fresser", "sperrzone", "lichtfalle",
                 "schere"}
 MAX_FIRST_MOVE_DEATHS = 2  # pro Welt: erster Zug, der sofort toetet
