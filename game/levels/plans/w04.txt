@@ -493,22 +493,21 @@ E......H#
 #SB...####
 ####Y#####
 ##########
--- Ewig nass trägt nur, was bündig liegt: Füll den Schacht bis zum Rand, dann gehst du über deine Echos. Der Block ist die einzige Stufe, die es gibt.
-! irrweg: Der Spieler springt vom Block aus gleich nach rechts weiter, oder er wirft ein Echo als Stufe in den Schacht und will hinaufsteigen. Auf ein nasses Echo steigt man nicht; im leeren Schacht sitzt er fest.
-! gedanke: Schieb den Block vom Sims, dann landest du auf ihm in Höhe des Schachtrands. Drei Echos füllen den Schacht, bis das oberste bündig liegt: Darüber gehst du wie über Boden. Das oberste holst du zurück und wirfst es in den zweiten Schacht, er braucht nur eins.
-! strafe: Wer ohne volle Füllung in den Schacht tritt, sitzt unten fest.
-! art: knappheit
-@ par 3 ink 3 wetlock trap m4,3
-#########
-#SB.#####
-###....E#
-###..#.##
-##...#.##
-##.#.####
-####...##
-#########
+-- Unter der Lampe trocknet der Pinselpunkt sofort, und seine Brücke ist zugleich ein Deckel über dem Graben: Wirf erst, wenn du oben bist.
+! irrweg: Der Spieler steht auf seinem Hocker im Graben, sieht den Pinselpunkt und wirft. Im Licht ist das Echo sofort trocken, die Brücke schließt sich über seinem Kopf, und von unten sieht er das Echo nicht mehr: Fehler mitten im Raum, nach R R R T4,3 T4,3 S4,4 L ist T2,3 unlösbar.
+! gedanke: Bau dir im Graben einen Hocker, lass ihn trocknen und steig hinaus bis auf den Absatz links. Erst von dort wirfst du auf den Pinselpunkt: Die Brücke liegt jetzt unter dir, und du gehst über sie zum Ausgang.
+! strafe: Sackgasse unter der eigenen Brücke.
+! art: umdeutung
+@ par 2 ink 2 wet trap m3,5
+########
+##l#####
+#.....E#
+##e...##
+####..##
+##S...##
+########
 -- Die Lampe hängt über dem Pinselpunkt hinter dem Teich, nicht über deinem Weg: Nur dort wird eine Stufe trocken, und nur der Koi bringt dich hin.
-! irrweg: Der Spieler wirft sich gleich vom Sims aus eine Stufe vor die Wand unter dem Ausgang. Im Dunkeln bleibt sie nass, und auf ein nasses Echo steigt man nicht.
+! irrweg: Der Spieler wirft sich gleich vom Sims aus eine Stufe vor die Wand unter dem Ausgang. Im Dunkeln bleibt sie nass, und auf ein nasses Echo steigt man nicht. Wer schon vom Koi aus auf den Pinselpunkt wirft, sperrt sich mit dem sofort trockenen Strich selbst vom Ufer aus: Fehler mitten im Raum, nach L L T2,4 ist T3,4 unlösbar.
 ! gedanke: Trocken wird nur, was unter der Lampe liegt. Reite den Koi hinüber, füll vom Koi aus die Pfütze und geh ans andere Ufer. Dein zweites Echo fällt unter der Lampe auf den Pinselpunkt, trocknet und ist die Stufe. Das dritte bleibt nass und liegt bündig vor der Wand: Darüber gehst du zum Ausgang.
 ! strafe: Tod im Teich, wenn der Koi nicht unter dir ist.
 ! art: gefahr_als_werkzeug
