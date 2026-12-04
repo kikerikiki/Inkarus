@@ -246,3 +246,46 @@ E.....####
 #...PUU.##
 ##..#^#..#
 ##########
+== w03_11 | Lampion | normal
+-- Dein Echo reißt das Papier und fällt in die Schere: Hol es heraus, bevor sie zuschnappt, dann kommst du im ruhigen Takt hinunter.
+! irrweg: Der Spieler wirft sein Echo gleich durch das Papier vor sich, um den Schacht zur Schere zu öffnen. Es landet im Schnapp-Takt in der Schere und wird zerschnitten; ohne dieses Echo fehlt dir hinter dem Frosch die Stufe.
+! gedanke: Reiß zuerst das Papier unter dir auf, steig hinunter und schick ein Echo über den Frosch auf die andere Seite. Das zweite Echo fällt in die Schere, solange sie offen ist; hol es sofort zurück. Der Sog dreht den Takt, und du fällst in die offene Schere statt in die zuschnappende.
+! strafe: Ein zerschnittenes Echo ist verloren: Sackgasse. Wer im falschen Takt in die Schere fällt, stirbt.
+! art: zeit
+@ par 2 ink 2 trap 2,1
+#########
+#S.^....#
+#pp###.##
+##.....E#
+##L....##
+###.....#
+###).#..#
+###.L####
+###...###
+#########
+-- Zwei Platten, zwei Böden, ein Schiff: Das erste Echo opferst du dem Wasser, damit du überhaupt zum Schiff kommst.
+! irrweg: Der Spieler läuft los zum Schiff, wie es ihm der Weg anbietet, und tritt in das Wasser vor seinen Füßen.
+! gedanke: Das Wasser vor dir ist die einzige Lücke, die zählt: Füll sie mit deinem ersten Echo, es bleibt dort für immer. Dann trägt dich das Schiff hinüber zur ersten Platte. Ein Echo hält sie, damit der Boden unter dem Ausgang bleibt; das letzte Echo wirfst du von dort auf die zweite Platte.
+! strafe: Wer ins Wasser tritt, stirbt.
+! art: opfern
+@ par 3 ink 3 trap m2,2
+##########
+#*.....E.#
+#S...Q.WW#
+##~#UU.P.#
+####...###
+###.#b~###
+##########
+-- Stell dich in den Bogen des Froschs: Dann bleibt dein Echo liegen und wird die Stufe zum Ausgang.
+! irrweg: Der Spieler steigt nach links hinunter, um an den Ausgang heranzukommen. Unten in der Grube führt kein Weg mehr hinauf.
+! gedanke: Der Frosch wirft dich über die Wand, und drüben hält ein Echo auf der Platte den Boden unter dem Ausgang. Zurück wirfst du dein letztes Echo vor den Frosch. Allein würde er es fortschleudern; stehst du selbst in seinem Bogen, bleibt es liegen, und du steigst darüber hinauf.
+! strafe: Wer in die Grube steigt, sitzt fest: Sackgasse.
+! art: stoeren
+@ par 2 ink 2 trap m1,3
+########
+#E...###
+#U...^.#
+#.S##..#
+#.)#..##
+#..#P###
+########
