@@ -1,17 +1,17 @@
 # name: Koi
 # type: normal
-w04_06_01 | Der Koi trägt dich über den Teich: Steig auf, wenn er am Ufer ankommt.
-# irrweg w04_06_01: Der Spieler läuft einfach weiter, bevor der Koi da ist, oder geht auf dem Koi gegen die Schwimmrichtung.
-# gedanke w04_06_01: Der Koi schwimmt hin und her. Wer mit ihm geht oder still auf ihm wirft, bleibt oben; am anderen Ufer steigt man ab und baut die Stufe wie immer.
-# strafe w04_06_01: Tod im Wasser.
+w04_06_01 | Der Koi trägt dich über den Teich: Steig auf, wenn er am Ufer liegt oder gerade ankommt.
+# irrweg w04_06_01: Der Spieler läuft einfach los, auch wenn der Koi am anderen Ende des Teichs ist, oder wirft sein Echo ins Wasser, um eine Stufe zu bauen. Drei Zellen Wasser füllt ein Echo nicht.
+# gedanke w04_06_01: Der Koi schwimmt hin und her. Am Ufer ist Platz: Geh hin und her, bis er da ist, und tritt auf ihn. Wer mit ihm geht, bleibt oben. Drüben steigst du ab und baust die Stufe wie immer.
+# strafe w04_06_01: Tod im Wasser. Der Takt steht nie gegen dich: Vom Ufer aus kommst du in jedem Takt auf den Koi.
 # art w04_06_01: zeit
 w04_06_02 | Der Koi schwimmt unter der Tür durch, du nicht: Dein Echo hält sie auf, und du holst es zurück, während du in der Tür steckst.
 # irrweg w04_06_02: Der Spieler steigt auf den Koi, der gerade am Ufer liegt, und fährt los. Die Tür über dem Wasser ist zu: Der Koi schwimmt darunter durch, Inky wird abgestreift. Oder er legt das Echo auf die Platte und holt es zu früh zurück, eine Zelle vor der Tür.
 # gedanke w04_06_02: Erst das Echo auf die Platte, dann aufsteigen. Eine Tür schließt nie auf etwas: In der Türzelle kannst du das Echo gefahrlos zurückholen, und drüben ist es deine Stufe. Danach ist die Tür hinter dir zu: am Ende absteigen, bevor der Koi umkehrt.
 # strafe w04_06_02: Tod im Wasser an der geschlossenen Tür, beim ersten Zug, beim zu frühen Zurückholen und bei der Rückfahrt.
 # art w04_06_02: stuetze
-w04_06_03 | Das Echo fährt mit: Wirf es auf den Koi, nicht ins Wasser, und spring darauf, wenn er ankommt.
-# irrweg w04_06_03: Der Spieler will eine Stufe am hohen Ufer drüben und wirft das Echo dorthin. Der Koi ist gerade nicht dort: Das Echo versinkt und füllt das Wasser. Oder er springt selbst zum Koi hinunter, der unter ihm liegt: Der schwimmt weg, bevor Inky landet.
-# gedanke w04_06_03: Die Stufe muss auf dem Koi stehen. Wirf, wenn der Koi unter dem Ziel ist, und spring auf das Echo, wenn er auf dich zukommt. Dann geh mit ihm mit bis ans andere Ufer.
-# strafe w04_06_03: Die Tinte im Wasser ist gebunden: Sackgasse. Wer auf den Koi springt, der gerade da ist, oder dem Echo zu früh nachspringt, ertrinkt.
+w04_06_03 | Wirf das Echo auf den Koi: Er trägt es unter die Kante, und dort ist es deine Stufe.
+# irrweg w04_06_03: Der Spieler will eine Stufe unter der Kante bauen und wirft das Echo ins Becken, während der Koi auf der anderen Seite ist. Das Echo füllt das Wasser, der Koi hat nur noch eine Zelle und bleibt am falschen Platz.
+# gedanke w04_06_03: Die Stufe muss auf dem Koi stehen, nicht im Wasser. Wirf auf den Koi, wenn er unter dir ist, und steig aufs Echo, während er es unter die Kante trägt. Oben holst du es zurück und baust aus beiden Echos die Treppe zum Ausgang.
+# strafe w04_06_03: Gefülltes Wasser ist für immer gefüllt: Sackgasse.
 # art w04_06_03: sicherer_weg_falsch
