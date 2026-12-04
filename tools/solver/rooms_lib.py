@@ -8,7 +8,7 @@ from __future__ import annotations
 # zaehlt nicht als Mechanik.
 MECHANIC_OF = {
     "o": "punkte", "x": "radierer", "P": "platte", "Q": "platte",
-    "D": "platte", "F": "platte", "~": "pfuetze", "i": "fass", "V": "sauger",
+    "D": "tuer", "F": "tuer", "~": "pfuetze", "i": "fass", "V": "sauger",
     "H": "leiter", "B": "block", "O": "boulder", "L": "lichtfalle",
     "R": "rift", "N": "notiz", "a": "sand", "^": "spikes", "c": "kaffee",
     "l": "lampe", "[": "band", "]": "band", "z": "presse", "p": "papier",
@@ -167,7 +167,7 @@ import os  # noqa: E402
 _HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE_PATH = os.path.join(_HERE, ".rooms_cache.json")
 # Bei jeder Aenderung an Regeln oder Kennzahlen erhoehen: verwirft den Cache.
-CACHE_VERSION = 13
+CACHE_VERSION = 14
 _cache = None
 
 

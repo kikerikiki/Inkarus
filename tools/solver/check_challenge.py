@@ -94,13 +94,19 @@ TARGETS = {
 }
 # Welten, deren Zielwerte noch nicht von der Regie bestaetigt sind.
 PROVISIONAL: set = set()
+# Lauf C (Antwort 2 der Regie): In Welt 3 und 4 sind nur die Untergrenze der
+# Zustaende und die Falle hart. Alle anderen Werte der Tabelle oben sind
+# Auskunft. Bei Pinsel-Raeumen darf die Falle mitten im Raum liegen und muss
+# im Raumtext belegt sein (das prueft kein Werkzeug, der Bericht listet sie).
+HARD_ONLY = {3: ("Zustaende min", "Falle tot/unloesbar", "Fehler"),
+             4: ("Zustaende min", "Falle tot/unloesbar", "Fehler")}
 HAZARD_NOTES = {"pfuetze", "radierer", "spikes", "presse", "fresser", "sperrzone", "lichtfalle",
                 "schere"}
 MAX_FIRST_MOVE_DEATHS = 2  # pro Welt: erster Zug, der sofort toetet
 MAX_STATES = 400_000
 OUT = os.path.join(HERE, "challenge.json")
 CACHE = os.path.join(HERE, ".challenge_cache.json")
-MEASURE_VERSION = 1  # bei jeder Aenderung an measure() erhoehen
+MEASURE_VERSION = 2  # bei jeder Aenderung an measure() erhoehen
 
 
 def actions_of(d, state):
@@ -247,6 +253,15 @@ def measure(text: str, rid: str) -> dict:
         first_move_trap=(solver.check_trap(d, ink_max) if d.trap is not None else None),
         trap=list(d.trap) if d.trap is not None else None,
     )
+    # Lauf C (Befund 6): Zustaende bei par-Tinte. Ein Raum mit mehr Tinte als
+    # par (fuer den Tropfen) bekommt sonst Gewicht nur aus der Extra-Tinte.
+    # A2, A3 und A5 in check_rooms messen damit.
+    r["states_par"] = n
+    if d.ink > par:
+        import re
+        sub = re.sub(r"(?m)^# ink: *\d+", f"# ink: {par}", text)
+        if sub != text:
+            r["states_par"] = measure(sub, rid).get("states", n)
     return r
 
 
@@ -487,8 +502,20 @@ def main() -> int:
         if only:
             res = [x for x in res if any(x[0].startswith(o) for o in only)]
         print()
+        # Lauf C: In Welt 3 und 4 sind nur zwei Werte hart (HARD_ONLY), der
+        # Rest ist Auskunft und zaehlt nicht als verfehlt.
+        hard_res = []
         for lid, miss in res:
-            print(f"{lid}: " + ("getroffen" if not miss else "VERFEHLT  " + "; ".join(miss)))
+            w = int(lid[1:3])
+            if w in HARD_ONLY:
+                hard = [x for x in miss if x.startswith(HARD_ONLY[w])]
+                info = [x for x in miss if x not in hard]
+            else:
+                hard, info = miss, []
+            hard_res.append((lid, hard))
+            print(f"{lid}: " + ("getroffen" if not hard else "VERFEHLT  " + "; ".join(hard))
+                  + ("   (Auskunft: " + "; ".join(info) + ")" if info else ""))
+        res = hard_res
         bad = sum(1 for _l, miss in res if miss)
         print(f"{len(res)} Level geprueft, {bad} mit verfehlten Zielwerten")
         # Welten im Bau: Die Zielwerte gelten fuer die Level, die es gibt; dass

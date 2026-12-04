@@ -31,6 +31,8 @@ Pro Welt
       A1, A2, A5 und die Vergleiche in A3 rechnen ebenfalls mit dem Gewicht
       (A3: Zustaende des Raums). Sie bleiben WARNUNG, solange die drei
       Abschlusslevel sie verfehlen (Bericht R6_phase4.md, Frage an die Regie).
+      Seit Lauf C rechnen A2, A3 und A5 mit den Zustaenden bei par-Tinte
+      (`states_par` aus challenge.json), nicht bei der Tinte des Raums.
 Ueber alles
   G1  keine Duplikate: zwei Raeume mit weniger als 15 % abweichenden Zellen
       (auch gespiegelt) sind eines zu viel
@@ -100,7 +102,7 @@ WORLD_SILHOUETTE = 0.20
 BASICS = ["laufen", "fallen", "werfen", "steigen", "saugen", "budget", "undo",
           "tropfen", "sterne"]
 NOTE_OF_MECHANIC = {
-    "platte": "platte", "pfuetze": "pfuetze", "radierer": "radierer",
+    "platte": "platte", "tuer": "platte", "pfuetze": "pfuetze", "radierer": "radierer",
     "leiter": "leiter", "block": "block", "punkte": "punkte", "rift": "riss",
     "notiz": "notiz", "fass": "fass", "fresser": "fresser",
     "sand": "sand", "boulder": "boulder", "spikes": "spikes", "wind": "wind",
@@ -156,7 +158,10 @@ def can_die(text: str, rid: str) -> bool:
 G2_REQUIRES = {"lampe": {"nass"}, "faltboden": {"platte"},
                "schiff": {"pfuetze"}, "koi": {"pfuetze"},
                # Lauf B: die Umkehrung gibt es nur mit Faltboden und Platte
-               "falt_verkehrt": {"faltboden", "platte"}}
+               "falt_verkehrt": {"faltboden", "platte"},
+               # Lauf C (Befund 8): die Tuer ist eine eigene Mechanik und
+               # braucht ihre Platte
+               "tuer": {"platte"}}
 # Irrweg-Arten (Runde 6, Phase 4, Regel A). Neue Arten hier eintragen.
 ARTEN = {
     "reihenfolge": "Zwei Dinge sind zu tun, und nur eine Reihenfolge geht",
@@ -206,11 +211,16 @@ def main() -> int:
         row = challenge.get(rid)
         return row["states"] if row and not row.get("error") else None
 
-    def weight(rids) -> float | None:
-        """Gewicht eines Levels: Median der Zustaende, Lehrraeume ausgenommen."""
+    def weight(rids, key: str = "states") -> float | None:
+        """Gewicht eines Levels: Median der Zustaende, Lehrraeume ausgenommen.
+        key "states_par": bei par-Tinte (Lauf C, fuer A2, A3, A5)."""
         rows = [challenge[r] for r in rids if r in challenge and not challenge[r].get("error")]
-        vals = [r["states"] for r in rows if not r.get("teaching")] or [r["states"] for r in rows]
+        vals = [r.get(key, r["states"]) for r in rows if not r.get("teaching")]             or [r.get(key, r["states"]) for r in rows]
         return statistics.median(vals) if vals else None
+
+    def states_par(rid: str):
+        row = challenge.get(rid)
+        return row.get("states_par", row["states"]) if row and not row.get("error") else None
 
     for note in json.load(open(NOTES_JSON, encoding="utf-8"))["notes"]:
         NOTE_IDS.add(note["id"])
@@ -410,6 +420,10 @@ def main() -> int:
         for n in new:
             allowed |= G2_REQUIRES.get(n, set()) & seen
         rest = mechs - new - allowed
+        # Platte und Tuer kommen in Welt 1 gemeinsam (eine Karte "platte"):
+        # fuer G2 eine Einfuehrung.
+        if {"platte", "tuer"} <= new:
+            new = new - {"tuer"}
         if len(new) > 1:
             fail(f"{rid}: G2 fuehrt mehrere Mechaniken zugleich ein: {sorted(new)}")
         elif new and rest:
@@ -436,10 +450,12 @@ def main() -> int:
                 continue
             by_level.setdefault(m.id, []).append((i, rid, text, r))
             kind[m.id] = (m.world, m.type)
+        means_par = {}  # Lauf C: Gewicht bei par-Tinte fuer A2 und A5
         for lid, rs in by_level.items():
             g = weight([x[1] for x in rs])
             if g is not None:
                 means[lid] = g
+                means_par[lid] = weight([x[1] for x in rs], "states_par")
         for w in sorted({k[0] for k in kind.values()} - building):
             ids = [lid for lid in means if kind[lid][0] == w]
             boss = [lid for lid in ids if kind[lid][1] == "boss"]
@@ -454,9 +470,9 @@ def main() -> int:
             if bonus and boss:
                 bo = bonus[0]
                 for lid in normal:
-                    if means[lid] >= means[bo]:
-                        warn(f"A5 Bonuslevel {bo} (Gewicht {means[bo]:.0f}) liegt nicht ueber "
-                             f"{lid} ({means[lid]:.0f})")
+                    if means_par[lid] >= means_par[bo]:
+                        warn(f"A5 Bonuslevel {bo} (Gewicht bei par {means_par[bo]:.0f}) liegt "
+                             f"nicht ueber {lid} ({means_par[lid]:.0f})")
         # Das Finale ist das Abschlusslevel der LETZTEN Welt des Spiels, nicht
         # der letzten, die gerade Level hat.
         last = levels.WORLD_COUNT
@@ -470,23 +486,23 @@ def main() -> int:
         elif finale:
             f = finale[0]
             for lid in means:
-                if lid != f and means[lid] >= means[f]:
-                    warn(f"A2 Finale {f} (Gewicht {means[f]:.0f}) ist nicht das schwerste Level "
-                         f"des Spiels: {lid} hat {means[lid]:.0f}")
-            world_scores = [states_of(x[2]) or 0 for x in rooms
+                if lid != f and means_par[lid] >= means_par[f]:
+                    warn(f"A2 Finale {f} (Gewicht bei par {means_par[f]:.0f}) ist nicht das "
+                         f"schwerste Level des Spiels: {lid} hat {means_par[lid]:.0f}")
+            world_scores = [states_par(x[2]) or 0 for x in rooms
                             if x[0].world == last and not x[4]["error"] and x[4]["solvable"]]
             median = statistics.median(world_scores)
             frs = sorted(by_level[f])
             for (i, rid, text, r) in frs:
                 if challenge.get(rid, {}).get("teaching"):
                     continue
-                if (states_of(rid) or 0) < median:
-                    warn(f"A3 {rid} ({states_of(rid)} Zustaende) ist leichter als der mittlere "
-                         f"Raum von Welt {last} ({median:.0f})")
-            top = max(states_of(x[1]) or 0 for x in frs)
-            if (states_of(frs[-1][1]) or 0) < top:
+                if (states_par(rid) or 0) < median:
+                    warn(f"A3 {rid} ({states_par(rid)} Zustaende bei par) ist leichter als der "
+                         f"mittlere Raum von Welt {last} ({median:.0f})")
+            top = max(states_par(x[1]) or 0 for x in frs)
+            if (states_par(frs[-1][1]) or 0) < top:
                 warn(f"A3 {frs[-1][1]} ist nicht der schwerste Raum des Finales "
-                     f"({states_of(frs[-1][1])} gegen {top} Zustaende)")
+                     f"({states_par(frs[-1][1])} gegen {top} Zustaende bei par)")
             if sum(1 for x in frs if x[3]["slack"] == 0) > 2:
                 fail(f"A3 {f}: mehr als 2 Raeume mit slack 0")
             if len(frs) >= 4 and not frs[3][3]["has_drop"]:
