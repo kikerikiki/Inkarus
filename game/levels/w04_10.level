@@ -5,13 +5,13 @@ w04_10_01 | Solange du auf dem Spross stehst, schläft er: Zieh den Strich über
 # gedanke w04_10_01: Dein eigenes Gewicht hält den Bambus klein. Wirf zuerst auf den Punkt über dir: Das Echo deckelt den Spross, sein Strich schließt die Lücke. Das zweite Echo ist der Hocker unter der kurzen Leiter.
 # strafe w04_10_01: Gewachsener Bambus bleibt für immer: Sackgasse, die man von unten sieht.
 # art w04_10_01: stuetze
-w04_10_02 | Der Strich endet vor dem Koi: Wirf erst, wenn er drüben ist. Dann bleibt ihm kein Wasser mehr, und er steht still als Sockel.
-# irrweg w04_10_02: Der Spieler wirft sofort auf den Punkt, eine Brücke wie immer. Der Koi ist mitten im Teich, der Strich endet vor ihm, und der Koi pendelt weiter im Rest: Auf ein fahrendes Echo kommt man von der Brücke aus nicht hinauf.
-# gedanke w04_10_02: Der Koi ist das Hindernis des Strichs, und der Strich nimmt ihm die Bahn. Wirf, wenn der Koi am anderen Ufer ist: Die Brücke reicht bis zu ihm, er steht still, und das zweite Echo auf seinem Rücken ist die Stufe hinauf.
-# strafe w04_10_02: Der Wurf vom Kliff lässt sich von oben nicht zurückholen; unten kostet der Ausweg einen langen Umweg. Wer ohne Brücke vom Kliff springt, sitzt im Pinselloch fest; der nächste Schritt führt ins Wasser.
-# art w04_10_02: umdeutung
-w04_10_03 | Stufe aus Bambus, Leiter aus Tusche: Der Bambus hebt dich nur, solange du ihn noch erreichst.
-# irrweg w04_10_03: Der Spieler steigt auf den Sims und wartet ab, was der Bambus tut, oder zeichnet von dort schon die Leiter und holt das Echo wieder. Nach der dritten Wachstumsstufe steht der Bambus zwei Zellen über ihm.
-# gedanke w04_10_03: Tritt zur Seite, damit er wächst, und steig wieder auf, bevor er dir davonwächst: erst vom rechten Sims, dann vom linken. Ganz oben reicht der Wurf zum Pinselpunkt: Das Echo ist die letzte Stufe, sein Strich die Leiter.
-# strafe w04_10_03: Ausgewachsener Bambus ist vom unteren Sims nicht mehr zu ersteigen: Sackgasse, die man sieht.
-# art w04_10_03: zeit
+w04_10_02 | Der Koi braucht freie Bahn, der Strich nimmt sie ihm: Mit dem Strich pendelt er im halben Teich und kommt im Takt unter die Lücke. Danach holst du dir die Tinte zurück.
+# irrweg w04_10_02: Der Spieler läuft gleich hinunter an den Teich, um den Koi zu beobachten, und hebt sich den Pinselpunkt für später auf. Unten fällt er neben dem Pinselpunkt in die Ecke und kommt nicht mehr hinauf.
+# gedanke w04_10_02: Wirf dein Echo vom Start aus auf den Pinselpunkt. Nass zeichnet es noch nicht; wenn es trocknet, liegt der Strich am linken Ufer, und der Koi pendelt nur noch zwischen den beiden Lücken. Stell die erste Stufe in die rechte Lücke, steig auf den Strich und hol das Echo zurück, wenn der Koi gerade darunter schwimmt: Dann stehst du auf ihm. In der mittleren Lücke ist er dann deine Stufe, wenn er im Takt unter ihr steht; mit dem zurückgeholten Echo baust du die rechte Stufe fertig.
+# strafe w04_10_02: Wer ohne Koi über eine Lücke geht, fällt ins Wasser. Wer den Strich zur falschen Zeit wegnimmt, auch.
+# art w04_10_02: zeit
+w04_10_03 | Erst die Treppe aus Bambus, dann die Leiter aus Tusche: Für den Pinselpunkt holst du dir ein Echo von der Treppe zurück.
+# irrweg w04_10_03: Der Spieler weckt den Bambus und steigt auf, wie er es kennt, weicht dann aber vom Bambus nach rechts in den Graben aus, um Platz für den nächsten Wurf zu haben. Ohne ihn wächst der Bambus an seiner Echo-Stufe vorbei. Mitten im Raum: nach R R T4,6 L R ist R unlösbar.
+# gedanke w04_10_03: Steh auf dem Spross, wirf das Echo daneben und tritt hinüber: Jetzt wächst er. Steig zurück auf ihn, wirf das zweite Echo auf das erste und tritt wieder hinüber, bis du den Sims erreichst. Oben fehlt dir Tinte für den Pinselpunkt: Hol das obere Echo der Treppe zurück und wirf es auf den Punkt. Seine Leiter führt zum Ausgang.
+# strafe w04_10_03: Bambus, der ohne dich gewachsen ist, bleibt stehen: Sackgasse im Graben. Wer sein Echo in die linke Nische wirft, bekommt es nicht wieder.
+# art w04_10_03: reihenfolge

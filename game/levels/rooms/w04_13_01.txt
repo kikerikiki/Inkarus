@@ -1,0 +1,11 @@
+# name: Die leere Seite 1
+# par: 1
+# ink: 1
+# fold: inverse
+# trap: 4,1
+##########
+#.......*#
+#...PS...#
+#####U##U#
+#####.##E#
+##########

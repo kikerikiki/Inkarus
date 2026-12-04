@@ -1,0 +1,27 @@
+# name: Unter der Lampe
+# type: boss
+w04_12_01 | Die Leiter aus Tusche ist dein Wartezimmer: Steig hinauf, bis der Koi unter dir ist, und lass sie los.
+# irrweg w04_12_01: Der Spieler springt vom Hocker auf den unteren Boden und läuft zum Teich. Der Koi ist woanders, der nächste Schritt geht ins Wasser.
+# gedanke w04_12_01: Unten kommst du nur im Takt auf den Koi. Zeichne die Leiter über dem Pinselpunkt, hol den Hocker zurück und steig hinauf. Wenn du die Leiter zurückholst, fällst du durch den Pinselpunkt genau auf den Koi. Vom Koi aus füllst du die Pfütze vor dem Ufer und setzt ein Echo darauf: Das ist die Stufe zum Ausgang.
+# strafe w04_12_01: Tod im Teich.
+# art w04_12_01: sicherer_weg_falsch
+w04_12_02 | Die Presse ist die Decke für den Bambus: Er wächst bis knapp unter sie und keine Zelle höher. Die zweite Stufe baust du dir, indem du den Block unter deinem Echo wegschiebst.
+# irrweg w04_12_02: Der Spieler wirft sein erstes Echo vor die Mauer, als Stufe zum Bambus. Dort liegt es genau da, wo der Block hin muss.
+# gedanke w04_12_02: Leg ein Echo auf den Block und schieb den Block darunter weg: Jetzt hast du zwei Stufen, das Echo am Boden und den Block davor. Vom Block aus weckst du den Bambus mit einem Echo, das du auf seinen Spross wirfst und zurückholst. Er wächst, bis die Presse ihn aufhält. Stapel dir auf dem Block noch eine Stufe, lass sie trocknen und tritt in die Presse, wenn sie oben ist.
+# strafe w04_12_02: Sackgasse: Das Echo versperrt dem Block den Weg.
+# art w04_12_02: stuetze
+w04_12_03 | Ewig nass trägt nur, was bündig liegt: Füll den Schacht bis zum Rand, dann gehst du über deine Echos. Der Block ist die einzige Stufe, die es gibt.
+# irrweg w04_12_03: Der Spieler springt vom Block aus gleich nach rechts weiter, oder er wirft ein Echo als Stufe in den Schacht und will hinaufsteigen. Auf ein nasses Echo steigt man nicht; im leeren Schacht sitzt er fest.
+# gedanke w04_12_03: Schieb den Block vom Sims, dann landest du auf ihm in Höhe des Schachtrands. Drei Echos füllen den Schacht, bis das oberste bündig liegt: Darüber gehst du wie über Boden. Das oberste holst du zurück und wirfst es in den zweiten Schacht, er braucht nur eins.
+# strafe w04_12_03: Wer ohne volle Füllung in den Schacht tritt, sitzt unten fest.
+# art w04_12_03: knappheit
+w04_12_04 | Die Lampe hängt über dem Pinselpunkt hinter dem Teich, nicht über deinem Weg: Nur dort wird eine Stufe trocken, und nur der Koi bringt dich hin.
+# irrweg w04_12_04: Der Spieler wirft sich gleich vom Sims aus eine Stufe vor die Wand unter dem Ausgang. Im Dunkeln bleibt sie nass, und auf ein nasses Echo steigt man nicht.
+# gedanke w04_12_04: Trocken wird nur, was unter der Lampe liegt. Reite den Koi hinüber, füll vom Koi aus die Pfütze und geh ans andere Ufer. Dein zweites Echo fällt unter der Lampe auf den Pinselpunkt, trocknet und ist die Stufe. Das dritte bleibt nass und liegt bündig vor der Wand: Darüber gehst du zum Ausgang.
+# strafe w04_12_04: Tod im Teich, wenn der Koi nicht unter dir ist.
+# art w04_12_04: gefahr_als_werkzeug
+w04_12_05 | Das letzte Stück: Dein Echo ist zuerst der Schirm über dem Fenster und am Ende der Boden darin. Dazwischen muss das Licht einmal hindurch.
+# irrweg w04_12_05: Der Spieler wirft sein Echo zuerst in die Mulde, damit er hinüberkommt. Im Licht trocknet es sofort, drückt die Platte, und die Falltüren vor der Leiter klappen auf.
+# gedanke w04_12_05: Erst schließt du das Fenster: Ein Echo auf dem Pinselpunkt unter der Lampe trocknet und wirft Schatten. Darunter bleibt das zweite Echo in der Mulde nass, trägt dich und drückt nichts, die Falltüren bleiben zu. Oben vor dem Faltboden holst du den Schirm zurück: Das Licht fällt durch, das Echo unten trocknet, drückt die Platte, und der Faltboden wird fest. Der letzte Wurf geht zurück ins Licht: Das Echo trocknet auf dem Pinselpunkt, und du gehst über den Faltboden und über dein Echo zum Ausgang.
+# strafe w04_12_05: Wer ohne Deckel in die Mulde läuft, sitzt fest. Wer das Licht zu früh hereinlässt, steht vor offenen Falltüren über den Dornen. Ohne Echo im Fenster fällst du oben zurück in die Mulde.
+# art w04_12_05: reihenfolge
