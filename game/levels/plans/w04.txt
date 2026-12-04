@@ -166,6 +166,46 @@
 #E#..####
 ###~~####
 #########
+== w04_05 | Papierlaterne | normal
+-- Unter der Laterne ist frische Tusche sofort trocken: Dort brauchst du nicht zu warten.
+! irrweg: Der Spieler wirft die Stufe an die Kante und will warten wie gewohnt. Neben der Wand ist kein Platz dafür: Jeder Schritt schiebt das nasse Echo weg oder führt in die Grube.
+! gedanke: Wirf ins Licht der Laterne: Das Echo ist im selben Augenblick trocken, und du steigst sofort hinauf.
+! strafe: Wer nach links geht, fällt in die Grube. Mit einem Echo allein kommt er nicht mehr heraus.
+! art: umdeutung
+@ par 1 ink 2 wet note lampe
+#######
+##E.l##
+####..#
+##*S..#
+##.####
+#..####
+##..###
+#######
+-- Erst der Steg über die Grube, dann die Treppe im Licht: Neben der Treppe ist kein Platz zum Warten.
+! irrweg: Der Spieler läuft los nach rechts. Über die Grube kommt er nicht hinweg: Er fällt hinein, und aus zwei Zellen Tiefe kommt er nicht mehr heraus.
+! gedanke: Ein Echo in die Grube macht sie flach, und du gehst hinüber. Drüben baust du die Treppe im Lichtkegel: erst ein Echo, dann das zurückgeholte aus der Grube obendrauf. Beide sind sofort trocken, sonst stündest du ohne Platz zum Warten davor.
+! strafe: In der leeren Grube sitzt du fest: Sackgasse.
+! art: reihenfolge
+@ par 2 ink 2 wet trap m2,3
+#########
+##..l...#
+###..##.#
+#S...##E#
+##.#.####
+##..#####
+#########
+-- Am Rand ist kein Platz zum Warten: Nur der Pinselpunkt im Licht zieht den Strich sofort.
+! irrweg: Der Spieler wirft das Echo als Stufe ins Wasser vor sich, wie gewohnt. Es füllt eine Zelle von dreien und ist für immer gebunden.
+! gedanke: Wirf auf den Pinselpunkt unter der Laterne: Er ist sofort trocken und zieht die Brücke bis zu dir. Drüben holst du das Echo zurück und wirfst es als Stufe an den Ausgang. Über das nasse Echo kannst du hinweggehen.
+! strafe: Gebundene Tinte im Wasser: Sackgasse. Wer vom Rand ins Wasser tritt, ertrinkt.
+! art: sicherer_weg_falsch
+@ par 1 ink 1 wet trap 6,2
+##########
+#E...l####
+##.#.....#
+#..##e..S#
+#.###~~~##
+##########
 == w04_06 | Koi | normal
 -- Der Koi trägt dich über den Teich: Steig auf, wenn er am Ufer liegt oder gerade ankommt.
 ! irrweg: Der Spieler läuft einfach los, auch wenn der Koi am anderen Ende des Teichs ist, oder wirft sein Echo ins Wasser, um eine Stufe zu bauen. Drei Zellen Wasser füllt ein Echo nicht.
