@@ -1,0 +1,17 @@
+# name: Leere
+# type: normal
+w04_11_01 | Der Pinselpunkt liegt am Grund des Schachts: Wirf von oben. Wer zuerst hinunterspringt, steht selbst auf dem Punkt.
+# irrweg w04_11_01: Der Spieler sieht den Punkt im Schacht und springt hinunter, um ihn aus der Nähe zu treffen. Unten steht er selbst auf dem Pinselpunkt: Kein Echo findet mehr Platz, und der Schacht ist zu tief, um mit Echos hinauszuklettern. Schon der erste Schritt nach links ist unlösbar.
+# gedanke w04_11_01: Die Leiter wächst aus dem Punkt nach oben, also muss das Echo vor dir unten sein: Wirf es vom Rand in den Schacht und spring hinterher. Die Leiter endet eine Stufe unter dem Sims: Das zweite Echo wirfst du von der Leiter aus als letzte Stufe hinauf.
+# strafe w04_11_01: Gefangen am Grund des Schachts.
+# art w04_11_01: richtung
+w04_11_02 | Im Schatten trocknet die Tusche in zwei Zügen, im Lampenlicht sofort: Leg den Pinselpunkt früh an und die letzte Stufe unter die Lampe.
+# irrweg w04_11_02: Der Spieler geht zuerst hinüber und lässt sich in die Grube fallen, um näher am Pinselpunkt zu sein. Unten fehlt ihm die Stufe, und er kommt nicht mehr hinauf.
+# gedanke w04_11_02: Wirf das erste Echo gleich vom Start auf den Pinselpunkt: Bis du unten bist, ist es trocken, und sein Strich liegt. Das zweite Echo wirfst du in die Grube vor dir; es fängt dich auf und ist die Stufe auf das Echo am Pinselpunkt. Hol es zurück und wirf es unter die Lampe auf den Strich: Dort trocknet es sofort, und du steigst weiter, bevor du wieder hinunterfallen müsstest.
+# strafe w04_11_02: Sackgasse in der Grube.
+# art w04_11_02: knappheit
+w04_11_03 | Ruhe vor dem Ende: Hier kann dich nichts töten. Der Pinselpunkt hält dein erstes Echo fest, und der Bambus wächst neben deiner Treppe mit.
+# irrweg w04_11_03: Der Spieler weckt den Bambus und geht dann ein Stück zur Seite, um in Ruhe zu überlegen. Der Bambus wächst ohne ihn weiter, über die Höhe der Echo-Treppe hinaus. Mitten im Raum: nach R L T4,5 ist L unlösbar.
+# gedanke w04_11_03: Lass dich auf den Spross fallen und tritt herunter: Jetzt wächst er. Wirf dein Echo auf den Pinselpunkt daneben, steig auf den Bambus, und wirf das zweite Echo oben auf das erste. Der Bambus trägt dich hoch, die Echo-Treppe führt dich weiter zum Sims.
+# strafe w04_11_03: Sackgasse unten neben dem ausgewachsenen Bambus. Wer ein Echo oben in den Schacht wirft, bekommt es nicht zurück.
+# art w04_11_03: stuetze
