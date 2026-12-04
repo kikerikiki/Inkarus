@@ -43,9 +43,9 @@ Tropfen: Raum 2 (kostet 4 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Die Tür bleibt nur offen, solange etwas auf der Platte steht. | 1 | 7 | platte |
-| 2 | Diese Grube hat keinen Boden: Das Echo auf der Platte ist zugleich deine Stufe nach oben. | 2 | 8 | mehrfach, platte |
-| 3 | Die geschlossene Tür ist eine Stufe, und sie darf unter dir aufgehen. | 2 | 9 | mehrfach, platte |
+| 1 | Die Tür bleibt nur offen, solange etwas auf der Platte steht. | 1 | 7 | platte, tuer |
+| 2 | Diese Grube hat keinen Boden: Das Echo auf der Platte ist zugleich deine Stufe nach oben. | 2 | 8 | mehrfach, platte, tuer |
+| 3 | Die geschlossene Tür ist eine Stufe, und sie darf unter dir aufgehen. | 2 | 9 | mehrfach, platte, tuer |
 
 Tropfen: Raum 2 (kostet 6 Aktionen mehr).
 
@@ -54,8 +54,8 @@ Tropfen: Raum 2 (kostet 6 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Zwei Pfützen, eine Stufe: Was die Pfütze nimmt, gibt sie nicht zurück. | 2 | 12 | mehrfach, pfuetze, saugen |
-| 2 | Du stehst auf einer Falltür über der Pfütze: Erst offen wird die Pfütze zum Boden. | 2 | 10 | mehrfach, pfuetze, platte, saugen |
-| 3 | Die Brücke ist eine Tür: Das Echo auf der Platte, das den Ausgang öffnet, reißt sie ein. | 2 | 9 | mehrfach, pfuetze, platte |
+| 2 | Du stehst auf einer Falltür über der Pfütze: Erst offen wird die Pfütze zum Boden. | 2 | 10 | mehrfach, pfuetze, platte, saugen, tuer |
+| 3 | Die Brücke ist eine Tür: Das Echo auf der Platte, das den Ausgang öffnet, reißt sie ein. | 2 | 9 | mehrfach, pfuetze, platte, tuer |
 
 Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 
@@ -64,8 +64,8 @@ Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Der Radiergummi löscht, was hineinfällt: sieh zu und halte Abstand. | 1 | 4 | radierer |
-| 2 | Die Platte triffst du nur von oben, die Stufe nur von unten: Am Schacht klebt der Radiergummi. | 2 | 7 | mehrfach, platte, radierer |
-| 3 | Dein Echo liegt auf der Platte fest: Die zweite Platte lässt es in den Radiergummi fallen, und die Brücke schließt sich. | 2 | 8 | mehrfach, platte, radierer |
+| 2 | Die Platte triffst du nur von oben, die Stufe nur von unten: Am Schacht klebt der Radiergummi. | 2 | 7 | mehrfach, platte, radierer, tuer |
+| 3 | Dein Echo liegt auf der Platte fest: Die zweite Platte lässt es in den Radiergummi fallen, und die Brücke schließt sich. | 2 | 8 | mehrfach, platte, radierer, tuer |
 
 Tropfen: Raum 2 (kostet 6 Aktionen mehr).
 
@@ -74,7 +74,7 @@ Tropfen: Raum 2 (kostet 6 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Die Leiter hängt zu hoch: ein Echo ist die fehlende Sprosse. | 1 | 7 | leiter |
-| 2 | Die Platte liegt tief im Leiterschacht: Dein Arm reicht nicht hin, aber dein Echo fällt. | 2 | 8 | leiter, mehrfach, pfuetze, platte |
+| 2 | Die Platte liegt tief im Leiterschacht: Dein Arm reicht nicht hin, aber dein Echo fällt. | 2 | 8 | leiter, mehrfach, pfuetze, platte, tuer |
 | 3 | Unter dieser Leiter ist kein Boden: Die Stufe gehört daneben, und von der Sprosse holst du sie zurück. | 2 | 9 | leiter, mehrfach, pfuetze, saugen |
 
 Tropfen: Raum 1 (kostet 2 Aktionen mehr). Geheimer Ausgang: Raum 3.
@@ -84,7 +84,7 @@ Tropfen: Raum 1 (kostet 2 Aktionen mehr). Geheimer Ausgang: Raum 3.
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Der Block füllt die Grube, das Echo bleibt dir für die Stufe. | 1 | 8 | block |
-| 2 | Nur der Block passt unter den Radiergummi auf die Platte: Füll erst die Pfütze, sonst versinkt er. | 2 | 10 | block, mehrfach, pfuetze, platte, radierer |
+| 2 | Nur der Block passt unter den Radiergummi auf die Platte: Füll erst die Pfütze, sonst versinkt er. | 2 | 10 | block, mehrfach, pfuetze, platte, radierer, tuer |
 | 3 | Diesmal steht der Block nur im Weg: Lass ihn in der Pfütze versinken. | 2 | 8 | block, mehrfach, pfuetze |
 
 Tropfen: Raum 2 (kostet 2 Aktionen mehr).
@@ -94,7 +94,7 @@ Tropfen: Raum 2 (kostet 2 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Tinte hält hier nur an den markierten Stellen. | 1 | 4 | punkte |
-| 2 | Der Punkt hängt über der Falltür: Wirf erst, wenn du von der Platte herunter bist, und hol die Stufe, bevor sie fällt. | 2 | 11 | mehrfach, pfuetze, platte, punkte, saugen |
+| 2 | Der Punkt hängt über der Falltür: Wirf erst, wenn du von der Platte herunter bist, und hol die Stufe, bevor sie fällt. | 2 | 11 | mehrfach, pfuetze, platte, punkte, saugen, tuer |
 | 3 | Der Punkt hängt über dem Block: Dort landet dein Echo eine Stufe höher. | 2 | 12 | block, mehrfach, punkte, saugen |
 
 Tropfen: Raum 1 (kostet 8 Aktionen mehr).
@@ -124,10 +124,10 @@ Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Der Riss führt in eine Kammer ohne Ausweg: Stopf ihn mit dem Block von oben zu. | 2 | 11 | block, leiter, mehrfach, pfuetze, rift |
-| 2 | Der Block bleibt auf der Platte liegen, dein Echo nicht: Schieb ihn durch die Tür in den Radiergummi. | 1 | 10 | block, platte, radierer, saugen |
+| 2 | Der Block bleibt auf der Platte liegen, dein Echo nicht: Schieb ihn durch die Tür in den Radiergummi. | 1 | 10 | block, platte, radierer, saugen, tuer |
 | 3 | Der Zettel trägt dein Echo, solange du ihn nicht selbst betrittst. | 2 | 11 | mehrfach, notiz, pfuetze, saugen |
-| 4 | Die Platte öffnet die Brücke unter dir: Wirf erst, wenn du an der Leiter hängst, und nimm deine Stufe vorher mit. | 2 | 13 | leiter, mehrfach, pfuetze, platte, saugen |
-| 5 | Von der Tür aus triffst du den Riss, aber sie geht unter dir auf: Wirf erst von der Kante. | 2 | 13 | mehrfach, pfuetze, platte, rift, saugen |
+| 4 | Die Platte öffnet die Brücke unter dir: Wirf erst, wenn du an der Leiter hängst, und nimm deine Stufe vorher mit. | 2 | 13 | leiter, mehrfach, pfuetze, platte, saugen, tuer |
+| 5 | Von der Tür aus triffst du den Riss, aber sie geht unter dir auf: Wirf erst von der Kante. | 2 | 13 | mehrfach, pfuetze, platte, rift, saugen, tuer |
 
 Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 
@@ -135,9 +135,9 @@ Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Die Leiter ist Brücke und Wurfplatz: Von ihren Sprossen triffst du die Platte, über sie kommst du hinüber. | 2 | 10 | leiter, mehrfach, platte |
-| 2 | Die geschlossene Tür trägt dein Echo: Bau den Turm darauf und drück die Platte zuletzt. | 2 | 11 | mehrfach, platte, saugen |
-| 3 | Auf diese Platte kommt kein Echo: Stell dich selbst darauf und lass die Falltür für dich arbeiten. | 2 | 8 | mehrfach, pfuetze, platte, radierer |
+| 1 | Die Leiter ist Brücke und Wurfplatz: Von ihren Sprossen triffst du die Platte, über sie kommst du hinüber. | 2 | 10 | leiter, mehrfach, platte, tuer |
+| 2 | Die geschlossene Tür trägt dein Echo: Bau den Turm darauf und drück die Platte zuletzt. | 2 | 11 | mehrfach, platte, saugen, tuer |
+| 3 | Auf diese Platte kommt kein Echo: Stell dich selbst darauf und lass die Falltür für dich arbeiten. | 2 | 8 | mehrfach, pfuetze, platte, radierer, tuer |
 
 Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 
@@ -160,8 +160,8 @@ Tropfen: Raum 2 (kostet 6 Aktionen mehr). Geheimer Ausgang: Raum 2.
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Ein Stoß genügt: Der Brocken rollt und fällt, bis ihn etwas aufhält. | 1 | 8 | boulder |
-| 2 | Im Wasser versinkt der Brocken: Füll die Pfütze über ihn hinweg, dann rollt er bis auf die Platte. | 2 | 10 | boulder, mehrfach, pfuetze, platte |
-| 3 | Die Falltür ist eine Weiche: Offen schickt sie den Brocken nach unten auf die zweite Platte. | 2 | 10 | boulder, mehrfach, pfuetze, platte, radierer |
+| 2 | Im Wasser versinkt der Brocken: Füll die Pfütze über ihn hinweg, dann rollt er bis auf die Platte. | 2 | 10 | boulder, mehrfach, pfuetze, platte, tuer |
+| 3 | Die Falltür ist eine Weiche: Offen schickt sie den Brocken nach unten auf die zweite Platte. | 2 | 10 | boulder, mehrfach, pfuetze, platte, radierer, tuer |
 
 Tropfen: Raum 2 (kostet 2 Aktionen mehr).
 
@@ -191,7 +191,7 @@ Tropfen: Raum 2 (kostet 8 Aktionen mehr).
 |---|---|---|---|---|
 | 1 | Ein Echo auf der einen Schale hebt die andere, und dich mit ihr. | 1 | 6 | waage |
 | 2 | Du bist das Gewicht: Deine Schale sinkt und öffnet den Stollen. Der Brocken ist ein Köder. | 2 | 11 | boulder, mehrfach, pfuetze, waage |
-| 3 | Die gehobene Schale bringt dich in Wurfweite: Von ihr aus triffst du die Platte über den Dornen. | 2 | 13 | mehrfach, pfuetze, platte, saugen, spikes, waage |
+| 3 | Die gehobene Schale bringt dich in Wurfweite: Von ihr aus triffst du die Platte über den Dornen. | 2 | 13 | mehrfach, pfuetze, platte, saugen, spikes, tuer, waage |
 
 Tropfen: Raum 2 (kostet 4 Aktionen mehr).
 
@@ -199,9 +199,9 @@ Tropfen: Raum 2 (kostet 4 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Dein eigenes Gegengewicht hält dich oben: Hol es zurück, dann sinkt die Schale in den Stollen. | 2 | 14 | mehrfach, platte, saugen, spikes, waage |
-| 2 | Der Brocken liegt auf einer Falltür: Ein Echo auf der Platte daneben räumt ihn für dich weg. | 2 | 10 | boulder, mehrfach, platte, sand, saugen, spikes |
-| 3 | Der Brocken gehört auf die Platte hinter dir: Steig über ihn und schieb ihn zurück. | 2 | 13 | boulder, mehrfach, platte, sand, saugen, spikes |
+| 1 | Dein eigenes Gegengewicht hält dich oben: Hol es zurück, dann sinkt die Schale in den Stollen. | 2 | 14 | mehrfach, platte, saugen, spikes, tuer, waage |
+| 2 | Der Brocken liegt auf einer Falltür: Ein Echo auf der Platte daneben räumt ihn für dich weg. | 2 | 10 | boulder, mehrfach, platte, sand, saugen, spikes, tuer |
+| 3 | Der Brocken gehört auf die Platte hinter dir: Steig über ihn und schieb ihn zurück. | 2 | 13 | boulder, mehrfach, platte, sand, saugen, spikes, tuer |
 
 Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 
@@ -209,9 +209,9 @@ Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Unter dem Sand liegt die Platte: Nur du fällst hindurch. Halte die Tür mit den Füßen auf und wirf dein Echo zur zweiten Platte. | 2 | 9 | mehrfach, pfuetze, platte, sand, spikes |
-| 2 | Gegenwind vor der Platte: Dein erstes Echo landet davor und wird dein Podest. | 2 | 13 | mehrfach, pfuetze, platte, saugen, wind |
-| 3 | Stell dich in den Sandhaufen: Dort hält dein Körper den Wind von der Stufe ab. | 2 | 11 | mehrfach, pfuetze, platte, sand, saugen, wind |
+| 1 | Unter dem Sand liegt die Platte: Nur du fällst hindurch. Halte die Tür mit den Füßen auf und wirf dein Echo zur zweiten Platte. | 2 | 9 | mehrfach, pfuetze, platte, sand, spikes, tuer |
+| 2 | Gegenwind vor der Platte: Dein erstes Echo landet davor und wird dein Podest. | 2 | 13 | mehrfach, pfuetze, platte, saugen, tuer, wind |
+| 3 | Stell dich in den Sandhaufen: Dort hält dein Körper den Wind von der Stufe ab. | 2 | 11 | mehrfach, pfuetze, platte, sand, saugen, tuer, wind |
 
 Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 
@@ -220,7 +220,7 @@ Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Unter dem Dorn darf die Schale nicht steigen: Leg dein Echo auf die eigene. | 2 | 10 | mehrfach, pfuetze, saugen, spikes, waage |
-| 2 | Die gehobene Schale ist eine Wand: Sie hält den Brocken genau auf der Platte an. | 2 | 10 | boulder, mehrfach, pfuetze, platte, saugen, waage |
+| 2 | Die gehobene Schale ist eine Wand: Sie hält den Brocken genau auf der Platte an. | 2 | 10 | boulder, mehrfach, pfuetze, platte, saugen, tuer, waage |
 | 3 | Unter der Leiter liegt eine Schale: Deine Sprosse versinkt mit ihr, das Gewicht gehört gegenüber. | 2 | 8 | leiter, mehrfach, pfuetze, spikes, waage |
 
 Tropfen: Raum 1 (kostet 6 Aktionen mehr).
@@ -229,8 +229,8 @@ Tropfen: Raum 1 (kostet 6 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Die Platte jenseits der Dornen erreicht kein Wurf: Leg dein Echo oben auf die Falltür und tritt unten auf den Auslöser. | 2 | 11 | mehrfach, platte, spikes |
-| 2 | Vom Boden trägt der Wind dein Echo in die Dornen: Von der Leiter aus trägt er es bis auf die Platte. | 2 | 12 | leiter, mehrfach, pfuetze, platte, saugen, spikes, wind |
+| 1 | Die Platte jenseits der Dornen erreicht kein Wurf: Leg dein Echo oben auf die Falltür und tritt unten auf den Auslöser. | 2 | 11 | mehrfach, platte, spikes, tuer |
+| 2 | Vom Boden trägt der Wind dein Echo in die Dornen: Von der Leiter aus trägt er es bis auf die Platte. | 2 | 12 | leiter, mehrfach, pfuetze, platte, saugen, spikes, tuer, wind |
 | 3 | Der Brocken ist der Sockel: Mit einem Echo davor und einem auf seinem Rücken wird er zur Treppe. | 2 | 11 | boulder, mehrfach, pfuetze, saugen |
 
 Tropfen: Raum 3 (kostet 4 Aktionen mehr).
@@ -239,8 +239,8 @@ Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Der Brocken darf nicht in die Mulde: Dort drückt er die Platte, und die reißt dir die Brücke ein. Steig über ihn. | 1 | 12 | boulder, platte, saugen, spikes |
-| 2 | Zwei Brocken, die sich berühren, bewegt niemand mehr: Steig über den ersten und schieb beide von der Mitte aus auseinander. | 2 | 15 | boulder, mehrfach, pfuetze, platte, saugen |
+| 1 | Der Brocken darf nicht in die Mulde: Dort drückt er die Platte, und die reißt dir die Brücke ein. Steig über ihn. | 1 | 12 | boulder, platte, saugen, spikes, tuer |
+| 2 | Zwei Brocken, die sich berühren, bewegt niemand mehr: Steig über den ersten und schieb beide von der Mitte aus auseinander. | 2 | 15 | boulder, mehrfach, pfuetze, platte, saugen, tuer |
 | 3 | Was die eine Schale senkt, hebt die andere in den Dorn: Hol dein Gewicht zurück, bevor du weitergehst. | 2 | 12 | mehrfach, pfuetze, saugen, spikes, waage |
 
 Tropfen: Raum 3 (kostet 4 Aktionen mehr).
@@ -250,8 +250,8 @@ Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Gefüllter Sand schwebt: Füll nur die Stufen, auf die du trittst. | 3 | 9 | mehrfach, sand, spikes |
-| 2 | Auch deine Füße drücken die Platte: Im Stollen liegt der Auslöser für die Falltür unter dem Brocken. Nimm den Weg oben herum. | 1 | 12 | boulder, pfuetze, platte, saugen, spikes |
-| 3 | Diesmal soll der Brocken versinken: Auf der Platte in der Mulde risse er dir die Brücke ein. | 2 | 10 | boulder, mehrfach, platte, sand, spikes |
+| 2 | Auch deine Füße drücken die Platte: Im Stollen liegt der Auslöser für die Falltür unter dem Brocken. Nimm den Weg oben herum. | 1 | 12 | boulder, pfuetze, platte, saugen, spikes, tuer |
+| 3 | Diesmal soll der Brocken versinken: Auf der Platte in der Mulde risse er dir die Brücke ein. | 2 | 10 | boulder, mehrfach, platte, sand, spikes, tuer |
 
 Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 
@@ -259,7 +259,7 @@ Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Sturm über der Falltür: Leg dein Echo oben auf sie, und unten lässt die Platte es auf die ferne Schale fallen. | 2 | 11 | mehrfach, platte, spikes, waage, wind |
+| 1 | Sturm über der Falltür: Leg dein Echo oben auf sie, und unten lässt die Platte es auf die ferne Schale fallen. | 2 | 11 | mehrfach, platte, spikes, tuer, waage, wind |
 | 2 | Zwei Brocken im Sturm: Der eine gehört hinter dich auf die Schale, der andere in den Sand, und sie dürfen sich nie berühren. | 1 | 13 | boulder, sand, saugen, spikes, waage, wind |
 | 3 | Eine Treppe gegen den Wind: Jede Stufe hält nur, wenn hinter ihr schon etwas steht. | 3 | 10 | mehrfach, pfuetze, saugen, spikes, wind |
 | 4 | Die eine Schale hängt tief im Brunnen unter dem Sand: Ziele durch ihn hindurch. | 2 | 9 | mehrfach, pfuetze, sand, waage, wind |
@@ -271,9 +271,9 @@ Tropfen: Raum 4 (kostet 2 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Die Falltür ist erst Weiche, dann Brücke: Der Brocken fällt hindurch, du gehst darüber. | 2 | 10 | boulder, mehrfach, pfuetze, platte, radierer, saugen |
+| 1 | Die Falltür ist erst Weiche, dann Brücke: Der Brocken fällt hindurch, du gehst darüber. | 2 | 10 | boulder, mehrfach, pfuetze, platte, radierer, saugen, tuer |
 | 2 | Der Brocken gehört auf die Schale hinter dir: Steig über ihn, schieb ihn zurück, und die vordere Schale wird zur Stufe. | 2 | 16 | boulder, mehrfach, pfuetze, saugen, waage |
-| 3 | Der Brocken rollt, bis ihn etwas aufhält: Die Bremse muss liegen, bevor du hinuntersteigst. | 2 | 8 | boulder, mehrfach, pfuetze, platte, spikes |
+| 3 | Der Brocken rollt, bis ihn etwas aufhält: Die Bremse muss liegen, bevor du hinuntersteigst. | 2 | 8 | boulder, mehrfach, pfuetze, platte, spikes, tuer |
 
 Tropfen: Raum 3 (kostet 6 Aktionen mehr).
 
@@ -295,8 +295,8 @@ Tropfen: Raum 1 (kostet 1 Echo mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Dieselbe Platte faltet den Boden auf und öffnet die Klappe, auf der du stehst: Geh erst von ihr herunter. | 2 | 9 | faltboden, mehrfach, pfuetze, platte, spikes |
-| 2 | Die Klappe soll zu bleiben: Falte die Brücke über die zweite Platte, statt das Loch zu füllen. | 2 | 9 | boulder, faltboden, mehrfach, pfuetze, platte |
+| 1 | Dieselbe Platte faltet den Boden auf und öffnet die Klappe, auf der du stehst: Geh erst von ihr herunter. | 2 | 9 | faltboden, mehrfach, pfuetze, platte, spikes, tuer |
+| 2 | Die Klappe soll zu bleiben: Falte die Brücke über die zweite Platte, statt das Loch zu füllen. | 2 | 9 | boulder, faltboden, mehrfach, pfuetze, platte, tuer |
 | 3 | Nimm dir den Boden selbst weg: Stell dich über die trockene Stelle und hol dein Echo zurück. | 2 | 9 | faltboden, mehrfach, pfuetze, platte, saugen |
 
 Tropfen: Raum 3 (kostet 2 Aktionen mehr).
@@ -307,7 +307,7 @@ Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 |---|---|---|---|---|
 | 1 | Steig von der Seite aufs Schiff: Es trägt dich bis ans Ende des Wassers. | 1 | 4 | pfuetze, schiff |
 | 2 | Das Schiff liegt am falschen Ufer: Geh oben hin, es fährt dich unten zurück. | 2 | 8 | mehrfach, pfuetze, sand, schiff |
-| 3 | Eine geschlossene Tür über dem Wasser hält das Schiff auf: Öffne sie, bevor du hinuntersteigst. | 2 | 11 | mehrfach, pfuetze, platte, schiff |
+| 3 | Eine geschlossene Tür über dem Wasser hält das Schiff auf: Öffne sie, bevor du hinuntersteigst. | 2 | 11 | mehrfach, pfuetze, platte, schiff, tuer |
 
 Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 
@@ -317,7 +317,7 @@ Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 |---|---|---|---|---|
 | 1 | Mitten im Wasser aussteigen: Ein Echo im Wasser hält das Schiff unter der Leiter an. | 2 | 11 | leiter, mehrfach, pfuetze, schiff |
 | 2 | Von oben gelandet fährt das Schiff nicht: Füll das Wasser hinter dir, das ist dein Anlauf. | 3 | 10 | mehrfach, pfuetze, schiff |
-| 3 | Nimm die Stufe mit: Ein Echo auf dem Schiff fährt mit dir und hebt dich drüben auf die Kante. | 3 | 9 | mehrfach, pfuetze, platte, saugen, schiff |
+| 3 | Nimm die Stufe mit: Ein Echo auf dem Schiff fährt mit dir und hebt dich drüben auf die Kante. | 3 | 9 | mehrfach, pfuetze, platte, saugen, schiff, tuer |
 
 Tropfen: Raum 1 (kostet 1 Aktionen mehr).
 
@@ -335,7 +335,7 @@ Tropfen: Raum 1 (kostet 4 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Auch dein Echo fliegt: Schick es über den Frosch auf die Platte, die du nicht erreichst. | 2 | 6 | frosch, mehrfach, pfuetze, platte |
+| 1 | Auch dein Echo fliegt: Schick es über den Frosch auf die Platte, die du nicht erreichst. | 2 | 6 | frosch, mehrfach, pfuetze, platte, tuer |
 | 2 | Schick deine Echos voraus: Wo du landen wirst, muss vorher Boden sein. | 3 | 10 | frosch, mehrfach, pfuetze, saugen |
 | 3 | Zwei Frösche, zweimal derselbe Bogen: Das erste Echo zähmt den zweiten Frosch, das zweite den ersten. | 2 | 10 | faltboden, frosch, mehrfach, platte, saugen, spikes |
 
@@ -395,7 +395,7 @@ Tropfen: Raum 2 (kostet 4 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Die Platte unter deinen Füßen öffnet die Tür: Dein Echo fällt hindurch auf die zweite Platte und hält den Boden unter dem Ausgang. | 2 | 8 | faltboden, mehrfach, platte |
+| 1 | Die Platte unter deinen Füßen öffnet die Tür: Dein Echo fällt hindurch auf die zweite Platte und hält den Boden unter dem Ausgang. | 2 | 8 | faltboden, mehrfach, platte, tuer |
 | 2 | Die Fähre kostet dich einen Schritt: Ein Wurf, und du kommst im offenen Takt durch die Schere. | 2 | 13 | faltboden, lichtfalle, mehrfach, pfuetze, platte, saugen, schiff |
 | 3 | Erst fliegt dein Echo, dann du: Zweimal trägt dich der Frosch, und unten wartet die Schere auf deinen Takt. | 2 | 15 | frosch, lichtfalle, mehrfach, saugen |
 | 4 | Drei Echos sind deine Treppe, doch nach unten führt nur das Papier: Eines holst du zurück und reißt es damit auf. | 3 | 12 | mehrfach, papier, saugen |
@@ -423,7 +423,7 @@ Tropfen: Raum 2 (kostet 4 Aktionen mehr).
 |---|---|---|---|---|
 | 1 | Ein Echo auf dem Pinselpunkt zieht die ganze Brücke. | 1 | 7 | pinsel |
 | 2 | Der Strich endet vor dem Block: Erst muss er ins Wasser, und schieben kannst du nur von hinten. | 1 | 14 | block, pfuetze, pinsel |
-| 3 | Der Strich als Deckel: Er hält den Block über dem Schacht, bis er auf der Platte liegt. | 1 | 7 | block, pfuetze, pinsel, platte |
+| 3 | Der Strich als Deckel: Er hält den Block über dem Schacht, bis er auf der Platte liegt. | 1 | 7 | block, pfuetze, pinsel, platte, tuer |
 
 Tropfen: Raum 3 (kostet 6 Aktionen mehr).
 
@@ -433,7 +433,7 @@ Tropfen: Raum 3 (kostet 6 Aktionen mehr).
 |---|---|---|---|---|
 | 1 | Ein Echo auf dem Pinselpunkt, eine Leiter bis unter die Decke. | 1 | 10 | pinsel_hoch |
 | 2 | Ein Echo für zwei Striche: erst die Leiter hinunter, dann die Stufe drüben. | 1 | 11 | pfuetze, pinsel, pinsel_hoch, saugen |
-| 3 | Die Leiter hält dich auf Höhe des Blocks. Danach wird sie zur Stufe im Schacht. | 1 | 9 | block, pinsel_hoch, platte, saugen |
+| 3 | Die Leiter hält dich auf Höhe des Blocks. Danach wird sie zur Stufe im Schacht. | 1 | 9 | block, pinsel_hoch, platte, saugen, tuer |
 
 Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 
@@ -472,7 +472,7 @@ Tropfen: Raum 1 (kostet 1 Echo mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Der Koi trägt dich über den Teich: Steig auf, wenn er am Ufer liegt oder gerade ankommt. | 1 | 7 | koi, pfuetze |
-| 2 | Der Koi schwimmt unter der Tür durch, du nicht: Dein Echo hält sie auf, und du holst es zurück, während du in der Tür steckst. | 1 | 10 | koi, pfuetze, platte, saugen |
+| 2 | Der Koi schwimmt unter der Tür durch, du nicht: Dein Echo hält sie auf, und du holst es zurück, während du in der Tür steckst. | 1 | 10 | koi, pfuetze, platte, saugen, tuer |
 | 3 | Wirf das Echo auf den Koi: Er trägt es unter die Kante, und dort ist es deine Stufe. | 2 | 10 | koi, mehrfach, pfuetze, saugen |
 
 Tropfen: Raum 2 (kostet 4 Aktionen mehr).
@@ -502,7 +502,7 @@ Tropfen: Raum 1 (kostet 2 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Das Siegel stampft jede zweite Aktion. Zu Fuß kommst du im falschen Takt an: Ein Wurf dreht ihn. | 1 | 8 | presse |
-| 2 | Das Siegel zerstört das Echo, das man hindurchschieben will: Wirf über das offene Siegel hinweg und schieb drüben. | 1 | 9 | nass, platte, presse |
+| 2 | Das Siegel zerstört das Echo, das man hindurchschieben will: Wirf über das offene Siegel hinweg und schieb drüben. | 1 | 9 | nass, platte, presse, tuer |
 | 3 | Siegel und Bambus schlagen im selben Takt: Dein Echo dreht erst den Takt am Siegel und wird dann die Stufe neben dem wachsenden Bambus. | 2 | 13 | bambus, mehrfach, presse, saugen |
 
 Tropfen: Raum 1 (kostet 2 Aktionen mehr).
@@ -535,7 +535,7 @@ Tropfen: Raum 1 (kostet 4 Aktionen mehr).
 | 2 | Die Presse ist die Decke für den Bambus: Er wächst bis knapp unter sie und keine Zelle höher. Die zweite Stufe baust du dir, indem du den Block unter deinem Echo wegschiebst. | 2 | 16 | bambus, block, mehrfach, nass, presse, saugen |
 | 3 | Ewig nass trägt nur, was bündig liegt: Füll den Schacht bis zum Rand, dann gehst du über deine Echos. Der Block ist die einzige Stufe, die es gibt. | 3 | 11 | block, mehrfach, nass, saugen |
 | 4 | Die Lampe hängt über dem Pinselpunkt hinter dem Teich, nicht über deinem Weg: Nur dort wird eine Stufe trocken, und nur der Koi bringt dich hin. | 3 | 11 | koi, lampe, mehrfach, nass, pfuetze, pinsel |
-| 5 | Das letzte Stück: Dein Echo ist zuerst der Schirm über dem Fenster und am Ende der Boden darin. Dazwischen muss das Licht einmal hindurch. | 2 | 15 | faltboden, lampe, leiter, mehrfach, nass, pinsel_hoch, platte, saugen, spikes |
+| 5 | Das letzte Stück: Dein Echo ist zuerst der Schirm über dem Fenster und am Ende der Boden darin. Dazwischen muss das Licht einmal hindurch. | 2 | 15 | faltboden, lampe, leiter, mehrfach, nass, pinsel_hoch, platte, saugen, spikes, tuer |
 
 Tropfen: Raum 4 (kostet 1 Echo mehr).
 
