@@ -1,0 +1,17 @@
+# name: Wegwischen
+# type: normal
+w04_03_01 | Hol das Echo unter deinen Füßen zurück: Du fällst mit allem, was auf dem Strich liegt.
+# irrweg w04_03_01: Der Spieler zieht den Strich und läuft auf ihm nach rechts. Der Ausgang liegt unter dem Strich, und wer dort das Pinsel-Echo zurückholt, fällt in den Schacht, wo die Stufe fehlt. Wer gleich ohne Strich losgeht, fällt links in die Grube.
+# gedanke w04_03_01: Leg das zweite Echo auf den Strich über den Schacht und hol erst dann das Pinsel-Echo zurück. Strich weg: Echo und du fallen zusammen, unten ist das Echo deine Stufe.
+# strafe w04_03_01: Aus der linken Grube und aus dem Schacht ohne Stufe führt kein Weg zum Ausgang: Sackgasse.
+# art w04_03_01: stuetze
+w04_03_02 | Du stehst deinem eigenen Strich im Weg: Wisch ihn weg und zieh ihn neu, wenn du woanders stehst.
+# irrweg w04_03_02: Der Spieler wirft auf den Punkt neben sich und läuft auf die Brücke nach links los. Der Strich ist an ihm selbst geendet, kein Feld weit: Er tritt ins Wasser. Fehler mitten im Raum: nach T6,4 tötet L.
+# gedanke w04_03_02: Erst die Leiter links, damit du hinüber und oben am Rand stehen kannst. Von dort holst du das Echo zurück und wirfst es neu: Jetzt steht dir nichts im Weg, der Strich reicht bis an die Leiter.
+# strafe w04_03_02: Tod im Wasser. Wer rechts in die Grube springt, kommt nicht mehr heraus.
+# art w04_03_02: stoeren
+w04_03_03 | Ein kurzer Strich lässt ein Fenster: Stell erst ein Echo in seine Bahn.
+# irrweg w04_03_03: Der Spieler wirft durch die Lücke rechts hinunter, um den Teich zu füllen, wie gewohnt. Das Echo landet ganz rechts, wo niemand es braucht, und ist für immer gebunden. Wer den Strich ganz zieht, deckelt den Gang und sieht von oben nicht mehr hinunter.
+# gedanke w04_03_03: Wirf zuerst ein Echo ans Ende der Bahn: Der Strich endet davor und lässt rechts ein Fenster. Über den kurzen Strich gehst du hinüber, steigst durchs Fenster ab und füllst von unten genau die zwei Zellen vor dem Ausgang.
+# strafe w04_03_03: Das falsche Wasser ist für immer gefüllt: Sackgasse. Wer unten ins Wasser tritt, ertrinkt.
+# art w04_03_03: umdeutung

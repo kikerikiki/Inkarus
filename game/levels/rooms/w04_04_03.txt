@@ -1,0 +1,13 @@
+# name: Frische Tusche 3
+# par: 2
+# ink: 2
+# wet: on
+# note: pinsel_nass
+# trap: 4,2
+#########
+#.......#
+#.e....S#
+#.#....##
+#E#..####
+###~~####
+#########
