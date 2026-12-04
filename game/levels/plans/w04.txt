@@ -181,20 +181,23 @@
 #..####
 ##..###
 #######
--- Erst der Steg über die Grube, dann die Treppe im Licht: Neben der Treppe ist kein Platz zum Warten.
-! irrweg: Der Spieler wirft ein Echo in die Grube und steigt hinein. Die Grube ist drei Zellen tief: Mit einem Echo darin liegt der Rand drüben noch zwei Zellen über ihm, und er kommt nicht mehr heraus. Fehler nach dem ersten Wurf: nach T2,3 ist R unlösbar. Wer gleich ohne Echo nach rechts läuft, fällt ganz hinein.
-! gedanke: Zwei Echos machen die Grube flach, und du gehst hinüber. Das untere bleibt für immer dort, an das obere kommst du vom Rand drüben noch heran. Drüben wirfst du dein drittes Echo in den Lichtkegel, holst das obere aus der Grube zurück und setzt es obendrauf. Beide sind sofort trocken, sonst stündest du ohne Platz zum Warten davor.
-! strafe: In der Grube sitzt du fest: Sackgasse.
-! art: knappheit
-@ par 3 ink 3 wet trap m2,3
-#########
-##..l...#
-###..##.#
-#S...##E#
-##.#.####
-##.######
-##..#####
-#########
+-- Das Pinsel-Echo im Licht wirft Schatten in den Schacht: Erst die Stufe unten, dann die Brücke oben.
+! irrweg: Der Spieler wirft vom Start aus zuerst auf den Pinselpunkt im Licht, wie es ihn die Laterne gelehrt hat. Die Brücke steht sofort, doch das Echo wirft Schatten bis auf den Grund des Schachts: Unten bleibt die Stufe nass, neben ihr ist kein Platz zum Warten, und das Pinsel-Echo ist von dort zu weit weg. Fehler mitten im Raum: nach T5,5 ist R unlösbar.
+! gedanke: Spring hinunter, solange das Licht bis auf den Grund fällt: Die Stufe ist dort sofort trocken, und du steigst hinaus. Hol sie zurück, steig bis ans Ende der Treppe und wirf erst dann auf den Pinselpunkt: Die Brücke reicht bis vor deine Füße. Dein zweites Echo fällt im Licht auf das Pinsel-Echo und ist die letzte Stufe zum Ausgang.
+! strafe: Unten im Schatten sitzt du fest: Sackgasse.
+! art: stoeren
+@ par 2 ink 2 wet trap 5,5
+##########
+#####l####
+####E..###
+#####...##
+#..S.....#
+####.e...#
+####....##
+####...###
+####..####
+####..####
+##########
 -- Am Rand ist kein Platz zum Warten: Nur der Pinselpunkt im Licht zieht den Strich sofort.
 ! irrweg: Der Spieler wirft das Echo als Stufe ins Wasser vor sich, wie gewohnt. Es füllt eine Zelle von dreien und ist für immer gebunden.
 ! gedanke: Wirf auf den Pinselpunkt unter der Laterne: Er ist sofort trocken und zieht die Brücke bis zu dir. Drüben holst du das Echo zurück und wirfst es als Stufe an den Ausgang. Über das nasse Echo kannst du hinweggehen.
