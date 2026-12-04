@@ -5,10 +5,10 @@ w04_11_01 | Der Pinselpunkt liegt am Grund des Schachts: Wirf von oben. Wer zuer
 # gedanke w04_11_01: Die Leiter wächst aus dem Punkt nach oben, also muss das Echo vor dir unten sein: Wirf es vom Rand in den Schacht und spring hinterher. Die Leiter endet eine Stufe unter dem Sims: Das zweite Echo wirfst du von der Leiter aus als letzte Stufe hinauf.
 # strafe w04_11_01: Gefangen am Grund des Schachts.
 # art w04_11_01: richtung
-w04_11_02 | Im Schatten braucht die Tusche zwei Züge, unten im Schacht hast du die nicht: Nimm dir ein Echo mit hinunter und wirf es unter die Lampe.
-# irrweg w04_11_02: Der Spieler füllt die Spalte, geht über den Strich und lässt sich in den Schacht fallen. Unten hat er kein Echo mehr, und keins liegt in Reichweite: Fehler mitten im Raum, nach T6,1 T7,1 T7,1 L L L L ist L unlösbar. Wer gleich zu Beginn auf den Pinselpunkt zugeht, fällt in die Spalte und kommt nicht mehr heraus.
-# gedanke w04_11_02: Wirf zuerst auf den Pinselpunkt: Er trocknet im Schatten, während du die Spalte mit zwei Echos füllst, und zieht die Brücke über die Lücke. Über die nasse Tusche in der Spalte gehst du hinweg. Vom Pinsel-Echo aus holst du das obere Echo aus der Spalte zurück, bevor du springst. Unten am Schacht ist kein Platz zum Warten: Wirf es unter die Lampe, dort ist es sofort trocken, und du steigst zum Ausgang.
-# strafe w04_11_02: Ohne Echo am Grund des Schachts: Sackgasse. In der leeren Spalte ebenso. Ein Echo in der Lücke vor dem Pfeiler versinkt im Wasser.
+w04_11_02 | Zwei Pinselpunkte ziehen dieselbe Brücke: Nimm den drüben. Nur dort, wo du ankommst, holst du dein Echo zurück.
+# irrweg w04_11_02: Der Spieler wirft sein Echo auf den Pinselpunkt vor seinen Füßen und geht über die Brücke. Drüben fällt er hinunter, und das Echo liegt außer Reichweite: Für die Treppe zum Ausgang fehlt ihm eine Stufe. Fehler mitten im Raum: nach T2,2 R R R ist R unlösbar. Wer gleich ein Echo in die Lücke wirft, verliert es im Wasser.
+# gedanke w04_11_02: Der Punkt auf der anderen Seite zieht die Brücke von drüben her. Tritt an die Kante und wirf auf ihn: Wo die Brücke endet, liegt dein Echo neben dir. Von der Brücke aus wirfst du eine Stufe hinunter und landest auf ihr, dann holst du das Brücken-Echo zurück. Die Treppe zum Ausgang braucht alle drei.
+# strafe w04_11_02: Unten fehlt das dritte Echo: Sackgasse. Ein Echo im Wasser ist für immer gebunden, und wer von der Kante fällt, ertrinkt.
 # art w04_11_02: knappheit
 w04_11_03 | Ruhe vor dem Ende: Hier kann dich nichts töten. Der Pinselpunkt hält dein erstes Echo fest, und der Bambus wächst neben deiner Treppe mit.
 # irrweg w04_11_03: Der Spieler weckt den Bambus und geht dann ein Stück zur Seite, um in Ruhe zu überlegen. Der Bambus wächst ohne ihn weiter, über die Höhe der Echo-Treppe hinaus. Mitten im Raum: nach R L T4,5 ist L unlösbar.

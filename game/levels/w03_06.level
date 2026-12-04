@@ -5,11 +5,11 @@ w03_06_01 | Auch dein Echo fliegt: Schick es über den Frosch auf die Platte, di
 # gedanke w03_06_01: Wirf dein Echo auf den Frosch und bleib hier. Es fliegt weiter, als du werfen kannst, hält drüben die Tür auf, und der Weg hinaus liegt hinter dir.
 # strafe w03_06_01: Aus dem Schacht führt kein Weg zurück: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
 # art w03_06_01: umdeutung
-w03_06_02 | Schick deine Echos voraus: Wo du landen wirst, muss vorher Boden sein.
-# irrweg w03_06_02: Der Spieler tritt auf den Frosch, der einzige Weg über die Mauer. Er fliegt um die Ecke in einen Schacht, den er von drüben nicht sehen konnte, drei Felder tief und ein Feld breit.
-# gedanke w03_06_02: Was du auf den Frosch wirfst, landet genau da, wo du landen würdest. Zwei Echos füllen den Schacht, bevor du selbst fliegst; eines davon holst du vom Rand wieder herauf.
-# strafe w03_06_02: Im Schacht kann niemand eine Stufe unter sich stellen: Sackgasse, auch wenn nur ein Echo vorausgeflogen ist. Wer in die offene Pfütze tritt, stirbt.
-# art w03_06_02: reihenfolge
+w03_06_02 | Auch der Block fliegt: Schieb ihn über den Frosch auf die Platte. Dein Echo brauchst du als Stufe, zweimal.
+# irrweg w03_06_02: Der Spieler macht, was er eben gelernt hat, und wirft sein Echo auf den Frosch. Es fliegt auf die Platte, und der Faltboden wird fest, aber das Echo kommt von dort nicht mehr zurück: Für die Stufe auf das Sims fehlt die Tinte.
+# gedanke w03_06_02: Den Weitwurf erledigt der Block. Wirf dein Echo unter den Faltboden, steig über es auf das Sims und hol es zurück, solange der Faltboden noch offen ist. Dann schieb den Block vom Sims: Er fällt auf den Frosch und fliegt auf die Platte. Auf dem festen Faltboden ist dein Echo die letzte Stufe zum Ausgang.
+# strafe w03_06_02: Ohne Echo kommst du nicht auf das Sims: Sackgasse. Wer den Block schiebt, bevor er seine Stufe zurückgeholt hat, sperrt sie unter dem Faltboden ein. Wer selbst auf den Frosch tritt, fliegt in die Nische zur Platte und kommt nicht mehr heraus; in den Dornen endet jeder Sturz tödlich.
+# art w03_06_02: knappheit
 w03_06_03 | Zwei Frösche, zweimal derselbe Bogen: Das erste Echo zähmt den zweiten Frosch, das zweite den ersten.
 # irrweg w03_06_03: Der Spieler geht nach rechts zur Platte, um sie zu drücken oder sein Echo auf sie zu werfen. Der Frosch davor schleudert ihn über sie hinweg ans Ende des Gangs, und zurück führt kein Weg über die Dornen.
 # gedanke w03_06_03: Ein Frosch steht still, wenn sein Ziel besetzt ist. Das erste Echo springt über beide Frösche bis ans Ende und macht dir den rechten zur Stufe; das zweite bleibt auf dem linken liegen, weil du selbst an seinem Ziel stehst. Dann wandert das erste auf die Platte, und über das zweite gehst du hinaus.
