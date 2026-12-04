@@ -421,7 +421,7 @@ E.....####
 #...PUU.##
 ##..#^#..#
 ##########
-== w03_11 | Lampion | normal
+== w03_11 | Faltplan | normal
 -- Dein Echo reißt das Papier und fällt in die Schere: Hol es heraus, bevor sie zuschnappt, dann kommst du im ruhigen Takt hinunter.
 ! irrweg: Der Spieler wirft sein Echo gleich durch das Papier vor sich, um den Schacht zur Schere zu öffnen. Es landet im Schnapp-Takt in der Schere und wird zerschnitten; ohne dieses Echo fehlt dir hinter dem Frosch die Stufe.
 ! gedanke: Reiß zuerst das Papier unter dir auf, steig hinunter und schick ein Echo über den Frosch auf die andere Seite. Das zweite Echo fällt in die Schere, solange sie offen ist; hol es sofort zurück. Der Sog dreht den Takt, und du fällst in die offene Schere statt in die zuschnappende.
@@ -555,7 +555,7 @@ E.....####
 ###U...U#
 #......S#
 ####P..##
-#####U.^#
+#####U.##
 ##......#
 #####.#.#
 ####..#.#

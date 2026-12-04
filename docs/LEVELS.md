@@ -3,8 +3,8 @@
 Erzeugt von `tools/solver/make_levels_md.py` aus den Manifesten und den
 Solver-Kennzahlen. Nicht von Hand ändern. Pro Raum: Ideenzeile, `par`
 (Echos der Minimallösung), Länge der Minimallösung in Aktionen, Mechaniken.
-Stand: 32 Level, 100 Räume.
-Im Bau (unvollständig): Welt 3, 4.
+Stand: 42 Level, 132 Räume.
+Im Bau (unvollständig): Welt 4.
 
 ## Welt 1 — Notizbuch
 
@@ -280,17 +280,47 @@ Tropfen: Raum 3 (kostet 6 Aktionen mehr).
 
 ## Welt 3 — Origami
 
-3 Level, 9 Räume.
+13 Level, 41 Räume.
 
 ### w03_01 — Der erste Knick
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Gefaltetes ist Luft: Erst ein Echo auf der Platte faltet den Boden auf. | 1 | 8 | faltboden, platte |
-| 2 | Die Platte liegt auf dem Faltboden, den sie halten soll: Dein Echo fällt hindurch. Erst muss ein anderes ihn auffalten. | 2 | 9 | faltboden, mehrfach, pfuetze, platte, saugen, spikes |
+| 2 | Eine Platte auf ihrem eigenen Faltboden hält sich selbst: Dein Echo ist dort Gewicht und Stufe zugleich. | 1 | 8 | faltboden, platte, spikes |
 | 3 | Ein Echo, drei Aufgaben: Platte, Stufe, und von oben durch den offenen Faltboden zurück auf die Platte. | 1 | 16 | faltboden, pfuetze, platte, saugen |
 
 Tropfen: Raum 1 (kostet 1 Echo mehr).
+
+### w03_02 — Auf und zu
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Dieselbe Platte faltet den Boden auf und öffnet die Klappe, auf der du stehst: Geh erst von ihr herunter. | 2 | 9 | faltboden, mehrfach, pfuetze, platte, spikes |
+| 2 | Die Klappe soll zu bleiben: Falte die Brücke über die zweite Platte, statt das Loch zu füllen. | 2 | 9 | boulder, faltboden, mehrfach, pfuetze, platte |
+| 3 | Nimm dir den Boden selbst weg: Stell dich über die trockene Stelle und hol dein Echo zurück. | 2 | 9 | faltboden, mehrfach, pfuetze, platte, saugen |
+
+Tropfen: Raum 3 (kostet 2 Aktionen mehr).
+
+### w03_03 — Schiffchen
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Steig von der Seite aufs Schiff: Es trägt dich bis ans Ende des Wassers. | 1 | 4 | pfuetze, schiff |
+| 2 | Das Schiff liegt am falschen Ufer: Geh oben hin, es fährt dich unten zurück. | 2 | 8 | mehrfach, pfuetze, sand, schiff |
+| 3 | Eine geschlossene Tür über dem Wasser hält das Schiff auf: Öffne sie, bevor du hinuntersteigst. | 2 | 11 | mehrfach, pfuetze, platte, schiff |
+
+Tropfen: Raum 3 (kostet 2 Aktionen mehr).
+
+### w03_04 — Halbe Fahrt
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Mitten im Wasser aussteigen: Ein Echo im Wasser hält das Schiff unter der Leiter an. | 2 | 11 | leiter, mehrfach, pfuetze, schiff |
+| 2 | Von oben gelandet fährt das Schiff nicht: Füll das Wasser hinter dir, das ist dein Anlauf. | 3 | 10 | mehrfach, pfuetze, schiff |
+| 3 | Nimm die Stufe mit: Ein Echo auf dem Schiff fährt mit dir und hebt dich drüben auf die Kante. | 3 | 9 | mehrfach, pfuetze, platte, saugen, schiff |
+
+Tropfen: Raum 1 (kostet 1 Aktionen mehr).
 
 ### w03_05 — Faltfrosch
 
@@ -298,19 +328,91 @@ Tropfen: Raum 1 (kostet 1 Echo mehr).
 |---|---|---|---|---|
 | 1 | Was auf dem Frosch landet, fliegt: drei Felder weit, über die Grube hinweg. | 1 | 5 | frosch |
 | 2 | Der Frosch wirft dich über den Schacht hinaus: Komm von drüben zurück. Die Pfütze neben ihm geht dich nichts an. | 2 | 9 | frosch, mehrfach, pfuetze |
-| 3 | Ein Echo in seiner Flugbahn macht den Frosch zahm: Dann ist er nur eine Stufe. | 1 | 7 | frosch, spikes |
+| 3 | Der Frosch ist zahm, solange dein Echo an seinem Ziel steht: Hin zu Fuß, zurück im Flug. | 2 | 9 | faltboden, frosch, mehrfach, pfuetze, platte, saugen |
 
 Tropfen: Raum 1 (kostet 4 Aktionen mehr).
+
+### w03_06 — Weitwurf
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Auch dein Echo fliegt: Schick es über den Frosch auf die Platte, die du nicht erreichst. | 2 | 6 | frosch, mehrfach, pfuetze, platte |
+| 2 | Schick deine Echos voraus: Wo du landen wirst, muss vorher Boden sein. | 3 | 10 | frosch, mehrfach, pfuetze, saugen |
+| 3 | Zwei Frösche, zweimal derselbe Bogen: Das erste Echo zähmt den zweiten Frosch, das zweite den ersten. | 2 | 10 | faltboden, frosch, mehrfach, platte, saugen, spikes |
+
+Tropfen: Raum 1 (kostet 8 Aktionen mehr). Geheimer Ausgang: Raum 3.
+
+### w03_07 — Seidenpapier
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Seidenpapier trägt dich, aber kein Echo: Stell deine Stufe auf festen Boden. | 1 | 8 | papier |
+| 2 | Zerreiß das Papier neben dem Ausgang: Zwei Echos füllen den Schacht, bis du auf Höhe der Tür landest. | 2 | 10 | mehrfach, papier, saugen, spikes |
+| 3 | Erst das Echo über den Frosch: Es zerreißt das Papier und füllt das Wasser darunter, dann fliegst du hinterher. | 1 | 7 | frosch, papier, pfuetze |
+
+Tropfen: Raum 3 (kostet 4 Aktionen mehr).
+
+### w03_08 — Schnipp
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Zu Fuß kommst du im falschen Takt an der Schere an: Ein Wurf dreht den Takt. | 1 | 10 | lichtfalle, saugen |
+| 2 | Die Grube mit der Schere füllt kein Echo: Geh oben herum, über ein Echo unter dem offenen Faltboden. | 2 | 10 | faltboden, lichtfalle, mehrfach, platte, spikes |
+| 3 | Das Schiff fährt dich in die Schere: Stell vorher den Takt, dann leg dein Echo als Fracht darauf. | 2 | 9 | lichtfalle, mehrfach, pfuetze, schiff |
+
+Tropfen: Raum 3 (kostet 16 Aktionen mehr).
+
+### w03_09 — Gegenwind
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Der Frosch ist windfest, dein Wurf nicht: Den linken Frosch nutzt du, den rechten zähmt ein Echo, das der Wind in seinen Bogen legt. | 2 | 9 | frosch, mehrfach, saugen, spikes, wind |
+| 2 | Ziel auf die Dornen: Der Fächer trägt dein Echo über sie hinweg auf den Absatz. | 2 | 13 | lichtfalle, mehrfach, papier, saugen, spikes, wind |
+| 3 | Die Platte liegt unter einer Decke, die kein Wurf durchdringt: Der Wind trägt dein Echo hin, und der Faltboden trägt dich über die Dornen. | 2 | 9 | faltboden, mehrfach, platte, spikes, wind |
+
+Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 
 ### w03_10 — Fähre
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Steig von der Seite aufs Schiff: Es trägt dich bis ans Ende des Wassers. | 1 | 4 | pfuetze, schiff |
+| 1 | Die Platte liegt am anderen Ufer unter Seidenpapier: Das Papier trägt dich, drücken kann sie nur ein Echo, das hindurchfällt. | 2 | 9 | faltboden, mehrfach, papier, pfuetze, platte, schiff, spikes |
 | 2 | Das Schiff soll liegen bleiben: Der Frosch setzt dich von oben darauf, dann fährt es nicht. | 1 | 10 | faltboden, frosch, leiter, pfuetze, platte, schiff |
 | 3 | Füll das Wasser nicht: Der Faltboden hält das Schiff an, und dasselbe Echo trägt dich oben. | 2 | 9 | faltboden, leiter, mehrfach, pfuetze, platte, schiff |
 
 Tropfen: Raum 2 (kostet 5 Aktionen mehr).
+
+### w03_11 — Faltplan
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Dein Echo reißt das Papier und fällt in die Schere: Hol es heraus, bevor sie zuschnappt, dann kommst du im ruhigen Takt hinunter. | 2 | 13 | frosch, lichtfalle, mehrfach, papier, saugen, spikes |
+| 2 | Zwei Platten, zwei Böden, ein Schiff: Das erste Echo opferst du dem Wasser, damit du überhaupt zum Schiff kommst. | 3 | 12 | faltboden, mehrfach, pfuetze, platte, schiff |
+| 3 | Stell dich in den Bogen des Froschs: Dann bleibt dein Echo liegen und wird die Stufe zum Ausgang. | 2 | 12 | faltboden, frosch, mehrfach, platte, saugen, spikes |
+
+Tropfen: Raum 2 (kostet 4 Aktionen mehr).
+
+### w03_12 — Tausend Kraniche (Abschlusslevel)
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Die Platte unter deinen Füßen öffnet die Tür: Dein Echo fällt hindurch auf die zweite Platte und hält den Boden unter dem Ausgang. | 2 | 8 | faltboden, mehrfach, platte |
+| 2 | Die Fähre kostet dich einen Schritt: Ein Wurf, und du kommst im offenen Takt durch die Schere. | 2 | 13 | faltboden, lichtfalle, mehrfach, pfuetze, platte, saugen, schiff |
+| 3 | Erst fliegt dein Echo, dann du: Zweimal trägt dich der Frosch, und unten wartet die Schere auf deinen Takt. | 2 | 15 | frosch, lichtfalle, mehrfach, saugen |
+| 4 | Drei Echos sind deine Treppe, doch nach unten führt nur das Papier: Eines holst du zurück und reißt es damit auf. | 3 | 12 | mehrfach, papier, saugen |
+| 5 | Alle vier Falten auf einmal: Ein Wurf dreht den Takt der Schere, die Fähre trägt dich, ein Echo hält den Boden, und der Frosch wirft dich über die Wand. | 2 | 14 | faltboden, frosch, lichtfalle, mehrfach, pfuetze, platte, saugen, schiff |
+
+Tropfen: Raum 4 (kostet 1 Aktionen mehr).
+
+### w03_13 — Verkehrt gefaltet (Bonuslevel)
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Hier ist die Platte der Schlüssel zum Loch: Steig in den offenen Boden und hol dein Echo zurück, dann schließt er sich unter dir. | 2 | 13 | falt_verkehrt, faltboden, mehrfach, platte, saugen |
+| 2 | Ein Echo auf der Platte öffnet dir das Loch nach unten; hol es zurück, bevor du zur Fähre gehst, sonst fehlt drüben der Boden. | 2 | 14 | falt_verkehrt, faltboden, mehrfach, pfuetze, platte, saugen, schiff, spikes |
+| 3 | Zwei Echos fliegen voraus und bauen dir drüben die Landung; dann fliegst du, gehst im offenen Takt durch die Schere und trittst auf die Platte, die dir den Boden öffnet. | 2 | 8 | falt_verkehrt, faltboden, frosch, lichtfalle, mehrfach, platte, saugen, spikes |
+
+Tropfen: Raum 2 (kostet 4 Aktionen mehr).
 
 ## Welt 4 — Tuschebild
 
@@ -342,6 +444,6 @@ Tropfen: Raum 2 (kostet 4 Aktionen mehr).
 |---|---|---|---|---|
 | 1 | Solange du auf dem Spross stehst, schläft er: Zieh den Strich über deinen Kopf, bevor du gehst. Er ist Deckel und Brücke zugleich. | 2 | 16 | bambus, leiter, mehrfach, pinsel |
 | 2 | Der Strich endet vor dem Koi: Wirf erst, wenn er drüben ist. Dann bleibt ihm kein Wasser mehr, und er steht still als Sockel. | 2 | 10 | koi, mehrfach, pfuetze, pinsel |
-| 3 | Stufe aus Bambus, Leiter aus Tusche: Der Bambus hebt dich nur, solange du ihn noch erreichst. | 1 | 10 | bambus, pinsel_hoch |
+| 3 | Stufe aus Bambus, Leiter aus Tusche: Der Bambus hebt dich nur, solange du ihn noch erreichst. | 1 | 12 | bambus, pinsel_hoch |
 
 Tropfen: Raum 3 (kostet 4 Aktionen mehr).

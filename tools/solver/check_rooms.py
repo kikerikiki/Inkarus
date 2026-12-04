@@ -154,7 +154,9 @@ def can_die(text: str, rid: str) -> bool:
     return False
 # Mechaniken, die nur zusammen mit einer anderen etwas tun.
 G2_REQUIRES = {"lampe": {"nass"}, "faltboden": {"platte"},
-               "schiff": {"pfuetze"}, "koi": {"pfuetze"}}
+               "schiff": {"pfuetze"}, "koi": {"pfuetze"},
+               # Lauf B: die Umkehrung gibt es nur mit Faltboden und Platte
+               "falt_verkehrt": {"faltboden", "platte"}}
 # Irrweg-Arten (Runde 6, Phase 4, Regel A). Neue Arten hier eintragen.
 ARTEN = {
     "reihenfolge": "Zwei Dinge sind zu tun, und nur eine Reihenfolge geht",

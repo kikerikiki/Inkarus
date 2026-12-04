@@ -1,4 +1,4 @@
-# name: Lampion 2
+# name: Faltplan 2
 # par: 3
 # ink: 3
 # trap: m2,2
