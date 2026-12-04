@@ -205,19 +205,6 @@ E.....####
 ##b~######
 ##########
 == w03_09 | Gegenwind | normal
--- Der Fächer trägt jedes Echo ein Feld weiter: Ziel zweimal auf die vordere Grube.
-! irrweg: Der Spieler geht sofort los zum Ausgang und tritt in die Schere direkt neben ihm. Er kommt im Schnapp-Takt an und wird zerschnitten.
-! gedanke: Erst ein Wurf, dann der Schritt: Der Wurf dreht den Takt. Der Wind trägt jedes Echo ein Feld weiter, also zielst du beide Male auf die vordere Grube. Das erste landet in der hinteren und ist der Boden, das zweite landet darauf und ist die Stufe zum Ausgang.
-! strafe: Tod in der Schere. Wer vor dem Wurf losgeht, kann den Takt nicht mehr drehen, ohne sein einziges freies Echo zu verschenken.
-! art: zeit
-@ par 2 ink 2 wind 1 trap m3,4
-##########
-#........#
-#..##E..##
-##.^##...#
-#.SL....^#
-#####..###
-##########
 -- Der Frosch ist windfest, dein Wurf nicht: Den linken Frosch nutzt du, den rechten zähmt ein Echo, das der Wind in seinen Bogen legt.
 ! irrweg: Der Spieler steigt gleich hinunter in die Senke vor sich. Von unten kommt er an keinen der beiden Frösche mehr heran, die ihn weitertragen könnten.
 ! gedanke: Der linke Frosch wirft, was auf ihm landet, unbeirrt vom Wind drei Felder weit: erst dein zweites Echo, dann dich selbst. Der rechte Frosch würde dich zurückwerfen. Ein Echo, gegen den Wind über ihm gezielt, landet in seinem Bogen und macht ihn zur Stufe.
@@ -230,6 +217,21 @@ E.....####
 ##).#.(..#
 #.....#.E#
 ##########
+-- Ziel auf die Dornen: Der Fächer trägt dein Echo über sie hinweg auf den Absatz.
+! irrweg: Der Spieler wirft sein Echo in den Gang unter den Dornen, um dort eine Stufe zu haben. Der Wind trägt es ein Feld weiter auf das Seidenpapier; es reißt und fällt in die Kammer darunter.
+! gedanke: Der Wind trägt jedes Echo ein Feld nach rechts. Ziel auf die Dornen, und das Echo landet dahinter auf dem Absatz: deine Stufe aus dem Gang. Derselbe Wurf dreht den Takt, so fällst du offen in die Schere. Oben ziel noch einmal auf die Dornen; das andere Echo wird die Stufe im Schacht rechts.
+! strafe: Das Echo in der Kammer ist verloren: Sackgasse. Wer gleich losgeht, fällt im Schnapp-Takt in die Schere und stirbt.
+! art: gefahr_als_werkzeug
+@ par 2 ink 2 wind 1 trap 3,4
+########
+##E....#
+#####..#
+#S.^^..#
+##L..#.#
+####p###
+##....##
+#.###.##
+########
 -- Die Platte liegt unter einer Decke, die kein Wurf durchdringt: Der Wind trägt dein Echo hin, und der Faltboden trägt dich über die Dornen.
 ! irrweg: Der Spieler zielt von unten in die Mulde vor der Platte, um sie von dort zu erreichen. Das Echo bleibt in der Mulde liegen, unerreichbar, und für Platte und Stufe fehlt ihm eines.
 ! gedanke: Steig hinauf über die Decke. Von oben siehst du die Platte nicht, aber der Wind treibt jedes Echo ein Feld nach links: Ziel rechts neben die Platte, und das Echo fällt genau auf sie. Jetzt ist der Faltboden über den Dornen fest. Das zweite Echo wird die Stufe in der Senke vor dem Ausgang.
