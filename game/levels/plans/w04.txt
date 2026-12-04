@@ -134,10 +134,11 @@
 ! art: zeit
 @ par 1 ink 1 note koi
 ##########
-###....###
-##......E#
+#S..######
+###.######
+#.......E#
 #.......##
-#S......##
+#.......##
 ####~C~###
 ##########
 -- Der Koi schwimmt unter der Tür durch, du nicht: Dein Echo hält sie auf, und du holst es zurück, während du in der Tür steckst.
