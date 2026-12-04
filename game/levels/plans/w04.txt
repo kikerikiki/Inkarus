@@ -299,7 +299,7 @@
 ! gedanke: Der Bambus wächst nur, wenn keiner auf ihm steht. Stell dir ein Echo daneben, tritt hinüber und lass ihn wachsen. Dann steigst du wieder auf ihn und von dort auf den Sims.
 ! strafe: Nichts passiert: Der Spross bleibt klein, bis du absteigst.
 ! art: zeit
-@ par 1 ink 1 note bambus
+@ par 1 ink 1 note bambus_schlaf,bambus
 ##########
 #E.......#
 ####.....#

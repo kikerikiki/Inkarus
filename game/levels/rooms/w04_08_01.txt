@@ -1,7 +1,7 @@
 # name: Bambus 1
 # par: 1
 # ink: 1
-# note: bambus
+# note: bambus_schlaf,bambus
 ##########
 #E.......#
 ####.....#

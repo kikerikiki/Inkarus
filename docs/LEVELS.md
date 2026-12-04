@@ -336,7 +336,7 @@ Tropfen: Raum 1 (kostet 4 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Auch dein Echo fliegt: Schick es über den Frosch auf die Platte, die du nicht erreichst. | 2 | 6 | frosch, mehrfach, pfuetze, platte, tuer |
-| 2 | Schick deine Echos voraus: Wo du landen wirst, muss vorher Boden sein. | 3 | 10 | frosch, mehrfach, pfuetze, saugen |
+| 2 | Auch der Block fliegt: Schieb ihn über den Frosch auf die Platte. Dein Echo brauchst du als Stufe, zweimal. | 1 | 12 | block, faltboden, frosch, platte, saugen, spikes |
 | 3 | Zwei Frösche, zweimal derselbe Bogen: Das erste Echo zähmt den zweiten Frosch, das zweite den ersten. | 2 | 10 | faltboden, frosch, mehrfach, platte, saugen, spikes |
 
 Tropfen: Raum 1 (kostet 8 Aktionen mehr). Geheimer Ausgang: Raum 3.
@@ -482,8 +482,8 @@ Tropfen: Raum 2 (kostet 4 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Ein Echo füllt keinen Teich, und vom Ufer reicht kein Wurf bis zum Pinselpunkt: Lauf auf dem Koi mit und wirf von seinem Rücken. | 1 | 11 | koi, pfuetze, pinsel_hoch |
-| 2 | Dein Echo fährt auf dem Koi gegen die Wand: Sie streift es ab, und es füllt den Teich dort, wo du die nächste Stufe brauchst. | 2 | 11 | koi, mehrfach, pfuetze, pinsel, saugen |
-| 3 | Der Strich ist dein Boden über dem Teich und hält den Koi im Takt: Hol ihn zurück, wenn der Koi unter dir ist, dann fällst du auf seinen Rücken. | 2 | 14 | koi, mehrfach, pfuetze, pinsel, saugen |
+| 2 | Hol den Pinselpunkt zurück, während dein Echo auf dem Strich liegt und du obendrauf: Ihr fallt zusammen auf den Koi. | 2 | 9 | koi, mehrfach, pfuetze, pinsel, saugen, spikes |
+| 3 | Diesmal fährt nur dein Echo: Der Koi trägt es durch den Tunnel zum Pinselpunkt, und sein Strich ist deine Brücke. | 2 | 11 | koi, mehrfach, pfuetze, pinsel |
 
 Tropfen: Raum 2 (kostet 1 Echo mehr). Geheimer Ausgang: Raum 2.
 
@@ -492,7 +492,7 @@ Tropfen: Raum 2 (kostet 1 Echo mehr). Geheimer Ausgang: Raum 2.
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Neben dir wacht der Bambus auf, unter dir hält er still: Steig ab, damit er wächst, und im richtigen Moment wieder auf. | 1 | 10 | bambus |
-| 2 | Der Bambus wächst nur, wenn keiner auf ihm steht: Bau dir daneben einen Turm aus Echos, warte drüben, bis er hoch genug ist, und nimm dir dann ein Echo aus dem Turm für die letzte Stufe. | 2 | 14 | bambus, mehrfach, saugen |
+| 2 | Der Spross im Gang wächst zu, sobald du ihn verlässt: Was du davor liegen lässt, bekommst du nicht mehr zurück. | 2 | 13 | bambus, mehrfach, pinsel, saugen, spikes |
 | 3 | Den Deckel brauchst du später: Erst trägt dein Echo dich über den Schacht, dann holst du es zurück, und der Bambus wächst darunter als Säule herauf. | 2 | 12 | bambus, mehrfach, saugen |
 
 Tropfen: Raum 1 (kostet 2 Aktionen mehr).
@@ -522,7 +522,7 @@ Tropfen: Raum 1 (kostet 1 Echo mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Der Pinselpunkt liegt am Grund des Schachts: Wirf von oben. Wer zuerst hinunterspringt, steht selbst auf dem Punkt. | 2 | 7 | mehrfach, pinsel_hoch |
-| 2 | Im Schatten braucht die Tusche zwei Züge, unten im Schacht hast du die nicht: Nimm dir ein Echo mit hinunter und wirf es unter die Lampe. | 3 | 12 | lampe, mehrfach, nass, pfuetze, pinsel, saugen |
+| 2 | Zwei Pinselpunkte ziehen dieselbe Brücke: Nimm den drüben. Nur dort, wo du ankommst, holst du dein Echo zurück. | 3 | 12 | mehrfach, pfuetze, pinsel, saugen |
 | 3 | Ruhe vor dem Ende: Hier kann dich nichts töten. Der Pinselpunkt hält dein erstes Echo fest, und der Bambus wächst neben deiner Treppe mit. | 2 | 9 | bambus, mehrfach, pinsel |
 
 Tropfen: Raum 1 (kostet 4 Aktionen mehr).
@@ -531,11 +531,11 @@ Tropfen: Raum 1 (kostet 4 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Die Leiter aus Tusche ist dein Wartezimmer: Steig hinauf, bis der Koi unter dir ist, und lass sie los. | 2 | 11 | koi, mehrfach, pfuetze, pinsel_hoch, saugen |
-| 2 | Die Presse ist die Decke für den Bambus: Er wächst bis knapp unter sie und keine Zelle höher. Die zweite Stufe baust du dir, indem du den Block unter deinem Echo wegschiebst. | 2 | 16 | bambus, block, mehrfach, nass, presse, saugen |
-| 3 | Ewig nass trägt nur, was bündig liegt: Füll den Schacht bis zum Rand, dann gehst du über deine Echos. Der Block ist die einzige Stufe, die es gibt. | 3 | 11 | block, mehrfach, nass, saugen |
+| 1 | Am Fuß der Leiter kannst du nicht warten: Wirf das Echo auf den Pinselpunkt, bevor du auf den Koi steigst. Die Überfahrt ist die Zeit, in der es trocknet. | 2 | 15 | koi, mehrfach, nass, pfuetze, pinsel_hoch |
+| 2 | Die Presse ist die Decke für den Bambus: Er wächst bis knapp unter sie und keine Zelle höher. Die zweite Stufe baust du dir, indem du den Block unter deinem Echo wegschiebst. Die Nische hinter dem Spross schluckt den Block, wenn du ihn zu weit schiebst. | 2 | 16 | bambus, block, mehrfach, nass, presse, saugen |
+| 3 | Unter der Lampe trocknet der Pinselpunkt sofort, und seine Brücke ist zugleich ein Deckel über dem Graben: Wirf erst, wenn du oben bist. | 2 | 16 | lampe, mehrfach, nass, pinsel, saugen |
 | 4 | Die Lampe hängt über dem Pinselpunkt hinter dem Teich, nicht über deinem Weg: Nur dort wird eine Stufe trocken, und nur der Koi bringt dich hin. | 3 | 11 | koi, lampe, mehrfach, nass, pfuetze, pinsel |
-| 5 | Das letzte Stück: Dein Echo ist zuerst der Schirm über dem Fenster und am Ende der Boden darin. Dazwischen muss das Licht einmal hindurch. | 2 | 15 | faltboden, lampe, leiter, mehrfach, nass, pinsel_hoch, platte, saugen, spikes, tuer |
+| 5 | Das letzte Stück: Dein Echo ist zuerst der Schirm unter der Lampe und am Ende die Brücke vor dem Ausgang. Zwei Echos liegen in der Mulde, und nur das untere darf das Licht sehen. | 3 | 16 | lampe, leiter, mehrfach, nass, pinsel_hoch, platte, saugen, spikes, tuer |
 
 Tropfen: Raum 4 (kostet 1 Echo mehr).
 
@@ -543,7 +543,7 @@ Tropfen: Raum 4 (kostet 1 Echo mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Hier ist die Falte umgekehrt: Solange die Platte frei ist, trägt der Boden. Geh zuerst hinüber, dann leg dein Echo auf die Platte, und der Boden vor dem Ausgang klappt weg. | 1 | 4 | falt_verkehrt, faltboden, platte |
+| 1 | Hier ist die Falte umgekehrt: Was auf der Platte liegt, öffnet den Boden. Deine Stufe an der Wand liegt auf der Platte, also geh vorher vom Faltboden herunter. | 1 | 6 | falt_verkehrt, faltboden, platte |
 | 2 | Die Platte öffnet ein Loch im Boden, und durch das Loch wächst der Bambus zu dir herauf. Wecken musst du ihn von oben. | 2 | 12 | bambus, falt_verkehrt, faltboden, mehrfach, platte, saugen |
 | 3 | Auf der Platte klappt der Boden vor dir weg: Füll das Loch mit zwei Echos und geh drüber. Danach baust du aus denselben Echos die Stufe zum Ausgang. | 2 | 15 | falt_verkehrt, faltboden, mehrfach, nass, platte, saugen |
 
