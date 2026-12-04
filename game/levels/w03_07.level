@@ -1,0 +1,17 @@
+# name: Seidenpapier
+# type: normal
+w03_07_01 | Seidenpapier trägt dich, aber kein Echo: Stell deine Stufe auf festen Boden.
+# irrweg w03_07_01: Der Spieler wirft sein Echo gleich vor sich auf das Papier, um die Stufe bereitzuhaben. Das Papier reißt, das Echo fällt in die Grube und lässt ein Loch zurück.
+# gedanke w03_07_01: Seidenpapier trägt dich, aber kein Echo. Lauf über das Papier bis auf den festen Boden und stell die Stufe dort unter die Kante.
+# strafe w03_07_01: Wer über das Loch weitergeht, fällt in die Grube; aus ihr führt kein Weg heraus: Sackgasse.
+# art w03_07_01: umdeutung
+w03_07_02 | Zerreiß das Papier neben dem Ausgang: Zwei Echos füllen den Schacht, bis du auf Höhe der Tür landest.
+# irrweg w03_07_02: Der Ausgang liegt zwei Felder entfernt, nur eine Dornengrube dazwischen: Der Spieler wirft sein Echo in die Lücke, um sie zu überbrücken. Die Dornen fressen es, und ein Echo allein füllt den Schacht nicht.
+# gedanke w03_07_02: Der Weg zum Ausgang führt von oben durch den Schacht dahinter. Ein Echo zerreißt das Papier und fällt auf den Grund, ein zweites legt sich darauf; dann landest du auf Höhe der Tür. Die Stufe, über die du hinaufgestiegen bist, holst du dafür zurück.
+# strafe w03_07_02: Das Echo in den Dornen ist verloren, wer hineintritt, stirbt. Mit nur einem Echo im Schacht fällst du am Ausgang vorbei in die Kammer darunter: Sackgasse.
+# art w03_07_02: knappheit
+w03_07_03 | Erst das Echo über den Frosch: Es zerreißt das Papier und füllt das Wasser darunter, dann fliegst du hinterher.
+# irrweg w03_07_03: Der Spieler läuft auf den Frosch, wie er es kennt, und fliegt auf das Seidenpapier. Es trägt ihn, aber von dort führt kein Weg weiter: Das Papier unter seinen Füßen kann kein Echo mehr zerreißen.
+# gedanke w03_07_03: Das Papier muss reißen, bevor du ankommst. Wirf dein Echo auf den Frosch: Es fliegt auf das Papier, reißt es und fällt bis in die Pfütze darunter. Dann fliegst du hinterher, fällst durch das Loch und landest auf der gefüllten Pfütze.
+# strafe w03_07_03: Auf dem Papier sitzt du fest: Sackgasse. Zurück über den Frosch geht es nicht, er wirft dich immer wieder hinüber.
+# art w03_07_03: reihenfolge

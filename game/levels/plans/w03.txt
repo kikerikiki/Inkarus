@@ -121,3 +121,86 @@ E.....####
 #.S..U..##
 #P#b~~~###
 ##########
+== w03_07 | Seidenpapier | normal
+-- Seidenpapier trägt dich, aber kein Echo: Stell deine Stufe auf festen Boden.
+! irrweg: Der Spieler wirft sein Echo gleich vor sich auf das Papier, um die Stufe bereitzuhaben. Das Papier reißt, das Echo fällt in die Grube und lässt ein Loch zurück.
+! gedanke: Seidenpapier trägt dich, aber kein Echo. Lauf über das Papier bis auf den festen Boden und stell die Stufe dort unter die Kante.
+! strafe: Wer über das Loch weitergeht, fällt in die Grube; aus ihr führt kein Weg heraus: Sackgasse.
+! art: umdeutung
+@ par 1 ink 1 note papier trap 3,3
+##########
+#.......E#
+#......###
+#S.....###
+##ppp#####
+##...#####
+##...#####
+##########
+-- Zerreiß das Papier neben dem Ausgang: Zwei Echos füllen den Schacht, bis du auf Höhe der Tür landest.
+! irrweg: Der Ausgang liegt zwei Felder entfernt, nur eine Dornengrube dazwischen: Der Spieler wirft sein Echo in die Lücke, um sie zu überbrücken. Die Dornen fressen es, und ein Echo allein füllt den Schacht nicht.
+! gedanke: Der Weg zum Ausgang führt von oben durch den Schacht dahinter. Ein Echo zerreißt das Papier und fällt auf den Grund, ein zweites legt sich darauf; dann landest du auf Höhe der Tür. Die Stufe, über die du hinaufgestiegen bist, holst du dafür zurück.
+! strafe: Das Echo in den Dornen ist verloren, wer hineintritt, stirbt. Mit nur einem Echo im Schacht fällst du am Ausgang vorbei in die Kammer darunter: Sackgasse.
+! art: knappheit
+@ par 2 ink 2 trap 4,3
+########
+##^^...#
+##..##p#
+#..S.E.#
+####^#.#
+######.#
+#####..#
+####..##
+########
+-- Erst das Echo über den Frosch: Es zerreißt das Papier und füllt das Wasser darunter, dann fliegst du hinterher.
+! irrweg: Der Spieler läuft auf den Frosch, wie er es kennt, und fliegt auf das Seidenpapier. Es trägt ihn, aber von dort führt kein Weg weiter: Das Papier unter seinen Füßen kann kein Echo mehr zerreißen.
+! gedanke: Das Papier muss reißen, bevor du ankommst. Wirf dein Echo auf den Frosch: Es fliegt auf das Papier, reißt es und fällt bis in die Pfütze darunter. Dann fliegst du hinterher, fällst durch das Loch und landest auf der gefüllten Pfütze.
+! strafe: Auf dem Papier sitzt du fest: Sackgasse. Zurück über den Frosch geht es nicht, er wirft dich immer wieder hinüber.
+! art: reihenfolge
+@ par 1 ink 1 trap m3,2
+##########
+#*....####
+#.S.##.###
+###)##p###
+######.###
+#E.....###
+######~###
+##########
+== w03_08 | Schnipp | normal
+-- Zu Fuß kommst du im falschen Takt an der Schere an: Ein Wurf dreht den Takt.
+! irrweg: Der Spieler geht geradeaus durch die offene Schere. Er kommt genau im Schnapp-Takt in ihr an und wird zerschnitten.
+! gedanke: Im Gang dreht jeder Schritt den Takt mit, und Warten gibt es nicht. Ein Wurf ist eine Aktion ohne Schritt: Danach kommst du offen an. Hinter der Schere holst du das Echo zurück, denn du brauchst es als Stufe zum Ausgang.
+! strafe: Tod in der Schere. Ein Echo, das in ihr liegt, wird zerschnitten.
+! art: zeit
+@ par 1 ink 1 note schere
+##########
+#####...E#
+#####...##
+#S..L...##
+##########
+-- Die Grube mit der Schere füllt kein Echo: Geh oben herum, über ein Echo unter dem offenen Faltboden.
+! irrweg: Der Spieler will die Grube vor sich füllen wie eine Pfütze und wirft ein Echo hinein. Die Schere zerschneidet es.
+! gedanke: Die Grube ist keine Brücke. Wirf das erste Echo durch den offenen Faltboden in die Mulde und steig darauf; das zweite legst du auf die Platte. Jetzt faltet sich der Boden unter dem Ausgang auf, und hinter dir der Boden, auf dem du oben hinübergehst.
+! strafe: Ein Echo in der Grube ist zerschnitten, das zweite reicht nicht für Stufe und Platte: Sackgasse. Wer in die Grube steigt, landet im Schnapp-Takt in der Schere und stirbt.
+! art: richtung
+@ par 2 ink 2 trap 4,4
+##########
+#.....#..#
+#..##....#
+##U^..#.##
+#..S.P#E##
+#.##L#.U##
+##########
+-- Das Schiff fährt dich in die Schere: Stell vorher den Takt, dann leg dein Echo als Fracht darauf.
+! irrweg: Der Spieler will die Schere am Ufer unschädlich machen und wirft ein Echo hinein. Sie zerschneidet es, und das eine Echo, das bleibt, kann nicht Fracht und Takt zugleich sein.
+! gedanke: Vom Absatz aus fällst du nur auf das Schiff, und dann fährt es nicht. Erst ein Echo auf dem Schiff macht deinen Schritt zur Fahrt. Die Fahrt endet in der Schere: Dreh vorher mit dem ersten Echo den Takt, dann kommst du offen an.
+! strafe: Wer ohne den gedrehten Takt fährt, landet im Schnapp-Takt in der Schere und stirbt. Ein zerschnittenes Echo ist verloren: Sackgasse. Wer vom Schiff ins Wasser tritt, stirbt.
+! art: reihenfolge
+@ par 2 ink 2 trap 3,4
+##########
+##...*.#.#
+#####...##
+##.......#
+#..L##..E#
+##S..#####
+##b~######
+##########

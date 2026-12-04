@@ -1,0 +1,17 @@
+# name: Schnipp
+# type: normal
+w03_08_01 | Zu Fuß kommst du im falschen Takt an der Schere an: Ein Wurf dreht den Takt.
+# irrweg w03_08_01: Der Spieler geht geradeaus durch die offene Schere. Er kommt genau im Schnapp-Takt in ihr an und wird zerschnitten.
+# gedanke w03_08_01: Im Gang dreht jeder Schritt den Takt mit, und Warten gibt es nicht. Ein Wurf ist eine Aktion ohne Schritt: Danach kommst du offen an. Hinter der Schere holst du das Echo zurück, denn du brauchst es als Stufe zum Ausgang.
+# strafe w03_08_01: Tod in der Schere. Ein Echo, das in ihr liegt, wird zerschnitten.
+# art w03_08_01: zeit
+w03_08_02 | Die Grube mit der Schere füllt kein Echo: Geh oben herum, über ein Echo unter dem offenen Faltboden.
+# irrweg w03_08_02: Der Spieler will die Grube vor sich füllen wie eine Pfütze und wirft ein Echo hinein. Die Schere zerschneidet es.
+# gedanke w03_08_02: Die Grube ist keine Brücke. Wirf das erste Echo durch den offenen Faltboden in die Mulde und steig darauf; das zweite legst du auf die Platte. Jetzt faltet sich der Boden unter dem Ausgang auf, und hinter dir der Boden, auf dem du oben hinübergehst.
+# strafe w03_08_02: Ein Echo in der Grube ist zerschnitten, das zweite reicht nicht für Stufe und Platte: Sackgasse. Wer in die Grube steigt, landet im Schnapp-Takt in der Schere und stirbt.
+# art w03_08_02: richtung
+w03_08_03 | Das Schiff fährt dich in die Schere: Stell vorher den Takt, dann leg dein Echo als Fracht darauf.
+# irrweg w03_08_03: Der Spieler will die Schere am Ufer unschädlich machen und wirft ein Echo hinein. Sie zerschneidet es, und das eine Echo, das bleibt, kann nicht Fracht und Takt zugleich sein.
+# gedanke w03_08_03: Vom Absatz aus fällst du nur auf das Schiff, und dann fährt es nicht. Erst ein Echo auf dem Schiff macht deinen Schritt zur Fahrt. Die Fahrt endet in der Schere: Dreh vorher mit dem ersten Echo den Takt, dann kommst du offen an.
+# strafe w03_08_03: Wer ohne den gedrehten Takt fährt, landet im Schnapp-Takt in der Schere und stirbt. Ein zerschnittenes Echo ist verloren: Sackgasse. Wer vom Schiff ins Wasser tritt, stirbt.
+# art w03_08_03: reihenfolge
