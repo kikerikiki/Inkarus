@@ -1,10 +1,10 @@
 # name: Die leere Seite
 # type: bonus
-w04_13_01 | Hier ist die Falte umgekehrt: Solange die Platte frei ist, trägt der Boden. Geh zuerst hinüber, dann leg dein Echo auf die Platte, und der Boden vor dem Ausgang klappt weg.
-# irrweg w04_13_01: Der Spieler wirft das Echo gleich vom Start auf die Platte, wie er es von der Falte kennt. Der Boden unter ihm klappt weg, und er fällt in eine Grube, aus der er nicht mehr herauskommt.
-# gedanke w04_13_01: Die Platte öffnet hier, statt zu schließen. Geh einen Schritt nach rechts, weg vom Faltboden, und wirf dann dein Echo auf die Platte. Drüben ist der Boden über dem Ausgang jetzt offen: Geh hin und lass dich fallen.
+w04_13_01 | Hier ist die Falte umgekehrt: Was auf der Platte liegt, öffnet den Boden. Deine Stufe an der Wand liegt auf der Platte, also geh vorher vom Faltboden herunter.
+# irrweg w04_13_01: Der Spieler wirft seine Stufe gleich vom Start an den Fuß der Wand, wie er es kennt. Dort liegt die Platte: Der Faltboden unter ihm klappt weg, und er fällt in eine Grube, aus der er nicht mehr herauskommt.
+# gedanke w04_13_01: Die Platte öffnet hier, statt zu schließen. Tritt einen Schritt nach rechts auf festen Boden und wirf erst dann: Das Echo ist Stufe und Gewicht zugleich. Über die Mauer gehst du zum Ausgang, und der Boden über ihm ist schon offen.
 # strafe w04_13_01: Sackgasse in der Grube unter dem Start.
-# art w04_13_01: sicherer_weg_falsch
+# art w04_13_01: umdeutung
 w04_13_02 | Die Platte öffnet ein Loch im Boden, und durch das Loch wächst der Bambus zu dir herauf. Wecken musst du ihn von oben.
 # irrweg w04_13_02: Der Spieler läuft vom Start nach links und fällt in den rechten Schacht, oder er steht auf der Platte und wartet, dass der Bambus von selbst kommt.
 # gedanke w04_13_02: Zuerst brauchst du einen Hocker im rechten Schacht, sonst kommst du nicht zur Platte. Auf der Platte klappt der Boden links weg. Leg ein Echo neben den Spross und eins auf seine Spitze, dann hol das obere zurück: Was die Spitze verlässt, weckt ihn, und er wächst dir durch das Loch entgegen.
