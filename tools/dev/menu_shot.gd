@@ -64,11 +64,10 @@ func _run() -> void:
 	lv.hud.hide_notes()
 	await snap("hud_voll")
 	# Tintenanzeige: gestellte Zustände derselben Reihe
-	var states := [[0, 4, 0], [1, 4, 1], [3, 4, 2], [4, 4, 3]]
+	var states := [[0, 4, 0, 0], [1, 4, 1, 1], [3, 4, 2, 1], [4, 4, 3, 0]]
 	for i in states.size():
 		var s: Array = states[i]
-		lv.hud.set_ink(s[0], s[1], s[2])
-		lv._inkbar.update_value(s[0], s[1], s[2])
+		lv.hud.set_ink(s[0], s[1], s[2], s[3])
 		if i == 1:
 			await create_timer(0.12).timeout
 			await snap("tinte_wurf")

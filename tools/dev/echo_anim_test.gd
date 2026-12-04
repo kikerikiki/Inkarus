@@ -707,7 +707,9 @@ func _check_stand() -> void:
 	var top := Vector2i(3, 1)
 	var ps: AnimatedSprite2D = scene.player_sprite
 	var rest: float = ps.position.y
-	var bar: float = scene._inkbar.position.y
+	check(scene.get("_inkbar") == null and scene.player_node.get_children().all(
+		func(c: Node) -> bool: return c.get("drops") == null),
+		"Stand: unter Inky hängt keine Tintenleiste mehr (Lauf C)")
 	check(scene.stand_drop() == 0.0, "Stand: am Boden kein Versatz")
 	await drag(me, echo)
 	await settle()
@@ -723,15 +725,14 @@ func _check_stand() -> void:
 	check(is_equal_approx(drop, echo_cls.head_drop()) and is_equal_approx(ps.position.y, rest + drop),
 		"Stand: genau der Versatz des Echo-Kopfs, am Sprite")
 	check(scene.player_node.position.is_equal_approx(scene.cell_pos(top)), "Stand: Inkys Node bleibt auf der Zellmitte")
-	check(scene._inkbar.position.y > bar + drop, "Stand: die Tintenreihe rückt mit, aus der Lücke aufs Echo")
 	# Wurfpunkt folgt der Zeichnung (watch_throw rechnet ihn am Sprite nach)
 	await watch_throw(top, Vector2i(5, 2), 1, "Wurf vom Echo")
 	check(is_equal_approx(scene.stand_drop(), drop), "Stand: nach dem Wurf unverändert")
 	# Absteigen, Undo, Undo
 	await tap(me)
 	await settle()
-	check(scene.state.player == me and scene.stand_drop() == 0.0 and is_equal_approx(ps.position.y, rest)
-		and is_equal_approx(scene._inkbar.position.y, bar), "Stand: abgestiegen, Versatz weg")
+	check(scene.state.player == me and scene.stand_drop() == 0.0 and is_equal_approx(ps.position.y, rest),
+		"Stand: abgestiegen, Versatz weg")
 	scene.undo()
 	await process_frame
 	check(scene.state.player == top and is_equal_approx(scene.stand_drop(), drop), "Stand: Undo zurück aufs Echo, Versatz sofort da")

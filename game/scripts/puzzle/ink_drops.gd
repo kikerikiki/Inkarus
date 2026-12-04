@@ -2,11 +2,13 @@ class_name InkDrops
 extends RefCounted
 
 ## Die Tintenanzeige: eine Reihe Tropfen, so viele wie das Budget, dahinter
-## Inky selbst als kleiner Helm. Zeichnet für ihren Besitzer (HUD-Reihe und
-## die kleine Reihe an Inkys Füßen), kennt keine Regeln.
+## Inky selbst als kleiner Helm. Zeichnet für die Kopfzeile des Raums (die
+## kleine Reihe an Inkys Füßen ist seit Lauf C weg), kennt keine Regeln.
 ##
 ##   voll             Tinte, die Inky noch hat
 ##   leerer Umriss    steckt in einem Echo, lässt sich zurückholen
+##   Umriss + blau    steckt in einem NASSEN Echo (Wasserfüllung, zwei
+##                    Spritzer darüber wie auf der Karte „Nasse Tinte“)
 ##   Umriss + Klecks  endgültig verbraucht (gefüllt, verloren, aufgesaugt)
 ##   Helm             das letzte Stück: Inky selbst
 ##
@@ -24,6 +26,7 @@ var _ci: CanvasItem
 var _spent := 0
 var _budget := -1
 var _bound := 0
+var _wet := 0                  # davon nass (die ersten _wet der gebundenen)
 var _flash := -1               # Platz, an dem der Klecks aufblitzt
 var _flash_t := 0.0
 var _pulse := 0.0
@@ -39,13 +42,15 @@ func attach(ci: CanvasItem) -> void:
 func deadly() -> bool:
 	return _spent >= _budget and _budget >= 0
 
-func set_ink(spent: int, budget: int, bound: int) -> void:
-	if spent == _spent and budget == _budget and bound == _bound:
+func set_ink(spent: int, budget: int, bound: int, wet: int = 0) -> void:
+	wet = clampi(wet, 0, bound)
+	if spent == _spent and budget == _budget and bound == _bound and wet == _wet:
 		return
 	var threw := budget == _budget and spent == _spent + 1 and spent <= budget
 	_spent = spent
 	_budget = budget
 	_bound = bound
+	_wet = wet
 	if threw:
 		_start_flash(budget - spent)
 	_update_pulse()
@@ -102,6 +107,8 @@ func draw(center: Vector2) -> void:
 		if i < have:
 			_tex(full, c, 1.0, 1.0)
 		else:
+			if i < have + _wet:
+				_wet_slot(c)
 			_tex(empty, c, 1.0, 1.0)
 			_tex(empty, c, 1.0, 1.0)   # zweimal: das Bild ist sehr blass
 			if i >= have + _bound:
@@ -110,6 +117,16 @@ func draw(center: Vector2) -> void:
 			_tex(blot, c, 0.9 + 0.8 * _flash_t, 1.0 - _flash_t)
 		x += STEP * k
 	_helmet(Vector2(x + 3.0 * k, center.y + 1.0 * k))
+
+## Ein nasses Echo: der Tropfen wasserblau gefüllt, darüber zwei Spritzer.
+func _wet_slot(c: Vector2) -> void:
+	PuzzleLevelScene.draw_drop(_ci, c + Vector2(0, 1.2 * k), 7.4 * k, Color(PuzzleLevelScene.COLOR_WATER, 0.9), true)
+	for side in [-1.0, 1.0]:
+		PuzzleLevelScene.draw_drop(_ci, c + Vector2(side * 5.0 * k, -11.5 * k + (1.5 * k if side > 0.0 else 0.0)),
+			1.7 * k, PuzzleLevelScene.COLOR_ACCENT, true)
+
+func wet() -> int:
+	return _wet
 
 ## Inky selbst als letztes Stück.
 func _helmet(c: Vector2) -> void:

@@ -223,6 +223,12 @@ func _case(view: Vector2) -> void:
 				"Erklärkarten liegen zwischen Kopfzeile und Knöpfen")
 		for c: Control in [hud.ink_row, hud.dots]:
 			inside(rect_of(c), str(c.name))
+		# Lauf C, Teil 2: Die Tinte steht nur oben in der Kopfzeile, keine
+		# Leiste mehr unter Inky.
+		check(lv.get("_inkbar") == null and lv.player_node.get_children().all(
+			func(n: Node) -> bool: return n.get("drops") == null), "Keine Tintenleiste unter Inky")
+		check(rect_of(hud.ink_row).end.y <= rect_of(hud.undo_button).position.y and rect_of(hud.ink_row).position.y
+			>= rect_of(hud.back_button).position.y - 0.5, "Die Tintenreihe steht oben in der Kopfzeile")
 		hud.card_box.visible = false
 		await screen("Level " + id, hud)
 		hud.card_box.visible = true

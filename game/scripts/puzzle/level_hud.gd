@@ -78,7 +78,7 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 	ink_row = InkRow.new()
 	ink_row.name = "InkRow"
 	ink_row.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	ink_row.offset_top = 190
+	ink_row.offset_top = 184
 	ink_row.offset_bottom = 232
 	ink_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(ink_row)
@@ -213,9 +213,11 @@ func clear_message() -> void:
 
 # ---------------------------------------------------------------- Erklärkarten
 
-func set_ink(spent: int, budget: int, bound: int) -> void:
+## Die einzige Tintenanzeige im Raum (seit Lauf C): frei, in Echos (davon
+## nass), verbraucht, Inky selbst.
+func set_ink(spent: int, budget: int, bound: int, wet: int = 0) -> void:
 	if ink_row != null:
-		ink_row.set_ink(spent, budget, bound)
+		ink_row.set_ink(spent, budget, bound, wet)
 		head_paper.budget = budget
 		head_paper.queue_redraw()
 
@@ -519,7 +521,7 @@ class HeadPaper:
 
 	func _draw() -> void:
 		var w := maxf(_width_of(hud.title), _width_of(hud.rules_label))
-		w = maxf(w, (float(budget) * InkDrops.STEP + 26.0) * 1.7)
+		w = maxf(w, (float(budget) * InkDrops.STEP + 26.0) * InkRow.SCALE)
 		w = maxf(w, float(hud.dots.room_count) * 30.0 + 40.0)
 		# zwischen die beiden runden Knöpfe
 		w = clampf(w + 56.0, 260.0, size.x - 236.0)
@@ -581,14 +583,16 @@ class RoomDots:
 			ObjectArt.draw(self, "fetzen", 0, Rect2(dp - Vector2(s, s) * 0.5, Vector2(s, s)),
 				ObjectArt.FULL, Color(1, 1, 1, 1.0 if drop_found else 0.32))
 
-## Tintenreihe im HUD: Tropfen, am Ende Inky selbst.
+## Tintenreihe im HUD: Tropfen, am Ende Inky selbst. Seit Lauf C die einzige
+## Tintenanzeige im Raum, darum etwas größer (2,0 statt 1,7).
 class InkRow:
 	extends Control
-	var drops := InkDrops.new(1.7)
+	const SCALE := 2.0
+	var drops := InkDrops.new(SCALE)
 	func _ready() -> void:
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		drops.attach(self)
-	func set_ink(spent: int, budget: int, bound: int) -> void:
-		drops.set_ink(spent, budget, bound)
+	func set_ink(spent: int, budget: int, bound: int, wet: int = 0) -> void:
+		drops.set_ink(spent, budget, bound, wet)
 	func _draw() -> void:
 		drops.draw(size * 0.5)

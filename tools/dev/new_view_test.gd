@@ -405,6 +405,8 @@ func _brush() -> void:
 	await touch(scene.cell_screen(v(3, 3)), false)
 	await settle()
 	check(scene.state.strokes.is_empty() and strokes_match(), "nasser Raum: nach dem Wurf noch kein Strich")
+	check(scene.hud.ink_row.drops.wet() == 1 and scene.wet_ink() == scene.state.wet.size(),
+		"Kopfzeile: ein Echo liegt und ist nass (Lauf C, Teil 2)")
 	await tap(v(1, 2))
 	await settle()
 	check(scene.state.strokes.is_empty() and strokes_match(), "nasser Raum: eine Aktion später noch keiner")
@@ -412,6 +414,7 @@ func _brush() -> void:
 	await settle()
 	check(scene.state.strokes.has(v(3, 3)) and (scene.state.strokes[v(3, 3)] as Array).size() == 3
 		and strokes_match(), "nasser Raum: beim Trocknen steht der Strich")
+	check(scene.hud.ink_row.drops.wet() == 0 and scene.bound_ink() == 1, "Kopfzeile: das Echo ist trocken, liegt noch")
 
 	await load_room("leiter", LADDER, 2, "", 4)
 	await throw_at(v(3, 4))
@@ -633,7 +636,7 @@ func _cards() -> void:
 	await load_room("karten1", SHIP, 2, "", 1)
 	check(notes.title("presse") == "Presse" and notes.title("nass") == "Nasse Tinte", "Welt 1: die alten Titel")
 	for id in ["faltboden", "schiff", "schiff_stopp", "frosch", "frosch_wurf", "schere", "pinsel",
-			"pinsel_hoch", "pinsel_weg", "pinsel_nass", "koi", "bambus"]:
+			"pinsel_hoch", "pinsel_weg", "pinsel_nass", "koi", "bambus", "bambus_schlaf"]:
 		check(notes.call("has", id), "Karte '%s' gibt es" % id)
 
 func _run() -> void:

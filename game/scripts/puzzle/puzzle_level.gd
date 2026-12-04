@@ -77,7 +77,6 @@ var run_secret := false
 var _busy := false
 var _transitioning := false
 var _facing := 1
-var _inkbar: MiniInkbar
 var _has_drop := false
 var _initial_key := ""
 # Undo (E3): Zustands-Schnappschüsse vor jeder Aktion, bis zum Raumanfang.
@@ -211,9 +210,6 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 	player_scale = player_sprite.scale
 	_sprite_rest = player_sprite.position
 	player_node.add_child(player_sprite)
-	_inkbar = MiniInkbar.new()
-	_inkbar.position = Vector2(0, INKBAR_Y)
-	player_node.add_child(_inkbar)
 	world.add_child(player_node)
 	(player_node as PlayerBody).scene = self
 	effects = Node2D.new()
@@ -819,12 +815,22 @@ func bound_ink() -> int:
 				n += 1
 	return mini(n, Ink.spent)
 
+## Davon nass: Echos, die noch nicht getrocknet sind (nur sie, nicht die
+## festgeklebten; reine Darstellung).
+func wet_ink() -> int:
+	if state == null:
+		return 0
+	var n := 0
+	for cell: Vector2i in state.wet:
+		if data.at(cell) != "t":
+			n += 1
+	return mini(n, bound_ink())
+
+## Lauf C, Teil 2: Die Kopfzeile ist die einzige Tintenanzeige im Raum.
 func _show_ink() -> void:
-	if state == null or _inkbar == null:
+	if state == null or hud == null:
 		return
-	var bound := bound_ink()
-	_inkbar.update_value(Ink.spent, Ink.budget, bound)
-	hud.set_ink(Ink.spent, Ink.budget, bound)
+	hud.set_ink(Ink.spent, Ink.budget, bound_ink(), wet_ink())
 
 ## Nur noch Inky selbst übrig: der nächste Wurf löst ihn auf.
 func last_piece() -> bool:
@@ -856,9 +862,9 @@ func is_final_room() -> bool:
 		and room_index == rooms.size() - 1)
 
 ## Vom Ink-Signal getrieben (Pillar: Budget am Player selbst — er wird blasser
-## und leicht schmaler, je mehr von ihm in der Welt steckt). Die Mini-Inkbar
-## unter dem Player liefert die exakte Restmenge; die Kopfzeile nennt nur das
-## Ziel. Alpha 1.0..0.35, nie darunter; Tween 0.15 s.
+## und leicht schmaler, je mehr von ihm in der Welt steckt). Die exakte
+## Restmenge zeigt die Tropfenreihe in der Kopfzeile (die kleine Leiste unter
+## Inky ist seit Lauf C weg). Alpha 1.0..0.35, nie darunter; Tween 0.15 s.
 func _on_ink_changed(spent: int, budget: int) -> void:
 	_show_ink()
 	_update_tremble()
@@ -878,7 +884,7 @@ func _set_squeeze(v: float) -> void:
 # ---------------------------------------------------------------- Stand auf Echo, Brocken, Block
 
 ## Ein Echo ist kleiner als seine Zelle (Brocken und Block auch). Damit Inky nicht darüber schwebt, wird
-## er auf ihm tiefer GEZEICHNET: Nur Sprite und Tintenreihe rücken, der Node
+## er auf ihm tiefer GEZEICHNET: Nur das Sprite rückt, der Node
 ## (Logik, Tipps, Kamera) bleibt auf der Zellmitte.
 ##
 ## Der Versatz hängt nur daran, wo Inky gerade gezeichnet ist. Steht er genau
@@ -886,10 +892,6 @@ func _set_squeeze(v: float) -> void:
 ## (Fall, Klettern), darf der Versatz um h/2 abweichen: So läuft jeder Übergang
 ## weich mit der Bewegung, und wer vom zerfließenden Echo fällt, sinkt nicht
 ## erst zurück. Zwischen zwei Spalten wird gemischt.
-const INKBAR_Y := PuzzleGrid.CELL_SIZE * 0.62
-## Auf dem Echo rückt die Tintenreihe doppelt so weit: auf seine Brust statt
-## vor sein Auge.
-const INKBAR_SINK := 2.0
 ## Ändert sich der Untergrund unter dem stehenden Inky (px/s).
 const SINK_RATE := 400.0
 
@@ -986,7 +988,7 @@ func follow_stand(delta: float = 0.0) -> void:
 func _snap_stand() -> void:
 	_set_sink(_sink_goal(0.0))
 
-## Versatz des Sprites beim Abrutschen; Node und Tintenreihe bleiben stehen.
+## Versatz des Sprites beim Abrutschen; der Node bleibt stehen.
 var _slip := Vector2.ZERO
 
 func set_slip(off: Vector2, tilt: float) -> void:
@@ -999,7 +1001,6 @@ func _set_sink(v: float) -> void:
 		return
 	_sink = v
 	player_sprite.position = _sprite_rest + Vector2(0, v) + _slip
-	_inkbar.position.y = INKBAR_Y + INKBAR_SINK * v
 
 ## Inkys Node. Meldet jede Bewegung sofort, noch im selben Bild (auch vom Tween),
 ## damit der Versatz nie ein Bild nachhängt.
@@ -1039,25 +1040,3 @@ static func draw_drop(ci: CanvasItem, center: Vector2, r: float, color: Color,
 	else:
 		pts.append(pts[0])
 		ci.draw_polyline(pts, color, maxf(1.6, r * 0.2), true)
-
-# ---------------------------------------------------------------- Mini-Inkbar
-
-## Die Player-Transparenz bleibt die primäre Budget-Anzeige, diese kleine
-## Leiste läuft dezent unter dem Player mit und macht die Restmenge exakt
-## ablesbar. Kein HUD-Balken oben.
-class MiniInkbar:
-	extends Node2D
-	## Die Tinte unter Inky, dieselbe Reihe wie im HUD (InkDrops).
-	var drops := InkDrops.new(1.0)
-
-	func _ready() -> void:
-		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		modulate = Color(1, 1, 1, 0.9)
-		drops.backing = true
-		drops.attach(self)
-
-	func update_value(spent: int, budget: int, bound: int) -> void:
-		drops.set_ink(spent, budget, bound)
-
-	func _draw() -> void:
-		drops.draw(Vector2.ZERO)

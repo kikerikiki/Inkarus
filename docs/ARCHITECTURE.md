@@ -167,7 +167,8 @@ oder mindestens 2 Aktionen mehr (`drop_len >= shortest + 2` bei Budget par).
   des Durchgangs; dazu Funde (geheimer Ausgang pro Welt) und Einstellungen.
   Andere Versionen und kaputte Dateien werden verworfen, nicht migriert.
 - `Ink`: schmaler Signal-Hub (`changed(spent, budget)`) für Player-Visual und
-  Mini-Inkbar. Keine Spiellogik.
+  die Tropfenreihe in der Kopfzeile (die Mini-Inkbar unter Inky ist seit Lauf C
+  weg). Keine Spiellogik.
 - `SceneFade`: 0,1 s Tinten-Blende bei Szenenwechseln.
 - `SoundBank`: benannte Ton-Slots und Haptik, siehe `SOUND_SLOTS.md`.
 
