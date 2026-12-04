@@ -5,13 +5,13 @@ w04_07_01 | Ein Echo füllt keinen Teich, und vom Ufer reicht kein Wurf bis zum 
 # gedanke w04_07_01: Der Koi ist die Brücke. Steig auf, wenn er am Ufer ist, und geh auf seinem Rücken mit. Am anderen Ende bist du nah genug am Pinselpunkt: Wirf von dort, das Echo zeichnet die Leiter nach oben, und vom Koi kletterst du hinauf.
 # strafe w04_07_01: Die Tinte im Teich ist verloren: Sackgasse am Ufer. Wer neben den Koi tritt, ertrinkt.
 # art w04_07_01: sicherer_weg_falsch
-w04_07_02 | Dein Echo fährt auf dem Koi gegen die Wand: Sie streift es ab, und es füllt den Teich dort, wo du die nächste Stufe brauchst.
-# irrweg w04_07_02: Der Spieler läuft los und springt den Schacht hinunter, um nach unten zu kommen. Unten ist kein Boden, nur der Teich.
-# gedanke w04_07_02: Der Pinselpunkt am Fuß des Schachts zieht dir einen Boden über den Teich. Wirf zuerst auf ihn, dann ein zweites Echo in den Schacht, und spring hinterher. Holst du den Strich zurück, fällt dein Echo auf den Koi und du mit. Der Koi fährt es gegen die Wand, die Wand streift es ab, und es füllt das Wasser. Mit der zurückgeholten Tinte baust du die Stufe zum Ausgang.
-# strafe w04_07_02: Tod im Teich.
-# art w04_07_02: opfern
-w04_07_03 | Der Strich ist dein Boden über dem Teich und hält den Koi im Takt: Hol ihn zurück, wenn der Koi unter dir ist, dann fällst du auf seinen Rücken.
-# irrweg w04_07_03: Der Spieler springt den Schacht hinunter, um nachzusehen, und landet selbst auf dem Pinselpunkt. Ohne Strich gibt es dort unten keinen Halt, und hinauf kommt er nicht mehr.
-# gedanke w04_07_03: Wirf zuerst von oben auf den Pinselpunkt. Der Strich endet vor dem Koi und lässt ihm nur die linke Hälfte des Teichs. Unten legst du ein Echo als Stufe in den linken Schacht. Dann stellst du dich auf den Strich und holst die Tinte zurück: Der Koi ist gerade unter dir, trägt dich zur Wand, und mit dem zweiten Echo steigst du hinauf.
-# strafe w04_07_03: Sackgasse unten am Teich, oder Tod im Wasser, wenn du den Strich zur falschen Zeit zurückholst.
-# art w04_07_03: reihenfolge
+w04_07_02 | Hol den Pinselpunkt zurück, während dein Echo auf dem Strich liegt und du obendrauf: Ihr fallt zusammen auf den Koi.
+# irrweg w04_07_02: Der Spieler springt gleich in den Schacht, um nachzusehen, was unten ist. Ohne Echo auf dem Pinselpunkt fällt er durch ihn hindurch in die Dornen.
+# gedanke w04_07_02: Wirf zuerst auf den Pinselpunkt, dann ein Echo daneben auf den Strich, und stell dich darauf. Holst du den Pinselpunkt zurück, fallt ihr beide auf den Koi, und er trägt euch hinüber. Von seinem Rücken wirfst du die Stufe vor die Wand: Mit dem Echo unter den Füßen reicht sie.
+# strafe w04_07_02: Tod in den Dornen. Wer ohne Echo auf den Koi fällt, steht eine Stufe zu tief, und die Tinte reicht nicht mehr.
+# art w04_07_02: reihenfolge
+w04_07_03 | Diesmal fährt nur dein Echo: Der Koi trägt es durch den Tunnel zum Pinselpunkt, und sein Strich ist deine Brücke.
+# irrweg w04_07_03: Der Spieler springt durch das Loch im Boden auf den Koi, um wie im ersten Raum zum Pinselpunkt zu reiten. Im Tunnel ertrinkt er oder fährt für immer hin und her: Hinauf kommt er nicht mehr.
+# gedanke w04_07_03: Bleib oben und wirf dein Echo durch das Loch, wenn der Koi gerade darunter schwimmt. Er trägt es zum Pinselpunkt, dort bleibt es kleben, und der Strich wächst hinaus über die Grube. Das zweite Echo ist die Stufe vor dem Ausgang.
+# strafe w04_07_03: Tod im Wasser oder Sackgasse im Tunnel. Ein Echo, das neben dem Koi ins Wasser fällt, ist für immer gebunden, und dann reicht die Tinte nicht mehr.
+# art w04_07_03: umdeutung
