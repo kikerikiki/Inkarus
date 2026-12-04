@@ -4,18 +4,24 @@ extends SceneTree
 ##   - jedes Level, das es gibt, hat genau einen Tropfen; in den fertigen
 ##     Welten (FULL_WORLDS) gehört zu jedem ein Fetzen mit Text
 ##   - die Texte einer fertigen Welt sind eine Umordnung von 1..13, Texte
-##     9..13 an ihrem Platz
+##     9..13 an ihrem Platz, in Welt 3 und 4 (PLAN 5.2/5.3) schon 7..13
+##     (Ausnahme MOVED: Welt 3 Text 6 und 8)
 ##   - eine Welt im Bau (Lauf A: Welt 3 und 4) darf Lücken haben und noch
 ##     keine Fetzen-Texte; hat sie welche, gelten dieselben Regeln je Level
 ##   - ein gefundener Fetzen steht im Reiter „Geschichte“ an seiner Stelle,
 ##     ein fehlender ist eine Lücke
-##   - die vier Bildfolgen starten zum richtigen Zeitpunkt, sind
+##   - die fünf Bildfolgen starten zum richtigen Zeitpunkt, sind
 ##     überspringbar und danach im Reiter wieder abspielbar
 ##   godot --headless --path game --script res://../tools/dev/story_test.gd
 
 ## Welten, die fertig sein MÜSSEN: 13 Level, 13 Fetzen. Für sie wird nichts
-## abgeschwächt. Lauf B trägt hier 3 und 4 ein.
-const FULL_WORLDS := [1, 2]
+## abgeschwächt. Seit Lauf B, Teil 3 alle vier: 52 Fetzen.
+const FULL_WORLDS := [1, 2, 3, 4]
+## Ab welchem Text die Texte einer Welt an ihrem Platz liegen (Standard 9).
+const FIXED_FROM := {3: 7, 4: 7}
+## Begründete Ausnahmen davon (DECISIONS.md, Lauf B, Teil 3): Level -> Text.
+## Die Schere kommt in Welt 3 erst in Level 8, Text 6 nennt sie.
+const MOVED := {"w03_06": 8, "w03_08": 6}
 
 var failures := 0
 var gs: Node
@@ -104,7 +110,10 @@ func _run() -> void:
 				check(false, "%s hat keinen Fetzentext" % id)
 			numbers[story.scrap_number(id)] = id
 			var n: int = catalog.number_of(id)
-			if n >= 9 and story.scrap_number(id) != n:
+			if MOVED.has(id):
+				if story.scrap_number(id) != int(MOVED[id]):
+					check(false, "%s: Text %d erwartet (Ausnahme), liegt %d" % [id, MOVED[id], story.scrap_number(id)])
+			elif n >= int(FIXED_FROM.get(w, 9)) and story.scrap_number(id) != n:
 				check(false, "%s: Text %d liegt nicht an seinem Platz" % [id, n])
 		if FULL_WORLDS.has(w):
 			check(ids_w.size() == 13 and numbers.size() == 13, "Welt %d: 13 verschiedene Texte für 13 Level" % w)
@@ -186,15 +195,17 @@ func _run() -> void:
 	check(current_scene.get_script().resource_path.ends_with("world_map.gd"), "intro kommt kein zweites Mal von selbst")
 	# Nach dem Abschlusslevel von Welt N kommt `weltN`, nach dem der LETZTEN
 	# Welt `finale`. Eine Welt im Bau ohne Abschlusslevel spielt nichts.
-	var expected := {1: "welt1", 2: "welt2", catalog.WORLD_COUNT: "finale"}
+	var expected := {1: "welt1", 2: "welt2", 3: "welt3", catalog.WORLD_COUNT: "finale"}
 	var played: Array = ["intro"]
 	check(story.sequence_after("w01_12") == "welt1" and story.sequence_after("w02_12") == "welt2"
-		and story.sequence_after("w01_05") == "" and story.sequence_after("w02_13") == "",
-		"welt1 und welt2 gehören zu den Abschlussleveln von Welt 1 und 2, sonst kommt nichts")
+		and story.sequence_after("w03_12") == "welt3"
+		and story.sequence_after("w01_05") == "" and story.sequence_after("w02_13") == ""
+		and story.sequence_after("w03_13") == "",
+		"welt1 bis welt3 gehören zu den Abschlussleveln von Welt 1 bis 3, sonst kommt nichts")
 	var last_boss: String = catalog.boss_of(catalog.WORLD_COUNT)
-	check(not catalog.is_finale("w02_12") and not catalog.is_finale("w01_12")
+	check(not catalog.is_finale("w02_12") and not catalog.is_finale("w01_12") and not catalog.is_finale("w03_12")
 		and (last_boss == "" or (catalog.is_finale(last_boss) and story.sequence_after(last_boss) == "finale")),
-		"Das Finale ist das Abschlusslevel der letzten Welt (%d), nicht das von Welt 1 oder 2" % catalog.WORLD_COUNT)
+		"Das Finale ist das Abschlusslevel der letzten Welt (%d), nicht das von Welt 1 bis 3" % catalog.WORLD_COUNT)
 	for w in range(1, catalog.WORLD_COUNT + 1):
 		for id: String in catalog.path_ids(w):
 			if id != catalog.boss_of(w):
@@ -239,11 +250,11 @@ func _run() -> void:
 	current_scene.add_child(p3)
 	await wait(0.2)
 	var replay := 0
-	for name: String in ["intro", "welt1", "welt2", "finale"]:
+	for name: String in story.SEQUENCES:
 		if p3.find_child("Seq_" + name, true, false) != null:
 			replay += 1
 			check(played.has(name), "%s steht nur im Reiter, wenn sie zu sehen war" % name)
-	check(played.has("welt1") and played.has("welt2") and replay == played.size(),
+	check(played.has("welt1") and played.has("welt2") and played.has("welt3") and replay == played.size(),
 		"Alle %d gesehenen Folgen sind im Reiter wieder abspielbar" % played.size())
 	var again: Button = p3.find_child("Seq_welt2", true, false)
 	if again != null:

@@ -1,17 +1,17 @@
 class_name Story
 extends RefCounted
 
-## Die Geschichte (Runde 5): Fetzen der herausgerissenen Seite und die vier
+## Die Geschichte (Runde 5): Fetzen der herausgerissenen Seite und die fünf
 ## Bildfolgen. Alle Texte liegen in `res://data/story.json`, nicht im Code.
 ## Ein Fetzen gehört zu genau einem Level: Er ist gefunden, sobald der dritte
 ## Stern (Tropfen) des Levels verdient ist. Gesehene Bildfolgen merkt sich
 ## GameState unter den Notizen (Schlüssel `seq:<name>`).
 
 const PATH := "res://data/story.json"
-const SEQUENCES := ["intro", "welt1", "welt2", "finale"]
+const SEQUENCES := ["intro", "welt1", "welt2", "welt3", "finale"]
 const SEQUENCE_TITLES := {
 	"intro": "Der Klecks", "welt1": "Über den Rand",
-	"welt2": "Der Erste", "finale": "Die letzte Seite",
+	"welt2": "Der Erste", "welt3": "Der Kranich", "finale": "Die letzte Seite",
 }
 
 static var _data: Dictionary = {}

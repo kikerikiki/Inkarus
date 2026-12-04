@@ -874,3 +874,43 @@ Code. Was Lauf A, A2 dazu sagte und hier anders steht, ist überholt.
   mindestens drei freien Zellen unter der Decke, Deckkraft 0,6.
 - **Nicht benutzt:** `w3_falt_linien.png`, `w4_tusche_linien.png` (wie in Welt 1 und 2).
 - **Raumwechsel** in Welt 3 und 4: Tintenwisch von Welt 1.
+
+## Lauf B, Teil 3: Geschichte
+
+Auftrag `auftraege/origami_tusche/lauf_b/.../AUFTRAG_LAUF_B.md`, Teil 3; PLAN Teil 5.
+Alle Texte wörtlich aus PLAN 5.1 bis 5.3 (aus der Datei übernommen, nicht abgetippt).
+
+- **Fetzen `3` und `4`** in `story.json`, je 13 Texte mit `order`. Ein Fetzen gehört wie
+  bisher zum Tropfen (dritter Stern) seines Levels; das Bonuslevel 13 (über den geheimen
+  Ausgang) trägt Text 13, das Abschlusslevel Text 12. Nichts an der Bindung geändert.
+- **Welt 3, Text 6 und 8 getauscht** (Text 6 in Level 8, Text 8 in Level 6). Text 6
+  nennt die Schere; die Schere kommt in Welt 3 erst in Level 8 („Schnipp“, so auch im
+  Levelplan PLAN Teil 3), in Level 1 bis 6 gibt es keine. Die zwei Regeln aus 5.3
+  („liegt in einem Level mit der Mechanik“ und „Texte 7 bis 13 bleiben“) lassen sich hier
+  nicht beide halten. Gewählt: der Tausch mit Level 8, dem nächsten Scheren-Level. Text 8
+  („Tausend Kraniche … vierzig“) nennt keine Mechanik; im Reiter „Geschichte“ stehen die
+  Texte ohnehin in Textreihenfolge, die Erzählung liest sich dort unverändert. Die
+  Alternative wäre Text 6 in Level 6 ohne Schere. **Regie entscheidet; Rücktausch ist eine
+  Zeile in `order`.**
+- **Welt 4, Text 1 und 6 getauscht** (Text 1 in Level 6, Text 6 in Level 1). Text 1 nennt
+  den Koi, der in Level 6 eingeführt wird; Text 6 nennt keine Mechanik.
+- Ohne Tausch passend: Welt 3 Text 4 Schiff (Level 4), Text 5 Frosch (Level 5), Text 10
+  Seidenpapier (Level 10, Raum 1); Welt 4 Text 2 Strich (Level 2), Text 4 frische Tusche
+  (Level 4), Text 5 Laterne (Level 5). Knick, Kranich, Wegwischen gelten nicht als
+  Mechanik aus der Liste in 5.3.
+- **`story_test`:** `FULL_WORLDS = [1, 2, 3, 4]` (52 Fetzen). Texte an ihrem Platz ab 9
+  (Welt 1 und 2, wie Runde 5) bzw. ab 7 (Welt 3 und 4, PLAN 5.3), Ausnahme `MOVED`
+  (w03_06, w03_08). `welt3` muss nach w03_12 kommen.
+- **Welt 2, Fetzen 11** und **`welt2`, Bild 3** neu (Lauf B erlaubt beides). Der Titel
+  „Der Erste“ für `welt2` bleibt.
+- **Bildfolge `welt3`** nach dem Abschlusslevel von Welt 3, drei Bilder. Bilder gibt es
+  keine: `StorySequence` zeigt wie bei allen Folgen ohne Datei den gezeichneten
+  Platzhalter („Bild n fehlt noch“ plus Beschreibung). Titel im Reiter „Der Kranich“
+  (von mir), Knopfform 4 (`UiKit.PILL_FORMS`, neben 3 und 1). Pfade in `ART_INVENTORY.md`.
+- **`finale`** läuft nach Welt 4 (`when` angepasst; der Code tat das seit A1 schon über
+  `LevelCatalog.is_finale`). Die Beschreibung von Bild 1 sagt jetzt, dass die Lampe über
+  dem großen Tuschebild hängt; die Textzeilen sind unverändert. Das Licht auf der
+  Weltkarte lag schon über Welt 4 (`world_map.gd`, `center_of(WORLD_COUNT)`).
+- Die Spur des Ersten in Welt 3 und 4 (5.1, letzter Punkt) war schon aus Teil 1 da
+  (`spur_w3`, `spur_w4`).
+- `geparkt_schreibtisch` unangetastet. `_hinweis` nennt die neuen Regeln.

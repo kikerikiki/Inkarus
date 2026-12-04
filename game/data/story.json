@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Die Geschichte. scraps: Fetzen der herausgerissenen Seite, pro Welt 13 Texte in fester Reihenfolge (Level 1 bis 11, Abschlusslevel 12, Bonuslevel 13). order: welcher Text in welchem Level liegt (Standard: Text n in Level n); Tausche nur innerhalb einer Welt, Texte 9 bis 13 bleiben. sequences: Bildfolgen, Bilder unter textures/story/<folge>/NN.png.",
+  "_hinweis": "Die Geschichte. scraps: Fetzen der herausgerissenen Seite, pro Welt 13 Texte in fester Reihenfolge (Level 1 bis 11, Abschlusslevel 12, Bonuslevel 13). order: welcher Text in welchem Level liegt (Standard: Text n in Level n); Tausche nur innerhalb einer Welt, damit ein Text, der eine Mechanik nennt, in einem Level mit dieser Mechanik liegt. Welt 1 und 2: Texte 9 bis 13 bleiben an ihrem Platz; Welt 3 und 4: Texte 7 bis 13 (einzige Ausnahme: Welt 3 Text 6 und 8, die Schere kommt erst in Level 8, siehe DECISIONS.md, Lauf B, Teil 3). geparkt_schreibtisch: die Texte der alten, geparkten Welt 3, unangetastet. sequences: Bildfolgen, Bilder unter textures/story/<folge>/NN.png; fehlt eine Datei, zeigt die Folge einen Platzhalter mit der Beschreibung.",
   "scraps": {
     "1": [
       "Heute habe ich einen kleinen Ritter gezeichnet. Aus einem Klecks.",
@@ -27,9 +27,39 @@
       "Auch er hat ständig hinaufgeschaut.",
       "Ich habe ihm gesagt, er soll warten. Zeichnungen hören nicht zu.",
       "Die Waage kippt zu dem, der mehr hergibt.",
-      "Am Rand der Karte beginnt der Tisch. Dahinter kommt nur noch Licht.",
+      "Hinter der Karte stehen meine Faltfiguren. Dahinter das Bild.",
       "Der Erste ist hier nicht stehen geblieben. Dieser hier schon, kurz.",
       "Ein Fetzen mit braunem Rand: Er ist einfach losgegangen. Ich habe zugesehen."
+    ],
+    "3": [
+      "Als mir nichts mehr einfiel, habe ich gefaltet statt gezeichnet.",
+      "Ein Knick ist auch eine Linie. Nur ohne Tinte.",
+      "Was gefaltet ist, geht wieder auf. Tinte kann das nicht.",
+      "Das Schiffchen trägt ihn. Wasser hat er nie gemocht.",
+      "Der Frosch springt, wenn man ihn drückt. Er hat sich furchtbar erschrocken.",
+      "Die Schere lag immer offen da. Ich war nie ordentlich.",
+      "Der Erste hat hier nichts aufgefaltet. Er ist einfach hinübergestiegen.",
+      "Tausend Kraniche, sagt man, und man hat einen Wunsch frei. Ich kam auf vierzig.",
+      "Mein Wunsch war, dass er zurückkommt. Der Erste.",
+      "Seidenpapier hält einen Ritter aus. Aber nicht, was er zurücklässt.",
+      "Hinter den Kranichen hängt das große Bild. Darüber die Lampe.",
+      "Er hat einen Kranich mitgenommen. Oder der Kranich ihn.",
+      "In einem aufgefalteten Kranich, innen: Ich hätte ihn festhalten sollen."
+    ],
+    "4": [
+      "Das große Bild habe ich nie fertig gemalt. Der Koi schwimmt trotzdem.",
+      "Ein einziger Strich kann eine Brücke sein. Man muss ihn nur ziehen.",
+      "Was ich wegwische, war trotzdem da.",
+      "Frische Tusche trägt nichts. Sie braucht Zeit.",
+      "Unter der Laterne trocknet sie sofort. Was trocken ist, bleibt.",
+      "Bleiben klingt schön. Es heißt aber auch: nie mehr bewegen.",
+      "Der Erste ist bis ganz nach oben gekommen.",
+      "Er ist ins Licht gegangen. Ganz, mit allem.",
+      "Übrig blieb ein trockener Fleck auf dem Lampenschirm. Er glänzt golden.",
+      "Darum fehlt die Seite. Ich wollte nicht, dass es noch einmal so endet.",
+      "Jetzt steht wieder einer unter der Lampe. Er ist blasser als der Erste.",
+      "Wenn er klug ist, gibt er nur ein Stück her.",
+      "Die neue letzte Seite, in seiner Schrift: Ich bin geblieben. Aber nicht ganz."
     ],
     "geparkt_schreibtisch": [
       "Auf dem Tisch ist alles größer als er. Auch meine Fehler.",
@@ -70,6 +100,36 @@
       4,
       5,
       6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "3": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      8,
+      7,
+      6,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "4": [
+      6,
+      2,
+      3,
+      4,
+      5,
+      1,
       7,
       8,
       9,
@@ -155,17 +215,37 @@
         },
         {
           "image": "res://textures/story/welt2/03.png",
-          "describe": "Er betritt die Tischplatte, riesige Gegenstände",
-          "text": "Und alles andere größer."
+          "describe": "Inky vor einem Wald aus gefalteten Kranichen",
+          "text": "Dahinter war alles gefaltet."
+        }
+      ]
+    },
+    "welt3": {
+      "when": "nach dem Abschlusslevel von Welt 3",
+      "frames": [
+        {
+          "image": "res://textures/story/welt3/01.png",
+          "describe": "Ein Kranich hebt ab, Inky hält sich an ihm fest",
+          "text": "Ein Kranich trug ihn hinauf."
+        },
+        {
+          "image": "res://textures/story/welt3/02.png",
+          "describe": "Unter ihnen werden die Faltfiguren klein",
+          "text": ""
+        },
+        {
+          "image": "res://textures/story/welt3/03.png",
+          "describe": "Inky landet am unteren Rand eines großen Tuschebilds, oben das goldene Leuchten",
+          "text": "Vor ihm lag ein Bild, das niemand fertig gemalt hatte."
         }
       ]
     },
     "finale": {
-      "when": "nach dem Abschlusslevel von Welt 3",
+      "when": "nach dem Abschlusslevel von Welt 4",
       "frames": [
         {
           "image": "res://textures/story/finale/01.png",
-          "describe": "Inky unter der Lampe, am Schirm ein goldener Fleck in Ritterform",
+          "describe": "Inky unter der Lampe, die über dem großen Tuschebild hängt, am Schirm ein goldener Fleck in Ritterform",
           "text": "Der Erste war ganz hineingegangen."
         },
         {

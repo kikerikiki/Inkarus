@@ -38,7 +38,7 @@ const PILL_FORMS := {
 	"Vibration": 1, "Bewegung": 2, "Fortschritt löschen": 3, # Einstellungen
 	"Zurück": 4,
 	"Karten": 1, "Geschichte": 3,                            # Notizen, Reiter
-	"Seq_intro": 1, "Seq_welt1": 2, "Seq_welt2": 3, "Seq_finale": 1,
+	"Seq_intro": 1, "Seq_welt1": 2, "Seq_welt2": 3, "Seq_welt3": 4, "Seq_finale": 1,
 	"Überspringen": 2,
 	"Absenden": 1, "Auslassen": 2,                           # Feedback
 }

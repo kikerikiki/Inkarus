@@ -263,7 +263,7 @@ Gerät.
 - **Kartensymbole** für die zwölf neuen Erklärkarten sind wie die alten mit
   ein paar Strichen gezeichnet.
 
-## Runde 5: die 14 Bilder der Geschichte (liefert Kiki)
+## Runde 5: die Bilder der Geschichte (liefert Kiki; seit Lauf B 17)
 
 Format hochkant, Richtwert 1080 x 1500 px (das Bild steht über einer
 Textzeile; die Szene skaliert es eingepasst). Solange eine Datei fehlt, zeigt
@@ -281,8 +281,11 @@ ist erfunden.
 | `game/textures/story/welt1/03.png` | welt1 | Er landet auf einer Postkarte mit Wüste | Unten wartete Sand. |
 | `game/textures/story/welt2/01.png` | welt2 | Ein dunkler Fleck in Helmform im Sand, Inky davor | Jemand war vor ihm hier. |
 | `game/textures/story/welt2/02.png` | welt2 | Inky blickt auf, das Leuchten ist größer | Das Licht war näher gekommen. |
-| `game/textures/story/welt2/03.png` | welt2 | Er betritt die Tischplatte, riesige Gegenstände | Und alles andere größer. |
-| `game/textures/story/finale/01.png` | finale | Inky unter der Lampe, am Schirm ein goldener Fleck in Ritterform | Der Erste war ganz hineingegangen. |
+| `game/textures/story/welt2/03.png` | welt2 | Inky vor einem Wald aus gefalteten Kranichen (Lauf B) | Dahinter war alles gefaltet. |
+| `game/textures/story/welt3/01.png` | welt3 | Ein Kranich hebt ab, Inky hält sich an ihm fest | Ein Kranich trug ihn hinauf. |
+| `game/textures/story/welt3/02.png` | welt3 | Unter ihnen werden die Faltfiguren klein | (keine) |
+| `game/textures/story/welt3/03.png` | welt3 | Inky landet am unteren Rand eines großen Tuschebilds, oben das goldene Leuchten | Vor ihm lag ein Bild, das niemand fertig gemalt hatte. |
+| `game/textures/story/finale/01.png` | finale | Inky unter der Lampe, die über dem großen Tuschebild hängt, am Schirm ein goldener Fleck in Ritterform | Der Erste war ganz hineingegangen. |
 | `game/textures/story/finale/02.png` | finale | Inky wirft ein Echo ins Licht | Inky gab nur ein Stück. |
 | `game/textures/story/finale/03.png` | finale | Das Echo trocknet zu einer beschriebenen Seite | Es trocknete. Und blieb. |
 | `game/textures/story/finale/04.png` | finale | Inky, blass, legt die Seite ins Heft | Ende. Diesmal von ihm selbst. |
