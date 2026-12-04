@@ -673,7 +673,8 @@ class StrokeLayer:
 
 	## Gezeichnet wird von der Quelle weg: Anfang, Mitte (beliebig oft) und
 	## immer zuvorderst das trockene Ende, das mit dem Strich hinausläuft. Eine
-	## einzelne Zelle ist nur Ende.
+	## einzelne Zelle läuft an beiden Enden aus (Lauf C): zweimal die Hälfte
+	## des Endes, eine davon gespiegelt.
 	func _draw_stroke(owner: Vector2i, cells: Array, t: float) -> void:
 		if cells.is_empty() or t <= 0.0:
 			return
@@ -683,6 +684,25 @@ class StrokeLayer:
 		var body := maxf(head - 1.0, 0.0)     # davor das Ende
 		var ends := clampf(head, 0.0, 1.0)
 		var top := grid.cell_top_left(first)
+		if first.y == owner.y and cells.size() == 1:
+			var sx := 1.0 if first.x > owner.x else -1.0
+			var mid := Vector2(top.x + cs * 0.5, top.y)
+			var w := PaperArt.STROKE_END
+			var y0 := PaperArt.STROKE_TOP
+			# zur Quelle hin (gespiegelt), dann nach außen; beide wachsen vom Spitzen-Ende her
+			var a := clampf(ends * 2.0, 0.0, 1.0)
+			var b := clampf(ends * 2.0 - 1.0, 0.0, 1.0)
+			draw_set_transform(mid, 0.0, Vector2(-sx, 1.0))
+			ObjectArt.draw(self, "strich_waagerecht", 2,
+				Rect2(cs * 0.5 * (1.0 - a), 0, cs * 0.5 * a, PaperArt.STROKE_H),
+				Rect2(w - 0.5 * a, y0, 0.5 * a, PaperArt.STROKE_PART))
+			draw_set_transform(mid, 0.0, Vector2(sx, 1.0))
+			if b > 0.0:
+				ObjectArt.draw(self, "strich_waagerecht", 2,
+					Rect2(0, 0, cs * 0.5 * b, PaperArt.STROKE_H),
+					Rect2(w - 0.5 * b, y0, 0.5 * b, PaperArt.STROKE_PART))
+			draw_set_transform(Vector2.ZERO)
+			return
 		if first.y == owner.y:
 			var sx := 1.0 if first.x > owner.x else -1.0
 			draw_set_transform(Vector2(top.x + (0.0 if sx > 0.0 else cs), top.y), 0.0, Vector2(sx, 1.0))

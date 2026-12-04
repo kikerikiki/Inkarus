@@ -7,7 +7,9 @@ extends Node2D
 ##
 ## Gefüllt: die Tinte hat sich im Wasser ausgebreitet. Dunkle, unregelmäßige
 ## Fläche mit Meniskus an der Oberkante und Schlieren nach unten. Ab jetzt
-## fester Boden: die Oberkante bekommt Wandkanten-Stärke.
+## fester Boden: die Oberkante bekommt Wandkanten-Stärke. Seit Lauf C steigt
+## die Tinte bis an die Zelloberkante (FILLED_TOP): Wer darauf steht, Echo oder
+## Inky, steht bündig und schwebt nicht mehr eine halbe Zelle über ihr.
 ##
 ## Der Übergang läuft als ~0.3-s-Ausbreitung von der Aufschlagstelle.
 ## Deterministisch: alle Unregelmäßigkeiten hängen am Zell-Hash, nichts
@@ -85,11 +87,15 @@ func _set_progress(v: float) -> void:
 func _h(i: int) -> float:
 	return WallPainter._hs(cell.x, cell.y, i)
 
+## Oberkante der gefüllten Tinte in der Zelle (0 = bündig mit dem Boden daneben).
+const FILLED_TOP := 0.0
+
 func _draw() -> void:
 	var surface := cs * 0.5
 	if _progress > 0.0:
 		_draw_ink(surface)
 
+## `surface`: Wasserspiegel der offenen Pfütze; von dort steigt die Tinte.
 func _draw_ink(surface: float) -> void:
 	var p := _progress
 	# Ausbreitung: von der Aufschlagstelle nach beiden Seiten
@@ -97,7 +103,7 @@ func _draw_ink(surface: float) -> void:
 	var half_w := lerpf(6.0, maxf(cx, cs - cx) + 2.0, p)
 	var left := maxf(1.0, cx - half_w)
 	var right := minf(cs - 1.0, cx + half_w)
-	var top := lerpf(surface + 10.0, surface, p)
+	var top := lerpf(surface + 10.0, FILLED_TOP + 2.0, p)
 	# unregelmäßige dunkle Fläche
 	var body := PackedVector2Array()
 	body.append(Vector2(left, top + _h(21) * 2.0))
@@ -113,9 +119,8 @@ func _draw_ink(surface: float) -> void:
 	if p >= 0.999:
 		# Meniskus: die Oberkante wird zur tragenden Linie (Wandkanten-Stärke)
 		var pts := PackedVector2Array()
-		pts.append(Vector2(0.0, surface - 2.5))
+		var y := FILLED_TOP + edge_width * 0.5
 		for i in 7:
 			var x := cs * float(i) / 6.0
-			pts.append(Vector2(x, surface + _h(50 + i) * 1.5))
-		pts.append(Vector2(cs, surface - 2.5))
+			pts.append(Vector2(x, y + absf(_h(50 + i)) * 1.5))
 		draw_polyline(pts, ink, edge_width, true)
