@@ -38,6 +38,94 @@
 ####e..D##
 #####~~.E#
 ##########
+== w04_02 | Nach oben | normal
+-- Ein Echo auf dem Pinselpunkt, eine Leiter bis unter die Decke.
+! irrweg: Der Spieler wirft das Echo an den Fuß des Schachts, als Stufe wie immer. Eine Stufe hebt ihn eine Zelle, der Schacht ist vier Zellen hoch.
+! gedanke: Wirf auf den Punkt: Das Echo zieht einen Strich nach oben, und der ist eine Leiter. Steig aufs Echo und kletter hinauf.
+! strafe: Keine: Das Echo kommt zurück, und der Punkt liegt offen da. Der erste Strich nach oben soll nichts kosten.
+! art: umdeutung
+@ par 1 ink 1 note pinsel_hoch
+########
+#E...###
+####.###
+####.###
+####.###
+##...###
+#S..n###
+########
+-- Ein Echo für zwei Striche: erst die Leiter hinunter, dann die Stufe drüben.
+! irrweg: Der Spieler springt in den Schacht, unten liegt ja der Pinselpunkt. Aus der Grube kommt er nicht mehr heraus: Ein Echo auf dem Punkt über seinem Kopf versperrt den Schacht, statt ihn zu tragen.
+! gedanke: Wirf von oben auf den Punkt: Die Leiter trägt dich sicher hinunter. Unten holst du das Echo zurück und ziehst mit ihm den Strich nach rechts. Der Strich hebt den Boden, und die letzte Stufe zum Ausgang reicht.
+! strafe: Wer in den Schacht springt, sitzt in der Grube fest: Sackgasse.
+! art: knappheit
+@ par 1 ink 1 trap m3,1
+#########
+##S...###
+###.#####
+##..##.E#
+###....##
+###n#e..#
+#...#~###
+#########
+-- Die Leiter hält dich auf Höhe des Blocks. Danach wird sie zur Stufe im Schacht.
+! irrweg: Der Spieler läuft zum Schacht und springt hinunter, um die Tür von unten zu erreichen. Unten ist die Tür zu, und den Block oben erreicht er nicht mehr.
+! gedanke: Erst die Leiter: Wirf auf den Punkt, steig hinunter bis zum Block und schieb ihn auf die Platte. Dann hol das Echo zurück und wirf es in den Schacht: Unten ist es die Stufe zur offenen Tür.
+! strafe: Im Schacht ohne geschobenen Block bleibt die Tür zu: Sackgasse.
+! art: reihenfolge
+@ par 1 ink 1 trap m3,2
+########
+#*..####
+#.S..###
+###.B.##
+#EDn#..#
+###.#..#
+###.#P##
+########
+== w04_03 | Wegwischen | normal
+-- Hol das Echo unter deinen Füßen zurück: Du fällst mit allem, was auf dem Strich liegt.
+! irrweg: Der Spieler zieht den Strich und läuft auf ihm nach rechts. Der Ausgang liegt unter dem Strich, und wer dort das Pinsel-Echo zurückholt, fällt in den Schacht, wo die Stufe fehlt. Wer gleich ohne Strich losgeht, fällt links in die Grube.
+! gedanke: Leg das zweite Echo auf den Strich über den Schacht und hol erst dann das Pinsel-Echo zurück. Strich weg: Echo und du fallen zusammen, unten ist das Echo deine Stufe.
+! strafe: Aus der linken Grube und aus dem Schacht ohne Stufe führt kein Weg zum Ausgang: Sackgasse.
+! art: stuetze
+@ par 2 ink 2 note pinsel_weg trap m2,2
+#########
+#.....###
+#Se....##
+##....E##
+##....###
+##...####
+#..#.####
+##.#....#
+##..##~~#
+#########
+-- Du stehst deinem eigenen Strich im Weg: Wisch ihn weg und zieh ihn neu, wenn du woanders stehst.
+! irrweg: Der Spieler wirft auf den Punkt neben sich und läuft auf die Brücke nach links los. Der Strich ist an ihm selbst geendet, kein Feld weit: Er tritt ins Wasser. Fehler mitten im Raum: nach T6,4 tötet L.
+! gedanke: Erst die Leiter links, damit du hinüber und oben am Rand stehen kannst. Von dort holst du das Echo zurück und wirfst es neu: Jetzt steht dir nichts im Weg, der Strich reicht bis an die Leiter.
+! strafe: Tod im Wasser. Wer rechts in die Grube springt, kommt nicht mehr heraus.
+! art: stoeren
+@ par 2 ink 2 trap m6,5
+#########
+##.######
+#E.######
+##.######
+##......#
+#....Sw##
+#.n..#*##
+###~~#.##
+#########
+-- Ein kurzer Strich lässt ein Fenster: Stell erst ein Echo in seine Bahn.
+! irrweg: Der Spieler wirft durch die Lücke rechts hinunter, um den Teich zu füllen, wie gewohnt. Das Echo landet ganz rechts, wo niemand es braucht, und ist für immer gebunden. Wer den Strich ganz zieht, deckelt den Gang und sieht von oben nicht mehr hinunter.
+! gedanke: Wirf zuerst ein Echo ans Ende der Bahn: Der Strich endet davor und lässt rechts ein Fenster. Über den kurzen Strich gehst du hinüber, steigst durchs Fenster ab und füllst von unten genau die zwei Zellen vor dem Ausgang.
+! strafe: Das falsche Wasser ist für immer gefüllt: Sackgasse. Wer unten ins Wasser tritt, ertrinkt.
+! art: umdeutung
+@ par 2 ink 2 trap 7,1
+##########
+#...S....#
+#..###...#
+######e..#
+###.E...##
+#####~~~##
+##########
 == w04_06 | Koi | normal
 -- Der Koi trägt dich über den Teich: Steig auf, wenn er am Ufer ankommt.
 ! irrweg: Der Spieler läuft einfach weiter, bevor der Koi da ist, oder geht auf dem Koi gegen die Schwimmrichtung.
