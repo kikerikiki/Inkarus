@@ -342,6 +342,8 @@ func _show_world(w: int) -> void:
 	_clear_views()
 	overview = false
 	world = w
+	Music.play_world(w)
+	SoundBank.set_world(w)
 	_set_background(w)
 	worlds_button.visible = true
 	for l: Label in [header, star_label]:
@@ -566,6 +568,7 @@ func _show_credits() -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	shade.z_index = 40
 	add_child(shade)
+	Music.hold_quiet(shade)   # Abspann: Musik der Welt, 6 dB leiser
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_theme_constant_override("separation", 26)
@@ -642,6 +645,7 @@ func _fly_star(id: String, slot: int) -> void:
 func _show_overview(from_world: bool) -> void:
 	_clear_views()
 	overview = true
+	Music.play_menu()
 	_set_background(1)
 	worlds_button.visible = false
 	for l: Label in [header, star_label]:

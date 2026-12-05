@@ -43,6 +43,7 @@ static func fit_zoom(cols: int, rows: int, view: Vector2) -> float:
 var _puddles: Dictionary = {}   # Vector2i -> PuddleCell
 var _doors: Dictionary = {}     # Vector2i -> DoorCell
 var _plates: Dictionary = {}    # Vector2i -> PlateCell
+var _door_solid: Dictionary = {} # Vector2i -> bool, wie die Tür zuletzt gezeichnet wurde
 var wind_layer: WindLayer
 var _mechs: Dictionary = {}     # Vector2i -> MechCell
 var point_cells: Array[Vector2i] = []
@@ -136,6 +137,26 @@ func setup(p_scene: PuzzleLevelScene, p_index: int, p_data: PuzzleLevelData,
 
 func cell_center(cell: Vector2i) -> Vector2:
 	return position + grid.cell_center(cell)
+
+# ---------------------------------------------------------------- Ton
+
+## Ein Mechanik-Ton (SoundBank.cue, Ton-Auftrag), nur aus dem Raum, in dem
+## gerade gespielt wird. Die Elemente melden ihren Moment selbst (Platte
+## gedrückt, Tür schwingt, Presse schlägt ...); die Regeln bleiben unberührt.
+func cue(slot: String) -> void:
+	if scene != null and not scene.rooms.is_empty() and scene.current_room() != self:
+		return
+	SoundBank.cue(slot)
+
+## Für Elemente unter einem Raum: sucht den Raum und meldet dort.
+static func cue_from(n: Node, slot: String) -> void:
+	var at := n
+	while at != null and not at is RoomView:
+		at = at.get_parent()
+	if at != null:
+		(at as RoomView).cue(slot)
+	else:
+		SoundBank.cue(slot)
 
 # ---------------------------------------------------------------- Aufbau
 
@@ -486,13 +507,20 @@ func refresh_elements(state: PuzzleState) -> void:
 		var plate: PlateCell = _plates[cell]
 		var here := ps.player == cell or ps.statues.has(cell) \
 			or ps.blocks.has(cell) or ps.boulders.has(cell)
+		var was := plate.is_pressed()
 		plate.set_pressed(here and PuzzleRules.plate_pressed(data, ps, plate.group), snap)
+		if not snap and was != plate.is_pressed():
+			cue("plate")
 	for cell: Vector2i in _puddles:
 		if _fill_hold.has(cell) and state.filled.has(cell):
 			continue  # das Geschoss ist noch unterwegs
 		(_puddles[cell] as PuddleCell).set_filled(state.filled.has(cell))
 	for cell: Vector2i in _doors:
-		(_doors[cell] as DoorCell).set_solid(not _door_open(ps, cell), snap)
+		var solid := not _door_open(ps, cell)
+		if not snap and _door_solid.has(cell) and _door_solid[cell] != solid:
+			cue("door")
+		_door_solid[cell] = solid
+		(_doors[cell] as DoorCell).set_solid(solid, snap)
 	# Faltboden wie die Tür: nach dem Plattenstand, den man sieht.
 	for cell: Vector2i in _folds:
 		(_folds[cell] as PaperArt.FoldCell).refresh(ps, snap)
@@ -549,6 +577,7 @@ func frog_spring(cell: Vector2i) -> void:
 	var frog := _papers.get(cell) as PaperArt.FrogCell
 	if frog != null:
 		frog.spring()
+	cue("frog")
 
 ## Wo die Schiffe gezeichnet sind: Zelle -> Node.
 func ship_node(cell: Vector2i) -> PaperArt.ShipNode:
@@ -606,6 +635,13 @@ func echo_cells(state: PuzzleState) -> Array[Vector2i]:
 	return out
 
 ## Das stehende Echo einer Zelle (null = keins). Für Animator und Tests.
+## Welches Objekt hier gezeichnet ist: "e" Echo, "b" Block, "o" Brocken, "".
+func object_kind_at(cell: Vector2i) -> String:
+	for kind: String in ["e", "b", "o"]:
+		if _obj_nodes.has("%s:%s" % [kind, cell]):
+			return kind
+	return ""
+
 func echo_node(cell: Vector2i) -> EchoSprite:
 	return _obj_nodes.get("e:%s" % cell)
 
@@ -860,6 +896,7 @@ func _dissolve_in_water(n: Node2D, water: Vector2i) -> void:
 	# auf dem Wasser: die Unterkante an der Wasserlinie
 	var top := grid.cell_center(water) + Vector2(0, PaperArt.WATERLINE - cs * 0.5)
 	var melt := func() -> void:
+		cue("dissolve")
 		n.queue_free()
 		var fx := StripSprite.make("aufloesen", grid.cell_center(water))
 		fx.name = "Aufloesen"
@@ -1097,6 +1134,7 @@ func _fling_path(n: Node2D, tw: Tween, from: Vector2i, jumps: Array, dest: Vecto
 		if hit.x >= 0:
 			var at: Vector2 = way[way.size() - 1]
 			var hp := grid.cell_center(hit)
+			tw.tween_callback(cue.bind("frog_bonk"))
 			tw.tween_method(func(t: float) -> void:
 				n.position = PaperArt.impact_point(at, hp, t), 0.0, 1.0, PaperArt.IMPACT_TIME)
 		cur = j["to"]

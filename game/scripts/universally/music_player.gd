@@ -1,0 +1,216 @@
+extends Node
+
+## Autoload "Music": eine Schleife je Welt auf dem eigenen Bus "Musik"
+## (Ton-Auftrag, Dez. 2026). Dateien: res://audio/musik/musik_w<N>.ogg,
+## importiert mit loop = true.
+##
+## Wer was ruft:
+##   Raum, Levelkarte einer Welt  -> play_world(w)         (volle Lautstärke)
+##   Titel, Weltkarte, Einstellungen, Skins -> play_menu()  (zuletzt gespielte
+##                                   Welt, -6 dB; neuer Spielstand: Welt 1)
+##   Bildfolgen, Abspann          -> hold_quiet(node)       (-6 dB, solange der
+##                                   Node lebt)
+##   level_clear, world_done      -> duck(Länge)            (SoundBank)
+## Weltwechsel: 0,8 s überblenden. Dieselbe Welt: läuft durch, kein Neustart.
+## App im Hintergrund: pausiert.
+##
+## Mischung: Bus "Musik" = linear_to_db(settings.music_volume) + MIX_DB
+## (+ Ducken). Bei den Vorgaben (Effekte 0,8, Musik 0,6) steht die Musik so
+## 8 dB unter den Effekten: 20·log10(0,6/0,8) = -2,5 dB, dazu MIX_DB -5,5 dB.
+
+const DIR := "res://audio/musik"
+const BUS := "Musik"
+const CROSSFADE := 0.8
+const QUIET_DB := -6.0
+const DUCK_DB := -6.0
+const MIX_DB := -5.5
+const LEVEL_FADE := 0.4
+const SILENT_DB := -60.0
+
+var _players: Array[AudioStreamPlayer] = []
+var _active := -1                 # Index des Spielers, der die Welt trägt
+var _streams: Dictionary = {}     # Welt -> AudioStream
+var _tweens: Array = [null, null]
+var _target_db: Array[float] = [SILENT_DB, SILENT_DB]
+var _menu_quiet := false
+var _quiet_holders: Array[Node] = []
+var _duck_db := 0.0
+var _duck_tween: Tween
+var _paused := false
+
+## Welt, die gerade läuft (0 = keine), und die zuletzt im Spiel gespielte.
+var world := 0
+var last_world := 0
+## Wie oft eine Schleife von vorn gestartet wurde (Tests).
+var starts := 0
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for w in range(1, 10):
+		var path := "%s/musik_w%d.ogg" % [DIR, w]
+		if ResourceLoader.exists(path):
+			_streams[w] = load(path)
+	for i in 2:
+		var p := AudioStreamPlayer.new()
+		p.name = "Musik%d" % i
+		p.bus = BUS if AudioServer.get_bus_index(BUS) >= 0 else &"Master"
+		p.volume_db = SILENT_DB
+		add_child(p)
+		_players.append(p)
+	GameState.changed.connect(apply_volume)
+	apply_volume()
+
+func has_world(w: int) -> bool:
+	return _streams.has(w)
+
+func stream_path(w: int) -> String:
+	return (_streams[w] as AudioStream).resource_path if _streams.has(w) else ""
+
+## Der Spieler, der gerade die Welt trägt (Tests).
+func active_player() -> AudioStreamPlayer:
+	return _players[_active] if _active >= 0 else null
+
+func players() -> Array[AudioStreamPlayer]:
+	return _players
+
+# ---------------------------------------------------------------- Kontext
+
+## Raum oder Levelkarte der Welt `w`: volle Lautstärke.
+func play_world(w: int) -> void:
+	_menu_quiet = false
+	_switch(w)
+
+## Titel, Weltkarte, Einstellungen: die zuletzt gespielte Welt, leiser.
+func play_menu() -> void:
+	_menu_quiet = true
+	_switch(menu_world())
+
+## Welt für die Menüs: die zuletzt gespielte, sonst die gemerkte Kartenposition,
+## sonst Welt 1.
+func menu_world() -> int:
+	if last_world > 0 and _streams.has(last_world):
+		return last_world
+	var w := int(GameState.map_pos.get("world", 1))
+	return w if _streams.has(w) else 1
+
+## Solange `node` lebt, läuft die Musik 6 dB leiser (Bildfolgen, Abspann).
+func hold_quiet(node: Node) -> void:
+	if node == null or _quiet_holders.has(node):
+		return
+	_quiet_holders.append(node)
+	node.tree_exiting.connect(func() -> void:
+		_quiet_holders.erase(node)
+		_refresh_level(), CONNECT_ONE_SHOT)
+	_refresh_level()
+
+func is_quiet() -> bool:
+	_quiet_holders = _quiet_holders.filter(func(n: Node) -> bool: return is_instance_valid(n))
+	return _menu_quiet or not _quiet_holders.is_empty()
+
+func _level_db() -> float:
+	return QUIET_DB if is_quiet() else 0.0
+
+func _switch(w: int) -> void:
+	if not _streams.has(w):
+		_refresh_level()
+		return
+	last_world = w
+	if w == world and _active >= 0 and _players[_active].playing:
+		_refresh_level()   # Raumwechsel in derselben Welt: läuft durch
+		return
+	var old := _active
+	var nxt := 0 if old != 0 else 1
+	world = w
+	_active = nxt
+	var p := _players[nxt]
+	p.stream = _streams[w]
+	p.volume_db = SILENT_DB
+	p.play()
+	p.stream_paused = _paused
+	starts += 1
+	_fade(nxt, _level_db(), CROSSFADE)
+	if old >= 0:
+		_fade(old, SILENT_DB, CROSSFADE, true)
+
+func _refresh_level() -> void:
+	if _active >= 0:
+		_fade(_active, _level_db(), LEVEL_FADE)
+
+## Lautstärke des Spielers `i` gleitet nach `db`; `stop_after`: danach aus.
+func _fade(i: int, db: float, time: float, stop_after: bool = false) -> void:
+	if _tweens[i] != null and (_tweens[i] as Tween).is_valid():
+		(_tweens[i] as Tween).kill()
+	_target_db[i] = db
+	var p := _players[i]
+	var tw := create_tween()
+	# Linear in der Amplitude überblenden: kein Loch in der Mitte.
+	var from := db_to_linear(p.volume_db)
+	var to := db_to_linear(db)
+	tw.tween_method(func(v: float) -> void: p.volume_db = linear_to_db(maxf(v, 0.001)),
+		from, to, time)
+	if stop_after:
+		tw.tween_callback(p.stop)
+	_tweens[i] = tw
+
+## Zielpegel des Spielers (Tests).
+func target_db(i: int) -> float:
+	return _target_db[i]
+
+# ---------------------------------------------------------------- Bus
+
+## Bus "Musik" nach Einstellung, Mischung und Ducken.
+func apply_volume() -> void:
+	var bus := AudioServer.get_bus_index(BUS)
+	if bus < 0:
+		return
+	var v := float(GameState.setting("music_volume"))
+	AudioServer.set_bus_mute(bus, v <= 0.001)
+	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(v, 0.001)) + MIX_DB + _duck_db)
+
+## Probeton des Musikreglers: der Regler zieht live am Bus, ohne zu speichern.
+func preview_volume(v: float) -> void:
+	var bus := AudioServer.get_bus_index(BUS)
+	if bus < 0:
+		return
+	AudioServer.set_bus_mute(bus, v <= 0.001)
+	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(v, 0.001)) + MIX_DB + _duck_db)
+
+## Die Musik duckt für `seconds` um 6 dB (level_clear, world_done).
+func duck(seconds: float) -> void:
+	if _duck_tween != null and _duck_tween.is_valid():
+		_duck_tween.kill()
+	_duck_tween = create_tween()
+	_duck_tween.tween_method(_set_duck, _duck_db, DUCK_DB, 0.06)
+	_duck_tween.tween_interval(maxf(0.0, seconds - 0.06))
+	_duck_tween.tween_method(_set_duck, DUCK_DB, 0.0, 0.35)
+
+func _set_duck(v: float) -> void:
+	_duck_db = v
+	apply_volume()
+
+func duck_db() -> float:
+	return _duck_db
+
+# ---------------------------------------------------------------- Hintergrund
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED:
+			set_paused(true)
+		NOTIFICATION_APPLICATION_RESUMED:
+			set_paused(false)
+		NOTIFICATION_APPLICATION_FOCUS_OUT:
+			if OS.has_feature("mobile"):
+				set_paused(true)
+		NOTIFICATION_APPLICATION_FOCUS_IN:
+			if OS.has_feature("mobile"):
+				set_paused(false)
+
+## App im Hintergrund: Musik hält an und läuft danach an derselben Stelle weiter.
+func set_paused(on: bool) -> void:
+	_paused = on
+	for p in _players:
+		p.stream_paused = on
+
+func is_paused() -> bool:
+	return _paused

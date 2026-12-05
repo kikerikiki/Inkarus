@@ -106,6 +106,11 @@ func _ready() -> void:
 	# Erklärkarten tragen in Welt 3 und 4 den Namen der Einkleidung.
 	Notes.world = theme_override_world if theme_override_world > 0 \
 		else (LevelCatalog.world_of(manifest.id) if manifest.id.begins_with("w") else 0)
+	# Ton: Welt-Klänge und Musik der Welt. Raumwechsel lässt die Musik laufen
+	# (dieselbe Szene); ein neues Level derselben Welt startet sie nicht neu.
+	SoundBank.set_world(Notes.world)
+	if Notes.world > 0:
+		Music.play_world(Notes.world)
 	_build_scene(room_data)
 	# Wiedereinstieg: Das Level öffnet beim höchsten erreichten Raum.
 	var run := GameState.get_run(manifest.id)

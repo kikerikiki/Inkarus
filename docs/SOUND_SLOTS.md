@@ -1,20 +1,32 @@
 # Ton-Slots
 
-Es gibt noch **keine Audio-Assets**. Das Spiel ist vollständig verdrahtet:
-`SoundBank` (Autoload, `game/scripts/universally/sound_bank.gd`) kennt die
-Slots unten und spielt eine Datei, sobald sie existiert. Leere Slots bleiben
-stumm.
+Seit dem Ton-Auftrag (Dez. 2026, `docs/auftraege/ton/AUFTRAG_TON.md`) liegen
+Dateien für alle Slots außer `title_*` und `scroll_meet` vor, dazu eine
+Musikschleife je Welt. `SoundBank` (Autoload,
+`game/scripts/universally/sound_bank.gd`) kennt die Slots unten und spielt
+eine Datei, sobald sie existiert. Leere Slots bleiben stumm. Die Musik spielt
+der Autoload `Music` (`game/scripts/universally/music_player.gd`).
 
 ## So liefert Kiki einen Ton
 
 1. Datei als `game/audio/sfx/<slot>.ogg` ablegen (oder `.wav`). Der Dateiname
-   ist exakt der Slot-Name aus der Tabelle.
+   ist exakt der Slot-Name aus der Tabelle. Soll eine Welt einen eigenen Klang
+   haben: `game/audio/sfx/w<Welt>/<slot>.ogg`. SoundBank sucht zuerst im
+   Welt-Ordner der laufenden Welt, dann im allgemeinen Ordner. Heute haben
+   `room_clear`, `level_clear`, `star` und `world_done` je Welt einen eigenen
+   Klang (`w1` bis `w4`) und keinen allgemeinen; alle anderen Slots kommen aus
+   dem allgemeinen Ordner.
 2. Godot einmal öffnen (Import). Fertig, kein Code nötig.
-3. `game/export_presets.cfg`: `audio/sfx/*` ist durch `all_resources`
-   bereits im Export.
+3. `game/export_presets.cfg`: `audio/*` ist durch `all_resources`
+   bereits im Export (geprüft: alle Dateien liegen im APK).
 
-Lautstärke kommt aus Einstellungen → Lautstärke (`GameState.settings.volume`,
-0 bis 1). Bis zu 6 Töne gleichzeitig.
+Lautstärke kommt aus Einstellungen → Effekte (`GameState.settings.volume`,
+0 bis 1, Vorgabe 0,8), Bus `Effekte`. Bis zu 6 Töne gleichzeitig. Die Dateien
+sind gemastert: nicht normalisieren.
+
+Welche Welt gilt: Der Level setzt sie beim Laden (`SoundBank.set_world`, aus
+der Level-Kennung `wNN_…` oder `theme_override_world`), die Levelkarte beim
+Zeigen einer Welt. Testräume ohne Welt nehmen nur den allgemeinen Ordner.
 
 ## Slots
 
@@ -47,6 +59,76 @@ Lautstärke kommt aus Einstellungen → Lautstärke (`GameState.settings.volume`
 | `scroll_meet` | Welt 2, Raumwechsel: die Schriftrollen stoßen aneinander | Kurz, dumpf, Holz auf Pergament | – |
 | `title_drip` | Titel: ein Tropfen fällt im Ruhezustand in die Lache | Leises einzelnes "Plip", alle 4 bis 7 s, nie zwei zugleich | – |
 
+### Mechaniken (Ton-Auftrag)
+
+Diese Momente sind keine eigenen Regelereignisse; die Darstellung erkennt
+sie (die Regeln bleiben unberührt) und ruft `SoundBank.cue(<slot>)`, nur im
+Raum, in dem gespielt wird (`RoomView.cue`). Undo, Neustart und Raumaufbau
+zeichnen ohne Animation und bleiben stumm.
+
+| Slot | Wann | Wo erkannt |
+|---|---|---|
+| `plate` | Eine Platte wird gedrückt oder frei; die Waage senkt sich | `RoomView.refresh_elements` (Platte wechselt), `MechCell.refresh` (Waagschale bewegt sich, ein Ton für beide) |
+| `door` | Tür oder Falltür geht auf oder zu | `RoomView.refresh_elements` (gezeichneter Stand wechselt) |
+| `press` | Presse oder Siegel schlägt zu (ungerader Takt) | `MechCell._refresh_press`, `PaperArt.SealCell.refresh` |
+| `frog` | Ein Frosch schleudert Inky, ein Echo, einen Block | `RoomView.frog_spring` (Inky, Geschoss, Objekt) |
+| `frog_bonk` | Ein Froschflug endet am Hindernis (Ereignis `frog` mit `hit`) | Aufprall in `LevelAnimator._fling_player`, `ShotFx._next`, `RoomView._fling_path` |
+| `scissors` | Die Schere schnappt (Ende jeder ungeraden Aktion) | `PaperArt.ScissorCell.action_end`; höchstens einmal je Aktion, 6 dB leiser |
+| `fold` | Faltboden faltet auf oder zu | `PaperArt.FoldCell.set_solid` |
+| `ship` | Ein Schiff fährt los (erstes `ship_step` einer Fahrt) | `LevelAnimator.play` |
+| `paper_rip` | Seidenpapier (dünnes Papier) reißt | `ElementRun.refresh` (mit dem Aufschlag des Wurfs) |
+| `brush` | Ein Pinselstrich wird gezogen (waagerecht und Leiter) | `PaperArt.StrokeLayer.sync` (neuer Strich beginnt) |
+| `koi` | Etwas landet auf einem Koi (Sturz, Fall eines Objekts, Schritt auf ihn) oder wird abgestreift (`koi_move` mit `shed`). Nicht bei jedem Koi-Schritt | `LevelAnimator._sound_plan` |
+| `bamboo` | Bambus wächst um eine Zelle (Ereignis `bamboo_grow`) | `EVENT_SLOTS`; höchstens einmal je Aktion, 6 dB leiser |
+| `dissolve` | Block oder Brocken löst sich im Wasser auf | `RoomView._dissolve_in_water`; sein `obj_gone` spielt nicht `echo_lost` |
+
+Dazu: `step` und `step_up` mit zufälliger Tonhöhe ±6 % je Schritt.
+
+### Vorrang
+
+Fällt mehreres in eine Aktion, gilt `death` > `echo_lost` > `echo_land` >
+Mechanik (die 13 oben, dazu `push`, `fill`, `dried`) > Schritt (`step`,
+`step_up`, `land`). Umsetzung in `SoundBank`:
+
+1. Was im selben Bild angefordert wird, spielt am Bildende nur in der
+   höchsten Stufe; gleiche Slots einmal.
+2. Nach `death` schweigt jeder Ton mit Stufe bis zur nächsten Aktion.
+3. Sind alle 6 Stimmen belegt, verdrängt ein Ton die Stimme mit der
+   niedrigsten Stufe (die älteste bei Gleichstand), nie eine höhere.
+
+Töne ohne Stufe (Wurf, Einsaugen, Tropfen, Menü, Raum/Level geschafft,
+Stern, Titel) spielen sofort.
+
+## Musik
+
+| Datei | Welt |
+|---|---|
+| `game/audio/musik/musik_w1.ogg` | Welt 1 Notizbuch, 43,6 s |
+| `game/audio/musik/musik_w2.ogg` | Welt 2 Wüste, 50,5 s |
+| `game/audio/musik/musik_w3.ogg` | Welt 3 Origami, 40,0 s |
+| `game/audio/musik/musik_w4.ogg` | Welt 4 Tusche, 53,3 s |
+
+Import mit `loop = true` (`.import`-Dateien). Eine neue Welt: Datei
+`musik_w<N>.ogg` ablegen, Loop im Import einschalten, fertig.
+
+- Bus `Musik` (Layout `game/default_bus_layout.tres`: Master, Effekte, Musik).
+- Raum, Levelkarte (Levelauswahl) einer Welt: ihre Musik, volle Lautstärke.
+- Weltwechsel: 0,8 s überblenden. Raumwechsel und ein anderes Level derselben
+  Welt: Die Musik läuft durch.
+- Titel, Weltkarte, Einstellungen, Skins: Musik der zuletzt gespielten Welt,
+  6 dB leiser. Ganz neuer Spielstand: Welt 1.
+- Bildfolgen und Abspann: Musik der Welt, 6 dB leiser (`Music.hold_quiet`).
+- `level_clear` und `world_done`: Die Musik duckt für die Länge des Klangs
+  um 6 dB.
+- App im Hintergrund: pausiert (`NOTIFICATION_APPLICATION_PAUSED`, auf
+  Mobilgeräten auch Fokusverlust), läuft danach an derselben Stelle weiter.
+- Lautstärke: Einstellungen → Musik (`GameState.settings.music_volume`,
+  0 bis 1, Vorgabe 0,6). Der Probeton des Reglers ist die laufende Musik.
+  Bus = `linear_to_db(music_volume) - 5,5 dB`: Bei den Vorgaben steht die
+  Musik 8 dB unter den Effekten.
+
+Test: `tools/dev/sound_test.gd`.
+
 Die Haptik (Spalte rechts) hängt am selben Slot und ist in den Einstellungen
 abschaltbar. Im Auftrag verlangt waren Wurf-Landung, Einsaugen, Tod und
 Stern; Tropfen und Raum geschafft sind dazugekommen (siehe `DECISIONS.md`).
@@ -64,4 +146,3 @@ an seinen Zeitmarken. Wird die Animation per Tap übersprungen oder der Titel
 ein zweites Mal geöffnet, bleiben Tropfen, Aufplatzen und Landung stumm; nur
 `title_drip` läuft im Ruhezustand weiter. Die Knöpfe des Titels spielen `ui_tap`.
 
-Musik und Ambiente sind nicht vorgesehen und haben keinen Slot.

@@ -33,6 +33,7 @@ static func play(parent: Node, name: String) -> StorySequence:
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	Music.hold_quiet(self)   # Bildfolgen: Musik der Welt, 6 dB leiser
 	if sequence == "":
 		sequence = pending
 		pending = ""

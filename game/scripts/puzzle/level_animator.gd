@@ -51,6 +51,8 @@ var run_id := 0
 var _tweens: Array[Tween] = []
 var _speed := 1.0
 var _streak := 0
+## Ton: Ereignis-Indizes dieser Aktion, an denen der Koi klingt (_sound_plan).
+var _koi_cue: Dictionary = {}
 ## Zählt die abgespielten Ereignislisten: Ein Nachlauf merkt daran, dass
 ## schon die nächste Aktion läuft.
 var action_seq := 0
@@ -148,8 +150,10 @@ func play(events: Array) -> Dictionary:
 	var my_run := run_id
 	var won: Dictionary = {}
 	action_seq += 1
+	SoundBank.begin_action(action_seq)
 	stop_slip()
 	_settle_carry()
+	var mute := _sound_plan(events)
 	_prepare(events)
 	# Fliegt noch ein Wurf der vorigen Aktion, zeigen Platten und Türen ab
 	# jetzt den echten Zustand (siehe RoomView._plate_state).
@@ -165,8 +169,12 @@ func play(events: Array) -> Dictionary:
 		var type: String = e["t"]
 		if type != "step" and type != "ship_step":
 			_streak = 0
-		if not owned.has(i):
+		if not owned.has(i) and not mute.has(i):
 			SoundBank.event(type)
+		if type == "ship_step" and (i == 0 or events[i - 1]["t"] != "ship_step"):
+			SoundBank.cue("ship")   # das Schiff fährt los
+		if _koi_cue.has(i) and not owned.has(i):
+			SoundBank.cue("koi")
 		match type:
 			"face":
 				scene.set_facing(e["dir"])
@@ -254,6 +262,46 @@ func play(events: Array) -> Dictionary:
 		scene.sync_board()
 	scene.current_room().action_end(scene.state)
 	return won
+
+## Ton-Auftrag: Was die Ereignisliste für den Ton bedeutet, ohne die Regeln zu
+## fragen. Rückgabe: Indizes, deren Regelton entfällt (`obj_gone` eines Blocks
+## oder Brockens ist kein verlorenes Echo; im Wasser klingt `dissolve`, siehe
+## RoomView._dissolve_in_water). Nebenbei `_koi_cue`: Indizes, an denen etwas
+## auf einem Koi landet (Sturz, Fall eines Objekts, Schritt auf ihn) oder von
+## ihm abgestreift wird. Ein Koi steht zu Beginn der Aktion dort, wo sein
+## Ereignis (koi_move "from", koi_turn "at") ihn nennt.
+func _sound_plan(events: Array) -> Dictionary:
+	var room := scene.current_room()
+	var mute: Dictionary = {}
+	_koi_cue = {}
+	var koi: Dictionary = {}
+	var moved: Dictionary = {}    # Zelle eines geschobenen Blocks/Brockens zuletzt
+	for e: Dictionary in events:
+		match str(e["t"]):
+			"koi_move":
+				koi[e["from"]] = true
+			"koi_turn":
+				koi[e["at"]] = true
+	for i in events.size():
+		var e: Dictionary = events[i]
+		match str(e["t"]):
+			"push":
+				if e["kind"] == "b" or e["kind"] == "o":
+					moved[e["to"]] = true
+			"obj_roll":
+				moved.erase(e["from"])
+				moved[e["to"]] = true
+			"obj_gone":
+				var kind := room.object_kind_at(e["at"])
+				if moved.has(e["at"]) or kind == "b" or kind == "o":
+					mute[i] = true
+			"fall", "obj_fall", "step", "step_up":
+				if koi.has((e["to"] as Vector2i) + Vector2i.DOWN):
+					_koi_cue[i] = true
+			"koi_move":
+				if not (e.get("shed", []) as Array).is_empty():
+					_koi_cue[i] = true
+	return mute
 
 ## Die Schere zerschneidet Tinte in ihrer Zelle: Bis hierhin war das Echo noch
 ## zu sehen (RoomView.hold_gone).
@@ -555,7 +603,9 @@ func _fling_player(events: Array, i: int) -> void:
 		var hp := scene.cell_pos(hit)
 		tw.tween_method(func(t: float) -> void:
 			node.position = PaperArt.impact_point(at, hp, t), 0.0, 1.0, PaperArt.IMPACT_TIME)
-		tw.tween_callback(func() -> void: scene.fx.dust(at.lerp(hp, 0.5)))
+		tw.tween_callback(func() -> void:
+			scene.current_room().cue("frog_bonk")
+			scene.fx.dust(at.lerp(hp, 0.5)))
 	await tw.finished
 	if my_run != run_id:
 		return
@@ -957,6 +1007,7 @@ class ShotFx:
 		if _leg.has("frog"):
 			room.frog_spring(_leg["frog"])
 		if _leg.has("hit"):
+			room.cue("frog_bonk")
 			scene.fx.dust(_b.lerp(_leg["hit"], 0.5))
 
 	func _place(pos: Vector2, dir: Vector2) -> void:
@@ -1043,6 +1094,7 @@ class ShotFx:
 				SoundBank.event("fill")
 				anim._fill(room, rest, fill_from)
 			"lost":
+				SoundBank.event("echo_lost")
 				anim._echo_lost(room, rest, facing, boost)
 
 	## Aufschlag auf dem Papier: Es reißt, das Geschoss hält kurz inne und

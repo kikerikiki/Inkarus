@@ -1,7 +1,7 @@
 class_name SettingsMenu
 extends Control
 
-## Einstellungen: Vibration an/aus, Bewegung reduzieren, Lautstärke, Fortschritt löschen (mit
+## Einstellungen: Vibration an/aus, Bewegung reduzieren, Lautstärke der Effekte und der Musik, Fortschritt löschen (mit
 ## Bestätigung) und zurück. Werte liegen in GameState.settings.
 
 const COLOR_PAPER := Color(0.965, 0.945, 0.905)
@@ -16,9 +16,43 @@ var haptics_btn: Button
 var motion_btn: Button
 var volume_slider: HSlider
 var volume_icon: TextureRect
+var music_slider: HSlider
+var music_icon: TextureRect
 
 func _refresh_volume() -> void:
 	volume_icon.texture = UiKit.icon("ton_an" if volume_slider.value > 0.0 else "ton_aus", false)
+	if music_slider != null:
+		music_icon.texture = UiKit.icon("ton_an" if music_slider.value > 0.0 else "ton_aus", false)
+
+## Zeile über einem Regler: Lautsprecher und Name.
+func _slider_label(text: String, effects: bool) -> HBoxContainer:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", 24)
+	label.add_theme_color_override("font_color", COLOR_INK)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 8)
+	var icon := UiKit.icon_rect("ton_an", false, 44.0)
+	if effects:
+		volume_icon = icon
+	else:
+		music_icon = icon
+	row.add_child(icon)
+	row.add_child(label)
+	return row
+
+func _slider(node_name: String, value: float) -> HSlider:
+	var slider := HSlider.new()
+	slider.name = node_name
+	slider.min_value = 0.0
+	slider.max_value = 1.0
+	slider.step = 0.05
+	slider.value = value
+	slider.custom_minimum_size = Vector2(360, 56)
+	slider.focus_mode = Control.FOCUS_NONE
+	return slider
 
 func _refresh_haptics() -> void:
 	haptics_btn.text = "Vibration: an" if bool(GameState.setting("haptics")) else "Vibration: aus"
@@ -29,6 +63,7 @@ func _refresh_motion() -> void:
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(UiKit.menu_background())
+	Music.play_menu()
 
 	var title := Label.new()
 	title.text = "Einstellungen"
@@ -77,26 +112,11 @@ func _ready() -> void:
 	box.add_child(motion_btn)
 	_refresh_motion()
 
-	var volume_label := Label.new()
-	volume_label.text = "Lautstärke"
-	volume_label.add_theme_font_size_override("font_size", 24)
-	volume_label.add_theme_color_override("font_color", COLOR_INK)
-	volume_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var volume_row := HBoxContainer.new()
-	volume_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	volume_row.add_theme_constant_override("separation", 8)
-	volume_icon = UiKit.icon_rect("ton_an", false, 52.0)
-	volume_row.add_child(volume_icon)
-	volume_row.add_child(volume_label)
-	box.add_child(volume_row)
-	volume_slider = HSlider.new()
-	volume_slider.name = "Volume"
-	volume_slider.min_value = 0.0
-	volume_slider.max_value = 1.0
-	volume_slider.step = 0.05
-	volume_slider.value = float(GameState.setting("volume"))
-	volume_slider.custom_minimum_size = Vector2(360, 64)
-	volume_slider.focus_mode = Control.FOCUS_NONE
+	# Ton-Auftrag: Der Lautstärkeregler gilt den Effekten, der zweite der
+	# Musik (settings.music_volume, Vorgabe 0,6). Sein Probeton ist die Musik,
+	# die gerade läuft: Der Regler zieht beim Schieben live am Bus "Musik".
+	box.add_child(_slider_label("Effekte", true))
+	volume_slider = _slider("Volume", float(GameState.setting("volume")))
 	volume_slider.value_changed.connect(func(_v: float) -> void: _refresh_volume())
 	_refresh_volume()
 	# Erst beim Loslassen speichern und einen Probeton spielen
@@ -104,6 +124,16 @@ func _ready() -> void:
 		GameState.set_setting("volume", volume_slider.value)
 		SoundBank.play("ui_tap"))
 	box.add_child(volume_slider)
+
+	box.add_child(_slider_label("Musik", false))
+	music_slider = _slider("Music", float(GameState.setting("music_volume")))
+	music_slider.value_changed.connect(func(v: float) -> void:
+		Music.preview_volume(v)
+		_refresh_volume())
+	music_slider.drag_ended.connect(func(_changed: bool) -> void:
+		GameState.set_setting("music_volume", music_slider.value))
+	box.add_child(music_slider)
+	_refresh_volume()
 
 	wipe_btn = UiKit.button("Fortschritt löschen", Vector2(364, 96), 28)
 	wipe_btn.pressed.connect(_on_wipe)

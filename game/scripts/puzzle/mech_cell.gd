@@ -117,6 +117,7 @@ func _refresh_press(s: PuzzleState, snap: bool) -> void:
 		_art.once(PackedInt32Array([5]), _press_rest)
 	else:
 		_press_strike(s.player == cell)
+		RoomView.cue_from(self, "press")
 
 ## Lauf E: Der Lichtkegel aus drei Bildern, eine Zelle je Bild: "oben" direkt
 ## unter der Lampe, "unten" (mit Lichtfleck am Boden) in der letzten
@@ -215,6 +216,8 @@ func refresh(s: PuzzleState, snap: bool = false) -> void:
 					if snap:
 						_set_pan(float(off))
 					else:
+						if ch == "<":
+							RoomView.cue_from(self, "plate")   # Waage: einmal für beide Schalen
 						_pan_tween = create_tween()
 						_pan_tween.tween_method(_set_pan, _pan_y, float(off), 0.12)
 		_:

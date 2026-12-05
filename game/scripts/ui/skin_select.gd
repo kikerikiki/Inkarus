@@ -10,6 +10,7 @@ var info: Label
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	Music.play_menu()
 	add_child(UiKit.menu_background())
 
 	var title := Label.new()

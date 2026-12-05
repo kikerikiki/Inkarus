@@ -268,6 +268,7 @@ class FoldCell:
 		if instant:
 			_set_amount(target)
 			return
+		RoomView.cue_from(self, "fold")
 		_tween = create_tween()
 		_tween.tween_method(_set_amount, _amount, target, PaperArt.FOLD_TIME)
 
@@ -401,6 +402,7 @@ class ScissorCell:
 			_set_warn(true, false)
 			return
 		snips += 1
+		RoomView.cue_from(self, "scissors")   # SoundBank: einmal je Aktion, leiser
 		_set_warn(false, true)
 		art.once(PackedInt32Array([2, 3, 3]), _rest, 1.5)
 
@@ -468,6 +470,7 @@ class SealCell:
 			art.once(PackedInt32Array([5]), _hang)
 		else:
 			art.once(PackedInt32Array([2, 3, 4] if s.player == cell else [1, 2, 3, 4]))
+			RoomView.cue_from(self, "press")
 
 	func _draw() -> void:
 		if _open:
@@ -769,6 +772,8 @@ class StrokeLayer:
 				continue
 			_strokes[owner] = {"cells": (state.strokes[owner] as Array).duplicate(),
 				"t": 1.0 if snap else 0.0}
+			if not snap and not (state.strokes[owner] as Array).is_empty():
+				RoomView.cue_from(self, "brush")
 		if snap:
 			_fading.clear()
 			for owner: Vector2i in _strokes:

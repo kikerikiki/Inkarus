@@ -22,7 +22,7 @@ const V2_LAPSED_SEQUENCES := ["finale"]
 ## den neuen Welten wieder und werden dann neu erklärt.
 const V2_LAPSED_NOTES := ["nass", "lampe", "papier", "presse", "kaffee",
 	"zahnluecke", "dauernass", "nassplatte"]
-const DEFAULT_SETTINGS := {"haptics": true, "volume": 0.8, "skin": "schwarz",
+const DEFAULT_SETTINGS := {"haptics": true, "volume": 0.8, "music_volume": 0.6, "skin": "schwarz",
 	"reduce_motion": false}
 
 var save_path: String = SAVE_PATH

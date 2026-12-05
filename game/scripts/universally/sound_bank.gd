@@ -1,16 +1,32 @@
 extends Node
 
-## Autoload "SoundBank": benannte Ton-Slots pro Ereignistyp (Runde 4, E3).
+## Autoload "SoundBank": benannte Ton-Slots pro Ereignistyp (Runde 4, E3;
+## Ton-Auftrag Dez. 2026).
 ##
-## Das Spiel ruft nur `SoundBank.play("<slot>")` bzw. `event(...)` auf. Liegt
-## für einen Slot eine Datei `res://audio/sfx/<slot>.ogg` (oder .wav) vor, wird
-## sie gespielt, sonst passiert nichts. Slots dürfen leer bleiben — es gibt
-## bewusst noch keine Audio-Assets. Welche fehlen: docs/SOUND_SLOTS.md.
+## Das Spiel ruft nur `SoundBank.play("<slot>")`, `event(...)` (Regelereignis)
+## oder `cue(...)` (Mechanik, von der Darstellung erkannt) auf. Ein Slot wird
+## zuerst unter `res://audio/sfx/w<Welt>/<slot>.ogg` gesucht, dann unter
+## `res://audio/sfx/<slot>.ogg` (oder .wav). Fehlt beides, bleibt er stumm.
+## Welt: `world` (setzt der Level und die Karte über `set_world`). Liste und
+## Momente: docs/SOUND_SLOTS.md.
 ##
 ## Haptik hängt am selben Einhängepunkt: ein Ereignis, ein Ton, ein Puls.
+##
+## Vorrang (Auftrag Ton): `death` vor `echo_lost` vor `echo_land` vor Mechanik
+## vor Schritt. Umgesetzt so (siehe build/ton/decisions.md):
+##   1. Was im selben Bild (Frame) angefordert wird, sammelt `cue`/`event` und
+##      spielt am Ende des Bilds nur die höchste Stufe; gleiche Slots einmal.
+##   2. Ist in einer Aktion `death` gefallen, bleibt jeder Ton mit Stufe für
+##      den Rest der Aktion stumm (der Raum setzt ohnehin sofort zurück).
+##   3. Sind alle 6 Stimmen belegt, verdrängt ein Ton die Stimme mit der
+##      niedrigsten Stufe (bei Gleichstand die älteste), nie eine höhere.
+## Töne ohne Stufe (Wurf, Einsaugen, Menü, Raum geschafft ...) spielen sofort.
 
 const SFX_DIR := "res://audio/sfx"
 const VOICES := 6
+const BUS := "Effekte"
+## Höchstzahl der Welten, für die ein eigener Ordner gesucht wird.
+const WORLDS := 4
 
 ## Slot -> kurze Beschreibung (Quelle für docs/SOUND_SLOTS.md).
 const SLOTS := {
@@ -40,15 +56,48 @@ const SLOTS := {
 	"title_burst": "Titel: der Tropfen schlägt ein, der Klecks platzt auf",
 	"title_land": "Titel: Inky landet aus dem Klecks in der Lache",
 	"title_drip": "Titel: ein Tropfen fällt im Ruhezustand in die Lache (alle 4 bis 7 s)",
+	# Mechaniken (Ton-Auftrag). Erkannt in der Darstellung, nicht in den Regeln.
+	"plate": "Eine Platte wird gedrückt oder frei (auch Waage)",
+	"door": "Tür oder Falltür geht auf oder zu",
+	"press": "Presse oder Siegel schlägt zu",
+	"frog": "Frosch schleudert etwas",
+	"frog_bonk": "Ein Froschflug endet am Hindernis",
+	"scissors": "Schere schnappt (jede ungerade Aktion), höchstens einmal je Aktion",
+	"fold": "Faltboden faltet auf oder zu",
+	"ship": "Schiff fährt los",
+	"paper_rip": "Seidenpapier (dünnes Papier) reißt",
+	"brush": "Ein Pinselstrich wird gezogen (waagerecht und Leiter)",
+	"koi": "Etwas landet auf dem Koi oder wird abgestreift",
+	"bamboo": "Bambus wächst um eine Zelle, höchstens einmal je Aktion",
+	"dissolve": "Block oder Brocken löst sich im Wasser auf",
 }
 
-## Regel-Ereignis -> Slot. Alles andere bleibt stumm.
+## Regel-Ereignis -> Slot. Alles andere bleibt stumm. `obj_gone` eines Blocks
+## oder Brockens spielt der Animator nicht als `echo_lost` (er löst sich auf).
 const EVENT_SLOTS := {
 	"step": "step", "step_up": "step_up", "climb": "step", "fall": "land",
 	"throw": "throw", "statue": "echo_land", "fill": "fill", "suck": "suck",
 	"push": "push", "obj_gone": "echo_lost", "eaten": "echo_lost",
-	"dried": "dried", "death": "death", "drop": "drop",
+	"echo_lost": "echo_lost", "dried": "dried", "death": "death", "drop": "drop",
+	"bamboo_grow": "bamboo",
 }
+
+## Vorrang-Stufen (höher gewinnt). Slots ohne Eintrag haben keine Stufe.
+const TIER := {
+	"death": 4, "echo_lost": 3, "echo_land": 2,
+	"plate": 1, "door": 1, "press": 1, "frog": 1, "frog_bonk": 1,
+	"scissors": 1, "fold": 1, "ship": 1, "paper_rip": 1, "brush": 1,
+	"koi": 1, "bamboo": 1, "dissolve": 1, "push": 1, "fill": 1, "dried": 1,
+	"step": 0, "step_up": 0, "land": 0,
+}
+
+## Töne, die jede Aktion kommen können: höchstens einmal je Aktion, leiser.
+const ONCE_PER_ACTION := ["scissors", "bamboo"]
+const QUIET_DB := -6.0
+## Schritte: Tonhöhe je Schritt zufällig um ±6 %.
+const PITCH_JITTER := {"step": 0.06, "step_up": 0.06}
+## Während dieser Klänge duckt die Musik (Music.duck).
+const DUCK_SLOTS := ["level_clear", "world_done"]
 
 ## Haptik in Millisekunden pro Slot (nur die im Auftrag genannten Momente).
 const HAPTICS := {
@@ -56,41 +105,197 @@ const HAPTICS := {
 	"drop": 22, "room_clear": 16, "world_done": 40,
 }
 
-var _streams: Dictionary = {}
+## Welt für die Welt-Ordner (0 = nur der allgemeine Ordner).
+var world := 0
+
+var _general: Dictionary = {}          # Slot -> AudioStream
+var _by_world: Dictionary = {}         # Welt -> {Slot -> AudioStream}
 var _players: Array[AudioStreamPlayer] = []
-var _next := 0
+var _voice_tier: Array[int] = []       # Stufe der Stimme (-1 ohne)
+var _voice_age: Array[int] = []        # wann sie gestartet ist (Zähler)
+var _age := 0
+var _pending: Array[String] = []       # gesammelte Töne dieses Bilds
+var _flush_queued := false
+var _rng := RandomNumberGenerator.new()
+
+## Aktion (LevelAnimator.action_seq): Stummschaltung nach dem Tod und
+## einmal-je-Aktion gelten bis zur nächsten `begin_action`.
+var _action := 0
+var _action_dead := false
+var _once_done: Dictionary = {}
+
+## Protokoll für Tests: jedes gespielte {"slot", "db", "pitch", "path"}.
+var log_enabled := false
+var played: Array[Dictionary] = []
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_rng.randomize()
 	for slot: String in SLOTS:
-		for ext in ["ogg", "wav"]:
-			var path := "%s/%s.%s" % [SFX_DIR, slot, ext]
-			if ResourceLoader.exists(path):
-				_streams[slot] = load(path)
-				break
+		var s := _load_slot(SFX_DIR, slot)
+		if s != null:
+			_general[slot] = s
+	for w in range(1, WORLDS + 1):
+		var own: Dictionary = {}
+		for slot: String in SLOTS:
+			var s := _load_slot("%s/w%d" % [SFX_DIR, w], slot)
+			if s != null:
+				own[slot] = s
+		_by_world[w] = own
 	for i in VOICES:
 		var p := AudioStreamPlayer.new()
+		p.bus = BUS if AudioServer.get_bus_index(BUS) >= 0 else &"Master"
 		add_child(p)
 		_players.append(p)
+		_voice_tier.append(-1)
+		_voice_age.append(0)
+
+static func _load_slot(dir: String, slot: String) -> AudioStream:
+	for ext in ["ogg", "wav"]:
+		var path := "%s/%s.%s" % [dir, slot, ext]
+		if ResourceLoader.exists(path):
+			return load(path) as AudioStream
+	return null
+
+## Welt der Welt-Ordner. Unbekannte Welten (Testräume) nehmen nur den
+## allgemeinen Ordner.
+func set_world(w: int) -> void:
+	world = w if _by_world.has(w) else 0
+
+## Datei des Slots in der aktuellen Welt: erst der Welt-Ordner, dann der
+## allgemeine. null, wenn es keine gibt.
+func stream_for(slot: String, w: int = -1) -> AudioStream:
+	var at := world if w < 0 else w
+	var own: Dictionary = _by_world.get(at, {})
+	if own.has(slot):
+		return own[slot]
+	return _general.get(slot)
+
+func path_for(slot: String, w: int = -1) -> String:
+	var s := stream_for(slot, w)
+	return s.resource_path if s != null else ""
 
 func has_sound(slot: String) -> bool:
-	return _streams.has(slot)
+	return stream_for(slot) != null
 
-## Spielt den Slot (falls belegt) und löst seine Haptik aus.
-func play(slot: String) -> void:
-	if HAPTICS.has(slot) and bool(GameState.setting("haptics")):
-		Input.vibrate_handheld(int(HAPTICS[slot]))
-	var stream: AudioStream = _streams.get(slot)
-	var volume := float(GameState.setting("volume"))
-	if stream == null or volume <= 0.001:
-		return
-	var p := _players[_next]
-	_next = (_next + 1) % _players.size()
-	p.stream = stream
-	p.volume_db = linear_to_db(volume)
-	p.play()
+func tier_of(slot: String) -> int:
+	return int(TIER.get(slot, -1))
+
+# ---------------------------------------------------------------- Aktionen
+
+## Eine neue Aktion beginnt (LevelAnimator.play): einmal-je-Aktion und die
+## Stille nach dem Tod gelten ab jetzt neu.
+func begin_action(seq: int = -1) -> void:
+	_action = seq if seq >= 0 else _action + 1
+	_action_dead = false
+	_once_done.clear()
 
 ## Einhängepunkt an der Ereignisliste der Regeln.
 func event(type: String) -> void:
 	var slot: String = EVENT_SLOTS.get(type, "")
 	if slot != "":
+		cue(slot)
+
+## Ein Ton aus dem Spielgeschehen. Mit Stufe: gesammelt und am Ende des Bilds
+## nach Vorrang gespielt. Ohne Stufe: sofort.
+func cue(slot: String) -> void:
+	if tier_of(slot) < 0:
 		play(slot)
+		return
+	if _action_dead:
+		return
+	if ONCE_PER_ACTION.has(slot):
+		if _once_done.has(slot):
+			return
+		_once_done[slot] = true
+	if slot == "death":
+		_action_dead = true
+	if not _pending.has(slot):
+		_pending.append(slot)
+	if not _flush_queued:
+		_flush_queued = true
+		flush.call_deferred()
+
+## Spielt, was in diesem Bild gesammelt wurde: nur die höchste Stufe.
+## Öffentlich, damit Tests nicht auf das Bildende warten müssen.
+func flush() -> void:
+	_flush_queued = false
+	if _pending.is_empty():
+		return
+	var top := -1
+	for slot in _pending:
+		top = maxi(top, tier_of(slot))
+	var batch := _pending.duplicate()
+	_pending.clear()
+	for slot: String in batch:
+		if tier_of(slot) == top:
+			play(slot)
+
+## Was gerade gesammelt ist (Tests).
+func pending() -> Array[String]:
+	return _pending.duplicate()
+
+## Spielt den Slot (falls belegt) und löst seine Haptik aus.
+func play(slot: String) -> void:
+	if slot == "undo" or slot == "restart":
+		_action_dead = false   # der Raum steht wieder, Mechaniken dürfen klingen
+	if HAPTICS.has(slot) and bool(GameState.setting("haptics")):
+		Input.vibrate_handheld(int(HAPTICS[slot]))
+	var stream := stream_for(slot)
+	var volume := float(GameState.setting("volume"))
+	if stream == null or volume <= 0.001:
+		return
+	var tier := tier_of(slot)
+	var voice := _pick_voice(tier)
+	if voice < 0:
+		return
+	var p := _players[voice]
+	var db := linear_to_db(volume)
+	if ONCE_PER_ACTION.has(slot):
+		db += QUIET_DB
+	var pitch := 1.0
+	if PITCH_JITTER.has(slot):
+		var j: float = PITCH_JITTER[slot]
+		pitch = _rng.randf_range(1.0 - j, 1.0 + j)
+	p.stream = stream
+	p.volume_db = db
+	p.pitch_scale = pitch
+	p.play()
+	_age += 1
+	_voice_tier[voice] = tier
+	_voice_age[voice] = _age
+	if log_enabled:
+		played.append({"slot": slot, "db": db, "pitch": pitch, "path": stream.resource_path,
+			"voice": voice})
+	if DUCK_SLOTS.has(slot):
+		var music := get_node_or_null(^"/root/Music")
+		if music != null:
+			music.duck(stream.get_length())
+
+## Freie Stimme, sonst die mit der niedrigsten Stufe (die älteste bei
+## Gleichstand), wenn sie nicht höher ist als der neue Ton. -1: keine.
+func _pick_voice(tier: int) -> int:
+	var best := -1
+	for i in _players.size():
+		if not _players[i].playing:
+			return i
+		if best < 0 or _voice_tier[i] < _voice_tier[best] \
+				or (_voice_tier[i] == _voice_tier[best] and _voice_age[i] < _voice_age[best]):
+			best = i
+	if best >= 0 and _voice_tier[best] > tier:
+		return -1
+	return best
+
+## Stimmen, die gerade klingen (Tests).
+func busy_voices() -> int:
+	var n := 0
+	for p in _players:
+		if p.playing:
+			n += 1
+	return n
+
+## Alles verstummt (Tests).
+func stop_all() -> void:
+	for p in _players:
+		p.stop()
+	_pending.clear()

@@ -127,6 +127,7 @@ func refresh(s: PuzzleState, snap: bool = false, held: Dictionary = {}, pending:
 			spr.still(2)
 		else:
 			spr.once(PackedInt32Array(TEAR + [2]))
+			RoomView.cue_from(self, "paper_rip")
 
 ## Tuschekanten des heilen Papiers, der Bauch folgt dem Streifen.
 func _draw() -> void:
