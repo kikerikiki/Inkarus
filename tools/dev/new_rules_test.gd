@@ -82,6 +82,40 @@ func _rules() -> void:
 	ev = Rules.apply_throw(d, s, Vector2i(2, 2))
 	check(count_of(ev, "frog") == 1 and first(ev, "fill").get("at") == Vector2i(5, 3),
 		"frog steht auch dann in der Liste, wenn das Echo danach eine Pfütze füllt")
+	# Lauf D, 1.2: Der Frosch wirft immer; der Flug endet am Hindernis.
+	d = room("##########\n#...#....#\n#S......E#\n##)#######")
+	s = Rules.initial_state(d)
+	ev = Rules.apply_move(d, s, 1)
+	fr = first(ev, "frog")
+	check(s.player == Vector2i(3, 2) and fr.get("to") == Vector2i(3, 1)
+		and fr.get("path") == [Vector2i(3, 1)] and fr.get("hit") == Vector2i(4, 1)
+		and first(ev, "fall").get("from") == Vector2i(3, 1),
+		"Lauf D 1.2: verkürzter Flug (Inky): Bahn bis vor die Wand, Aufprallzelle, dann fall")
+	s = Rules.initial_state(d)
+	out = Rules.throw_outcome(d, s, Vector2i(2, 2))
+	check(out.get("cell") == Vector2i(3, 2) and (out["flings"] as Array).size() == 1
+		and out["flings"][0]["to"] == Vector2i(3, 1) and out["flings"][0]["hit"] == Vector2i(4, 1),
+		"Lauf D 1.2: Wurfvorschau zeigt den verkürzten Flug mit Aufprall")
+	d = room("##########\n#..#.....#\n#S......E#\n##)#######")
+	s = Rules.initial_state(d)
+	ev = Rules.apply_move(d, s, 1)
+	fr = first(ev, "frog")
+	check(s.player == Vector2i(2, 2) and count_of(ev, "frog") == 1
+		and fr.get("to") == Vector2i(2, 2) and (fr.get("path") as Array).is_empty()
+		and fr.get("hit") == Vector2i(3, 1),
+		"Lauf D 1.2: erste Bahnzelle belegt: ein Hüpfer (leere Bahn), Inky bleibt auf dem Frosch")
+	d = room(FROG)
+	s = Rules.initial_state(d)
+	ev = Rules.apply_move(d, s, 1)
+	check(first(ev, "frog").get("hit") == Vector2i(-1, -1), "Lauf D 1.2: voller Flug: kein Aufprall")
+	# Lauf D, 1.1: Sichtlinie nicht durch eine geschlossene Ecke
+	d = room("#######\n#.....#\n#..#..#\n#.#S.E#\n#..#..#\n#.....#\n#######")
+	s = Rules.initial_state(d)
+	check(s.player == Vector2i(3, 3) and not Rules.line_of_sight(d, s, s.player, Vector2i(2, 2))
+		and Rules.throw_outcome(d, s, Vector2i(2, 2)).is_empty()
+		and not Rules.valid_throw_targets(d, s).has(Vector2i(2, 2))
+		and Rules.valid_throw_targets(d, s).has(Vector2i(4, 2)),
+		"Lauf D 1.1: geschlossene Ecke ist kein Wurfziel, eine halb offene schon")
 	# Schiff
 	d = room(SHIP)
 	s = Rules.initial_state(d)

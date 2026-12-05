@@ -1,0 +1,8 @@
+# name: Lauf D 1.2: Frosch wirft immer, der Flug endet am Hindernis
+# par: 0
+# ink: 2
+##########
+#....#...#
+#SB......#
+###)#(..E#
+##########

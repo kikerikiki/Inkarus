@@ -207,6 +207,11 @@
       "text": "Auch dein Echo. So wirfst du weiter, als du kannst."
     },
     {
+      "id": "frosch_aufprall",
+      "title": "Aufprall",
+      "text": "Steht etwas im Weg, endet der Flug davor. Dann fällst du."
+    },
+    {
       "id": "schere",
       "title": "Schere",
       "text": "Sie schnappt am Ende jeder zweiten Aktion. Dann nicht darin stehen."

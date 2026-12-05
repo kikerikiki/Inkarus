@@ -1025,10 +1025,20 @@ func _fling_path(n: Node2D, tw: Tween, from: Vector2i, jumps: Array, dest: Vecto
 				clampf(0.05 * float(absi(start.y - cur.y)), 0.05, 0.25)) \
 				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_callback(frog_spring.bind(j["frog"]))
-		var a := grid.cell_center(start)
-		var b := grid.cell_center(j["to"])
-		tw.tween_method(func(t: float) -> void:
-			n.position = PaperArt.arc_point(a, b, t), 0.0, 1.0, PaperArt.FLING_TIME)
+		# Lauf D, 1.2: den Bahnzellen entlang, am Hindernis anstoßen.
+		var way: Array = [grid.cell_center(start)]
+		for c: Vector2i in j["path"]:
+			way.append(grid.cell_center(c))
+		if way.size() > 1:
+			tw.tween_method(func(t: float) -> void:
+				n.position = PaperArt.flight_point(way, t), 0.0, 1.0,
+				PaperArt.FLING_TIME * float(way.size() - 1) / 3.0)
+		var hit: Vector2i = j.get("hit", Vector2i(-1, -1))
+		if hit.x >= 0:
+			var at: Vector2 = way[way.size() - 1]
+			var hp := grid.cell_center(hit)
+			tw.tween_method(func(t: float) -> void:
+				n.position = PaperArt.impact_point(at, hp, t), 0.0, 1.0, PaperArt.IMPACT_TIME)
 		cur = j["to"]
 	if dest.y > cur.y:
 		tw.tween_property(n, "position:y", grid.cell_center(dest).y,
@@ -1410,23 +1420,27 @@ class Board:
 		return out
 
 	## Der Weg eines Echos über die Frösche als Linienzug: fallen bis auf den
-	## Frosch, je Sprung ein Bogen, am Ende fallen bis zur Endzelle.
+	## Frosch, je Wurf den Bahnzellen entlang (Lauf D, 1.2: verkürzt bis vor
+	## das Hindernis, ein Hüpfer bleibt auf dem Frosch), am Ende fallen bis zur
+	## Endzelle.
 	func fling_path(entry: Vector2i, flings: Array, final_cell: Vector2i) -> PackedVector2Array:
 		var g := room.grid
 		var pts := PackedVector2Array([g.cell_center(entry)])
 		for n in flings.size():
 			var f: Dictionary = flings[n]
-			var a := g.cell_center(f["from"])
-			var b := g.cell_center(f["to"])
-			pts.append(a)
+			var path: Array = f["path"]
+			var way: Array = [g.cell_center(f["from"])]
+			for c: Vector2i in path:
+				way.append(g.cell_center(c))
+			pts.append(way[0])
 			var cut := 1.0
-			for k in 2:
-				if final_cell == (f["path"] as Array)[k] and n == flings.size() - 1:
-					cut = float(k + 1) / 3.0   # geht im Bogen verloren
-			var steps := 12
-			for i in range(1, steps + 1):
-				var t := cut * float(i) / float(steps)
-				pts.append(PaperArt.arc_point(a, b, t))
+			for k in path.size() - 1:
+				if final_cell == path[k] and n == flings.size() - 1:
+					cut = float(k + 1) / float(path.size())   # geht im Flug verloren
+			if path.size() > 0:
+				var steps := 4 * path.size()
+				for i in range(1, steps + 1):
+					pts.append(PaperArt.flight_point(way, cut * float(i) / float(steps)))
 			if cut < 1.0:
 				return pts
 		pts.append(g.cell_center(final_cell))

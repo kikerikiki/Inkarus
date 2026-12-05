@@ -232,7 +232,7 @@ static func draw_symbol(ci: CanvasItem, id: String, c: Vector2, s: float,
 			ci.draw_line(c + Vector2(-h, h * 0.75), c + Vector2(h, h * 0.75), accent, w, true)
 			if id == "schiff_stopp":
 				ci.draw_rect(Rect2(c + Vector2(h * 0.55, h * 0.3), Vector2(h * 0.5, h * 0.6)), ink)
-		"frosch", "frosch_wurf":
+		"frosch", "frosch_wurf", "frosch_aufprall":  # Aufprall: Platzhalter, Bild in Lauf E
 			# der Frosch als Keil unten links, darüber der Bogen des Sprungs
 			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-h, h * 0.85),
 				c + Vector2(-h * 0.75, h * 0.2), c + Vector2(-h * 0.2, h * 0.45), c + Vector2(-h * 0.3, h * 0.85)]),

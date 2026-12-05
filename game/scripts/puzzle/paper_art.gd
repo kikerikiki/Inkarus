@@ -46,14 +46,36 @@ const WAKE_TIME := 0.22
 ## Neigung und Ton des schlafenden Bambus.
 const SLEEP_TILT := 0.17
 const SLEEP_TONE := Color(0.82, 0.87, 0.82, 0.72)
-## Froschsprung: ein flacher Bogen über drei Zellen. Mit dieser Höhe geht er
-## bei einem und zwei Dritteln genau durch die Mitten der zwei Bogenzellen.
+## Froschwurf: Dauer des vollen Flugs über drei Bahnzellen.
 const FLING_TIME := 0.2
-const FLING_LIFT := CS * 1.125
 
-## Punkt auf dem Bogen von `a` nach `b` (Zellmitten) bei t in 0..1.
-static func arc_point(a: Vector2, b: Vector2, t: float) -> Vector2:
-	return a.lerp(b, t) + Vector2(0, -FLING_LIFT * 4.0 * t * (1.0 - t))
+## Lauf D, 1.2: Der Flug folgt den Bahnzellen. `pts` sind die Mitten von Start
+## und durchflogenen Bahnzellen (mindestens zwei Punkte). Bei t = i/n steht
+## der Flieger genau in der Mitte von pts[i]. Dazwischen geht es gerade bis
+## zur Zellgrenze und um jede Mitte in einem Viertelbogen, der in der Zelle
+## bleibt: Die Bahn berührt Nachbarzellen höchstens in einer Ecke und
+## schneidet nie eine feste Zelle.
+static func flight_point(pts: Array, t: float) -> Vector2:
+	var n := pts.size() - 1
+	if n <= 0:
+		return pts[0] if n == 0 else Vector2.ZERO
+	var sv := clampf(t, 0.0, 1.0) * float(n)
+	if sv <= 0.5:
+		return (pts[0] as Vector2).lerp((pts[0] + pts[1]) * 0.5, sv * 2.0)
+	if sv >= float(n) - 0.5:
+		var m: Vector2 = (pts[n - 1] + pts[n]) * 0.5
+		return m.lerp(pts[n], (sv - (float(n) - 0.5)) * 2.0)
+	var i := clampi(int(round(sv)), 1, n - 1)
+	var u := sv - (float(i) - 0.5)
+	var a: Vector2 = (pts[i - 1] + pts[i]) * 0.5
+	var c: Vector2 = pts[i]
+	var b: Vector2 = (pts[i] + pts[i + 1]) * 0.5
+	return a.lerp(c, u).lerp(c.lerp(b, u), u)
+
+## Anstoßen am Hindernis: von `at` ein Stück auf `hit` zu und zurück (t 0..1).
+const IMPACT_TIME := 0.09
+static func impact_point(at: Vector2, hit: Vector2, t: float) -> Vector2:
+	return at.lerp(hit, 0.28 * sin(PI * clampf(t, 0.0, 1.0)))
 
 # ---------------------------------------------------------------- Helfer
 

@@ -328,10 +328,17 @@ static func line_of_sight(data: PuzzleLevelData, s: PuzzleState, a: Vector2i, b:
 		if cur == b:
 			break
 		var e2 := 2 * err
-		if e2 >= dy:
+		var step_x := e2 >= dy
+		var step_y := e2 <= dx
+		# Lauf D, 1.1: Ein Diagonalschritt geht nicht zwischen zwei festen
+		# Eckzellen hindurch (ist nur eine fest, bleibt er frei).
+		if step_x and step_y and is_solid(data, s, Vector2i(cur.x + sx, cur.y)) \
+				and is_solid(data, s, Vector2i(cur.x, cur.y + sy)):
+			return false
+		if step_x:
 			err += dy
 			cur.x += sx
-		if e2 <= dx:
+		if step_y:
 			err += dx
 			cur.y += sy
 	return true
@@ -350,15 +357,28 @@ static func is_ladder(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> 
 static func open_water(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> bool:
 	return data.in_bounds(cell) and data.at(cell) == "~" and not is_solid(data, s, cell)
 
-## Flacher Bogen eines Froschsprungs ab `pos` in Richtung fd: die zwei Zellen
-## dazwischen eine Reihe höher und die Zielzelle drei weiter müssen frei sein
-## (im Raum, nicht fest, kein Objekt, nicht Inky).
-static func arc_free(data: PuzzleLevelData, s: PuzzleState, pos: Vector2i, fd: int) -> bool:
+## Bahn eines Froschwurfs ab `pos` (Zelle über dem Frosch) in Richtung fd:
+## die zwei Zellen eine Reihe höher, dann die Zielzelle drei weiter. Lauf D,
+## 1.2: Der Frosch wirft immer. Rückgabe: die freien Bahnzellen bis vor die
+## erste belegte (außerhalb des Raums, fest, Objekt oder Inky), also 0 bis 3
+## Zellen; die letzte ist das Ende des Flugs. [] heißt: er hüpft nur.
+static func frog_path(data: PuzzleLevelData, s: PuzzleState, pos: Vector2i, fd: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
 	for cell: Vector2i in [pos + Vector2i(fd, -1), pos + Vector2i(2 * fd, -1),
 			pos + Vector2i(3 * fd, 0)]:
 		if not data.in_bounds(cell) or is_solid(data, s, cell) or cell == s.player:
-			return false
-	return true
+			break
+		out.append(cell)
+	return out
+
+## Die Zelle, an der ein verkürzter Flug anstößt (die Bahnzelle nach dem
+## Ende), oder (-1, -1), wenn er die Zielzelle erreicht.
+static func frog_hit(pos: Vector2i, fd: int, flown: int) -> Vector2i:
+	match flown:
+		0: return pos + Vector2i(fd, -1)
+		1: return pos + Vector2i(2 * fd, -1)
+		2: return pos + Vector2i(3 * fd, 0)
+	return Vector2i(-1, -1)
 
 ## Hindernis für einen Pinselstrich: Raumrand, feste Zelle (Wand, geschlossene
 ## Tür, fester Faltboden, Bambus, Schiff, Koi), jedes Objekt, Inky, ein
@@ -466,9 +486,11 @@ static func own_plate_holds(data: PuzzleLevelData, pos: Vector2i, below: Vector2
 ## "gone"|"invalid", "cell": Vector2i}. "invalid" nur bei throw_probe.
 ## Das Objekt ist währenddessen NICHT in den Mengen enthalten.
 ## Faltfrosch: Landet ein Echo (auch nass) oder ein Block in der Zelle direkt
-## über einem Frosch und ist der Bogen frei, fliegt es drei Zellen weiter und
-## fällt dort normal weiter (Ketten bis FROG_JUMPS). Jeder Sprung steht als
-## Ereignis "frog" in `events`.
+## über einem Frosch, wirft er es (Lauf D, 1.2: immer) die Bahn entlang bis
+## vor das erste Hindernis (frog_path); dort fällt es normal weiter (Ketten
+## bis FROG_JUMPS). Ist schon die erste Bahnzelle belegt, hüpft es nur und
+## bleibt liegen. Jeder Wurf steht als Ereignis "frog" in `events` ("path":
+## die durchflogenen Zellen, "hit": wo er anstößt, sonst (-1, -1)).
 static func drop_object(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 		kind: String, wet_timer: int = 0, throw_probe: bool = false,
 		events: Array = []) -> Dictionary:
@@ -514,21 +536,24 @@ static func drop_object(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 		if is_solid(data, s, below) \
 				or (data.has_fold and own_plate_holds(data, pos, below, kind)):
 			var fd := frog_dir(data.at(below)) if data.has_frog and kind != "o" else 0
-			if fd == 0 or jumps >= FROG_JUMPS or not arc_free(data, s, pos, fd):
+			if fd == 0 or jumps >= FROG_JUMPS:
 				break
-			# Froschsprung: flacher Bogen über zwei Zellen, Landung drei weiter
+			# Froschwurf: die Bahn entlang bis vor das erste Hindernis
 			jumps += 1
-			var target := pos + Vector2i(3 * fd, 0)
-			var arcs: Array[Vector2i] = [pos + Vector2i(fd, -1), pos + Vector2i(2 * fd, -1)]
+			var flight := frog_path(data, s, pos, fd)
+			var end: Vector2i = pos if flight.is_empty() else flight[flight.size() - 1]
 			events.append({"t": "frog", "who": "obj", "kind": kind, "from": pos,
-				"to": target, "path": [arcs[0], arcs[1], target], "frog": below, "n": jumps})
-			for arc in arcs:
-				var ach := data.at(arc)
+				"to": end, "path": flight, "hit": frog_hit(pos, fd, flight.size()),
+				"frog": below, "n": jumps})
+			if flight.is_empty():
+				break  # nur ein Hüpfer: es bleibt auf dem Frosch liegen
+			for k in flight.size() - 1:
+				var ach := data.at(flight[k])
 				if throw_probe and is_exit_char(ach):
 					return {"status": "invalid"}
 				if ach == "^" or ach == "x" or (ach == "f" and kind == "s"):
-					return {"status": "gone", "cell": arc}
-			pos = target
+					return {"status": "gone", "cell": flight[k]}
+			pos = end
 			continue
 		pos = below
 	_place_obj(s, pos, kind, wet_timer)
@@ -1101,33 +1126,39 @@ static func _player_fall(data: PuzzleLevelData, s: PuzzleState, events: Array) -
 	return moved
 
 ## Inky ist gerade in der Zelle direkt über einem Frosch GELANDET (Schritt,
-## Stufe, Leiter, Sturz, anderer Frosch). Ist der Bogen frei, fliegt er drei
-## Zellen weiter und fällt dort sofort normal weiter. Die zwei Bogenzellen und
-## die Zielzelle gelten als durchflogen wie Zellen eines Sturzes (Tropfen,
-## Tödliches; ein Riss wirkt nur am Ziel). Ketten bis FROG_JUMPS Sprünge. Ist
-## der Bogen belegt, passiert nichts. Stirbt Inky, sind s.dead und s.cause
-## gesetzt; das Ereignis "death" hängt der Aufrufer an.
+## Stufe, Leiter, Sturz, anderer Frosch). Lauf D, 1.2: Der Frosch wirft immer.
+## Inky fliegt die Bahn (frog_path) bis vor das erste Hindernis und fällt von
+## dort sofort normal weiter. Durchflogene Bahnzellen gelten wie Zellen eines
+## Sturzes (Tropfen, Tödliches); die Endzelle wie eine Landezelle (_fall_cell,
+## ein Riss wirkt nur dort). Ketten bis FROG_JUMPS. Ist schon die erste
+## Bahnzelle belegt, hüpft er nur und bleibt stehen (kein neuer Wurf in
+## derselben Aktion). Stirbt Inky, sind s.dead und s.cause gesetzt; das
+## Ereignis "death" hängt der Aufrufer an.
 static func _frog_player(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
 	var jumps := 0
 	while jumps < FROG_JUMPS:
 		var pos := s.player
 		var frog := pos + DOWN
 		var fd := frog_dir(data.at(frog))
-		if fd == 0 or not arc_free(data, s, pos, fd):
+		if fd == 0:
 			return
 		jumps += 1
-		var target := pos + Vector2i(3 * fd, 0)
-		var arcs: Array[Vector2i] = [pos + Vector2i(fd, -1), pos + Vector2i(2 * fd, -1)]
+		var flight := frog_path(data, s, pos, fd)
+		var end: Vector2i = pos if flight.is_empty() else flight[flight.size() - 1]
 		events.append({"t": "frog", "who": "player", "kind": "", "from": pos,
-			"to": target, "path": [arcs[0], arcs[1], target], "frog": frog, "n": jumps})
-		for arc in arcs:
+			"to": end, "path": flight, "hit": frog_hit(pos, fd, flight.size()),
+			"frog": frog, "n": jumps})
+		if flight.is_empty():
+			return  # nur ein Hüpfer
+		for k in flight.size() - 1:
+			var arc: Vector2i = flight[k]
 			s.player = arc
 			_collect_drop(data, s, events)
 			if data.at(arc) == "^" or is_lethal_for_player(data, s, arc):
 				s.dead = true
 				s.cause = cause_at(data, s, arc)
 				return
-		s.player = target
+		s.player = end
 		if _fall_cell(data, s, events, events):
 			return
 		_player_fall(data, s, events)

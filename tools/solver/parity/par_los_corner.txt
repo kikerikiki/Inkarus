@@ -1,0 +1,10 @@
+# name: Lauf D 1.1: Sichtlinie nicht durch geschlossene Ecken (Wand, Echo, Block)
+# par: 0
+# ink: 3
+# radius: 4
+##########
+#........#
+#.#..#...#
+#..#S.#..#
+#.B.##..E#
+##########

@@ -16,6 +16,7 @@ const FROG_CHAIN := "##########\n#........#\n#........#\n#S.......E\n##)##)####\
 const FROG_DEATH := "##########\n#........#\n#...x....#\n#S......E#\n##)#######\n##########"
 const FROG_BLOCK := "##########\n#........#\n#........#\n#S.B.....E\n####)#####\n##########"
 const FROG_STEP := "##########\n#........#\n#..#.....#\n#S......E#\n##)#######\n##########"
+const FROG_IMPACT := "##########\n#........#\n#...#....#\n#S......E#\n##)#######\n##########"
 const SHIP := "##########\n#........#\n#S......E#\n##b~~~~###\n##########"
 const SHIP_DEATH := "##########\n#........#\n#S...x..E#\n##b~~~~###\n##########"
 const BRIDGE := "##########\n#........#\n#S......E#\n##e~~~~###\n##########"
@@ -264,7 +265,10 @@ func _frog() -> void:
 	await settle()
 	check(scene.state.player == v(2, 3) and inky_at_state(), "blockierter Bogen: Inky bleibt auf dem Frosch stehen")
 	frog = room().paper_at(v(2, 4))
-	check(frog.springs == 0 and frog.ducks == 1, "blockierter Bogen: Der Frosch duckt sich nur")
+	check(frog.springs == 1,
+		"Lauf D 1.2: erste Bahnzelle belegt: Der Frosch federt, Inky hüpft nur (springs %d, ducks %d)"
+		% [frog.springs, frog.ducks])
+
 	frog.blink()
 	check(frog.blinks >= 1 and not frog.resting(), "der Frosch blinzelt")
 	frog.spring()
@@ -272,6 +276,26 @@ func _frog() -> void:
 	frog.blink()
 	check(frog.blinks == count, "kein Blinzeln während des Schleuderns")
 	check(is_equal_approx(scene.stand_drop(), art.FROG_DROP), "Inky steht auf dem Rücken des Froschs (Versatz %.1f)" % scene.stand_drop())
+
+	# Lauf D 1.2: verkürzter Flug, Aufprall an der Wand, dann Fall.
+	await load_room("frosch_aufprall", FROG_IMPACT)
+	await tap(v(2, 3))
+	var fl_top := INF
+	var right := -INF
+	for i in 3000:
+		await process_frame
+		fl_top = minf(fl_top, scene.player_node.position.y)
+		right = maxf(right, scene.player_node.position.x)
+		if not scene._busy:
+			break
+	await settle()
+	check(scene.state.player == v(3, 3) and inky_at_state(),
+		"Lauf D 1.2: Inky fliegt bis vor die Wand und fällt davor (steht auf %s)" % scene.state.player)
+	check(absf(fl_top - scene.cell_pos(v(3, 2)).y) < CS * 0.15,
+		"Lauf D 1.2: der Flug erreicht die erste Bahnzelle (Höhe %.0f px)" % (scene.cell_pos(v(3, 3)).y - fl_top))
+	check(right > scene.cell_pos(v(3, 2)).x + CS * 0.1 and right < scene.cell_pos(v(4, 2)).x - CS * 0.5,
+		"Lauf D 1.2: Aufprall: ein Stück auf die Wand zu, nie in sie hinein (%.0f px)"
+		% (right - scene.cell_pos(v(3, 2)).x))
 
 # ---------------------------------------------------------------- Schiff
 
