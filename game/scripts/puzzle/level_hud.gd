@@ -23,6 +23,13 @@ const PLOPP_GAP := 0.25
 const CARD_TOP := 240.0
 ## Mehrere Karten (Lauf D, 4.3): so lange liegt eine, bevor die nächste kommt.
 const CARD_NEXT := 4.0
+## Lauf E, 6: Einfallen der Karte und Klebestreifen.
+const CARD_DROP := 0.12
+const CARD_DROP_SCALE := 1.06
+const TAPE_IN := 0.05
+const TAPE_TEX := "res://textures/ui/tixo_%d.png"
+## Breite des Streifens im Verhältnis zur Karte (Vorschau karte_mit_tixo).
+const TAPE_WIDTH := 0.4
 ## Unterkante, über den Knöpfen (Abstand zum unteren Rand).
 const CARD_BOTTOM := 208.0
 
@@ -295,7 +302,7 @@ func _stop_card_tweens() -> void:
 		_card_next.kill()
 	_card_next = null
 
-func _put_card(first: bool) -> void:
+func _put_card(_first: bool) -> void:
 	_stop_card_tweens()
 	_clear_cards()
 	var card := NoteCard.new(_note_ids[_note_index], false, true, NoteCard.TALL_WIDTH)
@@ -311,18 +318,42 @@ func _put_card(first: bool) -> void:
 		page.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		page.position = Vector2(12, 6)
 		card.add_child(page)
+	var tape := _tape(card)
 	var card_size := card_box.get_combined_minimum_size()
 	card_box.size = card_size
 	var spot := card_spot(card_size)
-	card_box.position = spot - Vector2(0, 16 if first else 0)
+	# Lauf E, 6: Die Karte klebt fest. Sie fällt 0,12 s leicht ein (Maßstab
+	# 1,06 auf 1), der Klebestreifen kommt in den letzten 0,05 s dazu.
+	card_box.position = spot
+	card_box.pivot_offset = card_size * 0.5
+	card_box.scale = Vector2.ONE * CARD_DROP_SCALE
 	card_box.modulate.a = 0.0
+	tape.modulate.a = 0.0
 	_card_tween = create_tween().set_parallel(true)
-	_card_tween.tween_property(card_box, "modulate:a", 1.0, 0.18)
-	_card_tween.tween_property(card_box, "position:y", spot.y, 0.22) 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_card_tween.tween_property(card_box, "modulate:a", 1.0, 0.04)
+	_card_tween.tween_property(card_box, "scale", Vector2.ONE, CARD_DROP) 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_card_tween.tween_property(tape, "modulate:a", 1.0, TAPE_IN).set_delay(CARD_DROP - TAPE_IN)
 	if _note_index + 1 < _note_ids.size():
 		_card_next = create_tween()
 		_card_next.tween_interval(CARD_NEXT)
 		_card_next.tween_callback(next_note)
+
+## Lauf E, 6: ein Klebestreifen (tixo_1 bis 3, zufällig) mittig an der
+## Oberkante, halb über dem Kartenrand.
+func _tape(card: Control) -> TextureRect:
+	var tape := TextureRect.new()
+	tape.name = "Tape"
+	tape.texture = load(TAPE_TEX % randi_range(1, 3)) as Texture2D
+	tape.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tape.stretch_mode = TextureRect.STRETCH_SCALE
+	tape.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tape.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var w := NoteCard.TALL_WIDTH * TAPE_WIDTH
+	tape.size = Vector2(w, w * 64.0 / 200.0)
+	# Der Papierrand der Karte liegt 2 px unter ihrer Oberkante (NoteCard._draw).
+	tape.position = Vector2((NoteCard.TALL_WIDTH - w) * 0.5, 2.0 - tape.size.y * 0.5)
+	card.add_child(tape)
+	return tape
 
 func hide_notes() -> void:
 	if not _notes_shown:

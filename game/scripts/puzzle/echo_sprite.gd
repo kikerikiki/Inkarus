@@ -11,7 +11,8 @@ extends Node2D
 ## Stil-Skins bringen alle Streifen fertig mit und tragen kein Material.
 ## Ein NASSES Echo (Welt 3) bleibt auf dem letzten nassen Bild stehen (Bild 7)
 ## und trocknet erst, wenn die Regeln es trocknen. Seine Tropfen (`Drops`)
-## zeigen die Restaktionen: Das ist eine Regelanzeige, kein Schmuck.
+## zeigen die Restaktionen: Das ist eine Regelanzeige, kein Schmuck (seit
+## Lauf E das Schildchen `nass_anzeige` über dem Kopf).
 ##
 ## Das trockene Echo hat höchstens ein festes Material (Skins.echo_material),
 ## Modulate Weiß, keinen Tween und keinen laufenden _process: Es ist ein
@@ -151,6 +152,7 @@ func _build() -> void:
 	drops = Drops.new()
 	drops.name = "Mark"
 	drops.visible = false
+	_place_mark(drops)
 	add_child(drops)
 	fig.animation_finished.connect(_on_finished)
 	fig.frame_changed.connect(_apply_tint)
@@ -161,6 +163,7 @@ func set_facing(dir: int) -> void:
 		return
 	facing = dir
 	fig.scale.x = absf(fig.scale.x) * float(dir)
+	_place_mark(drops)
 
 # ---------------------------------------------------------------- Zustände
 
@@ -241,6 +244,7 @@ func _stand(p_wet: bool) -> void:
 func _dry_out() -> void:
 	phase = "drying"
 	drops.visible = false
+	_flash_dry()
 	fig.play(A_DRYING)
 	fig.set_frame_and_progress(0, 0.0)
 	_run()
@@ -283,19 +287,41 @@ func _apply_tint() -> void:
 
 # ---------------------------------------------------------------- Tropfen
 
-## Zeitzünder eines nassen Echos (Runde 6, F): so viele Tropfen, wie ihm
-## Aktionen bleiben, bis es trocknet. Der letzte ist rot. Helle Ränder, damit
-## die Tropfen vor jeder Skin-Farbe lesbar sind.
+## Lauf E, 5: die Nass-Anzeige (Streifen `nass_anzeige`) sitzt als
+## Schildchen mittig über dem Kopf, ohne ihn zu verdecken. Kopfmitte und
+## Scheitel im 96er-Bild von echo_spawn Bild 7 gemessen; die Spitze des
+## Schildchens (Zeile 61 von 144) liegt MARK_GAP px über dem Scheitel.
+const HEAD_PX := Vector2(42, 13)
+const MARK_PX := PuzzleGrid.CELL_SIZE
+const MARK_TIP := 61.0
+const MARK_GAP := 2.0
+## Bild 3 der Anzeige steht so lange, wenn das Echo trocknet.
+const DRY_FLASH := 0.3
+
+func _place_mark(m: Node2D) -> void:
+	m.position = art_point(HEAD_PX, facing)
+
+## Das Echo trocknet: Bild 3 der Anzeige 0,3 s lang, dann weg. Ein eigener
+## Node, damit `drops` die Regelanzeige bleibt (sichtbar = nass).
+func _flash_dry() -> void:
+	if not is_inside_tree():
+		return
+	var f := Drops.new()
+	f.name = "DryMark"
+	f.flash = true
+	_place_mark(f)
+	add_child(f)
+	f.create_tween().tween_callback(f.queue_free).set_delay(DRY_FLASH)
+
+## Zeitzünder eines nassen Echos (Runde 6, F; Lauf E, 5): Bild 1 = noch zwei
+## Aktionen nass, Bild 2 = noch eine. Bei anderen `wet_actions` so viele
+## Tropfen voll, wie Aktionen bleiben, höchstens zwei.
 class Drops:
 	extends Node2D
 	var count := 3
+	var flash := false
 	func _draw() -> void:
-		var blue := Color(0.12, 0.46, 0.74)
-		var col := PuzzleLevelScene.COLOR_DANGER if count <= 1 else blue
-		var paper := PuzzleLevelScene.COLOR_PAPER
-		var xs: Array = [[0], [-10, 10], [-16, 0, 16]][clampi(count, 1, 3) - 1]
-		for x: float in xs:
-			draw_line(Vector2(x, 15), Vector2(x, 25), paper, 7.5, true)
-			draw_circle(Vector2(x, 26), 6.5, paper)
-			draw_line(Vector2(x, 15), Vector2(x, 25), col, 4, true)
-			draw_circle(Vector2(x, 26), 4.5, col)
+		var f := 2 if flash else (0 if count >= 2 else 1)
+		var s := EchoSprite.MARK_PX
+		var top := -EchoSprite.MARK_GAP - EchoSprite.MARK_TIP * s / 144.0
+		ObjectArt.draw(self, "nass_anzeige", f, Rect2(-s * 0.5, top, s, s))
