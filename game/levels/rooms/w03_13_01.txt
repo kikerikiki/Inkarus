@@ -1,12 +1,12 @@
 # name: Verkehrt gefaltet 1
 # par: 2
-# ink: 2
+# ink: 3
 # fold: inverse
 # trap: m6,3
 #########
 #..E...##
 ###U...U#
-#......S#
+#....*.S#
 ####P..##
 #####U.##
 ##......#

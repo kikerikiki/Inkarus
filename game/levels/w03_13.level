@@ -7,7 +7,7 @@ w03_13_01 | Hier ist die Platte der Schlüssel zum Loch: Steig in den offenen Bo
 # art w03_13_01: umdeutung
 w03_13_02 | Ein Echo auf der Platte öffnet dir das Loch nach unten; hol es zurück, bevor du zur Fähre gehst, sonst fehlt drüben der Boden.
 # irrweg w03_13_02: Der Spieler wirft sein Echo gleich hinüber in die Senke, als Stufe für später. Es fällt ins Wasser und versperrt der Fähre den Weg.
-# gedanke w03_13_02: Ein Echo auf der Platte faltet den Boden neben dir weg: Jetzt kommst du hinunter. Hol es zurück, sobald du unten stehst; erst dann sind drüben die Böden wieder fest. Die Fähre bringt dich hinüber, und zwei Echos werden deine Treppe.
+# gedanke w03_13_02: Wirf dein Echo durch das Seidenpapier auf die Platte darunter: Verkehrt gefaltet klappt der Boden unter dir weg, und du fällst hinunter. Hol es zurück, sobald du unten stehst; erst dann sind drüben die Böden wieder fest. Die Fähre bringt dich hinüber, und zwei Echos werden deine Treppe.
 # strafe w03_13_02: Mit dem Echo im Wasser fährt die Fähre nicht mehr: Sackgasse.
 # art w03_13_02: reihenfolge
 w03_13_03 | Zwei Echos fliegen voraus und bauen dir drüben die Landung; dann fliegst du, gehst im offenen Takt durch die Schere und trittst auf die Platte, die dir den Boden öffnet.
