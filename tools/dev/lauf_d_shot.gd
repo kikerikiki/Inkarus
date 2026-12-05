@@ -1,7 +1,7 @@
 extends SceneTree
 
 ## Bilder zu Lauf D, Teil 4 (nur mit Fenster):
-##   godot --path game --script res://../tools/dev/lauf_d_shot.gd [-- doc] [koi|karte|block|papier]
+##   godot --path game --script res://../tools/dev/lauf_d_shot.gd [-- doc] [koi|karte|block|papier|frosch]
 ## Koi im Wasser mit Echo und Inky darauf, eine Karte oben mittig und zwei
 ## nacheinander, ein Block, der sich im Wasser auflöst (Bild mitten in der
 ## Animation), Seidenpapier: Flug, Aufschlag, Riss, Fall.
@@ -15,6 +15,12 @@ const KOI := "##########\n#........#\n#S.......#\n##C~~~~#E#\n##########"
 const CARD := "#########\n#.......#\n#.......#\n#.......#\n#S..Y..E#\n#########"
 const BLOCK := "#########\n#.......#\n#S.B...E#\n####~~###\n#########"
 const BOULDER := "#########\n#.......#\n#S.O...E#\n####~~###\n#########"
+# Lauf D, 1.2: Bahn (3,2) (4,2) Ziel (5,3) ist Wand: der Flug endet in (4,2)
+const FROG := "##########
+#........#
+#........#
+#S...#..E#
+##)#######"
 const PAPER := "#########\n#.......#\n#S.....E#\n####p####\n####.####\n#########"
 
 var gs: Node
@@ -103,7 +109,8 @@ func _run() -> void:
 	cls = load("res://scripts/puzzle/puzzle_level.gd")
 	root.size = Vector2i(540, 1200)
 	var which: PackedStringArray = OS.get_cmdline_user_args()
-	var all := not (which.has("koi") or which.has("karte") or which.has("block") or which.has("papier"))
+	var all := not (which.has("koi") or which.has("karte") or which.has("block") or which.has("papier")
+		or which.has("frosch"))
 
 	if all or which.has("koi"):
 		# Koi ganz im Wasser, ein Echo darauf, dann Inky auf dem Echo
@@ -145,6 +152,18 @@ func _run() -> void:
 				await snap("%s_loest_sich_%d" % [kind, i + 1], true, around(v(4, 3), 5, 3), false)
 			await settle()
 			await snap("%s_danach" % kind, false, around(v(4, 3), 5, 3))
+
+	if all or which.has("frosch"):
+		# Frosch wirft immer: Flug bis vor die Wand, Aufprall, dann Fall
+		await room("frosch", FROG, 3, 3)
+		await tap(v(2, 3))
+		var t0 := 0.0
+		for t: float in [0.25, 0.4, 0.55, 0.7, 0.85, 1.0]:
+			await wait(t - t0)
+			t0 = t
+			await snap("frosch_aufprall_%03d" % int(t * 100), true, around(v(3, 3), 7, 4), false)
+		await settle()
+		await snap("frosch_aufprall_danach", true, around(v(3, 3), 7, 4), false)
 
 	if all or which.has("papier"):
 		await room("papier", PAPER, 3, 3)
