@@ -548,7 +548,7 @@ E.....####
 ! gedanke: Verkehrt gefaltet sind die Böden fest, solange die Platte frei ist. Ein Echo auf der Platte öffnet sie. Steig in das offene Feld unter dem Ausgang, und hol das Echo zurück: Der Boden faltet sich um dich herum zu und trägt dich hinauf.
 ! strafe: Im Gang am Grund sitzt du fest: Sackgasse.
 ! art: umdeutung
-@ par 2 ink 3 fold inverse trap m6,3
+@ par 2 ink 3 fold inverse trap m6,3 note falt_verkehrt
 #########
 #..E...##
 ###U...U#

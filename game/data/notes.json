@@ -187,6 +187,11 @@
       "text": "Gefaltet ist er Luft. Eine gedrückte Platte faltet ihn zu Boden."
     },
     {
+      "id": "falt_verkehrt",
+      "title": "Verkehrt gefaltet",
+      "text": "Verkehrt gefaltet: Ohne Druck ist der Boden fest, gedrückt wird er Luft."
+    },
+    {
       "id": "schiff",
       "title": "Papierschiff",
       "text": "Steig seitlich auf: Das Schiff fährt los und nimmt alle Fracht mit."

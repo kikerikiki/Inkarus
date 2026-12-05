@@ -124,6 +124,8 @@ NOTE_OF_MECHANIC = {
     "faltboden": "faltboden", "schiff": "schiff", "frosch": "frosch",
     "lichtfalle": "schere", "pinsel": "pinsel", "pinsel_hoch": "pinsel_hoch",
     "koi": "koi", "bambus": "bambus",
+    # Lauf D, 3.5: die Header-Umkehrung hat ihre eigene Karte
+    "falt_verkehrt": "falt_verkehrt",
 }
 NOTES_JSON = os.path.join(levels.ROOT, "game", "data", "notes.json")
 MAX_NOTE_WORDS = 12
