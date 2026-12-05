@@ -322,7 +322,7 @@ ED....P#
 ! art: zeit
 @ par 2 ink 2 wet trap m4,2
 #########
-####...DE
+###....DE
 #..SB..##
 ###DDP###
 ###c.####
