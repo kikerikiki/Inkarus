@@ -384,10 +384,13 @@ func _scene() -> void:
 	await tap(Vector2i(3, 2))
 	await idle()
 	check(Rules.fold_solid(scene.data, scene.state, Vector2i(5, 3)), "Faltboden: Inky auf der Platte, Boden fest")
+	scene.anim.last_death = ""
 	await tap(Vector2i(5, 2))
 	await idle()
-	check(scene.state.player == Vector2i(3, 2) and not scene.state.dead,
-		"Faltboden: der Tipp hinter die Platte führt durch den Tod, die Wegsuche geht ihn nicht")
+	# Lauf D, 2.1: Ein Tipp ist ein Auftrag. Der Weg hinter die Platte gibt
+	# sie frei, der Faltboden klappt weg, Inky fällt in die Stacheln.
+	check(scene.anim.last_death != "",
+		"Faltboden: der Tipp hinter die Platte ist ein Auftrag, Inky geht ihn und stirbt")
 	await load_room("schere", "##########\n#S..L...E#\n##b~~~~###\n##########", 1)
 	await tap(Vector2i(2, 1))
 	await idle()
