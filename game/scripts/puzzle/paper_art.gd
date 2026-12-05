@@ -32,14 +32,20 @@ const FROG_DROP := 23.0 * U
 const FROG_RECT := Rect2(-41.0 * U, -42.95 * U, 80.6 * U, 80.6 * U)
 ## Faltboden: der Teil des Bildes, der die Zelle füllt (Bild 4 bündig).
 const FOLD_PART := Rect2(3.0 / 144.0, 4.0 / 144.0, 141.0 / 144.0, 135.0 / 144.0)
-## Strich: Zeilen 38 bis 110 des Streifens sind der Strich. Sie beginnen an der
-## Zelloberkante (dort steht man) und nehmen 60 von 72 px ein, damit man ihn
-## nie für eine Wand hält.
-const STROKE_TOP := 38.0 / 144.0
-const STROKE_PART := 72.0 / 144.0
-const STROKE_H := 60.0 * U
-## So viel des letzten Bildes reicht bis zum trockenen Ende.
-const STROKE_END := 122.0 / 144.0
+## Strich (Lauf E): Das Bild ist die Zelle, unbeschnitten. Seine dunkle
+## Trittkante (Zeile 9 von 144) liegt auf der Oberkante der Zelle; dort
+## stehen Inky und Echos bündig. Der Ansatz liegt genauso hoch.
+const TREAD := 9.0 / 144.0
+## Pinselpunkt: Sockelstrich auf Zeile 134 von 144. Ein Echo im Punkt steht
+## darauf (PuzzleLevelScene.cargo_drop), auch wenn darunter Luft ist.
+const BRUSH_BASE := 134.0 / 144.0
+const BRUSH_DROP := -(1.0 - BRUSH_BASE) * CS
+## Ansatz zum Strich nach oben: um 90 Grad gedreht, dann so weit zur Mitte
+## geschoben, dass sein Ende den Halm trifft (Anteil der Zelle).
+const ANSATZ_UP_SHIFT := 17.0 / 144.0
+## Vorschau beim Zielen: dieselben Bilder halb durchsichtig, nass blasser.
+const PREVIEW_ALPHA := 0.5
+const PREVIEW_ALPHA_WET := 0.3
 ## Unterkante der Blätter im Bild der Bambusspitze: Darüber ist kein Halm.
 const BAMBOO_NECK := 46.0 / 144.0
 
@@ -110,26 +116,71 @@ static func strike_zone(ci: CanvasItem, o: Vector2, zone: Rect2, inward: bool) -
 			ci.draw_polyline(PackedVector2Array([Vector2(c.x - CS * 0.16, y0),
 				Vector2(c.x, y0 + CS * 0.13), Vector2(c.x + CS * 0.16, y0)]), DANGER, 4.5, true)
 
-## Die Vorschau eines Strichs in der Wurfvorschau: dieselbe Fläche, die der
-## Strich einnehmen würde, in der Vorschaufarbe; `wet` blasser und nur
-## umrandet (der Strich kommt erst beim Trocknen).
-static func stroke_preview(ci: CanvasItem, grid: PuzzleGrid, cells: Array, ladder: bool,
+## Die Vorschau eines Strichs in der Wurfvorschau (Lauf E): Ansatz und Strich
+## aus denselben Bildern, halb durchsichtig; `wet` blasser (der Strich kommt
+## erst beim Trocknen). `col` ist nur noch für die Ablehnung (rot getönt).
+static func stroke_preview(ci: CanvasItem, grid: PuzzleGrid, owner: Vector2i, cells: Array,
 		wet: bool, col: Color) -> void:
-	for cell: Vector2i in cells:
-		var r := grid.cell_rect(cell)
-		var box := Rect2(r.position + Vector2(17, 2) * U, Vector2(38, 68) * U) if ladder \
-			else Rect2(r.position + Vector2(1, 2) * U, Vector2(70, 62) * U)
-		ci.draw_rect(box, Color(col, 0.10 if wet else 0.30))
-		var q := [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]
-		for i in 4:
-			if wet:
-				ci.draw_dashed_line(q[i], q[(i + 1) % 4], Color(col, 0.55), 2.4, 7.0, true)
-			else:
-				ci.draw_line(q[i], q[(i + 1) % 4], Color(col, 0.75), 2.4, true)
-		if ladder:
-			for k in 3:
-				var yy := r.position.y + (14.0 + 22.0 * float(k)) * U
-				ci.draw_line(Vector2(box.position.x, yy), Vector2(box.end.x, yy), Color(col, 0.55), 2.4, true)
+	if cells.is_empty():
+		return
+	var tint := Color.WHITE if col == PuzzleLevelScene.COLOR_ACCENT else col
+	var mod := Color(tint, PREVIEW_ALPHA_WET if wet else PREVIEW_ALPHA)
+	draw_ansatz(ci, grid, owner, cells, 1.0, mod)
+	draw_stroke(ci, grid, owner, cells, float(cells.size()), mod)
+
+## Der Ansatz in der Pinselpunkt-Zelle `owner`: Der Schwung zieht die Tinte aus
+## dem Echo in den Strich. `amount` 0..1: so weit vom Echo her aufgezogen.
+## Nach links gespiegelt, beim Strich nach oben um 90 Grad gedreht.
+static func draw_ansatz(ci: CanvasItem, grid: PuzzleGrid, owner: Vector2i, cells: Array,
+		amount: float, mod: Color = Color.WHITE) -> void:
+	if cells.is_empty() or amount <= 0.0:
+		return
+	var a := clampf(amount, 0.0, 1.0)
+	var first: Vector2i = cells[0]
+	var top := grid.cell_top_left(owner)
+	if first.y == owner.y:
+		var sx := 1.0 if first.x > owner.x else -1.0
+		ci.draw_set_transform(Vector2(top.x + (0.0 if sx > 0.0 else CS), top.y - TREAD * CS),
+			0.0, Vector2(sx, 1.0))
+		ObjectArt.draw(ci, "strich_ansatz", 0, Rect2(0, 0, CS * a, CS), Rect2(0, 0, a, 1), mod)
+	else:
+		ci.draw_set_transform(top + Vector2(CS * (0.5 + ANSATZ_UP_SHIFT), CS * 0.5), -PI * 0.5)
+		ObjectArt.draw(ci, "strich_ansatz", 0, Rect2(-CS * 0.5, -CS * 0.5, CS * a, CS),
+			Rect2(0, 0, a, 1), mod)
+	ci.draw_set_transform(Vector2.ZERO)
+
+## Der Strich selbst, `head` Zellen weit aufgezogen (0..Zellzahl). Gezeichnet
+## wird von der Quelle weg: Anfang, Mitte (beliebig oft) und immer zuvorderst
+## das Ende, das mit dem Strich hinausläuft. Eine einzelne Zelle nimmt nur das
+## Ende. Nach links gespiegelt; nach oben die Leiter (unten, Mitte, oben).
+static func draw_stroke(ci: CanvasItem, grid: PuzzleGrid, owner: Vector2i, cells: Array,
+		head: float, mod: Color = Color.WHITE) -> void:
+	if cells.is_empty() or head <= 0.0:
+		return
+	var first: Vector2i = cells[0]
+	var body := maxf(head - 1.0, 0.0)     # davor das Ende
+	var ends := clampf(head, 0.0, 1.0)
+	var top := grid.cell_top_left(first)
+	if first.y == owner.y:
+		var sx := 1.0 if first.x > owner.x else -1.0
+		ci.draw_set_transform(Vector2(top.x + (0.0 if sx > 0.0 else CS), top.y - TREAD * CS),
+			0.0, Vector2(sx, 1.0))
+		for i in ceili(body):
+			var f := minf(1.0, body - float(i))
+			ObjectArt.draw(ci, "strich_waagerecht", 0 if i == 0 else 1,
+				Rect2(CS * float(i), 0, CS * f, CS), Rect2(0, 0, f, 1), mod)
+		ObjectArt.draw(ci, "strich_waagerecht", 2,
+			Rect2(CS * body, 0, CS * ends, CS), Rect2(1.0 - ends, 0, ends, 1), mod)
+	else:
+		# die Leiter steht auf der Oberkante der Quelle
+		ci.draw_set_transform(Vector2(top.x, top.y + CS))
+		for i in ceili(body):
+			var f := minf(1.0, body - float(i))
+			ObjectArt.draw(ci, "strich_leiter", 0 if i == 0 else 1,
+				Rect2(0, -CS * (float(i) + f), CS, CS * f), Rect2(0, 1.0 - f, 1, f), mod)
+		ObjectArt.draw(ci, "strich_leiter", 2,
+			Rect2(0, -CS * head, CS, CS * ends), Rect2(0, 0, 1, ends), mod)
+	ci.draw_set_transform(Vector2.ZERO)
 
 # ---------------------------------------------------------------- Zellen
 
@@ -417,17 +468,28 @@ class SealCell:
 			PaperArt.strike_zone(self, Vector2.ZERO, Rect2(9, 36, 54, 35), false)
 
 ## Pinselpunkt 'e' 'w' 'n': der blaue Pfeil zeigt die Strichrichtung. Blass,
-## solange ein Echo daraufsteht.
+## solange ein Echo daraufsteht; der Sockelstrich unten (Lauf E) bleibt satt,
+## denn auf ihm steht das Echo.
 class BrushCell:
 	extends Cell
 	var _dim := false
+	var _base: StripSprite
+
+	## Ab dieser Zeile (126 von 144) ist im Bild nur noch der Sockelstrich.
+	const BASE_FROM := 126.0 / 144.0
 
 	func _built() -> void:
 		var up := ch == "n"
 		art = _strip("pinselpunkt_hoch" if up else "pinselpunkt_rechts")
-		art.loop(ObjectArt.start_of(art.strip, cell))
-		if not up:
-			art.scale.x = float(PuzzleRules.stroke_dir(data, cell).x)
+		_base = _strip(art.strip)
+		var h := PaperArt.CS
+		art.parts = [[Rect2(-h * 0.5, -h * 0.5, h, h * BASE_FROM), Rect2(0, 0, 1, BASE_FROM)]]
+		_base.parts = [[Rect2(-h * 0.5, -h * 0.5 + h * BASE_FROM, h, h * (1.0 - BASE_FROM)),
+			Rect2(0, BASE_FROM, 1, 1.0 - BASE_FROM)]]
+		for sp: StripSprite in [art, _base]:
+			sp.loop(ObjectArt.start_of(art.strip, cell))
+			if not up:
+				sp.scale.x = float(PuzzleRules.stroke_dir(data, cell).x)
 
 	func refresh(s: PuzzleState, _snap: bool = false) -> void:
 		var dim := s.statues.has(cell) or s.wet.has(cell)
@@ -650,8 +712,9 @@ class Clip:
 		draw_rect(rect, Color.WHITE)
 
 ## Alle Pinselstriche eines Raums. Ein Strich zieht sich in 0,25 s von der
-## Quelle her auf und in 0,15 s zu ihr zurück. Was steht, sagt der Zustand
-## (`sync`).
+## Quelle her auf (zuerst der Ansatz, dann die Zellen der Reihe nach) und in
+## 0,15 s zu ihr zurück. Was steht, sagt der Zustand (`sync`). Der Ansatz liegt
+## über dem Echo im Pinselpunkt (eigener Node über den Objekten).
 class StrokeLayer:
 	extends Node2D
 	var grid: PuzzleGrid
@@ -660,9 +723,16 @@ class StrokeLayer:
 	var _strokes: Dictionary = {}
 	## Striche, die sich zurückziehen und keinem Echo mehr gehören.
 	var _fading: Array = []
+	var _over: Node2D
 
 	func _ready() -> void:
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_over = Node2D.new()
+		_over.name = "Ansatz"
+		_over.z_index = 1   # über Echos und Objekten
+		_over.texture_filter = texture_filter
+		_over.draw.connect(_draw_over)
+		add_child(_over)
 
 	## Die gezeigten Striche: Pinsel-Echo-Zelle -> Zellen (Tests).
 	func shown() -> Dictionary:
@@ -698,13 +768,18 @@ class StrokeLayer:
 			for owner: Vector2i in _strokes:
 				_strokes[owner]["t"] = 1.0
 		_wake()
-		queue_redraw()
+		_redraw()
 
 	func _wake() -> void:
 		var busy := not _fading.is_empty()
 		for owner: Vector2i in _strokes:
 			busy = busy or float(_strokes[owner]["t"]) < 1.0
 		set_process(busy)
+
+	func _redraw() -> void:
+		queue_redraw()
+		if _over != null:
+			_over.queue_redraw()
 
 	func _process(delta: float) -> void:
 		for owner: Vector2i in _strokes:
@@ -715,68 +790,23 @@ class StrokeLayer:
 			if float(_fading[i]["t"]) <= 0.0:
 				_fading.remove_at(i)
 		_wake()
-		queue_redraw()
+		_redraw()
+
+	## Aufgezogen in Einheiten: 1 für den Ansatz, dann je Zelle eine.
+	static func _units(cells: Array, t: float) -> float:
+		return t * float(cells.size() + 1)
 
 	func _draw() -> void:
 		for st: Dictionary in _fading:
-			_draw_stroke(st["owner"], st["cells"], float(st["t"]))
+			PaperArt.draw_stroke(self, grid, st["owner"], st["cells"],
+				_units(st["cells"], float(st["t"])) - 1.0)
 		for owner: Vector2i in _strokes:
-			_draw_stroke(owner, _strokes[owner]["cells"], float(_strokes[owner]["t"]))
+			var cells: Array = _strokes[owner]["cells"]
+			PaperArt.draw_stroke(self, grid, owner, cells, _units(cells, float(_strokes[owner]["t"])) - 1.0)
 
-	## Gezeichnet wird von der Quelle weg: Anfang, Mitte (beliebig oft) und
-	## immer zuvorderst das trockene Ende, das mit dem Strich hinausläuft. Eine
-	## einzelne Zelle läuft an beiden Enden aus (Lauf C): zweimal die Hälfte
-	## des Endes, eine davon gespiegelt.
-	func _draw_stroke(owner: Vector2i, cells: Array, t: float) -> void:
-		if cells.is_empty() or t <= 0.0:
-			return
-		var cs := PaperArt.CS
-		var first: Vector2i = cells[0]
-		var head := t * float(cells.size())   # so viele Zellen weit
-		var body := maxf(head - 1.0, 0.0)     # davor das Ende
-		var ends := clampf(head, 0.0, 1.0)
-		var top := grid.cell_top_left(first)
-		if first.y == owner.y and cells.size() == 1:
-			var sx := 1.0 if first.x > owner.x else -1.0
-			var mid := Vector2(top.x + cs * 0.5, top.y)
-			var w := PaperArt.STROKE_END
-			var y0 := PaperArt.STROKE_TOP
-			# zur Quelle hin (gespiegelt), dann nach außen; beide wachsen vom Spitzen-Ende her
-			var a := clampf(ends * 2.0, 0.0, 1.0)
-			var b := clampf(ends * 2.0 - 1.0, 0.0, 1.0)
-			draw_set_transform(mid, 0.0, Vector2(-sx, 1.0))
-			ObjectArt.draw(self, "strich_waagerecht", 2,
-				Rect2(cs * 0.5 * (1.0 - a), 0, cs * 0.5 * a, PaperArt.STROKE_H),
-				Rect2(w - 0.5 * a, y0, 0.5 * a, PaperArt.STROKE_PART))
-			draw_set_transform(mid, 0.0, Vector2(sx, 1.0))
-			if b > 0.0:
-				ObjectArt.draw(self, "strich_waagerecht", 2,
-					Rect2(0, 0, cs * 0.5 * b, PaperArt.STROKE_H),
-					Rect2(w - 0.5 * b, y0, 0.5 * b, PaperArt.STROKE_PART))
-			draw_set_transform(Vector2.ZERO)
-			return
-		if first.y == owner.y:
-			var sx := 1.0 if first.x > owner.x else -1.0
-			draw_set_transform(Vector2(top.x + (0.0 if sx > 0.0 else cs), top.y), 0.0, Vector2(sx, 1.0))
-			var y0 := PaperArt.STROKE_TOP
-			for i in ceili(body):
-				var f := minf(1.0, body - float(i))
-				# Bild 1 hat links einen leeren Rand: Der Strich beginnt an der Zellkante
-				var lead := 10.0 / 144.0 if i == 0 else 0.0
-				ObjectArt.draw(self, "strich_waagerecht", 0 if i == 0 else 1,
-					Rect2(cs * float(i), 0, cs * f, PaperArt.STROKE_H),
-					Rect2(lead, y0, (1.0 - lead) * f, PaperArt.STROKE_PART))
-			var w := PaperArt.STROKE_END
-			ObjectArt.draw(self, "strich_waagerecht", 2,
-				Rect2(cs * body, 0, cs * ends, PaperArt.STROKE_H),
-				Rect2(w * (1.0 - ends), y0, w * ends, PaperArt.STROKE_PART))
-		else:
-			# die Leiter steht auf der Oberkante der Quelle
-			draw_set_transform(Vector2(top.x, top.y + cs))
-			for i in ceili(body):
-				var f := minf(1.0, body - float(i))
-				ObjectArt.draw(self, "strich_leiter", 0 if i == 0 else 1,
-					Rect2(0, -cs * (float(i) + f), cs, cs * f), Rect2(0, 1.0 - f, 1, f))
-			ObjectArt.draw(self, "strich_leiter", 2,
-				Rect2(0, -cs * head, cs, cs * ends), Rect2(0, 0, 1, ends))
-		draw_set_transform(Vector2.ZERO)
+	func _draw_over() -> void:
+		for st: Dictionary in _fading:
+			PaperArt.draw_ansatz(_over, grid, st["owner"], st["cells"], _units(st["cells"], float(st["t"])))
+		for owner: Vector2i in _strokes:
+			var cells: Array = _strokes[owner]["cells"]
+			PaperArt.draw_ansatz(_over, grid, owner, cells, _units(cells, float(_strokes[owner]["t"])))

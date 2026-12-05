@@ -158,13 +158,14 @@ static func draw_symbol(ci: CanvasItem, id: String, c: Vector2, s: float,
 				ci.draw_colored_polygon(PackedVector2Array([c + Vector2(x - h * 0.3, h * 0.6),
 					c + Vector2(x, -h * 0.6), c + Vector2(x + h * 0.3, h * 0.6)]), danger)
 		"wind", "wind_rechts", "wind_links":
+			# Lauf E: Windwellen (Streifen `windwelle`) statt Pfeilen; das Bild
+			# zieht nach rechts, für Wind nach links gespiegelt.
 			var dir := -1.0 if id == "wind_links" else 1.0
 			for i in 3:
-				var y := (float(i) - 1.0) * h * 0.55
-				var len := h * (0.9 if i == 1 else 0.6)
-				ci.draw_line(c + Vector2(-len * dir, y), c + Vector2(len * 0.6 * dir, y), accent, w, true)
-				ci.draw_polyline(PackedVector2Array([c + Vector2(len * 0.2 * dir, y - h * 0.22),
-					c + Vector2(len * 0.6 * dir, y), c + Vector2(len * 0.2 * dir, y + h * 0.22)]), accent, w, true)
+				var at := c + Vector2((float(i) - 1.0) * h * 0.35 * dir, (float(i) - 1.0) * h * 0.55)
+				ci.draw_set_transform(at, 0.0, Vector2(dir, 1.0))
+				ObjectArt.draw(ci, "windwelle", 3, Rect2(-h * 1.1, -h * 1.1, h * 2.2, h * 2.2))
+			ci.draw_set_transform(Vector2.ZERO)
 		"waage":
 			ci.draw_line(c + Vector2(0, -h * 0.8), c + Vector2(0, h * 0.8), ink, w, true)
 			ci.draw_line(c + Vector2(-h, -h * 0.5), c + Vector2(h, -h * 0.1), ink, w, true)

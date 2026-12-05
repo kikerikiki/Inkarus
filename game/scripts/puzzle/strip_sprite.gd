@@ -5,7 +5,8 @@ extends Node2D
 ## einmal eine Bildfolge. Die Zeit kommt vom StripPlayer des Raums; gezeichnet
 ## wird nur, wenn sich das Bild ändert. Reine Darstellung, nichts wartet.
 
-## Was gezeichnet wird: [Zielrechteck, Ausschnitt 0..1], relativ zum Node.
+## Was gezeichnet wird: [Zielrechteck, Ausschnitt 0..1], relativ zum Node;
+## optional als drittes ein festes Bild für diesen Teil (sonst `frame`).
 var parts: Array = []
 var strip := ""
 var frame := 0
@@ -114,4 +115,4 @@ func _draw() -> void:
 	for p: Array in parts:
 		var r: Rect2 = p[0]
 		r.position += off
-		ObjectArt.draw(self, strip, frame, r, p[1])
+		ObjectArt.draw(self, strip, int(p[2]) if p.size() > 2 else frame, r, p[1])

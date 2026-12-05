@@ -398,10 +398,11 @@ static func rule_labels(d: PuzzleLevelData) -> PackedStringArray:
 	var out := PackedStringArray()
 	if d.radius != 3:
 		out.append("Wurfweite %d" % d.radius)
+	# Lauf E: keine Windpfeile mehr, auch nicht in der Regelzeile
 	if d.wind > 0:
-		out.append("Wind →")
+		out.append("Wind nach rechts")
 	elif d.wind < 0:
-		out.append("← Wind")
+		out.append("Wind nach links")
 	if d.wet_forever:
 		out.append("Dauernass")
 	elif d.wet_on and d.wet_actions != 2:
@@ -883,8 +884,14 @@ func support_drop(cell: Vector2i) -> float:
 func cargo_drop(cell: Vector2i) -> float:
 	if state == null or not data.has_new:
 		return 0.0
+	# Lauf E: Im Pinselpunkt steht das Echo auf dem Sockelstrich seines Bildes,
+	# auch über Luft; was darauf steht, steht mit ihm höher.
+	if PuzzleRules.is_brush(data.at(cell)):
+		return PaperArt.BRUSH_DROP
 	var at := cell + Vector2i.DOWN
 	while PuzzleRules.obj_at(state, at) != "":
+		if PuzzleRules.is_brush(data.at(at)):
+			return PaperArt.BRUSH_DROP
 		at += Vector2i.DOWN
 	return _carrier_drop(at)
 
