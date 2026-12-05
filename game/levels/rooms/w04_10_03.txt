@@ -1,7 +1,7 @@
 # name: Bildaufbau 3
 # par: 2
 # ink: 2
-# trap: 1,6
+# trap: m4,7
 #########
 ###E.####
 ####.####

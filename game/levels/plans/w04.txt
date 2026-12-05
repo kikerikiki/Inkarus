@@ -114,17 +114,21 @@
 ###~~#.##
 #########
 -- Ein kurzer Strich lässt ein Fenster: Stell erst ein Echo in seine Bahn.
-! irrweg: Der Spieler wirft durch die Lücke rechts hinunter, um den Teich zu füllen, wie gewohnt. Das Echo landet ganz rechts, wo niemand es braucht, und ist für immer gebunden. Wer den Strich ganz zieht, deckelt den Gang und sieht von oben nicht mehr hinunter.
-! gedanke: Wirf zuerst ein Echo ans Ende der Bahn: Der Strich endet davor und lässt rechts ein Fenster. Über den kurzen Strich gehst du hinüber, steigst durchs Fenster ab und füllst von unten genau die zwei Zellen vor dem Ausgang.
+! irrweg: Der Spieler wirft gleich in die Grube unter dem Pinselpunkt, um dort den Teich zu füllen, wie gewohnt. Das Echo füllt eine Zelle, die niemand braucht, und ist für immer gebunden. Wer den Strich ganz zieht, deckelt den Schacht rechts und muss ihn erst wieder wegwischen.
+! gedanke: Wirf zuerst ein Echo ans Ende der Bahn, dann auf den Pinselpunkt: Der Strich endet vor dem Echo, und dort ist jetzt dein Fenster. Über den kurzen Strich gehst du hinüber, holst das Echo aus dem Fenster zurück und fällst hindurch in den Schacht. Unten füllst du mit ihm die Pfütze vor dem Ausgang.
 ! strafe: Das falsche Wasser ist für immer gefüllt: Sackgasse. Wer unten ins Wasser tritt, ertrinkt.
 ! art: umdeutung
-@ par 2 ink 2 trap 7,1
+@ par 2 ink 2 trap 6,1
 ##########
-#...S....#
-#..###...#
-######e..#
-###.E...##
-#####~~~##
+#..S....##
+#####...##
+#####e...#
+#####..#.#
+#####..#.#
+#####~~#.#
+########.#
+####E....#
+#####~####
 ##########
 == w04_04 | Frische Tusche | normal
 -- Frische Tusche trägt nicht: Wirf, warte zwei Aktionen, dann steig.
@@ -141,17 +145,20 @@
 #*..######
 #.S.######
 ##########
--- Zwei nasse Echos übereinander: Schieb das untere ins Wasser, das obere fällt nach und wird deine Stufe.
-! irrweg: Der Spieler wirft ein Echo ins Wasser und baut dann mit dem zweiten die Stufe. Am Wasser ist kein Platz zum Warten: Jeder Schritt gegen das nasse Echo schiebt es weg, der andere führt ins Wasser.
-! gedanke: Wirf beide Echos auf denselben Fleck, solange du noch Platz hast. Schieb den Stapel an: Das untere fällt nass ins Wasser und füllt es, das obere fällt auf den Boden und trocknet, während du davor stehst.
-! strafe: Wer ins Wasser tritt, ertrinkt. Ein einzelnes Echo im Wasser lässt dich am Ufer ohne Platz zum Warten zurück: Sackgasse.
-! art: opfern
-@ par 2 ink 2 wet trap 1,3
+-- Nasse Tusche drückt die Platte noch nicht: Solange sie trocknet, trägt dich die Klappe über dem Wasser.
+! irrweg: Der Spieler springt gleich hinunter ans Tor, um zu sehen, was dahinter liegt. Ohne Gewicht auf der Platte bleibt es zu, und hinauf kommt er nicht mehr: Schon der erste Schritt nach links ist unlösbar. Wer die Platte trifft und dann wartet, springt auf eine offene Tür und fällt ins Wasser.
+! gedanke: Die Platte öffnet beide Türen, das Tor und die Klappe, auf der du landen musst. Bau dir einen Hocker an der Wand, lass ihn trocknen, steig hinauf und wirf auf die Platte. Spring sofort hinunter: Das Echo ist noch nass, die Klappe trägt dich, und wenn es trocknet, stehst du schon vor dem offenen Tor.
+! strafe: Tod im Wasser unter der Klappe. Wer zu früh hinunterspringt, sitzt vor dem geschlossenen Tor fest.
+! art: reihenfolge
+@ par 2 ink 2 wet trap m4,3
 ##########
-##..E.####
-#..###..##
-#.S...####
-#~###..###
+###..#####
+###P...###
+####.S..##
+####.#####
+#ED..#####
+####D#####
+####~#####
 ##########
 -- Der Strich kommt erst beim Trocknen: zwei Aktionen ohne Brücke.
 ! irrweg: Der Spieler wirft auf den Pinselpunkt und läuft sofort über die Lücke los. Frische Tusche zeichnet nicht: Er fällt ins Wasser. Fehler mitten im Raum: nach L T5,1 R L L T2,2 tötet L. Wer die Lücke gleich mit einem Echo füllen will, wirft es ins Wasser und hat keins mehr für die Stufe.
@@ -277,7 +284,7 @@
 ###.######
 ###.######
 ###..##.E#
-###..#X.##
+###..#..##
 ###e....##
 ###..*.###
 ###^~C~~##
@@ -293,7 +300,7 @@
 #..S....##
 ##.###..##
 #....e..##
-#~~~~C..##
+##~~~C..##
 ######~~##
 ##########
 == w04_08 | Bambus | normal
@@ -381,10 +388,10 @@
 ! art: stuetze
 @ par 2 ink 3 trap m4,3
 #########
-E......H#
-###e..#H#
-###S.*.H#
-###Y...H#
+#X.....H#
+#.#e..#H#
+E.#S.*.H#
+#.#Y...H#
 ####....#
 ####....#
 #########
@@ -404,9 +411,9 @@ E......H#
 -- Erst die Treppe aus Bambus, dann die Leiter aus Tusche: Für den Pinselpunkt holst du dir ein Echo von der Treppe zurück.
 ! irrweg: Der Spieler weckt den Bambus und steigt auf, wie er es kennt, weicht dann aber vom Bambus nach rechts in den Graben aus, um Platz für den nächsten Wurf zu haben. Ohne ihn wächst der Bambus an seiner Echo-Stufe vorbei. Mitten im Raum: nach R R T4,6 L R ist R unlösbar.
 ! gedanke: Steh auf dem Spross, wirf das Echo daneben und tritt hinüber: Jetzt wächst er. Steig zurück auf ihn, wirf das zweite Echo auf das erste und tritt wieder hinüber, bis du den Sims erreichst. Oben fehlt dir Tinte für den Pinselpunkt: Hol das obere Echo der Treppe zurück und wirf es auf den Punkt. Seine Leiter führt zum Ausgang.
-! strafe: Bambus, der ohne dich gewachsen ist, bleibt stehen: Sackgasse im Graben. Wer sein Echo in die linke Nische wirft, bekommt es nicht wieder.
+! strafe: Bambus, der ohne dich gewachsen ist, bleibt stehen: Sackgasse im Graben.
 ! art: reihenfolge
-@ par 2 ink 2 trap 1,6
+@ par 2 ink 2 trap m4,7
 #########
 ###E.####
 ####.####
@@ -567,16 +574,16 @@ E...#####
 ###..##.##
 #...Y...##
 ##########
--- Auf der Platte klappt der Boden vor dir weg: Füll das Loch mit zwei Echos und geh drüber. Danach baust du aus denselben Echos die Stufe zum Ausgang.
+-- Auf der Platte klappt der Boden vor dir weg: Füll das Loch mit zwei Echos und geh drüber. Die zweite Platte hält es offen, und aus denselben Echos baust du die Stufe zum Ausgang.
 ! irrweg: Der Spieler geht vom Start nach links und fällt in den Schacht, ohne etwas darin. Unten kommt er nicht mehr hinauf.
-! gedanke: Wirf zuerst einen Hocker in den Schacht, dann steigst du von unten auf die Platte. Auf der Platte ist der Faltboden weg: Wirf ein Echo ins Loch, hol den Hocker zurück und wirf ihn hinterher. Über den Stapel gehst du nach links. Dort holst du die Echos wieder und baust dir die Stufe unter dem Ausgang. Gib dem letzten Echo Zeit zum Trocknen, nass trägt es dich nicht.
+! gedanke: Wirf zuerst einen Hocker in den Schacht, dann steigst du von unten auf die rechte Platte. Der Faltboden ist weg: Wirf ein Echo ins Loch, hol den Hocker zurück und wirf ihn hinterher. Über den Stapel gehst du auf die linke Platte, die das Loch offen hält: Von dort siehst du hinunter, holst die Echos wieder und baust dir die Stufe unter dem Ausgang. Gib dem letzten Echo Zeit zum Trocknen, nass trägt es dich nicht.
 ! strafe: Sackgasse im Schacht.
 ! art: knappheit
 @ par 2 ink 2 wet fold inverse trap m7,2
 ##########
 #...######
 #E#..##.S#
-###..UP.##
+###.PUP.##
 #####.#.##
 ###......#
 ##########

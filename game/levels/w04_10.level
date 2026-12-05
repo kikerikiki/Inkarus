@@ -13,5 +13,5 @@ w04_10_02 | Der Koi braucht freie Bahn, der Strich nimmt sie ihm: Mit dem Strich
 w04_10_03 | Erst die Treppe aus Bambus, dann die Leiter aus Tusche: Für den Pinselpunkt holst du dir ein Echo von der Treppe zurück.
 # irrweg w04_10_03: Der Spieler weckt den Bambus und steigt auf, wie er es kennt, weicht dann aber vom Bambus nach rechts in den Graben aus, um Platz für den nächsten Wurf zu haben. Ohne ihn wächst der Bambus an seiner Echo-Stufe vorbei. Mitten im Raum: nach R R T4,6 L R ist R unlösbar.
 # gedanke w04_10_03: Steh auf dem Spross, wirf das Echo daneben und tritt hinüber: Jetzt wächst er. Steig zurück auf ihn, wirf das zweite Echo auf das erste und tritt wieder hinüber, bis du den Sims erreichst. Oben fehlt dir Tinte für den Pinselpunkt: Hol das obere Echo der Treppe zurück und wirf es auf den Punkt. Seine Leiter führt zum Ausgang.
-# strafe w04_10_03: Bambus, der ohne dich gewachsen ist, bleibt stehen: Sackgasse im Graben. Wer sein Echo in die linke Nische wirft, bekommt es nicht wieder.
+# strafe w04_10_03: Bambus, der ohne dich gewachsen ist, bleibt stehen: Sackgasse im Graben.
 # art w04_10_03: reihenfolge
