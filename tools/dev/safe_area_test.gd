@@ -232,6 +232,12 @@ func _case(view: Vector2) -> void:
 			and absf(first.get_center().x - mid) <= 1.5
 			and first.position.y >= rect_of(hud.ink_row).end.y - 0.5,
 			"Zwei Karten: eine liegt, oben mittig unter der Kopfzeile (%s)" % first)
+		# Lauf F, 2.5: Über dem Klebestreifen bleiben mindestens 10 px bis zur
+		# Unterkante der Kopfzeile frei.
+		var tape: Control = hud.card_box.get_child(0).get_node("Tape")
+		var head_end: float = (hud.head_paper.get_global_transform_with_canvas() * Vector2(0, float(hud.get_script().get_script_constant_map()["HEAD_BOTTOM"]))).y
+		check(rect_of(tape).position.y >= head_end + 10.0 - 0.5,
+			"Klebestreifen 10 px unter der Kopfzeile (Streifen %.1f, Kopfzeile %.1f)" % [rect_of(tape).position.y, head_end])
 		hud.next_note()
 		await wait(0.4)
 		var second: Rect2 = rect_of(hud.card_box)

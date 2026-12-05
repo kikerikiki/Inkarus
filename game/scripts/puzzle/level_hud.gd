@@ -19,8 +19,12 @@ const STAR_PX := 150.0
 ## Level-Ende: Beginn des ersten Plopps und Abstand der nächsten.
 const PLOPP_START := 0.12
 const PLOPP_GAP := 0.25
-## Oberkante der Erklärkarten, direkt unter der Kopfzeile.
-const CARD_TOP := 240.0
+## Unterkante des Zettels hinter der Kopfzeile (HeadPaper).
+const HEAD_BOTTOM := 236.0
+## Oberkante der Erklärkarten unter der Kopfzeile. Lauf F, 2.5: so tief, dass
+## über dem Klebestreifen (ragt 17 px über die Karte, siehe _tape) mindestens
+## 10 px frei bleiben: 236 + 12 + 17 ≈ 266. Die Karte klebt am Raum.
+const CARD_TOP := 266.0
 ## Mehrere Karten (Lauf D, 4.3): so lange liegt eine, bevor die nächste kommt.
 const CARD_NEXT := 4.0
 ## Lauf E, 6: Einfallen der Karte und Klebestreifen.
@@ -621,7 +625,7 @@ class HeadPaper:
 		sb.set_corner_radius_all(22)
 		sb.shadow_color = Color(0, 0, 0, 0.16)
 		sb.shadow_size = 5
-		draw_style_box(sb, Rect2((size.x - w) * 0.5, 54.0, w, 182.0))
+		draw_style_box(sb, Rect2((size.x - w) * 0.5, 54.0, w, LevelHud.HEAD_BOTTOM - 54.0))
 
 ## Räume des Levels als Punkte: geschafft = gefüllt, aktuell = Akzentring,
 ## offen = blass. Rechts daneben der Fetzen (blass / gefunden).
