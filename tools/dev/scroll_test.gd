@@ -2,7 +2,9 @@ extends SceneTree
 
 ## Raumwechsel Welt 2 als Schriftrolle. Spielt w02_01 Raum 1 (bekannte Lösung)
 ## und misst ab dem letzten Zug; Vergleichswert ist der Tintenwisch.
-##   godot --headless --fixed-fps 60 --path game --script res://../tools/dev/scroll_test.gd
+##   godot --headless --path game --script res://../tools/dev/scroll_test.gd
+## Gemessen wird Spielzeit (Summe der Bild-Deltas), nicht Bilder: Ohne
+## --fixed-fps läuft headless ungebremst, Bilder sind dann kein Zeitmaß.
 ## Mit Fenster (ohne --fixed-fps) und `-- shots`: Bilder unter build/rollen/.
 
 var failures := 0
@@ -72,22 +74,33 @@ func play_room() -> void:
 			await touch(scene.cell_screen(to), false)
 		await idle()
 
-## [Frames bis Eingabe, Frames bis alles ruht]
+## Wartet `seconds` Spielzeit (mindestens ein Bild).
+func wait_time(seconds: float) -> void:
+	var run := 0.0
+	while run < seconds:
+		await process_frame
+		run += root.get_process_delta_time()
+
+## [s bis Eingabe, s bis alles ruht, längstes Bild in s]
 func change() -> Array:
 	await tap(scene.data.exit_cell)
 	for i in 300:
 		if scene._transitioning:
 			break
 		await process_frame
-	var t0 := Engine.get_process_frames()
-	var free := -1
-	for i in 600:
+	var run := 0.0
+	var step := 0.0
+	var free := -1.0
+	for i in 2000:
 		await process_frame
-		if free < 0 and not scene._busy and not scene._transitioning:
-			free = Engine.get_process_frames() - t0
-		if free >= 0 and not scene.wipe.is_running():
-			return [free, Engine.get_process_frames() - t0]
-	return [free, -1]
+		var d := root.get_process_delta_time()
+		run += d
+		step = maxf(step, d)
+		if free < 0.0 and not scene._busy and not scene._transitioning:
+			free = run
+		if free >= 0.0 and not scene.wipe.is_running():
+			return [free, run, step]
+	return [free, -1.0, step]
 
 func _run() -> void:
 	await process_frame
@@ -123,9 +136,13 @@ func _run() -> void:
 	check(scene.wipe.layer < scene.hud.layer, "HUD liegt über den Rollen")
 	await play_room()
 	var now := await change()
-	print("Frames bis zur ersten Eingabe / bis zur Ruhe: Tintenwisch %s, Rolle %s" % [old, now])
-	check(now[0] <= old[0], "erste Eingabe nicht später")
-	check(now[1] <= old[1], "ganzer Übergang nicht länger")
+	print("Sekunden bis zur ersten Eingabe / bis zur Ruhe / längstes Bild: Tintenwisch %s, Rolle %s" % [old, now])
+	# Beide sind gleich lang angelegt (Tinte 0,1 + 0,3 + 0,3 s, Rolle 0,3 + 0,1
+	# + 0,3 s). Das Ende fällt auf ein Bild, dessen Länge schwankt: zwei Bilder
+	# (mindestens 1/30 s) Spiel.
+	var slack: float = maxf(2.0 * maxf(old[2], now[2]), 1.0 / 30.0)
+	check(now[0] >= 0.0 and now[0] <= old[0] + slack, "erste Eingabe nicht später")
+	check(now[1] >= 0.0 and now[1] <= old[1] + slack, "ganzer Übergang nicht länger")
 	check(scene.room_index == 1, "Raum 2 ist da")
 	check(is_equal_approx(scene.backdrop.front.modulate.a, 1.0), "Rollen des Hintergrunds wieder da")
 	# Eingabe, während die Rollen noch auslaufen
@@ -159,8 +176,8 @@ func _run() -> void:
 	check(scene.room_index == 1, "Neustart im Zurollen stört den Wechsel nicht")
 	check(scene.wipe.is_running(), "Rollen laufen noch")
 	scene.restart_level()
-	for i in 40:
-		await process_frame
+	# Aufrollen dauert MEET_TIME + OPEN_TIME (0,4 s); 0,7 s Spielzeit reichen.
+	await wait_time(0.7)
 	check(not scene.wipe.is_running() and is_equal_approx(scene.backdrop.front.modulate.a, 1.0),
 		"Neustart im Aufrollen: am Ende ist alles aufgeräumt")
 	# Pause ist während des Zurollens antippbar
