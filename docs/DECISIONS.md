@@ -1118,3 +1118,39 @@ Zustandsraum (`par_los_corner`, `par_frog_impact`), `new_rules_test.gd` und
   tintenfarben mit dem vorhandenen Spritzer `spritzer_landung` (0,18 s), zusammen
   rund 0,4 s. Regel unverändert.
 - Bilder: `tools/dev/lauf_d_shot.gd` (`-- doc` nach `docs/screenshots/lauf_d/`).
+
+## Lauf D, Teil 3: Räume
+
+- **Reparieren vor Neubau.** Je Raum der kleinste Eingriff, der Idee, Irrweg und
+  Falle hält (Einzelzellen-Suche mit gleicher Lösung, par, Länge, Falle).
+  Neu von Hand gebaut, wo das nicht ging: w03_05_03, w03_06_03, w03_07_01,
+  w03_09_01, w03_11_03, w03_12_03, linke Hälfte w03_13_02, w04_03_03,
+  w04_04_02. Liste und Tabellen: `docs/reports/lauf_d.md`, Anhang
+  `lauf_d_raeume.md`.
+- **Welt 1 und 2** nur, wo Teil 1 sie brach oder 3.5/3.6 es verlangt: w01_08_03,
+  w01_09_03 (Ecke wieder offen), w01_07_03 (geheimer Ausgang höher), w02_01_02 →
+  w02_08_03 (geheimer Ausgang).
+- **3.5 Bonus nur mit Bekanntem (G5).** Bekannt = alle Mechaniken früherer Welten
+  und der normalen Level bis einschließlich des Levels mit dem geheimen
+  Ausgang. Die Header-Umkehrung hat die eigene Karte `falt_verkehrt` („Verkehrt
+  gefaltet: Ohne Druck ist der Boden fest, gedrückt wird er Luft.“, Bild bis
+  Lauf E der Faltboden) im ersten Raum beider Bonuslevel; `check_rooms` T3
+  verlangt sie, wo die Umkehrung zuerst vorkommt. Geheime Ausgänge: W1 bleibt
+  in Level 7, W2 Level 1 → 8, W3 Level 6 → 11, W4 Level 7 → 10.
+- **3.6 Geheimer Ausgang schwerer (G6).** Geprüft wird `secret_par > par` oder
+  gleiches par mit längerer Geheim-Lösung. Ob die längere Lösung die Idee
+  „zweimal verlangt“, prüft keine Maschine; das steht je Raum im Bericht.
+- **3.4 Löcher.** `tools/dev/hole_scan.py`: offene Zellen `.`, die keine Regel in
+  irgendeinem erreichbaren Zustand abfragt (Aufzeichnung jeder `is_solid`- und
+  `Level.at`-Abfrage gültiger Aktionen, dazu alle Zellen von Inky und Objekten).
+  Die Luft direkt über jeder Zelle, auf der Inky steht, zählt nicht als Loch.
+  Sicherheitsnetz: gefüllt nur, wenn solve() und die Zahl der Zustände gleich
+  bleiben. Nicht gefüllt, wo die Füllung den Raum zum Duplikat oder zur
+  gleichen Silhouette macht (G1, S1, S2): w01_01_03, w01_09_01, w03_11_02.
+- **W6 nach der Eckenregel.** Die Regel nahm vielen Räumen Würfe; die Mediane
+  fielen (W3 405 → 273, W4 475 → 320 bei denselben Räumen). Behoben ohne
+  Polster: w03_06_03 und w03_08_02 bekamen eine echte zweite Entscheidung
+  (Block, Reihenfolge), w04_09_03 eine Zelle zurück, die ihm die Ecke nahm
+  (gleiche Lösung, Falle, Tropfen). Mediane jetzt 135 / 314 / 326 / 452.
+- Geparkte alte Welt 3: Ablage 3 war unter der Eckenregel unlösbar; eine Zelle
+  (3,1) geöffnet, gleiche Lösung wie vorher.
