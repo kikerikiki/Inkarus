@@ -2237,6 +2237,56 @@ edge = lvl("""
 check("1.2: Bahn an der Aussenwand: der Flug endet in der ersten Bahnzelle", at(run(edge, [R]), (4, 2)))
 
 # ---------------------------------------------------------------------
+head("Lauf F, 1.2: Froschbahn prueft Ecken")
+fc1 = lvl("""
+##########
+#.#......#
+#S.#....E#
+##)#######
+""")
+check("F1.2: erster Bahnschritt zwischen zwei festen Ecken: Inky huepft nur",
+      at(run(fc1, [R]), (2, 2)))
+check("F1.2: dasselbe fuer ein Echo: es bleibt auf dem Frosch liegen",
+      solver.throw_outcome(fc1, solver.start_state(fc1), (2, 2)) == ("rest", (2, 2), (2, 2)))
+fc1b = lvl("""
+##########
+#........#
+#S.#....E#
+##)#######
+""")
+check("F1.2: ist beim ersten Schritt nur eine Ecke fest, fliegt er wie bisher",
+      at(run(fc1b, [R]), (5, 2)))
+fc2 = lvl("""
+##########
+#....#...#
+#S..#...E#
+##)#######
+""")
+check("F1.2: letzter Schritt zwischen zwei festen Ecken: der Flug endet davor (Wandkopf)",
+      at(run(fc2, [R]), (4, 1)))
+fc2b = lvl("""
+##########
+#........#
+#S..#...E#
+##)#######
+""")
+check("F1.2: ist beim letzten Schritt nur eine Ecke fest, landet er im Ziel",
+      at(run(fc2b, [R]), (5, 2)))
+fc3 = lvl("""
+##########
+#....#...#
+#S......E#
+##)#######
+""")
+check("F1.2: ohne Echo landet er im Ziel (Ecke oben fest, unten frei)", at(run(fc3, [R]), (5, 2)))
+s = run(fc3, [T(4, 2)])
+check("F1.2: ein liegendes Echo zaehlt als Ecke: mit der Wand ist der letzte Schritt zu",
+      s is not None and (4, 2) in s[STATUES] and at(run(fc3, [T(4, 2), R]), (4, 1)))
+pv = solver.throw_preview(fc2, solver.start_state(fc2), (2, 2))
+check("F1.2: Wurfvorschau nennt den an der Ecke verkuerzten Flug", pv is not None
+      and pv["flings"] == [((2, 2), (4, 1))] and pv["cell"] == (4, 1))
+
+# ---------------------------------------------------------------------
 head("R1 bis R3 mit den neuen Mechaniken")
 check("R1: vom Schiff ins offene Wasser treten ist gueltig und toetet", dead(run(sh, [R, L])))
 r2 = lvl(BRIDGE, ink=0)

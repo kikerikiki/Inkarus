@@ -614,11 +614,19 @@ def frog_path(d: Level, w: W, pos, fd):
     Lauf D, 1.2: Der Frosch wirft immer. Rueckgabe: die freien Bahnzellen bis
     vor die erste belegte (ausserhalb des Raums, fest, Objekt oder Inky), also
     0 bis 3 Zellen; die letzte ist das Ende des Flugs. [] heisst: er huepft
-    nur."""
+    nur.
+    Lauf F, 1.2: Die zwei schraegen Schritte (erster und letzter) gehen wie
+    die Sichtlinie nicht zwischen zwei festen Eckzellen hindurch."""
     out = []
-    for cell in ((pos[0] + fd, pos[1] - 1), (pos[0] + 2 * fd, pos[1] - 1),
-                 (pos[0] + 3 * fd, pos[1])):
+    corners = (((pos[0] + fd, pos[1]), (pos[0], pos[1] - 1)), None,
+               ((pos[0] + 3 * fd, pos[1] - 1), (pos[0] + 2 * fd, pos[1])))
+    for i, cell in enumerate(((pos[0] + fd, pos[1] - 1),
+                              (pos[0] + 2 * fd, pos[1] - 1),
+                              (pos[0] + 3 * fd, pos[1]))):
         if not d.in_bounds(cell) or is_solid(d, w, cell) or cell == w.player:
+            break
+        c = corners[i]
+        if c is not None and is_solid(d, w, c[0]) and is_solid(d, w, c[1]):
             break
         out.append(cell)
     return out

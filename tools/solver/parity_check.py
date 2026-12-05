@@ -70,7 +70,9 @@ FULL = ["par_fold_basic",
         "par_brush_ladder",
         # Lauf D, Teil 1
         "par_los_corner",
-        "par_frog_impact"]
+        "par_frog_impact",
+        # Lauf F, 1.2
+        "par_frog_corner"]
 for par in FULL:
     LEVEL_DIRS[par] = os.path.join(ROOT, "tools", "solver", "parity", par + ".txt")
 FULL_CAP = 6000

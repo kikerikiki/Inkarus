@@ -248,6 +248,11 @@
    "fps": 1,
    "loop": false
   },
+  "strich_ansatz_hoch": {
+   "frames": 1,
+   "fps": 1,
+   "loop": false
+  },
   "windwelle": {
    "frames": 6,
    "fps": 9,

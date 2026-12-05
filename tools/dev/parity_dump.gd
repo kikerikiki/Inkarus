@@ -78,6 +78,7 @@ const LEVELS := [
 	"res://../tools/solver/parity/par_brush_ladder.txt",
 	"res://../tools/solver/parity/par_los_corner.txt",
 	"res://../tools/solver/parity/par_frog_impact.txt",
+	"res://../tools/solver/parity/par_frog_corner.txt",
 ]
 const STEPS := 80
 ## Räume mit vollständigem Zustandsraum-Vergleich (Spur "<raum>#voll").
@@ -121,6 +122,7 @@ const FULL := [
 	# Lauf D, Teil 1
 	"par_los_corner",
 	"par_frog_impact",
+	"par_frog_corner",
 ]
 ## Höchstzahl ausgewerteter Zustände je Raum (Breitensuche, feste Reihenfolge).
 const FULL_CAP := 6000

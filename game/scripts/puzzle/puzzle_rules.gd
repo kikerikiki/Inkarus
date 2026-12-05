@@ -364,9 +364,17 @@ static func open_water(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) ->
 ## Zellen; die letzte ist das Ende des Flugs. [] heißt: er hüpft nur.
 static func frog_path(data: PuzzleLevelData, s: PuzzleState, pos: Vector2i, fd: int) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
-	for cell: Vector2i in [pos + Vector2i(fd, -1), pos + Vector2i(2 * fd, -1),
-			pos + Vector2i(3 * fd, 0)]:
+	var cells: Array[Vector2i] = [pos + Vector2i(fd, -1), pos + Vector2i(2 * fd, -1),
+			pos + Vector2i(3 * fd, 0)]
+	for i in cells.size():
+		var cell := cells[i]
 		if not data.in_bounds(cell) or is_solid(data, s, cell) or cell == s.player:
+			break
+		# Lauf F, 1.2: Die zwei schrägen Schritte (erster und letzter) gehen wie
+		# die Sichtlinie nicht zwischen zwei festen Eckzellen hindurch.
+		if i == 0 and is_solid(data, s, pos + Vector2i(fd, 0)) and is_solid(data, s, pos + Vector2i(0, -1)):
+			break
+		if i == 2 and is_solid(data, s, pos + Vector2i(3 * fd, -1)) and is_solid(data, s, pos + Vector2i(2 * fd, 0)):
 			break
 		out.append(cell)
 	return out
