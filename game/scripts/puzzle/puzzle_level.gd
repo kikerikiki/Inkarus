@@ -756,7 +756,9 @@ func _ink_alpha_base() -> float:
 	# Runde 6, R2: Ist nur noch Inky selbst übrig, ist er fast durchsichtig.
 	if frac >= 1.0:
 		return 0.26
-	return maxf(lerpf(1.0, 0.4, frac), 0.35)
+	# Lauf F, 2.6: Bis dahin nur bis 0,7. Bei 0,6 lag Inky (halb durchsichtiges
+	# Schwarz auf hellem Papier) im selben Grau wie das trockene Echo.
+	return lerpf(1.0, 0.7, frac)
 
 ## Von der hergegebenen Tinte der Teil, der als Echo noch dasteht und sich
 ## zurückholen lässt (festgeklebte Echos nicht: PuzzleRules.can_suck).
