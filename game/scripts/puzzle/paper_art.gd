@@ -40,9 +40,10 @@ const TREAD := 9.0 / 144.0
 ## darauf (PuzzleLevelScene.cargo_drop), auch wenn darunter Luft ist.
 const BRUSH_BASE := 134.0 / 144.0
 const BRUSH_DROP := -(1.0 - BRUSH_BASE) * CS
-## Ansatz zum Strich nach oben: um 90 Grad gedreht, dann so weit zur Mitte
-## geschoben, dass sein Ende den Halm trifft (Anteil der Zelle).
-const ANSATZ_UP_SHIFT := 17.0 / 144.0
+## Ansatz zum Strich nach oben (Lauf F, 2.2: `strich_ansatz_hoch`, nicht
+## mehr der gedrehte waagerechte): Das Bild ist die Zelle, oben bündig mit
+## dem Halm der Leiter; Tinte nur in den oberen 86 von 144 Zeilen.
+const ANSATZ_UP_LEN := 86.0 / 144.0
 ## Vorschau beim Zielen: dieselben Bilder halb durchsichtig, nass blasser.
 const PREVIEW_ALPHA := 0.5
 const PREVIEW_ALPHA_WET := 0.3
@@ -130,7 +131,7 @@ static func stroke_preview(ci: CanvasItem, grid: PuzzleGrid, owner: Vector2i, ce
 
 ## Der Ansatz in der Pinselpunkt-Zelle `owner`: Der Schwung zieht die Tinte aus
 ## dem Echo in den Strich. `amount` 0..1: so weit vom Echo her aufgezogen.
-## Nach links gespiegelt, beim Strich nach oben um 90 Grad gedreht.
+## Nach links gespiegelt; nach oben ein eigenes Bild (nach unten gespiegelt).
 static func draw_ansatz(ci: CanvasItem, grid: PuzzleGrid, owner: Vector2i, cells: Array,
 		amount: float, mod: Color = Color.WHITE) -> void:
 	if cells.is_empty() or amount <= 0.0:
@@ -144,9 +145,14 @@ static func draw_ansatz(ci: CanvasItem, grid: PuzzleGrid, owner: Vector2i, cells
 			0.0, Vector2(sx, 1.0))
 		ObjectArt.draw(ci, "strich_ansatz", 0, Rect2(0, 0, CS * a, CS), Rect2(0, 0, a, 1), mod)
 	else:
-		ci.draw_set_transform(top + Vector2(CS * (0.5 + ANSATZ_UP_SHIFT), CS * 0.5), -PI * 0.5)
-		ObjectArt.draw(ci, "strich_ansatz", 0, Rect2(-CS * 0.5, -CS * 0.5, CS * a, CS),
-			Rect2(0, 0, a, 1), mod)
+		# Lauf F, 2.2: eigenes Bild. Die Spitze steckt im Kopf des Echos, die
+		# breite Seite trifft an der Oberkante der Zelle den Halm; aufgezogen
+		# wird vom Kopf her. Nach unten senkrecht gespiegelt.
+		var sy := -1.0 if first.y < owner.y else 1.0
+		ci.draw_set_transform(Vector2(top.x, top.y + (0.0 if sy < 0.0 else CS)), 0.0, Vector2(1.0, -sy))
+		var h := ANSATZ_UP_LEN * a
+		ObjectArt.draw(ci, "strich_ansatz_hoch", 0, Rect2(0, CS * (ANSATZ_UP_LEN - h), CS, CS * h),
+			Rect2(0, ANSATZ_UP_LEN - h, 1, h), mod)
 	ci.draw_set_transform(Vector2.ZERO)
 
 ## Der Strich selbst, `head` Zellen weit aufgezogen (0..Zellzahl). Gezeichnet
