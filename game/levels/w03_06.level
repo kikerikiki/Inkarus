@@ -10,8 +10,8 @@ w03_06_02 | Auch der Block fliegt: Schieb ihn über den Frosch auf die Platte. D
 # gedanke w03_06_02: Den Weitwurf erledigt der Block. Wirf dein Echo unter den Faltboden, steig über es auf das Sims und hol es zurück, solange der Faltboden noch offen ist. Dann schieb den Block vom Sims: Er fällt auf den Frosch und fliegt auf die Platte. Auf dem festen Faltboden ist dein Echo die letzte Stufe zum Ausgang.
 # strafe w03_06_02: Ohne Echo kommst du nicht auf das Sims: Sackgasse. Wer den Block schiebt, bevor er seine Stufe zurückgeholt hat, sperrt sie unter dem Faltboden ein. Wer selbst auf den Frosch tritt, fliegt in die Nische zur Platte und kommt nicht mehr heraus; in den Dornen endet jeder Sturz tödlich.
 # art w03_06_02: knappheit
-w03_06_03 | Zwei Frösche, zweimal derselbe Bogen: Das erste Echo zähmt den zweiten Frosch, das zweite den ersten.
-# irrweg w03_06_03: Der Spieler geht nach rechts zur Platte, um sie zu drücken oder sein Echo auf sie zu werfen. Der Frosch davor schleudert ihn über sie hinweg ans Ende des Gangs, und zurück führt kein Weg über die Dornen.
-# gedanke w03_06_03: Ein Frosch steht still, wenn sein Ziel besetzt ist. Das erste Echo springt über beide Frösche bis ans Ende und macht dir den rechten zur Stufe; das zweite bleibt auf dem linken liegen, weil du selbst an seinem Ziel stehst. Dann wandert das erste auf die Platte, und über das zweite gehst du hinaus.
-# strafe w03_06_03: Hinter den Dornen sitzt du fest: Sackgasse. Wer zurückgeht, ohne dass der linke Frosch zahm ist, fliegt wieder nach rechts; wer den Faltboden offen betritt, fällt in den Schacht. In den Dornen endet jeder Sturz tödlich.
-# art w03_06_03: nicht_zurueckholen
+w03_06_03 | Die gefüllte Pfütze am Ziel ist ein Prellbock: Dein zweites Echo prallt an ihr ab in die Kerbe, und du landest auf ihm.
+# irrweg w03_06_03: Der Spieler steigt auf den Frosch, damit er ihn über das Wasser trägt wie zwei Räume zuvor. Das Wasser ist zu breit: Er landet in seiner ersten Zelle und ertrinkt.
+# gedanke w03_06_03: Was gefüllt ist, steht dem Frosch im Weg. Schick das erste Echo über ihn ins Wasser; das zweite prallt an der gefüllten Zelle ab und fällt davor in die Kerbe, und du fliegst hinterher und landest auf ihm. Von der gefüllten Zelle aus holst du es zurück und füllst die zweite.
+# strafe w03_06_03: Im Wasser ertrinkst du. Wer nur ein Echo hinüberschickt und dann fliegt, fällt bis auf den Grund der Kerbe und kommt nicht mehr hinauf: Sackgasse.
+# art w03_06_03: gefahr_als_werkzeug
