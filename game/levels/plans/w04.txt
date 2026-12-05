@@ -149,7 +149,7 @@
 ! irrweg: Der Spieler springt gleich hinunter ans Tor, um zu sehen, was dahinter liegt. Ohne Gewicht auf der Platte bleibt es zu, und hinauf kommt er nicht mehr: Schon der erste Schritt nach links ist unlösbar. Wer die Platte trifft und dann wartet, springt auf eine offene Tür und fällt ins Wasser.
 ! gedanke: Die Platte öffnet beide Türen, das Tor und die Klappe, auf der du landen musst. Bau dir einen Hocker an der Wand, lass ihn trocknen, steig hinauf und wirf auf die Platte. Spring sofort hinunter: Das Echo ist noch nass, die Klappe trägt dich, und wenn es trocknet, stehst du schon vor dem offenen Tor.
 ! strafe: Tod im Wasser unter der Klappe. Wer zu früh hinunterspringt, sitzt vor dem geschlossenen Tor fest.
-! art: umdeutung
+! art: reihenfolge
 @ par 2 ink 2 wet trap m4,3
 ##########
 ###..#####
@@ -388,10 +388,10 @@
 ! art: stuetze
 @ par 2 ink 3 trap m4,3
 #########
-E......H#
-###e..#H#
-###S.*.H#
-###Y...H#
+#X.....H#
+#.#e..#H#
+E.#S.*.H#
+#.#Y...H#
 ####....#
 ####....#
 #########
