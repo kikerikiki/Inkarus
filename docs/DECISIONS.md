@@ -1243,3 +1243,123 @@ Auftrag: `docs/auftraege/origami_tusche/lauf_e/AUFTRAG_LAUF_E.md`. Nur Darstellu
   bisher (Welt 4 hat keine eigenen Schnitte in MapGround.CUTS).
 - **9 Frosch-Karte.** NoteCard nimmt das PNG, sobald es da ist; nur der
   Kommentar „Platzhalter“ in notes.gd ist angepasst.
+
+## Lauf F: Nacharbeit zu Lauf D und E
+
+### Teil 1 und 3 (Regeln und Räume)
+
+- **1.2 Froschbahn prüft Ecken.** `frog_path` in `puzzle_rules.gd` und
+  `solver.py`: Sind beim ersten Bahnschritt `P → (P.x+fd, P.y-1)` die Ecken
+  `(P.x+fd, P.y)` und `(P.x, P.y-1)` beide fest, ist es ein Hüpfer; sind beim
+  letzten Schritt zum Ziel `(P.x+3fd, P.y-1)` und `(P.x+2fd, P.y)` beide fest,
+  endet der Flug in der zweiten Bahnzelle. „Fest“ wie bei der Sichtlinie
+  (`is_solid`, also auch Echo und Block, 1.1). Die Aufprallzelle für die
+  Darstellung bleibt die nächste Bahnzelle. Sieben Regelfälle in
+  `test_new_rules.py`, Paritätsraum `par_frog_corner`, `CACHE_VERSION` 16.
+  Ergebnis: keine Lösung, kein par, keine Falle anders; Zustände nur in
+  w03_06_01 (262 → 254), w03_06_02 (148 → 149), w03_13_03 (932 → 924).
+- **1.3 F1** prüft nur Flüge, die die zweite Bahnzelle erreichen. Der Frosch in
+  w03_12_03 bleibt draußen: Der alte Raum hätte 19 Züge (R2), mit dem Frosch
+  im jetzigen Raum bleibt die Lösung gleich und nur die Zustände steigen
+  (384 → 825), das wäre aufgeblasen.
+- **1.4 W6** ist Warnung. Derzeit steigt der Median ohnehin von Welt zu Welt.
+- **1.5 Kerben.** Lauf D 3.4 hat 31 Zellen in 20 Räumen gefüllt (nicht 31
+  Räume). Behalten wird eine Füllgruppe nur, wenn sie höchstens eine offene
+  Seite hat (geschlossene Tasche oder Nische am Rand). Zurück: 22 Zellen in 12
+  Räumen (w01_03_02, w01_09_02, w02_05_01, w02_09_01, w02_09_02, w02_12_05,
+  w03_06_02, w03_11_01, w03_12_05, w04_04_01, w04_11_01, w04_12_02).
+  Behalten: w01_06_02, w01_13_01, w03_06_01, w03_08_03, w03_09_02,
+  w03_12_03, w03_13_02, w04_09_03. Alle Zahlen danach wie vorher.
+- **3.2 Prüfung F2** (Fehler): In Räumen mit `fold: inverse` liegt keine Platte
+  auf einem Faltboden ihrer Gruppe. Betroffen war nur w03_13_03. Dort liegt
+  die Platte jetzt unter der Landung (4,5), das untere der beiden
+  geworfenen Echos hält sie, der Boden vor dem Ausgang ist dann offen. Unter
+  dem Ausgang ist Wand statt Faltboden (sonst fiel Inky durch den Ausgang).
+  Lösung, par 2, Länge 8 und Falle unverändert, Zustände 924 → 1068. Raumtext
+  und Gedanke angepasst. `tap_path_test` prüft statt „rechts neben der
+  Platte“ jetzt den Tipp über den offenen Faltboden.
+- **3.3 Texte** der Lauf-D-Räume nachgespielt und gelesen: stimmen.
+
+### Grafik, Bauer A (2.1, 2.2, 2.4, 2.7)
+
+#### 2.1 Der neue Lichtkegel braucht keinen Code
+`mech_cell.gd` `_set_cone` bleibt, wie es ist (drei Teile, oberes Stück auf
+1,31 Zellen gestreckt). Geprüft in den echten Lampenräumen w04_05_02,
+w04_12_03 und w04_05_01. Die helle Kante liest sich dort, wo der Kegel auf
+festem Boden endet (w04_12_03 deutlich); endet er am Raumboden oder hinter
+einem Echo, ist sie schwächer zu sehen. **Grund:** Kein Glühen aus dem Code,
+solange das Bild selbst trägt.
+
+#### 2.2 Ansatz nach oben ist ein eigenes Bild, nicht mehr gedreht
+`PaperArt.draw_ansatz` zeichnet für den Strich nach oben `strich_ansatz_hoch`
+ungedreht in der Pinselpunkt-Zelle: Die breite Seite liegt auf der Oberkante
+der Zelle (dort beginnt der Halm der Leiter, beide in Spalte 60 bis 84 von
+144), die Spitze steckt im Kopf des Echos. Aufgezogen wird vom Kopf her
+(Spitze zuerst), über die Tintenhöhe des Bildes (86 von 144 Zeilen), sonst
+wäre 40 % der Zeit nichts zu sehen. 0,25 s wie bisher. `ANSATZ_UP_SHIFT` ist
+weg, dafür `ANSATZ_UP_LEN`. Nach unten senkrecht gespiegelt (breite Seite an
+der Unterkante); keine Regel kennt einen Strich nach unten, das ist nur fürs
+Bild vorbereitet.
+
+#### 2.4 Wind: Wellen leben 1,1 s statt 0,67 s
+Abstände, Weg und Obergrenzen wie bestellt (Stärke 1: 0,2–0,4 s, 1,5 Zellen,
+höchstens 6; Stärke 2+: 0,1–0,2 s, 2,5 Zellen, höchstens 10). **Abweichung:**
+Mit der Streifenlänge von 0,67 s (6 Bilder bei 9 fps) lagen bei Stärke 2 nur
+gut 4 Wellen zugleich, die Obergrenzen griffen nie, und Stärke 2 sah kaum
+dichter aus. Jetzt laufen die sechs Bilder über 1,1 s: Stärke 1 rund 4,
+Stärke 2 rund 8 Wellen zugleich, und Stärke 2 zieht sichtbar schneller.
+Wellen starten nicht näher als 1,2 Zellen an einer anderen (verteilt), nie
+so, dass ihr Weg unter der Kopfzeile (bis `LevelHud.card_top`) oder der
+liegenden Erklärkarte liegt. Bei Stärke 2 braucht eine Startzelle zwei freie
+Zellen in Windrichtung (gibt es keine, wie bei Stärke 1 eine). Fächeranteil
+0,55 bleibt. Stärke ist `abs(# wind:)` (Vorzeichen = Richtung); kein echter
+Raum hat Stärke 2, Bilder dafür aus Kopien von w03_09_01/w02_04_01 mit
+`wind: ±2` und einem Testraum.
+
+#### 2.7 Bewegung reduzieren
+Fächer und Wirbel im Ausgang sind Schleifen-Streifen; der `StripPlayer`
+fragt die Einstellung jedes Bild ab und hält sie auf Bild 1 — das war schon
+so und gilt auch, wenn man die Einstellung im offenen Raum umschaltet. Neu:
+`WindLayer` zeigt keine Wellen und löscht laufende sofort; schaltet man
+zurück, kommen sie ohne Raumwechsel wieder. Einmal-Streifen (Auflösen,
+Nass-Anzeige) laufen unberührt weiter. Prüfung in `new_view_test` (`_wind`).
+
+### Grafik, Bauer B (2.3, 2.5, 2.6, 3.1)
+
+- **2.3 Auflösen.** Code unverändert. `RoomView._dissolve_in_water` legt
+  `aufloesen` weiter auf die Zellmitte der Wasserzelle; der neue Streifen setzt
+  selbst tiefer an (Bild 1: Fleck von Zeile 57 bis 139 von 144, früher 25 bis
+  125). Im Raum (Welt 1 und 4, Block und Brocken) steht der Fleck in Bild 1 mit
+  der Unterkante am Wasserboden und der Mitte an der Wasserlinie, der Block ist
+  davor mit seiner Unterkante an der Wasserlinie: Das schließt an. Tiefer geht
+  nicht, ohne dass der Fleck unter den Boden ragt. Der Fleck liegt vor dem
+  Wasser (nicht bläulich hinter der Oberfläche wie der Koi); das wäre eine
+  neue Ebene, keine Lage, und blieb.
+- **2.5 Klebestreifen.** `LevelHud.CARD_TOP` 240 → 266. Der Streifen ragt
+  17,2 px über die Karte (Breite 120, Höhe 38,4, Mitte 2 px unter der
+  Oberkante); die Kopfzeile endet bei 236 (neu als `HEAD_BOTTOM`, auch von
+  `HeadPaper._draw` benutzt). Frei bleiben 12,8 px, in allen Safe-Area-Fällen,
+  weil Kopfzeile und Karte um dasselbe `level_push` rücken. Die Karte liegt
+  damit ganz auf dem Raum. `safe_area_test` prüft den Abstand (Streifen-Ober-
+  kante ≥ Kopfzeilen-Unterkante + 10) in jedem Fall; mit dem alten Wert
+  schlägt die Prüfung an (222,8 gegen 236).
+- **2.6 Inky grau.** Ursache ist nicht Welt 4, sondern Inkys Tintenblässe
+  (`PuzzleLevelScene._ink_alpha_base`, `player_sprite.modulate.a`): In den
+  Strichbildern aus Lauf E (alle in Welt 4, Tinte 3, zwei Echos geworfen) stand
+  Inky bei Alpha 0,6. Halb durchsichtiges Schwarz auf hellem Papier ergibt das
+  Grau des trockenen Echos. Gemessen: In Welt 1 und 4 ist Inky bei gleicher
+  Tinte gleich dunkel (Mittel 65 von 255 voll, beide), keine Wand-Aufhellung,
+  keine Ebene, kein Nass-Schimmer, kein Thema-Ton auf Inky (Kette der Eltern
+  alle Modulate Weiß, Material gleich). Änderung: Solange Tinte übrig ist,
+  blasst Inky nur noch bis 0,7 ab (`lerpf(1.0, 0.7, frac)`, vorher bis 0,4).
+  Unverändert: nur noch Inky übrig 0,26 (Runde 6, R2), letzter Raum des
+  Finales eigene Stufe. Nach der Änderung bei zwei von drei Tinten: Inky
+  Mittel 70, trockenes Echo 116 (Welt 4) bzw. 129 (Welt 1).
+- **3.1 scroll_test.** Der Test war falsch, nicht das Spiel. Er zählte Bilder,
+  lief aber laut Aufruf im Auftrag ohne `--fixed-fps`; headless sind Bilder
+  dann kein Zeitmaß. Tintenwisch und Rolle sind gleich lang angelegt (0,1 +
+  0,3 + 0,3 s und 0,3 + 0,1 + 0,3 s), der Bildvergleich ohne Spiel war ein
+  Münzwurf; das Warten von 40 Bildern nach dem Neustart im Aufrollen war
+  kürzer als die 0,4 s Aufrollen. Jetzt misst der Test Spielzeit (Summe der
+  Bild-Deltas), erlaubt beim Vergleich zwei Bilder (mindestens 1/30 s) und
+  wartet nach dem Neustart 0,7 s Spielzeit. Grün mit und ohne `--fixed-fps 60`.

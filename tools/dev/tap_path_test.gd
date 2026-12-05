@@ -2,7 +2,7 @@ extends SceneTree
 ## Lauf D, Teil 2: Wegsuche für den Tipp (TapPath). Ein Tipp ist ein Auftrag:
 ## kürzester Weg, kein Warten, auch in den Tod; Frosch, Schiff und Koi
 ## antippen heißt: auf die Zelle darüber; jede Zelle mit einem Weg ist
-## antippbar (w03_13_03 rechts neben der Platte).
+## antippbar (w03_13_03 über dem offenen Faltboden).
 ##   godot --headless --path game --script res://../tools/dev/tap_path_test.gd
 
 const LevelData := preload("res://scripts/puzzle/puzzle_level_data.gd")
@@ -79,8 +79,9 @@ func _run() -> void:
 	s = Rules.initial_state(d)
 	check(TapPath.tap_cell(d, s, Vector2i(2, 2)) == Vector2i(2, 1), "Koi antippen: Zelle darüber")
 	check(TapPath.find(d, s, Vector2i(2, 1)) == [["m", 1]], "Koi: Zelle darüber, ein Schritt")
-	# 2.4 w03_13_03: rechts neben der Platte. Der Weg führt über die Platte,
-	# verkehrt gefaltet öffnet sie den Boden: Inky geht los und fällt dort.
+	# 2.4 w03_13_03 (seit Lauf F, 3.2 liegt die Platte unter der Landung, das
+	# untere Echo hält sie): Der Boden vor dem Ausgang ist offen. Ein Tipp
+	# dahinter ist ein Auftrag: Inky geht los und fällt durch den Faltboden.
 	d = PuzzleLevelData.load_from_file("res://levels/rooms/w03_13_03.txt")
 	s = Rules.initial_state(d)
 	for a: Array in [["t", Vector2i(1, 2)], ["t", Vector2i(1, 2)], ["m", -1], ["m", 1], ["s", Vector2i(4, 4)]]:
@@ -89,12 +90,10 @@ func _run() -> void:
 			"s": Rules.apply_suck(d, s, a[1])
 			"m": Rules.apply_move(d, s, a[1])
 	check(s.player == Vector2i(5, 2), "w03_13_03: Inky steht vor der Schere")
-	var plate := TapPath.search(d, s, Vector2i(7, 2))
-	var right := TapPath.search(d, s, Vector2i(8, 2))
-	check(not plate.is_empty(), "w03_13_03: die Platte ist antippbar")
-	check(not right.is_empty() and (right["path"] as Array).size() == 3,
-		"w03_13_03: rechts neben der Platte ist antippbar (%s)" % [right])
-	var end := walk(d, s, right.get("moves", []))
+	var over := TapPath.search(d, s, Vector2i(7, 2))
+	check(not over.is_empty() and (over["path"] as Array).size() == 2,
+		"w03_13_03: die Zelle über dem offenen Faltboden ist antippbar (%s)" % [over])
+	var end := walk(d, s, over.get("moves", []))
 	check(end.player == Vector2i(7, 4), "w03_13_03: ausgeführt fällt Inky durch den Faltboden (%s)" % end.player)
 	# Jede Zelle des Raums mit einem Weg: Ziel und Ausführung passen zusammen.
 	var cells := 0
