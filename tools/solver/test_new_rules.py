@@ -698,7 +698,7 @@ BUMP = """
 bump = lvl(BUMP)
 check("der Bogen geht ueber eine Stufe hinweg", at(run(bump, [R]), (5, 2)))
 s = run(bump, [T(3, 1), R])
-check("blockierter Bogen (Echo in der Bahn): nichts passiert, der Frosch ist eine Stufe",
+check("Lauf D 1.2: erste Bahnzelle belegt (Echo): Inky huepft nur und bleibt auf dem Frosch",
       at(s, (2, 2)) and (3, 1) in s[STATUES])
 s = run(bump, [T(3, 1), R, S(3, 1)])
 check("wird der Bogen spaeter frei, springt nichts nach: nur das LANDEN loest aus", at(s, (2, 2)))
@@ -710,7 +710,8 @@ tgt = lvl("""
 #..S....E#
 ##)#######
 """)
-check("blockiertes Ziel: nichts passiert", at(run(tgt, [T(5, 2), L]), (2, 2)))
+check("Lauf D 1.2: Ziel belegt: der Flug endet in der zweiten Bahnzelle, Inky faellt davor",
+      at(run(tgt, [T(5, 2), L]), (4, 2)))
 chain = lvl("""
 ##########
 #........#
@@ -801,8 +802,8 @@ push = lvl("""
 s = run(push, [R])
 check("ein auf den Frosch geschobener Block wird geschleudert",
       s is not None and s[BLOCKS] == frozenset({(6, 2)}) and s[PLAYER] == (2, 2))
-check("danach landet Inky selbst auf dem Frosch: Ziel vom Block belegt, er bleibt stehen",
-      at(run(push, [R, R]), (3, 2)))
+check("Lauf D 1.2: danach landet Inky selbst auf dem Frosch: Ziel vom Block belegt, er faellt davor",
+      at(run(push, [R, R]), (5, 2)))
 wetpush = lvl("""
 ##########
 #........#
@@ -853,8 +854,8 @@ onme = lvl("""
 #....S..E#
 ##)#######
 """)
-check("Ziel ist Inkys Zelle: Bogen belegt, das Echo bleibt auf dem Frosch",
-      solver.throw_outcome(onme, solver.start_state(onme), (2, 2)) == ("rest", (2, 2), (2, 2)))
+check("Lauf D 1.2: Ziel ist Inkys Zelle: das Echo fliegt bis vor Inky und faellt dort",
+      solver.throw_outcome(onme, solver.start_state(onme), (2, 2)) == ("rest", (4, 2), (2, 2)))
 arcx = lvl("""
 ##########
 #...x....#
@@ -2090,6 +2091,150 @@ check("0.6: einmal wach, immer wach", awake(run(tipn, [R, R, L, L, R, L])) == {(
 s = run(near2, [R])
 check("0.6: wach und schlafend sind verschiedene Zustaende (Schluessel)",
       solver.key_of(s) != solver.key_of(s[:AWAKE] + (frozenset(),)))
+
+# ---------------------------------------------------------------------
+head("Lauf D, Teil 1: Ecken und Frosch")
+# 1.1 Sichtlinie: Diagonalschritt zwischen zwei festen Eckzellen ist zu.
+cor = lvl("""
+#######
+#.....#
+#..#..#
+#.#S.E#
+#..#..#
+#.....#
+#######
+""")
+s0 = solver.start_state(cor)
+check("1.1: Wurf schraeg zwischen zwei Waenden hindurch ist ungueltig",
+      s0[PLAYER] == (3, 3) and not solver.line_of_sight(cor, solver.W(s0), (3, 3), (2, 2))
+      and solver.throw_outcome(cor, s0, (2, 2)) is None
+      and solver.throw_outcome(cor, s0, (2, 4)) is None)
+check("1.1: ist nur eine Eckzelle fest, bleibt der Wurf schraeg gueltig",
+      solver.throw_outcome(cor, s0, (4, 2)) == ("rest", (4, 5), (4, 2))
+      and solver.throw_outcome(cor, s0, (4, 4)) == ("rest", (4, 5), (4, 4)))
+cor1 = lvl("""
+#######
+#.....#
+#..#..#
+#..S.E#
+#.###.#
+#.....#
+#######
+""")
+s0 = solver.start_state(cor1)
+check("1.1: nur eine Eckzelle fest (Wand): der Wurf geht schraeg vorbei und faellt auf den Sims",
+      solver.throw_outcome(cor1, s0, (2, 2)) == ("rest", (2, 3), (2, 2)))
+s = run(cor1, [T(2, 2)])
+check("1.1: ein liegendes Echo zaehlt als Eckzelle: mit der Wand ist die Ecke zu",
+      s is not None and solver.throw_outcome(cor1, s, (2, 2)) is None)
+suck = lvl("""
+#######
+#S....#
+##.#..#
+#.#..E#
+#######
+""")
+s = run(suck, [T(2, 2)])
+check("1.1: Zurueckholen von dort, wo die Ecke offen ist: gueltig",
+      s is not None and (2, 2) in s[STATUES] and run(suck, [T(2, 2), S(2, 2)]) is not None)
+s = run(suck, [T(2, 2), R, R, R, L])
+check("1.1: Zurueckholen durch eine geschlossene Ecke ist ungueltig",
+      at(s, (3, 3)) and not solver.can_suck(suck, s, (2, 2))
+      and run(suck, [T(2, 2), R, R, R, L, S(2, 2)]) is None)
+lg = lvl("""
+#########
+#.......#
+#.......#
+#..#....#
+#.#.....#
+#...S...#
+#E..#...#
+#########
+""")
+check("1.1: auch ein langer Wurf (Diagonalschritt mitten in der Linie) wird gesperrt",
+      not solver.line_of_sight(lg, solver.W(solver.start_state(lg)), (4, 5), (1, 2))
+      and solver.line_of_sight(lg, solver.W(solver.start_state(lg)), (4, 5), (1, 5)))
+# 1.2 Frosch wirft immer, Flug endet am Hindernis.
+imp = lvl("""
+##########
+#...#....#
+#S......E#
+##)#######
+""")
+check("1.2: zweite Bahnzelle fest: Inky fliegt in die erste und faellt davor",
+      at(run(imp, [R]), (3, 2)))
+imp2 = lvl("""
+##########
+#..#.....#
+#S......E#
+##)#######
+""")
+check("1.2: erste Bahnzelle fest: Inky huepft nur und bleibt auf dem Frosch",
+      at(run(imp2, [R]), (2, 2)))
+check("1.2: der Huepfer ist kein neuer Wurf: weitergehen geht normal",
+      at(run(imp2, [R, R]), (3, 2)))
+s = run(imp, [T(2, 2)])
+check("1.2: dasselbe fuer ein Echo: es faellt vor die Wand",
+      s is not None and s[STATUES] == frozenset({(3, 2)})
+      and solver.throw_outcome(imp, solver.start_state(imp), (2, 2)) == ("rest", (3, 2), (2, 2)))
+pv = solver.throw_preview(imp, solver.start_state(imp), (2, 2))
+check("1.2: Wurfvorschau nennt den verkuerzten Flug", pv is not None
+      and pv["flings"] == [((2, 2), (3, 1))] and pv["cell"] == (3, 2))
+pv = solver.throw_preview(imp2, solver.start_state(imp2), (2, 2))
+check("1.2: Huepfer in der Vorschau: von == nach, das Echo liegt auf dem Frosch",
+      pv is not None and pv["flings"] == [((2, 2), (2, 2))] and pv["cell"] == (2, 2))
+impb = lvl("""
+##########
+#........#
+#SB...#.E#
+###)######
+""")
+s = run(impb, [R])
+check("1.2: ein geschobener Block fliegt bis vor das Hindernis (Ziel fest)",
+      s is not None and s[BLOCKS] == frozenset({(5, 2)}) and s[PLAYER] == (2, 2))
+pit = lvl("""
+##########
+#..*.....#
+#S...#..E#
+##)#.#####
+####x#####
+##########
+""")
+s = run(pit, [R])
+check("1.2: durchflogene Bahnzelle sammelt den Tropfen, vom Ende faellt Inky normal (hier in den Tod)",
+      dead(s) and s[DROP] and s[PLAYER] == (4, 4))
+check("1.2: ein Echo faellt vom Ende genauso und geht verloren",
+      solver.throw_outcome(pit, solver.start_state(pit), (2, 2)) == ("lost", (4, 4), (2, 2)))
+c2 = lvl("""
+##########
+#........#
+#S...#..E#
+##)#(#####
+""")
+check("1.2: der kurze Flug faellt auf einen zweiten Frosch: die Kette geht weiter",
+      at(run(c2, [R]), (1, 2)))
+s = run(lvl("""
+##########
+#........#
+#S...#..E#
+##)#######
+"""), [R])
+check("1.2: Ziel fest: Inky endet in der zweiten Bahnzelle und faellt davor", at(s, (4, 2)))
+arcx2 = lvl("""
+##########
+#..x.....#
+#S...#..E#
+##)#######
+""")
+check("1.2: toedliche Zelle vor dem Ende toetet weiter (durchflogen)",
+      dead(run(arcx2, [R])) and run(arcx2, [R])[PLAYER] == (3, 1))
+edge = lvl("""
+######
+#....#
+#.S..#
+#E#)##
+""")
+check("1.2: Bahn an der Aussenwand: der Flug endet in der ersten Bahnzelle", at(run(edge, [R]), (4, 2)))
 
 # ---------------------------------------------------------------------
 head("R1 bis R3 mit den neuen Mechaniken")

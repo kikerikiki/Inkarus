@@ -61,6 +61,12 @@ Tutorial und Form (Nachtrag Runde 4)
       eintraegt. Schiff 'b' und Koi 'C' stehen in Wasser (Todesart "puddle").
   T3  jede Mechanik hat dort, wo sie zuerst vorkommt, ihre Erklaerkarte; der
       erste Tropfen ebenso; die Grundlagen stehen in Welt 1, Level 1 bis 3
+  F1  (Lauf D, 1.3) Frosch fliegt nicht durch Waende: Bei jedem Frosch, der in
+      der Loesung (auch Tropfen- und Geheim-Loesung) oder im Fallen-Zug
+      (Header `trap`) wirft, ist die Zelle (P.x+2fd, P.y) in diesem Moment
+      nicht fest (P = Zelle ueber dem Frosch, fd seine Richtung). Gemessen an
+      den Loesungen, die der Solver ausgibt (je eine), und am ersten Zug der
+      Falle, nicht an allen Minimalloesungen und nicht am Weg nach der Falle.
   S1  zwei Raeume hintereinander haben nicht dieselbe Silhouette
   S2  keine zwei Raeume einer Welt haben dieselbe Form
 
@@ -154,6 +160,65 @@ def can_die(text: str, rid: str) -> bool:
                 seen.add(k)
                 todo.append(nxt)
     return False
+def frog_wall_throws(text: str, rid: str, r: dict) -> list:
+    """F1 (Lauf D, 1.3): Froschwuerfe in den Loesungen des Solvers und im
+    Fallen-Zug, bei denen die Zelle (P.x+2fd, P.y) fest ist. Rueckgabe: Liste
+    (P, fd, Linie, Zahl der durchflogenen Bahnzellen). Spielt die Zuege nach und zeichnet jeden Aufruf von
+    solver.frog_path auf (er kommt genau dann, wenn etwas auf einem Frosch
+    landet)."""
+    import solver
+    d = solver.parse(text, rid)
+    if d.error or not d.has_frog:
+        return []
+    hits = []
+    line = [""]
+    orig = solver.frog_path
+
+    def rec(dd, w, pos, fd):
+        flight = orig(dd, w, pos, fd)
+        under = (pos[0] + 2 * fd, pos[1])
+        if dd.in_bounds(under) and solver.is_solid(dd, w, under):
+            if not any(h[:3] == (pos, fd, line[0]) for h in hits):
+                hits.append((pos, fd, line[0], len(flight)))
+        return flight
+
+    def apply(state, a):
+        k, v = a[0], a[1]
+        if k == "m":
+            return solver.apply_move(d, state, v)
+        if k == "c":
+            return solver.apply_climb(d, state, v)
+        if k == "t":
+            return solver.apply_throw(d, state, tuple(v))
+        return solver.apply_suck(d, state, tuple(v))
+
+    solver.frog_path = rec
+    try:
+        for name in ("actions", "drop_actions", "secret_actions"):
+            line[0] = {"actions": "Loesung", "drop_actions": "Tropfen",
+                       "secret_actions": "Geheim"}[name]
+            state = solver.start_state(d)
+            for a in r.get(name) or []:
+                state = apply(state, a)
+                if state is None:
+                    break
+        if d.trap is not None:
+            # dieselbe Zugwahl wie check_challenge.trap_kind
+            line[0] = "Falle"
+            start = solver.start_state(d)
+            cand = None if getattr(d, "trap_step", False) \
+                else solver.apply_throw(d, start, d.trap)
+            if cand is None:
+                step = (d.trap[0] > start[0][0]) - (d.trap[0] < start[0][0])
+                for dx in (-1, 1):
+                    nxt = solver.apply_move(d, start, dx)
+                    if nxt is not None and (nxt[0] == d.trap or dx == step):
+                        break
+    finally:
+        solver.frog_path = orig
+    return hits
+
+
 # Mechaniken, die nur zusammen mit einer anderen etwas tun.
 G2_REQUIRES = {"lampe": {"nass"}, "faltboden": {"platte"},
                "schiff": {"pfuetze"}, "koi": {"pfuetze"},
@@ -291,6 +356,9 @@ def main() -> int:
                          f"bei {r['shortest']}, par {r['drop_par']} bei {r['par_solver']})")
             if r["has_secret"] and not r["secret_reachable"]:
                 fail(f"{rid}: W2 geheimer Ausgang nicht erreichbar")
+            for pos, fd, line, flown in frog_wall_throws(text, rid, r):
+                fail(f"{rid}: F1 Frosch unter {pos[0]},{pos[1]} wirft ({line}, Flug {flown} von 3 "
+                     f"Bahnzellen), Zelle {pos[0] + 2 * fd},{pos[1]} ist fest")
         if len(drops) != 1:
             fail(f"{m.id}: L2 {len(drops)} Tintentropfen (genau einer verlangt): {drops}")
     rooms_lib.save_cache()

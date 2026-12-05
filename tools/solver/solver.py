@@ -575,10 +575,17 @@ def line_of_sight(d: Level, w: W, a, b):
         if cur_t == b:
             break
         e2 = 2 * err
-        if e2 >= dy:
+        step_x = e2 >= dy
+        step_y = e2 <= dx
+        # Lauf D, 1.1: Ein Diagonalschritt geht nicht zwischen zwei festen
+        # Eckzellen hindurch (ist nur eine fest, bleibt er frei).
+        if step_x and step_y and is_solid(d, w, (cur[0] + sx, cur[1])) \
+                and is_solid(d, w, (cur[0], cur[1] + sy)):
+            return False
+        if step_x:
             err += dy
             cur[0] += sx
-        if e2 <= dx:
+        if step_y:
             err += dx
             cur[1] += sy
     return True
@@ -601,15 +608,20 @@ def open_water(d: Level, w: W, cell):
     return d.in_bounds(cell) and d.at(cell) == "~" and not is_solid(d, w, cell)
 
 
-def arc_free(d: Level, w: W, pos, fd):
-    """Flacher Bogen eines Froschsprungs ab `pos` in Richtung fd: die zwei
-    Zellen dazwischen eine Reihe hoeher und die Zielzelle drei weiter muessen
-    frei sein (im Raum, nicht fest, kein Objekt, nicht Inky)."""
+def frog_path(d: Level, w: W, pos, fd):
+    """Bahn eines Froschwurfs ab `pos` (Zelle ueber dem Frosch) in Richtung
+    fd: die zwei Zellen eine Reihe hoeher, dann die Zielzelle drei weiter.
+    Lauf D, 1.2: Der Frosch wirft immer. Rueckgabe: die freien Bahnzellen bis
+    vor die erste belegte (ausserhalb des Raums, fest, Objekt oder Inky), also
+    0 bis 3 Zellen; die letzte ist das Ende des Flugs. [] heisst: er huepft
+    nur."""
+    out = []
     for cell in ((pos[0] + fd, pos[1] - 1), (pos[0] + 2 * fd, pos[1] - 1),
                  (pos[0] + 3 * fd, pos[1])):
         if not d.in_bounds(cell) or is_solid(d, w, cell) or cell == w.player:
-            return False
-    return True
+            break
+        out.append(cell)
+    return out
 
 
 def stroke_blocked(d: Level, w: W, cell):
@@ -719,9 +731,11 @@ def drop_object(d: Level, w: W, cell, kind, wet_timer=0, throw_probe=False,
         Player — so ein Wurf ist kein gueltiger Zug (Regel aus Runde 1).
     Das Objekt ist waehrenddessen NICHT in den Mengen enthalten.
     Faltfrosch: Landet ein Echo (auch nass) oder ein Block in der Zelle
-    direkt ueber einem Frosch und ist der Bogen frei, fliegt es drei Zellen
-    weiter und faellt dort normal weiter (Ketten bis FROG_JUMPS). `flings`
-    sammelt die Spruenge als (von, nach) fuer die Wurfvorschau."""
+    direkt ueber einem Frosch, wirft er es (Lauf D, 1.2: immer) die Bahn
+    entlang bis vor das erste Hindernis (frog_path); dort faellt es normal
+    weiter (Ketten bis FROG_JUMPS). Ist schon die erste Bahnzelle belegt,
+    huepft es nur und bleibt liegen. `flings` sammelt die Wuerfe als
+    (von, nach) fuer die Wurfvorschau (beim Huepfer von == nach)."""
     ink = kind in ("s", "w")
     pos = cell
     guard = 0
@@ -765,20 +779,23 @@ def drop_object(d: Level, w: W, cell, kind, wet_timer=0, throw_probe=False,
         if is_solid(d, w, below) or (d.has_fold
                                      and own_plate_holds(d, pos, below, kind)):
             fd = frog_dir(d.at(below)) if d.has_frog and kind != "o" else 0
-            if fd == 0 or jumps >= FROG_JUMPS or not arc_free(d, w, pos, fd):
+            if fd == 0 or jumps >= FROG_JUMPS:
                 break
-            # Froschsprung: flacher Bogen ueber zwei Zellen, Landung drei weiter
+            # Froschwurf: die Bahn entlang bis vor das erste Hindernis
             jumps += 1
-            target = (pos[0] + 3 * fd, pos[1])
+            flight = frog_path(d, w, pos, fd)
+            end = flight[-1] if flight else pos
             if flings is not None:
-                flings.append((pos, target))
-            for arc in ((pos[0] + fd, pos[1] - 1), (pos[0] + 2 * fd, pos[1] - 1)):
+                flings.append((pos, end))
+            if not flight:
+                break  # nur ein Huepfer: es bleibt auf dem Frosch liegen
+            for arc in flight[:-1]:
                 ach = d.at(arc)
                 if throw_probe and is_exit_char(ach):
                     return ("invalid", None)
                 if ach == "^" or ach == "x" or (ach == "f" and kind == "s"):
                     return ("gone", arc)
-            pos = target
+            pos = end
             continue
         pos = below
     _place_obj(w, pos, kind, wet_timer)
@@ -1315,25 +1332,30 @@ def _player_fall(d: Level, w: W):
 
 def _frog_player(d: Level, w: W):
     """Inky ist gerade in der Zelle direkt ueber einem Frosch GELANDET
-    (Schritt, Stufe, Leiter, Sturz, anderer Frosch). Ist der Bogen frei,
-    fliegt er drei Zellen weiter und faellt dort sofort normal weiter. Die
-    zwei Bogenzellen und die Zielzelle gelten als durchflogen wie Zellen
-    eines Sturzes (Tropfen, Toedliches; ein Riss wirkt nur am Ziel). Ketten
-    bis FROG_JUMPS Spruenge. Ist der Bogen belegt, passiert nichts."""
+    (Schritt, Stufe, Leiter, Sturz, anderer Frosch). Lauf D, 1.2: Der Frosch
+    wirft immer. Inky fliegt die Bahn (frog_path) bis vor das erste Hindernis
+    und faellt von dort sofort normal weiter. Durchflogene Bahnzellen gelten
+    wie Zellen eines Sturzes (Tropfen, Toedliches); die Endzelle wie eine
+    Landezelle (_fall_cell, ein Riss wirkt nur dort). Ketten bis FROG_JUMPS.
+    Ist schon die erste Bahnzelle belegt, huepft er nur und bleibt stehen
+    (kein neuer Wurf in derselben Aktion)."""
     jumps = 0
     while jumps < FROG_JUMPS:
         pos = w.player
         fd = frog_dir(d.at((pos[0], pos[1] + 1)))
-        if fd == 0 or not arc_free(d, w, pos, fd):
+        if fd == 0:
             return
         jumps += 1
-        for arc in ((pos[0] + fd, pos[1] - 1), (pos[0] + 2 * fd, pos[1] - 1)):
+        flight = frog_path(d, w, pos, fd)
+        if not flight:
+            return  # nur ein Huepfer
+        for arc in flight[:-1]:
             w.player = arc
             w.collect_drop(d)
             if d.at(arc) == "^" or is_lethal_for_player(d, w, arc):
                 w.dead = True
                 return
-        w.player = (pos[0] + 3 * fd, pos[1])
+        w.player = flight[-1]
         if _fall_cell(d, w):
             return
         _player_fall(d, w)

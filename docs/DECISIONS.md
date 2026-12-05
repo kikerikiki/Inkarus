@@ -980,3 +980,63 @@ Darstellung; `puzzle_rules.gd` und `solver.py` unverändert.
   rad, `SLEEP_TONE`): Knoten und Blätter sind klar zu sehen, er liest sich als
   Bambus. Nichts geändert.
 - Bilder: `tools/dev/lauf_c_shot.gd` (`-- doc` nach `docs/screenshots/lauf_c/`).
+
+## Lauf D, Teil 1: Regeln
+
+Auftrag: `docs/auftraege/origami_tusche/lauf_d/AUFTRAG_LAUF_D.md`, Teil 1.
+Umgesetzt in `puzzle_rules.gd` und `tools/solver/solver.py`, bewiesen durch
+`test_new_rules.py` (Abschnitt „Lauf D, Teil 1“, die Testräume gehen über
+`--export` in `parity/new_rule_cases.txt`), zwei neue Paritätsräume mit ganzem
+Zustandsraum (`par_los_corner`, `par_frog_impact`), `new_rules_test.gd` und
+`new_view_test.gd`. `rooms_lib.CACHE_VERSION` 15.
+
+### 1.1 Sichtlinie nicht durch geschlossene Ecken
+- `line_of_sight` (Bresenham wie bisher): Geht ein Schritt in x **und** y
+  zugleich, ist er gesperrt, wenn beide Eckzellen `(x+sx, y)` und `(x, y+sy)`
+  fest sind (`is_solid`: Wand, Objekt, Block, geschlossene Tür, Faltboden …).
+  Eine feste Ecke allein sperrt nicht. Start- und Zielzelle der Linie können
+  keine Eckzelle sein.
+- Eine Funktion für alles: Werfen (`throw_outcome`, damit auch die Wurfziele
+  der Vorschau, `valid_throw_targets`), Zurückholen (`can_suck`) und die
+  Gesten-Begründung in `level_input.gd` rufen dieselbe `line_of_sight`.
+
+### 1.2 Der Frosch wirft immer
+- Neu `frog_path`: die freien Bahnzellen `(P.x+fd, P.y-1)`, `(P.x+2fd, P.y-1)`,
+  `(P.x+3fd, P.y)` bis vor die erste belegte. Belegt heißt: außerhalb des Raums,
+  fest, Objekt oder Inky (wie bisher im Bogen). Ersetzt `arc_free`.
+- Der Flug endet in der letzten freien Bahnzelle; von dort fällt der Flieger
+  normal. Die Endzelle wirkt wie eine Landezelle (Inky: `_fall_cell`, also
+  Tropfen, Riss, Tödliches; Objekte: der Anfang der Fallschleife, also auch
+  Pfütze, Sand, Klebendes). Die durchflogenen Zellen davor wirken wie bisher
+  der Bogen (Tropfen, Tödliches; ein Riss wirkt nur an der Endzelle).
+- Ist schon die erste Bahnzelle belegt, hüpft er nur und bleibt auf dem Frosch,
+  ohne zweiten Wurf in derselben Aktion. Der Hüpfer zählt als Wurf der Kette.
+- Ereignis `frog` hat jetzt eine Bahn von 0 bis 3 Zellen (`path`), `to` ist die
+  Endzelle (beim Hüpfer der Start) und `hit` die Zelle, an der der Flug
+  anstößt (`(-1, -1)` beim vollen Flug). Der Hüpfer steht als Ereignis in der
+  Liste (Animation), auch in der Wurfvorschau (`flings`, im Solver als
+  `(von, von)`).
+- Gleich für Inky, Echos (auch nass) und Blöcke. Brocken bleiben ungeworfen.
+- Darstellung: Der Flug folgt den Bahnzellen (`PaperArt.flight_point`: gerade
+  bis an die Zellgrenze, ein Viertelbogen um jede Zellmitte), berührt also
+  Nachbarzellen höchstens in einer Ecke und schneidet keine feste Zelle. Der
+  alte Parabelbogen (`arc_point`) streifte die Zelle über dem Frosch und über
+  dem Ziel. Am Hindernis stößt der Flieger an (`impact_point`, ein Stück auf
+  die Zelle zu und zurück, Staub), dann fällt er. Gilt für Inky, das
+  Wurfgeschoss, geschobene Objekte und die Vorschau-Linie.
+- Neue Karte `frosch_aufprall` („Aufprall“: „Steht etwas im Weg, endet der
+  Flug davor. Dann fällst du.“), Bild vorerst das Froschbild. Eine Karte
+  „Ein Echo im Bogen zähmt ihn“ gab es in `notes.json` nicht; der zahme Frosch
+  steckt in Ideen-, Gedanken- und Strafzeilen von w03_05_03, w03_06_03,
+  w03_09_01 und w03_12_03 (Teil 3).
+
+### 1.3 Prüfung F1 in `check_rooms`
+- Fehler, wenn ein Frosch, der in der Lösung, der Tropfen- oder der
+  Geheim-Lösung des Solvers oder im Fallen-Zug (Header `trap`, dieselbe Zugwahl
+  wie `trap_kind`) wirft, im Moment des Wurfs eine feste Zelle
+  `(P.x+2fd, P.y)` hat. Gemessen durch Nachspielen und Mitschreiben jedes
+  `frog_path`-Aufrufs.
+- Näherung: je Linie die eine Lösung, die der Solver ausgibt (nicht alle
+  Minimallösungen), und von der Falle nur der erste Zug. Wörtlich nach
+  Auftrag zählt auch ein verkürzter Flug, der die Zelle gar nicht erreicht
+  (w03_12_03: Flug endet in der ersten Bahnzelle).

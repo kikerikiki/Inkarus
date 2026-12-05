@@ -476,23 +476,32 @@ func _player_moves_after(events: Array, i: int) -> bool:
 					return true
 	return false
 
-## Der Frosch schleudert Inky: ducken, dann ein flacher Bogen über die zwei
-## Bogenzellen zur Zielzelle. Stirbt er in einer Bogenzelle, endet der Flug
-## dort. Gehört zur auslösenden Aktion wie ein Sturz.
+## Der Frosch wirft Inky: ducken, dann den Bahnzellen entlang
+## (PaperArt.flight_point) bis zur Endzelle. Lauf D, 1.2: Ist der Flug
+## verkürzt, stößt er am Hindernis an ("hit"), dann fällt er (eigenes
+## Ereignis "fall"); ist schon die erste Bahnzelle belegt, hüpft er nur.
+## Stirbt er in einer Bahnzelle, endet der Flug dort. Gehört zur auslösenden
+## Aktion wie ein Sturz.
 func _fling_player(events: Array, i: int) -> void:
 	var my_run := run_id
 	var e: Dictionary = events[i]
 	var path: Array = e["path"]
+	var pts: Array = [scene.cell_pos(e["from"])]
+	for c: Vector2i in path:
+		pts.append(scene.cell_pos(c))
+	var n := path.size()
 	var cut := 1.0
 	var lands := true
+	var dies := false
 	for j in range(i + 1, events.size()):
 		var later: Dictionary = events[j]
 		var t := str(later["t"])
 		if t == "death":
-			for k in 2:
+			for k in n - 1:
 				if later["at"] == path[k]:
-					cut = float(k + 1) / 3.0
+					cut = float(k + 1) / float(n)
 			lands = false
+			dies = true
 			break
 		if t == "fall" or t == "teleport":
 			lands = false
@@ -502,16 +511,22 @@ func _fling_player(events: Array, i: int) -> void:
 	scene.current_room().frog_spring(e["frog"])
 	scene.play_anim("jump")
 	var node := scene.player_node
-	var a := scene.cell_pos(e["from"])
-	var b := scene.cell_pos(e["to"])
+	var hit: Vector2i = e.get("hit", Vector2i(-1, -1))
 	var tw := tween()
 	tw.tween_interval(0.03)
-	tw.tween_method(func(t: float) -> void:
-		node.position = PaperArt.arc_point(a, b, t), 0.0, cut, PaperArt.FLING_TIME * cut)
+	if n > 0:
+		tw.tween_method(func(t: float) -> void:
+			node.position = PaperArt.flight_point(pts, t), 0.0, cut, PaperArt.FLING_TIME * cut)
+	if hit.x >= 0 and not dies:
+		var at: Vector2 = pts[n]
+		var hp := scene.cell_pos(hit)
+		tw.tween_method(func(t: float) -> void:
+			node.position = PaperArt.impact_point(at, hp, t), 0.0, 1.0, PaperArt.IMPACT_TIME)
+		tw.tween_callback(func() -> void: scene.fx.dust(at.lerp(hp, 0.5)))
 	await tw.finished
 	if my_run != run_id:
 		return
-	node.position = PaperArt.arc_point(a, b, cut)
+	node.position = PaperArt.flight_point(pts, cut) if n > 0 else pts[0]
 	if lands:
 		scene.play_anim("land")
 		_land_squash(1)
@@ -784,7 +799,15 @@ class ShotFx:
 				_t += delta * speed / _dur
 				var t3 := minf(_t, 1.0)
 				var lift := float(_leg["lift"])
-				if lift > 0.0:
+				if _leg.has("pts"):
+					var pts: Array = _leg["pts"]
+					var cut := float(_leg["cut"])
+					var p := PaperArt.flight_point(pts, t3 * cut)
+					_place(p, PaperArt.flight_point(pts, minf(t3 * cut + 0.02, 1.0)) - p
+						if t3 * cut < 0.98 else p - PaperArt.flight_point(pts, t3 * cut - 0.02))
+				elif _leg.has("hit"):
+					_place(PaperArt.impact_point(_b, _leg["hit"], t3), Vector2.ZERO)
+				elif lift > 0.0:
 					var tt := t3 * float(_leg["cut"])
 					_place(_a.lerp(_b, tt) + Vector2(0, -lift * 4.0 * tt * (1.0 - tt)),
 						(_b - _a) + Vector2(0, -lift * 4.0 * (1.0 - 2.0 * tt)))
@@ -817,16 +840,30 @@ class ShotFx:
 			if from != cur:
 				_legs.append({"b": _floor_point(from), "lift": 0.0, "cut": 1.0, "fall": true,
 					"dur": clampf(0.045 * float(from.y - cur.y), 0.04, 0.25)})
+			# Lauf D, 1.2: den Bahnzellen entlang, verkürzt bis vor das
+			# Hindernis, dort anstoßen; ein Hüpfer stößt nur an.
+			var path: Array = f["path"]
+			var pts: Array = [_floor_point(from)]
+			for c: Vector2i in path:
+				pts.append(_floor_point(c))
 			var cut := 1.0
 			if n == flings.size() - 1:
-				for k in 2:
-					if rest == (f["path"] as Array)[k]:
-						cut = float(k + 1) / 3.0
-			_legs.append({"b": _floor_point(to), "lift": PaperArt.FLING_LIFT, "cut": cut,
-				"dur": PaperArt.FLING_TIME * cut, "frog": f["frog"]})
-			cur = to
+				for k in path.size() - 1:
+					if rest == path[k]:
+						cut = float(k + 1) / float(path.size())
+			if path.is_empty():
+				_legs.append({"b": pts[0], "lift": 0.0, "cut": 1.0, "frog": f["frog"],
+					"hit": _floor_point(f["hit"]), "dur": PaperArt.IMPACT_TIME * 1.5})
+			else:
+				_legs.append({"b": pts[pts.size() - 1], "pts": pts, "lift": 0.0, "cut": cut,
+					"dur": PaperArt.FLING_TIME * cut, "frog": f["frog"]})
 			if cut < 1.0:
 				return
+			var hit: Vector2i = f.get("hit", Vector2i(-1, -1))
+			if hit.x >= 0 and not path.is_empty():
+				_legs.append({"b": pts[pts.size() - 1], "lift": 0.0, "cut": 1.0,
+					"hit": _floor_point(hit), "dur": PaperArt.IMPACT_TIME})
+			cur = to
 		if not flings.is_empty() and rest != cur:
 			_legs.append({"b": room.cell_center(rest) if outcome == "fill" else _floor_point(rest),
 				"lift": 0.0, "cut": 1.0, "fall": true,
@@ -848,6 +885,8 @@ class ShotFx:
 		_dur = _leg["dur"]
 		if _leg.has("frog"):
 			room.frog_spring(_leg["frog"])
+		if _leg.has("hit"):
+			scene.fx.dust(_b.lerp(_leg["hit"], 0.5))
 
 	func _place(pos: Vector2, dir: Vector2) -> void:
 		position = pos
