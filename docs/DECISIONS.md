@@ -1154,3 +1154,92 @@ Zustandsraum (`par_los_corner`, `par_frog_impact`), `new_rules_test.gd` und
   (gleiche Lösung, Falle, Tropfen). Mediane jetzt 135 / 314 / 326 / 452.
 - Geparkte alte Welt 3: Ablage 3 war unter der Eckenregel unlösbar; eine Zelle
   (3,1) geöffnet, gleiche Lösung wie vorher.
+
+## Lauf E: Grafik aus dem Spieltest
+
+Auftrag: `docs/auftraege/origami_tusche/lauf_e/AUFTRAG_LAUF_E.md`. Nur Darstellung, Regeln und Räume unverändert. Bilder: `docs/screenshots/lauf_e/`.
+
+### Punkte 1 bis 4 (Grafikbauer A)
+
+- **1 Ausgang.** `ExitCell` zeichnet nur noch den Streifen `ausgang` (alle vier
+  Welten, kein Glühen aus dem Code). `set_reachable` merkt sich den Zustand
+  weiter, zeichnet aber nichts. Der kurze Tintenring beim Geschafft-Puls bleibt:
+  Er ist Rückmeldung für „Raum geschafft“, kein Leuchtkranz dahinter.
+- **2 Striche.** Strich und Ansatz werden unbeschnitten gezeichnet, um 9/144
+  Zelle nach oben verschoben (Trittkante Zeile 9 = Zelloberkante); der Ansatz
+  liegt in denselben Bildzeilen wie der Strich. Zeichnen in
+  `PaperArt.draw_stroke` / `draw_ansatz`, gemeinsam für den liegenden Strich
+  und die Vorschau.
+- **Aufziehen:** 0,25 s für Ansatz + Zellen zusammen; der Ansatz zählt als eine
+  Einheit (bei 4 Zellen also 0,05 s Ansatz, dann je Zelle 0,05 s), er wird vom
+  Echo her zum Strich hin freigelegt. Zurückziehen (0,15 s) läuft rückwärts.
+- **Ansatz nach oben:** um 90° gegen den Uhrzeigersinn gedreht (das Ende zeigt
+  zur Leiter) und um 17/144 Zelle nach rechts geschoben, weil das Ende des
+  Ansatzes im Bild (Zeilen 19 bis 65) sonst links neben dem Halm (Spalten 60
+  bis 84) ankäme. Der Schwung liegt damit rechts neben dem Echo.
+- **Sockel:** Ein Echo (nass oder trocken) im Pinselpunkt steht 10/144 Zelle
+  höher (`PuzzleLevelScene.cargo_drop`, `PaperArt.BRUSH_DROP`), auch über
+  Luft; was darauf steht, steht mit. Der Pinselpunkt wird weiter blass, wenn
+  ein Echo darauf steht, aber nur Kreis und Pfeil: Der Sockelstrich bleibt satt
+  (zweiter Teil des Streifens ab Zeile 126), sonst stünde das Echo auf einem
+  blassen Strich.
+- **Vorschau:** dieselben Bilder mit Alpha 0,5; nass (der Strich kommt erst
+  beim Trocknen) 0,3, damit der Unterschied von vorher bleibt.
+- **3 Lichtkegel.** Drei Bilder als Teile eines Streifens (`StripSprite.parts`
+  kann jetzt je Teil ein festes Bild tragen). Das erste Bild beginnt direkt
+  unter dem Schirm (BULB, Zeile 100 der Lampe) und ist bis zum Boden seiner
+  Zelle gestreckt (Faktor 1,31), sonst klaffte unter Lampe und Laterne eine
+  Lücke von gut einer Drittelzelle. Der goldene Grund mit Randlinien ist weg.
+- **4 Fächer.** Maßstab 1,0 statt 1,25 (ganz in seiner Zelle); das Bild bläst
+  nach links, also für Wind nach rechts gespiegelt. Geprüft in allen drei
+  Wind-Räumen der Welt 3 (w03_09_01 bis 03): Zelle, Raum und Bildschirm
+  schneiden ihn nicht.
+- **Windwellen.** `WindLayer` neu: alle 0,4 bis 0,9 s eine Welle, 6 Bilder bei 9
+  fps (0,67 s), höchstens 6. Freie Stelle = `.` oder `S`, nicht der Ausgang,
+  die Nachbarzelle in Windrichtung ist Luft, und beim Erscheinen steht dort
+  weder Inky noch ein Objekt. 55 % der Wellen starten vor dem Fächer (zwei
+  Spalten vor ihm, seine Reihe ±1), wo es einen gibt. Weg 1,5 Zellen samt der
+  Drift im Bild (33/144). Windstärke 2 sieht aus wie 1 (der Auftrag nennt kein
+  Tempo). Zufall mit festem Startwert je Raum.
+- **Keine Pfeile:** Erklärkarten `wind`, `wind_rechts`, `wind_links` neu
+  erzeugt (`tools/dev/make_wind_cards.py`: Pfeile heraus, Papier von daneben,
+  je eine Welle, Maßstab 0,85, für links gespiegelt); das Ersatzsymbol in
+  `Notes.draw_symbol` zeichnet ebenfalls Wellen. Die Regelzeile im Kopf hieß
+  „Wind →“ / „← Wind“, jetzt „Wind nach rechts“ / „Wind nach links“.
+
+### Punkte 5 bis 9 (Grafikbauer B)
+
+- **5 Nass-Anzeige.** `EchoSprite.Drops` zeichnet jetzt `nass_anzeige` in
+  Zellgröße (wie alle Streifen: 144 px = 1 Zelle). Lage: Kopfmitte und Scheitel
+  aus echo_spawn Bild 7 gemessen (x 42, y 13 im 96er-Bild, gespiegelt mit der
+  Blickrichtung); die Spitze des Schildchens (Zeile 61 von 144) liegt 2 px über
+  dem Scheitel, das Schildchen also in der Zelle darüber. Bild 1 bei noch ≥ 2
+  Aktionen (auch Dauernass, auch `wet_actions` 3: höchstens zwei Tropfen), Bild
+  2 bei noch einer. Trocknen: ein eigener Node `DryMark` mit Bild 3, nach 0,3 s
+  weg; `drops.visible` bleibt die Regelanzeige (sichtbar = nass), damit die
+  Tests ihre Bedeutung behalten. Tropfenreihe im Kopf unverändert.
+- **6 Klebestreifen.** Nur die Hinweiskarten im Raum (LevelHud._put_card), nicht
+  der Notizen-Bildschirm. Streifen 40 % der Kartenbreite (wie in der Vorschau),
+  Mitte auf dem Papierrand der Karte. Die Karte gleitet nicht mehr von oben
+  herein: sie liegt gleich an ihrem Platz, fällt in 0,12 s von 1,06 auf 1 (in
+  0,04 s sichtbar), der Streifen blendet in den letzten 0,05 s ein. Der
+  Streifen ragt rund 18 px über die Karte, bis an den unteren Rand der
+  Kopfzeile; die Karte wurde dafür nicht verschoben.
+- **7 Block und Brocken.** Beide kamen schon in allen Welten aus den Streifen
+  (`RoomView._make_object_node`); Welt 1 und 2 zeichnen nichts eigenes. Die
+  Stehhöhen (BLOCK_DROP 12, BOULDER_DROP 17 von 144) passen zu den neuen
+  Bildern (Block-Oberkante 12–13, Brocken je nach Bild 15–21) und blieben.
+  Auflösen: Der Block fällt wie bisher in 0,1 s bis an die Wasserlinie, dort ist
+  er sofort weg und `aufloesen` spielt einmal in der Wasserzelle (Zellmitte).
+  Einsinken, Zerlaufen und `LevelFx.ink_splash` sind entfernt. Undo/Neustart
+  räumen laufende Auflösungen mit weg (`_purge_stray_echoes`, Meta
+  `dissolving`). Karten `block` und `boulder`: alte Kiste und alter Stein mit
+  Papier überdeckt und durch Bilder der neuen Streifen ersetzt
+  (`tools/dev/compose_note_cards.py`, wiederholbar). Titelbild: zeigt keine
+  Kiste, nichts zu tun. Die Symbole in `Notes.draw_symbol` sind nur Ersatz ohne
+  PNG und blieben.
+- **8 Bambus.** Gleiche Größe (1290 x 2796), gleiche Parallaxe; nichts im Code
+  hängt an den Maßen. Levelauswahl Welt 4 wiederholt das Mittelstück wie
+  bisher (Welt 4 hat keine eigenen Schnitte in MapGround.CUTS).
+- **9 Frosch-Karte.** NoteCard nimmt das PNG, sobald es da ist; nur der
+  Kommentar „Platzhalter“ in notes.gd ist angepasst.
