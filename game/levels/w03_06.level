@@ -10,8 +10,8 @@ w03_06_02 | Auch der Block fliegt: Schieb ihn über den Frosch auf die Platte. D
 # gedanke w03_06_02: Den Weitwurf erledigt der Block. Wirf dein Echo unter den Faltboden, steig über es auf das Sims und hol es zurück, solange der Faltboden noch offen ist. Dann schieb den Block vom Sims: Er fällt auf den Frosch und fliegt auf die Platte. Auf dem festen Faltboden ist dein Echo die letzte Stufe zum Ausgang.
 # strafe w03_06_02: Ohne Echo kommst du nicht auf das Sims: Sackgasse. Wer den Block schiebt, bevor er seine Stufe zurückgeholt hat, sperrt sie unter dem Faltboden ein. Wer selbst auf den Frosch tritt, fliegt in die Nische zur Platte und kommt nicht mehr heraus; in den Dornen endet jeder Sturz tödlich.
 # art w03_06_02: knappheit
-w03_06_03 | Die gefüllte Pfütze am Ziel ist ein Prellbock: Dein zweites Echo prallt an ihr ab in die Kerbe, und du landest auf ihm.
-# irrweg w03_06_03: Der Spieler steigt auf den Frosch, damit er ihn über das Wasser trägt wie zwei Räume zuvor. Das Wasser ist zu breit: Er landet in seiner ersten Zelle und ertrinkt.
-# gedanke w03_06_03: Was gefüllt ist, steht dem Frosch im Weg. Schick das erste Echo über ihn ins Wasser; das zweite prallt an der gefüllten Zelle ab und fällt davor in die Kerbe, und du fliegst hinterher und landest auf ihm. Von der gefüllten Zelle aus holst du es zurück und füllst die zweite.
-# strafe w03_06_03: Im Wasser ertrinkst du. Wer nur ein Echo hinüberschickt und dann fliegt, fällt bis auf den Grund der Kerbe und kommt nicht mehr hinauf: Sackgasse.
+w03_06_03 | Die gefüllte Pfütze am Ziel ist ein Prellbock: Erst wenn sie gefüllt ist, prallt der Block an ihr ab in die Kerbe, und du landest auf ihm.
+# irrweg w03_06_03: Der Spieler steigt vom Block auf den Frosch, damit er ihn über das Wasser trägt wie im ersten Froschlevel. Das Wasser ist zu breit: Er landet in seiner ersten Zelle und ertrinkt.
+# gedanke w03_06_03: Was gefüllt ist, steht dem Frosch im Weg. Schick zuerst ein Echo über ihn ins Wasser, erst dann den Block: Er prallt an der gefüllten Zelle ab und fällt davor in die Kerbe, auf die Platte der Tür. Du fliegst hinterher und landest auf ihm. Der Block hält die Tür, dein zweites Echo füllt die zweite Wasserzelle.
+# strafe w03_06_03: Im Wasser ertrinkst du. Wer den Block zuerst schiebt, versenkt ihn im offenen Wasser. Dann muss ein Echo in der Kerbe die Tür halten, und für die zweite Wasserzelle fehlt dir die Tinte; holst du es zurück, fällt die Tür zu: Sackgasse.
 # art w03_06_03: gefahr_als_werkzeug
