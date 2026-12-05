@@ -139,7 +139,7 @@
 @ par 1 ink 1 wet note nass
 ##########
 #####....#
-#.......E#
+##......E#
 #......###
 #......###
 #*..######
@@ -377,7 +377,7 @@
 #####..##
 ####...##
 #...#..##
-##Sz..Y.#
+##Sz..Y##
 #########
 
 == w04_10 | Bildaufbau | normal
@@ -433,7 +433,7 @@ E.#S.*.H#
 ! art: richtung
 @ par 2 ink 2 trap m3,5
 ##########
-#E.......#
+#E...#####
 ##.......#
 ##.......#
 ###..*...#
@@ -497,7 +497,7 @@ E.#S.*.H#
 ! art: stuetze
 @ par 2 ink 2 wet trap 3,4
 ##########
-#........#
+#.......##
 #.....E..#
 #...z#####
 #....#####
@@ -551,7 +551,7 @@ E...#####
 ! gedanke: Die Platte öffnet hier, statt zu schließen. Tritt einen Schritt nach rechts auf festen Boden und wirf erst dann: Das Echo ist Stufe und Gewicht zugleich. Über die Mauer gehst du zum Ausgang, und der Boden über ihm ist schon offen.
 ! strafe: Sackgasse in der Grube unter dem Start.
 ! art: umdeutung
-@ par 1 ink 1 fold inverse trap 5,3
+@ par 1 ink 1 fold inverse trap 5,3 note falt_verkehrt
 ##########
 #........#
 #*.....#.#

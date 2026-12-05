@@ -3,6 +3,7 @@
 # ink: 1
 # fold: inverse
 # trap: 5,3
+# note: falt_verkehrt
 ##########
 #........#
 #*.....#.#

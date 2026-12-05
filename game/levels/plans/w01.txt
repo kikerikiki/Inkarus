@@ -68,7 +68,7 @@
 -- Wer springt, bevor er sein Echo zurückholt, kommt nicht weiter: nimm den Schritt zurück.
 @ par 1 ink 1 note undo
 #########
-#.......#
+#......##
 #.......#
 #*..#..E#
 #S..#..##
@@ -178,7 +178,7 @@
 ! art: reihenfolge
 @ par 2 ink 2 trap m3,1
 #########
-#.S.....#
+#.S...###
 ###..P###
 ###.x####
 #*....DE#
@@ -295,7 +295,7 @@
 ! art: stuetze
 @ par 2 ink 2 trap 2,2
 ##########
-#.....####
+##.#..####
 #.o....DE#
 #S..o#~###
 ##P..#####
@@ -466,7 +466,7 @@
 ! art: sicherer_weg_falsch
 @ par 2 ink 2 trap 3,5
 #########
-#.....#.#
+#.....###
 #.PH...##
 ###H..DE#
 #..H.####
