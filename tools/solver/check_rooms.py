@@ -16,6 +16,10 @@ Pro Level
 Pro Welt
   W1  11 normale Level, 1 Abschlusslevel, 1 Bonuslevel = 41 Raeume
   W2  genau ein geheimer Ausgang, in einem normalen Level, erreichbar
+  G5  (Lauf D) Bonuslevel nur mit Mechaniken, die bis zum oeffnenden Level
+      erklaert sind; die Header-Umkehrung (falt_verkehrt) ist erlaubt
+  G6  (Lauf D) geheimer Ausgang: secret_par > par, oder gleiches par und
+      laengerer Weg
   W3  Ideenzeilen eindeutig
   W4  (entfallen mit Runde 6, Phase 4: Die Zielwerte der Regie verlangen
       ink == par, also das Gegenteil von "selten slack 0")
@@ -390,6 +394,33 @@ def main() -> int:
         for x in secrets:
             if x[0].type != "normal":
                 fail(f"{x[2]}: W2 geheimer Ausgang liegt in einem {x[0].type}-Level")
+            # Lauf D, 3.6 (G6): der geheime Ausgang ist schwerer als das Ziel:
+            # mehr Tinte, oder bei gleicher Tinte ein laengerer Weg.
+            r = x[4]
+            if r.get("secret_par") is not None and r.get("par_solver") is not None:
+                harder = r["secret_par"] > r["par_solver"] or (
+                    r["secret_par"] == r["par_solver"]
+                    and (r.get("secret_len") or 0) > (r.get("shortest") or 0))
+                if not harder:
+                    fail(f"{x[2]}: G6 geheimer Ausgang nicht schwerer (secret_par "
+                         f"{r['secret_par']}, Laenge {r.get('secret_len')} bei par "
+                         f"{r['par_solver']}, Laenge {r.get('shortest')})")
+            # Lauf D, 3.5 (G5): das Bonuslevel enthaelt nur Mechaniken, die bis
+            # zu dem Level erklaert sind, das es oeffnet (Welten davor
+            # eingeschlossen). Die Header-Umkehrung ist seine eine neue Idee.
+            opener = x[0]
+            known = set()
+            for y in rooms:
+                if y[0].world < opener.world or (y[0].world == opener.world
+                                                 and y[0].type == "normal"
+                                                 and y[0].number <= opener.number):
+                    known |= set(rooms_lib.mechanics_of(y[3]))
+            for y in rooms:
+                if y[0].world == w and y[0].type == "bonus":
+                    extra = set(rooms_lib.mechanics_of(y[3])) - known - {"falt_verkehrt", "geheim"}
+                    if extra:
+                        fail(f"{y[2]}: G5 Bonuslevel (geoeffnet von {opener.id}) enthaelt "
+                             f"noch nicht erklaerte Mechaniken {sorted(extra)}")
         ideas = Counter(" ".join(m.ideas[i].lower().split())
                         for m in wm for i in range(len(m.ideas)) if m.ideas[i])
         for idea, n in ideas.items():
