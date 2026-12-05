@@ -63,7 +63,6 @@ func setup(p_ch: String, p_cell: Vector2i, top_left: Vector2,
 		add_child(_spr)
 	if ch == "l":
 		_extra = StripSprite.make("lichtkegel")
-		_extra.loop(ObjectArt.start_of("lichtkegel", cell))
 		add_child(_extra)
 	elif ch == "<" or ch == ">":
 		_extra = StripSprite.make("waage_kette")
@@ -119,14 +118,21 @@ func _refresh_press(s: PuzzleState, snap: bool) -> void:
 	else:
 		_press_strike(s.player == cell)
 
+## Lauf E: Der Lichtkegel aus drei Bildern, eine Zelle je Bild: "oben" direkt
+## unter der Lampe, "unten" (mit Lichtfleck am Boden) in der letzten
+## beleuchteten Zelle, dazwischen die kachelbare Mitte. Eine Zelle: nur unten.
+## Normal überblendet; er liegt hinter Inky, Echos und Objekten. Das erste
+## Bild beginnt direkt unter dem Schirm (BULB) und ist bis zum Boden seiner
+## Zelle gestreckt, sonst klaffte unter der Lampe eine Lücke.
 func _set_cone(depth: int) -> void:
 	_cone = depth
 	var parts: Array = []
-	if depth > 0:
-		# vom Schirm bis zum Boden der Lampenzelle, dann Zelle für Zelle
-		parts.append([Rect2(0, cs * BULB, cs, cs * (1.0 - BULB)), Rect2(0, BULB, 1, 1.0 - BULB)])
-		for i in depth:
-			parts.append([Rect2(0, cs * float(i + 1), cs, cs), ObjectArt.FULL])
+	for i in depth:
+		var part := 2 if i == depth - 1 else (0 if i == 0 else 1)
+		var r := Rect2(0, cs * float(i + 1), cs, cs)
+		if i == 0:
+			r = Rect2(0, cs * BULB, cs, cs * (2.0 - BULB))
+		parts.append([r, ObjectArt.FULL, part])
 	_extra.set_parts(parts)
 	queue_redraw()
 
@@ -310,14 +316,7 @@ func _draw() -> void:
 				var x0 := cs * (0.32 + 0.36 * float(i))
 				draw_line(Vector2(x0, y - 6 * 0.0 - 8), Vector2(x0 + dirx * 8.0, y - 8), Color(ink, 0.7), 2.0, true)
 				draw_line(Vector2(x0 + dirx * 8.0, y - 8), Vector2(x0 + dirx * 4.0, y - 13), Color(ink, 0.7), 2.0, true)
-		"l":
-			# Goldener Grund unter dem Lichtkegel, damit man auf hellem Papier
-			# sieht, wie weit das Licht reicht.
-			if _cone > 0:
-				var r := Rect2(cs * 0.11, cs * BULB, cs * 0.78, cs * (1.0 - BULB + float(_cone)))
-				draw_rect(r, Color(GOLD, 0.30))
-				for x: float in [r.position.x, r.end.x]:
-					draw_line(Vector2(x, r.position.y), Vector2(x, r.end.y), Color(GOLD.darkened(0.15), 0.75), 2.0, true)
+		# "l": Lauf E, der Lichtkegel (Streifen) ersetzt den goldenen Grund.
 		_:
 			pass
 

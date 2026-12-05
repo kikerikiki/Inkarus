@@ -1,105 +1,125 @@
 class_name WindLayer
 extends Node2D
 
-## Wind im Raum sichtbar (Runde 6, Phase 5a): dünne Tuschestriche ziehen in
-## Windrichtung durch die Luftzellen. Jeder Strich hat vorn eine Pfeilspitze
-## und wird nach hinten blasser — schon ein Standbild zeigt die Richtung.
-## Nur in Räumen mit `wind`, nur solange der Raum der aktuelle ist, höchstens
-## MAX_STREAKS Striche und rund 30 Neuzeichnungen pro Sekunde. Reine
-## Darstellung, keine Regel.
+## Wind im Raum sichtbar (Lauf E, statt der Pfeilstriche aus Runde 6):
+## Windwellen aus dem Streifen `windwelle` (6 Bilder, einmal). Alle 0,4 bis
+## 0,9 s erscheint an einer zufälligen freien Stelle eine Welle, zieht während
+## ihrer sechs Bilder etwa anderthalb Zellen in Windrichtung und verschwindet;
+## höchstens MAX_WAVES zugleich. Hat der Raum einen Fächer, starten die Wellen
+## bevorzugt vor ihm. Das Bild zieht nach rechts: für Wind nach links
+## gespiegelt. Nur solange der Raum der aktuelle ist. Reine Darstellung, keine
+## Regel.
 
-const MAX_STREAKS := 16
+const MAX_WAVES := 6
+const GAP_MIN := 0.4
+const GAP_MAX := 0.9
+## So weit zieht eine Welle (in Zellen), samt der Drift im Bild selbst.
+const TRAVEL := 1.5
+## Drift im Streifen von Bild 1 bis 6 (gemessen: 33 von 144 px).
+const ART_DRIFT := 33.0 / 144.0
+## Anteil der Wellen, die vor dem Fächer starten (wenn es einen gibt).
+const FAN_SHARE := 0.55
 const REDRAW := 1.0 / 30.0
 
 var room: RoomView
 var dir := 1
 var strength := 1
-var ink := Color(0.10, 0.09, 0.08)
-## Jeder Strich: [y, xa, xb, länge, tempo, phase, welle]
-var _streaks: Array = []
-var _t := 0.0
+## Freie Zellen, in denen eine Welle starten kann (die Nachbarzelle in
+## Windrichtung ist auch frei), und die davon vor dem Fächer.
+var _spots: Array[Vector2i] = []
+var _fan_spots: Array[Vector2i] = []
+## Jede Welle: [Startpunkt (Mitte), Alter in s]
+var _waves: Array = []
+var _next := 0.0
 var _acc := 0.0
+var _rng := RandomNumberGenerator.new()
 
 func setup(p_room: RoomView) -> void:
 	room = p_room
 	var d := room.data
 	dir = signi(d.wind)
 	strength = absi(d.wind)
-	ink = room.theme_res.wall_ink
-	var cs := PuzzleGrid.CELL_SIZE
-	var cands: Array = []
+	_rng.seed = hash(d.display_name) + room.index * 31
 	for r in d.rows:
-		var c := 0
-		while c < d.cols:
-			if _air(d, Vector2i(c, r)):
-				var c0 := c
-				while c < d.cols and _air(d, Vector2i(c, r)):
-					c += 1
-				if c - c0 >= 2:
-					var n := maxi(1, int(round(float(c - c0) / 2.5)))
-					for k in n:
-						var tl := room.grid.cell_top_left(Vector2i(c0, r))
-						cands.append([
-							tl.y + cs * (0.16 + 0.5 * WallPainter._h01(c0 + k, r, 71)),
-							tl.x, tl.x + float(c - c0) * cs,
-							30.0 + 22.0 * WallPainter._h01(c0, r + k, 72),
-							(62.0 + 40.0 * WallPainter._h01(c0 + k, r, 73)) * (0.75 + 0.25 * float(strength)),
-							(float(k) + WallPainter._h01(c0, r, 74 + k)) / float(n),
-							WallPainter._hs(c0 + k, r, 75)])
-			else:
-				c += 1
-	# zu viele Kandidaten: gleichmäßig ausdünnen
-	var stepf := maxf(1.0, float(cands.size()) / float(MAX_STREAKS))
-	var f := 0.0
-	while int(f) < cands.size() and _streaks.size() < MAX_STREAKS:
-		_streaks.append(cands[int(f)])
-		f += stepf
+		for c in d.cols:
+			var cell := Vector2i(c, r)
+			if _free(d, cell) and d.in_bounds(cell + Vector2i(dir, 0)) \
+					and _air(d, cell + Vector2i(dir, 0)):
+				_spots.append(cell)
 	z_index = 3
-	set_process(not _streaks.is_empty())
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_next = _rng.randf_range(0.0, GAP_MIN)
+	set_process(not _spots.is_empty())
+
+## Der Fächer steht (RoomView._build_fan): die zwei Spalten vor ihm, seine
+## Reihe und die Nachbarreihen.
+func set_fan_cell(fan_cell: Vector2i) -> void:
+	_fan_spots.clear()
+	for cell: Vector2i in _spots:
+		var ahead := (cell.x - fan_cell.x) * dir
+		if ahead >= 1 and ahead <= 2 and absi(cell.y - fan_cell.y) <= 1:
+			_fan_spots.append(cell)
+
+## Wie viele Wellen gerade ziehen (Tests).
+func wave_count() -> int:
+	return _waves.size()
 
 static func _air(d: PuzzleLevelData, cell: Vector2i) -> bool:
 	var ch := d.at(cell)
 	return ch != "#" and ch != "h"
 
+## Frei: leere Luft ohne Element (kein Wasser, keine Falle, kein Ausgang).
+static func _free(d: PuzzleLevelData, cell: Vector2i) -> bool:
+	var ch := d.at(cell)
+	return (ch == "." or ch == "S") and cell != d.exit_cell
+
+func _current() -> bool:
+	return room.scene != null and room.scene.rooms.size() > room.scene.room_index \
+		and room.scene.current_room() == room
+
+func _life() -> float:
+	return float(ObjectArt.frames("windwelle")) / maxf(1.0, ObjectArt.fps("windwelle"))
+
 func _process(delta: float) -> void:
-	if room.scene == null or room.scene.rooms.size() <= room.scene.room_index \
-			or room.scene.current_room() != room:
+	if not _current():
 		return
-	_t += delta
+	var life := _life()
+	for i in range(_waves.size() - 1, -1, -1):
+		_waves[i][1] = float(_waves[i][1]) + delta
+		if float(_waves[i][1]) >= life:
+			_waves.remove_at(i)
+	_next -= delta
+	if _next <= 0.0:
+		_next = _rng.randf_range(GAP_MIN, GAP_MAX)
+		if _waves.size() < MAX_WAVES:
+			_spawn()
 	_acc += delta
 	if _acc >= REDRAW:
 		_acc = 0.0
 		queue_redraw()
 
+func _spawn() -> void:
+	var pool := _fan_spots if not _fan_spots.is_empty() and _rng.randf() < FAN_SHARE else _spots
+	var state: PuzzleState = room.scene.state if room.scene != null else null
+	for attempt in 6:
+		var cell: Vector2i = pool[_rng.randi_range(0, pool.size() - 1)]
+		if state != null and (state.player == cell or PuzzleRules.obj_at(state, cell) != ""):
+			continue
+		var cs := PuzzleGrid.CELL_SIZE
+		var at := room.grid.cell_center(cell) + Vector2(
+			_rng.randf_range(-0.25, 0.1) * cs * float(dir), _rng.randf_range(-0.18, 0.12) * cs)
+		_waves.append([at, 0.0])
+		return
+
 func _draw() -> void:
-	for s: Array in _streaks:
-		var y: float = s[0]
-		var xa: float = s[1]
-		var xb: float = s[2]
-		var length: float = s[3]
-		var span := xb - xa - length - 8.0
-		if span <= 4.0:
-			continue
-		var cycle := (span + 24.0) / float(s[4])
-		var u := fposmod(_t / cycle + float(s[5]), 1.0)
-		var travel := u * (span + 24.0)
-		if travel > span:
-			continue  # Pause zwischen zwei Durchgängen
-		var k := travel / span
-		var env := clampf(minf(k, 1.0 - k) * 5.0, 0.0, 1.0)
-		if env <= 0.02:
-			continue
-		# Kopf (vorn) und Schweif (hinten) in Windrichtung
-		var head_x := (xa + 4.0 + length + travel) if dir > 0 else (xb - 4.0 - length - travel)
-		var head := Vector2(head_x, y + sin(_t * 2.0 + float(s[6]) * 6.0) * 2.0)
-		var back := Vector2(-float(dir), 0.0)
-		var wave := float(s[6]) * 3.0
-		var p1 := head + back * length * 0.4 + Vector2(0, wave)
-		var p2 := head + back * length * 0.75 + Vector2(0, -wave * 0.6)
-		var p3 := head + back * length
-		var a := 0.62 * env
-		draw_line(p3, p2, Color(ink, a * 0.25), 1.6, true)
-		draw_line(p2, p1, Color(ink, a * 0.55), 2.0, true)
-		draw_line(p1, head, Color(ink, a), 2.4, true)
-		draw_line(head, head + Vector2(-float(dir) * 9.0, -6.0), Color(ink, a), 2.4, true)
-		draw_line(head, head + Vector2(-float(dir) * 9.0, 6.0), Color(ink, a), 2.4, true)
+	var cs := PuzzleGrid.CELL_SIZE
+	var life := _life()
+	var n := ObjectArt.frames("windwelle")
+	var move := (TRAVEL - ART_DRIFT) * cs
+	for w: Array in _waves:
+		var age: float = w[1]
+		var frame := clampi(int(age / life * float(n)), 0, n - 1)
+		var at: Vector2 = w[0] + Vector2(float(dir) * move * age / life, 0.0)
+		draw_set_transform(at, 0.0, Vector2(float(dir), 1.0))
+		ObjectArt.draw(self, "windwelle", frame, Rect2(-cs * 0.5, -cs * 0.5, cs, cs))
+	draw_set_transform(Vector2.ZERO)

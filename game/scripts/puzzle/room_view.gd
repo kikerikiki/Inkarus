@@ -298,8 +298,10 @@ func _add_paper(holder: Node2D, ch: String, cell: Vector2i) -> bool:
 	return true
 
 ## Der Fächer (Welt 3): am Raumrand auf der Seite, von der der Wind kommt, in
-## der Wand auf halber Höhe, und er weht in den Raum.
-const FAN_SIZE := 1.25
+## der Wand auf halber Höhe, und er weht in den Raum. Lauf E: Er fächelt (6
+## Bilder, 10 je Sekunde), liegt ganz in seiner Zelle, und sein Bild bläst
+## nach links: für Wind nach rechts gespiegelt.
+const FAN_SIZE := 1.0
 
 func _build_fan() -> void:
 	var dir := signi(data.wind)
@@ -312,10 +314,12 @@ func _build_fan() -> void:
 			break
 	fan = StripSprite.make("faecher", grid.cell_center(Vector2i(col, row)))
 	fan.name = "Fan"
-	fan.scale = Vector2(FAN_SIZE * float(dir), FAN_SIZE)
+	fan.scale = Vector2(FAN_SIZE * float(-dir), FAN_SIZE)
 	fan.z_index = 4
 	fan.loop()
 	add_child(fan)
+	if wind_layer != null:
+		wind_layer.set_fan_cell(Vector2i(col, row))
 
 ## Ein Kranich am Faden (Welt 3), reine Deko und sparsam: höchstens einer je
 ## Raum und nicht in jedem. Er hängt unter der Decke in freier Luft; rundum
@@ -1363,9 +1367,10 @@ class GestureHint:
 		draw_arc(pos, 17.0, 0.0, TAU, 24, Color(accent, 0.9), 3.5, true)
 		draw_circle(pos, 6.0, Color(accent, 0.6))
 
-## Ausgang: heller Bogen mit laufenden Pfeilen (Streifen `ausgang`), mit
-## dezentem Glühen, sobald er für den Player erreichbar ist, und einem
-## kurzen Puls, wenn der Raum geschafft ist.
+## Ausgang: Torbogen aus einem Pinselzug mit drehendem Tuschewirbel (Streifen
+## `ausgang`, Lauf E: in allen Welten, ohne Pfeile und ohne Glühen aus dem
+## Code) und ein kurzer Puls, wenn der Raum geschafft ist. `set_reachable`
+## merkt sich nur noch den Zustand (Tests), gezeichnet wird dafür nichts.
 class ExitCell:
 	extends Node2D
 	var cell: Vector2i
@@ -1383,9 +1388,7 @@ class ExitCell:
 		queue_redraw()
 
 	func set_reachable(value: bool) -> void:
-		if _reachable != value:
-			_reachable = value
-			queue_redraw()
+		_reachable = value
 
 	## "Raum geschafft": ein Tintenring läuft in 0,3 s nach außen.
 	func pulse() -> void:
@@ -1399,11 +1402,6 @@ class ExitCell:
 
 	func _draw() -> void:
 		var center := Vector2(cs, cs) * 0.5
-		if _reachable:
-			# dezentes Glühen hinter dem Bogen
-			for i in 3:
-				draw_circle(center, cs * (0.44 + float(i) * 0.09),
-					Color(PuzzleLevelScene.COLOR_ACCENT, 0.10 - float(i) * 0.025))
 		if _pulse > 0.0:
 			draw_arc(center, cs * (0.35 + _pulse * 0.75), 0.0, TAU, 36,
 				Color(PuzzleLevelScene.COLOR_ACCENT, 0.7 * (1.0 - _pulse)), 5.0 * (1.0 - _pulse) + 1.0, true)
@@ -1522,10 +1520,10 @@ class Board:
 				var path: PackedVector2Array = shown["path"]
 				draw_polyline(path, Color(color, 0.42), 3.0, true)
 			if valid and gesture.intent == "throw" and (shown["outcome"] as Dictionary).has("stroke"):
-				# Pinselpunkt: der Strich, der entstehen würde (nass: blasser,
-				# er kommt erst beim Trocknen)
+				# Pinselpunkt: der Strich, der entstehen würde, aus seinen Bildern
+				# halb durchsichtig (nass: blasser, er kommt erst beim Trocknen)
 				var oc: Dictionary = shown["outcome"]
-				PaperArt.stroke_preview(self, g, oc["stroke"], room.data.at(oc["cell"]) == "n",
+				PaperArt.stroke_preview(self, g, oc["cell"], oc["stroke"],
 					bool(oc.get("stroke_wet", false)), color)
 			if g.in_bounds(target):
 				draw_rect(g.cell_rect(target).grow(-5), color, false, 4)
