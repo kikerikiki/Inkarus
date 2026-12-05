@@ -94,8 +94,9 @@ func _spike_angle() -> float:
 	return 0.0
 
 ## `snap`: ohne Animation (Undo, Neustart). `held`: Sandzellen, deren Füllung
-## noch fliegt. `pending`: Ein Wurf dieser Aktion fliegt noch — das Papier
-## reißt erst, wenn das Echo ankommt.
+## noch fliegt, beim Papier die Zellen, die erst mit dem Aufschlag des Wurfs
+## reißen (Lauf D, 4.1; RoomView.hold_paper). `pending` (ein Wurf fliegt
+## noch) wird nicht mehr gebraucht und bleibt nur für die Aufrufer.
 func refresh(s: PuzzleState, snap: bool = false, held: Dictionary = {}, pending: bool = false) -> void:
 	if kind != "a" and kind != "p":
 		return
@@ -107,7 +108,7 @@ func refresh(s: PuzzleState, snap: bool = false, held: Dictionary = {}, pending:
 				continue
 		else:
 			flag = s.used.has(PuzzleState.used_key(c, "p"))
-			if flag and pending and not snap:
+			if flag and held.has(c) and not snap:
 				continue
 		if bool(_flags.get(c, false)) == flag:
 			continue

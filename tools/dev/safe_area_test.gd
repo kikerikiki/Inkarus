@@ -221,6 +221,28 @@ func _case(view: Vector2) -> void:
 			inside(cards, "Erklärkarten")
 			check(cards.position.y >= rect_of(hud.ink_row).end.y - 0.5 and cards.end.y <= rect_of(hud.undo_button).position.y + 0.5,
 				"Erklärkarten liegen zwischen Kopfzeile und Knöpfen")
+		# Lauf D, 4.3: zwei Karten nacheinander, an derselben Stelle oben
+		# mittig im sicheren Bereich unter der Kopfzeile
+		hud.show_notes(PackedStringArray(["laufen", "werfen"]))
+		await wait(0.4)
+		var first: Rect2 = rect_of(hud.card_box)
+		inside(first, "Erste von zwei Karten")
+		var mid := safe.position.x + safe.size.x * 0.5
+		check(hud.note_count() == 2 and hud.card_box.get_child_count() == 1
+			and absf(first.get_center().x - mid) <= 1.5
+			and first.position.y >= rect_of(hud.ink_row).end.y - 0.5,
+			"Zwei Karten: eine liegt, oben mittig unter der Kopfzeile (%s)" % first)
+		hud.next_note()
+		await wait(0.4)
+		var second: Rect2 = rect_of(hud.card_box)
+		inside(second, "Zweite von zwei Karten")
+		check(hud.note_index() == 1 and hud.card_box.get_child_count() == 1
+			and absf(second.get_center().x - first.get_center().x) <= 1.0
+			and absf(second.position.y - first.position.y) <= 1.0,
+			"Die zweite Karte liegt an derselben Stelle (%s)" % second)
+		hud.next_note()
+		await wait(0.3)
+		check(not hud.notes_visible(), "Nach der letzten Karte ist Schluss")
 		for c: Control in [hud.ink_row, hud.dots]:
 			inside(rect_of(c), str(c.name))
 		# Lauf C, Teil 2: Die Tinte steht nur oben in der Kopfzeile, keine

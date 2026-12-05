@@ -407,6 +407,12 @@ func _pass() -> void:
 	check(level.hud.notes_visible(), "Erklärkarte erscheint beim ersten Betreten")
 	check(gs.note_seen("laufen"), "Gesehene Karte ist gemerkt")
 	check(level.hud.help_button.visible, "Fragezeichen-Knopf ist da")
+	# Lauf D, 4.3: oben mittig unter der Kopfzeile, eine Karte zur Zeit
+	var vw: Vector2 = level.get_viewport_rect().size
+	var cb: Control = level.hud.card_box
+	check(absf(cb.position.x + cb.size.x * 0.5 - vw.x * 0.5) <= 1.0
+		and absf(cb.position.y - level.hud.card_top(vw)) <= 1.0 and cb.get_child_count() == 1,
+		"Erklärkarte liegt oben mittig unter der Kopfzeile (%s)" % cb.position)
 	await snap("note_card")
 	await tap_at(level.cell_screen(level.data.exit_cell))
 	await wait(0.4)

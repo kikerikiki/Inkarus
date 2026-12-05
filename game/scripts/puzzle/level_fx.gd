@@ -91,6 +91,12 @@ func dust(center: Vector2) -> void:
 	var s := _play("staub", center + Vector2(0, _half()), 0.42)
 	s.offset.y = -float(s.texture.get_height()) * 0.5 + 2.0
 
+## Lauf D, 4.4: Ein Block oder Brocken zerläuft im Wasser zu Tinte.
+func ink_splash(at: Vector2) -> void:
+	if ObjectArt.reduced():
+		return
+	_play("spritzer_landung", at, 0.5)
+
 func sparkle(cell: Vector2i) -> void:
 	# Blau ist hier gemalt ("gut für dich") und bleibt blau: kein Skin-Material.
 	_play("funkeln", scene.cell_pos(cell), 0.55)

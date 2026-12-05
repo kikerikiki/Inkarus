@@ -35,6 +35,9 @@ const CATCH_POINT := Vector2(80, 51)
 ## Größe des Geschosses gegenüber Inkys Maßstab: so dick wie die Kugel in
 ## `throw` Bild 7 (14 px gegen 30 px im Strip `ink_shot`).
 const SHOT_SCALE := 0.47
+## Seidenpapier (Lauf D, 4.1): So lange liegt das Geschoss auf dem reißenden
+## Papier, bevor es weiterfällt (der Riss, ElementRun.TEAR, braucht 2 Bilder).
+const TEAR_PAUSE := 0.14
 ## Raumwechsel: so lange ist zu sehen, wie Inky im Ausgang verschwindet und die
 ## Echos zerfließen, bevor die Tinte das Bild zuzieht.
 const EXIT_TIME := 0.1
@@ -418,9 +421,21 @@ func _prepare(events: Array) -> void:
 	var in_throw := false
 	var ship_from := Vector2i(-1, -1)
 	var ship_to := Vector2i(-1, -1)
+	# Blöcke und Brocken dieser Aktion: Zelle des Nodes -> Zelle zuletzt
+	var moved: Dictionary = {}
 	for i in events.size():
 		var e: Dictionary = events[i]
 		match str(e["t"]):
+			"push":
+				if e["kind"] == "b" or e["kind"] == "o":
+					moved[e["from"]] = e["to"]
+			"obj_roll":
+				for k: Vector2i in moved:
+					if moved[k] == e["from"]:
+						moved[k] = e["to"]
+			"obj_gone":
+				if not moved.values().has(e["at"]):
+					moved[e["at"]] = e["at"]
 			"throw":
 				in_throw = true
 			"statue", "fill", "echo_lost", "jam":
@@ -454,12 +469,30 @@ func _prepare(events: Array) -> void:
 					(chains[-1]["jumps"] as Array).append(e)
 				else:
 					chains.append({"kind": kind, "jumps": [e]})
+	for k: Vector2i in moved:
+		var water := _water_below(moved[k])
+		if water.x >= 0:
+			room.sink_into_water(k, water)
 	if ship_from.x >= 0:
 		_ride_ship = room.ship_ride(ship_from, ship_to)
 	for ride: Dictionary in _ride_cargo:
 		room.hold_carry(ride["src"], ride["to"])
 	room.koi_hold(_last_koi >= 0)
 	room.set_flings(chains)
+
+## Lauf D, 4.4: Fällt, was in `cell` zuletzt war, ins offene Wasser? Gesucht
+## wird im Endzustand nach unten bis zur ersten festen Zelle; steht das Ding
+## noch (es ist selbst fest), ist es nicht versunken. (-1, -1) = nein.
+func _water_below(cell: Vector2i) -> Vector2i:
+	var data := scene.data
+	var c := cell
+	while data.in_bounds(c):
+		if PuzzleRules.open_water(data, scene.state, c):
+			return c
+		if PuzzleRules.is_solid(data, scene.state, c):
+			break
+		c += Vector2i.DOWN
+	return Vector2i(-1, -1)
 
 ## Bewegt ein späteres Ereignis der Liste Inky noch (oder endet der Raum)?
 func _player_moves_after(events: Array, i: int) -> bool:
@@ -659,10 +692,38 @@ func _throw(events: Array, index: int, owned: Dictionary) -> void:
 					break
 			if found:
 				break
+	if fx.outcome == "statue" and fx.carry_to.x < 0:
+		_tear_after(fx, events, index, owned)
 	scene.effects.add_child(fx)
 	fx.windup(scene.play_once("throw", 0, _speed))
 	scene.fx.watch_shot(fx)
 	await _wait(0.2)
+
+## Seidenpapier (Lauf D, 4.1): Landet das geworfene Echo auf dünnem Papier,
+## reißt es darunter, und das Echo fällt weiter. Reihenfolge im Bild: Flug,
+## Aufschlag auf dem Papier, das Papier reißt, erst dann fällt das Echo. Bis
+## dahin halten Raum und Papier still (hold_echo am Ziel, hold_paper).
+func _tear_after(fx: ShotFx, events: Array, index: int, owned: Dictionary) -> void:
+	var room := scene.current_room()
+	var paper := fx.rest + Vector2i.DOWN
+	var broke := false
+	for j in range(index + 1, events.size()):
+		var ev: Dictionary = events[j]
+		var t: String = ev["t"]
+		if t == "paper_break" and ev["at"] == paper:
+			broke = true
+		elif broke and t == "obj_fall" and ev["from"] == fx.rest:
+			fx.tear(paper, ev["to"], false)
+			room.move_echo_hold(fx.rest, ev["to"])
+			room.hold_paper(paper)
+			return
+		elif broke and t == "fill" and ev.get("from", Vector2i(-1, -1)) == fx.rest:
+			fx.tear(paper, ev["at"], true)
+			room.move_echo_hold(fx.rest, ev["at"])
+			room.hold_fill(ev["at"])
+			room.hold_paper(paper)
+			owned[j] = true
+			return
 
 ## Zurückholen (LIESMICH): Das Echo zerfließt (`echo_dissolve`), die Tinte
 ## fliegt als `ink_shot` zu Inky, bei der Ankunft spielt er `suck`. Läuft als
@@ -711,6 +772,11 @@ class ShotFx:
 	var flings: Array = []
 	## Ein Koi trägt das gelandete Echo in derselben Aktion hierhin.
 	var carry_to := Vector2i(-1, -1)
+	## Seidenpapier (4.1): Nach dem Aufschlag reißt das Papier `tear_cell`, und
+	## das Echo fällt nach `tear_to` (in eine Pfütze, wenn `tear_fill`).
+	var tear_cell := Vector2i(-1, -1)
+	var tear_to := Vector2i(-1, -1)
+	var tear_fill := false
 	var spr: AnimatedSprite2D
 	## 0 wartet (Ausholen / Zerfließen), 1 Bogen, 2 Fall, 3 Strecke danach
 	## (Froschbogen, Fall dazwischen, vom Koi getragen)
@@ -799,6 +865,11 @@ class ShotFx:
 	## am Ende.
 	func first_stop() -> Vector2i:
 		return rest if flings.is_empty() else (flings[0]["from"] as Vector2i)
+
+	func tear(paper: Vector2i, to: Vector2i, fill: bool) -> void:
+		tear_cell = paper
+		tear_to = to
+		tear_fill = fill
 
 	## Wo das Echo entsteht (nach einem Koi: dort, wohin er es getragen hat).
 	func spawn_cell() -> Vector2i:
@@ -911,6 +982,9 @@ class ShotFx:
 		return a == &"idle" or a == &"suck" or a == &"throw"
 
 	func _arrive(speed: float) -> void:
+		if kind == "throw" and tear_cell.x >= 0:
+			_tear_paper(speed)
+			return
 		set_process(false)
 		queue_free()
 		var boost := LevelAnimator.RUSH if speed >= LevelAnimator.RUSH else 1.0
@@ -931,6 +1005,22 @@ class ShotFx:
 				anim._fill(room, rest, fill_from)
 			"lost":
 				anim._echo_lost(room, rest, facing, boost)
+
+	## Aufschlag auf dem Papier: Es reißt, das Geschoss hält kurz inne und
+	## fällt dann durch das Loch weiter.
+	func _tear_paper(speed: float) -> void:
+		var paper := tear_cell
+		tear_cell = Vector2i(-1, -1)
+		room.release_paper(paper)
+		_legs.append({"b": position, "lift": 0.0, "cut": 1.0, "dur": LevelAnimator.TEAR_PAUSE})
+		var b := room.cell_center(tear_to) if tear_fill else _floor_point(tear_to)
+		_legs.append({"b": b, "lift": 0.0, "cut": 1.0, "fall": true,
+			"dur": clampf(0.045 * float(tear_to.y - rest.y), 0.04, 0.25)})
+		if tear_fill:
+			outcome = "fill"
+			fill_from = rest
+		rest = tear_to
+		_next(speed)
 
 ## Todes-Animationen (Runde 6, R1/R2). Jede Todesart hat ihre eigene, kurze,
 ## lesbare Bewegung; danach setzt der Raum sofort zurück. Eigene Animation
