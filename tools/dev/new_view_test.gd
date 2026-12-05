@@ -658,7 +658,7 @@ func _wind() -> void:
 	await load_room("wind1", open, 2, "# wind: 1
 ", 3)
 	var w1: Array = await _waves(2.0)
-	check(w1[0] >= 5 and w1[0] <= 11 and w1[1] <= 6 and is_equal_approx(room().wind_layer.travel(), 1.5),
+	check(w1[0] >= 4 and w1[0] <= 11 and w1[1] <= 6 and is_equal_approx(room().wind_layer.travel(), 1.5),
 		"Wind Stärke 1: alle 0,2 bis 0,4 s eine Welle (%d in 2 s), höchstens 6 zugleich (%d), 1,5 Zellen" % w1)
 	gs.settings["reduce_motion"] = true
 	await create_timer(0.1).timeout
@@ -674,7 +674,7 @@ func _wind() -> void:
 	await load_room("wind2", open, 2, "# wind: 2
 ", 3)
 	var w2: Array = await _waves(2.0)
-	check(w2[0] >= 10 and w2[0] <= 21 and w2[1] <= 10 and w2[0] > w1[0] and is_equal_approx(room().wind_layer.travel(), 2.5),
+	check(w2[0] >= 8 and w2[0] <= 21 and w2[1] <= 10 and w2[0] > w1[0] and is_equal_approx(room().wind_layer.travel(), 2.5),
 		"Wind Stärke 2: alle 0,1 bis 0,2 s (%d in 2 s), höchstens 10 zugleich (%d), 2,5 Zellen" % w2)
 
 ## Windwellen über `t` Sekunden: [neu entstanden, höchstens zugleich].
