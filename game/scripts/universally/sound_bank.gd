@@ -96,6 +96,8 @@ const ONCE_PER_ACTION := ["scissors", "bamboo"]
 const QUIET_DB := -6.0
 ## Schritte: Tonhöhe je Schritt zufällig um ±6 %.
 const PITCH_JITTER := {"step": 0.06, "step_up": 0.06}
+## Echo landet auf einer Platte: die Platte so lange nach echo_land.
+const PLATE_AFTER_ECHO := 0.09
 ## Während dieser Klänge duckt die Musik (Music.duck).
 const DUCK_SLOTS := ["level_clear", "world_done"]
 
@@ -230,6 +232,14 @@ func flush() -> void:
 	for slot: String in batch:
 		if tier_of(slot) == top:
 			play(slot)
+	# Ton-Korrektur: Landet ein Echo auf einer Platte, ist die Platte die
+	# Nachricht für den Spieler. Nur in diesem Fall klingt sie nach echo_land,
+	# PLATE_AFTER_ECHO später (stumm, wenn die Aktion inzwischen tödlich war).
+	if top == tier_of("echo_land") and batch.has("echo_land") and batch.has("plate"):
+		var action := _action
+		get_tree().create_timer(PLATE_AFTER_ECHO, true, false, true).timeout.connect(func() -> void:
+			if not (_action_dead and action == _action):
+				play("plate"))
 
 ## Was gerade gesammelt ist (Tests).
 func pending() -> Array[String]:
@@ -266,7 +276,7 @@ func play(slot: String) -> void:
 	_voice_age[voice] = _age
 	if log_enabled:
 		played.append({"slot": slot, "db": db, "pitch": pitch, "path": stream.resource_path,
-			"voice": voice})
+			"voice": voice, "ms": Time.get_ticks_msec(), "action": _action})
 	if DUCK_SLOTS.has(slot):
 		var music := get_node_or_null(^"/root/Music")
 		if music != null:

@@ -96,6 +96,10 @@ Mechanik (die 13 oben, dazu `push`, `fill`, `dried`) > Schritt (`step`,
 3. Sind alle 6 Stimmen belegt, verdrängt ein Ton die Stimme mit der
    niedrigsten Stufe (die älteste bei Gleichstand), nie eine höhere.
 
+Ausnahme: Landet ein Echo auf einer Platte (echo_land und plate im selben
+Bild), klingt die Platte 90 ms nach echo_land; sie ist die Nachricht für den
+Spieler.
+
 Töne ohne Stufe (Wurf, Einsaugen, Tropfen, Menü, Raum/Level geschafft,
 Stern, Titel) spielen sofort.
 
@@ -111,7 +115,7 @@ Stern, Titel) spielen sofort.
 Import mit `loop = true` (`.import`-Dateien). Eine neue Welt: Datei
 `musik_w<N>.ogg` ablegen, Loop im Import einschalten, fertig.
 
-- Bus `Musik` (Layout `game/default_bus_layout.tres`: Master, Effekte, Musik).
+- Bus `Musik` (Layout `game/default_bus_layout.tres`: Master mit Limiter, Decke -1 dBFS; Effekte; Musik).
 - Raum, Levelkarte (Levelauswahl) einer Welt: ihre Musik, volle Lautstärke.
 - Weltwechsel: 0,8 s überblenden. Raumwechsel und ein anderes Level derselben
   Welt: Die Musik läuft durch.

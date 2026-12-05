@@ -126,6 +126,9 @@ func _files() -> void:
 	check(AudioServer.get_bus_index("Musik") >= 0 and AudioServer.get_bus_index("Effekte") >= 0,
 		"Busse Musik und Effekte aus default_bus_layout.tres")
 	check(String(music.players()[0].bus) == "Musik", "Musikspieler auf Bus Musik")
+	var lim: AudioEffect = AudioServer.get_bus_effect(0, 0) if AudioServer.get_bus_effect_count(0) > 0 else null
+	check(lim is AudioEffectHardLimiter and is_equal_approx((lim as AudioEffectHardLimiter).ceiling_db, -1.0)
+		and AudioServer.is_bus_effect_enabled(0, 0), "Master: Limiter mit Decke -1 dBFS")
 
 # ---------------------------------------------------------------- Musik je Welt
 
@@ -280,6 +283,23 @@ func _bank_rules() -> void:
 		bank.cue(s)
 	bank.flush()
 	check(slots_played() == ["echo_land"], "selbes Bild: echo_land vor Mechanik und Schritt (%s)" % [slots_played()])
+	# Ton-Korrektur: Echo landet auf einer Platte -> echo_land sofort, plate 90 ms danach
+	await wait(0.2)
+	check(slots_played() == ["echo_land", "plate"],
+		"nur die Platte wird nachgeholt, Tür und Schritt nicht (%s)" % [slots_played()])
+	bank.stop_all()
+	bank.played.clear()
+	bank.begin_action()
+	bank.cue("plate")
+	bank.cue("echo_land")
+	bank.flush()
+	check(slots_played() == ["echo_land"], "Echo auf Platte: zuerst nur echo_land")
+	await wait(0.2)
+	var gap := -1
+	if bank.played.size() == 2:
+		gap = int(bank.played[1]["ms"]) - int(bank.played[0]["ms"])
+	check(slots_played() == ["echo_land", "plate"] and gap >= 80 and gap <= 150,
+		"Echo auf Platte: plate %d ms nach echo_land (Ziel 90)" % gap)
 	bank.played.clear()
 	bank.cue("plate")
 	bank.cue("door")
@@ -365,6 +385,19 @@ func _rooms() -> void:
 	check(not slots_played().has("plate") and not slots_played().has("door"),
 		"Undo: Platte und Tür springen ohne Mechanik-Ton (%s)" % [slots_played()])
 
+	await load_room("echo_platte", "##########\n#........#\n#S.PD...E#\n##########", 1)
+	bank.played.clear()
+	scene.act_throw(Vector2i(3, 1))   # das Echo fällt auf die Platte (3, 2)
+	await idle()
+	await wait(1.0)   # das Geschoss kommt erst nach der Aktion an
+	var el := slots_played().find("echo_land")
+	var pl := slots_played().find("plate")
+	var gap := -1
+	if el >= 0 and pl > el:
+		gap = int(bank.played[pl]["ms"]) - int(bank.played[el]["ms"])
+	check(el >= 0 and pl > el and gap >= 80 and gap <= 160 and slots_played().count("plate") == 1,
+		"Wurf auf die Platte: echo_land, plate %d ms danach (%s)" % [gap, slots_played()])
+
 	await load_room("presse", "#########\n####z####\n#S.....E#\n#########", 0)
 	bank.played.clear()
 	await tap(Vector2i(2, 2))
@@ -383,6 +416,52 @@ func _rooms() -> void:
 		if s == "scissors":
 			n += 1
 	check(n == 1, "zwei Scheren schnappen: ein Ton (%d)" % n)
+
+	# Ton-Korrektur: je Mechanik ein echter Raum. Die Lösung aus
+	# tools/dev/solutions.json wird bis zum Zug `k` nachgespielt; im Zug `k`
+	# klingt der Slot genau einmal.
+	print("Mechanik-Töne in echten Räumen (Lösung nachgespielt)")
+	var sol: Dictionary = JSON.parse_string(FileAccess.open(
+		"res://../tools/dev/solutions.json", FileAccess.READ).get_as_text())
+	for c: Array in REAL_CASES:
+		await _real_case(sol, c[0], c[1], c[2])
 	level_cls.theme_override_world = 0
 	bank.log_enabled = false
 	bank.stop_all()
+
+## Slot, Raum, Zug (Index in "actions" der Lösung).
+const REAL_CASES := [
+	["fold", "w03_01_01", 1],
+	["ship", "w03_03_01", 0],
+	["koi", "w04_07_02", 7],
+	["brush", "w04_01_03", 1],
+	["paper_rip", "w03_07_01", 4],
+	["bamboo", "w04_08_01", 4],
+	["frog", "w03_05_01", 3],
+	["frog_bonk", "w03_06_03", 2],
+	["dissolve", "w01_08_03", 0],
+]
+
+func _real_case(sol: Dictionary, slot: String, rid: String, k: int) -> void:
+	var level_cls: GDScript = load("res://scripts/puzzle/puzzle_level.gd")
+	level_cls.theme_override_world = int(rid.substr(1, 2))
+	await load_level("res://levels/rooms/%s.txt" % rid)
+	await wait(0.2)
+	var acts: Array = sol[rid]["actions"]
+	var counts: Array = []
+	for i in k + 1:
+		var a: Array = acts[i]
+		var n0: int = bank.played.size()
+		match str(a[0]):
+			"m", "c": scene.act_walk([[a[0], int(a[1])]])
+			"t": scene.act_throw(Vector2i(int(a[1][0]), int(a[1][1])))
+			"s": scene.act_suck(Vector2i(int(a[1][0]), int(a[1][1])))
+		await idle()
+		await wait(0.3)
+		var n := 0
+		for j in range(n0, bank.played.size()):
+			if bank.played[j]["slot"] == slot:
+				n += 1
+		counts.append(n)
+	check(counts[k] == 1, "%s: %s Zug %d %s klingt genau einmal (je Zug %s)" % [
+		slot, rid, k, acts[k], counts])
