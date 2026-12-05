@@ -242,17 +242,17 @@ E..DS....#
 #P...S...#
 ###^(#####
 ##########
--- Die gefüllte Pfütze am Ziel ist ein Prellbock: Dein zweites Echo prallt an ihr ab in die Kerbe, und du landest auf ihm.
-! irrweg: Der Spieler steigt auf den Frosch, damit er ihn über das Wasser trägt wie zwei Räume zuvor. Das Wasser ist zu breit: Er landet in seiner ersten Zelle und ertrinkt.
-! gedanke: Was gefüllt ist, steht dem Frosch im Weg. Schick das erste Echo über ihn ins Wasser; das zweite prallt an der gefüllten Zelle ab und fällt davor in die Kerbe, und du fliegst hinterher und landest auf ihm. Von der gefüllten Zelle aus holst du es zurück und füllst die zweite.
-! strafe: Im Wasser ertrinkst du. Wer nur ein Echo hinüberschickt und dann fliegt, fällt bis auf den Grund der Kerbe und kommt nicht mehr hinauf: Sackgasse.
+-- Die gefüllte Pfütze am Ziel ist ein Prellbock: Erst wenn sie gefüllt ist, prallt der Block an ihr ab in die Kerbe, und du landest auf ihm.
+! irrweg: Der Spieler steigt vom Block auf den Frosch, damit er ihn über das Wasser trägt wie im ersten Froschlevel. Das Wasser ist zu breit: Er landet in seiner ersten Zelle und ertrinkt.
+! gedanke: Was gefüllt ist, steht dem Frosch im Weg. Schick zuerst ein Echo über ihn ins Wasser, erst dann den Block: Er prallt an der gefüllten Zelle ab und fällt davor in die Kerbe, auf die Platte der Tür. Du fliegst hinterher und landest auf ihm. Der Block hält die Tür, dein zweites Echo füllt die zweite Wasserzelle.
+! strafe: Im Wasser ertrinkst du. Wer den Block zuerst schiebt, versenkt ihn im offenen Wasser. Dann muss ein Echo in der Kerbe die Tür halten, und für die zweite Wasserzelle fehlt dir die Tinte; holst du es zurück, fällt die Tür zu: Sackgasse.
 ! art: gefahr_als_werkzeug
 @ par 2 ink 2 trap m3,3
 ##########
-####....##
-#.......E#
-#.S.#.~~##
-###)#.####
+##########
+#.S.....DE
+#.B.#.~~##
+###)#P####
 ##########
 == w03_10 | Fähre | normal
 -- Die Platte liegt am anderen Ufer unter Seidenpapier: Das Papier trägt dich, drücken kann sie nur ein Echo, das hindurchfällt.
@@ -350,16 +350,16 @@ E.....####
 #####...##
 #S..L...##
 ##########
--- Die Grube mit der Schere füllt kein Echo: Geh oben herum, über ein Echo unter dem offenen Faltboden.
+-- Die Grube mit der Schere füllt kein Echo: Geh oben herum, über ein Echo unter dem offenen Faltboden. Den Block vor dem Ausgang trägt erst die freie Platte an seinen Platz.
 ! irrweg: Der Spieler will die Grube vor sich füllen wie eine Pfütze und wirft ein Echo hinein. Die Schere zerschneidet es.
-! gedanke: Die Grube ist keine Brücke. Wirf das erste Echo durch den offenen Faltboden in die Mulde und steig darauf; das zweite legst du auf die Platte. Jetzt faltet sich der Boden unter dem Ausgang auf, und hinter dir der Boden, auf dem du oben hinübergehst.
+! gedanke: Die Grube ist keine Brücke. Wirf das erste Echo durch den offenen Faltboden in die Mulde und steig darauf; das zweite legst du auf die Platte. Jetzt faltet sich hinter dir der Boden auf, auf dem du oben hinübergehst, und der Boden unter dem Ausgang. Drüben steht der Block im Weg: Schieb ihn auf den Ausgang und hol dann das Echo von der Platte zurück. Der Boden unter dem Ausgang faltet sich wieder weg, der Block fällt in die Lücke und ist dein Boden.
 ! strafe: Ein Echo in der Grube ist zerschnitten, das zweite reicht nicht für Stufe und Platte: Sackgasse. Wer in die Grube steigt, landet im Schnapp-Takt in der Schere und stirbt.
 ! art: richtung
 @ par 2 ink 2 trap 4,4
 ##########
 #.....#..#
 #..##....#
-##U^..#.##
+##U^..B.##
 #..S.P#E##
 #.##L#.U##
 ##########
