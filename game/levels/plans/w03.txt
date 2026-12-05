@@ -235,7 +235,7 @@ E..DS....#
 ! art: knappheit
 @ par 1 ink 1 trap 4,5
 ##########
-###.....E#
+##......E#
 ##......##
 ####.B...#
 ##...##U.#
@@ -428,7 +428,7 @@ E.....####
 ! art: zeit
 @ par 2 ink 2 trap 2,1
 #########
-#S.^..###
+#S.^....#
 #pp.##.##
 ##.....E#
 ##L....##
@@ -535,7 +535,7 @@ E.....####
 ! art: richtung
 @ par 2 ink 2 trap 5,3
 ##########
-#....##.##
+#....##..#
 ##...L...#
 #..#...#E#
 #P)##.U###
@@ -572,17 +572,17 @@ E.....####
 ##....UU##
 ###b~~####
 ##########
--- Zwei Echos fliegen voraus und bauen dir drüben die Landung; dann fliegst du, gehst im offenen Takt durch die Schere und trittst auf die Platte, die dir den Boden öffnet.
+-- Zwei Echos fliegen voraus und bauen dir drüben die Landung; das untere hält die Platte, die dir den Boden öffnet. Dann fliegst du hinterher und gehst im offenen Takt durch die Schere.
 ! irrweg: Der Spieler wirft sein Echo in die Schere neben sich, um sie aufzuhalten. Sie schnappt zu, und das Echo ist zerschnitten.
-! gedanke: Wirf beide Echos auf den Frosch: Er trägt sie hinüber, und sie stapeln sich zur Landung. Flieg hinterher, steig hinauf und hol das obere Echo zurück; der Sog bringt dich im offenen Takt durch die Schere. Verkehrt gefaltet öffnet die Platte den Boden unter dir, und du fällst zum Ausgang.
+! gedanke: Wirf beide Echos auf den Frosch: Er trägt sie hinüber, sie stapeln sich zur Landung, und das untere drückt die Platte. Verkehrt gefaltet öffnet sie damit den Boden vor dem Ausgang. Flieg hinterher, steig hinauf und hol das obere Echo zurück; der Sog bringt dich im offenen Takt durch die Schere, und du fällst durch den offenen Boden zum Ausgang.
 ! strafe: Mit einem Echo zu wenig fehlt dir drüben die Landung: Sackgasse. Wer im Schnapp-Takt in die Schere geht, stirbt.
 ! art: stuetze
 @ par 2 ink 2 fold inverse trap 3,2
 ##########
 ##..#.#^.#
-#..L..LP.#
+#..L..L..#
 #)S#.##U##
 ####..#.E#
-#.....##U#
+#...P.####
 #####....#
 ##########

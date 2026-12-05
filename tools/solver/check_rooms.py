@@ -28,8 +28,9 @@ Pro Welt
       Score, sondern das GEWICHT eines Levels: der Median der Zustaende ohne
       Tropfen seiner Raeume, Lehrraeume ausgenommen (challenge.json, die
       Kennzahl, an der die Zielwerte der Regie haengen).
-      W6  FEHLER: Der Median der Zustaende aller Raeume steigt von Welt zu
-          Welt.
+      W6  WARNUNG (seit Lauf F, 1.4; vorher FEHLER): Der Median der Zustaende
+          aller Raeume steigt von Welt zu Welt. Kein Raum wird nur dafuer
+          angefasst.
       W6d WARNUNG: Innerhalb einer Welt faellt das mittlere Gewicht der
           Level 1-4, 5-8, 9-12 nicht.
       A1, A2, A5 und die Vergleiche in A3 rechnen ebenfalls mit dem Gewicht
@@ -71,6 +72,11 @@ Tutorial und Form (Nachtrag Runde 4)
       nicht fest (P = Zelle ueber dem Frosch, fd seine Richtung). Gemessen an
       den Loesungen, die der Solver ausgibt (je eine), und am ersten Zug der
       Falle, nicht an allen Minimalloesungen und nicht am Weg nach der Falle.
+      Lauf F, 1.3: F1 gilt nur fuer Fluege, die die zweite Bahnzelle
+      erreichen (kurze Fluege und Huepfer duerfen an einer Wand enden).
+  F2  (Lauf F, 3.2) In einem Raum mit `fold: inverse` liegt keine Platte auf
+      einem Faltboden ihrer eigenen Gruppe (sonst faellt, wer die Platte
+      betritt, in derselben Aktion durch den Boden, den sie oeffnet).
   S1  zwei Raeume hintereinander haben nicht dieselbe Silhouette
   S2  keine zwei Raeume einer Welt haben dieselbe Form
 
@@ -166,6 +172,22 @@ def can_die(text: str, rid: str) -> bool:
                 seen.add(k)
                 todo.append(nxt)
     return False
+def plates_on_own_fold(text: str, rid: str) -> list:
+    """F2 (Lauf F, 3.2): Platten, die in einem Raum mit 'fold: inverse' auf
+    einem Faltboden ihrer eigenen Gruppe liegen. Rueckgabe: [(Platte, Boden)]."""
+    import solver
+    d = solver.parse(text, rid)
+    if d.error or not d.fold_inverse:
+        return []
+    out = []
+    for g in (0, 1):
+        for (c, r) in d.plate_cells(g):
+            below = (c, r + 1)
+            if d.in_bounds(below) and solver.fold_group(d.at(below)) == g:
+                out.append(((c, r), below))
+    return out
+
+
 def frog_wall_throws(text: str, rid: str, r: dict) -> list:
     """F1 (Lauf D, 1.3): Froschwuerfe in den Loesungen des Solvers und im
     Fallen-Zug, bei denen die Zelle (P.x+2fd, P.y) fest ist. Rueckgabe: Liste
@@ -183,7 +205,7 @@ def frog_wall_throws(text: str, rid: str, r: dict) -> list:
     def rec(dd, w, pos, fd):
         flight = orig(dd, w, pos, fd)
         under = (pos[0] + 2 * fd, pos[1])
-        if dd.in_bounds(under) and solver.is_solid(dd, w, under):
+        if len(flight) >= 2 and dd.in_bounds(under) and solver.is_solid(dd, w, under):
             if not any(h[:3] == (pos, fd, line[0]) for h in hits):
                 hits.append((pos, fd, line[0], len(flight)))
         return flight
@@ -362,6 +384,9 @@ def main() -> int:
                          f"bei {r['shortest']}, par {r['drop_par']} bei {r['par_solver']})")
             if r["has_secret"] and not r["secret_reachable"]:
                 fail(f"{rid}: W2 geheimer Ausgang nicht erreichbar")
+            for plate, below in plates_on_own_fold(text, rid):
+                fail(f"{rid}: F2 Platte {plate[0]},{plate[1]} liegt auf dem verkehrten "
+                     f"Faltboden {below[0]},{below[1]}, den sie selbst oeffnet")
             for pos, fd, line, flown in frog_wall_throws(text, rid, r):
                 fail(f"{rid}: F1 Frosch unter {pos[0]},{pos[1]} wirft ({line}, Flug {flown} von 3 "
                      f"Bahnzellen), Zelle {pos[0] + 2 * fd},{pos[1]} ist fest")
@@ -462,7 +487,7 @@ def main() -> int:
     ws = sorted(world_means)
     for a_, b_ in zip(ws, ws[1:]):
         if world_means[b_] <= world_means[a_]:
-            fail(f"W6 Welt {b_} (Median {world_means[b_]:.0f} Zustaende) liegt nicht ueber "
+            warn(f"W6 Welt {b_} (Median {world_means[b_]:.0f} Zustaende) liegt nicht ueber "
                  f"Welt {a_} ({world_means[a_]:.0f})")
 
     # G1: Duplikate ueber alle Raeume

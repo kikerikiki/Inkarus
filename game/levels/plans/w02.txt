@@ -163,7 +163,7 @@
 ! art: stuetze
 @ par 1 ink 1 note waage trap 4,3
 ##########
-#.......##
+#........#
 #....##..#
 #..S.##.E#
 ##<#>#####
@@ -324,7 +324,7 @@ E..DSO.P.#
 ##########
 #.....S.##
 #D#####.FE
-#.#.....##
+#.......##
 #Q^^^^P..#
 ##########
 -- Vom Boden trägt der Wind dein Echo in die Dornen: Von der Leiter aus trägt er es bis auf die Platte.
@@ -334,10 +334,10 @@ E..DSO.P.#
 ! art: richtung
 @ par 2 ink 2 wind 1 trap 5,3
 ##########
-#......###
-#..H...P##
-#..H...###
-###....###
+#........#
+#..H...P.#
+#..H...#.#
+###....#.#
 E.D.S^^#^#
 #~########
 ##########
@@ -499,7 +499,7 @@ E.D.S^^#^#
 ! art: reihenfolge
 @ par 2 ink 2 wind 1 trap m2,6
 ##########
-###......#
+#........#
 #....H..E#
 #....H#~##
 #....H####

@@ -395,7 +395,7 @@
    "level": 3,
    "room": 2,
    "size": "9x7",
-   "cells": 26,
+   "cells": 27,
    "mechanics": [],
    "ink": 1,
    "error": "",
@@ -1176,7 +1176,7 @@
    "level": 9,
    "room": 2,
    "size": "10x7",
-   "cells": 21,
+   "cells": 23,
    "mechanics": [
     "pfuetze",
     "platte",
@@ -2405,7 +2405,7 @@
    "level": 5,
    "room": 1,
    "size": "10x6",
-   "cells": 21,
+   "cells": 22,
    "mechanics": [
     "waage"
    ],
@@ -2949,7 +2949,7 @@
    "level": 9,
    "room": 1,
    "size": "10x6",
-   "cells": 25,
+   "cells": 26,
    "mechanics": [
     "platte",
     "spikes",
@@ -2993,7 +2993,7 @@
    "level": 9,
    "room": 2,
    "size": "10x8",
-   "cells": 32,
+   "cells": 37,
    "mechanics": [
     "leiter",
     "pfuetze",
@@ -3533,7 +3533,7 @@
    "level": 12,
    "room": 5,
    "size": "10x10",
-   "cells": 43,
+   "cells": 45,
    "mechanics": [
     "boulder",
     "leiter",
@@ -4399,17 +4399,17 @@
    "length": 6,
    "min_solutions": 1,
    "ink_eq_par": true,
-   "states": 262,
-   "actions": 1716,
+   "states": 254,
+   "actions": 1714,
    "deadly_actions": 830,
-   "deadly_share": 0.618,
-   "dead_ends": 0.328,
-   "dead_end_states": 86,
+   "deadly_share": 0.638,
+   "dead_ends": 0.307,
+   "dead_end_states": 78,
    "lost_ink_actions": 0,
    "can_die": true,
    "deadly_steps": 14,
    "deadly_throws": 816,
-   "hazard_share": 0.053,
+   "hazard_share": 0.055,
    "trap_kind": "unloesbar",
    "route_danger": 1,
    "solution": "T5,1 L L T1,2 L L",
@@ -4418,7 +4418,7 @@
     5,
     2
    ],
-   "states_par": 262
+   "states_par": 254
   },
   {
    "id": "w03_06_02",
@@ -4426,7 +4426,7 @@
    "level": 6,
    "room": 2,
    "size": "10x8",
-   "cells": 32,
+   "cells": 33,
    "mechanics": [
     "block",
     "faltboden",
@@ -4445,17 +4445,17 @@
    "length": 12,
    "min_solutions": 1,
    "ink_eq_par": true,
-   "states": 148,
-   "actions": 1218,
-   "deadly_actions": 835,
-   "deadly_share": 0.885,
-   "dead_ends": 0.689,
-   "dead_end_states": 102,
+   "states": 149,
+   "actions": 1225,
+   "deadly_actions": 841,
+   "deadly_share": 0.886,
+   "dead_ends": 0.691,
+   "dead_end_states": 103,
    "lost_ink_actions": 20,
    "can_die": true,
-   "deadly_steps": 24,
-   "deadly_throws": 811,
-   "hazard_share": 0.162,
+   "deadly_steps": 25,
+   "deadly_throws": 816,
+   "hazard_share": 0.168,
    "trap_kind": "unloesbar",
    "route_danger": 0,
    "solution": "R R R T7,3 L L S7,5 L R T7,1 R R",
@@ -4464,7 +4464,7 @@
     4,
     5
    ],
-   "states_par": 148
+   "states_par": 149
   },
   {
    "id": "w03_06_03",
@@ -5056,7 +5056,7 @@
    "level": 11,
    "room": 1,
    "size": "9x10",
-   "cells": 34,
+   "cells": 36,
    "mechanics": [
     "frosch",
     "lichtfalle",
@@ -5366,7 +5366,7 @@
    "level": 12,
    "room": 5,
    "size": "10x8",
-   "cells": 30,
+   "cells": 31,
    "mechanics": [
     "faltboden",
     "frosch",
@@ -5506,7 +5506,7 @@
    "level": 13,
    "room": 3,
    "size": "10x8",
-   "cells": 31,
+   "cells": 30,
    "mechanics": [
     "falt_verkehrt",
     "faltboden",
@@ -5526,17 +5526,17 @@
    "length": 8,
    "min_solutions": 1,
    "ink_eq_par": true,
-   "states": 932,
-   "actions": 5364,
-   "deadly_actions": 2641,
-   "deadly_share": 0.749,
-   "dead_ends": 0.969,
-   "dead_end_states": 903,
-   "lost_ink_actions": 8,
+   "states": 1068,
+   "actions": 5759,
+   "deadly_actions": 2785,
+   "deadly_share": 0.764,
+   "dead_ends": 0.963,
+   "dead_end_states": 1028,
+   "lost_ink_actions": 10,
    "can_die": true,
-   "deadly_steps": 11,
-   "deadly_throws": 2630,
-   "hazard_share": 0.012,
+   "deadly_steps": 15,
+   "deadly_throws": 2770,
+   "hazard_share": 0.014,
    "trap_kind": "unloesbar",
    "route_danger": 3,
    "solution": "T1,2 T1,2 L R S4,4 R R R",
@@ -5545,7 +5545,7 @@
     3,
     2
    ],
-   "states_par": 932
+   "states_par": 1068
   },
   {
    "id": "w04_01_01",
@@ -5946,7 +5946,7 @@
    "level": 4,
    "room": 1,
    "size": "10x8",
-   "cells": 29,
+   "cells": 30,
    "mechanics": [
     "nass"
    ],
@@ -6862,7 +6862,7 @@
    "level": 11,
    "room": 1,
    "size": "10x11",
-   "cells": 36,
+   "cells": 40,
    "mechanics": [
     "pinsel_hoch"
    ],
@@ -7035,7 +7035,7 @@
    "level": 12,
    "room": 2,
    "size": "10x8",
-   "cells": 29,
+   "cells": 30,
    "mechanics": [
     "bambus",
     "block",

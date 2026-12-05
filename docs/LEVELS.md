@@ -409,7 +409,7 @@ Tropfen: Raum 4 (kostet 1 Aktionen mehr).
 |---|---|---|---|---|
 | 1 | Hier ist die Platte der Schlüssel zum Loch: Steig in den offenen Boden und hol dein Echo zurück, dann schließt er sich unter dir. | 2 | 13 | falt_verkehrt, faltboden, mehrfach, platte, saugen |
 | 2 | Ein Echo auf der Platte öffnet dir das Loch nach unten; hol es zurück, bevor du zur Fähre gehst, sonst fehlt drüben der Boden. | 2 | 14 | falt_verkehrt, faltboden, mehrfach, papier, pfuetze, platte, saugen, schiff |
-| 3 | Zwei Echos fliegen voraus und bauen dir drüben die Landung; dann fliegst du, gehst im offenen Takt durch die Schere und trittst auf die Platte, die dir den Boden öffnet. | 2 | 8 | falt_verkehrt, faltboden, frosch, lichtfalle, mehrfach, platte, saugen, spikes |
+| 3 | Zwei Echos fliegen voraus und bauen dir drüben die Landung; das untere hält die Platte, die dir den Boden öffnet. Dann fliegst du hinterher und gehst im offenen Takt durch die Schere. | 2 | 8 | falt_verkehrt, faltboden, frosch, lichtfalle, mehrfach, platte, saugen, spikes |
 
 Tropfen: Raum 1 (kostet 1 Echo mehr).
 
