@@ -1363,3 +1363,18 @@ Nass-Anzeige) laufen unberührt weiter. Prüfung in `new_view_test` (`_wind`).
   kürzer als die 0,4 s Aufrollen. Jetzt misst der Test Spielzeit (Summe der
   Bild-Deltas), erlaubt beim Vergleich zwei Bilder (mindestens 1/30 s) und
   wartet nach dem Neustart 0,7 s Spielzeit. Grün mit und ohne `--fixed-fps 60`.
+
+## Ton: Musik und Welt-Klänge
+
+1. **Musik als eigener Autoload `Music`** (`scripts/universally/music_player.gd`), nicht in SoundBank: zwei Spieler zum Überblenden, eigener Bus. SoundBank ruft nur `Music.duck`.
+2. **Busse** in `game/default_bus_layout.tres` (Master, Effekte, Musik). Effekte laufen über Bus `Effekte`, Lautstärke weiter pro Stimme aus `settings.volume`.
+3. **Mischung**: Bus Musik = `linear_to_db(music_volume) + MIX_DB`, `MIX_DB = -5,5 dB`. Bei den Vorgaben 0,8 / 0,6 steht die Musik so genau 8 dB unter den Effekten (Verstärkung, nicht Lautheit; die Musikdateien liegen bei rund -21,5 dB RMS).
+4. **Menü-Welt** = zuletzt im Spiel gespielte Welt (in der Sitzung), sonst `GameState.map_pos.world`, sonst Welt 1. Skins-Bildschirm zählt als Menü (leiser).
+5. **Leiser**: Menüs über `play_menu()`, Bildfolgen und Abspann über `hold_quiet(node)` (-6 dB, solange der Node lebt). Pegelwechsel gleiten 0,4 s.
+6. **Pause**: `NOTIFICATION_APPLICATION_PAUSED/RESUMED`; Fokusverlust nur auf Mobilgeräten (am Desktop läuft die Musik beim Fensterwechsel weiter). Music und SoundBank laufen mit `PROCESS_MODE_ALWAYS` (Feedback-Menü pausiert den Baum).
+7. **Keine neuen Regelereignisse.** Alle 13 Mechanik-Momente erkennt die Darstellung (Element-Nodes melden ihren animierten Wechsel; Undo/Neustart/Aufbau zeichnen ohne Animation und bleiben stumm). puzzle_rules.gd und solver.py unverändert, darum kein Paritätslauf nötig.
+8. **Vorrang** bei 6 Stimmen: (a) im selben Bild nur die höchste Stufe, (b) nach `death` schweigt jeder Ton mit Stufe bis zur nächsten Aktion (auch das `echo_lost` der Presse im selben Bild), (c) Stimmenraub nur von gleicher oder niedrigerer Stufe. Stufen: death 4, echo_lost 3, echo_land 2, Mechanik 1 (13 neue + push, fill, dried), Schritt 0 (step, step_up, land). Ohne Stufe sofort: throw, suck, drop, Menü, Raum/Level, Stern, Titel. Folge: Landet ein Echo auf einer Platte, klingt nur echo_land, nicht plate/door (selbes Bild).
+9. **obj_gone eines Blocks/Brockens** spielt nicht mehr `echo_lost` (vorher falsch); im Wasser klingt stattdessen `dissolve` beim Auflösen. Ein geworfenes Echo, das verloren geht, spielt jetzt `echo_lost` bei der Ankunft (vorher stumm).
+10. **Koi**: Landung = Sturz/Fall eines Objekts/Schritt auf eine Zelle über einem Koi (Startposition aus koi_move/koi_turn), Abstreifen = koi_move mit `shed`. Ein Wurf, der auf dem Koi landet, klingt als echo_land (Vorrang).
+11. **Waage** klingt als `plate`, ein Ton für beide Schalen.
+12. **Einstellungen**: Regler „Effekte“ (vorher „Lautstärke“, Knoten weiter `Volume`) und „Musik“ (`Music`); Musik zieht beim Schieben live am Bus, gespeichert beim Loslassen.
