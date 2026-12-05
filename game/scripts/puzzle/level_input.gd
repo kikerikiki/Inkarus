@@ -136,10 +136,15 @@ func _walk(cell: Vector2i) -> void:
 	if kind == "b" or kind == "o" or kind == "w":
 		_push(cell)
 		return
-	# Tap auf eine feste Statue heißt: hinaufsteigen, nie: einsaugen.
-	if state.statues.has(cell):
-		cell += Vector2i.UP
-	var moves := PuzzleRules.pathfind(scene.data, state, cell)
+	# Tap auf eine feste Statue heißt: hinaufsteigen, nie: einsaugen. Tap auf
+	# Frosch, Schiff oder Koi heißt: auf die Zelle darüber (Lauf D, 2.3).
+	cell = TapPath.tap_cell(scene.data, state, cell)
+	if cell == state.player:
+		scene.hud.message("Ziehen: Tinte werfen")
+		return
+	# Ein Tipp ist ein Auftrag (Lauf D, Teil 2): kürzester Weg, kein Warten,
+	# auch in den Tod.
+	var moves := TapPath.find(scene.data, state, cell)
 	if moves.is_empty():
 		# Von unten daneben auf den Brocken wollen: hinauf geht es nicht.
 		var side := cell.x - state.player.x
@@ -147,7 +152,7 @@ func _walk(cell: Vector2i) -> void:
 				and state.boulders.has(cell + Vector2i.DOWN):
 			scene.slip(side)
 			return
-		scene.reject(cell, "Kein sicherer Weg")
+		scene.reject(cell, "Kein Weg")
 		return
 	scene.act_walk(moves)
 
@@ -160,9 +165,14 @@ func _push(cell: Vector2i) -> void:
 		scene.reject(cell, "Von der Seite schieben")
 		return
 	if approach != state.player:
-		moves = PuzzleRules.pathfind(scene.data, state, approach)
-		if moves.is_empty():
-			scene.reject(cell, "Kein sicherer Weg")
+		var way := TapPath.search(scene.data, state, approach)
+		if way.is_empty():
+			scene.reject(cell, "Kein Weg")
+			return
+		moves = way["moves"]
+		if int(way["ghost"]) >= 0:
+			# Der Weg endet vorher (Tod, Sturz, Flug): kein Schieben mehr.
+			scene.act_walk(moves)
 			return
 		if state.boulders.has(cell):
 			# Steht der Brocken nach dem Weg noch da und lässt sich nicht

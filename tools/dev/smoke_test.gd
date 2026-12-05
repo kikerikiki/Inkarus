@@ -37,7 +37,7 @@ func _init() -> void:
 	check(not Rules.is_solid(data, s, Vector2i(5, 12)), "Tür offen")
 
 	# Laufen bis vor den Sockel (durch die offene Tür)
-	var path := Rules.pathfind(data, s, Vector2i(6, 12))
+	var path := TapPath.find(data, s, Vector2i(6, 12))
 	check(path.size() == 5, "Pfad zu 6,12 hat 5 Schritte (ist %d)" % path.size())
 	for action: Array in path:
 		var mev: Array
