@@ -588,7 +588,7 @@ func _purge_stray_echoes() -> void:
 	for n: Node in _obj_nodes.values():
 		known[n] = true
 	for n: Node in _objects.get_children():
-		if n is EchoSprite and not known.has(n):
+		if (n is EchoSprite or n.has_meta("dissolving")) and not known.has(n):
 			n.queue_free()
 
 ## Zellen aller Echos, die gerade als Node stehen (für den Saugstrom beim
@@ -841,35 +841,33 @@ func sync_objects(state: PuzzleState, animate: bool = true) -> void:
 func sink_into_water(cell: Vector2i, water: Vector2i) -> void:
 	_water_sinks[cell] = water
 
-## Er löst sich auf, statt schlagartig zu verschwinden (zusammen 0,4 s): hin
-## über das Wasser, kurz einsinken, dann zerläuft er in Tinte (wird flach,
-## breit und tintenfarben, ein Tintenspritzer an der Wasserlinie).
+## Lauf E, 7: Er fällt bis zur Wasserlinie (SINK_MOVE), dort ist sein Bild
+## sofort weg und an der Wasserzelle läuft einmal der Streifen `aufloesen`
+## (6 Bilder, 14 je Sekunde). Ersetzt die Übergangslösung aus Lauf D, 4.4.
 const SINK_MOVE := 0.1
-const SINK_DIP := 0.12
-const SINK_MELT := 0.18
 
 func _dissolve_in_water(n: Node2D, water: Vector2i) -> void:
 	_stop_move(n)
 	if n.has_meta("sink_tween"):
 		(n.get_meta("sink_tween") as Tween).kill()
 		n.remove_meta("sink_tween")
+	n.set_meta("dissolving", true)
 	var cs := PuzzleGrid.CELL_SIZE
 	# auf dem Wasser: die Unterkante an der Wasserlinie
 	var top := grid.cell_center(water) + Vector2(0, PaperArt.WATERLINE - cs * 0.5)
-	var tw := n.create_tween()
+	var melt := func() -> void:
+		n.queue_free()
+		var fx := StripSprite.make("aufloesen", grid.cell_center(water))
+		fx.name = "Aufloesen"
+		fx.set_meta("dissolving", true)
+		_objects.add_child(fx)
+		fx.once(PackedInt32Array(range(ObjectArt.frames("aufloesen"))), fx.queue_free)
 	if n.position.distance_to(top) > 1.0:
+		var tw := n.create_tween()
 		tw.tween_property(n, "position", top, SINK_MOVE) 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	# einsinken: ein Stück unter die Wasserlinie
-	tw.tween_property(n, "position", top + Vector2(0, cs * 0.3), SINK_DIP) 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tw.tween_callback(func() -> void:
-		if scene != null and scene.fx != null:
-			scene.fx.ink_splash(top + Vector2(0, cs * 0.5)))
-	# zerlaufen: flach, breit, Tinte, weg
-	tw.tween_property(n, "scale", Vector2(1.45, 0.25), SINK_MELT) 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(n, "position", top + Vector2(0, cs * 0.45), SINK_MELT)
-	tw.parallel().tween_property(n, "modulate", Color(0.1, 0.09, 0.08, 0.0), SINK_MELT)
-	tw.finished.connect(n.queue_free)
-	n.set_meta("dissolving", true)
+		tw.finished.connect(melt)
+	else:
+		melt.call()
 
 ## Objekt um `drop` px tiefer zeichnen (Fracht auf Schiff, Koi, Frosch). Der
 ## Node bleibt in seiner Zelle, nur seine Kinder rücken.
