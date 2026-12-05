@@ -1378,3 +1378,13 @@ Nass-Anzeige) laufen unberührt weiter. Prüfung in `new_view_test` (`_wind`).
 10. **Koi**: Landung = Sturz/Fall eines Objekts/Schritt auf eine Zelle über einem Koi (Startposition aus koi_move/koi_turn), Abstreifen = koi_move mit `shed`. Ein Wurf, der auf dem Koi landet, klingt als echo_land (Vorrang).
 11. **Waage** klingt als `plate`, ein Ton für beide Schalen.
 12. **Einstellungen**: Regler „Effekte“ (vorher „Lautstärke“, Knoten weiter `Volume`) und „Musik“ (`Music`); Musik zieht beim Schieben live am Bus, gespeichert beim Loslassen.
+
+### Ton-Korrektur
+
+
+# Ton-Korrektur (Dez. 2026)
+
+13. **Limiter**: `AudioEffectHardLimiter` auf Master, Decke -1 dBFS (default_bus_layout.tres). Bei den Vorgaben bleibt jeder einzelne Effekt darunter (höchste Spitze nach Verstärkung -3,9 dBFS, Musik höchstens -13,8 dBFS); auch mit Effekte-Regler auf 1,0 noch -2,0. Greifen kann er nur bei level_clear + bis zu 3 Sternen in ungünstiger Lage in Welt 2 und 3 (Summe der Effekte bis -1,1/-1,5 dBFS, mit geduckter Musik als obere Schranke -0,3/-0,5).
+14. **Echo auf Platte**: Fallen echo_land und plate ins selbe Bild, spielt echo_land sofort und plate 90 ms danach (Timer, `PLATE_AFTER_ECHO`). Nur dieser Fall; Tür und Schritt im selben Bild bleiben stumm wie bisher. Stirbt Inky in derselben Aktion vorher, entfällt die Platte.
+15. **Koi bei Wurf**: Landet ein geworfenes Echo auf dem Koi (häufigster Koi-Fall in den Lösungen: w04_06_03, w04_07_03, w04_12_01), klingt weiter nur echo_land (Vorrang). Der Koi klingt beim Abstreifen und wenn Inky/ein Objekt auf ihn fällt. Falls gewünscht: wie bei der Platte nachziehen.
+16. **Auslöse-Fälle** in sound_test: je Slot ein echter Raum, Lösung bis zum Zug nachgespielt (fold w03_01_01 #1, ship w03_03_01 #0, koi w04_07_02 #7, brush w04_01_03 #1, paper_rip w03_07_01 #4, bamboo w04_08_01 #4, frog w03_05_01 #3, frog_bonk w03_06_03 #2, dissolve w01_08_03 #0).
