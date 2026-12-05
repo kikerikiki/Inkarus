@@ -101,7 +101,7 @@ func play_action(room_id: String, action: Array) -> void:
 		"m":
 			var dx := int(action[1])
 			rules.apply_move(scene.data, expected, dx)
-			var path: Array = rules.pathfind(scene.data, scene.state, expected.player)
+			var path: Array = TapPath.find(scene.data, scene.state, expected.player)
 			var front := from + Vector2i(dx, 0)
 			var front_kind: String = rules.obj_at(scene.state, front)
 			if path.size() == 1 and path[0][0] == "m" and int(path[0][1]) == dx:
@@ -114,7 +114,7 @@ func play_action(room_id: String, action: Array) -> void:
 		"c":
 			var dy := int(action[1])
 			rules.apply_climb(scene.data, expected, dy)
-			var cpath: Array = rules.pathfind(scene.data, scene.state, expected.player)
+			var cpath: Array = TapPath.find(scene.data, scene.state, expected.player)
 			check(cpath.size() == 1 and cpath[0][0] == "c" and int(cpath[0][1]) == dy,
 				"%s: Kletterschritt %s ist kein eindeutiger Tap" % [room_id, action])
 			await tap(expected.player)

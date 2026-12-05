@@ -55,6 +55,12 @@ var _obj_nodes: Dictionary = {}
 var _echo_holds: Dictionary = {}
 ## Eine Pfütze, die das Geschoss erst noch füllt.
 var _fill_hold: Dictionary = {}
+## Seidenpapier (Lauf D, 4.1): Zellen, die laut Regeln schon gerissen sind,
+## aber erst reißen, wenn das geworfene Echo aufgeschlagen ist.
+var _paper_hold: Dictionary = {}
+## Lauf D, 4.4: Block oder Brocken, der in dieser Aktion ins Wasser fällt:
+## Zelle seines Nodes -> Wasserzelle. Er löst sich dort auf, statt zu verblassen.
+var _water_sinks: Dictionary = {}
 ## Blickrichtung der Echos nach Zelle (nach links geworfen = gespiegelt).
 ## Reine Darstellung; überlebt Undo, damit ein Echo sich dabei nicht umdreht.
 var _echo_facing: Dictionary = {}
@@ -471,7 +477,7 @@ func refresh_elements(state: PuzzleState) -> void:
 	var ps := _plate_state(state)
 	var pending := _echo_pending()
 	for run in _runs:
-		run.refresh(state, snap, _fill_hold, pending)
+		run.refresh(state, snap, _paper_hold if run.kind == "p" else _fill_hold, pending)
 	for cell: Vector2i in _plates:
 		var plate: PlateCell = _plates[cell]
 		var here := ps.player == cell or ps.statues.has(cell) \
@@ -498,7 +504,7 @@ func refresh_elements(state: PuzzleState) -> void:
 		drop_node.set_collected(state.drop, grid.cell_center(state.player))
 	if exit_node != null:
 		var reachable := state.won or state.player == data.exit_cell \
-			or not PuzzleRules.pathfind(data, state, data.exit_cell).is_empty()
+			or TapPath.clean(data, state, data.exit_cell)
 		exit_node.set_reachable(reachable)
 
 ## Ob eine Tür offen gezeichnet wird. Die Regeln haben dafür (Runde 6, Phase
@@ -631,12 +637,27 @@ func release_fill(cell: Vector2i) -> void:
 			if run.cells.has(cell):
 				run.refresh(scene.state, false, _fill_hold)
 
+## Das Papier unter `cell` reißt erst mit dem Aufschlag des Wurfs (4.1).
+func hold_paper(cell: Vector2i) -> void:
+	_paper_hold[cell] = true
+
+## Aufschlag: Jetzt reißt das Papier.
+func release_paper(cell: Vector2i) -> void:
+	if not _paper_hold.erase(cell):
+		return
+	if scene != null and scene.state != null and scene.current_room() == self:
+		for run in _runs:
+			if run.cells.has(cell):
+				run.refresh(scene.state, false, _paper_hold)
+
 func has_holds() -> bool:
 	return not _echo_holds.is_empty()
 
 func release_holds() -> void:
 	_echo_holds.clear()
 	_fill_hold.clear()
+	_paper_hold.clear()
+	_water_sinks.clear()
 	_koi_wait = false
 	_carry_holds.clear()
 	_flings.clear()
@@ -753,6 +774,9 @@ func sync_objects(state: PuzzleState, animate: bool = true) -> void:
 				n.queue_free()
 			elif n is EchoSprite:
 				(n as EchoSprite).dissolve()
+			elif _water_sinks.has(n.get_meta("cell")):
+				_dissolve_in_water(n, _water_sinks[n.get_meta("cell")])
+				_water_sinks.erase(n.get_meta("cell"))
 			else:
 				var tw := n.create_tween()
 				tw.tween_property(n, "modulate:a", 0.0, 0.15)
@@ -812,6 +836,40 @@ func sync_objects(state: PuzzleState, animate: bool = true) -> void:
 			else:
 				node.position = target
 		node.scale.x = absf(node.scale.x) * float(e[1])
+
+## Lauf D, 4.4: Der Block (Brocken) aus `cell` fällt ins Wasser `water`.
+func sink_into_water(cell: Vector2i, water: Vector2i) -> void:
+	_water_sinks[cell] = water
+
+## Er löst sich auf, statt schlagartig zu verschwinden (zusammen 0,4 s): hin
+## über das Wasser, kurz einsinken, dann zerläuft er in Tinte (wird flach,
+## breit und tintenfarben, ein Tintenspritzer an der Wasserlinie).
+const SINK_MOVE := 0.1
+const SINK_DIP := 0.12
+const SINK_MELT := 0.18
+
+func _dissolve_in_water(n: Node2D, water: Vector2i) -> void:
+	_stop_move(n)
+	if n.has_meta("sink_tween"):
+		(n.get_meta("sink_tween") as Tween).kill()
+		n.remove_meta("sink_tween")
+	var cs := PuzzleGrid.CELL_SIZE
+	# auf dem Wasser: die Unterkante an der Wasserlinie
+	var top := grid.cell_center(water) + Vector2(0, PaperArt.WATERLINE - cs * 0.5)
+	var tw := n.create_tween()
+	if n.position.distance_to(top) > 1.0:
+		tw.tween_property(n, "position", top, SINK_MOVE) 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	# einsinken: ein Stück unter die Wasserlinie
+	tw.tween_property(n, "position", top + Vector2(0, cs * 0.3), SINK_DIP) 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func() -> void:
+		if scene != null and scene.fx != null:
+			scene.fx.ink_splash(top + Vector2(0, cs * 0.5)))
+	# zerlaufen: flach, breit, Tinte, weg
+	tw.tween_property(n, "scale", Vector2(1.45, 0.25), SINK_MELT) 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(n, "position", top + Vector2(0, cs * 0.45), SINK_MELT)
+	tw.parallel().tween_property(n, "modulate", Color(0.1, 0.09, 0.08, 0.0), SINK_MELT)
+	tw.finished.connect(n.queue_free)
+	n.set_meta("dissolving", true)
 
 ## Objekt um `drop` px tiefer zeichnen (Fracht auf Schiff, Koi, Frosch). Der
 ## Node bleibt in seiner Zelle, nur seine Kinder rücken.

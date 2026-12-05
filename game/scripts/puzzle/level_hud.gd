@@ -21,6 +21,8 @@ const PLOPP_START := 0.12
 const PLOPP_GAP := 0.25
 ## Oberkante der Erklärkarten, direkt unter der Kopfzeile.
 const CARD_TOP := 240.0
+## Mehrere Karten (Lauf D, 4.3): so lange liegt eine, bevor die nächste kommt.
+const CARD_NEXT := 4.0
 ## Unterkante, über den Knöpfen (Abstand zum unteren Rand).
 const CARD_BOTTOM := 208.0
 
@@ -35,9 +37,11 @@ var back_button: UiKit.IconButton
 var win_overlay: Control
 var _feedback_tween: Tween
 var help_button: UiKit.IconButton
-var card_box: HBoxContainer
-## Von der Szene gesetzt: Größe der Karten -> linke obere Ecke.
-var card_spot := Callable()
+var card_box: VBoxContainer
+## Die Karten des Raums; gezeigt wird immer nur eine (`_note_index`).
+var _note_ids := PackedStringArray()
+var _note_index := 0
+var _card_next: Tween
 var rules_label: Label
 var ink_row: InkRow
 var pause_overlay: Control
@@ -129,11 +133,12 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 	help_button.pressed.connect(func() -> void: help_pressed.emit())
 	add_child(help_button)
 
-	# Erklärkarten liegen über dem Raum, wo sie am wenigsten verdecken, mehrere
-	# nebeneinander, und fressen keine Taps.
-	card_box = HBoxContainer.new()
+	# Erklärkarten (Lauf D, 4.3): immer oben mittig unter der Kopfzeile, in
+	# jeder Welt gleich. Mehrere kommen nacheinander an derselben Stelle: nach
+	# CARD_NEXT Sekunden oder mit der nächsten Aktion. Sie fressen keine Taps.
+	card_box = VBoxContainer.new()
 	card_box.name = "Cards"
-	card_box.add_theme_constant_override("separation", 8)
+	card_box.add_theme_constant_override("separation", 4)
 	card_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card_box.modulate.a = 0.0
 	add_child(card_box)
@@ -229,46 +234,101 @@ func set_rules(parts: PackedStringArray) -> void:
 func notes_visible() -> bool:
 	return _notes_shown
 
-## Legt die Karten des Raums an den Rand. Blockiert nichts.
+## Legt die Karten des Raums oben in die Mitte, eine nach der anderen.
+## Blockiert nichts.
 func show_notes(ids: PackedStringArray) -> void:
+	_note_ids = PackedStringArray()
+	for id in ids:
+		if Notes.has(id) and not _note_ids.has(id):
+			_note_ids.append(id)
+	_note_index = 0
+	_stop_card_tweens()
+	_notes_shown = not _note_ids.is_empty()
+	_clear_cards()
+	card_box.modulate.a = 0.0
+	if not _notes_shown:
+		return
+	_put_card(true)
+
+## Wie viele Karten der Raum gerade hat, und welche liegt (Tests).
+func note_count() -> int:
+	return _note_ids.size()
+
+func note_index() -> int:
+	return _note_index
+
+## Eine Aktion ist gespielt: Liegt noch eine Karte bereit, kommt sie, sonst
+## verschwinden die Karten.
+func advance_notes() -> void:
+	if _notes_shown and _note_index + 1 < _note_ids.size():
+		next_note()
+	else:
+		hide_notes()
+
+## Die nächste Karte an dieselbe Stelle; nach der letzten verschwinden sie.
+func next_note() -> void:
+	if not _notes_shown:
+		return
+	if _note_index + 1 >= _note_ids.size():
+		hide_notes()
+		return
+	_note_index += 1
+	_put_card(false)
+
+## Wo die Karte liegt: waagrecht in der Mitte des sicheren Bereichs, oben
+## direkt unter der Kopfzeile.
+func card_spot(card_size: Vector2) -> Vector2:
+	var view := get_viewport().get_visible_rect().size
+	var safe := SafeArea.rect(view)
+	return Vector2(roundf(safe.position.x + (safe.size.x - card_size.x) * 0.5), card_top(view))
+
+func _clear_cards() -> void:
 	for child in card_box.get_children():
 		card_box.remove_child(child)
 		child.queue_free()
-	var known := 0
-	for id in ids:
-		known += 1 if Notes.has(id) else 0
-	for id in ids:
-		if Notes.has(id):
-			var card := NoteCard.new(id, false, true,
-				NoteCard.TALL_SMALL if known > 2 else NoteCard.TALL_WIDTH)
-			card.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-			card_box.add_child(card)
+
+func _stop_card_tweens() -> void:
 	if _card_tween != null:
 		_card_tween.kill()
-	_notes_shown = card_box.get_child_count() > 0
-	if not _notes_shown:
-		card_box.modulate.a = 0.0
-		return
-	card_box.modulate.a = 0.0
+	_card_tween = null
+	if _card_next != null:
+		_card_next.kill()
+	_card_next = null
+
+func _put_card(first: bool) -> void:
+	_stop_card_tweens()
+	_clear_cards()
+	var card := NoteCard.new(_note_ids[_note_index], false, true, NoteCard.TALL_WIDTH)
+	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	card_box.add_child(card)
+	if _note_ids.size() > 1:
+		# Seitenzahl oben links auf der Karte: Es kommt noch eine.
+		var page := Label.new()
+		page.name = "Page"
+		page.text = "%d / %d" % [_note_index + 1, _note_ids.size()]
+		page.add_theme_font_size_override("font_size", 18)
+		page.add_theme_color_override("font_color", Color(PuzzleLevelScene.COLOR_INK, 0.6))
+		page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		page.position = Vector2(12, 6)
+		card.add_child(page)
 	var card_size := card_box.get_combined_minimum_size()
 	card_box.size = card_size
-	var spot := Vector2((get_viewport().get_visible_rect().size.x - card_size.x) * 0.5, CARD_TOP)
-	if card_spot.is_valid():
-		spot = card_spot.call(card_size)
-	var view := get_viewport().get_visible_rect().size
-	spot.y = clampf(spot.y, card_top(view), maxf(card_top(view), card_bottom(view) - card_size.y))
-	card_box.position = spot - Vector2(0, 16)
+	var spot := card_spot(card_size)
+	card_box.position = spot - Vector2(0, 16 if first else 0)
+	card_box.modulate.a = 0.0
 	_card_tween = create_tween().set_parallel(true)
 	_card_tween.tween_property(card_box, "modulate:a", 1.0, 0.18)
-	_card_tween.tween_property(card_box, "position:y", spot.y, 0.22) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_card_tween.tween_property(card_box, "position:y", spot.y, 0.22) 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if _note_index + 1 < _note_ids.size():
+		_card_next = create_tween()
+		_card_next.tween_interval(CARD_NEXT)
+		_card_next.tween_callback(next_note)
 
 func hide_notes() -> void:
 	if not _notes_shown:
 		return
 	_notes_shown = false
-	if _card_tween != null:
-		_card_tween.kill()
+	_stop_card_tweens()
 	_card_tween = create_tween()
 	_card_tween.tween_property(card_box, "modulate:a", 0.0, 0.2)
 

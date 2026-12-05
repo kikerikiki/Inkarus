@@ -164,21 +164,34 @@ func _run() -> void:
 	check(scene.state.key() == schere_before, "schere: Undo stellt den Zustand vor dem Tod wieder her")
 	level_cls.theme_override_world = 0
 
-	# Wegsuche: ein Tipp auf eine sichere Zelle führt nie durch Tödliches.
+	# Wegsuche (Lauf D, Teil 2): Ein Tipp ist ein Auftrag. Tödliches ist
+	# antippbar, Inky geht hin und stirbt dort. Hinter der Pfütze gibt es
+	# keinen Weg, auch keinen tödlichen.
 	await load_room("weg", "######\n#S..E#\n###~##\n######", 1)
 	var start: String = scene.state.key()
 	await tap(Vector2i(4, 1))
 	await idle()
-	check(scene.state.key() == start and scene.feedback.text == "Kein sicherer Weg",
-		"Tipp hinter die Pfütze: kein Schritt, 'Kein sicherer Weg'")
+	check(scene.state.key() == start and scene.feedback.text == "Kein Weg",
+		"Tipp hinter die Pfütze: kein Schritt, 'Kein Weg' (war '%s')" % scene.feedback.text)
+	scene.anim.last_death = ""
 	await tap(Vector2i(3, 1))
 	await idle()
-	check(scene.state.key() == start, "Tipp auf die Luft über der Pfütze: kein Schritt")
+	check(scene.anim.last_death == "puddle", "Tipp auf die Luft über der Pfütze: hinein und tot")
+	check(scene.state.key() == start, "danach beginnt der Raum neu")
 	# Nicht benachbart: Inky läuft hin und macht den letzten Schritt mit.
 	scene.anim.last_death = ""
 	await tap(Vector2i(3, 2))
 	await idle()
 	check(scene.anim.last_death == "puddle", "Tipp direkt auf die Pfütze aus der Ferne: hinlaufen und hinein")
+	# Hinter der Schere: Der kürzeste Weg führt hinein, Inky wartet nicht.
+	level_cls.theme_override_world = 3
+	await load_room("schere_weg", "########\n#S..L.E#\n########", 1)
+	scene.anim.last_death = ""
+	await tap(Vector2i(5, 1))
+	await idle()
+	check(scene.anim.last_death == "light",
+		"Tipp hinter die schnappende Schere: Inky geht hinein und stirbt (war '%s')" % scene.anim.last_death)
+	level_cls.theme_override_world = 0
 
 	# Schlechter Wurf: Vorschau sagt es, Wurf ist gültig, Tinte bleibt weg.
 	await load_room("verloren", "#######\n#S.x.E#\n#######", 2)

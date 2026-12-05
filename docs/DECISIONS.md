@@ -1040,3 +1040,81 @@ Zustandsraum (`par_los_corner`, `par_frog_impact`), `new_rules_test.gd` und
   Minimallösungen), und von der Falle nur der erste Zug. Wörtlich nach
   Auftrag zählt auch ein verkürzter Flug, der die Zelle gar nicht erreicht
   (w03_12_03: Flug endet in der ersten Bahnzelle).
+
+## Lauf D, Teil 2 und 4
+
+### Teil 2: Steuerung („Ein Tipp ist ein Auftrag“)
+
+- Neue Wegsuche `TapPath` (`game/scripts/puzzle/tap_path.gd`). Die Spielregeln
+  und `PuzzleRules.pathfind` bleiben unberührt (dort arbeitet parallel der
+  Regel-Lauf); das Spiel ruft `pathfind` nicht mehr auf. Der Solver kennt weiter
+  nur Einzelschritte.
+- Breitensuche über Inkys Zelle statt über den ganzen Zustand: jede Zelle
+  höchstens einmal. Damit gibt es kein Warten, kein Hin und Her und keinen Umweg
+  für Schere, Koi, Presse oder ein nasses Echo, in allen Welten (2.2).
+- Die Schritte laufen über `apply_move`/`apply_climb` auf den echten
+  Folgezuständen. Kommt Inky in einer betretenen Zelle nicht zum Stehen, obwohl
+  sie vor dem Schritt Boden hatte (er stirbt dort, eine Platte faltet den Boden
+  weg, Frosch, Schiff oder Koi tragen ihn fort), sucht `TapPath` von dort weiter,
+  als stünde die Welt still („Geist“). Ausgeführt wird der Weg nur bis zu diesem
+  Schritt; dort tun die Regeln, was sie tun (Tod, Sturz, Flug). Bei gleicher
+  Länge gewinnt der Weg ohne Geist-Schritt.
+- Tödliches ist Ziel und Durchgang (2.1): Schere, Dornen, Radiergummi, Fresser.
+  Wasser nur als Ziel: Die Luft über der Pfütze und die Pfütze selbst sind
+  antippbar (Inky geht hinein und stirbt), dahinter gibt es keinen Weg, weil
+  über dem Wasser kein Boden ist. Meldung ohne Weg: „Kein Weg“ statt „Kein
+  sicherer Weg“.
+- Ziel erreicht heißt: Inky betritt die Zelle (Schritt, Stufe, Leiter) oder
+  endet in ihr. Tipp auf Frosch, Schiff oder Koi = Zelle darüber, wie bei der
+  Statue (`TapPath.tap_cell`, 2.3).
+- Die Ausgangs-Anzeige („erreichbar“) fragt `TapPath.clean`: ein Weg ohne Tod
+  und ohne Geist-Schritt, also ebenfalls ohne Warten.
+- Schieben (Tipp auf Block, Brocken, nasses Echo): Endet der Weg zur
+  Schiebe-Zelle vorher, wird nicht mehr geschoben.
+- **2.4, Ursache (w03_13_03):** Die Platte (7,2) liegt auf dem Faltboden U (7,3),
+  der Raum ist `fold: inverse`: Wer auf die Platte tritt, öffnet U unter sich und
+  fällt in derselben Aktion nach (7,4). Die Zelle rechts daneben (8,2) erreicht
+  man nur über die Platte. `PuzzleRules.pathfind` zählte als Ankunft nur die
+  Zelle, in der Inky eine Aktion beendet (oder von Schiff, Frosch, Koi
+  weitergetragen wird). Jeder Weg nach (8,2) endete aber schon auf der Platte mit
+  dem Sturz, also gab es nie einen Weg: „Kein sicherer Weg“. Behoben durch die
+  Ankunft beim Betreten und den Geist-Schritt: Ein Tipp auf (8,2) schickt Inky
+  los, er tritt auf die Platte und fällt (das ist, was die Regeln tun), ein Tipp
+  auf die Platte ebenso. Nachgeprüft: Mit dem Code von Lauf C war in keinem der
+  948 erreichbaren Zustände des Raums die Platte oder (8,2) per Tipp erreichbar;
+  dass die Platte antippbar wirkte, ließ sich mit diesem Code nicht nachstellen.
+- Tests: neu `tools/dev/tap_path_test.gd`; `death_test` (Pfütze, Schere ohne
+  Warten), `smoke_test` und `playthrough_all` auf `TapPath` umgestellt.
+  `new_rules_test` prüft weiter `PuzzleRules.pathfind` (Regel-Datei, nicht
+  angefasst).
+
+### Teil 4: Darstellung ohne neue Grafik
+
+- **4.1 Seidenpapier:** Das Echo erschien schon unter dem Papier, weil der Raum
+  es beim ersten Abgleich an seine Endzelle setzte, während das Geschoss noch
+  flog. Jetzt hält der Raum Echo und Riss fest (`hold_echo` an der Endzelle,
+  `hold_paper`); das Geschoss schlägt auf dem Papier auf, das Papier reißt
+  (`release_paper`), nach `TEAR_PAUSE` (0,14 s) fällt das Geschoss durch das Loch,
+  erst unten entsteht das Echo. Fällt es in eine Pfütze, füllt sie sich erst dann.
+  Das Papier wartet nicht mehr pauschal auf jeden fliegenden Wurf, sondern nur
+  auf seinen eigenen.
+- **4.2 Koi:** um `KOI_SINK` (38 von 72) tiefer gezeichnet; zwei Masken an der
+  Wasserlinie (`WATERLINE`, 12 von 72 unter der Zellmitte, gemessen am
+  Wasserstreifen) und am Zellboden: Über Wasser der Rücken voll, darunter der
+  Leib blass und bläulich, nichts ragt in die Wand. `KOI_DROP` = 6 + 38: Was auf
+  ihm steht, steht bündig auf dem Rücken. Kein neues Bild.
+- **4.3 Karten:** immer oben mittig im sicheren Bereich, direkt unter der
+  Kopfzeile (`card_top`), in jeder Welt gleich. Die Wahl des Platzes nach
+  verdeckter Fläche (`_card_spot`) ist weg. Mehrere Karten liegen nacheinander an
+  derselben Stelle, mit Seitenzahl „1 / 2“ oben links auf der Karte; die nächste
+  kommt nach 4 s (`CARD_NEXT`) oder mit der nächsten Aktion, nach der letzten
+  verschwinden sie mit der nächsten Aktion. Karten fressen weiter keine Taps
+  (Antippen zum Blättern hätte Tipps auf die Zellen darunter geschluckt).
+  Reihenfolge wie im Header.
+- **4.4 Block und Brocken im Wasser:** Der Animator merkt sich, welcher Block
+  oder Brocken in dieser Aktion im offenen Wasser endet (Schieben, Rollen,
+  Fallen); der Raum lässt ihn dort auflösen statt verblassen: an die
+  Wasserlinie (0,1 s), einsinken (0,12 s), dann zerläuft er flach, breit und
+  tintenfarben mit dem vorhandenen Spritzer `spritzer_landung` (0,18 s), zusammen
+  rund 0,4 s. Regel unverändert.
+- Bilder: `tools/dev/lauf_d_shot.gd` (`-- doc` nach `docs/screenshots/lauf_d/`).

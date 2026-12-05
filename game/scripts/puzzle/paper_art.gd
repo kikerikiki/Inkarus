@@ -18,7 +18,13 @@ const DANGER := Color(0.78, 0.22, 0.16)
 ## Wie weit unter der Zelloberkante die Fläche liegt, auf der man steht,
 ## gemessen an den Streifen (PuzzleLevelScene.support_drop).
 const SHIP_DROP := 9.0 * U
-const KOI_DROP := 6.0 * U
+## Lauf D, 4.2: Der Koi liegt ganz im Wasser, nur sein Rücken schaut heraus.
+## Er ist um KOI_SINK tiefer gezeichnet als sein Streifen; die Wasserlinie
+## liegt WATERLINE unter der Zellmitte (gemessen am Streifen
+## pfuetze_wasser). Was auf ihm steht, steht bündig auf dem Rücken.
+const KOI_SINK := 38.0 * U
+const WATERLINE := 12.0 * U
+const KOI_DROP := 6.0 * U + KOI_SINK
 const FROG_DROP := 23.0 * U
 
 ## Der Frosch füllt im Streifen nur gut die halbe Zelle: so breit gezeichnet,
@@ -576,14 +582,25 @@ class KoiNode:
 	extends Node2D
 	var cell: Vector2i
 	var dir := 1
-	var art := StripSprite.make("koi")
+	## Über der Wasserlinie: der Rücken. Darunter blass der Leib im Wasser.
+	var art := StripSprite.make("koi", Vector2(0, KOI_SINK))
+	var under := StripSprite.make("koi", Vector2(0, KOI_SINK))
 	var _face := 1.0
 	var move: Tween
 	var _turn: Tween
 
 	func _ready() -> void:
-		art.loop(ObjectArt.start_of("koi", cell))
-		add_child(art)
+		var start := ObjectArt.start_of("koi", cell)
+		# Die Masken schneiden an der Wasserlinie und am Zellboden ab.
+		var low := Clip.new(Rect2(-CS, WATERLINE, 2.0 * CS, CS * 0.5 - WATERLINE))
+		var top := Clip.new(Rect2(-CS, -CS, 2.0 * CS, CS + WATERLINE))
+		add_child(low)
+		add_child(top)
+		under.modulate = Color(0.62, 0.74, 0.86, 0.5)
+		under.loop(start)
+		low.add_child(under)
+		art.loop(start)
+		top.add_child(art)
 
 	func stop() -> void:
 		if move != null and move.is_valid():
@@ -618,6 +635,19 @@ class KoiNode:
 	func _set_face(v: float) -> void:
 		_face = v
 		art.scale.x = v if absf(v) > 0.12 else (0.12 if v >= 0.0 else -0.12)
+		under.scale.x = art.scale.x
+
+## Zeichnet nur ihre Kinder, und nur innerhalb von `rect` (Koi im Wasser).
+class Clip:
+	extends Node2D
+	var rect: Rect2
+
+	func _init(p_rect: Rect2) -> void:
+		rect = p_rect
+		clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+
+	func _draw() -> void:
+		draw_rect(rect, Color.WHITE)
 
 ## Alle Pinselstriche eines Raums. Ein Strich zieht sich in 0,25 s von der
 ## Quelle her auf und in 0,15 s zu ihr zurück. Was steht, sagt der Zustand
