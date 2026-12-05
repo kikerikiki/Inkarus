@@ -1,0 +1,71 @@
+{
+ "frame_w": 144,
+ "frame_h": 144,
+ "anims": {
+  "strich_waagerecht": {
+   "frames": 3,
+   "fps": 1,
+   "loop": false
+  },
+  "strich_ansatz": {
+   "frames": 1,
+   "fps": 1,
+   "loop": false
+  },
+  "strich_leiter": {
+   "frames": 3,
+   "fps": 1,
+   "loop": false
+  },
+  "pinselpunkt_rechts": {
+   "frames": 4,
+   "fps": 6,
+   "loop": true
+  },
+  "pinselpunkt_hoch": {
+   "frames": 4,
+   "fps": 6,
+   "loop": true
+  },
+  "lichtkegel": {
+   "frames": 3,
+   "fps": 1,
+   "loop": false
+  },
+  "faecher": {
+   "frames": 6,
+   "fps": 10,
+   "loop": true
+  },
+  "windwelle": {
+   "frames": 6,
+   "fps": 9,
+   "loop": false
+  },
+  "nass_anzeige": {
+   "frames": 3,
+   "fps": 1,
+   "loop": false
+  },
+  "schiebeblock": {
+   "frames": 1,
+   "fps": 1,
+   "loop": false
+  },
+  "brocken": {
+   "frames": 6,
+   "fps": 10,
+   "loop": true
+  },
+  "aufloesen": {
+   "frames": 6,
+   "fps": 14,
+   "loop": false
+  },
+  "ausgang": {
+   "frames": 6,
+   "fps": 8,
+   "loop": true
+  }
+ }
+}

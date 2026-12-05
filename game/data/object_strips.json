@@ -90,7 +90,7 @@
   },
   "brocken": {
    "frames": 6,
-   "fps": 12,
+   "fps": 10,
    "loop": true
   },
   "schiebeblock": {
@@ -124,9 +124,9 @@
    "loop": false
   },
   "lichtkegel": {
-   "frames": 4,
-   "fps": 8,
-   "loop": true
+   "frames": 3,
+   "fps": 1,
+   "loop": false
   },
   "wurfpunkt": {
    "frames": 6,
@@ -174,8 +174,8 @@
    "loop": false
   },
   "faecher": {
-   "frames": 4,
-   "fps": 8,
+   "frames": 6,
+   "fps": 10,
    "loop": true
   },
   "kranich": {
@@ -241,6 +241,26 @@
   "spur_w4": {
    "frames": 1,
    "fps": 1,
+   "loop": false
+  },
+  "strich_ansatz": {
+   "frames": 1,
+   "fps": 1,
+   "loop": false
+  },
+  "windwelle": {
+   "frames": 6,
+   "fps": 9,
+   "loop": false
+  },
+  "nass_anzeige": {
+   "frames": 3,
+   "fps": 1,
+   "loop": false
+  },
+  "aufloesen": {
+   "frames": 6,
+   "fps": 14,
    "loop": false
   }
  }
