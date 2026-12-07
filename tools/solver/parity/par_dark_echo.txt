@@ -1,0 +1,9 @@
+# name: T1 Dunkelheit und Echo
+# par: 0
+# ink: 2
+# dark: 2
+##########
+#S..B...d#
+#####.####
+#####E####
+##########

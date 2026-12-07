@@ -1,0 +1,8 @@
+# name: T1 Regen: Daecher, Echo ueber Echo
+# par: 0
+# ink: 3
+# rain: 3
+##...#...#
+#........#
+#S..#...E#
+##########

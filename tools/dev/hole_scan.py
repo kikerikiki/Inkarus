@@ -68,7 +68,7 @@ _install()
 
 def _state_cells(state):
     (player, statues, wet, filled, blocks, boulders, used, eaters, tick,
-     spent, dead, won, drop, ships, koi, bamboo, strokes, awake) = state
+     spent, dead, won, drop, ships, koi, bamboo, strokes, awake, rn) = state
     out = {player}
     out |= set(statues) | {c for c, _t in wet} | set(filled) | set(blocks)
     out |= set(boulders) | {e[0] for e in eaters} | set(ships)

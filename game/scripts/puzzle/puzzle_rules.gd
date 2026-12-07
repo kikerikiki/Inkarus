@@ -46,6 +46,13 @@ static func initial_state(data: PuzzleLevelData) -> PuzzleState:
 		s.ships[cell] = true
 	for cell in data.start_koi:
 		s.koi.append([cell, 1])
+	if data.has_w4:
+		s.rn = true
+		s.rain_inky = data.rain if data.rain > 0 else -1
+		s.cloud_x = data.cloud.x if data.cloud.x >= 0 else -99
+		for cell in data.start_dark:
+			s.dark[cell] = true
+		s.dark_t = 0 if data.dark_k > 0 else -1
 	var events: Array = []
 	_collect_drop(data, s, events)
 	settle(data, s, events)
@@ -239,6 +246,10 @@ static func is_solid(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> b
 	var ch := data.at(cell)
 	if ch == "#" or ch == "h":
 		return true
+	if not s.dark.is_empty() and s.dark.has(cell):
+		return true  # Dunkelheit: nicht betretbar
+	if ch == "u":
+		return not s.used.has(PuzzleState.used_key(cell, "ug"))  # Weichpapier
 	if obj_at(s, cell) != "":
 		return true
 	if data.has_new:
@@ -304,6 +315,8 @@ static func cause_at(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> S
 		"f": return "zone"
 		"z": return "press"
 		"L": return "light"
+	if not s.dark.is_empty() and s.dark.has(cell):
+		return "dark"
 	return "abyss"
 
 ## Tod im laufenden Zug: Zustand markieren und das Ereignis anhängen.
@@ -571,9 +584,35 @@ static func drop_object(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 
 ## `tops`: was zu Beginn der Aktion auf den schlafenden Bambussen stand
 ## (_bamboo_tops; {} in Räumen ohne Bambus).
+## Welt 4 (Lauf T1): Nach dem Takt wird der Regen abgeglichen und die Wolke
+## zieht; Regen zählt und Dunkelheit kommen NACH der Schwerkraft, damit zählt,
+## wo Inky und die Echos die Aktion BEENDEN. Wer im Ausgang steht, hat
+## gewonnen, bevor Regen und Dunkelheit zählen.
 static func end_of_action(data: PuzzleLevelData, s: PuzzleState, events: Array,
 		tops: Dictionary = {}) -> void:
 	s.tick += 1
+	if data.has_w4:
+		_rain_sync(data, s, events)
+		_cloud_step(data, s, events)
+	_pipeline(data, s, events, tops)
+	if s.dead:
+		return
+	if data.has_w4 and not at_exit(data, s.player):
+		_rain_end(data, s, events)
+		if not s.dead:
+			_dark_step(data, s, events)
+		if s.dead:
+			if s.cause == "":
+				s.cause = cause_at(data, s, s.player)
+			events.append({"t": "death", "at": s.player, "cause": s.cause})
+			return
+	if at_exit(data, s.player):
+		s.won = true
+		events.append({"t": "win", "at": s.player,
+			"secret": s.player == data.secret_cell})
+
+static func _pipeline(data: PuzzleLevelData, s: PuzzleState, events: Array,
+		tops: Dictionary) -> void:
 	var left := _bamboo_left(s, tops)
 	_dry_step(data, s, events)
 	_strokes_update(data, s, events)  # fällige Pinselstriche entstehen beim Trocknen
@@ -605,14 +644,205 @@ static func end_of_action(data: PuzzleLevelData, s: PuzzleState, events: Array,
 	_note_step(data, s, events)
 	left.merge(_bamboo_left(s, tops))
 	_bamboo_wake(data, s, left, events)
-	if not s.dead and at_exit(data, s.player):
-		s.won = true
-		events.append({"t": "win", "at": s.player,
-			"secret": s.player == data.secret_cell})
+
+# ---------------------------------------------------------------- Welt 4
+
+## Liegt die Zelle im Regen? Ohne Wolke: wenn in ihrer Spalte bis zur
+## Raumdecke nichts Festes über ihr ist. Mit Wolke: nur in den drei Spalten
+## unter der Wolke, und nichts Festes zwischen Wolke und Zelle. Dach ist alles
+## Feste (is_solid): Wand, Block, Brocken, fester Faltboden, geschlossene Tür,
+## Schiff, heiles Seidenpapier, Weichpapier, ein Echo (nass oder trocken),
+## Dunkelheit. Inky ist kein Dach.
+static func in_rain(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> bool:
+	if data.rain <= 0:
+		return false
+	var top := 0
+	if data.cloud.x >= 0:
+		if absi(cell.x - s.cloud_x) > 1 or cell.y <= data.cloud.y:
+			return false
+		top = data.cloud.y + 1
+	for r in range(top, cell.y):
+		if is_solid(data, s, Vector2i(cell.x, r)):
+			return false
+	return true
+
+## Regen-Abgleich: Ein Echo im Regen ist nass (schiebbar, kein Tritt, drückt
+## keine Platte) mit Zähler n; ein Echo unter einem Dach oder auf einem
+## Löschblatt 'v' ist trocken und fest, der Zähler ist weg. Alle Echos werden
+## am selben Stand gemessen. true, wenn sich etwas ändert.
+static func _rain_sync(data: PuzzleLevelData, s: PuzzleState, events: Array) -> bool:
+	if data.rain <= 0:
+		return false
+	var to_wet: Array = []
+	var to_dry: Array = []
+	for c: Vector2i in s.statues:
+		if data.at(c) != "v" and in_rain(data, s, c):
+			to_wet.append(c)
+	for c: Vector2i in s.wet:
+		if data.at(c) == "v" or not in_rain(data, s, c):
+			to_dry.append(c)
+	to_wet.sort()
+	to_dry.sort()
+	for c: Vector2i in to_wet:
+		s.statues.erase(c)
+		s.wet[c] = data.rain
+		events.append({"t": "soaked", "at": c})
+	for c: Vector2i in to_dry:
+		s.wet.erase(c)
+		s.statues[c] = true
+		events.append({"t": "dried", "at": c, "blot": data.at(c) == "v"})
+	return not (to_wet.is_empty() and to_dry.is_empty())
+
+## Abgleich und Schwerkraft im Wechsel, höchstens dreimal (eine Tür über ihrer
+## eigenen Platte könnte sonst endlos pendeln).
+static func _rain_settle(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
+	for _i in 3:
+		if not _rain_sync(data, s, events):
+			return
+		settle(data, s, events)
+		if s.dead:
+			return
+
+## Die Wolke zieht eine Zelle in Richtung von Inkys Spalte, gemessen an ihrer
+## Mitte. Die Zelle, die sie neu bedecken würde, muss im Raum liegen, darf
+## nicht fest und kein Wolken-Stopper 'I' sein.
+static func _cloud_step(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
+	if data.cloud.x < 0:
+		return
+	var dx := signi(s.player.x - s.cloud_x)
+	if dx == 0:
+		return
+	var cell := Vector2i(s.cloud_x + 2 * dx, data.cloud.y)
+	if not data.in_bounds(cell) or data.at(cell) == "I" or is_solid(data, s, cell):
+		events.append({"t": "cloud_held", "x": s.cloud_x, "dx": dx})
+		return
+	s.cloud_x += dx
+	events.append({"t": "cloud", "from": s.cloud_x - dx, "to": s.cloud_x})
+	_rain_sync(data, s, events)
+
+## Regen zählt, nach der Schwerkraft: erst jedes nasse Echo minus eins, dann
+## Inky (ein Echo, das gerade auf null fällt, ist in dieser Aktion noch Dach).
+## Dann verlaufen die Echos mit Zähler null: Die Tinte ist sofort wieder bei
+## Inky. Was darauf stand, fällt.
+static func _rain_end(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
+	if data.rain <= 0:
+		return
+	_rain_settle(data, s, events)
+	if s.dead:
+		return
+	for c: Vector2i in s.wet.keys():
+		s.wet[c] -= 1
+	if in_rain(data, s, s.player):
+		s.rain_inky -= 1
+		if s.rain_inky <= 0:
+			s.dead = true
+			s.cause = "rain"
+			return
+	else:
+		s.rain_inky = data.rain
+	var gone: Array = []
+	for c: Vector2i in s.wet:
+		if s.wet[c] <= 0:
+			gone.append(c)
+	if gone.is_empty():
+		return
+	gone.sort()
+	for c: Vector2i in gone:
+		s.wet.erase(c)
+		s.spent -= 1
+		events.append({"t": "washed", "at": c})
+	settle(data, s, events)
+	if s.dead:
+		return
+	_rain_settle(data, s, events)
+
+## Dunkelheit: Alle k Aktionen nimmt sie jede Zelle neben einer dunklen
+## (waagerecht, senkrecht), die keine Wand ist. Steht dort ein Echo, frisst
+## sie das Echo und nimmt die Zelle in diesem Schritt nicht: Die Tinte ist für
+## den Raum verloren. Block, Brocken, Schiff und Koi in einer geschluckten
+## Zelle sind weg, Inky zerfließt.
+static func _dark_step(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
+	if data.dark_k <= 0:
+		return
+	s.dark_t += 1
+	if s.dark_t < data.dark_k:
+		return
+	s.dark_t = 0
+	var targets := {}
+	for c: Vector2i in s.dark:
+		for n: Vector2i in [c + Vector2i.RIGHT, c + Vector2i.LEFT, c + DOWN, c + UP]:
+			if data.in_bounds(n) and not s.dark.has(n) \
+					and data.at(n) != "#" and data.at(n) != "h":
+				targets[n] = true
+	if targets.is_empty():
+		return
+	var order: Array = targets.keys()
+	order.sort_custom(_cell_less)
+	var taken: Array = []
+	for n: Vector2i in order:
+		var kind := obj_at(s, n)
+		if kind == "s" or kind == "w":
+			_remove_obj(s, n)   # das Echo hält sie einen Schritt auf
+			events.append({"t": "obj_gone", "at": n, "dark": true})
+			continue
+		if kind != "":
+			_remove_obj(s, n)
+			events.append({"t": "obj_gone", "at": n, "dark": true})
+		s.ships.erase(n)
+		for i in range(s.koi.size() - 1, -1, -1):
+			if s.koi[i][0] == n:
+				s.koi.remove_at(i)
+		s.dark[n] = true
+		taken.append(n)
+		if s.player == n:
+			s.dead = true
+			s.cause = "dark"
+	events.append({"t": "dark", "cells": taken})
+	if s.dead:
+		return
+	_strokes_update(data, s, events)
+	settle(data, s, events)
+	if s.dead:
+		return
+	_rain_settle(data, s, events)
+
+## Weichpapier 'u': fest, bis es reißt. Es reißt, wenn die Last es verlässt
+## (es hat einmal getragen), und sofort unter zwei Lasten übereinander oder
+## unter einem Block oder Brocken. true, wenn eines reißt.
+static func _soft_step(data: PuzzleLevelData, s: PuzzleState, events: Array) -> bool:
+	var torn := false
+	for cell in data.soft:
+		var gone_key := PuzzleState.used_key(cell, "ug")
+		if s.used.has(gone_key):
+			continue
+		var armed_key := PuzzleState.used_key(cell, "ua")
+		var a: Vector2i = cell + UP
+		var kind := obj_at(s, a)
+		if kind != "" or s.player == a:
+			var a2 := a + UP
+			if kind == "b" or kind == "o" or obj_at(s, a2) != "" or s.player == a2:
+				s.used.erase(armed_key)
+				s.used[gone_key] = true
+				events.append({"t": "soft_tear", "at": cell})
+				torn = true
+			else:
+				s.used[armed_key] = true
+		elif s.used.has(armed_key):
+			s.used.erase(armed_key)
+			s.used[gone_key] = true
+			events.append({"t": "soft_tear", "at": cell})
+			torn = true
+	return torn
+
+## Für die Anzeige: Steht der nächste Schritt der Dunkelheit bevor?
+static func dark_steps_left(data: PuzzleLevelData, s: PuzzleState) -> int:
+	if data.dark_k <= 0:
+		return -1
+	return data.dark_k - s.dark_t
 
 static func _dry_step(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
-	if data.wet_forever:
-		return  # nur die Lampe trocknet
+	if data.wet_forever or data.rain > 0:
+		return  # nur die Lampe trocknet; im Regen zählt _rain_end
 	for cell: Vector2i in s.wet.keys():
 		s.wet[cell] -= 1
 		if s.wet[cell] <= 0:
@@ -1032,6 +1262,8 @@ static func settle(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void
 		guard += 1
 		# Ein Strich ohne Pinsel-Echo verschwindet: was darauf stand, fällt.
 		var changed := _strokes_update(data, s, events)
+		if not data.soft.is_empty() and _soft_step(data, s, events):
+			changed = true
 		var objs: Array = []
 		for cell: Vector2i in s.statues:
 			objs.append([cell, "s"])
@@ -1549,8 +1781,8 @@ static func can_suck(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> bool
 		return false
 	if not s.statues.has(t) and not s.wet.has(t):
 		return false
-	if data.at(t) == "t":
-		return false  # Klebestreifen: festgeklebt
+	if data.at(t) == "t" or data.at(t) == "v":
+		return false  # Klebestreifen: festgeklebt; Löschblatt: gebunden
 	if manhattan(s.player, t) > data.radius:
 		return false
 	return line_of_sight(data, s, s.player, t)

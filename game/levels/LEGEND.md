@@ -25,10 +25,10 @@ w01_03_03 | Die Stufe muss erst eine Tür aufhalten.
 Pro Level liegt genau ein Tintentropfen `*` in irgendeinem Raum. Pro Welt hat
 genau ein normales Level einen geheimen Ausgang `X`.
 
-Die vier Welten: 1 Notizbuch, 2 Wüste, 3 Origami, 4 Tuschebild (dort endet das
-Spiel). Die frühere Welt 3 (Schreibtisch) ist geparkt unter
+Die fünf Welten: 1 Notizbuch, 2 Wüste, 3 Origami, 4 Regen, 5 Tuschebild (dort
+endet das Spiel). Die frühere Welt 3 (Schreibtisch) ist geparkt unter
 `game/levels/_parked/schreibtisch/`; ihre Mechaniken (nass, Lampe, Presse,
-Kaffeefleck, dünnes Papier, Zahnlücke) bleiben im Code, Welt 4 nutzt einen
+Kaffeefleck, dünnes Papier, Zahnlücke) bleiben im Code, Welt 5 nutzt einen
 Teil davon.
 
 ## Raumdatei
@@ -51,11 +51,13 @@ in `tools/solver/solver.py`. **Bei Regeländerungen beide anpassen und
 | `par` | ja | Minimale Echo-Anzahl laut Solver (Peak gleichzeitig verbraucht) |
 | `ink` | ja | Budget: maximale gleichzeitig verbrauchte Echos. par oder par+1 |
 | `radius` | nein | Wurf-/Saugreichweite in Manhattan-Zellen (Default 3) |
-| `wet` | nein | `on`: geworfene Echos sind erst nass (D2; in Welt 4 „frische Tusche“). `forever`: nass, bis eine Lampe sie trocknet (für das Finale in Welt 4, früher Abschlusslevel der geparkten Welt 3; im Bauplan `wetlock`). Default `off` |
+| `wet` | nein | `on`: geworfene Echos sind erst nass (D2; in Welt 5 „frische Tusche“). `forever`: nass, bis eine Lampe sie trocknet (für das Finale in Welt 5, früher Abschlusslevel der geparkten Welt 3; im Bauplan `wetlock`). Default `off` |
 | `wet_actions` | nein | Aktionen bis ein nasses Echo trocknet (Default 2) |
 | `wind` | nein | `-1`/`1`: jedes geworfene Echo driftet 1 Zelle in Windrichtung (in Welt 3 der Fächer). Froschsprünge driften nicht |
 | `fold` | nein | `inverse`: Faltböden `U`/`W` sind fest und klappen WEG, solange eine Platte ihrer Gruppe gedrückt ist (Bonuslevel Welt 3). Im Bauplan `fold inverse` |
 | `bamboo` | nein | Höchste Bambushöhe über dem Spross in Zellen (Default 3). Im Bauplan `bamboo 2` |
+| `rain` | nein | `n` (ohne Wert 3): Es regnet (Welt 4). Ein Echo im Regen hält n Aktionen, Inky ebenso. Nicht zusammen mit `wet`. Im Bauplan `rain 3` |
+| `dark` | nein | `k` (ohne Wert 3): Die Dunkelheit `d` breitet sich alle k Aktionen aus (Welt 4). Im Bauplan `dark 3` |
 | `trap` | nein | `x,y`: der naheliegende erste Zug als Wurf auf die Zelle; `mx,y`: als Schritt in Richtung der Zelle. Im Pilot von Hand der erste Zug des Irrwegs; als Falle zählt nur „tot“ oder „unlösbar“ (`check_challenge.py`, `trap_kind`) |
 | `mechanics` | nein | Komma-Liste, rein dokumentarisch |
 | `note` | nein | Erklärkarte(n) dieses Raums, IDs aus `game/data/notes.json`, mit Komma getrennt. Im Einführungsraum einer Gefahr muss man an ihr sterben können (`check_rooms`, T2) |
@@ -125,7 +127,42 @@ beiden Zuständen.
 
 Seidenpapier ist das dünne Papier `p`, der Fächer der Wind aus dem Header.
 
-## Zellzeichen — Welt 4: Tuschebild (Lauf A)
+## Zellzeichen — Welt 4: Regen (Lauf T1)
+
+**Regen** (Header `rain: n`). Eine Zelle liegt im Regen, wenn in ihrer Spalte
+bis zur Raumdecke nichts Festes über ihr ist. **Dach** ist jede feste Zelle
+(`is_solid`): Wand, Block, Brocken, fester Faltboden, geschlossene Tür,
+Schiff, heiles Seidenpapier, Weichpapier, ein Echo (nass oder trocken),
+Dunkelheit. Inky ist kein Dach. Der Raumrand oben ist kein Dach: Wo die
+oberste Reihe offen ist, regnet es herein.
+
+- **Echo im Regen:** nass wie bei `wet` (fest, kein Tritt, schiebbar, drückt
+  keine Platte) mit Zähler n. Nach jeder Aktion, die es im Regen beendet,
+  minus eins (auch nach dem Wurf selbst). Bei null verläuft es: Das Echo ist
+  weg, die Tinte ist sofort wieder bei Inky.
+- **Echo unter einem Dach:** sofort trocken und fest, der Zähler ist weg.
+  Verliert es sein Dach, ist es wieder nass mit Zähler n. Ein Echo, das im
+  selben Zug unter ein Dach geschoben wird, verliert nichts.
+- **Inky im Regen:** eigener Zähler n. Nach jeder Aktion, die er im Regen
+  beendet, minus eins; bei null zerfließt er. Unter einem Dach steht der
+  Zähler wieder auf n. Wer die Aktion im Ausgang beendet, hat gewonnen, bevor
+  der Regen zählt.
+- Gemessen wird nach der eigentlichen Aktion, nach dem Zug der Wolke und am
+  Ende nach der Schwerkraft (`_rain_sync`).
+
+| Zeichen | Mechanik | Regel |
+|---|---|---|
+| `K` | Wolke | Mitte der Wolke (Lage im Zustand, die Zelle ist Luft). Sie ist drei Zellen breit und nicht fest. Räume mit Wolke haben Regen nur in den drei Spalten unter ihr, unterhalb ihrer Reihe; `rain: n` gibt dann nur den Zähler vor. Nach jeder Aktion zieht sie eine Zelle in Richtung von Inkys Spalte, gemessen an ihrer Mitte. Die Zelle, die sie neu bedecken würde, muss im Raum liegen, darf nicht fest und kein Stopper sein. Höchstens eine Wolke, sie braucht `rain` |
+| `I` | Wolken-Stopper | Luft für alles andere. Die Wolke bedeckt diese Zelle nie |
+| `u` | Weichpapier | Fest, bevor zum ersten Mal etwas darauf stand, und fest, solange etwas darauf steht (Inky, Echo, nass oder trocken). Verlässt die Last es, reißt es und ist für immer Luft. Unter zwei Lasten übereinander (Inky auf Echo, zwei Echos) und unter einem Block oder Brocken reißt es sofort. Kein Wurfziel. Geprüft in der Schwerkraft (`_soft_step`) |
+| `v` | Löschblatt | Luft; Inky geht darüber wie über Luft über Boden. Ein Echo in dieser Zelle ist immer trocken und fest, verläuft nie und lässt sich nie zurückholen: Die Tinte ist für den Raum gebunden. Gehört über festen Boden |
+| `d` | Dunkelheit | Dunkle Zelle (Lage im Zustand, braucht `dark: k`). Fest wie Wand: nicht betretbar, Sichtlinie zu, sie trägt und ist Dach. Alle k Aktionen, am Ende der Aktion nach Schwerkraft und Regen, nimmt sie jede waagerecht oder senkrecht benachbarte Zelle, die keine Wand (`#`, `h`) ist. Steht dort ein Echo, frisst sie das Echo und nimmt die Zelle in diesem Schritt nicht; die Tinte bleibt verbraucht. Block, Brocken, Schiff, Koi in einer geschluckten Zelle sind weg. Wird Inkys Zelle dunkel, zerfließt er |
+
+Aus den anderen Welten nutzt Welt 4: Pfütze, Schiff, Block, Brocken, Platte,
+Tür, Faltboden, Seidenpapier. Nicht in Welt 4: Schere, Presse, Frosch, Bambus,
+Pinselpunkt.
+
+## Zellzeichen — Welt 5: Tuschebild (Lauf A)
 
 | Zeichen | Mechanik | Regel |
 |---|---|---|
@@ -147,6 +184,10 @@ Presse `z`.
   Ausgang berührt oder auf Inky landet. Ohne verfügbare Tinte wirft Inky sein
   letztes Stück: Der Wurf gilt, danach löst er sich auf.
 - Zurücksaugen: Statue oder nasses Echo in Reichweite + Sichtlinie antippen.
+- Welt 4 legt sich um die Pipeline: Takt+1 → Regen-Abgleich → **Wolke zieht**
+  → Pipeline wie unten bis vor „Sieg“ → Sieg (wer im Ausgang steht) → **Regen
+  zählt** (Echos, dann Inky) → **Verlaufen** (was darauf stand, fällt;
+  Weichpapier reißt) → **Dunkelheit** → Sieg.
 - End-of-Action-Pipeline: Takt+1 → Trocknen (dabei entstehen fällige
   Pinselstriche) → Ink Eater → **Koi** (erst landet, was auf ihn fällt, dann
   schwimmt er) → Förderband → Magnet → Presse (Siegel) → **Bambus** (wacher

@@ -72,7 +72,17 @@ FULL = ["par_fold_basic",
         "par_los_corner",
         "par_frog_impact",
         # Lauf F, 1.2
-        "par_frog_corner"]
+        "par_frog_corner",
+        # Lauf T1: Welt 4 (Regen)
+        "par_rain_roofs",
+        "par_rain_objects",
+        "par_rain_ship",
+        "par_rain_soft",
+        "par_rain_blot",
+        "par_cloud",
+        "par_cloud_wall",
+        "par_dark_echo",
+        "par_dark_rain"]
 for par in FULL:
     LEVEL_DIRS[par] = os.path.join(ROOT, "tools", "solver", "parity", par + ".txt")
 FULL_CAP = 6000
@@ -98,7 +108,7 @@ def arr_str(items) -> str:
 
 def key_of(state) -> str:
     (player, statues, wet, filled, blocks, boulders, used, eaters, tick,
-     spent, dead, won, drop, ships, koi, bamboo, strokes, awake) = state
+     spent, dead, won, drop, ships, koi, bamboo, strokes, awake, rn) = state
     st = arr(v2(c) for c in sorted(statues))
     we = arr_str(sorted(f"{v2(c)}:{t}" for (c, t) in wet))
     fi = arr(v2(c) for c in sorted(filled))
@@ -108,14 +118,16 @@ def key_of(state) -> str:
     ea = arr_str(sorted(f"{v2(pos)}:{d}" for (pos, d) in eaters))
     base = (f"{v2(player)}|{st}|{we}|{fi}|{bl}|{bo}|{us}|{ea}|{tick % 2}|{spent}"
             f"|{int(drop)}")
+    rk = "" if rn is None else (f"|R{rn[0]}|{rn[1]}|"
+                                f"{arr(v2(c) for c in sorted(rn[2]))}|{rn[3]}")
     if not (ships or koi or bamboo or strokes or awake):
-        return base  # wie PuzzleState.key(): der alte Schluessel
+        return base + rk  # wie PuzzleState.key(): der alte Schluessel
     sh = arr(v2(c) for c in sorted(ships))
     ko = arr_str(sorted(f"{v2(pos)}:{d}" for (pos, d) in koi))
     ba = arr_str(sorted(f"{v2(c)}:{h}" for (c, h) in bamboo))
     sk = arr_str(sorted(f"{v2(o)}>{arr(v2(c) for c in cells)}" for (o, cells) in strokes))
     aw = arr(v2(c) for c in sorted(awake))
-    return f"{base}|{sh}|{ko}|{ba}|{sk}|{aw}"
+    return f"{base}|{sh}|{ko}|{ba}|{sk}|{aw}{rk}"
 
 
 def enumerate_actions(d, state):

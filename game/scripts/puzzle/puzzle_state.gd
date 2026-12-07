@@ -18,6 +18,13 @@ var koi: Array = []            # [[Vector2i, dir], ...] nach (y, x) sortiert
 var bamboo: Dictionary = {}    # Spross-Zelle -> Höhe (nur Höhen > 0)
 var strokes: Dictionary = {}   # Pinsel-Echo-Zelle -> Array[Vector2i] Strichzellen
 var awake: Dictionary = {}     # Spross-Zelle -> true (wacher Bambus)
+## Welt 4 (Lauf T1). `rn`: Der Raum hat `rain` oder `dark`, nur dann stehen
+## die vier Werte im Schlüssel. -1 / -99 / -1 heißt: gibt es hier nicht.
+var rn: bool = false
+var rain_inky: int = -1        # Inkys Regenzähler
+var cloud_x: int = -99         # Spalte der Wolkenmitte
+var dark: Dictionary = {}      # Vector2i -> true (dunkle Zellen)
+var dark_t: int = -1           # Aktionen seit dem letzten Schritt der Dunkelheit
 var tick: int = 0              # Aktionszähler (Takt = tick % 2)
 var spent: int = 0             # aktuell verbrauchtes Budget
 var peak: int = 0              # höchster gleichzeitiger Verbrauch (Sterne)
@@ -44,6 +51,11 @@ func clone() -> PuzzleState:
 	s.bamboo = bamboo.duplicate()
 	s.strokes = strokes.duplicate(true)
 	s.awake = awake.duplicate()
+	s.rn = rn
+	s.rain_inky = rain_inky
+	s.cloud_x = cloud_x
+	s.dark = dark.duplicate()
+	s.dark_t = dark_t
 	s.tick = tick
 	s.spent = spent
 	s.peak = peak
@@ -80,7 +92,7 @@ func key() -> String:
 	# (und die Wegsuche ihre Geschwindigkeit).
 	if ships.is_empty() and koi.is_empty() and bamboo.is_empty() and strokes.is_empty() \
 			and awake.is_empty():
-		return base
+		return base + _rn_key()
 	var sh: Array = ships.keys()
 	sh.sort()
 	var ko: Array = []
@@ -97,4 +109,12 @@ func key() -> String:
 	sk.sort()
 	var aw: Array = awake.keys()
 	aw.sort()
-	return "%s|%s|%s|%s|%s|%s" % [base, sh, ko, ba, sk, aw]
+	return "%s|%s|%s|%s|%s|%s" % [base, sh, ko, ba, sk, aw] + _rn_key()
+
+## Zusatz für Räume mit Regen oder Dunkelheit (sonst leer).
+func _rn_key() -> String:
+	if not rn:
+		return ""
+	var da: Array = dark.keys()
+	da.sort()
+	return "|R%d|%d|%s|%d" % [rain_inky, cloud_x, da, dark_t]

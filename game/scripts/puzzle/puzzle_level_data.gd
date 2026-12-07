@@ -60,6 +60,14 @@ var has_fold: bool = false
 ## Irgendeine Zelle der Welten 3/4 im Raum? Sonst überspringt is_solid die
 ## neuen Abfragen (reine Beschleunigung, keine Regel).
 var has_new: bool = false
+## Welt 4 "Regen" (Lauf T1). Header `rain: n` (Vorgabe 3, 0 = kein Regen),
+## `dark: k` (Vorgabe 3, 0 = keine Dunkelheit).
+var rain: int = 0
+var dark_k: int = 0
+var cloud: Vector2i = Vector2i(-1, -1)  # Wolke 'K': Startzelle ihrer Mitte
+var soft: Array[Vector2i] = []          # Weichpapier 'u', zeilenweise
+var start_dark: Array[Vector2i] = []    # dunkle Zellen 'd'
+var has_w4: bool = false                # Regen oder Dunkelheit: Zusatz im Zustand
 var error: String = ""
 
 # Grid als Array von Strings (eine Zeile pro Reihe); 'S' ist bereits zu '.'
@@ -98,6 +106,8 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 				"wind": d.wind = int(value)
 				"fold": d.fold_inverse = value == "inverse"
 				"bamboo": d.bamboo_max = int(value)
+				"rain": d.rain = int(value) if value != "" else 3
+				"dark": d.dark_k = int(value) if value != "" else 3
 				"note":
 					for n in value.split(","):
 						if n.strip_edges() != "":
@@ -195,8 +205,20 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 					d.has_fold = true
 				"L":
 					d.scissors.append(cell)
+				"K":
+					if d.cloud.x >= 0:
+						d.error = "Mehr als eine Wolke"
+						return d
+					d.cloud = cell
+					line[c] = "."
+				"u":
+					d.soft.append(cell)
+				"d":
+					d.start_dark.append(cell)
+					line[c] = "."
 				".", "#", "x", "P", "Q", "D", "F", "~", "i", "V", "H", \
-				"N", "a", "^", "c", "z", "p", "f", "G", "j", "h", "t", "[", "]":
+				"N", "a", "^", "c", "z", "p", "f", "G", "j", "h", "t", "[", "]", \
+				"I", "v":
 					pass
 				_:
 					d.error = "Unbekanntes Zeichen '%s' bei %d,%d" % [ch, c, r]
@@ -204,8 +226,19 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 		d._lines.append(line)
 	d.has_new = d.has_frog or d.has_brush or d.has_fold or not d.start_ships.is_empty() \
 		or not d.start_koi.is_empty() or not d.sprouts.is_empty()
+	d.has_w4 = d.rain != 0 or d.dark_k != 0
 	if d.rifts.size() != 0 and d.rifts.size() != 2:
 		d.error = "Rift braucht genau 2 Zellen"
+	elif d.rain < 0 or d.dark_k < 0:
+		d.error = "rain und dark dürfen nicht negativ sein"
+	elif d.rain > 0 and d.wet_on:
+		d.error = "rain und wet schließen sich aus"
+	elif d.cloud.x >= 0 and d.rain == 0:
+		d.error = "Wolke (K) braucht rain im Raumkopf"
+	elif d.cloud.x >= 0 and (d.cloud.x < 1 or d.cloud.x > d.cols - 2):
+		d.error = "Wolke (K) braucht links und rechts eine Zelle im Raum"
+	elif not d.start_dark.is_empty() and d.dark_k == 0:
+		d.error = "Dunkelheit (d) braucht dark im Raumkopf"
 	elif (d.scale_l.x >= 0) != (d.scale_r.x >= 0):
 		d.error = "Waage braucht beide Schalen (< und >)"
 	elif d.spawn.x < 0:

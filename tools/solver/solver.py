@@ -99,6 +99,13 @@ class Level:
     # Irgendeine Zelle der Welten 3/4 im Raum? Sonst ueberspringt is_solid
     # die neuen Abfragen (reine Beschleunigung, keine Regel).
     has_new: bool = False
+    # Welt 4 "Regen" (Lauf T1)
+    rain: int = 0                   # Header "rain: n" (0 = kein Regen)
+    dark_k: int = 0                 # Header "dark: k" (0 = keine Dunkelheit)
+    cloud: tuple = (-1, -1)         # Wolke 'K': Startzelle ihrer Mitte
+    soft: tuple = ()                # Weichpapier 'u', zeilenweise
+    start_dark: frozenset = frozenset()   # dunkle Zellen 'd'
+    has_w4: bool = False            # Regen oder Dunkelheit: Zusatz im Zustand
     _plates: dict = field(default_factory=dict)
     _alive: dict = field(default_factory=dict)   # siehe _alive_map
     error: str = ""
@@ -156,6 +163,10 @@ def parse(text: str, level_id: str) -> Level:
                 d.fold_inverse = value == "inverse"
             elif key == "bamboo":
                 d.bamboo_max = int(value)
+            elif key == "rain":
+                d.rain = int(value) if value else 3
+            elif key == "dark":
+                d.dark_k = int(value) if value else 3
             elif key == "trap":
                 # "x,y": Wurf auf die Zelle (sonst Schritt dorthin);
                 # "mx,y": ausdruecklich der Schritt dorthin (Runde 6).
@@ -178,6 +189,7 @@ def parse(text: str, level_id: str) -> Level:
         return d
     blocks, boulders, eaters = set(), set(), []
     ships, koi, sprouts, scissors = set(), [], [], []
+    soft, dark = [], set()
     for r, line in enumerate(grid_lines):
         if len(line) != d.cols:
             d.error = f"Zeile {r} hat Laenge {len(line)}, erwartet {d.cols}"
@@ -243,7 +255,18 @@ def parse(text: str, level_id: str) -> Level:
                 d.has_fold = True
             elif ch == "L":
                 scissors.append(cell)
-            elif ch not in ".#xPQDF~iVHRNa^clzpfGjmht[]<>":  # '*', 'X' oben
+            elif ch == "K":
+                if d.cloud[0] >= 0:
+                    d.error = "mehr als eine Wolke"
+                    return d
+                d.cloud = cell      # Wolke: Lage im Zustand, die Zelle ist Luft
+                chars[c] = "."
+            elif ch == "u":
+                soft.append(cell)
+            elif ch == "d":
+                dark.add(cell)      # Dunkelheit: Lage im Zustand
+                chars[c] = "."
+            elif ch not in ".#xPQDF~iVHRNa^clzpfGjmht[]<>Iv":  # '*', 'X' oben
                 d.error = f"unbekanntes Zeichen '{ch}' bei {c},{r}"
                 return d
         d.lines.append("".join(chars))
@@ -254,10 +277,23 @@ def parse(text: str, level_id: str) -> Level:
     d.start_koi = tuple(sorted(koi, key=lambda k: (k[0][1], k[0][0])))
     d.sprouts = tuple(sorted(sprouts, key=lambda p: (p[1], p[0])))
     d.scissors = tuple(scissors)
+    d.soft = tuple(soft)
+    d.start_dark = frozenset(dark)
+    d.has_w4 = bool(d.rain or d.dark_k)
     d.has_new = bool(ships or koi or sprouts or d.has_frog or d.has_brush
                      or d.has_fold)
     if len(d.rifts) not in (0, 2):
         d.error = "Rift braucht genau 2 Zellen"
+    elif d.rain < 0 or d.dark_k < 0:
+        d.error = "rain und dark duerfen nicht negativ sein"
+    elif d.rain and d.wet_on:
+        d.error = "rain und wet schliessen sich aus"
+    elif d.cloud[0] >= 0 and not d.rain:
+        d.error = "Wolke (K) braucht rain im Raumkopf"
+    elif d.cloud[0] >= 0 and not (1 <= d.cloud[0] <= d.cols - 2):
+        d.error = "Wolke (K) braucht links und rechts eine Zelle im Raum"
+    elif dark and not d.dark_k:
+        d.error = "Dunkelheit (d) braucht dark im Raumkopf"
     elif (d.scale_l is None) != (d.scale_r is None):
         d.error = "Waage braucht beide Schalen (< und >)"
     elif d.spawn[0] < 0:
@@ -273,18 +309,37 @@ def initial_state(d: Level):
     return (d.spawn, frozenset(), frozenset(), frozenset(), d.start_blocks,
             d.start_boulders, frozenset(), d.start_eaters, 0, 0, False, False,
             False, d.start_ships, d.start_koi, frozenset(), frozenset(),
-            frozenset())
+            frozenset(), _rn_start(d))
+
+
+def _rn_start(d: Level):
+    """Zusatz im Zustand fuer Welt 4 (Lauf T1): (Inkys Regenzaehler, Spalte der
+    Wolkenmitte, dunkle Zellen, Aktionen seit dem letzten Schritt der
+    Dunkelheit). None in Raeumen ohne `rain` und ohne `dark`: Ihr Zustand und
+    ihr Schluessel bleiben, wie sie waren. -1 / -99 / -1 heisst: gibt es hier
+    nicht."""
+    if not d.has_w4:
+        return None
+    return (d.rain if d.rain else -1,
+            d.cloud[0] if d.cloud[0] >= 0 else -99,
+            d.start_dark, 0 if d.dark_k else -1)
 
 
 def key_of(state):
     (player, statues, wet, filled, blocks, boulders, used, eaters, tick,
-     spent, dead, won, drop, ships, koi, bamboo, strokes, awake) = state
+     spent, dead, won, drop, ships, koi, bamboo, strokes, awake, rn) = state
     if not (ships or koi or bamboo or strokes or awake):
         # Raum ohne Schiff, Koi, Bambus, Strich: der alte, kuerzere Schluessel
+        if rn is None:
+            return (player, statues, wet, filled, blocks, boulders, used,
+                    eaters, tick % 2, spent, drop)
         return (player, statues, wet, filled, blocks, boulders, used, eaters,
-                tick % 2, spent, drop)
+                tick % 2, spent, drop, rn)
+    if rn is None:
+        return (player, statues, wet, filled, blocks, boulders, used, eaters,
+                tick % 2, spent, drop, ships, koi, bamboo, strokes, awake)
     return (player, statues, wet, filled, blocks, boulders, used, eaters,
-            tick % 2, spent, drop, ships, koi, bamboo, strokes, awake)
+            tick % 2, spent, drop, ships, koi, bamboo, strokes, awake, rn)
 
 
 def is_exit_char(ch):
@@ -320,12 +375,19 @@ class W:
 
     __slots__ = ("player", "statues", "wet", "filled", "blocks", "boulders",
                  "used", "eaters", "tick", "spent", "dead", "won", "drop",
-                 "ships", "koi", "bamboo", "strokes", "awake", "tops")
+                 "ships", "koi", "bamboo", "strokes", "awake", "tops",
+                 "rn", "rain_inky", "cloud_x", "dark", "dark_t")
 
     def __init__(self, state):
         (self.player, statues, wet, filled, blocks, boulders, used, eaters,
          self.tick, self.spent, self.dead, self.won, self.drop,
-         ships, koi, bamboo, strokes, awake) = state
+         ships, koi, bamboo, strokes, awake, rn) = state
+        self.rn = rn is not None
+        if rn is None:
+            self.rain_inky, self.cloud_x, self.dark, self.dark_t = -1, -99, _NONE, -1
+        else:
+            self.rain_inky, self.cloud_x, dark, self.dark_t = rn
+            self.dark = set(dark)
         self.awake = set(awake) if awake else set()
         self.tops = None    # nur waehrend einer Aktion (_bamboo_tops)
         self.ships = set(ships) if ships else set()
@@ -351,7 +413,9 @@ class W:
                 if self.koi else (),
                 frozenset(self.bamboo.items()) if self.bamboo else _NONE,
                 frozenset(self.strokes.items()) if self.strokes else _NONE,
-                frozenset(self.awake) if self.awake else _NONE)
+                frozenset(self.awake) if self.awake else _NONE,
+                (self.rain_inky, self.cloud_x, frozenset(self.dark),
+                 self.dark_t) if self.rn else None)
 
     def collect_drop(self, d):
         """Tintentropfen '*': eingesammelt beim Betreten oder Hindurchfallen."""
@@ -462,6 +526,10 @@ def is_solid(d: Level, w: W, cell):
     ch = d.at(cell)
     if ch in "#h":
         return True
+    if w.dark and cell in w.dark:
+        return True  # Dunkelheit: nicht betretbar
+    if ch == "u":
+        return (cell, "ug") not in w.used  # Weichpapier: fest, bis es reisst
     if cell in w.statues or cell in w.blocks or cell in w.boulders:
         return True
     if cell in w.wet:
@@ -813,8 +881,31 @@ def drop_object(d: Level, w: W, cell, kind, wet_timer=0, throw_probe=False,
 # ---------------------------------------------------------------- Pipeline
 
 def end_of_action(d: Level, w: W):
-    """Alles, was nach der eigentlichen Player-Aktion passiert."""
+    """Alles, was nach der eigentlichen Player-Aktion passiert.
+    Welt 4 (Lauf T1): Nach dem Takt wird der Regen abgeglichen und die Wolke
+    zieht; Regen zaehlt und Dunkelheit kommen NACH der Schwerkraft, damit
+    zaehlt, wo Inky und die Echos die Aktion BEENDEN. Wer im Ausgang steht,
+    hat gewonnen, bevor Regen und Dunkelheit zaehlen."""
     w.tick += 1
+    if d.has_w4:
+        _rain_sync(d, w)
+        _cloud_step(d, w)
+    _pipeline(d, w)
+    if w.dead:
+        return
+    if at_exit(d, w.player):
+        w.won = True
+        return
+    if d.has_w4:
+        _rain_end(d, w)
+        if w.dead:
+            return
+        _dark_step(d, w)
+        if not w.dead and at_exit(d, w.player):
+            w.won = True
+
+
+def _pipeline(d: Level, w: W):
     if not d.has_new:
         # Raum ohne Zellen der Welten 3/4: die Pipeline wie bisher.
         _dry_step(d, w)
@@ -830,8 +921,6 @@ def end_of_action(d: Level, w: W):
             return
         _lamp_step(d, w)
         _note_step(d, w)
-        if not w.dead and at_exit(d, w.player):
-            w.won = True
         return
     left = _bamboo_left(d, w)
     _dry_step(d, w)
@@ -861,13 +950,179 @@ def end_of_action(d: Level, w: W):
     _strokes_update(d, w)   # unter der Laterne ist der Strich sofort da
     _note_step(d, w)
     _bamboo_wake(d, w, left | _bamboo_left(d, w))
-    if not w.dead and at_exit(d, w.player):
-        w.won = True
+
+
+# ---------------------------------------------------------------- Welt 4
+
+def in_rain(d: Level, w: W, cell):
+    """Liegt die Zelle im Regen? Ohne Wolke: wenn in ihrer Spalte bis zur
+    Raumdecke nichts Festes ueber ihr ist. Mit Wolke: nur in den drei Spalten
+    unter der Wolke, und nichts Festes zwischen Wolke und Zelle. Dach ist
+    alles Feste (is_solid): Wand, Block, Brocken, fester Faltboden,
+    geschlossene Tuer, Schiff, heiles Seidenpapier, Weichpapier, ein Echo
+    (nass oder trocken), Dunkelheit. Inky ist kein Dach."""
+    if not d.rain:
+        return False
+    x, y = cell
+    top = 0
+    if d.cloud[0] >= 0:
+        if abs(x - w.cloud_x) > 1 or y <= d.cloud[1]:
+            return False
+        top = d.cloud[1] + 1
+    for r in range(top, y):
+        if is_solid(d, w, (x, r)):
+            return False
+    return True
+
+
+def _rain_sync(d: Level, w: W):
+    """Regen-Abgleich: Ein Echo im Regen ist nass (schiebbar, kein Tritt,
+    drueckt keine Platte) mit Zaehler n; ein Echo unter einem Dach oder auf
+    einem Loeschblatt 'v' ist trocken und fest, der Zaehler ist weg. Alle
+    Echos werden am selben Stand gemessen. True, wenn sich etwas aendert."""
+    if not d.rain:
+        return False
+    to_wet = [c for c in w.statues if d.at(c) != "v" and in_rain(d, w, c)]
+    to_dry = [c for c in w.wet if d.at(c) == "v" or not in_rain(d, w, c)]
+    for c in to_wet:
+        w.statues.discard(c)
+        w.wet[c] = d.rain
+    for c in to_dry:
+        del w.wet[c]
+        w.statues.add(c)
+    return bool(to_wet or to_dry)
+
+
+def _rain_settle(d: Level, w: W):
+    """Abgleich und Schwerkraft im Wechsel, hoechstens dreimal (eine Tuer
+    ueber ihrer eigenen Platte koennte sonst endlos pendeln)."""
+    for _ in range(3):
+        if not _rain_sync(d, w):
+            return
+        settle(d, w)
+        if w.dead:
+            return
+
+
+def _cloud_step(d: Level, w: W):
+    """Die Wolke zieht eine Zelle in Richtung von Inkys Spalte, gemessen an
+    ihrer Mitte. Die Zelle, die sie neu bedecken wuerde, muss im Raum liegen,
+    darf nicht fest und kein Wolken-Stopper 'I' sein."""
+    if d.cloud[0] < 0:
+        return
+    dx = (w.player[0] > w.cloud_x) - (w.player[0] < w.cloud_x)
+    if dx == 0:
+        return
+    cell = (w.cloud_x + 2 * dx, d.cloud[1])
+    if not d.in_bounds(cell) or d.at(cell) == "I" or is_solid(d, w, cell):
+        return
+    w.cloud_x += dx
+    _rain_sync(d, w)
+
+
+def _rain_end(d: Level, w: W):
+    """Regen zaehlt, nach der Schwerkraft: erst jedes nasse Echo minus eins,
+    dann Inky (ein Echo, das gerade auf null faellt, ist in dieser Aktion noch
+    Dach). Dann verlaufen die Echos mit Zaehler null: Die Tinte ist sofort
+    wieder bei Inky. Was darauf stand, faellt."""
+    if not d.rain:
+        return
+    _rain_settle(d, w)
+    if w.dead:
+        return
+    for c in w.wet:
+        w.wet[c] -= 1
+    if in_rain(d, w, w.player):
+        w.rain_inky -= 1
+        if w.rain_inky <= 0:
+            w.dead = True
+            return
+    else:
+        w.rain_inky = d.rain
+    gone = [c for c in w.wet if w.wet[c] <= 0]
+    if not gone:
+        return
+    for c in gone:
+        del w.wet[c]
+        w.spent -= 1
+    settle(d, w)
+    if w.dead:
+        return
+    _rain_settle(d, w)
+
+
+def _dark_step(d: Level, w: W):
+    """Dunkelheit: Alle k Aktionen nimmt sie jede Zelle neben einer dunklen
+    (waagerecht, senkrecht), die keine Wand ist. Steht dort ein Echo, frisst
+    sie das Echo und nimmt die Zelle in diesem Schritt nicht: Die Tinte ist
+    fuer den Raum verloren. Block, Brocken, Schiff und Koi in einer
+    geschluckten Zelle sind weg, Inky zerfliesst."""
+    if not d.dark_k:
+        return
+    w.dark_t += 1
+    if w.dark_t < d.dark_k:
+        return
+    w.dark_t = 0
+    targets = set()
+    for (x, y) in w.dark:
+        for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if d.in_bounds(n) and n not in w.dark and d.at(n) not in "#h":
+                targets.add(n)
+    if not targets:
+        return
+    for n in sorted(targets, key=lambda p: (p[1], p[0])):
+        kind = _obj_at(w, n)
+        if kind in ("s", "w"):
+            _remove_obj(w, n)   # das Echo haelt sie einen Schritt auf
+            continue
+        if kind is not None:
+            _remove_obj(w, n)
+        w.ships.discard(n)
+        if w.koi:
+            w.koi = [k for k in w.koi if k[0] != n]
+        w.dark.add(n)
+        if w.player == n:
+            w.dead = True
+    if w.dead:
+        return
+    if d.has_brush:
+        _strokes_update(d, w)
+    settle(d, w)
+    if w.dead:
+        return
+    _rain_settle(d, w)
+
+
+def _soft_step(d: Level, w: W):
+    """Weichpapier 'u': fest, bis es reisst. Es reisst, wenn die Last es
+    verlaesst (es hat einmal getragen), und sofort unter zwei Lasten
+    uebereinander oder unter einem Block oder Brocken. True, wenn eines
+    reisst."""
+    torn = False
+    for cell in d.soft:
+        if (cell, "ug") in w.used:
+            continue
+        a = (cell[0], cell[1] - 1)
+        kind = _obj_at(w, a)
+        if kind is not None or w.player == a:
+            a2 = (a[0], a[1] - 1)
+            if kind in ("b", "o") or _obj_at(w, a2) is not None \
+                    or w.player == a2:
+                w.used.discard((cell, "ua"))
+                w.used.add((cell, "ug"))
+                torn = True
+            else:
+                w.used.add((cell, "ua"))
+        elif (cell, "ua") in w.used:
+            w.used.discard((cell, "ua"))
+            w.used.add((cell, "ug"))
+            torn = True
+    return torn
 
 
 def _dry_step(d: Level, w: W):
-    if d.wet_forever:
-        return  # Abschlusslevel Welt 3: nur die Lampe trocknet
+    if d.wet_forever or d.rain:
+        return  # nur die Lampe trocknet; im Regen zaehlt _rain_end
     for cell in list(w.wet.keys()):
         w.wet[cell] -= 1
         if w.wet[cell] <= 0:
@@ -1253,6 +1508,8 @@ def settle(d: Level, w: W):
         guard += 1
         # Ein Strich ohne Pinsel-Echo verschwindet: was darauf stand, faellt.
         changed = d.has_brush and _strokes_update(d, w)
+        if d.soft and _soft_step(d, w):
+            changed = True
         objs = []
         for cell in w.statues:
             objs.append((cell, "s"))
@@ -1668,8 +1925,8 @@ def can_suck(d: Level, state, t):
         return False
     if t not in w.statues and t not in w.wet:
         return False
-    if d.at(t) == "t":
-        return False  # Klebestreifen: festgeklebt
+    if d.at(t) in "tv":
+        return False  # Klebestreifen: festgeklebt; Loeschblatt: gebunden
     if manhattan(w.player, t) > d.radius:
         return False
     return line_of_sight(d, w, w.player, t)

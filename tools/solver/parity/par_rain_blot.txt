@@ -1,0 +1,7 @@
+# name: T1 Regen: Loeschblatt
+# par: 0
+# ink: 3
+# rain: 2
+###....###
+#S.v.v..E#
+##########

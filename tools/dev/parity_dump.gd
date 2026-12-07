@@ -79,6 +79,15 @@ const LEVELS := [
 	"res://../tools/solver/parity/par_los_corner.txt",
 	"res://../tools/solver/parity/par_frog_impact.txt",
 	"res://../tools/solver/parity/par_frog_corner.txt",
+	"res://../tools/solver/parity/par_rain_roofs.txt",
+	"res://../tools/solver/parity/par_rain_objects.txt",
+	"res://../tools/solver/parity/par_rain_ship.txt",
+	"res://../tools/solver/parity/par_rain_soft.txt",
+	"res://../tools/solver/parity/par_rain_blot.txt",
+	"res://../tools/solver/parity/par_cloud.txt",
+	"res://../tools/solver/parity/par_cloud_wall.txt",
+	"res://../tools/solver/parity/par_dark_echo.txt",
+	"res://../tools/solver/parity/par_dark_rain.txt",
 ]
 const STEPS := 80
 ## Räume mit vollständigem Zustandsraum-Vergleich (Spur "<raum>#voll").
@@ -123,6 +132,16 @@ const FULL := [
 	"par_los_corner",
 	"par_frog_impact",
 	"par_frog_corner",
+	# Lauf T1: Welt 4 (Regen)
+	"par_rain_roofs",
+	"par_rain_objects",
+	"par_rain_ship",
+	"par_rain_soft",
+	"par_rain_blot",
+	"par_cloud",
+	"par_cloud_wall",
+	"par_dark_echo",
+	"par_dark_rain",
 ]
 ## Höchstzahl ausgewerteter Zustände je Raum (Breitensuche, feste Reihenfolge).
 const FULL_CAP := 6000

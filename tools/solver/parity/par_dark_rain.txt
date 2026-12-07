@@ -1,0 +1,10 @@
+# name: T1 Dunkelheit, Regen, Weichpapier
+# par: 0
+# ink: 2
+# rain: 3
+# dark: 3
+###...####
+#S.....d##
+###u######
+###E######
+##########

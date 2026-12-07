@@ -1823,7 +1823,7 @@ head("Bambus Y")
 def up(d):
     """Startzustand mit wachem Bambus (fuer die Wachstumsregeln)."""
     st = solver.start_state(d)
-    return st[:AWAKE] + (frozenset(d.sprouts),)
+    return st[:AWAKE] + (frozenset(d.sprouts),) + st[AWAKE + 1:]
 
 
 def runw(d, actions):
@@ -2090,7 +2090,7 @@ tipn = lvl(STAND, extra="# bamboo: 1\n")
 check("0.6: einmal wach, immer wach", awake(run(tipn, [R, R, L, L, R, L])) == {(4, 5)})
 s = run(near2, [R])
 check("0.6: wach und schlafend sind verschiedene Zustaende (Schluessel)",
-      solver.key_of(s) != solver.key_of(s[:AWAKE] + (frozenset(),)))
+      solver.key_of(s) != solver.key_of(s[:AWAKE] + (frozenset(),) + s[AWAKE + 1:]))
 
 # ---------------------------------------------------------------------
 head("Lauf D, Teil 1: Ecken und Frosch")
@@ -2304,6 +2304,302 @@ check("R3: ein Wurf durch den offenen Faltboden in den Radiergummi ist erlaubt",
 check("die Loesungssuche liefert auch hier nie einen toten Zustand",
       all(not n[DEAD] for d in (f, sh, fr, br, ko, wide)
           for _a, n in solver.successors(d, solver.start_state(d))))
+
+# ====================================================================== W4 Regen
+RN = 18
+
+
+def wet(s):
+    return dict(s[WET])
+
+
+def rain(d, s, cell):
+    return solver.in_rain(d, solver.W(s), cell)
+
+
+RAIN3 = "# rain: 3\n"
+head("Lauf T1: Regen")
+ra = lvl("""
+###....#
+#......#
+#S....E#
+########
+""", extra=RAIN3)
+s0 = solver.start_state(ra)
+check("T1 Regen: unter der Wand ist es trocken, unter offenem Himmel regnet es",
+      not rain(ra, s0, (1, 2)) and not rain(ra, s0, (2, 2)) and rain(ra, s0, (3, 2))
+      and rain(ra, s0, (3, 0)))
+check("T1 Regen: ohne `rain` regnet es nie und der Zustand hat keinen Zusatz",
+      solver.start_state(fc3)[RN] is None and s0[RN] == (3, -99, frozenset(), -1))
+s = run(ra, [T(4, 2)])
+check("T1 Regen: ein Echo im Regen ist nass, nach dem Wurf steht sein Zaehler auf n-1",
+      s is not None and wet(s) == {(4, 2): 2} and not s[STATUES] and s[SPENT] == 1)
+s = run(ra, [T(4, 2), R])
+check("T1 Regen: jede Aktion, die es im Regen beendet, kostet eins", wet(s) == {(4, 2): 1})
+s = run(ra, [T(4, 2), R, L])
+check("T1 Regen: bei null verlaeuft es, die Tinte ist sofort wieder bei Inky",
+      s is not None and not wet(s) and not s[STATUES] and s[SPENT] == 0 and alive(s))
+s = run(ra, [T(2, 2)])
+check("T1 Regen: ein Echo unter einem Dach ist sofort trocken und fest, ohne Zaehler",
+      s is not None and s[STATUES] == frozenset({(2, 2)}) and not wet(s))
+check("T1 Regen: es bleibt dort beliebig lange",
+      run(ra, [T(2, 2), T(2, 1), S(2, 1), T(2, 1), S(2, 1)])[STATUES] == frozenset({(2, 2)}))
+check("T1 Regen: auf ein nasses Echo steigt man nicht, man schiebt es",
+      wet(run(ra, [R, T(3, 2), R])) == {(4, 2): 1})
+s = run(ra, [R, R])
+check("T1 Inky: eine Aktion im Regen kostet eins", at(s, (3, 2)) and s[RN][0] == 2)
+check("T1 Inky: zwei Aktionen im Regen ueberlebt er", alive(run(ra, [R, R, R])) and run(ra, [R, R, R])[RN][0] == 1)
+check("T1 Inky: die dritte Aktion im Regen laesst ihn zerfliessen", dead(run(ra, [R, R, R, R])))
+check("T1 Inky: unter einem Dach steht der Zaehler sofort wieder auf n",
+      run(ra, [R, R, R, L, L]) is None and run(ra, [R, R, L])[RN][0] == 3
+      and run(ra, [R, R, L, R])[RN][0] == 2)
+check("T1 Inky: auch ein Wurf im Regen zaehlt als Aktion",
+      run(ra, [R, R, T(5, 2)])[RN][0] == 1 and dead(run(ra, [R, R, T(5, 2), S(5, 2)])))
+rb = lvl("""
+###...##
+#.....##
+#S...E##
+########
+""", extra=RAIN3)
+check("T1 Inky: wer mit der dritten Aktion im Ausgang steht, hat gewonnen (Sieg vor dem Regen)",
+      won(run(rb, [R, R, R, R])))
+rc = lvl("""
+#..#####
+#......#
+#S....E#
+########
+""", extra=RAIN3)
+s = run(rc, [T(2, 2), R])
+check("T1 Regen: ein Echo, das im selben Zug unter ein Dach geschoben wird, verliert nichts und ist trocken",
+      s is not None and s[STATUES] == frozenset({(3, 2)}) and not wet(s) and s[SPENT] == 1)
+s = run(ra, [T(3, 2), T(3, 1)])
+check("T1 Dach: ein Echo ist Dach ueber einem Echo: das untere ist sofort trocken",
+      s is not None and s[STATUES] == frozenset({(3, 2)}) and wet(s) == {(3, 1): 2})
+s = run(ra, [T(3, 2), T(3, 1), R, L])
+check("T1 Dach: verlaeuft das obere, ist das untere wieder nass mit Zaehler n",
+      s is not None and wet(s) == {(3, 2): 3} and not s[STATUES] and s[SPENT] == 1)
+rd = lvl("""
+#......#
+#SB....#
+###....#
+#.....E#
+########
+""", extra=RAIN3)
+s = run(rd, [T(3, 0)])
+check("T1 Dach: Vorlauf, das Echo liegt nass im Regen", wet(s) == {(3, 3): 2})
+s = run(rd, [T(3, 0), R])
+check("T1 Dach: ein Block ist Dach: faellt er auf das Echo, ist es trocken",
+      s is not None and s[BLOCKS] == frozenset({(3, 2)}) and s[STATUES] == frozenset({(3, 3)}))
+check("T1 Dach: Inky ist kein Dach", wet(run(ra, [R, T(3, 2), T(3, 1)])) == {(3, 1): 2})
+rf = lvl("""
+####.###
+#...U..#
+#SP...E#
+########
+""", extra=RAIN3)
+check("T1 Dach: der offene Faltboden ist kein Dach", wet(run(rf, [T(4, 2)])) == {(4, 2): 2})
+s = run(rf, [T(4, 2), R])
+check("T1 Dach: der feste Faltboden ist ein Dach auf Zeit: das Echo darunter ist trocken",
+      s is not None and s[STATUES] == frozenset({(4, 2)}) and not wet(s))
+check("T1 Dach: geht der Faltboden wieder auf, ist das Echo nass mit Zaehler n (und zaehlt gleich eins)",
+      wet(run(rf, [T(4, 2), R, L])) == {(4, 2): 2})
+rs = lvl("""
+#......#
+#S.b~.E#
+##....##
+########
+""", extra=RAIN3)
+s0 = solver.start_state(rs)
+check("T1 Dach: das Schiff ist ein Dach, offenes Wasser nicht",
+      not rain(rs, s0, (3, 2)) and rain(rs, s0, (4, 2)))
+rp = lvl("""
+#......#
+#S.....#
+##pD..E#
+##...P##
+########
+""", extra=RAIN3)
+s0 = solver.start_state(rp)
+check("T1 Dach: heiles Seidenpapier und die geschlossene Tuer sind Daecher",
+      not rain(rp, s0, (2, 3)) and not rain(rp, s0, (3, 3)) and rain(rp, s0, (4, 3)))
+
+head("Lauf T1: Weichpapier")
+so = lvl("""
+########
+#......#
+#S....E#
+##uu####
+##..####
+########
+""")
+s0 = solver.start_state(so)
+check("T1 Weichpapier: fest, bevor zum ersten Mal etwas darauf stand", solid(so, s0, (2, 3)))
+s = run(so, [R])
+check("T1 Weichpapier: fest, solange Inky darauf steht", at(s, (2, 2)) and solid(so, s, (2, 3)))
+s = run(so, [R, R])
+check("T1 Weichpapier: verlaesst Inky es, reisst es und ist Luft",
+      at(s, (3, 2)) and not solid(so, s, (2, 3)) and solid(so, s, (3, 3)))
+check("T1 Weichpapier: wer zurueckgeht, faellt durch das Loch", at(run(so, [R, R, L]), (2, 4)))
+s = run(so, [T(2, 2)])
+check("T1 Weichpapier: ein Echo traegt es", s[STATUES] == frozenset({(2, 2)}) and solid(so, s, (2, 3)))
+s = run(so, [T(2, 2), S(2, 2)])
+check("T1 Weichpapier: wird das Echo zurueckgeholt, reisst es", not solid(so, s, (2, 3)))
+s = run(so, [T(2, 2), T(2, 1)])
+check("T1 Weichpapier: unter zwei Echos uebereinander reisst es sofort, beide fallen",
+      s is not None and s[STATUES] == frozenset({(2, 4), (2, 3)}) and not solid(so, s, (2, 3)))
+s = run(so, [T(2, 2), R])
+check("T1 Weichpapier: unter Inky auf einem Echo reisst es sofort, beide fallen",
+      at(s, (2, 3)) and s[STATUES] == frozenset({(2, 4)}))
+sb = lvl("""
+########
+#SB...E#
+###u####
+###.####
+########
+""")
+s = run(sb, [R])
+check("T1 Weichpapier: unter einem Block reisst es sofort",
+      at(s, (2, 1)) and s[BLOCKS] == frozenset({(3, 3)}) and not solid(sb, s, (3, 2)))
+sr = lvl("""
+###..###
+#S....E#
+###u####
+###.####
+########
+""", extra=RAIN3)
+s0 = solver.start_state(sr)
+check("T1 Weichpapier: es ist ein Dach", not rain(sr, s0, (3, 3)))
+s = run(sr, [T(3, 1), R])
+check("T1 Weichpapier unter einem nassen Echo: es traegt", wet(s) == {(3, 1): 1} and solid(sr, s, (3, 2)))
+s = run(sr, [T(3, 1), R, L])
+check("T1 Weichpapier unter einem verlaufenden Echo: verlaeuft das Echo, reisst es",
+      s is not None and not wet(s) and s[SPENT] == 0 and not solid(sr, s, (3, 2)))
+
+head("Lauf T1: Loeschblatt")
+bl = lvl("""
+###..###
+#S.v..E#
+########
+""", extra=RAIN3)
+s = run(bl, [T(3, 1)])
+check("T1 Loeschblatt: ein Echo, das dort zur Ruhe kommt, ist im Regen sofort trocken",
+      s is not None and s[STATUES] == frozenset({(3, 1)}) and not wet(s))
+s = run(bl, [T(3, 1), R, L, R, L, R])
+check("T1 Loeschblatt: es verlaeuft nie", s[STATUES] == frozenset({(3, 1)}) and s[SPENT] == 1)
+check("T1 Loeschblatt: es laesst sich nie mehr zurueckholen",
+      not solver.can_suck(bl, run(bl, [T(3, 1)]), (3, 1)) and run(bl, [T(3, 1), S(3, 1)]) is None)
+check("T1 Loeschblatt: daneben verlaeuft ein Echo wie sonst",
+      wet(run(bl, [T(4, 1)])) == {(4, 1): 2})
+check("T1 Loeschblatt: Inky geht darueber wie ueber Luft ueber Boden", at(run(bl, [R, R]), (3, 1)))
+check("T1 Loeschblatt: das gebundene Echo ist fest und nicht schiebbar (hier versperrt es den Gang)",
+      solid(bl, run(bl, [T(3, 1), R]), (3, 1)) and run(bl, [T(3, 1), R, R]) is None)
+
+head("Lauf T1: Wolke")
+cl = lvl("""
+#...K....#
+#........#
+#....S..E#
+##########
+""", extra=RAIN3)
+s0 = solver.start_state(cl)
+check("T1 Wolke: es regnet nur in den drei Spalten unter ihr",
+      s0[RN][1] == 4 and rain(cl, s0, (3, 2)) and rain(cl, s0, (5, 2))
+      and not rain(cl, s0, (2, 2)) and not rain(cl, s0, (6, 2)))
+check("T1 Wolke: in ihrer Reihe und darueber regnet es nicht", not rain(cl, s0, (4, 0)))
+s = run(cl, [T(3, 2)])
+check("T1 Wolke: nach jeder Aktion zieht sie eine Zelle in Richtung von Inkys Spalte",
+      s is not None and s[RN][1] == 5)
+check("T1 Wolke: was sie zuruecklaesst, trocknet sofort",
+      s[STATUES] == frozenset({(3, 2)}) and not wet(s) and s[RN][0] == 2)
+s = run(cl, [T(3, 2), T(7, 2)])
+check("T1 Wolke: steht sie ueber Inky, bleibt sie stehen; ein Echo neben ihr bleibt trocken",
+      s[RN][1] == 5 and s[STATUES] == frozenset({(3, 2), (7, 2)}) and s[RN][0] == 1)
+check("T1 Wolke: sie folgt Schritt fuer Schritt, Inky entkommt ihr im Gehen nicht",
+      run(cl, [R, R])[RN][:2] == (1, 6) and rain(cl, run(cl, [R, R]), (7, 2))
+      and dead(run(cl, [R, R, T(4, 2)])))
+cs = lvl("""
+#...K..I.#
+#........#
+#....S..E#
+##########
+""", extra=RAIN3)
+s = run(cs, [R, R])
+check("T1 Wolke: ein Wolken-Stopper haelt sie auf, dahinter ist Inky trocken",
+      at(s, (7, 2)) and s[RN][1] == 5 and s[RN][0] == 3)
+cw = lvl("""
+#...K.#..#
+#........#
+#....S..E#
+##########
+""", extra=RAIN3)
+s = run(cw, [R, R])
+check("T1 Wolke und Wand: eine feste Zelle in ihrer Reihe haelt sie auf",
+      at(s, (7, 2)) and s[RN][1] == 4 and s[RN][0] == 3)
+ce = lvl("""
+#.K......#
+#........#
+#S......E#
+##########
+""", extra=RAIN3)
+s = run(ce, [T(4, 2)])
+check("T1 Wolke und Wand: am Raumrand bleibt sie stehen (drei Zellen breit)",
+      s is not None and s[RN][1] == 2 and s[STATUES] == frozenset({(4, 2)}))
+check("T1 Wolke: ohne `rain` im Raumkopf ist der Raum ungueltig",
+      solver.parse("# par: 0\n# ink: 1\n#.K.#\n#S.E#\n#####\n", "t").error != "")
+
+head("Lauf T1: Dunkelheit")
+dk = lvl("""
+##########
+#S.....d.#
+########E#
+##########
+""", extra="# dark: 2\n")
+s0 = solver.start_state(dk)
+check("T1 Dunkelheit: Startzustand", s0[RN] == (-1, -99, frozenset({(7, 1)}), 0))
+s = run(dk, [R])
+check("T1 Dunkelheit: vor dem k-ten Zug breitet sie sich nicht aus",
+      s[RN][2] == frozenset({(7, 1)}) and s[RN][3] == 1)
+s = run(dk, [R, L])
+check("T1 Dunkelheit: alle k Aktionen nimmt sie jede Nachbarzelle, die keine Wand ist",
+      s[RN][2] == frozenset({(6, 1), (7, 1), (8, 1)}) and s[RN][3] == 0)
+check("T1 Dunkelheit: dunkle Zellen sind nicht betretbar",
+      run(dk, [R, R, L, R, R, R]) is None and at(run(dk, [R, R, L, R, R]), (4, 1))
+      and solid(dk, run(dk, [R, R, L, R, R]), (5, 1)))
+check("T1 Dunkelheit: wird Inkys Zelle dunkel, zerfliesst er",
+      dead(run(dk, [R, R, R, R])))
+d1 = lvl("""
+##########
+#S.....d.#
+########E#
+##########
+""", extra="# dark: 1\n")
+s = run(d1, [T(4, 1), R, L])
+check("T1 Dunkelheit und Echo: sie frisst das Echo und nimmt die Zelle in diesem Schritt nicht",
+      s is not None and not s[STATUES] and (4, 1) not in s[RN][2] and (5, 1) in s[RN][2])
+check("T1 Dunkelheit und Echo: die Tinte ist fuer den Raum verloren", s[SPENT] == 1)
+check("T1 Dunkelheit und Echo: im naechsten Schritt nimmt sie die Zelle",
+      (4, 1) in run(d1, [T(4, 1), R, L, R])[RN][2])
+db = lvl("""
+##########
+#S...B.d.#
+########E#
+##########
+""", extra="# dark: 1\n")
+s = run(db, [L])
+s = run(db, [T(2, 1), S(2, 1)])
+check("T1 Dunkelheit: ein Block in einer geschluckten Zelle ist weg",
+      s is not None and not s[BLOCKS] and (5, 1) in s[RN][2])
+check("T1 Dunkelheit: ohne `dark` im Raumkopf ist eine dunkle Zelle ungueltig",
+      solver.parse("# par: 0\n# ink: 1\n#####\n#SdE#\n#####\n", "t").error != "")
+dr = lvl("""
+###....#
+#d.....#
+#S....E#
+########
+""", extra=RAIN3 + "# dark: 9\n")
+s0 = solver.start_state(dr)
+check("T1 Dunkelheit: sie ist fest, also auch ein Dach",
+      solid(dr, s0, (1, 1)) and s0[RN] == (3, -99, frozenset({(1, 1)}), 0))
 
 if "--export" in sys.argv:
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "parity", "new_rule_cases.txt")
