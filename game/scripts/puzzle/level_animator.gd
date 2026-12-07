@@ -255,6 +255,8 @@ func play(events: Array) -> Dictionary:
 				won = e
 			"obj_gone":
 				_snipped(e["at"])
+			"washed", "cloud_held":
+				RainArt.event(scene, e)   # Welt 4: Echo verläuft, Wolke ruckt an
 			_:
 				pass  # obj_fall/eaten/... deckt der Objekt-Resync ab
 		if my_run != run_id:
@@ -462,6 +464,8 @@ func _settle_carry() -> void:
 ## kein Wurf sind (geschobener Block, nasses Echo, etwas, das hinabfällt).
 func _prepare(events: Array) -> void:
 	var room := scene.current_room()
+	if scene.data.has_w4:
+		RainArt.prepare(room, events)
 	_ride_ship = null
 	_ride_cargo = []
 	_last_koi = -1
@@ -1118,7 +1122,9 @@ class ShotFx:
 ## haben die Arten, die im Spiel vorkommen: Pfütze, Radiergummi, Dornen,
 ## Presse, Abgrund und Auflösen. Alles andere zeigt die allgemeine.
 ## Lauf A, A3: dazu "light", die Schere (Lichtfalle 'L').
-const DEATH_OWN := ["puddle", "eraser", "spikes", "press", "abyss", "dissolve", "light"]
+## Lauf T1, T1.2: "rain" (Inkys Zähler ist abgelaufen) und "dark" (die
+## Dunkelheit nimmt seine Zelle), beide als Platzhalter.
+const DEATH_OWN := ["puddle", "eraser", "spikes", "press", "abyss", "dissolve", "light", "rain", "dark"]
 
 func _death(cause: String = "") -> void:
 	var my_run := run_id
@@ -1196,11 +1202,30 @@ func _death(cause: String = "") -> void:
 				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			tw.parallel().tween_property(node, "position:y", node.position.y + cs * 0.36, 0.22)
 			tw.parallel().tween_property(spr, "modulate:a", 0.0, 0.22)
+		"rain":
+			# Im Regen zerflossen: Inky sackt zusammen, läuft breit und blass
+			# aus; an seiner Stelle verläuft die Tinte (`echo_verlaeuft`).
+			RainArt.melt_fx(scene.current_room(),
+				node.position + sunk - scene.current_room().position, int(sx))
+			tw.tween_property(spr, "scale", Vector2(absf(base.x) * 1.35 * sx, absf(base.y) * 0.3), 0.22) \
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.parallel().tween_property(node, "position:y", node.position.y + cs * 0.28, 0.22)
+			tw.parallel().tween_property(spr, "modulate:a", 0.0, 0.2)
+			tw.tween_interval(0.3)
+		"dark":
+			# Von der Dunkelheit genommen: Inky wird schwarz und verschwindet
+			# in ihr, die Zelle ist schon dunkel.
+			tw.tween_property(spr, "modulate", Color(0.05, 0.04, 0.06, spr.modulate.a), 0.1)
+			tw.tween_property(spr, "scale", Vector2(absf(base.x) * 0.7 * sx, absf(base.y) * 0.7), 0.26) \
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.parallel().tween_property(spr, "modulate:a", 0.0, 0.26)
+			tw.tween_interval(0.12)
 		_:
 			scene.play_anim("death")
 			tw.tween_property(spr, "modulate", Color(1, 0.3, 0.3, 0.6), 0.25)
 	last_death = cause
-	scene.fx.death(look, node.position + sunk)
+	if look != "rain" and look != "dark":   # zerfließen spritzt nicht
+		scene.fx.death(look, node.position + sunk)
 	await tw.finished
 	if my_run != run_id:
 		return
