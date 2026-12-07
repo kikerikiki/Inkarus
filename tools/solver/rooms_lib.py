@@ -21,6 +21,10 @@ MECHANIC_OF = {
     "U": "faltboden", "W": "faltboden", "b": "schiff", "(": "frosch",
     ")": "frosch", "e": "pinsel", "w": "pinsel", "n": "pinsel_hoch",
     "C": "koi", "Y": "bambus",
+    # Welt 4 (Regen), Lauf T1. Der Regen selbst kommt aus der Kopfzeile
+    # `rain`. Der Wolken-Stopper 'I' gehoert zur Wolke.
+    "u": "weichpapier", "v": "loeschblatt", "K": "wolke", "I": "wolke",
+    "d": "dunkel",
 }
 # Fuer den Vergleich sind diese Zeichen gleichwertig mit "leer".
 _NEUTRAL = {"S": ".", "*": "."}
@@ -154,6 +158,8 @@ def mechanics_of(text: str) -> frozenset:
         mechs.add("wind")
     if head.get("fold") == "inverse":
         mechs.add("falt_verkehrt")
+    if "rain" in head:
+        mechs.add("regen")
     return frozenset(mechs)
 
 
@@ -167,7 +173,7 @@ import os  # noqa: E402
 _HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE_PATH = os.path.join(_HERE, ".rooms_cache.json")
 # Bei jeder Aenderung an Regeln oder Kennzahlen erhoehen: verwirft den Cache.
-CACHE_VERSION = 16
+CACHE_VERSION = 17
 _cache = None
 
 
