@@ -1,0 +1,9 @@
+# name: T2 Dunkelheit: betreten, fallen, Block, Brocken
+# par: 0
+# ink: 2
+# dark: 3
+##########
+#S.B..O.d#
+###.###.##
+###d###E##
+##########

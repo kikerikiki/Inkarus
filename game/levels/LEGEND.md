@@ -58,6 +58,7 @@ in `tools/solver/solver.py`. **Bei Regeländerungen beide anpassen und
 | `bamboo` | nein | Höchste Bambushöhe über dem Spross in Zellen (Default 3). Im Bauplan `bamboo 2` |
 | `rain` | nein | `n` (ohne Wert 3): Es regnet (Welt 4). Ein Echo im Regen hält n Aktionen, Inky ebenso. Nicht zusammen mit `wet`. Im Bauplan `rain 3` |
 | `dark` | nein | `k` (ohne Wert 3): Die Dunkelheit `d` breitet sich alle k Aktionen aus (Welt 4). Im Bauplan `dark 3` |
+| `end` | nein | `dark`: der Abschlussraum von Welt 4 (Lauf T2, 2.5). Kein Ausgang, kein Regen, keine tödliche Zelle. Jede Berührung mit dem Dunkel beendet den Raum als geschafft. Im Bauplan `end dark` |
 | `trap` | nein | `x,y`: der naheliegende erste Zug als Wurf auf die Zelle; `mx,y`: als Schritt in Richtung der Zelle. Im Pilot von Hand der erste Zug des Irrwegs; als Falle zählt nur „tot“ oder „unlösbar“ (`check_challenge.py`, `trap_kind`) |
 | `mechanics` | nein | Komma-Liste, rein dokumentarisch |
 | `note` | nein | Erklärkarte(n) dieses Raums, IDs aus `game/data/notes.json`, mit Komma getrennt. Im Einführungsraum einer Gefahr muss man an ihr sterben können (`check_rooms`, T2) |
@@ -127,7 +128,7 @@ beiden Zuständen.
 
 Seidenpapier ist das dünne Papier `p`, der Fächer der Wind aus dem Header.
 
-## Zellzeichen — Welt 4: Regen (Lauf T1)
+## Zellzeichen — Welt 4: Regen (Lauf T1, geändert in Lauf T2)
 
 **Regen** (Header `rain: n`). Eine Zelle liegt im Regen, wenn in ihrer Spalte
 bis zur Raumdecke nichts Festes über ihr ist. **Dach** ist jede feste Zelle
@@ -138,13 +139,14 @@ oberste Reihe offen ist, regnet es herein.
 
 - **Echo im Regen:** nass wie bei `wet` (fest, kein Tritt, schiebbar, drückt
   keine Platte) mit Zähler n. Nach jeder Aktion, die es im Regen beendet,
-  minus eins (auch nach dem Wurf selbst). Bei null verläuft es: Das Echo ist
-  weg, die Tinte ist sofort wieder bei Inky.
+  minus eins. **Der Wurf selbst zählt für das Echo nicht** (Lauf T2, 2.2):
+  Nach dem Wurf steht es auf n und hält n volle Züge. Bei null verläuft es:
+  Das Echo ist weg, die Tinte ist sofort wieder bei Inky.
 - **Echo unter einem Dach:** sofort trocken und fest, der Zähler ist weg.
   Verliert es sein Dach, ist es wieder nass mit Zähler n. Ein Echo, das im
   selben Zug unter ein Dach geschoben wird, verliert nichts.
 - **Inky im Regen:** eigener Zähler n. Nach jeder Aktion, die er im Regen
-  beendet, minus eins; bei null zerfließt er. Unter einem Dach steht der
+  beendet, minus eins (auch ein Wurf im Regen); bei null zerfließt er. Unter einem Dach steht der
   Zähler wieder auf n. Wer die Aktion im Ausgang beendet, hat gewonnen, bevor
   der Regen zählt.
 - Gemessen wird nach der eigentlichen Aktion, nach dem Zug der Wolke und am
@@ -152,11 +154,12 @@ oberste Reihe offen ist, regnet es herein.
 
 | Zeichen | Mechanik | Regel |
 |---|---|---|
-| `K` | Wolke | Mitte der Wolke (Lage im Zustand, die Zelle ist Luft). Sie ist drei Zellen breit und nicht fest. Räume mit Wolke haben Regen nur in den drei Spalten unter ihr, unterhalb ihrer Reihe; `rain: n` gibt dann nur den Zähler vor. Nach jeder Aktion zieht sie eine Zelle in Richtung von Inkys Spalte, gemessen an ihrer Mitte. Die Zelle, die sie neu bedecken würde, muss im Raum liegen, darf nicht fest und kein Stopper sein. Höchstens eine Wolke, sie braucht `rain` |
+| `K` | Wolke | Mitte der Wolke (Lage im Zustand, die Zelle ist Luft). Sie ist drei Zellen breit und nicht fest. Räume mit Wolke haben Regen nur in den drei Spalten unter ihr, unterhalb ihrer Reihe; `rain: n` gibt dann nur den Zähler vor. **Sie zieht nur am Ende von Aktionen, in denen Inky gegangen ist** (Zug `m`; Lauf T2, 2.3): dann eine Zelle in Richtung von Inkys Spalte, gemessen an ihrer Mitte. Werfen, Zurückholen und Leiter bewegen sie nicht. Die Zelle, die sie neu bedecken würde, muss im Raum liegen, darf nicht fest und kein Stopper sein. Höchstens eine Wolke, sie braucht `rain` |
 | `I` | Wolken-Stopper | Luft für alles andere. Die Wolke bedeckt diese Zelle nie |
 | `u` | Weichpapier | Fest, bevor zum ersten Mal etwas darauf stand, und fest, solange etwas darauf steht (Inky, Echo, nass oder trocken). Verlässt die Last es, reißt es und ist für immer Luft. Unter zwei Lasten übereinander (Inky auf Echo, zwei Echos) und unter einem Block oder Brocken reißt es sofort. Kein Wurfziel. Geprüft in der Schwerkraft (`_soft_step`) |
 | `v` | Löschblatt | Luft; Inky geht darüber wie über Luft über Boden. Ein Echo in dieser Zelle ist immer trocken und fest, verläuft nie und lässt sich nie zurückholen: Die Tinte ist für den Raum gebunden. Gehört über festen Boden |
-| `d` | Dunkelheit | Dunkle Zelle (Lage im Zustand, braucht `dark: k`). Fest wie Wand: nicht betretbar, Sichtlinie zu, sie trägt und ist Dach. Alle k Aktionen, am Ende der Aktion nach Schwerkraft und Regen, nimmt sie jede waagerecht oder senkrecht benachbarte Zelle, die keine Wand (`#`, `h`) ist. Steht dort ein Echo, frisst sie das Echo und nimmt die Zelle in diesem Schritt nicht; die Tinte bleibt verbraucht. Block, Brocken, Schiff, Koi in einer geschluckten Zelle sind weg. Wird Inkys Zelle dunkel, zerfließt er |
+| `J` | Haken (Lauf T2, 2.1) | Luft: nicht fest, kein Dach, Inky läuft und fällt hindurch. Ein Echo, das in die Zelle geworfen wird, hineinfällt oder nass hineingeschoben wird, bleibt hängen und fällt nicht. Es ist fest und Dach für alles darunter, auch für Inky, und trägt, wer darauf steht. Sonst wie jedes Echo: im Regen nass mit Zähler, unter einem Dach trocken, zurückholbar. Ein nasses hängendes Echo ist schiebbar; geschoben verlässt es den Haken und fällt. Block und Brocken hängen nicht |
+| `d` | Dunkelheit | Dunkle Zelle (Lage im Zustand, braucht `dark: k`). **Für Inky tödlich** (Lauf T2, 2.4): Wer hineinläuft, hineinsteigt oder hineinfällt, stirbt dort (im Raum mit `end: dark` ist der Raum damit geschafft). Für alles andere wie Wand: Sichtlinie und Flug eines Echos enden davor, ein Echo bleibt darauf liegen, ein nasses Echo lässt sich nicht hineinschieben, Schiff, Koi und Froschflug kehren davor um, sie ist Dach. Block und Brocken, die hineingeschoben werden, hineinrollen oder hineinfallen, sind weg. Alle k Aktionen, am Ende der Aktion nach Schwerkraft und Regen, nimmt sie jede waagerecht oder senkrecht benachbarte Zelle, die keine Wand (`#`, `h`) ist. Steht dort ein Echo, frisst sie das Echo und nimmt die Zelle in diesem Schritt nicht; die Tinte bleibt verbraucht. Block, Brocken, Schiff, Koi in einer geschluckten Zelle sind weg. Wird Inkys Zelle dunkel, zerfließt er |
 
 Aus den anderen Welten nutzt Welt 4: Pfütze, Schiff, Block, Brocken, Platte,
 Tür, Faltboden, Seidenpapier. Nicht in Welt 4: Schere, Presse, Frosch, Bambus,

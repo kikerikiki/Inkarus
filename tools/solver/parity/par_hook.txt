@@ -1,0 +1,8 @@
+# name: T2 Haken: haengen, Dach, schieben, verlaufen
+# par: 0
+# ink: 2
+# rain: 3
+###......#
+#S.J..J..#
+###.....E#
+##########

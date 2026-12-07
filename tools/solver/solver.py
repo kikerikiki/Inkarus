@@ -105,6 +105,7 @@ class Level:
     cloud: tuple = (-1, -1)         # Wolke 'K': Startzelle ihrer Mitte
     soft: tuple = ()                # Weichpapier 'u', zeilenweise
     start_dark: frozenset = frozenset()   # dunkle Zellen 'd'
+    end_dark: bool = False          # Header "end: dark" (Lauf T2, 2.5)
     has_w4: bool = False            # Regen oder Dunkelheit: Zusatz im Zustand
     _plates: dict = field(default_factory=dict)
     _alive: dict = field(default_factory=dict)   # siehe _alive_map
@@ -167,6 +168,8 @@ def parse(text: str, level_id: str) -> Level:
                 d.rain = int(value) if value else 3
             elif key == "dark":
                 d.dark_k = int(value) if value else 3
+            elif key == "end":
+                d.end_dark = value == "dark"
             elif key == "trap":
                 # "x,y": Wurf auf die Zelle (sonst Schritt dorthin);
                 # "mx,y": ausdruecklich der Schritt dorthin (Runde 6).
@@ -266,7 +269,7 @@ def parse(text: str, level_id: str) -> Level:
             elif ch == "d":
                 dark.add(cell)      # Dunkelheit: Lage im Zustand
                 chars[c] = "."
-            elif ch not in ".#xPQDF~iVHRNa^clzpfGjmht[]<>Iv":  # '*', 'X' oben
+            elif ch not in ".#xPQDF~iVHRNa^clzpfGjmht[]<>IvJ":  # '*', 'X' oben
                 d.error = f"unbekanntes Zeichen '{ch}' bei {c},{r}"
                 return d
         d.lines.append("".join(chars))
@@ -298,6 +301,17 @@ def parse(text: str, level_id: str) -> Level:
         d.error = "Waage braucht beide Schalen (< und >)"
     elif d.spawn[0] < 0:
         d.error = "kein Spawn (S)"
+    elif d.end_dark:
+        # Lauf T2, 2.5: der Abschlussraum. Kein Ausgang, kein Regen, nichts
+        # Toedliches ausser dem Dunkel, das hier nicht toetet.
+        if d.exit_cell[0] >= 0 or d.secret_cell[0] >= 0:
+            d.error = "end: dark vertraegt keinen Ausgang"
+        elif d.rain:
+            d.error = "end: dark vertraegt keinen Regen"
+        elif not dark or not d.dark_k:
+            d.error = "end: dark braucht Dunkelheit (d) und dark im Raumkopf"
+        elif eaters or ships or koi or any(ch in "~x^zfLV" for ln in d.lines for ch in ln):
+            d.error = "end: dark vertraegt keine toedliche Zelle"
     elif d.exit_cell[0] < 0:
         d.error = "kein Exit (E)"
     return d
@@ -376,13 +390,14 @@ class W:
     __slots__ = ("player", "statues", "wet", "filled", "blocks", "boulders",
                  "used", "eaters", "tick", "spent", "dead", "won", "drop",
                  "ships", "koi", "bamboo", "strokes", "awake", "tops",
-                 "rn", "rain_inky", "cloud_x", "dark", "dark_t")
+                 "rn", "rain_inky", "cloud_x", "dark", "dark_t", "act")
 
     def __init__(self, state):
         (self.player, statues, wet, filled, blocks, boulders, used, eaters,
          self.tick, self.spent, self.dead, self.won, self.drop,
          ships, koi, bamboo, strokes, awake, rn) = state
         self.rn = rn is not None
+        self.act = ""       # Art der laufenden Aktion ("m", "t"), nicht im Zustand
         if rn is None:
             self.rain_inky, self.cloud_x, self.dark, self.dark_t = -1, -99, _NONE, -1
         else:
@@ -845,6 +860,10 @@ def drop_object(d: Level, w: W, cell, kind, wet_timer=0, throw_probe=False,
             return ("gone", pos)
         if ink and ch in STICKY:
             break  # Kaffeefleck/Pinselpunkt: Tinte bleibt kleben
+        if ink and ch == "J":
+            break  # Haken (Lauf T2, 2.1): das Echo bleibt haengen
+        if not ink and w.dark and pos in w.dark:
+            return ("gone", pos)  # Block/Brocken im Dunkel ist weg (2.4)
         below = (pos[0], pos[1] + 1)
         if not d.in_bounds(below):
             return ("gone", pos)
@@ -852,6 +871,8 @@ def drop_object(d: Level, w: W, cell, kind, wet_timer=0, throw_probe=False,
             if throw_probe:
                 return ("invalid", None)
             break
+        if not ink and w.dark and below in w.dark:
+            return ("gone", below)  # faellt ins Dunkel
         if is_solid(d, w, below) or (d.has_fold
                                      and own_plate_holds(d, pos, below, kind)):
             fd = frog_dir(d.at(below)) if d.has_frog and kind != "o" else 0
@@ -891,7 +912,7 @@ def end_of_action(d: Level, w: W):
         _rain_sync(d, w)
         _cloud_step(d, w)
     _pipeline(d, w)
-    if w.dead:
+    if w.dead or w.won:
         return
     if at_exit(d, w.player):
         w.won = True
@@ -901,7 +922,7 @@ def end_of_action(d: Level, w: W):
         if w.dead:
             return
         _dark_step(d, w)
-        if not w.dead and at_exit(d, w.player):
+        if not w.dead and not w.won and at_exit(d, w.player):
             w.won = True
 
 
@@ -914,7 +935,7 @@ def _pipeline(d: Level, w: W):
         _magnet_step(d, w)
         _press_step(d, w)
         settle(d, w)
-        if w.dead:
+        if w.dead or w.won:
             return
         _scissor_step(d, w)
         if w.dead:
@@ -984,9 +1005,12 @@ def _rain_sync(d: Level, w: W):
         return False
     to_wet = [c for c in w.statues if d.at(c) != "v" and in_rain(d, w, c)]
     to_dry = [c for c in w.wet if d.at(c) == "v" or not in_rain(d, w, c)]
+    # Lauf T2, 2.2: Ein Echo, das in einer Wurf-Aktion nass wird, hat nach
+    # dem Zaehlen am Ende der Aktion n (drei volle Zuege nach dem Wurf).
+    fresh = d.rain + (1 if w.act == "t" else 0)
     for c in to_wet:
         w.statues.discard(c)
-        w.wet[c] = d.rain
+        w.wet[c] = fresh
     for c in to_dry:
         del w.wet[c]
         w.statues.add(c)
@@ -1008,8 +1032,8 @@ def _cloud_step(d: Level, w: W):
     """Die Wolke zieht eine Zelle in Richtung von Inkys Spalte, gemessen an
     ihrer Mitte. Die Zelle, die sie neu bedecken wuerde, muss im Raum liegen,
     darf nicht fest und kein Wolken-Stopper 'I' sein."""
-    if d.cloud[0] < 0:
-        return
+    if d.cloud[0] < 0 or w.act != "m":
+        return  # Lauf T2, 2.3: sie zieht nur, wenn Inky gegangen ist
     dx = (w.player[0] > w.cloud_x) - (w.player[0] < w.cloud_x)
     if dx == 0:
         return
@@ -1051,6 +1075,15 @@ def _rain_end(d: Level, w: W):
     _rain_settle(d, w)
 
 
+def _dark_touch(d: Level, w: W):
+    """Inky beruehrt das Dunkel (2.4): Er stirbt. Im Abschlussraum
+    `end: dark` (2.5) ist der Raum damit geschafft."""
+    if d.end_dark:
+        w.won = True
+    else:
+        w.dead = True
+
+
 def _dark_step(d: Level, w: W):
     """Dunkelheit: Alle k Aktionen nimmt sie jede Zelle neben einer dunklen
     (waagerecht, senkrecht), die keine Wand ist. Steht dort ein Echo, frisst
@@ -1082,13 +1115,13 @@ def _dark_step(d: Level, w: W):
             w.koi = [k for k in w.koi if k[0] != n]
         w.dark.add(n)
         if w.player == n:
-            w.dead = True
-    if w.dead:
+            _dark_touch(d, w)
+    if w.dead or w.won:
         return
     if d.has_brush:
         _strokes_update(d, w)
     settle(d, w)
-    if w.dead:
+    if w.dead or w.won:
         return
     _rain_settle(d, w)
 
@@ -1530,6 +1563,8 @@ def settle(d: Level, w: W):
         for (cell, kind) in objs:
             if _obj_at(w, cell) != kind:
                 continue
+            if kind in ("s", "w") and d.at(cell) == "J":
+                continue  # am Haken haengt das Echo
             if kind in ("s", "w") and d.at(cell) in STICKY:
                 continue  # Kaffeefleck/Pinselpunkt: Tinte klebt, Schwerkraft greift nicht
             below = (cell[0], cell[1] + 1)
@@ -1545,7 +1580,7 @@ def settle(d: Level, w: W):
                 changed = True
         # Player fallen lassen
         moved = _player_fall(d, w)
-        if w.dead:
+        if w.dead or w.won:
             return
         if moved and d.has_frog:
             # nach einem Sturz ueber einem Frosch gelandet: er schleudert
@@ -1586,6 +1621,10 @@ def _player_fall(d: Level, w: W):
         if not d.in_bounds(below):
             w.dead = True
             return moved
+        if w.dark and below in w.dark:
+            w.player = below    # Sturz ins Dunkel (2.4)
+            _dark_touch(d, w)
+            return True
         if is_solid(d, w, below):
             break
         w.player = below
@@ -1687,6 +1726,11 @@ def apply_move(d: Level, state, dx):
     t = (w.player[0] + dx, w.player[1])
     if not d.in_bounds(t):
         return None
+    w.act = "m"
+    if w.dark and t in w.dark:
+        w.player = t            # Schritt ins Dunkel (2.4)
+        _dark_touch(d, w)
+        return w.freeze()
     teleported = False
     kind = _obj_at(w, t)
     pushable = kind in ("w", "b", "o")
@@ -1694,8 +1738,10 @@ def apply_move(d: Level, state, dx):
         # In Gefahrzellen darf geschoben werden (das Objekt faellt hinein und
         # drop_object regelt sein Schicksal) — nur Festes/Rand blockt.
         target = (t[0] + dx, t[1])
-        if is_solid(d, w, target) or target == w.player \
-                or not d.in_bounds(target):
+        into_dark = kind != "w" and bool(w.dark) and target in w.dark \
+            and d.in_bounds(target)
+        if not into_dark and (is_solid(d, w, target) or target == w.player
+                              or not d.in_bounds(target)):
             return None
         timer = w.wet.get(t, 0)
         _remove_obj(w, t)
@@ -1722,6 +1768,10 @@ def apply_move(d: Level, state, dx):
             return None
         if t in w.wet:
             return None  # auf ein nasses Echo steigt man nicht
+        if w.dark and t_up in w.dark and not is_solid(d, w, above):
+            w.player = t_up     # Stufe ins Dunkel (2.4)
+            _dark_touch(d, w)
+            return w.freeze()
         if is_solid(d, w, above) or is_solid(d, w, t_up):
             return None
         w.player = t_up
@@ -1751,6 +1801,10 @@ def apply_climb(d: Level, state, dy):
         return None
     if not (is_ladder(d, w, w.player) or is_ladder(d, w, t)):
         return None
+    if w.dark and t in w.dark:
+        w.player = t            # Leiter ins Dunkel (2.4)
+        _dark_touch(d, w)
+        return w.freeze()
     if is_solid(d, w, t):
         return None
     w.player = t
@@ -1799,6 +1853,9 @@ def _roll_boulder(d: Level, w: W, start, dx):
         if status != "rest":
             return
         nxt = (rest[0] + dx, rest[1])
+        if w.dark and nxt in w.dark:
+            _remove_obj(w, rest)    # rollt ins Dunkel und ist weg (2.4)
+            return
         if not d.in_bounds(nxt) or is_solid(d, w, nxt) or nxt == w.player \
                 or _obj_at(w, nxt) is not None:
             return
@@ -1899,6 +1956,7 @@ def apply_throw(d: Level, state, t):
     if d.sprouts:
         w.tops = _bamboo_tops(d, w)
     kind, cell, entry = out
+    w.act = "t"
     dissolve = w.spent >= budget_of(d, w.used)
     w.spent += 1
     if kind == "jam":
@@ -2019,7 +2077,7 @@ def start_state(d: Level):
 
 def goal_main(d, state):
     """Raum ueber den normalen Ausgang 'E' beendet."""
-    return state[11] and state[0] == d.exit_cell
+    return state[11] and (d.end_dark or state[0] == d.exit_cell)
 
 
 def goal_secret(d, state):

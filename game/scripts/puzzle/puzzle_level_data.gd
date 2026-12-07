@@ -67,6 +67,8 @@ var dark_k: int = 0
 var cloud: Vector2i = Vector2i(-1, -1)  # Wolke 'K': Startzelle ihrer Mitte
 var soft: Array[Vector2i] = []          # Weichpapier 'u', zeilenweise
 var start_dark: Array[Vector2i] = []    # dunkle Zellen 'd'
+## Lauf T2, 2.5: Header `end: dark`, der Abschlussraum ohne Ausgang.
+var end_dark: bool = false
 var has_w4: bool = false                # Regen oder Dunkelheit: Zusatz im Zustand
 var error: String = ""
 
@@ -108,6 +110,7 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 				"bamboo": d.bamboo_max = int(value)
 				"rain": d.rain = int(value) if value != "" else 3
 				"dark": d.dark_k = int(value) if value != "" else 3
+				"end": d.end_dark = value == "dark"
 				"note":
 					for n in value.split(","):
 						if n.strip_edges() != "":
@@ -218,7 +221,7 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 					line[c] = "."
 				".", "#", "x", "P", "Q", "D", "F", "~", "i", "V", "H", \
 				"N", "a", "^", "c", "z", "p", "f", "G", "j", "h", "t", "[", "]", \
-				"I", "v":
+				"I", "v", "J":
 					pass
 				_:
 					d.error = "Unbekanntes Zeichen '%s' bei %d,%d" % [ch, c, r]
@@ -243,6 +246,17 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 		d.error = "Waage braucht beide Schalen (< und >)"
 	elif d.spawn.x < 0:
 		d.error = "Kein Spawnpunkt (S)"
+	elif d.end_dark:
+		# Lauf T2, 2.5: kein Ausgang, kein Regen, nichts Tödliches außer dem
+		# Dunkel, das hier nicht tötet.
+		if d.exit_cell.x >= 0 or d.secret_cell.x >= 0:
+			d.error = "end: dark verträgt keinen Ausgang"
+		elif d.rain > 0:
+			d.error = "end: dark verträgt keinen Regen"
+		elif d.start_dark.is_empty() or d.dark_k == 0:
+			d.error = "end: dark braucht Dunkelheit (d) und dark im Raumkopf"
+		elif d._has_lethal():
+			d.error = "end: dark verträgt keine tödliche Zelle"
 	elif d.exit_cell.x < 0:
 		d.error = "Kein Ausgang (E)"
 	elif d.ink <= 0 and d.par > 0:
@@ -280,3 +294,13 @@ func _find_all(ch: String) -> Array[Vector2i]:
 			if _lines[r][c] == ch:
 				out.append(Vector2i(c, r))
 	return out
+
+## Für `end: dark`: Gibt es im Raum eine tödliche Zelle oder ein tödliches Tier?
+func _has_lethal() -> bool:
+	if not start_eaters.is_empty() or not start_ships.is_empty() or not start_koi.is_empty():
+		return true
+	for line in _lines:
+		for ch in line:
+			if "~x^zfLV".contains(ch):
+				return true
+	return false

@@ -82,7 +82,15 @@ FULL = ["par_fold_basic",
         "par_cloud",
         "par_cloud_wall",
         "par_dark_echo",
-        "par_dark_rain"]
+        "par_dark_rain",
+        # Lauf T2: Haken, Zaehler, Wolke, Dunkelheit, end: dark
+        "par_hook",
+        "par_hook_block",
+        "par_rain_one",
+        "par_cloud_walk",
+        "par_dark_kill",
+        "par_dark_wet",
+        "par_end_dark"]
 for par in FULL:
     LEVEL_DIRS[par] = os.path.join(ROOT, "tools", "solver", "parity", par + ".txt")
 FULL_CAP = 6000

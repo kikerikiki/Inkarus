@@ -25,6 +25,10 @@ var rain_inky: int = -1        # Inkys Regenzähler
 var cloud_x: int = -99         # Spalte der Wolkenmitte
 var dark: Dictionary = {}      # Vector2i -> true (dunkle Zellen)
 var dark_t: int = -1           # Aktionen seit dem letzten Schritt der Dunkelheit
+## Art der laufenden Aktion ("m", "c", "t", "s"). Nur während einer Aktion von
+## Belang (Lauf T2: Wolke zieht nur beim Gehen, Zähler nach dem Wurf); nicht im
+## Schlüssel, jede Aktion setzt ihn neu.
+var act: String = ""
 var tick: int = 0              # Aktionszähler (Takt = tick % 2)
 var spent: int = 0             # aktuell verbrauchtes Budget
 var peak: int = 0              # höchster gleichzeitiger Verbrauch (Sterne)

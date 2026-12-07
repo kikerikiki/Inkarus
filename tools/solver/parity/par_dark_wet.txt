@@ -1,0 +1,10 @@
+# name: T2 Dunkelheit im Regen: nasses Echo, Dach
+# par: 0
+# ink: 2
+# rain: 3
+# dark: 4
+##...#####
+#S....d.##
+####.#####
+####E#####
+##########

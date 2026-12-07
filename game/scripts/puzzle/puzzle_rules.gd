@@ -320,6 +320,13 @@ static func cause_at(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> S
 	return "abyss"
 
 ## Tod im laufenden Zug: Zustand markieren und das Ereignis anhängen.
+## Inky ist selbst in eine dunkle Zelle gegangen: Tod mit Ereignis, oder der
+## Abschluss von `end: dark`.
+static func _dark_enter(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
+	_dark_touch(data, s, events)
+	if s.dead:
+		events.append({"t": "death", "at": s.player, "cause": "dark"})
+
 static func _die(s: PuzzleState, events: Array, cause: String) -> void:
 	s.dead = true
 	s.cause = cause
@@ -547,6 +554,10 @@ static func drop_object(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 			return {"status": "gone", "cell": pos}
 		if ink and _is_sticky(ch):
 			break  # Kaffeefleck/Pinselpunkt: Tinte bleibt kleben
+		if ink and ch == "J":
+			break  # Haken (Lauf T2, 2.1): das Echo bleibt hängen
+		if not ink and not s.dark.is_empty() and s.dark.has(pos):
+			return {"status": "gone", "cell": pos}  # Block/Brocken im Dunkel ist weg (2.4)
 		var below := pos + DOWN
 		if not data.in_bounds(below):
 			return {"status": "gone", "cell": pos}
@@ -554,6 +565,8 @@ static func drop_object(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 			if throw_probe:
 				return {"status": "invalid"}
 			break
+		if not ink and not s.dark.is_empty() and s.dark.has(below):
+			return {"status": "gone", "cell": below}  # fällt ins Dunkel
 		if is_solid(data, s, below) \
 				or (data.has_fold and own_plate_holds(data, pos, below, kind)):
 			var fd := frog_dir(data.at(below)) if data.has_frog and kind != "o" else 0
@@ -595,12 +608,14 @@ static func end_of_action(data: PuzzleLevelData, s: PuzzleState, events: Array,
 		_rain_sync(data, s, events)
 		_cloud_step(data, s, events)
 	_pipeline(data, s, events, tops)
-	if s.dead:
+	if s.dead or s.won:
 		return
 	if data.has_w4 and not at_exit(data, s.player):
 		_rain_end(data, s, events)
 		if not s.dead:
 			_dark_step(data, s, events)
+		if s.won:
+			return
 		if s.dead:
 			if s.cause == "":
 				s.cause = cause_at(data, s, s.player)
@@ -632,6 +647,8 @@ static func _pipeline(data: PuzzleLevelData, s: PuzzleState, events: Array,
 	left.merge(_bamboo_left(s, tops))
 	_bamboo_step(data, s, events)
 	settle(data, s, events)
+	if s.won:
+		return  # end: dark: in das Dunkel gefallen
 	if not s.dead:
 		_scissor_step(data, s, events)
 	if s.dead:
@@ -683,9 +700,12 @@ static func _rain_sync(data: PuzzleLevelData, s: PuzzleState, events: Array) -> 
 			to_dry.append(c)
 	to_wet.sort()
 	to_dry.sort()
+	# Lauf T2, 2.2: Ein Echo, das in einer Wurf-Aktion nass wird, hat nach dem
+	# Zählen am Ende der Aktion n (drei volle Züge nach dem Wurf).
+	var fresh := data.rain + (1 if s.act == "t" else 0)
 	for c: Vector2i in to_wet:
 		s.statues.erase(c)
-		s.wet[c] = data.rain
+		s.wet[c] = fresh
 		events.append({"t": "soaked", "at": c})
 	for c: Vector2i in to_dry:
 		s.wet.erase(c)
@@ -707,8 +727,8 @@ static func _rain_settle(data: PuzzleLevelData, s: PuzzleState, events: Array) -
 ## Mitte. Die Zelle, die sie neu bedecken würde, muss im Raum liegen, darf
 ## nicht fest und kein Wolken-Stopper 'I' sein.
 static func _cloud_step(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
-	if data.cloud.x < 0:
-		return
+	if data.cloud.x < 0 or s.act != "m":
+		return  # Lauf T2, 2.3: sie zieht nur, wenn Inky gegangen ist
 	var dx := signi(s.player.x - s.cloud_x)
 	if dx == 0:
 		return
@@ -761,6 +781,17 @@ static func _rain_end(data: PuzzleLevelData, s: PuzzleState, events: Array) -> v
 ## sie das Echo und nimmt die Zelle in diesem Schritt nicht: Die Tinte ist für
 ## den Raum verloren. Block, Brocken, Schiff und Koi in einer geschluckten
 ## Zelle sind weg, Inky zerfließt.
+## Inky berührt das Dunkel (Lauf T2, 2.4): Er stirbt. Im Abschlussraum
+## `end: dark` (2.5) ist der Raum damit geschafft (Ereignis `dark_end`).
+static func _dark_touch(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
+	if data.end_dark:
+		s.won = true
+		events.append({"t": "dark_end", "at": s.player})
+		events.append({"t": "win", "at": s.player, "secret": false, "dark": true})
+	else:
+		s.dead = true
+		s.cause = "dark"
+
 static func _dark_step(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
 	if data.dark_k <= 0:
 		return
@@ -779,6 +810,7 @@ static func _dark_step(data: PuzzleLevelData, s: PuzzleState, events: Array) -> 
 	var order: Array = targets.keys()
 	order.sort_custom(_cell_less)
 	var taken: Array = []
+	var touched := false
 	for n: Vector2i in order:
 		var kind := obj_at(s, n)
 		if kind == "s" or kind == "w":
@@ -795,14 +827,15 @@ static func _dark_step(data: PuzzleLevelData, s: PuzzleState, events: Array) -> 
 		s.dark[n] = true
 		taken.append(n)
 		if s.player == n:
-			s.dead = true
-			s.cause = "dark"
+			touched = true
 	events.append({"t": "dark", "cells": taken})
-	if s.dead:
+	if touched:
+		_dark_touch(data, s, events)
+	if s.dead or s.won:
 		return
 	_strokes_update(data, s, events)
 	settle(data, s, events)
-	if s.dead:
+	if s.dead or s.won:
 		return
 	_rain_settle(data, s, events)
 
@@ -1295,6 +1328,8 @@ static func settle(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void
 			var kind: String = o[1]
 			if obj_at(s, cell) != kind:
 				continue
+			if (kind == "s" or kind == "w") and data.at(cell) == "J":
+				continue  # am Haken hängt das Echo
 			if (kind == "s" or kind == "w") and _is_sticky(data.at(cell)):
 				continue  # Kaffeefleck/Pinselpunkt: Tinte klebt, Schwerkraft greift nicht
 			var below := cell + DOWN
@@ -1309,7 +1344,7 @@ static func settle(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void
 				changed = true
 		# Player fallen lassen
 		var moved := _player_fall(data, s, events)
-		if s.dead:
+		if s.dead or s.won:
 			return
 		if moved and data.has_frog:
 			# nach einem Sturz über einem Frosch gelandet: er schleudert
@@ -1353,6 +1388,12 @@ static func _player_fall(data: PuzzleLevelData, s: PuzzleState, events: Array) -
 			s.cause = "abyss"
 			events.append({"t": "fall", "from": from, "to": s.player})
 			return moved
+		if not s.dark.is_empty() and s.dark.has(below):
+			s.player = below    # Sturz ins Dunkel (2.4)
+			events.append({"t": "fall", "from": from, "to": s.player})
+			events.append_array(drop_ev)
+			_dark_touch(data, s, events)
+			return true
 		if is_solid(data, s, below):
 			break
 		s.player = below
@@ -1512,6 +1553,11 @@ static func _roll_boulder(data: PuzzleLevelData, s: PuzzleState, start: Vector2i
 			return
 		var rest: Vector2i = res["cell"]
 		var nxt := rest + Vector2i(dx, 0)
+		if not s.dark.is_empty() and s.dark.has(nxt):
+			_remove_obj(s, rest)    # rollt ins Dunkel und ist weg (2.4)
+			events.append({"t": "obj_roll", "from": rest, "to": nxt})
+			events.append({"t": "obj_gone", "at": nxt, "dark": true})
+			return
 		if not data.in_bounds(nxt) or is_solid(data, s, nxt) or nxt == s.player \
 				or obj_at(s, nxt) != "":
 			return
@@ -1539,10 +1585,19 @@ static func _move(data: PuzzleLevelData, s: PuzzleState, dx: int) -> Array:
 	var t := from + Vector2i(dx, 0)
 	if not data.in_bounds(t):
 		return []
+	s.act = "m"
+	if not s.dark.is_empty() and s.dark.has(t):
+		s.player = t            # Schritt ins Dunkel (2.4)
+		events.append({"t": "step", "from": from, "to": t})
+		_dark_enter(data, s, events)
+		return events
 	var kind := obj_at(s, t)
 	if kind == "w" or kind == "b" or kind == "o":
 		var target := t + Vector2i(dx, 0)
-		if is_solid(data, s, target) or target == s.player or not data.in_bounds(target):
+		var into_dark := kind != "w" and not s.dark.is_empty() and s.dark.has(target) \
+			and data.in_bounds(target)
+		if not into_dark and (is_solid(data, s, target) or target == s.player \
+				or not data.in_bounds(target)):
 			return []
 		var timer: int = s.wet.get(t, 0)
 		_remove_obj(s, t)
@@ -1550,7 +1605,9 @@ static func _move(data: PuzzleLevelData, s: PuzzleState, dx: int) -> Array:
 		if kind == "o":
 			_roll_boulder(data, s, target, dx, events)
 		else:
-			drop_object(data, s, target, kind, timer, false, events)
+			var pushed := drop_object(data, s, target, kind, timer, false, events)
+			if into_dark and pushed["status"] == "gone":
+				events.append({"t": "obj_gone", "at": target, "dark": true})
 		s.player = t
 		events.append({"t": "step", "from": from, "to": t})
 	elif not is_solid(data, s, t):
@@ -1574,6 +1631,11 @@ static func _move(data: PuzzleLevelData, s: PuzzleState, dx: int) -> Array:
 			return []
 		if s.wet.has(t):
 			return []  # auf ein nasses Echo steigt man nicht
+		if not s.dark.is_empty() and s.dark.has(t_up) and not is_solid(data, s, above):
+			s.player = t_up     # Stufe ins Dunkel (2.4)
+			events.append({"t": "step_up", "from": from, "to": t_up})
+			_dark_enter(data, s, events)
+			return events
 		if is_solid(data, s, above) or is_solid(data, s, t_up):
 			return []
 		var why_up := cause_at(data, s, t_up) if walk_kills(data, s, t_up) else ""
@@ -1611,6 +1673,12 @@ static func _climb(data: PuzzleLevelData, s: PuzzleState, dy: int) -> Array:
 		return []
 	if not (is_ladder(data, s, from) or is_ladder(data, s, t)):
 		return []
+	s.act = "c"
+	if not s.dark.is_empty() and s.dark.has(t):
+		s.player = t            # Leiter ins Dunkel (2.4)
+		events.append({"t": "climb", "from": from, "to": t})
+		_dark_enter(data, s, events)
+		return events
 	if is_solid(data, s, t):
 		return []
 	var why := cause_at(data, s, t) if walk_kills(data, s, t) else ""
@@ -1726,6 +1794,7 @@ static func _throw(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> Array:
 	var outcome := throw_outcome(data, s, t)
 	if outcome.is_empty():
 		return []
+	s.act = "t"
 	var events: Array = []
 	var tops := _bamboo_tops(data, s)
 	events.append({"t": "throw", "from": s.player, "to": outcome.get("entry", t)})
@@ -1798,6 +1867,7 @@ static func apply_suck(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> Ar
 static func _suck(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> Array:
 	if not can_suck(data, s, t):
 		return []
+	s.act = "s"
 	var events: Array = []
 	var tops := _bamboo_tops(data, s)
 	_remove_obj(s, t)

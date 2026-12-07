@@ -1,0 +1,8 @@
+# name: T2 Wolke: zieht nur beim Gehen, nass schieben, trocknen
+# par: 0
+# ink: 2
+# rain: 3
+#..K.....#
+#........#
+#S....P.DE
+##########

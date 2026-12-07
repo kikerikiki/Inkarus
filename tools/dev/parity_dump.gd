@@ -88,6 +88,13 @@ const LEVELS := [
 	"res://../tools/solver/parity/par_cloud_wall.txt",
 	"res://../tools/solver/parity/par_dark_echo.txt",
 	"res://../tools/solver/parity/par_dark_rain.txt",
+	"res://../tools/solver/parity/par_hook.txt",
+	"res://../tools/solver/parity/par_hook_block.txt",
+	"res://../tools/solver/parity/par_rain_one.txt",
+	"res://../tools/solver/parity/par_cloud_walk.txt",
+	"res://../tools/solver/parity/par_dark_kill.txt",
+	"res://../tools/solver/parity/par_dark_wet.txt",
+	"res://../tools/solver/parity/par_end_dark.txt",
 ]
 const STEPS := 80
 ## Räume mit vollständigem Zustandsraum-Vergleich (Spur "<raum>#voll").
@@ -142,6 +149,13 @@ const FULL := [
 	"par_cloud_wall",
 	"par_dark_echo",
 	"par_dark_rain",
+	"par_hook",
+	"par_hook_block",
+	"par_rain_one",
+	"par_cloud_walk",
+	"par_dark_kill",
+	"par_dark_wet",
+	"par_end_dark",
 ]
 ## Höchstzahl ausgewerteter Zustände je Raum (Breitensuche, feste Reihenfolge).
 const FULL_CAP := 6000
