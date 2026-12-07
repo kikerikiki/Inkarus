@@ -255,8 +255,15 @@ func play(events: Array) -> Dictionary:
 				won = e
 			"obj_gone":
 				_snipped(e["at"])
-			"washed", "cloud_held":
-				RainArt.event(scene, e)   # Welt 4: Echo verläuft, Wolke ruckt an
+				if bool(e.get("dark", false)):
+					RainArt.event(scene, e)   # Welt 4: die Dunkelheit frisst ein Echo
+			"washed", "cloud_held", "dark":
+				RainArt.event(scene, e)   # Welt 4: Echo verläuft, Wolke ruckt an, das Dunkel wächst
+			"dark_end":
+				# Abschlussraum `end: dark` (Lauf T2, 2.5): Das Dunkel schließt
+				# sich um Inky, die Träne bleibt allein stehen. Danach kommt
+				# `win` und der gewohnte Ablauf „Raum geschafft“.
+				await _dark_end(e["at"])
 			_:
 				pass  # obj_fall/eaten/... deckt der Objekt-Resync ab
 		if my_run != run_id:
@@ -1117,13 +1124,33 @@ class ShotFx:
 		rest = tear_to
 		_next(speed)
 
+## Schlussbild von `end: dark`: `tod_dunkel` auf Inkys Zelle, er selbst ist
+## weg; das letzte Bild (die Träne im Dunkel) bleibt RainArt.TEAR_HOLD stehen.
+func _dark_end(cell: Vector2i) -> void:
+	var my_run := run_id
+	var spr := scene.player_sprite
+	var sx := signf(spr.scale.x) if spr.scale.x != 0.0 else 1.0
+	scene.stop_tremble()
+	scene.current_room().action_end(scene.state)
+	scene.sync_board()
+	var dur := RainArt.dark_death(scene.current_room(), cell, int(sx))
+	scene.player_node.visible = false
+	dark_ends += 1
+	await _wait(dur + RainArt.TEAR_HOLD)
+	if my_run != run_id:
+		return
+
+## Wie oft das Schlussbild gespielt wurde (Tests).
+var dark_ends := 0
+
 ## Todes-Animationen (Runde 6, R1/R2). Jede Todesart hat ihre eigene, kurze,
 ## lesbare Bewegung; danach setzt der Raum sofort zurück. Eigene Animation
 ## haben die Arten, die im Spiel vorkommen: Pfütze, Radiergummi, Dornen,
 ## Presse, Abgrund und Auflösen. Alles andere zeigt die allgemeine.
 ## Lauf A, A3: dazu "light", die Schere (Lichtfalle 'L').
 ## Lauf T1, T1.2: "rain" (Inkys Zähler ist abgelaufen) und "dark" (die
-## Dunkelheit nimmt seine Zelle), beide als Platzhalter.
+## Dunkelheit nimmt seine Zelle, oder er geht hinein); seit Lauf T2 aus den
+## Streifen `tod_regen` und `tod_dunkel`.
 const DEATH_OWN := ["puddle", "eraser", "spikes", "press", "abyss", "dissolve", "light", "rain", "dark"]
 
 func _death(cause: String = "") -> void:
@@ -1203,23 +1230,17 @@ func _death(cause: String = "") -> void:
 			tw.parallel().tween_property(node, "position:y", node.position.y + cs * 0.36, 0.22)
 			tw.parallel().tween_property(spr, "modulate:a", 0.0, 0.22)
 		"rain":
-			# Im Regen zerflossen: Inky sackt zusammen, läuft breit und blass
-			# aus; an seiner Stelle verläuft die Tinte (`echo_verlaeuft`).
-			RainArt.melt_fx(scene.current_room(),
-				node.position + sunk - scene.current_room().position, int(sx))
-			tw.tween_property(spr, "scale", Vector2(absf(base.x) * 1.35 * sx, absf(base.y) * 0.3), 0.22) \
-				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			tw.parallel().tween_property(node, "position:y", node.position.y + cs * 0.28, 0.22)
-			tw.parallel().tween_property(spr, "modulate:a", 0.0, 0.2)
-			tw.tween_interval(0.3)
+			# Im Regen zerflossen (`tod_regen`): Inky sackt zusammen und
+			# läuft aus. Das Bild steht an seiner Stelle, er selbst ist weg.
+			spr.modulate.a = 0.0
+			tw.tween_interval(RainArt.rain_death(scene.current_room(),
+				node.position + sunk - scene.current_room().position, int(sx)) + 0.2)
 		"dark":
-			# Von der Dunkelheit genommen: Inky wird schwarz und verschwindet
-			# in ihr, die Zelle ist schon dunkel.
-			tw.tween_property(spr, "modulate", Color(0.05, 0.04, 0.06, spr.modulate.a), 0.1)
-			tw.tween_property(spr, "scale", Vector2(absf(base.x) * 0.7 * sx, absf(base.y) * 0.7), 0.26) \
-				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			tw.parallel().tween_property(spr, "modulate:a", 0.0, 0.26)
-			tw.tween_interval(0.12)
+			# Von der Dunkelheit genommen (`tod_dunkel`): Sie schließt sich
+			# um ihn, die Träne bleibt. Das Bild liegt auf seiner Zelle.
+			spr.modulate.a = 0.0
+			tw.tween_interval(RainArt.dark_death(scene.current_room(),
+				scene.state.player, int(sx)) + 0.35)
 		_:
 			scene.play_anim("death")
 			tw.tween_property(spr, "modulate", Color(1, 0.3, 0.3, 0.6), 0.25)
