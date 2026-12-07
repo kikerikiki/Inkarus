@@ -276,7 +276,7 @@ func _run() -> void:
 		await play([["m", -1]])
 		await snap("dunkel_5_ansage_am_echo", field(), false)
 		act(["m", -1])
-		await wait(0.22)
+		await wait(0.34)
 		await snap("dunkel_6_echo_gefressen", field(), false)
 		await settle()
 		await snap("dunkel_7_danach", field(), false)
