@@ -37,7 +37,13 @@ const V2_LAPSED_NOTES := ["nass", "lampe", "papier", "presse", "kaffee",
 const DEFAULT_SETTINGS := {"haptics": true, "volume": 0.8, "music_volume": 0.6, "skin": "schwarz",
 	"reduce_motion": false}
 
-var save_path: String = SAVE_PATH
+## Ein anderer Pfad ist ein anderer Spielstand (Tests lenken hierher um und
+## setzen die Felder von Hand): Was nur zum alten gehörte und kein Test kennt,
+## die mitgebrachten Skins, gilt für ihn nicht.
+var save_path: String = SAVE_PATH:
+	set(value):
+		save_path = value
+		owned_skins = {}
 
 signal changed
 

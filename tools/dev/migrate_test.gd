@@ -1,0 +1,216 @@
+extends SceneTree
+
+## Spielstand Version 3 (vier Welten) -> Version 4 (fünf Welten), T1.0 des
+## Masterplans „Trauer“: Das Tuschebild war Welt 4 und ist jetzt Welt 5,
+## Welt 4 (Regen) ist neu. Nichts darf verloren gehen.
+##   - jedes Feld, das an Welt 4 hing, wandert nach Welt 5: Sterne (geschafft,
+##     sparsam, Tropfen und damit der Fetzen), laufender Durchgang, geheimer
+##     Ausgang, Kartenposition
+##   - Welt 1 bis 3, Notizen, gesehene Bildfolgen und Einstellungen bleiben
+##   - Welt 4 ist danach leer
+##   - Skins, die mit den alten Schwellen frei waren, bleiben frei
+##   - die Umstellung läuft genau einmal: Ein Stand der Version 4 bleibt, wie
+##     er ist, auch wenn er Level `w04_...` (Regen) enthält
+##   - Version 2 läuft weiter über ihre eigene Umstellung
+##   godot --headless --path game --script res://../tools/dev/migrate_test.gd
+
+const SAVE := "res://../build/migrate-test.save"
+const FULL := {"done": true, "thrifty": true, "drop": true, "room": 0, "run_thrifty": true, "run_drop": false}
+
+var failures := 0
+var gs: Node
+
+func check(cond: bool, msg: String) -> void:
+	if cond:
+		print("  OK   ", msg)
+	else:
+		failures += 1
+		print("  FAIL ", msg)
+
+func _init() -> void:
+	_run()
+
+func write(data: Dictionary) -> void:
+	var f := FileAccess.open(gs.save_path, FileAccess.WRITE)
+	f.store_string(JSON.stringify(data))
+	f = null
+
+func on_disk() -> Dictionary:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(gs.save_path))
+	return parsed if typeof(parsed) == TYPE_DICTIONARY else {}
+
+## Ein Spielstand der Version 3: Welt 1 bis 3 ganz, im Tuschebild (damals
+## Welt 4) von allem etwas.
+func old_save() -> Dictionary:
+	var levels := {}
+	for w in [1, 2, 3]:
+		for n in range(1, 14):
+			levels["w%02d_%02d" % [w, n]] = FULL.duplicate()
+	levels["w04_01"] = FULL.duplicate()
+	levels["w04_02"] = {"done": true, "thrifty": false, "drop": true, "room": 0, "run_thrifty": true, "run_drop": false}
+	levels["w04_03"] = {"done": true, "thrifty": true, "drop": false, "room": 0, "run_thrifty": true, "run_drop": false}
+	levels["w04_04"] = {"done": false, "room": 2, "run_thrifty": false, "run_drop": true}
+	levels["w04_12"] = FULL.duplicate()
+	levels["w04_13"] = {"done": true, "thrifty": false, "drop": false, "room": 1, "run_thrifty": true, "run_drop": true}
+	return {"version": 3, "levels": levels,
+		"secrets": {"1": true, "3": true, "4": true},
+		"settings": {"haptics": false, "volume": 0.5, "music_volume": 0.3, "skin": "stempel", "reduce_motion": true},
+		"notes": {"laufen": true, "nass": true, "lampe": true, "presse": true, "pinsel": true, "koi": true,
+			"seq:intro": true, "seq:welt1": true, "seq:welt2": true, "seq:welt3": true, "seq:finale": true},
+		"map": {"world": 4, "level": "w04_04"}}
+
+func _run() -> void:
+	await process_frame
+	gs = root.get_node("GameState")
+	gs.save_path = SAVE
+	var cls: GDScript = gs.get_script()
+	var catalog: GDScript = load("res://scripts/puzzle/level_catalog.gd")
+	var story: GDScript = load("res://scripts/universally/story.gd")
+	var skins: GDScript = load("res://scripts/universally/skins.gd")
+
+	print("== Version 3 -> 4: reine Umstellung (migrate_v3) ==")
+	check(gs.SAVE_VERSION == 4, "Spielstand-Version ist 4")
+	var v3 := old_save()
+	var copy := v3.duplicate(true)
+	var v4: Dictionary = cls.migrate_v3(v3)
+	check(v3 == copy, "Das Original bleibt unberührt")
+	check(int(v4["version"]) == 4, "Ergebnis trägt Version 4")
+	var lv: Dictionary = v4["levels"]
+	var none_left := true
+	for key: String in lv:
+		none_left = none_left and not key.begins_with("w04_")
+	check(none_left and lv.size() == (v3["levels"] as Dictionary).size(),
+		"Kein Level bleibt unter w04, keines geht verloren (%d)" % lv.size())
+	var same := true
+	for key: String in v3["levels"]:
+		var to := key.replace("w04_", "w05_")
+		same = same and lv.has(to) and lv[to] == v3["levels"][key]
+	check(same, "Jeder Eintrag von w04_NN steht unverändert unter w05_NN, Welt 1 bis 3 unter ihrem alten Schlüssel")
+	check(v4["secrets"] == {"1": true, "3": true, "5": true}, "Geheimer Ausgang von Welt 4 gehört jetzt Welt 5: %s" % str(v4["secrets"]))
+	check(v4["map"] == {"world": 5, "level": "w05_04"}, "Kartenposition: Welt 5, w05_04 (%s)" % str(v4["map"]))
+	check(v4["notes"] == v3["notes"] and v4["settings"] == v3["settings"], "Notizen, Bildfolgen und Einstellungen unverändert")
+	var twice: Dictionary = cls.migrate_v3(v4)
+	check(twice == v4, "Zweimal umstellen ändert nichts (Version 4 kommt unverändert zurück)")
+	var only_map: Dictionary = cls.migrate_v3({"version": 3, "map": {"world": 4}})
+	check(only_map["map"] == {"world": 5} and only_map["owned_skins"] == {}, "Stand fast ohne Felder: kein Absturz, Karte wandert")
+	var other_pos: Dictionary = cls.migrate_v3({"version": 3, "map": {"world": 2, "level": "w02_07"}, "secrets": {"2": true}})
+	check(other_pos["map"] == {"world": 2, "level": "w02_07"} and other_pos["secrets"] == {"2": true},
+		"Kartenposition und Fund in Welt 2 bleiben")
+
+	print("== Version 3 laden ==")
+	write(v3)
+	gs._load()
+	var old_total := 39 * 3 + 3 + 2 + 2 + 0 + 3 + 1
+	check(gs.total_stars() == old_total, "Gesamtsterne wie vorher: %d (%d)" % [old_total, gs.total_stars()])
+	check(gs.star_flags("w05_01") == [true, true, true] and gs.star_flags("w05_02") == [true, false, true]
+		and gs.star_flags("w05_03") == [true, true, false] and gs.star_flags("w05_12") == [true, true, true]
+		and gs.star_flags("w05_13") == [true, false, false],
+		"Sterne des Tuschebilds liegen einzeln in Welt 5 (geschafft, sparsam, Tropfen)")
+	check(gs.is_solved("w05_12") and catalog.world_done(5), "Das Abschlusslevel des Tuschebilds bleibt geschafft (jetzt w05_12)")
+	var run: Dictionary = gs.get_run("w05_04")
+	check(not gs.is_solved("w05_04") and run["room"] == 2 and run["thrifty"] == false and run["drop"] == true,
+		"Laufender Durchgang in w05_04: Raum 2, Zwischenstand der Sterne erhalten")
+	var run13: Dictionary = gs.get_run("w05_13")
+	check(run13["room"] == 1 and run13["drop"] == true, "Laufender Durchgang im Bonuslevel w05_13 erhalten")
+	var empty4 := true
+	for key: String in gs.progress:
+		empty4 = empty4 and not key.begins_with("w04_")
+	check(empty4 and gs.get_stars("w04_01") == 0 and not gs.is_solved("w04_12") and gs.get_run("w04_04")["room"] == 0,
+		"Welt 4 (Regen) ist neu und leer")
+	check(gs.has_secret(1) and gs.has_secret(3) and gs.has_secret(5) and not gs.has_secret(4) and not gs.has_secret(2),
+		"Geheime Ausgänge: 1, 3 und 5 (vorher 4); Welt 4 hat keinen")
+	check(catalog.is_unlocked("w05_13"), "Das Bonuslevel des Tuschebilds bleibt offen (w05_13)")
+	check(gs.map_pos == {"world": 5, "level": "w05_04"}, "Inky steht auf der Karte in Welt 5 auf w05_04: %s" % str(gs.map_pos))
+	check(story.scrap_found("w05_01") and story.scrap_found("w05_02") and not story.scrap_found("w05_03")
+		and story.scrap_found("w05_12") and story.has_scrap("w05_02"),
+		"Gefundene Fetzen des Tuschebilds bleiben gefunden")
+	check(story.found_count() == 39 + 3, "Fetzen-Zähler wie vorher: %d (%d)" % [39 + 3, story.found_count()])
+	check(story.seen("finale") and story.seen("welt3") and story.seen("intro") and not story.seen("welt4"),
+		"Gesehene Bildfolgen bleiben (finale, welt3, intro)")
+	check(gs.note_seen("nass") and gs.note_seen("pinsel") and gs.note_seen("koi") and gs.note_seen("laufen"),
+		"Gesehene Erklärkarten bleiben")
+	check(gs.setting("haptics") == false and is_equal_approx(float(gs.setting("volume")), 0.5)
+		and is_equal_approx(float(gs.setting("music_volume")), 0.3) and gs.setting("reduce_motion") == true,
+		"Einstellungen bleiben")
+	check(catalog.world_unlocked(5) and catalog.is_unlocked("w05_02") and catalog.is_unlocked("w05_04")
+		and not catalog.is_unlocked("w05_05"),
+		"Welt 5 ist offen, die Level öffnen wie vorher (w05_04 offen, w05_05 noch zu)")
+	check(not catalog.ids_for_world(4).is_empty() or not catalog.world_unlocked(4),
+		"Welt 4 ohne Level ist „nicht gebaut“; mit Leveln wäre sie offen (Welt 3 ist geschafft)")
+	# Skins: 128 Sterne. Stempel (alt 130) war nicht frei, Tipp-Ex (alt 105,
+	# neu 130) schon.
+	check(old_total == 128, "Der Teststand hat 128 Sterne")
+	check(gs.setting("skin") == "schwarz", "Stempel war mit 128 Sternen schon vorher nicht frei: zurück auf Tusche")
+	check(skins.is_unlocked("tippex") and gs.owns_skin("tippex") and skins.stars_missing("tippex") == 0
+		and int(skins.get_skin("tippex")["stars"]) > old_total,
+		"Tipp-Ex war frei (alt 105) und bleibt es, obwohl die neue Schwelle (130) über 128 liegt")
+	check(skins.is_unlocked("petrol") and gs.owns_skin("petrol") and skins.is_unlocked("pixel")
+		and skins.is_unlocked("nachtblau"), "Petrol (alt 100, neu 125) und alle Skins darunter bleiben frei")
+	check(not skins.is_unlocked("stempel") and not skins.is_unlocked("leuchtstift")
+		and skins.stars_missing("stempel") == int(skins.get_skin("stempel")["stars"]) - old_total,
+		"Stempel und Leuchtstift waren nicht frei und sind es nicht")
+	check(skins.select("tippex") and gs.setting("skin") == "tippex", "Ein mitgebrachter Skin lässt sich wählen")
+	var disk := on_disk()
+	check(int(disk.get("version", 0)) == 4 and (disk["levels"] as Dictionary).has("w05_12")
+		and not (disk["levels"] as Dictionary).has("w04_12") and (disk["owned_skins"] as Dictionary).has("tippex"),
+		"Die Datei ist als Version 4 gespeichert (w05, mitgebrachte Skins)")
+
+	print("== Zweites Laden: nichts wandert noch einmal ==")
+	var before := {"p": gs.progress.duplicate(true), "s": gs.secrets.duplicate(), "m": gs.map_pos.duplicate(),
+		"n": gs.notes.duplicate(), "o": gs.owned_skins.duplicate(), "set": gs.settings.duplicate()}
+	gs._load()
+	check(gs.progress == before["p"] and gs.secrets == before["s"] and gs.map_pos == before["m"]
+		and gs.notes == before["n"] and gs.owned_skins == before["o"] and gs.settings == before["set"],
+		"Zweites Laden ändert nichts")
+	check(gs.setting("skin") == "tippex" and skins.current()["id"] == "tippex",
+		"Der gewählte mitgebrachte Skin übersteht das Laden")
+
+	print("== Stand, der schon Version 4 ist ==")
+	# Fortschritt in der NEUEN Welt 4 (Regen) und in Welt 5: Beides bleibt, wo es ist.
+	var new_save := {"version": 4,
+		"levels": {"w01_01": FULL.duplicate(), "w04_01": FULL.duplicate(),
+			"w04_05": {"done": false, "room": 1, "run_thrifty": true, "run_drop": false},
+			"w05_01": {"done": true, "thrifty": false, "drop": true, "room": 0}},
+		"secrets": {"4": true}, "map": {"world": 4, "level": "w04_05"},
+		"notes": {"seq:intro": true}, "settings": {"skin": "schwarz"}, "owned_skins": {"kuli": true}}
+	write(new_save)
+	var raw := FileAccess.get_file_as_string(gs.save_path)
+	gs._load()
+	check(gs.star_flags("w04_01") == [true, true, true] and gs.get_run("w04_05")["room"] == 1
+		and gs.star_flags("w05_01") == [true, false, true] and gs.progress.size() == 4,
+		"Version 4: Level von Welt 4 (Regen) und Welt 5 bleiben, wo sie sind")
+	check(gs.has_secret(4) and not gs.has_secret(5) and gs.map_pos == {"world": 4, "level": "w04_05"},
+		"Version 4: Fund und Kartenposition in Welt 4 bleiben in Welt 4")
+	check(gs.owns_skin("kuli") and skins.is_unlocked("kuli") and not skins.is_unlocked("aquarell"),
+		"Version 4: mitgebrachte Skins werden gelesen, andere folgen den neuen Schwellen")
+	check(FileAccess.get_file_as_string(gs.save_path) == raw, "Version 4 wird beim Laden nicht umgeschrieben")
+	gs._load()
+	check(gs.has_secret(4) and gs.get_stars("w04_01") == 3, "Version 4: auch beim zweiten Laden unverändert")
+
+	print("== Version 2 (drei Welten) ==")
+	var v2 := {"version": 2, "levels": {"w01_01": FULL.duplicate(), "w02_01": FULL.duplicate(), "w03_01": FULL.duplicate()},
+		"secrets": {"1": true, "3": true}, "map": {"world": 3, "level": "w03_01"}}
+	write(v2)
+	gs._load()
+	check(gs.total_stars() == 6 and not gs.progress.has("w03_01") and gs.has_secret(1) and not gs.has_secret(3)
+		and gs.map_pos.is_empty() and int(on_disk()["version"]) == 4,
+		"Version 2: die alte Welt 3 verfällt wie bisher, gespeichert wird Version 4")
+	var none5 := true
+	for key: String in gs.progress:
+		none5 = none5 and not key.begins_with("w05_") and not key.begins_with("w04_")
+	check(none5 and not gs.has_secret(5), "Version 2: nichts landet in Welt 4 oder 5")
+
+	print("== Kaputt und zu alt ==")
+	write({"version": 1, "levels": {"w04_01": FULL.duplicate()}})
+	gs._load()
+	check(gs.progress.is_empty(), "Version 1 wird verworfen")
+	write({"version": 3, "levels": "kaputt", "secrets": 7, "map": [1, 2]})
+	gs._load()
+	check(gs.progress.is_empty() and gs.secrets.is_empty() and gs.map_pos.is_empty(),
+		"Version 3 mit kaputten Feldern: leer starten, kein Absturz")
+
+	gs.wipe()
+	gs.set_setting("skin", "schwarz")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	print("== %d Fehler ==" % failures)
+	quit(1 if failures > 0 else 0)

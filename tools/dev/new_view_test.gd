@@ -374,7 +374,7 @@ func _ship() -> void:
 
 func _brush() -> void:
 	print("Pinselpunkt und Strich")
-	await load_room("pinsel", BRIDGE, 2, "", 4)
+	await load_room("pinsel", BRIDGE, 2, "", 5)
 	check(room().paper_at(v(2, 3)) != null, "der Pinselpunkt steht als Zelle da")
 	await drag(scene.state.player, v(2, 3), false)
 	var shown: Dictionary = room().board.preview()
@@ -403,7 +403,7 @@ func _brush() -> void:
 	await settle()
 	check(scene.state.strokes.is_empty() and strokes_match(), "zurückgeholt: der Strich ist weg")
 	check(scene.state.dead or inky_at_state(), "Inky ist mit dem Strich gefallen")
-	await load_room("pinsel2", BRIDGE, 2, "", 4)
+	await load_room("pinsel2", BRIDGE, 2, "", 5)
 	await throw_at(v(2, 3))
 	await settle()
 	await drag(v(2, 3), scene.state.player)
@@ -422,7 +422,7 @@ func _brush() -> void:
 	await key(KEY_R)
 	check(strokes_match() and scene.state.strokes.is_empty(), "Neustart: kein Strich")
 
-	await load_room("pinsel_nass", BRIDGE_WET, 2, "# wet: on\n", 4)
+	await load_room("pinsel_nass", BRIDGE_WET, 2, "# wet: on\n", 5)
 	await drag(scene.state.player, v(3, 3), false)
 	check(bool((room().board.preview()["outcome"] as Dictionary).get("stroke_wet", false)),
 		"nasser Raum: die Vorschau weiß, dass der Strich erst beim Trocknen kommt")
@@ -440,7 +440,7 @@ func _brush() -> void:
 		and strokes_match(), "nasser Raum: beim Trocknen steht der Strich")
 	check(scene.hud.ink_row.drops.wet() == 0 and scene.bound_ink() == 1, "Kopfzeile: das Echo ist trocken, liegt noch")
 
-	await load_room("leiter", LADDER, 2, "", 4)
+	await load_room("leiter", LADDER, 2, "", 5)
 	await throw_at(v(3, 4))
 	await settle()
 	check(strokes_match() and (scene.state.strokes[v(3, 4)] as Array).size() == 3, "senkrechter Strich steht als Leiter")
@@ -452,7 +452,7 @@ func _brush() -> void:
 
 func _koi() -> void:
 	print("Koi")
-	await load_room("koi", KOI, 2, "", 4)
+	await load_room("koi", KOI, 2, "", 5)
 	check(koi_match(), "der Koi steht in seiner Wasserzelle und schaut nach rechts")
 	await tap(v(2, 2))
 	await settle()
@@ -467,13 +467,13 @@ func _koi() -> void:
 	await key(KEY_R)
 	check(inky_at_state() and koi_match() and scene.state.koi[0][0] == v(2, 3), "Neustart: der Koi am Start")
 
-	await load_room("koi_wende", KOI_TURN, 2, "", 4)
+	await load_room("koi_wende", KOI_TURN, 2, "", 5)
 	await throw_at(v(2, 2))
 	await settle()
 	check(scene.state.koi[0][1] == -1 and koi_match(), "eingeklemmt: Der Koi hat sichtbar umgedreht")
 
 	# Das Echo fährt mit: erst geworfen (kommt am Ziel an), dann getragen.
-	await load_room("koi_echo", KOI_ECHO, 2, "", 4)
+	await load_room("koi_echo", KOI_ECHO, 2, "", 5)
 	await throw_at(v(3, 2))
 	await settle()
 	check(scene.state.statues.has(v(4, 2)) and node_in_cell(room().echo_node(v(4, 2)), v(4, 2))
@@ -494,12 +494,12 @@ func _koi() -> void:
 	check(node_in_cell(room().echo_node(v(4, 2)), v(4, 2)) and koi_match(), "Undo: Echo und Koi eine Zelle zurück")
 
 	# Lauf B, 0.3 und 0.4: auf den Koi fallen, Stapel
-	await load_room("koi_fall", KOI_FALL, 2, "", 4)
+	await load_room("koi_fall", KOI_FALL, 2, "", 5)
 	await tap(v(2, 2))
 	await settle()
 	check(scene.state.player == v(3, 3) and not scene.state.dead and inky_at_state() and koi_match(),
 		"Sprung auf den Koi: Inky steht auf ihm, eine Zelle weiter")
-	await load_room("koi_stapel", KOI_STACK, 2, "", 4)
+	await load_room("koi_stapel", KOI_STACK, 2, "", 5)
 	await throw_at(v(3, 3))
 	await settle()
 	await throw_at(v(4, 2))
@@ -522,7 +522,7 @@ func _koi() -> void:
 
 func _bamboo() -> void:
 	print("Bambus")
-	await load_room("bambus", BAMBOO, 2, "", 4)
+	await load_room("bambus", BAMBOO, 2, "", 5)
 	var cell: Node = room().paper_at(v(4, 4))
 	check(not cell.awake_shown() and absf(cell.tilt()) > 0.1, "schläft: leicht geneigt")
 	check(cell.shown_height() == 0 and not cell.grows_next_shown(), "Spross: Höhe 0, schläft, kündigt nichts an")
@@ -612,9 +612,9 @@ func _takt() -> void:
 	await create_timer(0.8).timeout
 	check(not scene.state.statues.has(v(4, 2)) and room().echo_node(v(4, 2)) == null
 		and room().echo_sprites().is_empty(), "nach dem Schnapp ist das Echo auch gezeichnet weg")
-	await load_room("takt4", TAKT, 2, "", 4)
+	await load_room("takt4", TAKT, 2, "", 5)
 	check(is_instance_of(room().paper_at(v(7, 2)), art.SealCell) and room()._mechs.has(v(5, 2)),
-		"Welt 4: 'z' ist das Siegel, 'L' bleibt die Lichtfalle")
+		"Welt 5: 'z' ist das Siegel, 'L' bleibt die Lichtfalle")
 	await load_room("takt1", TAKT, 2, "", 1)
 	check(room().paper_at(v(5, 2)) == null and room()._mechs.has(v(5, 2)) and room()._mechs.has(v(7, 2)),
 		"Welt 1: beide bleiben, wie sie waren")
@@ -697,10 +697,10 @@ func _cards() -> void:
 	await load_room("karten3", SHIP, 2, "", 3)
 	check(notes.title("papier") == "Seidenpapier" and notes.title("wind_rechts") == "Fächer"
 		and notes.title("presse") == "Presse", "Welt 3: Seidenpapier und Fächer")
-	await load_room("karten4", SHIP, 2, "", 4)
+	await load_room("karten4", SHIP, 2, "", 5)
 	check(notes.title("nass") == "Frische Tusche" and notes.title("lampe") == "Papierlaterne"
 		and notes.title("presse") == "Siegel" and notes.title("papier") == "Dünnes Papier",
-		"Welt 4: Frische Tusche, Papierlaterne, Siegel")
+		"Welt 5: Frische Tusche, Papierlaterne, Siegel")
 	await load_room("karten1", SHIP, 2, "", 1)
 	check(notes.title("presse") == "Presse" and notes.title("nass") == "Nasse Tinte", "Welt 1: die alten Titel")
 	for id in ["faltboden", "schiff", "schiff_stopp", "frosch", "frosch_wurf", "schere", "pinsel",
