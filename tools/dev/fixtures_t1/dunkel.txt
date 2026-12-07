@@ -1,0 +1,7 @@
+# name: T1 Dunkelheit
+# par: 0
+# ink: 2
+# dark: 2
+##########
+#E.S....d#
+##########

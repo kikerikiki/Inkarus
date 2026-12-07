@@ -45,6 +45,9 @@ var _doors: Dictionary = {}     # Vector2i -> DoorCell
 var _plates: Dictionary = {}    # Vector2i -> PlateCell
 var _door_solid: Dictionary = {} # Vector2i -> bool, wie die Tür zuletzt gezeichnet wurde
 var wind_layer: WindLayer
+## Welt 4 „Regen“ (Lauf T1): Regen und Wolke, Dunkelheit (RainLayer, RainArt).
+var rain_layer: RainLayer
+var dark_layer: RainArt.DarkLayer
 var _mechs: Dictionary = {}     # Vector2i -> MechCell
 var point_cells: Array[Vector2i] = []
 # Objekt-Nodes: "kind:cell" -> Node2D. Echos (trocken wie nass) stehen unter
@@ -113,6 +116,14 @@ func setup(p_scene: PuzzleLevelScene, p_index: int, p_data: PuzzleLevelData,
 		wind_layer.setup(self)
 		if theme_res.look == 3:
 			_build_fan()
+	if data.rain > 0:
+		rain_layer = RainLayer.new()
+		add_child(rain_layer)
+		rain_layer.setup(self)
+	if data.dark_k > 0:
+		dark_layer = RainArt.DarkLayer.new()
+		add_child(dark_layer)
+		dark_layer.setup(self)
 	if data.has_brush:
 		stroke_layer = PaperArt.StrokeLayer.new()
 		stroke_layer.name = "Strokes"
@@ -302,6 +313,12 @@ func _add_paper(holder: Node2D, ch: String, cell: Vector2i) -> bool:
 			node = PaperArt.BrushCell.new()
 		"Y":
 			node = PaperArt.BambooCell.new()
+		"u":
+			node = RainArt.SoftCell.new()
+		"v":
+			node = RainArt.BlotCell.new()
+		"I":
+			node = RainArt.StopperCell.new()
 		"L":
 			if theme_res.look == 3:
 				node = PaperArt.ScissorCell.new()
@@ -528,6 +545,10 @@ func refresh_elements(state: PuzzleState) -> void:
 		(_papers[cell] as PaperArt.Cell).refresh(state, snap)
 	if stroke_layer != null:
 		stroke_layer.sync(state, ps, snap)
+	if rain_layer != null:
+		rain_layer.refresh(state, snap)
+	if dark_layer != null:
+		dark_layer.refresh(state, snap)
 	for cell: Vector2i in _mechs:
 		# Kaffeefleck und Licht merken ein Echo erst, wenn es angekommen ist.
 		var mech: MechCell = _mechs[cell]
@@ -755,6 +776,7 @@ func spawn_echo(cell: Vector2i, state: PuzzleState, facing: int, boost: float = 
 
 func _add_echo(cell: Vector2i) -> EchoSprite:
 	var n := EchoSprite.make(int(_echo_facing.get(cell, 1)))
+	n.drops.rain = maxi(data.rain, 0)   # Welt 4: der Zähler als Regentropfen
 	n.position = grid.cell_center(cell)
 	n.set_meta("cell", cell)
 	_objects.add_child(n)
@@ -764,6 +786,8 @@ func _add_echo(cell: Vector2i) -> EchoSprite:
 func _drops_left(state: PuzzleState, cell: Vector2i) -> int:
 	if data.wet_forever:
 		return 3
+	if data.rain > 0:
+		return int(state.wet.get(cell, 1))   # Regen: der Zähler selbst (1 bis rain)
 	return clampi(int(state.wet.get(cell, 1)), 1, 3)
 
 ## Diff-Synchronisation aller Objekt-Nodes (Echos "e", Schiebeblöcke "b",
@@ -1500,6 +1524,9 @@ class Board:
 		var out := {"valid": valid, "mark": target, "line_to": gesture.position, "outcome": {}}
 		if valid and gesture.intent == "throw":
 			out["outcome"] = PuzzleRules.throw_outcome(room.data, scene.state, target)
+			# Welt 4: Steht das Echo am Ziel im Regen? (-1 nein, sonst sein Zähler)
+			out["rain"] = RainArt.throw_wet(room.data, scene.state, target) \
+				if out["outcome"].get("kind", "") == "rest" else -1
 			if room.data.wind != 0:
 				out["mark"] = out["outcome"]["cell"]
 				out["line_to"] = room.grid.cell_center(out["mark"])
@@ -1580,6 +1607,8 @@ class Board:
 						draw_line(land + Vector2(11, -11), land + Vector2(-11, 11), danger, 4, true)
 					else:
 						draw_arc(land, 24, 0, TAU, 30, color, 3, true)
+						if int(shown.get("rain", -1)) >= 0:
+							RainArt.draw_preview(self, land, int(shown["rain"]), room.data.rain)
 					if bool(outcome.get("dissolve", false)):
 						# das letzte Stück: Inkys Umriss, gestrichelt
 						var me := g.cell_rect(s.player).grow(-8)

@@ -736,6 +736,7 @@ func sync_board() -> void:
 	if state == null or rooms.is_empty():
 		return
 	current_room().sync(state, true)
+	RainArt.sync_inky(self)   # Welt 4: Inkys Regenzähler
 
 func sync_objects() -> void:
 	current_room().sync_objects(state)
@@ -773,7 +774,7 @@ func bound_ink() -> int:
 	var n := 0
 	for group: Dictionary in [state.statues, state.wet]:
 		for cell: Vector2i in group:
-			if data.at(cell) != "t":
+			if data.at(cell) != "t" and data.at(cell) != "v":   # 'v': Löschblatt bindet
 				n += 1
 	return mini(n, Ink.spent)
 

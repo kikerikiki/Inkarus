@@ -320,7 +320,13 @@ class Drops:
 	extends Node2D
 	var count := 3
 	var flash := false
+	## Welt 4 (Lauf T1): `rain` des Raums. Größer 0: der Zähler als
+	## Regentropfen (`regen_anzeige`), `count` von `rain` voll.
+	var rain := 0
 	func _draw() -> void:
+		if rain > 0 and not flash:
+			RainArt.draw_counter(self, Vector2(0, -EchoSprite.MARK_GAP), count, rain)
+			return
 		var f := 2 if flash else (0 if count >= 2 else 1)
 		var s := EchoSprite.MARK_PX
 		var top := -EchoSprite.MARK_GAP - EchoSprite.MARK_TIP * s / 144.0
