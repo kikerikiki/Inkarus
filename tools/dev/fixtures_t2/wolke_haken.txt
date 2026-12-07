@@ -1,0 +1,9 @@
+# name: T2 Wolke, Haken, Stopper
+# par: 0
+# ink: 3
+# rain: 3
+#..K...I.#
+#........#
+#..J.....#
+#S..#...E#
+##########
