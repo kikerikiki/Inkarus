@@ -12,7 +12,7 @@ extends Resource
 @export var background: Texture2D
 @export var background_modulate: Color = Color.WHITE
 ## Ebene 1 hängt an der Oberkante, statt mittig zu sitzen: Was dort gemalt ist
-## (das Leuchten der Lampe in Welt 4), bleibt auf jedem Schirm im Bild.
+## (das Leuchten der Lampe in Welt 5), bleibt auf jedem Schirm im Bild.
 @export var background_top: bool = false
 ## Ebenen 2 und 3 über dem Hintergrund (Parallaxe, siehe LevelBackdrop).
 @export var layer_middle: Texture2D
@@ -34,6 +34,8 @@ extends Resource
 ## Einkleidung der Mechaniken (Lauf A, A3): 3 = Origami (die Lichtfalle ist
 ## die Schere, am Raumrand steht bei Wind der Fächer), 4 = Tuschebild (die
 ## Presse ist das Siegel, die Lampe die Papierlaterne), 0 = wie bisher.
+## Eine Kennung der Einkleidung, keine Weltnummer: Das Tuschebild ist seit
+## T1.0 Welt 5 und behält `look = 4`.
 @export var look: int = 0
 
 @export_group("Wandstil")
@@ -54,7 +56,7 @@ var wall_fill_pattern: int = 0
 ## Gekachelte Füllung, ersetzt das gezeichnete Muster.
 @export var wall_fill_texture: Texture2D
 @export var wall_fill_modulate: Color = Color.WHITE
-## Muster ohne nahtlosen Rand (w4_tusche_voll): an jeder Kante gespiegelt legen.
+## Muster ohne nahtlosen Rand (w5_tusche_voll): an jeder Kante gespiegelt legen.
 @export var wall_fill_mirror: bool = false
 
 const _THEME_DIR := "res://themes"

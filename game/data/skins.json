@@ -1,18 +1,18 @@
 {
-  "_hinweis": "Inkys Skins, erst die Farben, dann die Stile. Freischaltung nur über Gesamtsterne (stars). Farb-Skins färben die schwarzen Strips mit `color`. Stil-Skins tragen `anim_dir` (eigene, schon eingefärbte Strips wie im Ordner anim) und werden ohne Farbmaterial gezeichnet; nur die Effekte (Spritzer, Tropfspur) bleiben bei ihnen in Tintenschwarz (`color`). `filter`: \"nearest\" = ungefiltert zeichnen. `fade_floor`: helle Stile verblassen beim Tintenverbrauch weniger weit.",
+  "_hinweis": "Inkys Skins, erst die Farben, dann die Stile. Freischaltung nur über Gesamtsterne (stars); die Schwellen stehen im Verhältnis zu 195 Sternen (fünf Welten). Farb-Skins färben die schwarzen Strips mit `color`. Stil-Skins tragen `anim_dir` (eigene, schon eingefärbte Strips wie im Ordner anim) und werden ohne Farbmaterial gezeichnet; nur die Effekte (Spritzer, Tropfspur) bleiben bei ihnen in Tintenschwarz (`color`). `filter`: \"nearest\" = ungefiltert zeichnen. `fade_floor`: helle Stile verblassen beim Tintenverbrauch weniger weit.",
   "skins": [
     {"id": "schwarz", "name": "Tusche", "color": "1a1714", "stars": 0},
-    {"id": "nachtblau", "name": "Nachtblau", "color": "2148b0", "stars": 12},
-    {"id": "rot", "name": "Siegellack", "color": "b3261f", "stars": 25},
-    {"id": "gruen", "name": "Tannengrün", "color": "22763f", "stars": 45},
-    {"id": "violett", "name": "Veilchen", "color": "7a37b0", "stars": 70},
-    {"id": "petrol", "name": "Petrol", "color": "0f6f7a", "stars": 100},
-    {"id": "bleistift", "name": "Bleistift", "color": "1a1714", "stars": 20, "anim_dir": "res://textures/player/skins/bleistift", "fade_floor": 0.2},
-    {"id": "kuli", "name": "Kugelschreiber", "color": "1a1714", "stars": 35, "anim_dir": "res://textures/player/skins/kuli", "fade_floor": 0.2},
-    {"id": "aquarell", "name": "Aquarell", "color": "1a1714", "stars": 55, "anim_dir": "res://textures/player/skins/aquarell", "fade_floor": 0.2},
-    {"id": "pixel", "name": "Pixel", "color": "1a1714", "stars": 80, "anim_dir": "res://textures/player/skins/pixel", "filter": "nearest"},
-    {"id": "tippex", "name": "Tipp-Ex", "color": "1a1714", "stars": 105, "anim_dir": "res://textures/player/skins/tippex", "fade_floor": 0.4},
-    {"id": "stempel", "name": "Stempel", "color": "1a1714", "stars": 130, "anim_dir": "res://textures/player/skins/stempel", "fade_floor": 0.2},
-    {"id": "leuchtstift", "name": "Leuchtstift", "color": "1a1714", "stars": 150, "anim_dir": "res://textures/player/skins/leuchtstift"}
+    {"id": "nachtblau", "name": "Nachtblau", "color": "2148b0", "stars": 15},
+    {"id": "rot", "name": "Siegellack", "color": "b3261f", "stars": 30},
+    {"id": "gruen", "name": "Tannengrün", "color": "22763f", "stars": 55},
+    {"id": "violett", "name": "Veilchen", "color": "7a37b0", "stars": 90},
+    {"id": "petrol", "name": "Petrol", "color": "0f6f7a", "stars": 125},
+    {"id": "bleistift", "name": "Bleistift", "color": "1a1714", "stars": 25, "anim_dir": "res://textures/player/skins/bleistift", "fade_floor": 0.2},
+    {"id": "kuli", "name": "Kugelschreiber", "color": "1a1714", "stars": 45, "anim_dir": "res://textures/player/skins/kuli", "fade_floor": 0.2},
+    {"id": "aquarell", "name": "Aquarell", "color": "1a1714", "stars": 70, "anim_dir": "res://textures/player/skins/aquarell", "fade_floor": 0.2},
+    {"id": "pixel", "name": "Pixel", "color": "1a1714", "stars": 100, "anim_dir": "res://textures/player/skins/pixel", "filter": "nearest"},
+    {"id": "tippex", "name": "Tipp-Ex", "color": "1a1714", "stars": 130, "anim_dir": "res://textures/player/skins/tippex", "fade_floor": 0.4},
+    {"id": "stempel", "name": "Stempel", "color": "1a1714", "stars": 165, "anim_dir": "res://textures/player/skins/stempel", "fade_floor": 0.2},
+    {"id": "leuchtstift", "name": "Leuchtstift", "color": "1a1714", "stars": 190, "anim_dir": "res://textures/player/skins/leuchtstift"}
   ]
 }

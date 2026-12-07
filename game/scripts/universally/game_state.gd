@@ -3,17 +3,29 @@ extends Node
 ## Autoload "GameState": Fortschritt pro Level, Einstellungen, Funde.
 ## Keine Zeiten, nirgends.
 ##
-## Savefile Version 3. Version 2 (Runde 4 bis 6, drei Welten) wird migriert:
-## Die alte Welt 3 (Schreibtisch) ist geparkt, an ihrer Stelle stehen Origami
-## und Tuschebild. Fortschritt, Sterne und Fetzen der alten Welt 3 verfallen,
-## Welt 1 und 2 bleiben (siehe _migrate_v2). Noch ältere oder kaputte Dateien
-## werden still verworfen. Pro Level:
+## Savefile Version 4 (fünf Welten, Masterplan „Trauer“, T1.0). Ältere
+## Stände werden beim Laden umgestellt, einer nach dem anderen:
+##   Version 2 (Runde 4 bis 6, drei Welten): Die alte Welt 3 (Schreibtisch)
+##     ist geparkt. Ihr Fortschritt, ihre Sterne und Fetzen verfallen, Welt 1
+##     und 2 bleiben (siehe _migrate_v2).
+##   Version 3 (vier Welten): Das Tuschebild war Welt 4 und ist jetzt Welt 5.
+##     Alles, was an Welt 4 hing, wandert nach Welt 5; Welt 4 (Regen) ist neu
+##     und leer. Nichts verfällt (siehe migrate_v3).
+## Noch ältere oder kaputte Dateien werden still verworfen. Pro Level:
 ##   done / thrifty / drop  — die drei Sterne, einzeln und unabhängig
 ##   room                   — höchster erreichter Raum des laufenden Durchgangs
 ##   run_thrifty / run_drop — Zwischenstand dieses Durchgangs (für Wiedereinstieg)
 
 const SAVE_PATH := "user://progress.save"
-const SAVE_VERSION := 3
+const SAVE_VERSION := 4
+## Version 3 -> 4: Diese Welt (Tuschebild) rückt um eins nach hinten.
+const V3_MOVED_WORLD := 4
+## Die Skin-Schwellen der Version 3 (156 Sterne). Seit Version 4 liegen sie im
+## Verhältnis zu 195 Sternen höher: Wer einen Skin schon hatte, behält ihn
+## (`owned_skins`).
+const V3_SKIN_STARS := {"schwarz": 0, "nachtblau": 12, "rot": 25, "gruen": 45,
+	"violett": 70, "petrol": 100, "bleistift": 20, "kuli": 35, "aquarell": 55,
+	"pixel": 80, "tippex": 105, "stempel": 130, "leuchtstift": 150}
 ## Was aus einem Spielstand der Version 2 verfällt: alles ab dieser Welt ...
 const V2_FIRST_LAPSED_WORLD := 3
 ## ... die Bildfolge, die zur alten Welt 3 gehörte ...
@@ -38,6 +50,9 @@ var settings: Dictionary = DEFAULT_SETTINGS.duplicate()
 var map_pos: Dictionary = {}
 # "pfuetze" -> true: Erklärkarte schon einmal gesehen (Notizen-Bildschirm)
 var notes: Dictionary = {}
+# "kuli" -> true: Skin, der unabhängig von der Sternzahl frei bleibt (aus
+# einem Spielstand der Version 3 mitgebracht, siehe migrate_v3)
+var owned_skins: Dictionary = {}
 
 func _ready() -> void:
 	_load()
@@ -122,6 +137,10 @@ func mark_secret(world: int) -> void:
 func has_secret(world: int) -> bool:
 	return secrets.has(str(world))
 
+## Skin aus einem älteren Spielstand mitgebracht (frei ohne Sternprüfung)?
+func owns_skin(id: String) -> bool:
+	return owned_skins.has(id)
+
 # ---------------------------------------------------------------- Karte
 
 func set_map_pos(world: int, level_id: String) -> void:
@@ -158,6 +177,7 @@ func wipe() -> void:
 	secrets = {}
 	notes = {}
 	map_pos = {}
+	owned_skins = {}
 	_save()
 	changed.emit()
 
@@ -169,6 +189,7 @@ func _save() -> void:
 	f.store_string(JSON.stringify({
 		"version": SAVE_VERSION, "levels": progress, "secrets": secrets,
 		"settings": settings, "notes": notes, "map": map_pos,
+		"owned_skins": owned_skins,
 	}))
 
 func _load() -> void:
@@ -176,6 +197,7 @@ func _load() -> void:
 	secrets = {}
 	notes = {}
 	map_pos = {}
+	owned_skins = {}
 	settings = DEFAULT_SETTINGS.duplicate()
 	if not FileAccess.file_exists(save_path):
 		return
@@ -190,8 +212,10 @@ func _load() -> void:
 		return  # kaputtes Savefile: leer starten statt crashen
 	var root: Dictionary = parsed
 	var version := int(root.get("version", 0))
-	if version != SAVE_VERSION and version != 2:
+	if version != SAVE_VERSION and version != 3 and version != 2:
 		return  # noch älterer Spielstand: verwerfen
+	if version == 3:
+		root = migrate_v3(root)
 	var levels: Variant = root.get("levels")
 	if typeof(levels) == TYPE_DICTIONARY:
 		for key: Variant in (levels as Dictionary).keys():
@@ -216,6 +240,10 @@ func _load() -> void:
 			if (stored as Dictionary).has(key) \
 					and typeof((stored as Dictionary)[key]) == typeof(DEFAULT_SETTINGS[key]):
 				settings[key] = (stored as Dictionary)[key]
+	var owned: Variant = root.get("owned_skins")
+	if typeof(owned) == TYPE_DICTIONARY:
+		for key: Variant in (owned as Dictionary).keys():
+			owned_skins[str(key)] = true
 	if version == 2:
 		_migrate_v2()
 	var skin_before := str(settings.get("skin", ""))
@@ -229,6 +257,62 @@ static func _world_of_key(key: String) -> int:
 	if not key.begins_with("w") or cut < 2:
 		return 0
 	return int(key.substr(1, cut - 1))
+
+## Level-Schlüssel der Welt `from` auf Welt `to` umgeschrieben ("w04_07" ->
+## "w05_07"); jeder andere Text bleibt, wie er ist.
+static func _moved_key(key: String, from: int, to: int) -> String:
+	if _world_of_key(key) != from:
+		return key
+	return "w%02d%s" % [to, key.substr(key.find("_"))]
+
+## Version 3 -> 4 (T1.0): Das Tuschebild rückt von Welt 4 auf Welt 5. Nimmt
+## den rohen Inhalt der Datei und gibt ihn umgestellt zurück; das Original
+## bleibt unberührt. Wandert mit: Fortschritt je Level (Sterne, Fetzen über
+## den Tropfen-Stern, laufender Durchgang), der geheime Ausgang, die
+## Kartenposition. Notizen (Erklärkarten, gesehene Bildfolgen wie
+## `seq:finale`) und Einstellungen hängen an keiner Weltnummer und bleiben.
+## Skins, die mit den alten Schwellen schon frei waren, bleiben es
+## (`owned_skins`). Ein Stand, der schon Version 4 (oder neuer) ist, kommt
+## unverändert zurück: Zweimal umstellen schadet nicht.
+static func migrate_v3(root: Dictionary) -> Dictionary:
+	if int(root.get("version", 0)) != 3:
+		return root
+	var out := root.duplicate(true)
+	out["version"] = 4
+	var to := V3_MOVED_WORLD + 1
+	var stars := 0
+	var levels: Variant = out.get("levels")
+	if typeof(levels) == TYPE_DICTIONARY:
+		var moved := {}
+		for key: Variant in (levels as Dictionary).keys():
+			var value: Variant = (levels as Dictionary)[key]
+			moved[_moved_key(str(key), V3_MOVED_WORLD, to)] = value
+			if typeof(value) == TYPE_DICTIONARY:
+				for flag: String in ["done", "thrifty", "drop"]:
+					if bool((value as Dictionary).get(flag, false)):
+						stars += 1
+		out["levels"] = moved
+	var found: Variant = out.get("secrets")
+	if typeof(found) == TYPE_DICTIONARY:
+		var moved := {}
+		for key: Variant in (found as Dictionary).keys():
+			var w := str(key)
+			moved[str(to) if w == str(V3_MOVED_WORLD) else w] = (found as Dictionary)[key]
+		out["secrets"] = moved
+	var pos: Variant = out.get("map")
+	if typeof(pos) == TYPE_DICTIONARY:
+		var at := (pos as Dictionary).duplicate()
+		if at.has("level"):
+			at["level"] = _moved_key(str(at["level"]), V3_MOVED_WORLD, to)
+		if at.has("world") and int(at["world"]) == V3_MOVED_WORLD:
+			at["world"] = to
+		out["map"] = at
+	var owned := {}
+	for id: String in V3_SKIN_STARS:
+		if int(V3_SKIN_STARS[id]) > 0 and stars >= int(V3_SKIN_STARS[id]):
+			owned[id] = true
+	out["owned_skins"] = owned
+	return out
 
 ## Version 2 -> 3: Die alte Welt 3 verfällt mit allem, was an ihr hing.
 func _migrate_v2() -> void:
@@ -259,5 +343,5 @@ func _check_skin() -> void:
 		for entry: Variant in (parsed as Dictionary).get("skins", []):
 			if typeof(entry) == TYPE_DICTIONARY and str((entry as Dictionary).get("id", "")) == id:
 				need = int((entry as Dictionary).get("stars", 0))
-	if need < 0 or total_stars() < need:
+	if need < 0 or (total_stars() < need and not owned_skins.has(id)):
 		settings["skin"] = DEFAULT_SETTINGS["skin"]

@@ -372,15 +372,15 @@ func _build_crane() -> void:
 	add_child(crane)
 
 ## Der Erste als stumme Spur (Runde 5, E2): ab Welt 2, Level 4 liegt in
-## jedem dritten Level ein dunkler, trockener Fleck in Helmform; Welt 3 und 4
-## haben ihr eigenes Bild (`spur_w3`, `spur_w4`). Reine Dekoration mitten in einer Wandfläche (nie auf
+## jedem dritten Level ein dunkler, trockener Fleck in Helmform; Welt 3 und 5
+## haben ihr eigenes Bild (`spur_w3`, `spur_w5`). Welt 4 (Regen) hat keine. Reine Dekoration mitten in einer Wandfläche (nie auf
 ## oder neben einer Zelle, die man betreten kann), ohne Regel und ohne Solver.
 static func trace_level(level_id: String) -> bool:
 	var world := LevelCatalog.world_of(level_id)
 	var n := LevelCatalog.number_of(level_id)
 	if world == 2:
 		return n >= 4 and (n - 4) % 3 == 0
-	if world >= 3:
+	if world == 3 or world == 5:
 		return (n - 1) % 3 == 0
 	return false
 
@@ -411,7 +411,7 @@ func _build_trace() -> void:
 		3:
 			mark = StripSprite.make("spur_w3")   # zerdrückte Faltfigur, Tintenfleck
 		4:
-			mark = StripSprite.make("spur_w4")   # Helm mit Goldrand
+			mark = StripSprite.make("spur_w5")   # Helm mit Goldrand
 		_:
 			mark = HelmetStain.new()
 	mark.position = grid.cell_center(best)

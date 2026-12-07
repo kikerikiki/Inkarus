@@ -4,7 +4,7 @@ extends RefCounted
 ## UI-Registry der Welten: Name und Sterne-Fortschritt. Spielreihenfolge und
 ## Unlock-Logik liegen in LevelCatalog — hier steht nur Darstellung.
 
-const NAMES := {1: "Notizbuch", 2: "Wüste", 3: "Origami", 4: "Tuschebild"}
+const NAMES := {1: "Notizbuch", 2: "Wüste", 3: "Origami", 4: "Regen", 5: "Tuschebild"}
 
 static func name_of(world: int) -> String:
 	return NAMES.get(world, "Welt %d" % world)

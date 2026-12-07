@@ -12,6 +12,9 @@ extends Node
 ##                                   Node lebt)
 ##   level_clear, world_done      -> duck(Länge)            (SoundBank)
 ## Weltwechsel: 0,8 s überblenden. Dieselbe Welt: läuft durch, kein Neustart.
+## Eine Welt ohne eigene Datei (T1.0: Welt 4 „Regen“, bis die Regie Musik
+## liefert) ist still: In ihren Räumen und ihrer Levelkarte blendet die Musik
+## aus. Die Menüs spielen weiter die zuletzt gespielte Welt MIT Musik.
 ## App im Hintergrund: pausiert.
 ##
 ## Mischung: Bus "Musik" = linear_to_db(settings.music_volume) + MIX_DB
@@ -75,10 +78,22 @@ func players() -> Array[AudioStreamPlayer]:
 
 # ---------------------------------------------------------------- Kontext
 
-## Raum oder Levelkarte der Welt `w`: volle Lautstärke.
+## Raum oder Levelkarte der Welt `w`: volle Lautstärke. Hat die Welt keine
+## Musik, wird es still.
 func play_world(w: int) -> void:
 	_menu_quiet = false
+	if w > 0 and not _streams.has(w):
+		_silence()
+		return
 	_switch(w)
+
+## Stille: Was läuft, blendet aus. `last_world` bleibt, die Menüs finden
+## danach zur zuletzt gespielten Welt mit Musik zurück.
+func _silence() -> void:
+	if _active >= 0:
+		_fade(_active, SILENT_DB, CROSSFADE, true)
+	_active = -1
+	world = 0
 
 ## Titel, Weltkarte, Einstellungen: die zuletzt gespielte Welt, leiser.
 func play_menu() -> void:

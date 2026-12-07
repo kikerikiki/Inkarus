@@ -81,25 +81,27 @@ TARGETS = {
             lost=1 / 3, dead_ends=0.15, par_at=2, par_count=1, ink_eq=1 / 3, length=(6, 14)),
     2: dict(min_states=200, median_states=300, deadly=1.0, rd2=2 / 3, traps=2 / 3,
             lost=2 / 3, dead_ends=0.20, par_at=2, par_count=2, ink_eq=1.0, length=(8, 16)),
-    # Welt 3 (Origami) und 4 (Tuschebild): Freigabe Lauf B. Untergrenze 40
+    # Welt 3 (Origami) und 5 (Tuschebild, bis T1.0 Welt 4): Freigabe Lauf B. Untergrenze 40
     # Zustaende (Raeume mit einem Echo); die Qualitaet misst die Falle: Jeder
     # Raum ausser dem Lehrraum hat eine (tot oder unloesbar). Der Median ist
-    # Orientierung (Auftrag: 160 fuer Welt 3, 300 fuer Welt 4). In Pinsel-
+    # Orientierung (Auftrag: 160 fuer Welt 3, 300 fuer das Tuschebild). In Pinsel-
     # Raeumen darf die Falle mitten im Raum liegen; dort meldet die Messung
     # des ersten Zugs "nein", der Bericht fuehrt diese Raeume einzeln.
     3: dict(min_states=40, median_states=160, deadly=1.0, rd2=2 / 3, traps=1.0,
             lost=2 / 3, dead_ends=0.18, par_at=2, par_count=1, ink_eq=2 / 3, length=(8, 16)),
-    4: dict(min_states=40, median_states=300, deadly=1.0, rd2=2 / 3, traps=1.0,
+    # Welt 4 (Regen, Masterplan Trauer): noch keine Zielwerte der Regie. Ihre
+    # Level werden gemessen (challenge.json), aber nicht gegen Zielwerte geprueft.
+    5: dict(min_states=40, median_states=300, deadly=1.0, rd2=2 / 3, traps=1.0,
             lost=2 / 3, dead_ends=0.25, par_at=2, par_count=1, ink_eq=2 / 3, length=(8, 16)),
 }
 # Welten, deren Zielwerte noch nicht von der Regie bestaetigt sind.
 PROVISIONAL: set = set()
-# Lauf C (Antwort 2 der Regie): In Welt 3 und 4 sind nur die Untergrenze der
+# Lauf C (Antwort 2 der Regie): In Welt 3 und 5 sind nur die Untergrenze der
 # Zustaende und die Falle hart. Alle anderen Werte der Tabelle oben sind
 # Auskunft. Bei Pinsel-Raeumen darf die Falle mitten im Raum liegen und muss
 # im Raumtext belegt sein (das prueft kein Werkzeug, der Bericht listet sie).
 HARD_ONLY = {3: ("Zustaende min", "Falle tot/unloesbar", "Fehler"),
-             4: ("Zustaende min", "Falle tot/unloesbar", "Fehler")}
+             5: ("Zustaende min", "Falle tot/unloesbar", "Fehler")}
 HAZARD_NOTES = {"pfuetze", "radierer", "spikes", "presse", "fresser", "sperrzone", "lichtfalle",
                 "schere"}
 MAX_FIRST_MOVE_DEATHS = 2  # pro Welt: erster Zug, der sofort toetet
@@ -411,6 +413,8 @@ def targets(rows: list) -> list:
         w, n = rs[0]["world"], rs[0]["level"]
         if w == 1 and n <= 3:
             continue
+        if w not in TARGETS:
+            continue  # Welt ohne Zielwerte (T1.0: Welt 4), siehe main()
         t, miss = TARGETS[w], []
         if any(r.get("error") for r in rs):
             out.append((lid, ["Fehler: " + ", ".join(r["id"] for r in rs if r.get("error"))]))
@@ -502,7 +506,7 @@ def main() -> int:
         if only:
             res = [x for x in res if any(x[0].startswith(o) for o in only)]
         print()
-        # Lauf C: In Welt 3 und 4 sind nur zwei Werte hart (HARD_ONLY), der
+        # Lauf C: In Welt 3 und 5 sind nur zwei Werte hart (HARD_ONLY), der
         # Rest ist Auskunft und zaehlt nicht als verfehlt.
         hard_res = []
         for lid, miss in res:
@@ -527,7 +531,8 @@ def main() -> int:
             have = sum(1 for m in manifests if not m.error and m.world == w)
             word = "HINWEIS" if w in levels.WORLDS_IN_PROGRESS else "FEHLER"
             print(f"{word} Welt {w} unvollstaendig: {have} von {levels.LEVELS_PER_WORLD} Level"
-                  + (", Zielwerte vorlaeufig" if w in PROVISIONAL else ""))
+                  + (", Zielwerte vorlaeufig" if w in PROVISIONAL else "")
+                  + (", noch keine Zielwerte (nicht geprueft)" if w not in TARGETS else ""))
     summ = summary(rows)
     print()
     keys = [k for k in summ[0] if k != "world"]

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dsiryrlwcf0nr"
-path="res://.godot/imported/knoten_bonus_4.png-55052c8a8ec8ccb7a51feca1b0f82917.ctex"
+uid="uid://bce57lx1uderk"
+path="res://.godot/imported/w5_tusche_voll.png-9480538512843e7c7463a85bd155096e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/map/knoten_bonus_4.png"
-dest_files=["res://.godot/imported/knoten_bonus_4.png-55052c8a8ec8ccb7a51feca1b0f82917.ctex"]
+source_file="res://textures/walls/w5_tusche_voll.png"
+dest_files=["res://.godot/imported/w5_tusche_voll.png-9480538512843e7c7463a85bd155096e.ctex"]
 
 [params]
 

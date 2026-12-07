@@ -1,0 +1,17 @@
+# name: Das Siegel
+# type: normal
+w05_09_01 | Das Siegel stampft jede zweite Aktion. Zu Fuß kommst du im falschen Takt an: Ein Wurf dreht ihn.
+# irrweg w05_09_01: Der Spieler geht geradeaus auf das offene Siegel zu und hinein. Es stampft, bevor er auf der anderen Seite ist.
+# gedanke w05_09_01: Jeder Schritt im Gang ist eine Aktion, am Siegel kommst du immer offen an. Ein Wurf ist eine Aktion ohne Schritt: Wirf die Stufe für die Wand schon jetzt hinüber. Dann ist das Siegel zu, du steigst darauf, sinkst mit dem Öffnen hinein und gehst hinaus, bevor es wieder stampft.
+# strafe w05_09_01: Tod im Siegel.
+# art w05_09_01: zeit
+w05_09_02 | Das Siegel zerstört das Echo, das man hindurchschieben will: Wirf über das offene Siegel hinweg und schieb drüben.
+# irrweg w05_09_02: Der Spieler stopft das Siegel mit seinem Echo oder schiebt es frisch hinein, damit er den Takt dreht und die Stufe gleich mitnimmt. Das Siegel stampft, und die einzige Tinte ist fort.
+# gedanke w05_09_02: Offen ist das Siegel kein Hindernis für einen Wurf: Wirf dein Echo über das Siegel auf die andere Seite. Der Wurf dreht zugleich den Takt. Dann steigst du auf das geschlossene Siegel, sinkst hinein, gehst hinaus und schiebst das frische Echo in die Grube auf die Platte. Wenn es trocknet, geht die Tür auf.
+# strafe w05_09_02: Das zerdrückte Echo ist verloren: Sackgasse vor der Tür. Wer offen ins Siegel geht, stirbt.
+# art w05_09_02: umdeutung
+w05_09_03 | Siegel und Bambus schlagen im selben Takt: Dein Echo dreht erst den Takt am Siegel und wird dann die Stufe neben dem wachsenden Bambus.
+# irrweg w05_09_03: Der Spieler läuft vom Start direkt ins offene Siegel, oder er stellt sein Echo als Stufe neben das Siegel und bleibt damit auf der falschen Seite stehen.
+# gedanke w05_09_03: Der Wurf hinter das Siegel dreht den Takt: Inky kommt am geschlossenen Siegel an und sinkt hindurch. Drüben holt er das Echo zurück, weckt den Bambus und braucht es zweimal als Stufe: erst neben dem Spross, dann oben auf dem Sims, damit er den gewachsenen Bambus noch erreicht.
+# strafe w05_09_03: Tod im Siegel. Wer das Echo auf der falschen Seite liegen lässt, kommt nicht mehr hinauf.
+# art w05_09_03: reihenfolge

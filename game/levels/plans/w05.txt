@@ -1,4 +1,4 @@
-== w04_01 | Ein Strich | normal
+== w05_01 | Ein Strich | normal
 -- Ein Echo auf dem Pinselpunkt zieht die ganze Brücke.
 ! irrweg: Der Spieler stellt das Echo als Stufe in die Grube, wie er es kennt. Die Wand drüben ist drei Zellen hoch, eine Stufe reicht nicht.
 ! gedanke: Das Echo gehört nicht in die Grube, sondern auf den Punkt am Rand. Von dort zieht es den Strich bis an die Wand gegenüber.
@@ -38,7 +38,7 @@
 ####e..D##
 #####~~.E#
 ##########
-== w04_02 | Nach oben | normal
+== w05_02 | Nach oben | normal
 -- Ein Echo auf dem Pinselpunkt, eine Leiter bis unter die Decke.
 ! irrweg: Der Spieler wirft das Echo an den Fuß des Schachts, als Stufe wie immer. Eine Stufe hebt ihn eine Zelle, der Schacht ist vier Zellen hoch.
 ! gedanke: Wirf auf den Punkt: Das Echo zieht einen Strich nach oben, und der ist eine Leiter. Steig aufs Echo und kletter hinauf.
@@ -81,7 +81,7 @@
 ###.#..#
 ###.#P##
 ########
-== w04_03 | Wegwischen | normal
+== w05_03 | Wegwischen | normal
 -- Hol das Echo unter deinen Füßen zurück: Du fällst mit allem, was auf dem Strich liegt.
 ! irrweg: Der Spieler zieht den Strich und läuft auf ihm nach rechts. Der Ausgang liegt unter dem Strich, und wer dort das Pinsel-Echo zurückholt, fällt in den Schacht, wo die Stufe fehlt. Wer gleich ohne Strich losgeht, fällt links in die Grube.
 ! gedanke: Leg das zweite Echo auf den Strich über den Schacht und hol erst dann das Pinsel-Echo zurück. Strich weg: Echo und du fallen zusammen, unten ist das Echo deine Stufe.
@@ -130,7 +130,7 @@
 ####E....#
 #####~####
 ##########
-== w04_04 | Frische Tusche | normal
+== w05_04 | Frische Tusche | normal
 -- Frische Tusche trägt nicht: Wirf, warte zwei Aktionen, dann steig.
 ! irrweg: Der Spieler wirft das Echo an die Wand und will sofort hinauf. Nasse Tinte trägt nicht: Er schiebt nur gegen das Echo.
 ! gedanke: Geh einen Schritt weg und wieder zurück: Nach zwei Aktionen ist das Echo trocken und eine Stufe. Oben dasselbe noch einmal, mit dem zurückgeholten Echo.
@@ -173,7 +173,7 @@
 #E#..####
 ###~~####
 #########
-== w04_05 | Papierlaterne | normal
+== w05_05 | Papierlaterne | normal
 -- Unter der Laterne ist frische Tusche sofort trocken: Dort brauchst du nicht zu warten.
 ! irrweg: Der Spieler wirft die Stufe an die Kante und will warten wie gewohnt. Neben der Wand ist kein Platz dafür: Jeder Schritt schiebt das nasse Echo weg oder führt in die Grube.
 ! gedanke: Wirf ins Licht der Laterne: Das Echo ist im selben Augenblick trocken, und du steigst sofort hinauf.
@@ -217,7 +217,7 @@
 #..##e..S#
 #.###~~~##
 ##########
-== w04_06 | Koi | normal
+== w05_06 | Koi | normal
 -- Der Koi trägt dich über den Teich: Steig auf, wenn er am Ufer liegt oder gerade ankommt.
 ! irrweg: Der Spieler läuft einfach los, auch wenn der Koi am anderen Ende des Teichs ist, oder wirft sein Echo ins Wasser, um eine Stufe zu bauen. Drei Zellen Wasser füllt ein Echo nicht.
 ! gedanke: Der Koi schwimmt hin und her. Am Ufer ist Platz: Geh hin und her, bis er da ist, und tritt auf ihn. Wer mit ihm geht, bleibt oben. Drüben steigst du ab und baust die Stufe wie immer.
@@ -259,7 +259,7 @@
 ##..#####
 ##~C#####
 #########
-== w04_07 | Gezeiten | normal
+== w05_07 | Gezeiten | normal
 -- Ein Echo füllt keinen Teich, und vom Ufer reicht kein Wurf bis zum Pinselpunkt: Lauf auf dem Koi mit und wirf von seinem Rücken.
 ! irrweg: Der Spieler macht, was die Welt ihm bisher beigebracht hat, und wirft sein Echo in den Teich, um sich eine Brücke zu bauen. Ein gefülltes Feld reicht nicht hinüber, und die einzige Tinte liegt im Wasser.
 ! gedanke: Der Koi ist die Brücke. Steig auf, wenn er am Ufer ist, und geh auf seinem Rücken mit. Am anderen Ende bist du nah genug am Pinselpunkt: Wirf von dort, das Echo zeichnet die Leiter nach oben, und vom Koi kletterst du hinauf.
@@ -303,7 +303,7 @@
 ##~~~C..##
 ######~~##
 ##########
-== w04_08 | Bambus | normal
+== w05_08 | Bambus | normal
 -- Neben dir wacht der Bambus auf, unter dir hält er still: Steig ab, damit er wächst, und im richtigen Moment wieder auf.
 ! irrweg: Der Spieler steigt auf den Spross und wartet, dass er ihn hochträgt. Solange er oben steht, schläft der Bambus.
 ! gedanke: Der Bambus wächst nur, wenn keiner auf ihm steht. Stell dir ein Echo daneben, tritt hinüber und lass ihn wachsen. Dann steigst du wieder auf ihn und von dort auf den Sims.
@@ -343,7 +343,7 @@
 #.###.#.#
 #.###Y#.#
 #########
-== w04_09 | Das Siegel | normal
+== w05_09 | Das Siegel | normal
 -- Das Siegel stampft jede zweite Aktion. Zu Fuß kommst du im falschen Takt an: Ein Wurf dreht ihn.
 ! irrweg: Der Spieler geht geradeaus auf das offene Siegel zu und hinein. Es stampft, bevor er auf der anderen Seite ist.
 ! gedanke: Jeder Schritt im Gang ist eine Aktion, am Siegel kommst du immer offen an. Ein Wurf ist eine Aktion ohne Schritt: Wirf die Stufe für die Wand schon jetzt hinüber. Dann ist das Siegel zu, du steigst darauf, sinkst mit dem Öffnen hinein und gehst hinaus, bevor es wieder stampft.
@@ -380,7 +380,7 @@
 ##Sz..Y##
 #########
 
-== w04_10 | Bildaufbau | normal
+== w05_10 | Bildaufbau | normal
 -- Solange du auf dem Spross stehst, schläft er: Zieh den Strich über deinen Kopf, bevor du gehst. Er ist Deckel und Brücke zugleich.
 ! irrweg: Der Spieler springt vom Sockel und läuft zur Leiter. Hinter ihm wächst der Bambus durch die Lücke im oberen Boden bis in den Gang: Der Pinselpunkt ist überwachsen, der Weg oben versperrt.
 ! gedanke: Dein eigenes Gewicht hält den Bambus klein. Wirf zuerst auf den Punkt über dir: Das Echo deckelt den Spross, sein Strich schließt die Lücke. Das zweite Echo ist der Hocker unter der kurzen Leiter.
@@ -425,7 +425,7 @@ E.#S.*.H#
 ####....#
 #####Y..#
 #########
-== w04_11 | Leere | normal
+== w05_11 | Leere | normal
 -- Der Pinselpunkt liegt am Grund des Schachts: Wirf von oben. Wer zuerst hinunterspringt, steht selbst auf dem Punkt.
 ! irrweg: Der Spieler sieht den Punkt im Schacht und springt hinunter, um ihn aus der Nähe zu treffen. Unten steht er selbst auf dem Pinselpunkt: Kein Echo findet mehr Platz, und der Schacht ist zu tief, um mit Echos hinauszuklettern. Schon der erste Schritt nach links ist unlösbar.
 ! gedanke: Die Leiter wächst aus dem Punkt nach oben, also muss das Echo vor dir unten sein: Wirf es vom Rand in den Schacht und spring hinterher. Die Leiter endet eine Stufe unter dem Sims: Das zweite Echo wirfst du von der Leiter aus als letzte Stufe hinauf.
@@ -473,7 +473,7 @@ E.#S.*.H#
 #...e.###
 ###Y..###
 #########
-== w04_12 | Unter der Lampe | boss
+== w05_12 | Unter der Lampe | boss
 -- Am Fuß der Leiter kannst du nicht warten: Wirf das Echo auf den Pinselpunkt, bevor du auf den Koi steigst. Die Überfahrt ist die Zeit, in der es trocknet.
 ! irrweg: Der Spieler reitet erst auf dem Koi hinüber und will dann werfen. Auf dem Koi kann er nicht stehen bleiben, und auf ein nasses Echo steigt man nicht: Er muss zurück und die ganze Überfahrt noch einmal machen. Wer am Fuß der Leiter sein zweites Echo als Stütze neben den Pinselpunkt wirft, hat oben keins mehr für die letzte Stufe: Fehler mitten im Raum, nach L R R L T3,7 L L L ist T2,7 unlösbar.
 ! gedanke: Wirf vom Ufer aus auf den Pinselpunkt, solange du noch auf festem Boden stehst, und steig dann im Takt auf den Koi. Wenn er dich hinübergetragen hat, ist das Echo trocken und die Leiter steht. Oben wirfst du das zweite Echo als Hocker vor den Ausgang.
@@ -545,7 +545,7 @@ E...#####
 ##..#^###
 ###P#####
 #########
-== w04_13 | Die leere Seite | bonus
+== w05_13 | Die leere Seite | bonus
 -- Hier ist die Falte umgekehrt: Was auf der Platte liegt, öffnet den Boden. Deine Stufe an der Wand liegt auf der Platte, also geh vorher vom Faltboden herunter.
 ! irrweg: Der Spieler wirft seine Stufe gleich vom Start an den Fuß der Wand, wie er es kennt. Dort liegt die Platte: Der Faltboden unter ihm klappt weg, und er fällt in eine Grube, aus der er nicht mehr herauskommt.
 ! gedanke: Die Platte öffnet hier, statt zu schließen. Tritt einen Schritt nach rechts auf festen Boden und wirf erst dann: Das Echo ist Stufe und Gewicht zugleich. Über die Mauer gehst du zum Ausgang, und der Boden über ihm ist schon offen.

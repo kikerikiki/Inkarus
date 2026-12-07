@@ -41,11 +41,11 @@ static func has(id: String) -> bool:
 ## Verlassen zurück.
 static var world := 0
 
-## Alte Mechaniken heißen in Welt 3 und 4 anders (PLAN 5.4): Die Karte behält
+## Alte Mechaniken heißen in Welt 3 und 5 anders (PLAN 5.4): Die Karte behält
 ## ihre id und ihren Text, nur der Titel folgt der Einkleidung.
 const WORLD_TITLES := {
 	3: {"papier": "Seidenpapier", "wind": "Fächer", "wind_rechts": "Fächer", "wind_links": "Fächer"},
-	4: {"nass": "Frische Tusche", "lampe": "Papierlaterne", "presse": "Siegel"},
+	5: {"nass": "Frische Tusche", "lampe": "Papierlaterne", "presse": "Siegel"},
 }
 
 static func title(id: String) -> String:
@@ -211,7 +211,7 @@ static func draw_symbol(ci: CanvasItem, id: String, c: Vector2, s: float,
 			ci.draw_rect(Rect2(c + Vector2(-h * 0.45, -h * 0.35), Vector2(h * 0.9, h * 0.9)), Color(ink, 0.45))
 			ci.draw_rect(Rect2(c + Vector2(-h * 0.45, -h * 0.35), Vector2(h * 0.9, h * 0.9)), ink, false, w * 0.8)
 			PuzzleLevelScene.draw_drop(ci, c + Vector2(0, -h * 0.75), h * 0.28, accent, true)
-		# Welt 3 (Origami) und Welt 4 (Tuschebild), Lauf A, A3
+		# Welt 3 (Origami) und Welt 5 (Tuschebild, bis T1.0 Welt 4), Lauf A, A3
 		"faltboden", "falt_verkehrt":  # verkehrt: Platzhalter, Bild in Lauf E
 			# links weggefaltet (gestrichelt), rechts aufgefaltet (Fläche mit Knick)
 			var a := Rect2(c + Vector2(-h, -h * 0.45), Vector2(h * 0.85, h * 0.9))

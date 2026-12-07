@@ -4,7 +4,7 @@ extends Control
 ## Die Karte: ein Ort, kein Menü. Zwei Ansichten in einer Szene:
 ##   Levelkarte — ein gewundener Tuschepfad durch die Landschaft der Welt,
 ##     ein Knoten pro Level mit drei Sternen, Inky läuft den Pfad entlang.
-##   Weltkarte  — alle vier Welten als zusammenhängende Karte; gesperrte blass
+##   Weltkarte  — alle fünf Welten als zusammenhängende Karte; gesperrte blass
 ##     mit ihrer Bedingung, noch nicht gebaute mit „noch nicht gebaut“.
 ## Bilder aus textures/map/ (Welten, Knoten, Pfadpunkte), Sterne aus
 ## textures/effects/.
@@ -134,10 +134,11 @@ static func node_form(world: int, level: int) -> int:
 	return (world * 5 + level * 7) % 6 + 1
 
 ## Bild des Abschluss- und des Bonusknotens: eines je Welt (knoten_boss_N,
-## knoten_bonus_N; Welt 4 seit Lauf C mit eigenem Bild).
-const SPECIAL_FORMS := 4
+## knoten_bonus_N; das Tuschebild, Welt 5, seit Lauf C mit eigenem Bild).
+## Eine Welt ohne eigenes Bild (T1.0: Welt 4 „Regen“, die auch noch kein
+## Abschluss- und kein Bonuslevel hat) nimmt das von Welt 1.
 static func special_form(world: int) -> int:
-	return posmod(world - 1, SPECIAL_FORMS) + 1
+	return world if ResourceLoader.exists(MAP_TEX + "knoten_boss_%d.png" % world) else 1
 
 ## Feste leichte Drehung in Grad, -12 bis 12.
 static func node_turn(world: int, level: int) -> float:
@@ -681,8 +682,7 @@ func _on_world_tapped(w: int) -> void:
 		return
 	if not LevelCatalog.world_unlocked(w):
 		var block := LevelCatalog.blocking_world(w)
-		var what := "das Abschlusslevel" if LevelCatalog.boss_of(block) != "" else "alle Level"
-		hint.text = "Schaffe erst %s von Welt %d." % [what, block]
+		hint.text = "Schaffe erst das Abschlusslevel von Welt %d." % block
 		SoundBank.play("reject")
 		return
 	if w == world:
@@ -1003,11 +1003,11 @@ class OverviewCanvas:
 	const TOP := 322.0
 	const BOTTOM := 426.0
 	## Abstand zweier Welten, ab dem alles in voller Größe steht. Auf kurzen
-	## Schirmen (16:9) liegen vier Welten enger: Dann werden Bilder, Abstände und
+	## Schirmen (16:9) liegen fünf Welten enger: Dann werden Bilder, Abstände und
 	## Trefferflächen gemeinsam kleiner (`zoom`), die Schrift bleibt gleich groß.
 	const ROW_GAP := 266.0
 	const MIN_ZOOM := 0.55
-	## Vier Welten in zwei Spalten: Größer darf ein Bild nicht werden, sonst
+	## Fünf Welten in zwei Spalten: Größer darf ein Bild nicht werden, sonst
 	## reicht es unter den Namen der Welt in der anderen Spalte.
 	const MAX_ZOOM := 0.92
 	const COLUMN := 150.0         # so weit stehen die Welten links und rechts der Mitte
@@ -1139,7 +1139,7 @@ class OverviewCanvas:
 	const LABEL_Y := 168.0        # unter dem tiefsten Klecks
 	## Mitte des Gemalten (samt Klecksen) in jedem Weltbild, gemessen.
 	const PICTURE_CENTER := {1: Vector2(465, 439), 2: Vector2(453, 430),
-		3: Vector2(430, 455), 4: Vector2(390, 420)}
+		3: Vector2(430, 455), 4: Vector2(430, 449), 5: Vector2(390, 420)}
 	const LOCKED_SHADER := "
 shader_type canvas_item;
 void fragment() {

@@ -137,7 +137,7 @@ func _process(delta: float) -> void:
 
 ## Eine Ebene. Sie hält ihre Textur selbst fest (`_draw` tut das nicht).
 ##   cover  deckt den Schirm, mittig; bewegt sich in beide Richtungen
-##   top    hängt an der Oberkante (Auge, Lampe, das Leuchten über Welt 4); bewegt sich nur waagerecht
+##   top    hängt an der Oberkante (Auge, Lampe, das Leuchten über Welt 5); bewegt sich nur waagerecht
 ##   split  obere Hälfte an der Oberkante, untere an der Unterkante (Rollen,
 ##          Spiralbindung): auf kurzen Schirmen fällt die Mitte weg, nicht
 ##          der Rand; bewegt sich nur waagerecht

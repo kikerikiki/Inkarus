@@ -5,7 +5,8 @@ extends RefCounted
 ## `w<Welt>_<Nr>.level` (Räume: siehe LevelManifest). Welt und Nummer sind
 ## zweistellig, damit die String-Sortierung die Spielreihenfolge ist.
 ## Pro Welt: Level 01 bis 11 normal, 12 Abschlusslevel, 13 Bonuslevel.
-## Vier Welten: 52 Level, 164 Räume, 156 Sterne, wenn alles gebaut ist.
+## Fünf Welten: 65 Level, 205 Räume, 195 Sterne, wenn alles gebaut ist
+## (Masterplan „Trauer“, T1.0: Regen ist Welt 4, Tuschebild Welt 5).
 
 const LEVELS_DIR := "res://levels"
 
@@ -56,7 +57,7 @@ static func worlds() -> PackedInt32Array:
 ## Eine Welt darf unvollständig sein, solange sie im Bau ist: Lücken in den
 ## Levelnummern, noch kein Abschlusslevel, gar kein Level. Alles hier rechnet
 ## deshalb mit den Leveln, die es GIBT (path_ids), nie mit festen Nummern.
-const WORLD_COUNT := 4
+const WORLD_COUNT := 5
 const BOSS_NUMBER := 12
 const BONUS_NUMBER := 13
 
@@ -100,7 +101,7 @@ static func is_finale(id: String) -> bool:
 
 ## Ist die Welt "durch"? Mit Abschlusslevel: wenn es geschafft ist. Eine Welt
 ## im Bau ohne Abschlusslevel ist durch, wenn jedes Level des Hauptpfads
-## geschafft ist, das es gibt; eine Welt ganz ohne Level hält niemanden auf.
+## geschafft ist, das es gibt (eine Welt ganz ohne Level ist es von Anfang an).
 static func world_done(world: int) -> bool:
 	var boss := boss_of(world)
 	if boss != "":
@@ -110,18 +111,25 @@ static func world_done(world: int) -> bool:
 			return false
 	return true
 
-## Die erste Welt vor `world`, die noch nicht durch ist (0 = keine): Sie
-## sperrt `world`.
+## Hält die Welt die Welten nach ihr zu? Nur eine Welt mit Abschlusslevel,
+## solange es nicht geschafft ist. Eine Welt im Bau ohne Abschlusslevel (oder
+## ganz ohne Level) hält niemanden auf (T1.0: Welt 4 „Regen“ hat vorerst nur
+## Pilot-Level; Welt 5 öffnet wie bisher nach Welt 3). Sobald sie ihr
+## Abschlusslevel hat, gilt von selbst wieder die Kette.
+static func world_blocks(world: int) -> bool:
+	var boss := boss_of(world)
+	return boss != "" and not GameState.is_solved(boss)
+
+## Die erste Welt vor `world`, die noch sperrt (0 = keine).
 static func blocking_world(world: int) -> int:
 	for w in range(1, world):
-		if not world_done(w):
+		if world_blocks(w):
 			return w
 	return 0
 
-## Welt 1 ist offen; jede weitere öffnet, wenn alle Welten davor durch sind
-## (siehe world_done). So bleibt die Reihenfolge auch über eine Welt im Bau
-## hinweg erhalten: Nach dem Abschlusslevel von Welt 2 kommen die Level der
-## nächsten Welt, die welche hat, in ihrer Reihenfolge.
+## Welt 1 ist offen; jede weitere öffnet, wenn sie Level hat und keine Welt
+## davor sperrt (siehe world_blocks): nach dem Abschlusslevel der letzten
+## Welt davor, die eines hat.
 static func world_unlocked(world: int) -> bool:
 	if world <= 1:
 		return true
