@@ -135,13 +135,15 @@ NOTE_OF_MECHANIC = {
     # Welt 4 (Regen), Lauf T1
     "regen": "regen", "weichpapier": "weichpapier", "wolke": "wolke",
     "loeschblatt": "loeschblatt", "dunkel": "dunkel",
+    # Lauf T2
+    "haken": "haken",
 }
 NOTES_JSON = os.path.join(levels.ROOT, "game", "data", "notes.json")
 MAX_NOTE_WORDS = 12
 NOTE_IDS = set()
 # Karten, die eine Gefahr einfuehren: In ihrem Raum muss man sterben koennen.
 HAZARD_NOTES = {"pfuetze", "radierer", "spikes", "presse", "fresser",
-                "sperrzone", "letztes", "schere", "regen", "wolke"}
+                "sperrzone", "letztes", "schere", "regen", "wolke", "dunkel"}
 # Todesart je Zellzeichen (puzzle_rules.gd, cause_at). Fuer D1.
 CAUSE_OF_CHAR = {"~": "puddle", "x": "eraser", "^": "spikes", "z": "press",
                  "f": "zone", "k": "eater", "L": "light", "V": "dissolve",
@@ -155,6 +157,55 @@ def death_own() -> set:
                             "level_animator.gd"), encoding="utf-8").read()
     m = re.search(r"const DEATH_OWN := \[([^\]]*)\]", src)
     return set(re.findall(r'"(\w+)"', m.group(1))) if m else set()
+
+
+def end_dark_problems(text: str, rid: str) -> list:
+    """Lauf T2, 2.5: Pruefungen E1 bis E3 fuer den Abschlussraum `end: dark`.
+    E1: Jede Zelle, die Inky erreichen kann, erreicht auch die Dunkelheit.
+    E2: In keinem erreichbaren Zustand ist Inky ohne moeglichen Zug.
+    E3: Kein erreichbarer Zustand ist tot."""
+    import solver
+    d = solver.parse(text, rid)
+    out = []
+    start = solver.start_state(d)
+    seen = {start}
+    todo = [start]
+    cells = {start[0]}
+    stuck = dead = 0
+    while todo:
+        s = todo.pop()
+        if s[11]:
+            continue
+        succ = solver.successors(d, s)
+        if not succ:
+            stuck += 1
+        for _a, n in succ:
+            if n[10]:
+                dead += 1
+                continue
+            cells.add(n[0])
+            if n not in seen:
+                seen.add(n)
+                todo.append(n)
+        if len(seen) > 400_000:
+            out.append("E Zustandsraum ueber 400000, Pruefung abgebrochen")
+            break
+    dark = set(d.start_dark)
+    flood = list(dark)
+    while flood:
+        x, y = flood.pop()
+        for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if d.in_bounds(n) and n not in dark and d.at(n) not in "#h":
+                dark.add(n)
+                flood.append(n)
+    miss = sorted(cells - dark)
+    if miss:
+        out.append(f"E1 die Dunkelheit erreicht {len(miss)} Zellen nicht, die Inky erreicht: {miss[:6]}")
+    if stuck:
+        out.append(f"E2 {stuck} erreichbare Zustaende ohne moeglichen Zug")
+    if dead:
+        out.append(f"E3 {dead} toedliche Zuege")
+    return out
 
 
 def can_die(text: str, rid: str) -> bool:
@@ -261,7 +312,9 @@ G2_REQUIRES = {"lampe": {"nass"}, "faltboden": {"platte"},
                # Lauf T1: In Welt 4 regnet es in jedem Raum. Wolke,
                # Weichpapier und Loeschblatt kommen deshalb mit dem Regen.
                "wolke": {"regen"}, "weichpapier": {"regen"},
-               "loeschblatt": {"regen"}}
+               "loeschblatt": {"regen"},
+               # Lauf T2: Haken und Dunkelheit kommen ebenfalls mit dem Regen
+               "haken": {"regen"}, "dunkel": {"regen"}}
 # Irrweg-Arten (Runde 6, Phase 4, Regel A). Neue Arten hier eintragen.
 ARTEN = {
     "reihenfolge": "Zwei Dinge sind zu tun, und nur eine Reihenfolge geht",
@@ -331,6 +384,7 @@ def main() -> int:
         print("keine Level gefunden")
         return 1
     rooms = []  # (manifest, index, id, text, metrics)
+    end_dark_rooms = []
     for m in manifests:
         if m.error:
             fail(f"{m.id}: Manifest: {m.error}")
@@ -376,6 +430,18 @@ def main() -> int:
                     fail(f"{rid}: D1 '{ch}' toetet mit '{cause}', dafuer gibt es keine eigene Todes-Animation")
             if rooms_lib.header_of(text).get("rain") is not None and "rain" not in OWN:
                 fail(f"{rid}: D1 Regen toetet mit 'rain', dafuer gibt es keine eigene Todes-Animation")
+            # Lauf T2, 2.5: Der Abschlussraum `end: dark` hat eigene Pruefungen
+            # (E1 bis E4) und ist von R2, R3, R4, Falle und Tropfen befreit.
+            end_dark = head.get("end") == "dark"
+            if end_dark:
+                end_dark_rooms.append(rid)
+                for msg in end_dark_problems(text, rid):
+                    fail(f"{rid}: {msg}")
+                if r["par_solver"] != 0:
+                    fail(f"{rid}: E par {r['par_solver']} (der Abschlussraum hat par 0)")
+                if r["has_drop"] or r["has_secret"]:
+                    fail(f"{rid}: E Tropfen oder geheimer Ausgang im Abschlussraum")
+                continue
             longest = 16  # Runde 6: Zielwerte bis 16 Aktionen (vorher 12, Abschluss 16)
             if not 4 <= r["shortest"] <= longest:
                 fail(f"{rid}: R2 Minimalloesung {r['shortest']} Aktionen (erlaubt 4 bis {longest})")
@@ -402,6 +468,12 @@ def main() -> int:
         if len(drops) != 1:
             fail(f"{m.id}: L2 {len(drops)} Tintentropfen (genau einer verlangt): {drops}")
     rooms_lib.save_cache()
+
+    # E4 (Lauf T2, 2.5): genau ein Raum mit `end: dark`, der letzte von w04_12
+    if any(m.id == "w04_12" for m in manifests) or end_dark_rooms:
+        last = [m.room_ids[-1] for m in manifests if m.id == "w04_12" and m.room_ids]
+        if end_dark_rooms != last:
+            fail(f"E4 `end: dark` in {end_dark_rooms}, verlangt genau im letzten Raum von w04_12 {last}")
 
     solved = [x for x in rooms if not x[4]["error"] and x[4]["solvable"]]
     worlds = sorted({m.world for m in manifests if not m.error}

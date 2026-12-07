@@ -24,7 +24,7 @@ MECHANIC_OF = {
     # Welt 4 (Regen), Lauf T1. Der Regen selbst kommt aus der Kopfzeile
     # `rain`. Der Wolken-Stopper 'I' gehoert zur Wolke.
     "u": "weichpapier", "v": "loeschblatt", "K": "wolke", "I": "wolke",
-    "d": "dunkel",
+    "d": "dunkel", "J": "haken",
 }
 # Fuer den Vergleich sind diese Zeichen gleichwertig mit "leer".
 _NEUTRAL = {"S": ".", "*": "."}
@@ -173,7 +173,7 @@ import os  # noqa: E402
 _HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE_PATH = os.path.join(_HERE, ".rooms_cache.json")
 # Bei jeder Aenderung an Regeln oder Kennzahlen erhoehen: verwirft den Cache.
-CACHE_VERSION = 17
+CACHE_VERSION = 18
 _cache = None
 
 

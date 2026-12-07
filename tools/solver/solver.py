@@ -2367,6 +2367,7 @@ def solve(path: str, with_metrics=False) -> dict:
     d = parse(text, level_id)
     result = {
         "id": d.id, "name": d.name, "par_header": d.par, "ink": d.ink,
+        "end_dark": d.end_dark,
         "radius": d.radius, "error": d.error, "solvable": False,
         "par_solver": None, "shortest": None, "min_solutions": None,
         "no_echo_solvable": None, "trap_ok": None,
@@ -2407,36 +2408,50 @@ def placement_sets(d: Level, budget, length, goal, cap=400, max_visits=300_000):
     frozensets; None, wenn die Aufzaehlung abgebrochen wurde."""
     _best, dist, _n = bfs(d, budget, collect=True, goal=goal)
     start = start_state(d)
-    found = set()
-    visits = 0
-    aborted = False
-
-    def dfs(state, depth, placed):
-        nonlocal visits, aborted
-        if aborted:
-            return
-        visits += 1
-        if visits > max_visits or len(found) > cap:
-            aborted = True
-            return
-        for action, nxt in successors(d, state, budget):
-            here = placed
-            if action[0] == "t":
-                out = throw_outcome(d, state, action[1])
-                if out is not None:
-                    here = placed | {out[1]}
-            if nxt[11]:
-                if depth + 1 == length and goal(d, nxt):
-                    found.add(frozenset(here))
-                continue
-            if depth + 1 >= length:
-                continue
-            if dist.get(key_of(nxt)) == depth + 1:
-                dfs(nxt, depth + 1, here)
-
     if start[11]:
         return {frozenset()} if goal(d, start) else set()
-    dfs(start, 0, frozenset())
+    # Lauf T2: Die Suche laeuft ueber gleiche Zustaende zusammengefasst. Je
+    # Zustand (Schluessel, Tiefe) wird einmal berechnet, welche Mengen von
+    # Ablagezellen AB HIER bis zum Ziel moeglich sind. Vorher lief die Suche
+    # jeden kuerzesten Weg einzeln ab; im Regen sind das sehr viele.
+    memo = {}
+    aborted = False
+    visits = 0
+
+    def tails(state, depth):
+        nonlocal aborted, visits
+        k = key_of(state)
+        got = memo.get(k)
+        if got is not None:
+            return got
+        visits += 1
+        out_sets = set()
+        if visits > max_visits:
+            aborted = True
+        if not aborted:
+            for action, nxt in successors(d, state, budget):
+                cell = None
+                if action[0] == "t":
+                    out = throw_outcome(d, state, action[1])
+                    if out is not None:
+                        cell = out[1]
+                if nxt[11]:
+                    if depth + 1 == length and goal(d, nxt):
+                        out_sets.add(frozenset() if cell is None else frozenset((cell,)))
+                    continue
+                if depth + 1 >= length:
+                    continue
+                if dist.get(key_of(nxt)) == depth + 1:
+                    for t in tails(nxt, depth + 1):
+                        out_sets.add(t if cell is None else t | {cell})
+                    if len(out_sets) > cap:
+                        aborted = True
+                if aborted:
+                    break
+        memo[k] = out_sets
+        return out_sets
+
+    found = tails(start, 0)
     return None if aborted else found
 
 

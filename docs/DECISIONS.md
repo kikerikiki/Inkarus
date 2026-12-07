@@ -1573,3 +1573,33 @@ bestehende Zuordnung. `washed`, `soaked`, `soft_tear`, Wolke: still.
 4. **T2/D1:** `regen` und `wolke` sind Gefahren-Karten (in ihrem Raum muss man sterben können). D1 prüft die Kopfzeile `rain` gegen die Todes-Animation `rain`, `d` gegen `dark`.
 5. **Form:** Nach G1/S1 umgebaut: w04_01_02 hat hängende Dächer unter offenem Himmel, w04_05_01 eine niedrige Decke, w04_09_01 eine Grube statt einer Wand und eine Senke links, w04_09_03 einen tieferen Ausgang.
 6. **Spielstand beim Testen:** Jeder Godot-Lauf mit dem neuen Code stellt den lokalen Spielstand auf Version 4 um. Alle Testläufe in T1 liefen deshalb mit `APPDATA=build/t1/appdata`; der echte Spielstand steht wieder auf Version 3 (Sicherungen in `build/t1/user_progress_*.save`).
+
+## Lauf T2, Abschnitt 2: Regeländerungen in Welt 4
+
+### 2.1 Haken: Zeichen `J`, hält genau ein Echo, nur Tinte
+- Die Hakenzelle ist Luft. Ein Echo hängt, wenn es **in die Zelle geworfen** wird, **hineinfällt** (von oben, auch nach einem Schubs) oder **nass hineingeschoben** wird. `settle` lässt ein Echo in einer Hakenzelle nie fallen.
+- Das hängende Echo ist fest: Es ist Dach, es trägt Inky, und es versperrt die Zelle. **Grund:** „verhält sich sonst wie jedes Echo“. Ein Echo, durch das man hindurchläuft, gibt es sonst nicht.
+- Ein zweiter Wurf auf einen besetzten Haken ist kein gültiger Zug (die Zelle ist fest). Ein Echo, das von oben auf ein hängendes Echo fällt, bleibt darauf liegen.
+- Unter einem Dach hängt das Echo trocken: Es ist dann eine feste Stufe in der Luft und nicht schiebbar. Im Regen ist es nass, schiebbar und hat den Zähler. Geschoben verlässt es den Haken und fällt aus der Nachbarzelle.
+- Block und Brocken fallen durch den Haken.
+
+### 2.2 Zähler: „Ein Echo, das in einer Wurf-Aktion nass wird, hat danach n“
+Umgesetzt in `_rain_sync`: Wird ein Echo in einer Wurf-Aktion frisch nass, bekommt es n statt n−1. Das gilt für das geworfene Echo. Es gilt auch für ein anderes Echo, das durch denselben Wurf sein Dach verliert (zum Beispiel, weil der Wurf einen Weichpapier-Bogen reißen lässt). **Grund:** eine Regel ohne Ausnahme; „der Wurf zählt für das Echo nicht mit“. Für Inky zählt der Wurf wie bisher. Ein Echo, das schon nass war, zählt in der Wurf-Aktion normal herunter.
+
+### 2.3 Wolke: nur Zug `m`
+Die Wolke zieht am Ende von Aktionen mit Zug `m`. Werfen, Zurückholen und ein Schritt auf der Leiter (`c`) bewegen sie nicht. **Grund:** Der Auftrag nennt den Zug `m`. Ein Schritt gegen eine Wand ist kein Zug und bewegt sie nicht. Ein Schritt, der nur schiebt, ist ein Zug `m`.
+
+### 2.4 Dunkelheit: tödlich für Inky, Wand für alles andere
+- Inky stirbt, wenn er hineinläuft, hineinsteigt (Stufe hinauf in eine dunkle Zelle), auf der Leiter hineinklettert oder hineinfällt. Er steht im Todeszustand in der dunklen Zelle.
+- Für alles andere bleibt das Dunkel wie eine Wand: Sichtlinie und Flug eines Echos enden davor, ein fallendes Echo bleibt darauf liegen, ein nasses Echo lässt sich nicht hineinschieben. Sie ist Dach.
+- Block und Brocken, die hineingeschoben werden, hineinrollen oder hineinfallen, sind weg.
+- **Randfälle, selbst entschieden:** Schiff und Koi kehren vor dem Dunkel um wie vor einer Wand. Der Froschflug endet vor dem Dunkel wie vor einer Wand. Eine Zelle mit Schiff oder Koi, die das Dunkel schluckt, verliert sie (wie in T1). **Grund:** Diese Mechaniken kommen in Welt 4 nicht vor. Die Wand ist das, was der Solver schon rechnete; ein eigenes Verhalten ohne Raum, der es braucht, wäre ungetestet.
+- Inky kann auf dem Dunkel nicht stehen: Ist die Zelle unter ihm dunkel, fällt er hinein und stirbt.
+
+### 2.5 `end: dark`
+- Jede Berührung setzt „gewonnen“: wenn das Dunkel Inkys Zelle nimmt und wenn Inky hineinläuft, hineinsteigt oder hineinfällt. Ereignis `dark_end`, danach `win` mit `dark: true`.
+- Parse-Fehler: `end: dark` mit Ausgang, mit `rain`, ohne `d` oder ohne `dark`, mit tödlicher Zelle, Fresser, Schiff oder Koi.
+- `check_rooms`: E1 (Flutfüllung vom Dunkel über alle Zellen, die keine Wand sind, deckt jede Zelle, die Inky in irgendeinem erreichbaren Zustand betritt), E2 (kein erreichbarer Zustand ohne Folgezug), E3 (kein Folgezustand ist tot), E4 (genau ein Raum, der letzte von w04_12). Der Raum ist von R2, R3, R4, Falle und Tropfen befreit und hat par 0. `verify_all` befreit ihn von Eindeutigkeit und „ohne Echos lösbar“.
+
+### Tropfen-Prüfung über gleiche Zustände
+`placement_sets` rechnet je Zustand einmal aus, welche Mengen von Ablagezellen von dort bis zum Ziel möglich sind, und setzt sie zusammen. Vorher lief die Suche jeden kürzesten Weg einzeln ab. w04_01_01: 14,6 s → 0,5 s. Die Ergebnisse aller 167 Räume der Welten 1, 2, 3 und 5 sind unverändert (`solutions.json` verglichen).
