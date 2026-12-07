@@ -2,7 +2,8 @@ class_name Story
 extends RefCounted
 
 ## Die Geschichte (Runde 5): Fetzen der herausgerissenen Seite und die fünf
-## Bildfolgen. Alle Texte liegen in `res://data/story.json`, nicht im Code.
+## Bildfolgen. Welt 4 (Regen, T1.0) hat noch keine Texte und keine Folge: Sie
+## hat im Reiter keine Seite, nach ihrem Abschlusslevel spielt nichts. Alle Texte liegen in `res://data/story.json`, nicht im Code.
 ## Ein Fetzen gehört zu genau einem Level: Er ist gefunden, sobald der dritte
 ## Stern (Tropfen) des Levels verdient ist. Gesehene Bildfolgen merkt sich
 ## GameState unter den Notizen (Schlüssel `seq:<name>`).

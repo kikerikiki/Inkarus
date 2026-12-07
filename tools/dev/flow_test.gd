@@ -511,8 +511,8 @@ func _pass() -> void:
 	await tap_at(grid.get_child(1).get_global_transform_with_canvas() * (grid.get_child(1).size * 0.5))
 	check(gs.setting("skin") == "schwarz" and current_scene.info.text.contains("Noch"),
 		"Gesperrte Farbe nennt die Schwelle: " + current_scene.info.text)
-	# genug Sterne für die zweite Farbe
-	for i in 6:
+	# genug Sterne für die zweite Farbe (Schwelle 15 seit T1.0, vorher 12)
+	for i in 8:
 		gs.progress["x%d" % i] = {"done": true, "thrifty": true, "drop": false}
 	change_scene_to_file("res://scenes/ui/skin_select.tscn")
 	await wait(0.2)

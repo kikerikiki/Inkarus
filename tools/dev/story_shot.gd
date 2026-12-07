@@ -39,7 +39,7 @@ func _run() -> void:
 	p.z_index = 20
 	current_scene.add_child(p)
 	await create_timer(0.4).timeout
-	for w in [3, 4]:
+	for w in [3, 5]:
 		var page: Control = p.find_child("Page%d" % w, true, false)
 		var scroll: ScrollContainer = null
 		var n: Node = page.get_parent() if page != null else null

@@ -1,0 +1,17 @@
+# name: Frische Tusche
+# type: normal
+w05_04_01 | Frische Tusche trägt nicht: Wirf, warte zwei Aktionen, dann steig.
+# irrweg w05_04_01: Der Spieler wirft das Echo an die Wand und will sofort hinauf. Nasse Tinte trägt nicht: Er schiebt nur gegen das Echo.
+# gedanke w05_04_01: Geh einen Schritt weg und wieder zurück: Nach zwei Aktionen ist das Echo trocken und eine Stufe. Oben dasselbe noch einmal, mit dem zurückgeholten Echo.
+# strafe w05_04_01: Keine: Die Wand hält das nasse Echo fest. Wer wartet, kommt hinauf.
+# art w05_04_01: stuetze
+w05_04_02 | Nasse Tusche drückt die Platte noch nicht: Solange sie trocknet, trägt dich die Klappe über dem Wasser.
+# irrweg w05_04_02: Der Spieler springt gleich hinunter ans Tor, um zu sehen, was dahinter liegt. Ohne Gewicht auf der Platte bleibt es zu, und hinauf kommt er nicht mehr: Schon der erste Schritt nach links ist unlösbar. Wer die Platte trifft und dann wartet, springt auf eine offene Tür und fällt ins Wasser.
+# gedanke w05_04_02: Die Platte öffnet beide Türen, das Tor und die Klappe, auf der du landen musst. Bau dir einen Hocker an der Wand, lass ihn trocknen, steig hinauf und wirf auf die Platte. Spring sofort hinunter: Das Echo ist noch nass, die Klappe trägt dich, und wenn es trocknet, stehst du schon vor dem offenen Tor.
+# strafe w05_04_02: Tod im Wasser unter der Klappe. Wer zu früh hinunterspringt, sitzt vor dem geschlossenen Tor fest.
+# art w05_04_02: reihenfolge
+w05_04_03 | Der Strich kommt erst beim Trocknen: zwei Aktionen ohne Brücke.
+# irrweg w05_04_03: Der Spieler wirft auf den Pinselpunkt und läuft sofort über die Lücke los. Frische Tusche zeichnet nicht: Er fällt ins Wasser. Fehler mitten im Raum: nach L T5,1 R L L T2,2 tötet L. Wer die Lücke gleich mit einem Echo füllen will, wirft es ins Wasser und hat keins mehr für die Stufe.
+# gedanke w05_04_03: Erst die Stufe aus dem Graben, dann der Strich. Wirf auf den Punkt, geh einen Schritt weg und wieder zurück. Wo du dann stehst, endet der Strich, und er reicht genau bis zu dir.
+# strafe w05_04_03: Tod im Wasser. Ein Echo im Wasser ist für immer gebunden: Sackgasse.
+# art w05_04_03: zeit

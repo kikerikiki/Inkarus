@@ -399,3 +399,38 @@ dazu: `test_elements_04` (Welt 3) und `test_elements_05` (Welt 4).
 Die `.import`-Dateien sind mit `godot --headless --path game --import` erzeugt und
 haben die Einstellungen ihrer Nachbarn (Knoten: Mipmaps; Karten: verlustbehaftet
 0,9 mit Mipmaps; Bildfolge: verlustbehaftet 0,85).
+
+## Masterplan „Trauer“, T1.0: fünf Welten
+
+Der Regen ist Welt 4, das Tuschebild Welt 5. Alles, was oben „Welt 4“
+(Tuschebild) heißt, liegt seit T1.0 unter der 5 (die Abschnitte oben bleiben,
+wie sie geschrieben wurden):
+
+| Vorher | Jetzt |
+|---|---|
+| `themes/world_4.tres` | `themes/world_5.tres` (`look = 4` bleibt: Kennung der Einkleidung, keine Weltnummer) |
+| `textures/worlds/w4_1_hinten.jpg`, `w4_2_mitte.png`, `w4_3_vorne.png` | `w5_1_hinten.jpg`, `w5_2_mitte.png`, `w5_3_vorne.png` |
+| `textures/worlds/boss_w4_lampe.png` | `boss_w5_lampe.png` |
+| `textures/walls/w4_tusche_voll.png` | `w5_tusche_voll.png` |
+| `textures/map/welt_4.png`, `knoten_boss_4.png`, `knoten_bonus_4.png` | `welt_5.png`, `knoten_boss_5.png`, `knoten_bonus_5.png` |
+| `textures/objects/spur_w4.png` (Streifen `spur_w4`) | `spur_w5.png` (Streifen `spur_w5`) |
+| `audio/sfx/w4/`, `audio/musik/musik_w4.ogg` | `audio/sfx/w5/`, `audio/musik/musik_w5.ogg` |
+
+Neu für Welt 4 „Regen“, aus dem Entwurf der Regie
+(`docs/auftraege/trauer/grafik_welt4_entwurf/`, dort versehentlich `w5`/`welt_5`
+benannt):
+
+| Entwurf | Im Spiel | Maß | Einbau |
+|---|---|---|---|
+| `hintergrund/w5_1_hinten.jpg` | `game/textures/worlds/w4_1_hinten.jpg` | 1290 x 2796 | `themes/world_4.tres`, Ebene 1 |
+| `hintergrund/w5_2_mitte.png` | `game/textures/worlds/w4_2_mitte.png` | 1290 x 2796 | Ebene 2 |
+| `hintergrund/w5_3_vorne.png` | `game/textures/worlds/w4_3_vorne.png` | 1290 x 2796 | Ebene 3 |
+| `karte/welt_5.png` | `game/textures/map/welt_4.png` | 900 x 900 | Weltkarte; gemessene Bildmitte (430, 449) in `OverviewCanvas.PICTURE_CENTER` |
+| `wand/w5_regen_voll.png` | `game/textures/walls/w4_regen_voll.png` | 256 x 256 | Wandfüllung in `world_4.tres` |
+| `wand/w5_regen_linien.png` | `game/textures/walls/w4_regen_linien.png` | 256 x 256 | liegt bereit, noch nirgends benutzt (das Bild ist leer und durchsichtig) |
+
+Die `.import`-Dateien haben die Einstellungen der Nachbarn aus Welt 3. Nicht
+eingebaut: die Objekt-Streifen in `objekte/` (Wolke, Regen, Weichpapier,
+Löschblatt), sie kommen mit der Darstellung der Regeln. Welt 4 hat noch keine
+Bilder für Abschluss- und Bonusknoten (`WorldMap.special_form` nimmt die von
+Welt 1), keine Boss-Ebene, keine Musik und keine eigenen Welt-Klänge.

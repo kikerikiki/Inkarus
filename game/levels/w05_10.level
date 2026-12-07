@@ -1,0 +1,17 @@
+# name: Bildaufbau
+# type: normal
+w05_10_01 | Solange du auf dem Spross stehst, schläft er: Zieh den Strich über deinen Kopf, bevor du gehst. Er ist Deckel und Brücke zugleich.
+# irrweg w05_10_01: Der Spieler springt vom Sockel und läuft zur Leiter. Hinter ihm wächst der Bambus durch die Lücke im oberen Boden bis in den Gang: Der Pinselpunkt ist überwachsen, der Weg oben versperrt.
+# gedanke w05_10_01: Dein eigenes Gewicht hält den Bambus klein. Wirf zuerst auf den Punkt über dir: Das Echo deckelt den Spross, sein Strich schließt die Lücke. Das zweite Echo ist der Hocker unter der kurzen Leiter.
+# strafe w05_10_01: Gewachsener Bambus bleibt für immer: Sackgasse, die man von unten sieht.
+# art w05_10_01: stuetze
+w05_10_02 | Der Koi braucht freie Bahn, der Strich nimmt sie ihm: Mit dem Strich pendelt er im halben Teich und kommt im Takt unter die Lücke. Danach holst du dir die Tinte zurück.
+# irrweg w05_10_02: Der Spieler läuft gleich hinunter an den Teich, um den Koi zu beobachten, und hebt sich den Pinselpunkt für später auf. Unten fällt er neben dem Pinselpunkt in die Ecke und kommt nicht mehr hinauf.
+# gedanke w05_10_02: Wirf dein Echo vom Start aus auf den Pinselpunkt. Nass zeichnet es noch nicht; wenn es trocknet, liegt der Strich am linken Ufer, und der Koi pendelt nur noch zwischen den beiden Lücken. Stell die erste Stufe in die rechte Lücke, steig auf den Strich und hol das Echo zurück, wenn der Koi gerade darunter schwimmt: Dann stehst du auf ihm. In der mittleren Lücke ist er dann deine Stufe, wenn er im Takt unter ihr steht; mit dem zurückgeholten Echo baust du die rechte Stufe fertig.
+# strafe w05_10_02: Wer ohne Koi über eine Lücke geht, fällt ins Wasser. Wer den Strich zur falschen Zeit wegnimmt, auch.
+# art w05_10_02: zeit
+w05_10_03 | Erst die Treppe aus Bambus, dann die Leiter aus Tusche: Für den Pinselpunkt holst du dir ein Echo von der Treppe zurück.
+# irrweg w05_10_03: Der Spieler weckt den Bambus und steigt auf, wie er es kennt, weicht dann aber vom Bambus nach rechts in den Graben aus, um Platz für den nächsten Wurf zu haben. Ohne ihn wächst der Bambus an seiner Echo-Stufe vorbei. Mitten im Raum: nach R R T4,6 L R ist R unlösbar.
+# gedanke w05_10_03: Steh auf dem Spross, wirf das Echo daneben und tritt hinüber: Jetzt wächst er. Steig zurück auf ihn, wirf das zweite Echo auf das erste und tritt wieder hinüber, bis du den Sims erreichst. Oben fehlt dir Tinte für den Pinselpunkt: Hol das obere Echo der Treppe zurück und wirf es auf den Punkt. Seine Leiter führt zum Ausgang.
+# strafe w05_10_03: Bambus, der ohne dich gewachsen ist, bleibt stehen: Sackgasse im Graben.
+# art w05_10_03: reihenfolge

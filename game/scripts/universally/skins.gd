@@ -52,11 +52,16 @@ static func color() -> Color:
 static func anim_dir() -> String:
 	return str(current().get("anim_dir", DEFAULT_ANIM_DIR))
 
+## Frei über die Gesamtsterne, oder aus einem älteren Spielstand mitgebracht
+## (GameState.owns_skin, T1.0: Die Schwellen sind mit der fünften Welt
+## gestiegen, niemand verliert dabei einen Skin).
 static func is_unlocked(id: String) -> bool:
-	return GameState.total_stars() >= int(get_skin(id)["stars"])
+	return GameState.total_stars() >= int(get_skin(id)["stars"]) or GameState.owns_skin(id)
 
 ## Wie viele Sterne noch fehlen (0 = frei).
 static func stars_missing(id: String) -> int:
+	if GameState.owns_skin(id):
+		return 0
 	return maxi(0, int(get_skin(id)["stars"]) - GameState.total_stars())
 
 static func select(id: String) -> bool:

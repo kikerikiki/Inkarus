@@ -519,7 +519,7 @@ func style_look_ok(id: String, spr: AnimatedSprite2D) -> bool:
 
 func _check_styles() -> void:
 	var gs := root.get_node("GameState")
-	for i in range(40, 60):
+	for i in range(40, 65):   # 195 Sterne: alle Stile frei (höchste Schwelle 190 seit T1.0)
 		gs.progress["x%02d" % i] = {"done": true, "thrifty": true, "drop": true}
 	var ink: Material = skins.material_for("schwarz")
 	var inky: GDScript = load("res://scripts/ui/inky_sprite.gd")

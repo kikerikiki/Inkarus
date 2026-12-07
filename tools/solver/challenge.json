@@ -85,7 +85,7 @@
    "route_danger_ge_2": 24
   },
   {
-   "world": 4,
+   "world": 5,
    "rooms": 41,
    "no_deadly_action": 0,
    "no_deadly_cell": 16,
@@ -5548,8 +5548,8 @@
    "states_par": 1068
   },
   {
-   "id": "w04_01_01",
-   "world": 4,
+   "id": "w05_01_01",
+   "world": 5,
    "level": 1,
    "room": 1,
    "size": "9x6",
@@ -5589,8 +5589,8 @@
    "states_par": 43
   },
   {
-   "id": "w04_01_02",
-   "world": 4,
+   "id": "w05_01_02",
+   "world": 5,
    "level": 1,
    "room": 2,
    "size": "10x9",
@@ -5633,8 +5633,8 @@
    "states_par": 140
   },
   {
-   "id": "w04_01_03",
-   "world": 4,
+   "id": "w05_01_03",
+   "world": 5,
    "level": 1,
    "room": 3,
    "size": "10x6",
@@ -5679,8 +5679,8 @@
    "states_par": 156
   },
   {
-   "id": "w04_02_01",
-   "world": 4,
+   "id": "w05_02_01",
+   "world": 5,
    "level": 2,
    "room": 1,
    "size": "8x8",
@@ -5720,8 +5720,8 @@
    "states_par": 50
   },
   {
-   "id": "w04_02_02",
-   "world": 4,
+   "id": "w05_02_02",
+   "world": 5,
    "level": 2,
    "room": 2,
    "size": "9x8",
@@ -5764,8 +5764,8 @@
    "states_par": 137
   },
   {
-   "id": "w04_02_03",
-   "world": 4,
+   "id": "w05_02_03",
+   "world": 5,
    "level": 2,
    "room": 3,
    "size": "8x8",
@@ -5809,8 +5809,8 @@
    "states_par": 138
   },
   {
-   "id": "w04_03_01",
-   "world": 4,
+   "id": "w05_03_01",
+   "world": 5,
    "level": 3,
    "room": 1,
    "size": "9x10",
@@ -5854,8 +5854,8 @@
    "states_par": 290
   },
   {
-   "id": "w04_03_02",
-   "world": 4,
+   "id": "w05_03_02",
+   "world": 5,
    "level": 3,
    "room": 2,
    "size": "9x9",
@@ -5898,8 +5898,8 @@
    "states_par": 504
   },
   {
-   "id": "w04_03_03",
-   "world": 4,
+   "id": "w05_03_03",
+   "world": 5,
    "level": 3,
    "room": 3,
    "size": "10x11",
@@ -5941,8 +5941,8 @@
    "states_par": 257
   },
   {
-   "id": "w04_04_01",
-   "world": 4,
+   "id": "w05_04_01",
+   "world": 5,
    "level": 4,
    "room": 1,
    "size": "10x8",
@@ -5982,8 +5982,8 @@
    "states_par": 83
   },
   {
-   "id": "w04_04_02",
-   "world": 4,
+   "id": "w05_04_02",
+   "world": 5,
    "level": 4,
    "room": 2,
    "size": "10x9",
@@ -6027,8 +6027,8 @@
    "states_par": 248
   },
   {
-   "id": "w04_04_03",
-   "world": 4,
+   "id": "w05_04_03",
+   "world": 5,
    "level": 4,
    "room": 3,
    "size": "9x7",
@@ -6073,8 +6073,8 @@
    "states_par": 312
   },
   {
-   "id": "w04_05_01",
-   "world": 4,
+   "id": "w05_05_01",
+   "world": 5,
    "level": 5,
    "room": 1,
    "size": "7x8",
@@ -6115,8 +6115,8 @@
    "states_par": 58
   },
   {
-   "id": "w04_05_02",
-   "world": 4,
+   "id": "w05_05_02",
+   "world": 5,
    "level": 5,
    "room": 2,
    "size": "10x11",
@@ -6159,8 +6159,8 @@
    "states_par": 850
   },
   {
-   "id": "w04_05_03",
-   "world": 4,
+   "id": "w05_05_03",
+   "world": 5,
    "level": 5,
    "room": 3,
    "size": "10x6",
@@ -6204,8 +6204,8 @@
    "states_par": 58
   },
   {
-   "id": "w04_06_01",
-   "world": 4,
+   "id": "w05_06_01",
+   "world": 5,
    "level": 6,
    "room": 1,
    "size": "10x8",
@@ -6246,8 +6246,8 @@
    "states_par": 178
   },
   {
-   "id": "w04_06_02",
-   "world": 4,
+   "id": "w05_06_02",
+   "world": 5,
    "level": 6,
    "room": 2,
    "size": "10x7",
@@ -6291,8 +6291,8 @@
    "states_par": 77
   },
   {
-   "id": "w04_06_03",
-   "world": 4,
+   "id": "w05_06_03",
+   "world": 5,
    "level": 6,
    "room": 3,
    "size": "9x8",
@@ -6334,8 +6334,8 @@
    "states_par": 460
   },
   {
-   "id": "w04_07_01",
-   "world": 4,
+   "id": "w05_07_01",
+   "world": 5,
    "level": 7,
    "room": 1,
    "size": "10x7",
@@ -6378,8 +6378,8 @@
    "states_par": 223
   },
   {
-   "id": "w04_07_02",
-   "world": 4,
+   "id": "w05_07_02",
+   "world": 5,
    "level": 7,
    "room": 2,
    "size": "10x10",
@@ -6423,8 +6423,8 @@
    "states_par": 410
   },
   {
-   "id": "w04_07_03",
-   "world": 4,
+   "id": "w05_07_03",
+   "world": 5,
    "level": 7,
    "room": 3,
    "size": "10x8",
@@ -6467,8 +6467,8 @@
    "states_par": 1053
   },
   {
-   "id": "w04_08_01",
-   "world": 4,
+   "id": "w05_08_01",
+   "world": 5,
    "level": 8,
    "room": 1,
    "size": "10x6",
@@ -6509,8 +6509,8 @@
    "states_par": 147
   },
   {
-   "id": "w04_08_02",
-   "world": 4,
+   "id": "w05_08_02",
+   "world": 5,
    "level": 8,
    "room": 2,
    "size": "10x7",
@@ -6553,8 +6553,8 @@
    "states_par": 696
   },
   {
-   "id": "w04_08_03",
-   "world": 4,
+   "id": "w05_08_03",
+   "world": 5,
    "level": 8,
    "room": 3,
    "size": "9x8",
@@ -6595,8 +6595,8 @@
    "states_par": 782
   },
   {
-   "id": "w04_09_01",
-   "world": 4,
+   "id": "w05_09_01",
+   "world": 5,
    "level": 9,
    "room": 1,
    "size": "10x5",
@@ -6636,8 +6636,8 @@
    "states_par": 47
   },
   {
-   "id": "w04_09_02",
-   "world": 4,
+   "id": "w05_09_02",
+   "world": 5,
    "level": 9,
    "room": 2,
    "size": "10x5",
@@ -6681,8 +6681,8 @@
    "states_par": 94
   },
   {
-   "id": "w04_09_03",
-   "world": 4,
+   "id": "w05_09_03",
+   "world": 5,
    "level": 9,
    "room": 3,
    "size": "9x7",
@@ -6724,8 +6724,8 @@
    "states_par": 452
   },
   {
-   "id": "w04_10_01",
-   "world": 4,
+   "id": "w05_10_01",
+   "world": 5,
    "level": 10,
    "room": 1,
    "size": "9x8",
@@ -6769,8 +6769,8 @@
    "states_par": 1447
   },
   {
-   "id": "w04_10_02",
-   "world": 4,
+   "id": "w05_10_02",
+   "world": 5,
    "level": 10,
    "room": 2,
    "size": "10x7",
@@ -6814,8 +6814,8 @@
    "states_par": 1388
   },
   {
-   "id": "w04_10_03",
-   "world": 4,
+   "id": "w05_10_03",
+   "world": 5,
    "level": 10,
    "room": 3,
    "size": "9x11",
@@ -6857,8 +6857,8 @@
    "states_par": 576
   },
   {
-   "id": "w04_11_01",
-   "world": 4,
+   "id": "w05_11_01",
+   "world": 5,
    "level": 11,
    "room": 1,
    "size": "10x11",
@@ -6899,8 +6899,8 @@
    "states_par": 529
   },
   {
-   "id": "w04_11_02",
-   "world": 4,
+   "id": "w05_11_02",
+   "world": 5,
    "level": 11,
    "room": 2,
    "size": "10x9",
@@ -6942,8 +6942,8 @@
    "states_par": 1534
   },
   {
-   "id": "w04_11_03",
-   "world": 4,
+   "id": "w05_11_03",
+   "world": 5,
    "level": 11,
    "room": 3,
    "size": "9x9",
@@ -6985,8 +6985,8 @@
    "states_par": 713
   },
   {
-   "id": "w04_12_01",
-   "world": 4,
+   "id": "w05_12_01",
+   "world": 5,
    "level": 12,
    "room": 1,
    "size": "9x10",
@@ -7030,8 +7030,8 @@
    "states_par": 2144
   },
   {
-   "id": "w04_12_02",
-   "world": 4,
+   "id": "w05_12_02",
+   "world": 5,
    "level": 12,
    "room": 2,
    "size": "10x8",
@@ -7075,8 +7075,8 @@
    "states_par": 3080
   },
   {
-   "id": "w04_12_03",
-   "world": 4,
+   "id": "w05_12_03",
+   "world": 5,
    "level": 12,
    "room": 3,
    "size": "8x7",
@@ -7119,8 +7119,8 @@
    "states_par": 749
   },
   {
-   "id": "w04_12_04",
-   "world": 4,
+   "id": "w05_12_04",
+   "world": 5,
    "level": 12,
    "room": 4,
    "size": "9x7",
@@ -7165,8 +7165,8 @@
    "states_par": 1123
   },
   {
-   "id": "w04_12_05",
-   "world": 4,
+   "id": "w05_12_05",
+   "world": 5,
    "level": 12,
    "room": 5,
    "size": "9x9",
@@ -7213,8 +7213,8 @@
    "states_par": 3422
   },
   {
-   "id": "w04_13_01",
-   "world": 4,
+   "id": "w05_13_01",
+   "world": 5,
    "level": 13,
    "room": 1,
    "size": "10x8",
@@ -7259,8 +7259,8 @@
    "states_par": 74
   },
   {
-   "id": "w04_13_02",
-   "world": 4,
+   "id": "w05_13_02",
+   "world": 5,
    "level": 13,
    "room": 2,
    "size": "10x7",
@@ -7304,8 +7304,8 @@
    "states_par": 629
   },
   {
-   "id": "w04_13_03",
-   "world": 4,
+   "id": "w05_13_03",
+   "world": 5,
    "level": 13,
    "room": 3,
    "size": "10x7",

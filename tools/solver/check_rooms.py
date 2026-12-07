@@ -80,7 +80,7 @@ Tutorial und Form (Nachtrag Runde 4)
   S1  zwei Raeume hintereinander haben nicht dieselbe Silhouette
   S2  keine zwei Raeume einer Welt haben dieselbe Form
 
-Unvollstaendige Welten (Lauf A, vier Welten)
+Unvollstaendige Welten (Lauf A; seit T1.0 fuenf Welten, Welt 4 im Bau)
   Die Welten in levels.WORLDS_IN_PROGRESS duerfen Luecken haben, solange sie
   im Bau sind: W1, W2, die Kurvenregeln (W6, W6d, A1, A5) und die Regeln des
   Finales (A2 bis A4, sie gelten dem Abschlusslevel der LETZTEN Welt) werden
@@ -125,7 +125,7 @@ NOTE_OF_MECHANIC = {
     "waage": "waage", "nass": "nass", "lampe": "lampe", "papier": "papier",
     "presse": "presse", "kaffee": "kaffee", "zahnrad": "zahnrad",
     "zahnluecke": "zahnluecke", "sperrzone": "sperrzone", "sauger": "sauger",
-    # Welt 3 und 4 (PLAN.md 5.4). Die Technik-Karten schiff_stopp,
+    # Welt 3 und 5 (PLAN.md 5.4; das Tuschebild war bis T1.0 Welt 4). Die Technik-Karten schiff_stopp,
     # frosch_wurf, pinsel_weg und pinsel_nass haengen an keinem Zellzeichen.
     "faltboden": "faltboden", "schiff": "schiff", "frosch": "frosch",
     "lichtfalle": "schere", "pinsel": "pinsel", "pinsel_hoch": "pinsel_hoch",

@@ -1,7 +1,7 @@
 class_name PaperArt
 extends RefCounted
 
-## Die Mechaniken von Welt 3 (Origami) und Welt 4 (Tuschebild) aus den Streifen
+## Die Mechaniken von Welt 3 (Origami) und Welt 5 (Tuschebild) aus den Streifen
 ## des Grafikpakets (Lauf B, Teil 1; vorher Platzhalter aus Lauf A, A3). Die
 ## Zell-Klassen rechnen nur, welches Bild zu welchem Zustand gehört; Bildzahl
 ## und fps stehen in data/object_strips.json (ObjectArt).
@@ -432,7 +432,7 @@ class ScissorCell:
 		if _warn:
 			PaperArt.strike_zone(self, Vector2.ZERO, Rect2(7, 5, 58, 63), true)
 
-## Siegel: die Presse 'z' in Welt 4. Streifen und Ablauf wie die Presse
+## Siegel: die Presse 'z' in Welt 5. Streifen und Ablauf wie die Presse
 ## (MechCell): bei ungeradem Takt bleibt es unten, die Zelle ist dann fest;
 ## bei geradem hängt es oben und zittert, darunter die rote Schraffur.
 class SealCell:

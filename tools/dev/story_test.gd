@@ -4,9 +4,9 @@ extends SceneTree
 ##   - jedes Level, das es gibt, hat genau einen Tropfen; in den fertigen
 ##     Welten (FULL_WORLDS) gehört zu jedem ein Fetzen mit Text
 ##   - die Texte einer fertigen Welt sind eine Umordnung von 1..13, Texte
-##     9..13 an ihrem Platz, in Welt 3 und 4 (PLAN 5.2/5.3) schon 7..13
+##     9..13 an ihrem Platz, in Welt 3 und 5 (PLAN 5.2/5.3) schon 7..13
 ##     (Ausnahme MOVED: Welt 3 Text 6 und 8)
-##   - eine Welt im Bau (Lauf A: Welt 3 und 4) darf Lücken haben und noch
+##   - eine Welt im Bau (seit T1.0: Welt 4 „Regen“) darf Lücken haben und noch
 ##     keine Fetzen-Texte; hat sie welche, gelten dieselben Regeln je Level
 ##   - ein gefundener Fetzen steht im Reiter „Geschichte“ an seiner Stelle,
 ##     ein fehlender ist eine Lücke
@@ -15,10 +15,11 @@ extends SceneTree
 ##   godot --headless --path game --script res://../tools/dev/story_test.gd
 
 ## Welten, die fertig sein MÜSSEN: 13 Level, 13 Fetzen. Für sie wird nichts
-## abgeschwächt. Seit Lauf B, Teil 3 alle vier: 52 Fetzen.
-const FULL_WORLDS := [1, 2, 3, 4]
+## abgeschwächt. Seit Lauf B, Teil 3 vier Welten: 52 Fetzen. Seit T1.0 ist
+## das Tuschebild Welt 5; Welt 4 (Regen) ist im Bau und hat keine Texte.
+const FULL_WORLDS := [1, 2, 3, 5]
 ## Ab welchem Text die Texte einer Welt an ihrem Platz liegen (Standard 9).
-const FIXED_FROM := {3: 7, 4: 7}
+const FIXED_FROM := {3: 7, 5: 7}
 ## Begründete Ausnahmen davon (DECISIONS.md, Lauf B, Teil 3): Level -> Text.
 ## Die Schere kommt in Welt 3 erst in Level 8, Text 6 nennt sie.
 const MOVED := {"w03_06": 8, "w03_08": 6}

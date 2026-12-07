@@ -217,7 +217,7 @@ def write_plan(world, found):
 
 def main(argv):
     write = "--write" in argv
-    worlds = [a for a in argv if re.fullmatch(r"w0\d", a)] or ["w01", "w02", "w03", "w04"]
+    worlds = [a for a in argv if re.fullmatch(r"w0\d", a)] or ["w01", "w02", "w03", "w04", "w05"]
     report = {}
     for world in worlds:
         found = {}

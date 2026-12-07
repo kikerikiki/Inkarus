@@ -26,7 +26,7 @@ const SFX_DIR := "res://audio/sfx"
 const VOICES := 6
 const BUS := "Effekte"
 ## Höchstzahl der Welten, für die ein eigener Ordner gesucht wird.
-const WORLDS := 4
+const WORLDS := 5
 
 ## Slot -> kurze Beschreibung (Quelle für docs/SOUND_SLOTS.md).
 const SLOTS := {

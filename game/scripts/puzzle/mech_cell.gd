@@ -13,7 +13,7 @@ var cs: float
 var ink := Color(0.10, 0.09, 0.08)
 var accent := Color(0.16, 0.30, 0.62)
 var data: PuzzleLevelData
-## Einkleidung der Welt (WorldTheme.look): in Welt 4 ist die Lampe eine
+## Einkleidung der Welt (WorldTheme.look): in Welt 5 ist die Lampe eine
 ## Papierlaterne (Streifen `laterne` statt `lampe`).
 var look := 0
 var _spr: Sprite2D      # L, h
