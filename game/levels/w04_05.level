@@ -1,0 +1,17 @@
+# name: Durchweicht
+# type: normal
+w04_05_01 | Weichpapier trägt dich ein einziges Mal. Hinter dir reißt es.
+# irrweg w04_05_01: Der Spieler geht auf dem Papier einen Schritt zurück, um sich umzusehen. Der Bogen hinter ihm ist schon gerissen, und er fällt in den Keller.
+# gedanke w04_05_01: Geh über beide Bögen bis an den Rand. Sie sind dein Dach und dein Boden zugleich. Wirf erst von dort in die Grube und steig über den Stein hinaus.
+# strafe w04_05_01: Keine: Aus dem Keller hilft derselbe Stein in der Grube wieder hinaus. Nur die Bögen sind fort.
+# art w04_05_01: knappheit
+w04_05_02 | Ein Bogen Weichpapier hängt als Vordach über der Grube. Er hält den Regen ab, solange nichts auf ihm liegt.
+# irrweg w04_05_02: Der Spieler wirft das Echo auf das Vordach, als Brücke von oben. Das Papier trägt den Stein, bis er verläuft. Dann reißt es, und über der Grube ist kein Dach mehr.
+# gedanke w04_05_02: Das Papier ist das Dach, nicht der Weg. Wirf den Stein darunter in die Grube: Im Trockenen bleibt er fest, und du gehst unter dem Vordach hinüber.
+# strafe w04_05_02: Ohne Vordach liegen drei Regenfelder am Stück vor dir, eines zu viel: Sackgasse.
+# art w04_05_02: stuetze
+w04_05_03 | Zwei Stege aus Weichpapier über dem Wasser. Die Platte für die Tür liegt links unten.
+# irrweg w04_05_03: Der Spieler geht zuerst zur Tür hin, über den rechten Steg. Die Tür ist zu, er muss zurück, und der Steg reißt hinter ihm. Ein zweites Mal kommt er dort nicht hinüber.
+# gedanke w04_05_03: Jeder Steg trägt einmal, also geh jeden nur in eine Richtung. Erst einen Schritt nach links auf den linken Steg: Von dort siehst du die Platte und wirfst das Echo darauf. Dann nach rechts, über beide Stege.
+# strafe w04_05_03: Wer den rechten Steg zu früh betritt, hat ihn verbraucht: Sackgasse. Wer es trotzdem versucht, fällt ins Wasser.
+# art w04_05_03: richtung

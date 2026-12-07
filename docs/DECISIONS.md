@@ -1388,3 +1388,188 @@ Nass-Anzeige) laufen unberührt weiter. Prüfung in `new_view_test` (`_wind`).
 14. **Echo auf Platte**: Fallen echo_land und plate ins selbe Bild, spielt echo_land sofort und plate 90 ms danach (Timer, `PLATE_AFTER_ECHO`). Nur dieser Fall; Tür und Schritt im selben Bild bleiben stumm wie bisher. Stirbt Inky in derselben Aktion vorher, entfällt die Platte.
 15. **Koi bei Wurf**: Landet ein geworfenes Echo auf dem Koi (häufigster Koi-Fall in den Lösungen: w04_06_03, w04_07_03, w04_12_01), klingt weiter nur echo_land (Vorrang). Der Koi klingt beim Abstreifen und wenn Inky/ein Objekt auf ihn fällt. Falls gewünscht: wie bei der Platte nachziehen.
 16. **Auslöse-Fälle** in sound_test: je Slot ein echter Raum, Lösung bis zum Zug nachgespielt (fold w03_01_01 #1, ship w03_03_01 #0, koi w04_07_02 #7, brush w04_01_03 #1, paper_rip w03_07_01 #4, bamboo w04_08_01 #4, frog w03_05_01 #3, frog_bonk w03_06_03 #2, dissolve w01_08_03 #0).
+
+# Trauer, Lauf T1 (Dez. 2026)
+
+## Lauf T1, T1.1: Regeln von Welt 4 „Regen“
+
+1. **Zustand**: Der Zustand hat ein 19. Feld `rn` = `None` oder `(Inkys Zähler, Wolkenspalte, dunkle Zellen, Dunkel-Takt)`. In Räumen ohne `rain`, `dark`, `u`, `v` bleibt es `None` und hängt nicht am Schlüssel: Welt 1 bis 3 und Tusche behalten Zustände und Schlüssel.
+2. **Dach** ist alles, was `is_solid` fest nennt: Wand, Block, Brocken, fester Faltboden, geschlossene Tür, Schiff, heiles Seidenpapier, Weichpapier, ein Echo (nass oder trocken), Dunkelheit. Inky ist kein Dach. Der obere Raumrand ist kein Dach: Regen fällt, wo die oberste Zeile offen ist.
+3. **Nasses Echo im Regen** nutzt das alte `wet` mit Zähler (schiebbar, kein Tritt, drückt keine Platte). `rain` und `wet` in einem Raum sind ein Parse-Fehler.
+4. **Reihenfolge am Ende der Aktion**: Takt +1, Regen-Abgleich, Wolke zieht, alte Pipeline (Schwerkraft, Platten, Türen …), dann zählt der Regen, dann die Dunkelheit. **Abweichung vom Vorschlag in 5.1:** Gezählt wird nach der Schwerkraft, nicht davor. Grund: Es muss dort gezählt werden, wo Inky und die Echos die Aktion beenden; sonst zählt ein Sturz unter ein Dach als Regenzug.
+5. **Der Wurf zählt mit**: Ein Echo, das in den Regen geworfen wird, hat nach dem Wurf n−1. Ein Echo auf null ist in dieser Aktion noch Dach, dann verläuft es, die Tinte ist sofort bei Inky.
+6. **Ausgang vor Regen**: Steht Inky am Ende der Aktion im Ausgang, ist der Raum gewonnen, bevor Regen und Dunkelheit zählen.
+7. **Wolke** (`K` = Mitte, drei Spalten breit): nicht fest. Es regnet nur unter ihrer Zeile in ihren drei Spalten. Sie zieht je Aktion eine Zelle zu Inkys Spalte, wenn die neu bedeckte Zelle im Raum liegt, nicht fest und kein Stopper `I` ist. `K` ohne `rain` und `K` am Rand sind Parse-Fehler.
+8. **Weichpapier** `u`: fest, bis etwas darauf stand und wieder weg ist (auch ein verlaufenes Echo). Block und Brocken reißen es sofort. Geprüft in der Schwerkraft.
+9. **Löschblatt** `v`: Ein Echo in der Zelle ist immer trocken und nicht zurückholbar. Kein eigener Zustand.
+10. **Dunkelheit** `d` mit Kopfzeile `dark: k`: fest wie Wand (man kann darauf stehen, sie ist Dach). Alle k Aktionen wächst sie am Ende der Aktion in jede freie Nachbarzelle; steht dort Inky, stirbt er (`dark`); steht dort ein Echo, frisst sie das Echo statt der Zelle. `d` ohne Kopfzeile ist ein Parse-Fehler. `end: dark` ist nicht gebaut (T2).
+11. **Regelfälle und Parität**: 64 neue Fälle in `test_new_rules.py` (408 gesamt), neun Paritätsräume `par_rain_*`, `par_cloud*`, `par_dark_*`.
+12. **`rooms_lib`**: Mechaniken `regen` (Kopfzeile), `weichpapier`, `loeschblatt`, `wolke`, `dunkel`. `CACHE_VERSION` 17.
+## Masterplan „Trauer“, T1.0: Umstellung auf fünf Welten
+
+- **Fünf Welten:** 1 Notizbuch, 2 Wüste, 3 Origami, 4 Regen, 5 Tuschebild
+  (`LevelCatalog.WORLD_COUNT`, `WorldInfo.NAMES`, `levels.WORLD_COUNT`,
+  `make_levels_md.WORLDS`). Welt 4 ist im Bau (`levels.WORLDS_IN_PROGRESS =
+  (4,)`), wie Welt 3 und 4 in Lauf A. Vollständig sind das 65 Level, 205
+  Räume, 195 Sterne; gezählt wird weiter, was es gibt (heute 52 Level, 164
+  Räume, 156 Sterne, sobald die Pilot-Level da sind 55 Level und 165 Sterne).
+- **Tusche wandert als Ganzes:** Manifeste, Räume, Plan, Thema, Hintergrund,
+  Wand, Boss-Ebene, Weltkartenbild, Abschluss- und Bonusknoten, Spur
+  (`spur_w4` wird `spur_w5`), Musik und Welt-Klänge heißen jetzt `w05`/`w5`/
+  `_5`. Alles mit `git mv`, an den Raumdateien ist kein Zeichen geändert, in
+  Manifesten und Plan nur die Kennungen. Die Tondateien sind unverändert
+  (reine Umbenennung, die `.import` behalten ihre Einstellungen und UIDs).
+  Warum auch die Spur und die Knoten: Sie sind nach der Welt nummeriert, und
+  eine `_4`, die Welt 5 meint, wäre die nächste Falle.
+- **`look` bleibt 4.** `WorldTheme.look` ist die Kennung der Einkleidung
+  (3 = Origami, 4 = Tuschebild), keine Weltnummer. `world_5.tres` behält
+  `look = 4`, damit `room_view.gd`, `mech_cell.gd`, `paper_art.gd` und
+  `level_animator.gd` unberührt bleiben (dort arbeitet die Regie parallel).
+  `world_4.tres` (Regen) hat `look = 0`.
+- **Freischaltung:** Neu ist `LevelCatalog.world_blocks(w)`: Eine Welt hält die
+  Welten nach ihr nur zu, wenn sie ein Abschlusslevel hat und es nicht
+  geschafft ist. Eine Welt ohne Abschlusslevel (oder ganz ohne Level) hält
+  niemanden auf. Folge: Welt 4 öffnet nach dem Abschlusslevel von Welt 3
+  (sobald sie Level hat), Welt 5 öffnet wie bisher nach Welt 3, solange
+  Welt 4 kein Abschlusslevel hat. Sobald `w04_12` existiert, gilt von selbst
+  die Kette 3 → 4 → 5. Das ändert die Regel aus Lauf A („ohne Abschlusslevel
+  ist eine Welt durch, wenn alle ihre vorhandenen Level geschafft sind“):
+  `world_done` rechnet weiter so, sperrt aber nicht mehr. Grund: Sonst müsste
+  ein Spieler mit altem Spielstand erst die drei Pilot-Level spielen, bevor
+  er zurück ins Tuschebild darf. Der Hinweis auf der Weltkarte nennt deshalb
+  immer „das Abschlusslevel“.
+- **Spielstand Version 4.** `GameState.migrate_v3` (statisch, arbeitet auf dem
+  rohen Inhalt der Datei): Level-Schlüssel `w04_NN` werden `w05_NN` (Sterne,
+  Tropfen und damit der Fetzen, laufender Durchgang), der geheime Ausgang
+  `"4"` wird `"5"`, die Kartenposition Welt 4 wird Welt 5. Notizen
+  (Erklärkarten, gesehene Bildfolgen wie `seq:finale`) und Einstellungen
+  hängen an keiner Weltnummer und bleiben. Die Umstellung hängt an der
+  Versionsnummer: Ein Stand der Version 4 wird nie umgestellt, auch wenn er
+  `w04_...` (Regen) enthält; `migrate_v3` auf einen Stand der Version 4 gibt
+  ihn unverändert zurück. Version 2 läuft weiter über `_migrate_v2` und wird
+  dann als Version 4 gespeichert. „Zuletzt gespielte Welt“ (`Music.last_world`)
+  steht in keinem Spielstand.
+- **Skin-Schwellen** im Verhältnis 195/156 = 1,25, auf Fünfer gerundet:
+  Farben 0, 15, 30, 55, 90, 125 (vorher 0, 12, 25, 45, 70, 100); Stile 25, 45,
+  70, 100, 130, 165, 190 (vorher 20, 35, 55, 80, 105, 130, 150). Mit den 165
+  Sternen, die es mit den Pilot-Leveln gibt, ist der Leuchtstift (190) noch
+  nicht erreichbar, der Stempel (165) nur mit allen Sternen.
+- **Niemand verliert einen Skin.** Weil die Schwellen steigen, merkt sich die
+  Umstellung, welche Skins mit den alten Schwellen schon frei waren
+  (`owned_skins` im Spielstand, `GameState.owns_skin`, `Skins.is_unlocked`).
+  Das stand nicht im Auftrag; ohne es hätte „nichts geht verloren“ für die
+  Skins nicht gegolten (Beispiel: 128 Sterne, Tipp-Ex alt 105, neu 130).
+- **Welt 4 ohne Musik:** `Music.play_world(4)` blendet aus, was läuft (0,8 s),
+  und merkt sich Welt 4 NICHT als zuletzt gespielte: Die Menüs spielen danach
+  die zuletzt gespielte Welt mit Musik (sonst Kartenposition, sonst Welt 1,
+  wie bisher). Liegt später `musik_w4.ogg` da, spielt sie ohne Codeänderung.
+- **Welt-Klänge von Welt 4:** kein Ordner `sfx/w4`, also der allgemeine
+  Ordner. Dort gibt es `room_clear`, `level_clear`, `star` und `world_done`
+  nicht (sie liegen nur je Welt vor): In Welt 4 sind diese vier bis zur
+  Lieferung stumm. Nicht still von einer anderen Welt geborgt, weil der
+  Auftrag den allgemeinen Ordner nennt und jede Welt ihren eigenen Klang hat.
+- **Geschichte:** In `story.json` sind nur die Schlüssel `"4"` unter `scraps`
+  und `order` zu `"5"` geworden, dazu `when` von `finale` und zwei Sätze im
+  `_hinweis`. Kein Text ist geändert (geprüft: alle Texte und Bilder vorher
+  und nachher gleich). Welt 4 hat keine Texte: keine Seite im Reiter, kein
+  Fetzen am Level-Ende, keine Bildfolge nach ihrem Abschlusslevel
+  (`Story.SEQUENCES` kennt kein `welt4`), der Abspann zählt, was es gibt. Das
+  Finale bleibt das Abschlusslevel der letzten Welt (5). Die Folge `welt3`
+  zeigt weiter die Ankunft am Tuschebild; das ist jetzt die übernächste Welt
+  und gehört zu den Plätzen, die der Masterplan in T6/T7 neu setzt.
+- **Die Spur des Ersten** (`RoomView.trace_level`) lag in jeder Welt ab 3.
+  Jetzt nur in Welt 3 und 5: Welt 4 bekäme sonst in Level 1 den Helmfleck der
+  alten Geschichte, den dort niemand bestellt hat. Eine Zeile in
+  `room_view.gd`.
+- **Grafik Welt 4:** der Entwurf der Regie als `w4_1_hinten.jpg`,
+  `w4_2_mitte.png`, `w4_3_vorne.png`, `map/welt_4.png`,
+  `walls/w4_regen_voll.png` (Wandfüllung) und `walls/w4_regen_linien.png`
+  (liegt bereit, unbenutzt: Das Bild ist leer, und keine Welt nutzt eine
+  Linien-Kachel). Wandfarbe ein dunkles Schiefergrau, kein Rot, Blau oder
+  Gold. Kein Blatt hinter dem Spielfeld, keine Boss-Ebene. Abschluss- und
+  Bonusknoten von Welt 4 nehmen die Bilder von Welt 1, bis es eigene gibt
+  (`WorldMap.special_form` schaut, ob die Datei da ist).
+- **Zielwerte:** `check_challenge.TARGETS` und `HARD_ONLY` der alten Welt 4
+  stehen unter 5. Welt 4 hat keine: Ihre Level werden gemessen, aber gegen
+  nichts geprüft. `difficulty.BANDS` ist nicht angefasst: Die Tabelle hat
+  schon fünf Stufen aus dem alten Fünf-Welten-Plan, nur geparkte Werkzeuge
+  lesen sie, und sie meint mit 4 nicht das Tuschebild.
+- **Tests und der echte Spielstand.** Der Autoload lädt beim Start jedes Tests
+  `user://progress.save` und stellt ihn seit T1.0 auf Version 4 um. Ältere
+  Stände des Codes verwerfen Version 4. Für die Läufe dieses Schritts zeigt
+  `APPDATA` deshalb auf einen eigenen Ordner (`build/t1/appdata`). Dazu: Wer
+  `GameState.save_path` umlenkt (alle Tests), fängt ohne mitgebrachte Skins
+  an, sonst hängt `flow_test` am Spielstand der Maschine.
+## Lauf T1, T1.2: Darstellung von Welt 4 „Regen“
+
+### Der Regen wird aus `PuzzleRules.in_rain` gezeichnet, nicht aus den Raumdaten
+`RainLayer.refresh` fragt nach jeder Aktion, jedem Undo und Neustart jede freie
+Zelle. **Grund:** Dach ist alles Feste, auch Echo, Block, Schiff, Faltboden,
+Dunkelheit. Eine eigene Rechnung in der Darstellung läge irgendwann daneben.
+
+### Ein blasser kühler Schleier in jeder Regenzelle
+Zusätzlich zu den Strichen aus `regen` liegt ein Rechteck mit 7,5 % Deckung in
+jeder Zelle, die im Regen liegt. **Grund:** Die Striche sind am Telefon unter
+einem Pixel breit. Ohne Schleier sieht man nicht, welche Spalte nass ist, und
+genau das muss der Spieler lesen. Unter der Wolke wirkt er wie ein Kasten:
+gemeldet.
+
+### Ein Echo als oberstes Dach trägt den Schleier in seiner eigenen Zelle
+Die Striche enden auf seinem Kopf, der Schleier liegt über der ganzen Zelle.
+**Grund:** Das Echo steht selbst im Regen (deshalb ist es nass). Ohne Schleier
+stand es in einem hellen Kasten.
+
+### Zähler: Bild 1 = 3 Tropfen, Bild 2 = 2, Bild 3 = 1; andere `rain` gezeichnet
+Für `rain: 3` kommt das Schildchen aus `regen_anzeige`. Für jeden anderen Wert
+zeichnet `RainArt.draw_counter` es im selben Stil: so viele Tropfen wie `rain`,
+volle links; ab sechs ein Tropfen mit Zahl. **Grund:** Der Streifen kennt nur
+drei Tropfen. Mit ihm sähe `rain: 2` aus wie „einer von dreien fehlt schon“.
+
+### Inkys Zähler ist weg, sobald er trocken und voll ist
+Sichtbar, solange der Zähler unter `rain` steht oder Inky im Regen steht.
+Unter einem Dach steht er sofort wieder auf `rain`, also ist die Anzeige dort
+weg. Beim Tod und im Ausgang ist sie auch weg.
+
+### Die Vorschau rechnet den Wurf auf einer Kopie
+`RainArt.throw_wet` wendet `apply_throw` auf `state.clone()` an und liest, ob
+das Echo danach in `wet` steht. Am Ring: Regenstriche und das Schildchen mit
+dem Zähler NACH dem Wurf (bei `rain: 3` also zwei Tropfen). **Grund:** Die
+Wolke zieht in derselben Aktion; „liegt das Ziel jetzt im Regen“ wäre bei ihr
+falsch. Bei `rain: 1` zeigt das Schildchen einen leeren Tropfen: Es verläuft
+sofort. Keine Regel geändert, kein Helfer in `puzzle_rules.gd`.
+
+### Das verlaufende Echo ist abgedunkelt
+`echo_verlaeuft` ist hellgrau wie ein trockenes Echo. Es wird mit 50 %
+Helligkeit gezeichnet. **Grund:** Was verläuft, ist immer nass, also dunkel;
+das helle erste Bild blitzte auf.
+
+### Gerissenes Weichpapier: die Reste bleiben blass stehen
+Bild 4 mit halber Deckung. **Grund:** Man sieht, wo der Boden war; fest wirkt
+es nicht mehr.
+
+### Dunkelheit und Wolken-Stopper sind Platzhalter
+Dunkel: schwarze Fläche mit weichem Rand, neue Zellen blenden in 0,3 s ein.
+Ansage: In der Aktion vor dem Schritt (`dark_steps_left == 1`) pulsiert ein
+dunkler Schleier in jeder Zelle, nach der sie greift, auch in der mit einem
+Echo. Stopper: blasser gestrichelter Pfosten.
+
+### Tod „rain“ und „dark“ ohne Spritzer
+Beide haben eine eigene Animation (`DEATH_OWN`). Der allgemeine Spritzer
+`spritzer_tod` entfällt bei beiden. **Grund:** 5.3 sagt „zerfließen“; der
+Spritzer sah nach Zerplatzen aus.
+
+### Kein neuer Ton
+`dried` und `echo_lost` (Echo von der Dunkelheit gefressen) kommen über die
+bestehende Zuordnung. `washed`, `soaked`, `soft_tear`, Wolke: still.
+
+### Tinte auf dem Löschblatt zählt in der Kopfzeile nicht als zurückholbar
+`bound_ink` lässt Echos auf `v` aus, wie schon die auf dem Klebestreifen `t`.
+
+## Lauf T1, T1.3: Neun Pilot-Räume
+
+1. **Level 1 nur mit nassen Steinen.** In w04_01 liegt jede Grube unter offenem Himmel: Jedes Echo dort ist nass und hält drei Züge. „Trocken unter einem Dach“ ist laut Level-Bogen (5.2) Stoff von Level 2. Ausnahme: der Tropfen in w04_01_01 braucht denselben nassen Stein an einer zweiten Stelle.
+2. **Tropfen:** einer je Level (L2). w04_01_01 „stellen“ (zweiter Wurf in die Lücke links), w04_05_02 und w04_09_02 „echos“ (Tinte 2 bei par 1; der Tropfen braucht das zweite Echo). Ein reiner Umweg zählt nach `drop_extra` nicht.
+3. **G2:** Wolke, Weichpapier und Löschblatt dürfen zusammen mit dem Regen eingeführt werden (`G2_REQUIRES`), weil es in Welt 4 in jedem Raum regnet. Der Regen selbst wird in w04_01_01 allein eingeführt.
+4. **T2/D1:** `regen` und `wolke` sind Gefahren-Karten (in ihrem Raum muss man sterben können). D1 prüft die Kopfzeile `rain` gegen die Todes-Animation `rain`, `d` gegen `dark`.
+5. **Form:** Nach G1/S1 umgebaut: w04_01_02 hat hängende Dächer unter offenem Himmel, w04_05_01 eine niedrige Decke, w04_09_01 eine Grube statt einer Wand und eine Senke links, w04_09_03 einen tieferen Ausgang.
+6. **Spielstand beim Testen:** Jeder Godot-Lauf mit dem neuen Code stellt den lokalen Spielstand auf Version 4 um. Alle Testläufe in T1 liefen deshalb mit `APPDATA=build/t1/appdata`; der echte Spielstand steht wieder auf Version 3 (Sicherungen in `build/t1/user_progress_*.save`).

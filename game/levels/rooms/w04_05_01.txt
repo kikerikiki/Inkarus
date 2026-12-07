@@ -1,0 +1,10 @@
+# name: Durchweicht 1
+# par: 1
+# ink: 1
+# rain: 3
+# note: weichpapier
+##..######
+#S......E#
+####uu.###
+####...###
+##########

@@ -86,7 +86,7 @@ class Level:
     start_blocks: frozenset = frozenset()
     start_boulders: frozenset = frozenset()
     start_eaters: tuple = ()
-    # Welt 3 / Welt 4 (Lauf A, A2)
+    # Welt 3 / Welt 5 (Lauf A, A2)
     fold_inverse: bool = False      # Header "fold: inverse"
     bamboo_max: int = 3             # Header "bamboo: n"
     start_ships: frozenset = frozenset()

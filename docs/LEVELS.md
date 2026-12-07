@@ -3,7 +3,7 @@
 Erzeugt von `tools/solver/make_levels_md.py` aus den Manifesten und den
 Solver-Kennzahlen. Nicht von Hand ändern. Pro Raum: Ideenzeile, `par`
 (Echos der Minimallösung), Länge der Minimallösung in Aktionen, Mechaniken.
-Stand: 52 Level, 164 Räume.
+Stand: 55 Level, 173 Räume.
 Im Bau (unvollständig): Welt 4.
 
 ## Welt 1 — Notizbuch
@@ -413,6 +413,40 @@ Tropfen: Raum 4 (kostet 1 Aktionen mehr).
 | 3 | Zwei Echos fliegen voraus und bauen dir drüben die Landung; das untere hält die Platte, die dir den Boden öffnet. Dann fliegst du hinterher und gehst im offenen Takt durch die Schere. | 2 | 8 | falt_verkehrt, faltboden, frosch, lichtfalle, mehrfach, platte, saugen, spikes |
 
 Tropfen: Raum 1 (kostet 1 Echo mehr).
+
+## Welt 4 — Regen
+
+3 Level, 9 Räume.
+
+### w04_01 — Es regnet
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Es regnet durch jede Lücke im Dach. Ein Echo im Regen hält drei Züge, du auch. | 1 | 6 | regen |
+| 2 | Du stehst schon im Regen. Das nahe Dach liegt links, der Ausgang rechts. | 1 | 7 | regen |
+| 3 | Unter dem Boden liegt ein trockener Keller. Hinein kommt man leicht. | 1 | 9 | regen |
+
+Tropfen: Raum 1 (kostet 8 Aktionen mehr).
+
+### w04_05 — Durchweicht
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Weichpapier trägt dich ein einziges Mal. Hinter dir reißt es. | 1 | 8 | regen, weichpapier |
+| 2 | Ein Bogen Weichpapier hängt als Vordach über der Grube. Er hält den Regen ab, solange nichts auf ihm liegt. | 1 | 8 | regen, weichpapier |
+| 3 | Zwei Stege aus Weichpapier über dem Wasser. Die Platte für die Tür liegt links unten. | 1 | 7 | pfuetze, platte, regen, tuer, weichpapier |
+
+Tropfen: Raum 2 (kostet 1 Echo mehr).
+
+### w04_09 — Die Wolke
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Es regnet nur unter der Wolke, und die Wolke folgt dir. | 1 | 5 | regen, wolke |
+| 2 | Die Platte liegt im Regen, gleich hinter dir. Was du zurücklässt, trocknet. | 1 | 6 | platte, regen, tuer, wolke |
+| 3 | Die Wolke kommt dir entgegen. Die Grube liegt genau dort, wo ihr euch trefft. | 1 | 8 | regen, wolke |
+
+Tropfen: Raum 2 (kostet 1 Echo mehr).
 
 ## Welt 5 — Tuschebild
 

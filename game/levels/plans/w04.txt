@@ -1,0 +1,112 @@
+== w04_01 | Es regnet | normal
+-- Es regnet durch jede Lücke im Dach. Ein Echo im Regen hält drei Züge, du auch.
+! irrweg: Der Spieler wirft das Echo gleich vom Start in die Grube und läuft dann los. Bis er ankommt, ist es verlaufen, und die Grube ist wieder leer.
+! gedanke: Erst laufen, dann werfen. Unter dem letzten Dach vor der Grube zählt nichts: Wirf von dort, tritt auf den Stein und steig drüben wieder unter ein Dach.
+! strafe: Keine: Ein verlaufenes Echo gibt die Tinte sofort zurück. Wer im Regen stehen bleibt, verläuft nach drei Zügen selbst.
+! art: reihenfolge
+@ par 1 ink 1 rain 3 note regen
+##.##..#.#
+#........#
+#*..S....E
+##.#####.#
+##.#####.#
+##########
+-- Du stehst schon im Regen. Das nahe Dach liegt links, der Ausgang rechts.
+! irrweg: Der Spieler rettet sich unter das Dach gleich links neben ihm. Von dort sind es drei Regenfelder bis zum nächsten Dach, einen Zug zu viel.
+! gedanke: Nicht das nächste Dach zählt, sondern das auf dem Weg. Vom Start sind es nach rechts nur zwei Regenfelder. Unter dem Dach vor der Grube wirfst du den Stein hinein.
+! strafe: Wer nach links ausweicht, kommt nicht mehr hinüber: Sackgasse. Wer es trotzdem versucht, verläuft im dritten Regenfeld.
+! art: richtung
+@ par 1 ink 1 rain 3 trap m1,4
+#........#
+#........#
+##...#.###
+#........#
+#.S.....E#
+######.###
+######.###
+##########
+-- Unter dem Boden liegt ein trockener Keller. Hinein kommt man leicht.
+! irrweg: Der Spieler springt in die erste Grube und geht durch den Keller, dort regnet es nicht. Am anderen Ende ist der Schacht zwei Zellen hoch, und ein nasses Echo ist keine Stufe.
+! gedanke: Bleib oben. Ein Stein füllt die erste Grube, und bis du an der zweiten bist, ist er verlaufen und die Tinte wieder da. Derselbe Tropfen Tinte trägt dich zweimal.
+! strafe: Aus dem Keller führt kein Weg nach oben: Sackgasse.
+! art: sicherer_weg_falsch
+@ par 1 ink 1 rain 3 trap m2,2
+##.###.###
+#........#
+#S......E#
+##.###.###
+##.....###
+##########
+== w04_05 | Durchweicht | normal
+-- Weichpapier trägt dich ein einziges Mal. Hinter dir reißt es.
+! irrweg: Der Spieler geht auf dem Papier einen Schritt zurück, um sich umzusehen. Der Bogen hinter ihm ist schon gerissen, und er fällt in den Keller.
+! gedanke: Geh über beide Bögen bis an den Rand. Sie sind dein Dach und dein Boden zugleich. Wirf erst von dort in die Grube und steig über den Stein hinaus.
+! strafe: Keine: Aus dem Keller hilft derselbe Stein in der Grube wieder hinaus. Nur die Bögen sind fort.
+! art: knappheit
+@ par 1 ink 1 rain 3 note weichpapier
+##..######
+#S......E#
+####uu.###
+####...###
+##########
+-- Ein Bogen Weichpapier hängt als Vordach über der Grube. Er hält den Regen ab, solange nichts auf ihm liegt.
+! irrweg: Der Spieler wirft das Echo auf das Vordach, als Brücke von oben. Das Papier trägt den Stein, bis er verläuft. Dann reißt es, und über der Grube ist kein Dach mehr.
+! gedanke: Das Papier ist das Dach, nicht der Weg. Wirf den Stein darunter in die Grube: Im Trockenen bleibt er fest, und du gehst unter dem Vordach hinüber.
+! strafe: Ohne Vordach liegen drei Regenfelder am Stück vor dir, eines zu viel: Sackgasse.
+! art: stuetze
+@ par 1 ink 2 rain 3 trap 4,1
+###...####
+#S.......#
+##..u....#
+#*......E#
+##u#.#####
+##.#.#####
+##########
+-- Zwei Stege aus Weichpapier über dem Wasser. Die Platte für die Tür liegt links unten.
+! irrweg: Der Spieler geht zuerst zur Tür hin, über den rechten Steg. Die Tür ist zu, er muss zurück, und der Steg reißt hinter ihm. Ein zweites Mal kommt er dort nicht hinüber.
+! gedanke: Jeder Steg trägt einmal, also geh jeden nur in eine Richtung. Erst einen Schritt nach links auf den linken Steg: Von dort siehst du die Platte und wirfst das Echo darauf. Dann nach rechts, über beide Stege.
+! strafe: Wer den rechten Steg zu früh betritt, hat ihn verbraucht: Sackgasse. Wer es trotzdem versucht, fällt ins Wasser.
+! art: richtung
+@ par 1 ink 1 rain 3 trap m6,2
+######..##
+#........#
+#....S..DE
+#P##u#u###
+####~#~###
+##########
+== w04_09 | Die Wolke | normal
+-- Es regnet nur unter der Wolke, und die Wolke folgt dir.
+! irrweg: Der Spieler wirft den Stein gleich am Anfang in die Grube. In dem Zug holt die Wolke ein Feld auf, und vor der Grube hat sie ihn.
+! gedanke: Jeder Zug, in dem du nicht läufst, kostet Vorsprung. Lauf voraus bis an die Grube und wirf den Stein erst dort: Ein einziger Wurf ist drin.
+! strafe: Wer zögert oder der Wolke entgegengeht, wird eingeholt und verläuft nach drei Zügen unter ihr.
+! art: reihenfolge
+@ par 1 ink 1 rain 3 note wolke
+#.K......#
+#...S...E#
+#..####.##
+#..####.##
+##########
+-- Die Platte liegt im Regen, gleich hinter dir. Was du zurücklässt, trocknet.
+! irrweg: Der Spieler läuft zuerst vor der Wolke davon und springt in den Schacht. Von unten sieht er die Platte nicht mehr, und die Tür bleibt zu.
+! gedanke: Wirf, solange du die Platte siehst, auch wenn es darauf regnet. Die Wolke zieht mit dir fort. Das nasse Echo trocknet, bevor es verläuft, und erst das trockene drückt die Platte.
+! strafe: Im Schacht regnet es, und die Tür ist zu: Wer ohne Wurf hinabsteigt, verläuft vor der Tür.
+! art: sicherer_weg_falsch
+@ par 1 ink 2 rain 3 trap m5,2
+#.K......#
+#.....####
+#.P.S.####
+#####.#.*#
+#####.D..E
+##########
+-- Die Wolke kommt dir entgegen. Die Grube liegt genau dort, wo ihr euch trefft.
+! irrweg: Der Spieler wirft den Stein gleich in die Grube, wie immer. Die Wolke erreicht ihn zuerst: Drei Züge später ist er verlaufen, genau in dem Zug, in dem Inky auf ihn tritt.
+! gedanke: Der Stein muss so spät wie möglich nass werden. Geh bis an die Grube und wirf erst dann: Er hält noch, wenn du darüber steigst, und drüben wartet ein Dach.
+! strafe: Der frühe Stein verläuft unter Inky. Inky fällt in die Grube und kommt nicht mehr heraus: Sackgasse.
+! art: zeit
+@ par 1 ink 1 rain 3 trap 4,2
+#......K.#
+#....##..#
+#S.......#
+####.##.E#
+####.#####
+##########

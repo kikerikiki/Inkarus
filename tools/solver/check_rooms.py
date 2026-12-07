@@ -132,17 +132,20 @@ NOTE_OF_MECHANIC = {
     "koi": "koi", "bambus": "bambus",
     # Lauf D, 3.5: die Header-Umkehrung hat ihre eigene Karte
     "falt_verkehrt": "falt_verkehrt",
+    # Welt 4 (Regen), Lauf T1
+    "regen": "regen", "weichpapier": "weichpapier", "wolke": "wolke",
+    "loeschblatt": "loeschblatt", "dunkel": "dunkel",
 }
 NOTES_JSON = os.path.join(levels.ROOT, "game", "data", "notes.json")
 MAX_NOTE_WORDS = 12
 NOTE_IDS = set()
 # Karten, die eine Gefahr einfuehren: In ihrem Raum muss man sterben koennen.
 HAZARD_NOTES = {"pfuetze", "radierer", "spikes", "presse", "fresser",
-                "sperrzone", "letztes", "schere"}
+                "sperrzone", "letztes", "schere", "regen", "wolke"}
 # Todesart je Zellzeichen (puzzle_rules.gd, cause_at). Fuer D1.
 CAUSE_OF_CHAR = {"~": "puddle", "x": "eraser", "^": "spikes", "z": "press",
                  "f": "zone", "k": "eater", "L": "light", "V": "dissolve",
-                 "b": "puddle", "C": "puddle"}
+                 "b": "puddle", "C": "puddle", "d": "dark"}
 
 
 def death_own() -> set:
@@ -254,7 +257,11 @@ G2_REQUIRES = {"lampe": {"nass"}, "faltboden": {"platte"},
                "falt_verkehrt": {"faltboden", "platte"},
                # Lauf C (Befund 8): die Tuer ist eine eigene Mechanik und
                # braucht ihre Platte
-               "tuer": {"platte"}}
+               "tuer": {"platte"},
+               # Lauf T1: In Welt 4 regnet es in jedem Raum. Wolke,
+               # Weichpapier und Loeschblatt kommen deshalb mit dem Regen.
+               "wolke": {"regen"}, "weichpapier": {"regen"},
+               "loeschblatt": {"regen"}}
 # Irrweg-Arten (Runde 6, Phase 4, Regel A). Neue Arten hier eintragen.
 ARTEN = {
     "reihenfolge": "Zwei Dinge sind zu tun, und nur eine Reihenfolge geht",
@@ -367,6 +374,8 @@ def main() -> int:
             for ch, cause in CAUSE_OF_CHAR.items():
                 if ch in grid and cause not in OWN:
                     fail(f"{rid}: D1 '{ch}' toetet mit '{cause}', dafuer gibt es keine eigene Todes-Animation")
+            if rooms_lib.header_of(text).get("rain") is not None and "rain" not in OWN:
+                fail(f"{rid}: D1 Regen toetet mit 'rain', dafuer gibt es keine eigene Todes-Animation")
             longest = 16  # Runde 6: Zielwerte bis 16 Aktionen (vorher 12, Abschluss 16)
             if not 4 <= r["shortest"] <= longest:
                 fail(f"{rid}: R2 Minimalloesung {r['shortest']} Aktionen (erlaubt 4 bis {longest})")

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Regeltests Lauf A, A2 und Lauf B, Teil 0: die neuen Mechaniken von Welt 3 (Origami) und
-Welt 4 (Tuschebild). Je Mechanik Grundfall, Grenzfall und Zusammenspiel,
+Welt 5 (Tuschebild). Je Mechanik Grundfall, Grenzfall und Zusammenspiel,
 dazu die Faelle aus PLAN.md 2.4 und die ausgelegten Zweifelsfaelle.
 Exit-Code 0 nur, wenn alle Erwartungen stimmen.
 

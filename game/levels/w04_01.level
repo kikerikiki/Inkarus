@@ -1,0 +1,17 @@
+# name: Es regnet
+# type: normal
+w04_01_01 | Es regnet durch jede Lücke im Dach. Ein Echo im Regen hält drei Züge, du auch.
+# irrweg w04_01_01: Der Spieler wirft das Echo gleich vom Start in die Grube und läuft dann los. Bis er ankommt, ist es verlaufen, und die Grube ist wieder leer.
+# gedanke w04_01_01: Erst laufen, dann werfen. Unter dem letzten Dach vor der Grube zählt nichts: Wirf von dort, tritt auf den Stein und steig drüben wieder unter ein Dach.
+# strafe w04_01_01: Keine: Ein verlaufenes Echo gibt die Tinte sofort zurück. Wer im Regen stehen bleibt, verläuft nach drei Zügen selbst.
+# art w04_01_01: reihenfolge
+w04_01_02 | Du stehst schon im Regen. Das nahe Dach liegt links, der Ausgang rechts.
+# irrweg w04_01_02: Der Spieler rettet sich unter das Dach gleich links neben ihm. Von dort sind es drei Regenfelder bis zum nächsten Dach, einen Zug zu viel.
+# gedanke w04_01_02: Nicht das nächste Dach zählt, sondern das auf dem Weg. Vom Start sind es nach rechts nur zwei Regenfelder. Unter dem Dach vor der Grube wirfst du den Stein hinein.
+# strafe w04_01_02: Wer nach links ausweicht, kommt nicht mehr hinüber: Sackgasse. Wer es trotzdem versucht, verläuft im dritten Regenfeld.
+# art w04_01_02: richtung
+w04_01_03 | Unter dem Boden liegt ein trockener Keller. Hinein kommt man leicht.
+# irrweg w04_01_03: Der Spieler springt in die erste Grube und geht durch den Keller, dort regnet es nicht. Am anderen Ende ist der Schacht zwei Zellen hoch, und ein nasses Echo ist keine Stufe.
+# gedanke w04_01_03: Bleib oben. Ein Stein füllt die erste Grube, und bis du an der zweiten bist, ist er verlaufen und die Tinte wieder da. Derselbe Tropfen Tinte trägt dich zweimal.
+# strafe w04_01_03: Aus dem Keller führt kein Weg nach oben: Sackgasse.
+# art w04_01_03: sicherer_weg_falsch

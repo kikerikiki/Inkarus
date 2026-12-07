@@ -222,6 +222,21 @@
       "text": "Sie schnappt am Ende jeder zweiten Aktion. Dann nicht darin stehen."
     },
     {
+      "id": "regen",
+      "title": "Regen",
+      "text": "Im Regen verläufst du nach drei Zügen, dein Echo auch. Dächer schützen."
+    },
+    {
+      "id": "weichpapier",
+      "title": "Weichpapier",
+      "text": "Weichpapier trägt einmal. Gehst du herunter, reißt es."
+    },
+    {
+      "id": "wolke",
+      "title": "Wolke",
+      "text": "Es regnet nur unter der Wolke. Sie folgt dir."
+    },
+    {
       "id": "pinsel",
       "title": "Pinselpunkt",
       "text": "Wirf ein Echo auf den Pinselpunkt: Es zieht einen Strich."

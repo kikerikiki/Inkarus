@@ -15,7 +15,7 @@ MECHANIC_OF = {
     "f": "sperrzone", "G": "zahnrad", "j": "zahnluecke", "m": "magnet",
     "h": "redacted", "t": "klebe", "k": "fresser", "<": "waage", ">": "waage",
     "X": "geheim",
-    # Welt 3 (Origami) und Welt 4 (Tuschebild), Lauf A. Die Schere ist die
+    # Welt 3 (Origami) und Welt 5 (Tuschebild), Lauf A. Die Schere ist die
     # Lichtfalle 'L'. 'n' ist eine eigene Mechanik (Leiter statt Bruecke, eigene
     # Karte pinsel_hoch). Schiff 'b' und Koi 'C' stehen in Wasser.
     "U": "faltboden", "W": "faltboden", "b": "schiff", "(": "frosch",
