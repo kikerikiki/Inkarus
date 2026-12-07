@@ -22,6 +22,28 @@ const FIELD_MIDDLE := 0.0
 const FIELD_FRONT := 0.0
 const FIELD_BOSS := 0.12
 const BREATH_SECONDS := 5.0
+## Welt 4 (Lauf T2, 5.3): Das Dunkel am Rand (`WorldTheme.dark_frame`) wird
+## von Level 1 (Deckkraft 0) bis Level 11 (Deckkraft 1) in elf gleichen Stufen
+## sichtbar; Level 12 und 13 bleiben bei 1. Im Bereich des Spielfelds bleibt
+## davon nur FIELD_DARK: Das Feld muss lesbar bleiben.
+const DARK_FIRST := 1
+const DARK_FULL := 11
+const FIELD_DARK := 0.12
+const DARK_FEATHER := 64.0
+
+## Für Bilder und Tests: diese Levelnummer statt der aus der Level-ID (0 = aus).
+static var dark_level_override := 0
+
+static func dark_alpha(level: int) -> float:
+	return clampf(float(level - DARK_FIRST) / float(DARK_FULL - DARK_FIRST), 0.0, 1.0)
+
+## Nummer des Levels für das Dunkel am Rand: aus der Level-ID `wWW_LL`.
+static func dark_level(level_id: String) -> int:
+	if dark_level_override > 0:
+		return dark_level_override
+	if level_id.begins_with("w") and level_id.contains("_") and level_id.substr(1, level_id.find("_") - 1).is_valid_int():
+		return LevelCatalog.number_of(level_id)
+	return 0
 
 const MASK_SHADER := "
 shader_type canvas_item;
@@ -45,6 +67,7 @@ var back: Layer
 var middle: Layer
 var boss: Layer
 var front: Layer
+var dark: Layer
 var _shift := Vector2.ZERO      # geglätteter Abstand Inkys zur Raummitte
 var _field := Vector2.ZERO      # geglättete halbe Feldgröße
 var _mid := Vector2.ZERO
@@ -70,10 +93,17 @@ func _ready() -> void:
 	front = _add(theme_res.layer_front, "split",
 		1.0 if theme_res.front_still else OVERSIZE,
 		0.0 if theme_res.front_still else FACTOR_FRONT, FIELD_FRONT)
+	if theme_res.dark_frame != null:
+		dark = _add(theme_res.dark_frame, "cover", 1.0, 0.0, FIELD_DARK, DARK_FEATHER)
+		dark.name = "DarkFrame"
+		var level := dark_level(scene.manifest.id if scene.manifest != null else "")
+		dark.modulate.a = dark_alpha(level)
+		dark.visible = dark.modulate.a > 0.0
 	get_viewport().size_changed.connect(_resize)
 	_resize()
 
-func _add(tex: Texture2D, fit: String, scale_f: float, factor: float, inside := 1.0) -> Layer:
+func _add(tex: Texture2D, fit: String, scale_f: float, factor: float, inside := 1.0,
+		feather := 34.0) -> Layer:
 	if tex == null:
 		return null
 	var l := Layer.new()
@@ -87,6 +117,7 @@ func _add(tex: Texture2D, fit: String, scale_f: float, factor: float, inside := 
 		var mat := ShaderMaterial.new()
 		mat.shader = sh
 		mat.set_shader_parameter("inside", inside)
+		mat.set_shader_parameter("feather", feather)
 		l.material = mat
 	add_child(l)
 	return l
@@ -95,7 +126,7 @@ func _resize() -> void:
 	# Das Signal kann beim Szenenwechsel nach dem Entfernen noch kommen.
 	if not is_inside_tree():
 		return
-	for l: Layer in [back, middle, boss, front]:
+	for l: Layer in [back, middle, boss, front, dark]:
 		if l != null:
 			l.view = get_viewport().get_visible_rect().size
 			l.queue_redraw()
@@ -127,7 +158,7 @@ func _process(delta: float) -> void:
 	_mid = mid
 	_shift = _shift.lerp(want, k)
 	_field = _field.lerp(half, k)
-	for l: Layer in [back, middle, boss, front]:
+	for l: Layer in [back, middle, boss, front, dark]:
 		if l == null:
 			continue
 		l.place(_shift)
