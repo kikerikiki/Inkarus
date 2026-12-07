@@ -46,6 +46,14 @@
       "Er hat einen Kranich mitgenommen. Oder der Kranich ihn.",
       "In einem aufgefalteten Kranich, innen: Ich hätte ihn festhalten sollen."
     ],
+    "4": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
     "5": [
       "Das große Bild habe ich nie fertig gemalt. Der Koi schwimmt trotzdem.",
       "Ein einziger Strich kann eine Brücke sein. Man muss ihn nur ziehen.",
@@ -122,6 +130,21 @@
       11,
       12,
       13
+    ],
+    "4": [
+      1,
+      0,
+      2,
+      0,
+      3,
+      0,
+      4,
+      0,
+      5,
+      0,
+      0,
+      6,
+      0
     ],
     "5": [
       6,
@@ -239,6 +262,10 @@
           "text": "Vor ihm lag ein Bild, das niemand fertig gemalt hatte."
         }
       ]
+    },
+    "welt4": {
+      "when": "nach dem Abschlusslevel von Welt 4",
+      "frames": []
     },
     "finale": {
       "when": "nach dem Abschlusslevel von Welt 5",
