@@ -146,7 +146,7 @@ func _run() -> void:
 
 	if all or which.has("aufloesen"):
 		for kind: String in ["block", "brocken"]:
-			for w: int in [1, 4]:
+			for w: int in [1, 5]:
 				await room(kind, BLOCK if kind == "block" else BOULDER, w, 3)
 				await tap(v(2, 2))
 				await settle()
@@ -160,8 +160,8 @@ func _run() -> void:
 				save(sheet(shots), "%s_aufloesen_folge_w%d" % [kind, w], w == 1, false)
 
 	if all or which.has("karte"):
-		for w: int in [1, 4]:
-			await room("karte_w%d" % w, CARD, w, 3, "# note: bambus\n" if w == 4 else "# note: laufen,werfen\n")
+		for w: int in [1, 5]:
+			await room("karte_w%d" % w, CARD, w, 3, "# note: bambus\n" if w == 5 else "# note: laufen,werfen\n")
 			s._show_notes()
 			await wait(0.8)
 			await snap("karte_unter_kopfzeile_w%d" % w, true, Rect2i(0, 0, 540, 420), false)
@@ -181,7 +181,7 @@ func _run() -> void:
 		# trockenes Echo und Inky nebeneinander. Viel Tinte, damit Inky durch
 		# das Werfen kaum blasser wird.
 		var shots: Array = []
-		for w: int in [1, 4]:
+		for w: int in [1, 5]:
 			for ink: int in [9, 3]:
 				await room("inky_w%d_%d" % [w, ink], FLAT, w, ink)
 				await drag(v(3, 3))
@@ -194,7 +194,7 @@ func _run() -> void:
 	if all or which.has("strich"):
 		# wie lauf_e_shot_a "strich_waagerecht": zwei Echos, Inky auf dem Strich
 		var shots: Array = []
-		for w: int in [1, 4]:
+		for w: int in [1, 5]:
 			await room("strich_w%d" % w, BRIDGE, w, 3)
 			await drag(v(2, 3))
 			await settle()

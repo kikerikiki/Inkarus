@@ -5,7 +5,7 @@ extends SceneTree
 ##   godot --path game --script res://../tools/dev/a3_shot.gd
 ## Je Mechanik ein kleiner Raum in jedem Zustand, dazu Elementräume, ganze
 ## Räume, die Boss-Ebenen (Abschlusslevel von Welt 1 und 2 mit dem Thema von 3
-## und 4) und die Weltkarte. Ergebnis: build/a3/<name>.png; mit `-- doc`
+## und 5, bis T1.0 Welt 4) und die Weltkarte. Ergebnis: build/a3/<name>.png; mit `-- doc`
 ## zusätzlich die Auswahl für den Bericht, verkleinert, nach
 ## docs/screenshots/lauf_b/<name>.png.
 
@@ -231,7 +231,7 @@ func _run() -> void:
 	await snap("faecher_links", "faecher_links")
 
 	# Pinsel und Strich
-	await room("pinsel", BRIDGE, 4)
+	await room("pinsel", BRIDGE, 5)
 	await snap("pinsel_1_punkt")
 	await drag(v(2, 3), false)
 	await wait(0.25)
@@ -246,15 +246,15 @@ func _run() -> void:
 	await tap(v(5, 2))
 	await wait(0.8)
 	await snap("pinsel_5_bruecke", "pinsel_strich")
-	await room("pinsel_links", LEFT, 4)
+	await room("pinsel_links", LEFT, 5)
 	await drag(v(7, 3))
 	await wait(1.8)
 	await snap("pinsel_6_links", "pinsel_strich_links")
-	await room("pinsel_kurz", STROKES, 4)
+	await room("pinsel_kurz", STROKES, 5)
 	await drag(v(3, 3))
 	await wait(1.8)
 	await snap("pinsel_7_eine_zelle", "pinsel_eine_zelle")
-	await room("pinsel_nass", BRIDGE, 4, 3, "# wet: on\n")
+	await room("pinsel_nass", BRIDGE, 5, 3, "# wet: on\n")
 	await drag(v(2, 3), false)
 	await wait(0.25)
 	await snap("pinsel_8_vorschau_nass")
@@ -263,7 +263,7 @@ func _run() -> void:
 	await snap("pinsel_9_nass_kein_strich")
 
 	# Strich als Leiter
-	await room("leiter", LADDER, 4)
+	await room("leiter", LADDER, 5)
 	await drag(v(3, 4), false)
 	await wait(0.25)
 	await snap("leiter_1_vorschau")
@@ -275,7 +275,7 @@ func _run() -> void:
 	await snap("leiter_3_klettert", "strich_leiter")
 
 	# Koi, mit Stapel
-	await room("koi", KOI, 4)
+	await room("koi", KOI, 5)
 	await snap("koi_1_start")
 	await tap(v(2, 2))
 	await wait(0.9)
@@ -285,7 +285,7 @@ func _run() -> void:
 	await drag(v(2, 2))
 	await wait(1.6)
 	await snap("koi_3_wende", "koi_links")
-	await room("koi_stapel", STACK, 4)
+	await room("koi_stapel", STACK, 5)
 	await drag(v(2, 3))
 	await wait(1.6)
 	await drag(v(3, 2))
@@ -293,7 +293,7 @@ func _run() -> void:
 	await snap("koi_4_stapel", "koi_stapel")
 
 	# Bambus: schläft, wacht auf (Inky daneben), kündigt an, wächst
-	await room("bambus", BAMBOO, 4, 3, "# bamboo: 3\n")
+	await room("bambus", BAMBOO, 5, 3, "# bamboo: 3\n")
 	await snap("bambus_1_schlaeft", "bambus_schlaeft")
 	await tap(v(3, 4))
 	await wait(0.8)
@@ -307,7 +307,7 @@ func _run() -> void:
 		await tap(v(1 if k % 2 == 0 else 2, 4))
 		await wait(0.6)
 	await snap("bambus_5_ausgewachsen", "bambus_ausgewachsen")
-	await room("bambus_echo", BAMBOO, 4, 3, "# bamboo: 3\n")
+	await room("bambus_echo", BAMBOO, 5, 3, "# bamboo: 3\n")
 	await tap(v(2, 4))
 	await wait(0.6)
 	await drag(v(4, 3))
@@ -317,7 +317,7 @@ func _run() -> void:
 	await snap("bambus_6_gedeckelt", "bambus_gedeckelt")
 
 	# Siegel und Papierlaterne
-	await room("siegel", SEAL, 4)
+	await room("siegel", SEAL, 5)
 	await snap("siegel_1_haengt", "siegel_laterne")
 	await tap(v(2, 3))
 	await wait(0.1)
@@ -339,21 +339,21 @@ func _run() -> void:
 	# Elementräume, Pilot-Räume, Boss-Ebenen, Spur
 	await level("res://levels/test_elements.level", 3, 3)
 	await snap("welt3_elemente", "welt3_elemente")
-	await level("res://levels/test_elements.level", 4, 4)
+	await level("res://levels/test_elements.level", 4, 5)
 	await snap("welt4_elemente", "welt4_elemente")
-	for id in ["w03_01", "w03_05", "w03_10", "w04_01", "w04_06", "w04_10"]:
+	for id in ["w03_01", "w03_05", "w03_10", "w05_01", "w05_06", "w05_10"]:
 		for k in 3:
 			await level("res://levels/%s.level" % id, k, 0)
 			await snap("raum_%s_%02d" % [id, k + 1],
 				"raum_%s_%02d" % [id, k + 1] if k == 1 else "")
-	for w in [3, 4]:
-		await level("res://levels/w0%d_12.level" % (w - 2), 0, w)
+	for w in [3, 5]:
+		await level("res://levels/w0%d_12.level" % (1 if w == 3 else 2), 0, w)
 		await snap("boss_w%d" % w, "boss_w%d" % w)
 	root.size = Vector2i(540, 960)
-	await level("res://levels/w02_05.level", 0, 4)
+	await level("res://levels/w02_05.level", 0, 5)
 	await snap("welt4_16zu9")
 	root.size = Vector2i(540, 1200)
-	await level("res://levels/w04_01.level", 0, 0)
+	await level("res://levels/w05_01.level", 0, 0)
 	s.wipe.cover(create_tween())
 	await wait(0.2)
 	await snap("wechsel_w4")
@@ -363,7 +363,7 @@ func _run() -> void:
 	for open in [false, true]:
 		if open:
 			var cat: GDScript = load("res://scripts/puzzle/level_catalog.gd")
-			for w in range(1, 5):
+			for w in range(1, cat.WORLD_COUNT + 1):
 				for id: String in cat.ids_for_world(w):
 					gs.complete_level(id, true, true)
 		(load("res://scripts/ui/world_map.gd") as GDScript).set("open_overview", true)

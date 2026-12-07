@@ -18,8 +18,8 @@ func _run() -> void:
 	root.size = Vector2i(360, 800)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../build/shots/elements"))
 	var level_script: GDScript = load("res://scripts/puzzle/puzzle_level.gd")
-	for w in range(1, 5):
-		for i in [0, 1, w] if w >= 3 else [0, 1]:
+	for w in [1, 2, 3, 5]:
+		for i in [0, 1, mini(w, 4)] if w >= 3 else [0, 1]:
 			level_script.theme_override_world = w
 			gs.notes = {}
 			gs.save_run("test_elements", i, true, false)

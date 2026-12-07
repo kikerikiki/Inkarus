@@ -115,7 +115,7 @@ func _run() -> void:
 
 	if all or which.has("kopf"):
 		# Kopfzeile: frei, ein Echo nass, eins trocken, dann das letzte Stück
-		await room("kopf", WET, 4, 3, "# wet: on\n")
+		await room("kopf", WET, 5, 3, "# wet: on\n")
 		await snap("kopf_1_voll", false, head())
 		await drag(v(2, 3))
 		await settle()
@@ -135,13 +135,13 @@ func _run() -> void:
 
 	if all or which.has("raum"):
 		# Strich über eine Zelle
-		await room("pinsel_kurz", STROKES, 4)
+		await room("pinsel_kurz", STROKES, 5)
 		await drag(v(3, 3))
 		await settle()
 		await snap("strich_eine_zelle", false)
 		await snap("strich_eine_zelle_nah", true, Rect2i(0, 420, 540, 360))
 		# Echo auf gefülltem Wasser, Inky daneben auf gefülltem Wasser
-		for w in [4, 1]:
+		for w in [5, 1]:
 			await room("gefuellt_w%d" % w, FILLED, w, 4)
 			await drag(v(3, 3))
 			await settle()
@@ -154,7 +154,7 @@ func _run() -> void:
 			await snap("echo_auf_gefuelltem_wasser_w%d" % w, false)
 			await snap("echo_auf_gefuelltem_wasser_w%d_nah" % w, true, Rect2i(0, 420, 540, 360))
 		# Bambus: schläft, wach (ein Schritt daneben)
-		await room("bambus", BAMBOO, 4, 3, "# bamboo: 3\n")
+		await room("bambus", BAMBOO, 5, 3, "# bamboo: 3\n")
 		await snap("bambus_schlaeft", true, Rect2i(0, 400, 540, 420))
 		await tap(v(3, 4))
 		await settle()
@@ -164,19 +164,19 @@ func _run() -> void:
 		await settle()
 		await snap("bambus_wach", true, Rect2i(0, 400, 540, 420))
 		# der erste Bambus-Raum, wie er ist
-		await level("res://levels/w04_08.level", 0, 0)
+		await level("res://levels/w05_08.level", 0, 0)
 		await snap("raum_w04_08_01", true)
 
 	if all or which.has("karte"):
 		# die zwei Bambus-Karten, wie sie im ersten Bambus-Raum kommen
-		await room("karten", BAMBOO, 4, 3, "# note: bambus_schlaf,bambus\n")
+		await room("karten", BAMBOO, 5, 3, "# note: bambus_schlaf,bambus\n")
 		s._show_notes()
 		await wait(0.6)
 		await snap("karten_bambus", true)
 		# Weltkarte: alles geschafft, alle Sterne
 		cls.theme_override_world = 0
 		var cat: GDScript = load("res://scripts/puzzle/level_catalog.gd")
-		for w in range(1, 5):
+		for w in range(1, cat.WORLD_COUNT + 1):
 			for id: String in cat.ids_for_world(w):
 				gs.complete_level(id, true, true)
 			gs.mark_secret(w)
@@ -184,7 +184,7 @@ func _run() -> void:
 		change_scene_to_file("res://scenes/ui/world_map.tscn")
 		await wait(1.6)
 		await snap("weltkarte", true)
-		gs.set_map_pos(4, "w04_11")   # Inky am Knoten 11, Abschluss frei sichtbar
+		gs.set_map_pos(5, "w05_11")   # Inky am Knoten 11, Abschluss frei sichtbar
 		change_scene_to_file("res://scenes/ui/world_map.tscn")
 		await wait(1.6)
 		await snap("knotenkarte_w4_oben", true)

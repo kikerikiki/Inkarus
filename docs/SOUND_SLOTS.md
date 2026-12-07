@@ -13,9 +13,12 @@ der Autoload `Music` (`game/scripts/universally/music_player.gd`).
    ist exakt der Slot-Name aus der Tabelle. Soll eine Welt einen eigenen Klang
    haben: `game/audio/sfx/w<Welt>/<slot>.ogg`. SoundBank sucht zuerst im
    Welt-Ordner der laufenden Welt, dann im allgemeinen Ordner. Heute haben
-   `room_clear`, `level_clear`, `star` und `world_done` je Welt einen eigenen
-   Klang (`w1` bis `w4`) und keinen allgemeinen; alle anderen Slots kommen aus
-   dem allgemeinen Ordner.
+   `room_clear`, `level_clear`, `star` und `world_done` in Welt 1, 2, 3 und 5
+   einen eigenen Klang (`w1`, `w2`, `w3`, `w5`) und keinen allgemeinen; alle
+   anderen Slots kommen aus dem allgemeinen Ordner. Welt 4 (Regen) hat noch
+   keinen Ordner `w4`: Dort kommen alle Slots aus dem allgemeinen Ordner, die
+   vier genannten sind in Welt 4 also stumm, bis es `sfx/w4/` gibt (oder
+   allgemeine Dateien dieser Slots).
 2. Godot einmal öffnen (Import). Fertig, kein Code nötig.
 3. `game/export_presets.cfg`: `audio/*` ist durch `all_resources`
    bereits im Export (geprüft: alle Dateien liegen im APK).
@@ -110,7 +113,8 @@ Stern, Titel) spielen sofort.
 | `game/audio/musik/musik_w1.ogg` | Welt 1 Notizbuch, 43,6 s |
 | `game/audio/musik/musik_w2.ogg` | Welt 2 Wüste, 50,5 s |
 | `game/audio/musik/musik_w3.ogg` | Welt 3 Origami, 40,0 s |
-| `game/audio/musik/musik_w4.ogg` | Welt 4 Tusche, 53,3 s |
+| (fehlt) `game/audio/musik/musik_w4.ogg` | Welt 4 Regen: noch keine Musik, Stille |
+| `game/audio/musik/musik_w5.ogg` | Welt 5 Tusche (bis T1.0 `musik_w4.ogg`), 53,3 s |
 
 Import mit `loop = true` (`.import`-Dateien). Eine neue Welt: Datei
 `musik_w<N>.ogg` ablegen, Loop im Import einschalten, fertig.
@@ -121,6 +125,11 @@ Import mit `loop = true` (`.import`-Dateien). Eine neue Welt: Datei
   Welt: Die Musik läuft durch.
 - Titel, Weltkarte, Einstellungen, Skins: Musik der zuletzt gespielten Welt,
   6 dB leiser. Ganz neuer Spielstand: Welt 1.
+- Eine Welt ohne Musikdatei (Welt 4, bis die Regie liefert): In ihren Räumen
+  und ihrer Levelkarte blendet die laufende Musik in 0,8 s aus, es bleibt
+  still. Die Menüs spielen danach wieder die zuletzt gespielte Welt MIT Musik
+  (`Music.play_world`, `_silence`). Sobald `musik_w4.ogg` da ist, spielt sie
+  von selbst.
 - Bildfolgen und Abspann: Musik der Welt, 6 dB leiser (`Music.hold_quiet`).
 - `level_clear` und `world_done`: Die Musik duckt für die Länge des Klangs
   um 6 dB.

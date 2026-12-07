@@ -150,14 +150,14 @@ func _run() -> void:
 	var all := not (which.has("ausgang") or which.has("strich") or which.has("licht") or which.has("wind"))
 
 	if all or which.has("ausgang"):
-		for w in [1, 2, 3, 4]:
+		for w in [1, 2, 3, 5]:
 			await room("ausgang_w%d" % w, EXIT, w, 3)
 			await snap("ausgang_w%d" % w, true, around(v(5, 2), 3, 3), false)
 
 	if all or which.has("strich"):
 		# waagerecht: Echo im Pinselpunkt, Strich über das Wasser; Inky und ein
 		# zweites Echo stehen auf dem Strich
-		await room("strich_waagerecht", BRIDGE, 4, 3)
+		await room("strich_waagerecht", BRIDGE, 5, 3)
 		await aim(v(2, 3))
 		await snap("strich_vorschau", true, around(v(4, 3), 8, 4), false)
 		await touch(s.cell_screen(v(2, 3)), false)
@@ -168,21 +168,21 @@ func _run() -> void:
 		await settle()
 		await snap("strich_waagerecht", true, around(v(4, 3), 8, 4), false)
 		# eine Zelle: nur das Endbild
-		await room("strich_eine_zelle", ONE, 4, 3)
+		await room("strich_eine_zelle", ONE, 5, 3)
 		await drag(v(2, 3))
 		await settle()
 		await tap(v(3, 2))
 		await settle()
 		await snap("strich_eine_zelle", true, around(v(3, 3), 6, 4), false)
 		# nach links gespiegelt
-		await room("strich_links", LEFT, 4, 3)
+		await room("strich_links", LEFT, 5, 3)
 		await drag(v(7, 3))
 		await settle()
 		await tap(v(5, 2))
 		await settle()
 		await snap("strich_links", true, around(v(5, 3), 8, 4), false)
 		# nach oben: Bambus-Leiter aus Tusche, Inky klettert
-		await room("strich_hoch", LADDER, 4, 3)
+		await room("strich_hoch", LADDER, 5, 3)
 		await aim(v(3, 4))
 		await snap("strich_hoch_vorschau", true, around(v(3, 3), 5, 5), false)
 		await touch(s.cell_screen(v(3, 4)), false)
@@ -192,7 +192,7 @@ func _run() -> void:
 		await settle()
 		await snap("strich_hoch_inky", true, around(v(3, 3), 5, 5), false)
 		# Pinselpunkt in der Luft: das Echo steht auf dem Sockel
-		await room("strich_luft", AIR, 4, 3)
+		await room("strich_luft", AIR, 5, 3)
 		await drag(v(3, 3))
 		for i in 600:
 			await process_frame
@@ -203,7 +203,7 @@ func _run() -> void:
 		await settle()
 		await snap("strich_luft", true, around(v(5, 3), 8, 3), false)
 		# Tusche-Leiter neben echtem Bambus
-		await room("leiter_bambus", BAMBOO, 4, 3)
+		await room("leiter_bambus", BAMBOO, 5, 3)
 		for c: Vector2i in [v(4, 4), v(2, 4), v(4, 4), v(2, 4), v(4, 4), v(1, 4)]:
 			await tap(c)
 			await settle()
@@ -212,7 +212,7 @@ func _run() -> void:
 		await snap("leiter_neben_bambus", true, around(v(4, 3), 7, 5), false)
 
 	if all or which.has("licht"):
-		for w in [4, 1]:
+		for w in [5, 1]:
 			await room("licht_w%d" % w, LAMP, w, 3)
 			# links ein Echo unter der Lampe (nur dieses Stück beleuchtet bis zum
 			# Echo), rechts frei bis zum Boden

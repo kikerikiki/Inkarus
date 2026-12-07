@@ -4,6 +4,7 @@ Erzeugt von `tools/solver/make_levels_md.py` aus den Manifesten und den
 Solver-Kennzahlen. Nicht von Hand ändern. Pro Raum: Ideenzeile, `par`
 (Echos der Minimallösung), Länge der Minimallösung in Aktionen, Mechaniken.
 Stand: 52 Level, 164 Räume.
+Im Bau (unvollständig): Welt 4.
 
 ## Welt 1 — Notizbuch
 
@@ -413,11 +414,11 @@ Tropfen: Raum 4 (kostet 1 Aktionen mehr).
 
 Tropfen: Raum 1 (kostet 1 Echo mehr).
 
-## Welt 4 — Tuschebild
+## Welt 5 — Tuschebild
 
 13 Level, 41 Räume.
 
-### w04_01 — Ein Strich
+### w05_01 — Ein Strich
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
@@ -427,7 +428,7 @@ Tropfen: Raum 1 (kostet 1 Echo mehr).
 
 Tropfen: Raum 3 (kostet 6 Aktionen mehr).
 
-### w04_02 — Nach oben
+### w05_02 — Nach oben
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
@@ -437,7 +438,7 @@ Tropfen: Raum 3 (kostet 6 Aktionen mehr).
 
 Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 
-### w04_03 — Wegwischen
+### w05_03 — Wegwischen
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
@@ -447,7 +448,7 @@ Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 
 Tropfen: Raum 2 (kostet 4 Aktionen mehr).
 
-### w04_04 — Frische Tusche
+### w05_04 — Frische Tusche
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
@@ -457,7 +458,7 @@ Tropfen: Raum 2 (kostet 4 Aktionen mehr).
 
 Tropfen: Raum 1 (kostet 6 Aktionen mehr).
 
-### w04_05 — Papierlaterne
+### w05_05 — Papierlaterne
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
@@ -467,7 +468,7 @@ Tropfen: Raum 1 (kostet 6 Aktionen mehr).
 
 Tropfen: Raum 1 (kostet 1 Echo mehr).
 
-### w04_06 — Koi
+### w05_06 — Koi
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
@@ -477,7 +478,7 @@ Tropfen: Raum 1 (kostet 1 Echo mehr).
 
 Tropfen: Raum 2 (kostet 4 Aktionen mehr).
 
-### w04_07 — Gezeiten
+### w05_07 — Gezeiten
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
@@ -487,7 +488,7 @@ Tropfen: Raum 2 (kostet 4 Aktionen mehr).
 
 Tropfen: Raum 2 (kostet 1 Echo mehr).
 
-### w04_08 — Bambus
+### w05_08 — Bambus
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
@@ -497,7 +498,7 @@ Tropfen: Raum 2 (kostet 1 Echo mehr).
 
 Tropfen: Raum 1 (kostet 2 Aktionen mehr).
 
-### w04_09 — Das Siegel
+### w05_09 — Das Siegel
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
@@ -507,7 +508,7 @@ Tropfen: Raum 1 (kostet 2 Aktionen mehr).
 
 Tropfen: Raum 1 (kostet 2 Aktionen mehr).
 
-### w04_10 — Bildaufbau
+### w05_10 — Bildaufbau
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
@@ -517,7 +518,7 @@ Tropfen: Raum 1 (kostet 2 Aktionen mehr).
 
 Tropfen: Raum 1 (kostet 1 Echo mehr). Geheimer Ausgang: Raum 1.
 
-### w04_11 — Leere
+### w05_11 — Leere
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
@@ -527,7 +528,7 @@ Tropfen: Raum 1 (kostet 1 Echo mehr). Geheimer Ausgang: Raum 1.
 
 Tropfen: Raum 1 (kostet 4 Aktionen mehr).
 
-### w04_12 — Unter der Lampe (Abschlusslevel)
+### w05_12 — Unter der Lampe (Abschlusslevel)
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
@@ -539,7 +540,7 @@ Tropfen: Raum 1 (kostet 4 Aktionen mehr).
 
 Tropfen: Raum 4 (kostet 1 Echo mehr).
 
-### w04_13 — Die leere Seite (Bonuslevel)
+### w05_13 — Die leere Seite (Bonuslevel)
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|

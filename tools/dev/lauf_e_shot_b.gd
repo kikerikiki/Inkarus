@@ -137,7 +137,7 @@ func _run() -> void:
 	if all or which.has("nass"):
 		# Welt 4, frische Tusche: werfen (noch 2), ein Schritt (noch 1),
 		# noch ein Schritt: es trocknet (Bild 3 für 0,3 s)
-		await room("nass", FLAT, 4, 3, "# wet: on\n")
+		await room("nass", FLAT, 5, 3, "# wet: on\n")
 		var cell := v(4, 3)
 		await drag(cell)
 		await settle()
@@ -163,7 +163,7 @@ func _run() -> void:
 		await snap("nass_raum", false)
 
 	if all or which.has("karte"):
-		await room("karte", CARD, 4, 3, "# note: bambus\n")
+		await room("karte", CARD, 5, 3, "# note: bambus\n")
 		s._show_notes()
 		var frames: Array = []
 		var crop := Rect2i(0, 120, 540, 300)
@@ -181,11 +181,11 @@ func _run() -> void:
 		await snap("karte_mit_klebestreifen_w1", false)
 
 	if all or which.has("block"):
-		for w in range(1, 5):
+		for w in [1, 2, 3, 5]:
 			await room("objekte_w%d" % w, OBJECTS, w, 3)
-			await snap("block_brocken_w%d" % w, w == 1 or w == 4, around(v(4, 3), 8, 3), false)
+			await snap("block_brocken_w%d" % w, w == 1 or w == 5, around(v(4, 3), 8, 3), false)
 		# Inky auf dem Block
-		await room("auf_block", OBJECTS, 4, 3)
+		await room("auf_block", OBJECTS, 5, 3)
 		await tap(v(2, 3))
 		await settle()
 		await tap(v(3, 2))
@@ -209,14 +209,14 @@ func _run() -> void:
 			await snap("%s_aufloesen_danach" % kind, false, around(v(4, 3), 3, 3), false)
 
 	if all or which.has("bambus"):
-		await room("w4_raum", W4, 4, 3)
+		await room("w4_raum", W4, 5, 3)
 		await snap("w4_raum_bambus", true)
 		cls.theme_override_world = 0
 		var cat: GDScript = load("res://scripts/puzzle/level_catalog.gd")
 		for w in range(1, 4):
 			for id: String in cat.ids_for_world(w):
 				gs.complete_level(id, true, true)
-		gs.set_map_pos(4, "w04_01")
+		gs.set_map_pos(5, "w05_01")
 		(load("res://scripts/ui/world_map.gd") as GDScript).set("open_overview", false)
 		change_scene_to_file("res://scenes/ui/world_map.tscn")
 		await wait(1.6)

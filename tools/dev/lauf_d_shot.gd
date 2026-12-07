@@ -114,22 +114,22 @@ func _run() -> void:
 
 	if all or which.has("koi"):
 		# Koi ganz im Wasser, ein Echo darauf, dann Inky auf dem Echo
-		await room("koi", KOI, 4, 3)
+		await room("koi", KOI, 5, 3)
 		await snap("koi_leer", true, around(v(3, 3), 6, 3), false)
 		await drag(v(2, 2))
 		await settle()
 		await snap("koi_mit_echo", true, around(v(3, 3), 6, 4), false)
-		await room("koi2", KOI, 4, 3)
+		await room("koi2", KOI, 5, 3)
 		await tap(v(2, 3))
 		await settle()
 		await snap("koi_mit_inky", true, around(v(3, 3), 6, 4), false)
 
 	if all or which.has("karte"):
-		await room("karte1", CARD, 4, 3, "# note: bambus\n")
+		await room("karte1", CARD, 5, 3, "# note: bambus\n")
 		s._show_notes()
 		await wait(0.6)
 		await snap("karte_oben_mittig", true)
-		await room("karte2", CARD, 4, 3, "# note: bambus_schlaf,bambus\n")
+		await room("karte2", CARD, 5, 3, "# note: bambus_schlaf,bambus\n")
 		s._show_notes()
 		await wait(0.6)
 		await snap("karten_1_von_2", true)

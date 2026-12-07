@@ -3,7 +3,7 @@ extends SceneTree
 ## Bilder zu Lauf F, Punkte 2.1, 2.2, 2.4, 2.7 (nur mit Fenster):
 ##   godot --path game --script res://../tools/dev/lauf_f_shot_a.gd [-- doc] [licht|strich|wind|ruhig]
 ## Lichtkegel in echten Lampenräumen der Welt 4; Strich nach oben mit dem
-## neuen Ansatz (echter Raum w04_02_01: Vorschau, Aufziehen, Echo, Inky auf
+## neuen Ansatz (echter Raum w05_02_01: Vorschau, Aufziehen, Echo, Inky auf
 ## der Leiter) und der gespiegelte Ansatz nach unten; Wind Stärke 1 und 2
 ## (echte Räume, derselbe Raum mit Stärke 2, Testraum), Wind mit Karte;
 ## "Bewegung reduzieren" (keine Wellen, Fächer und Wirbel stehen).
@@ -175,21 +175,21 @@ func _run() -> void:
 
 	if all or which.has("licht"):
 		# echte Lampenräume der Welt 4
-		await room_file("res://levels/rooms/w04_05_02.txt", 4)
+		await room_file("res://levels/rooms/w05_05_02.txt", 5)
 		await snap("licht_w04_05_02", true)
 		await snap("licht_w04_05_02_nah", true, around(v(5, 3), 6, 6), false)
 		# ein Echo im Kegel: das Licht reicht bis zum Echo
 		await play([["m", 1], ["t", [5, 7]], ["m", 1], ["m", 1], ["s", [5, 9]], ["m", 1], ["m", 1], ["t", [5, 5]]])
 		await snap("licht_w04_05_02_echo", true, around(v(5, 3), 6, 6), false)
-		await room_file("res://levels/rooms/w04_12_03.txt", 4)
+		await room_file("res://levels/rooms/w05_12_03.txt", 5)
 		await snap("licht_w04_12_03", true)
 		await snap("licht_w04_12_03_nah", true, around(v(3, 3), 6, 5), false)
-		await room_file("res://levels/rooms/w04_05_01.txt", 4)
+		await room_file("res://levels/rooms/w05_05_01.txt", 5)
 		await snap("licht_w04_05_01", true)
 
 	if all or which.has("strich"):
 		# echter Raum: Nach oben 1
-		await room_file("res://levels/rooms/w04_02_01.txt", 4)
+		await room_file("res://levels/rooms/w05_02_01.txt", 5)
 		await play([["m", 1], ["m", 1]])
 		await aim(v(4, 4))
 		await snap("hoch_vorschau", true, around(v(4, 4), 5, 6), false)
@@ -210,7 +210,7 @@ func _run() -> void:
 		await play([["c", -1], ["c", -1]])
 		await snap("hoch_inky_oben", true, around(v(4, 4), 5, 6), false)
 		# nach unten: nur der gespiegelte Ansatz (keine Regel kennt ihn)
-		await room("ansatz_runter", DOWN, 4, 3)
+		await room("ansatz_runter", DOWN, 5, 3)
 		await play([["t", [4, 2]]])
 		var d := DownAnsatz.new()
 		d.grid = s.current_room().grid
