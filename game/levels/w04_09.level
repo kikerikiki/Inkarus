@@ -1,17 +1,17 @@
 # name: Die Wolke
 # type: normal
 w04_09_01 | Es regnet nur unter der Wolke, und die Wolke folgt dir.
-# irrweg w04_09_01: Der Spieler wirft den Stein gleich am Anfang in die Grube. In dem Zug holt die Wolke ein Feld auf, und vor der Grube hat sie ihn.
-# gedanke w04_09_01: Jeder Zug, in dem du nicht läufst, kostet Vorsprung. Lauf voraus bis an die Grube und wirf den Stein erst dort: Ein einziger Wurf ist drin.
-# strafe w04_09_01: Wer zögert oder der Wolke entgegengeht, wird eingeholt und verläuft nach drei Zügen unter ihr.
-# art w04_09_01: reihenfolge
-w04_09_02 | Die Platte liegt im Regen, gleich hinter dir. Was du zurücklässt, trocknet.
-# irrweg w04_09_02: Der Spieler läuft zuerst vor der Wolke davon und springt in den Schacht. Von unten sieht er die Platte nicht mehr, und die Tür bleibt zu.
-# gedanke w04_09_02: Wirf, solange du die Platte siehst, auch wenn es darauf regnet. Die Wolke zieht mit dir fort. Das nasse Echo trocknet, bevor es verläuft, und erst das trockene drückt die Platte.
-# strafe w04_09_02: Im Schacht regnet es, und die Tür ist zu: Wer ohne Wurf hinabsteigt, verläuft vor der Tür.
-# art w04_09_02: sicherer_weg_falsch
-w04_09_03 | Die Wolke kommt dir entgegen. Die Grube liegt genau dort, wo ihr euch trefft.
-# irrweg w04_09_03: Der Spieler wirft den Stein gleich in die Grube, wie immer. Die Wolke erreicht ihn zuerst: Drei Züge später ist er verlaufen, genau in dem Zug, in dem Inky auf ihn tritt.
-# gedanke w04_09_03: Der Stein muss so spät wie möglich nass werden. Geh bis an die Grube und wirf erst dann: Er hält noch, wenn du darüber steigst, und drüben wartet ein Dach.
-# strafe w04_09_03: Der frühe Stein verläuft unter Inky. Inky fällt in die Grube und kommt nicht mehr heraus: Sackgasse.
-# art w04_09_03: zeit
+# irrweg w04_09_01: Der Spieler geht einen Schritt nach links, der Wolke entgegen. Jetzt steht er unter ihr, und sie ist so schnell wie er: Er wird sie nicht mehr los.
+# gedanke w04_09_01: Die Wolke zieht nur, wenn du gehst, und nie schneller als du. Geh von ihr weg und bleib vor ihr. Der Wurf in die Grube kostet keinen Vorsprung.
+# strafe w04_09_01: Wer unter die Wolke gerät, verläuft nach drei Zügen.
+# art w04_09_01: richtung
+w04_09_02 | Die Platte liegt unter der Wolke, und über ihr hängt ein Haken. Was du zurücklässt, trocknet.
+# irrweg w04_09_02: Der Spieler läuft vor der Wolke davon nach rechts und fällt in den Schacht. Unten ist die Tür zu, und die Platte sieht er nicht mehr.
+# gedanke w04_09_02: Ein Wurf von oben bleibt am Haken hängen, also muss der Stein von der Seite kommen. Wirf ihn unter dem Dach neben die Platte und schieb ihn nass darauf. Dann geh zurück: Die Wolke folgt dir, der Stein trocknet und drückt.
+# strafe w04_09_02: Aus dem Schacht führt kein Weg zurück: Sackgasse.
+# art w04_09_02: reihenfolge
+w04_09_03 | Zwei Platten öffnen dieselbe Tür. Die eine liegt unter einem Dach, die andere im Freien.
+# irrweg w04_09_03: Der Spieler wirft den Stein auf die Platte unter dem Dach. Dort bleibt er trocken, und die Tür bleibt offen. Aber unten wartet eine Grube, und der Stein liegt für immer oben.
+# gedanke w04_09_03: Nimm die Platte im Freien. Die Tür hält, bis du hindurch bist. Dann zieht die Wolke über den Stein, er verläuft, und die Tinte ist wieder bei dir, wenn du sie für die Grube brauchst.
+# strafe w04_09_03: Ohne Tinte kommt Inky nicht über die Grube, und nach oben führt kein Weg zurück: Sackgasse.
+# art w04_09_03: sicherer_weg_falsch

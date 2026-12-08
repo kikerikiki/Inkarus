@@ -1,0 +1,17 @@
+# name: Zu schwer
+# type: normal
+w04_06_01 | Ein Block steht im Gang, dahinter liegt ein Bogen Weichpapier über einem Schacht.
+# irrweg w04_06_01: Der Spieler schiebt den Block vor sich her und rechnet damit, dass das Papier ihn trägt wie vorhin Inky. Es reißt sofort, und der Block liegt tief im Schacht.
+# gedanke w04_06_01: Der Block ist zu schwer, und das ist gut so: Unten ist er der Boden der Grube. Wirf ein Echo auf ihn, steig hinab und drüben wieder hinauf.
+# strafe w04_06_01: Für den Block keine: Er muss ohnehin in den Schacht. Wer danach ohne Echo hinabsteigt, kommt nicht mehr heraus.
+# art w04_06_01: umdeutung
+w04_06_02 | Im Schacht hängt ein Bogen Weichpapier. Wer hineinspringt, steht darauf und kommt nicht mehr weg.
+# irrweg w04_06_02: Der Spieler springt in den Schacht. Das Papier trägt Inky, und genau das ist das Unglück: Er steht zwischen zwei Wänden und kann es nie wieder verlassen.
+# gedanke w04_06_02: Inky allein ist zu leicht. Wirf erst das Echo auf das Papier und spring dann darauf: Zu zweit seid ihr zu schwer, der Bogen reißt, und das Echo liegt unten als Stufe unter dir.
+# strafe w04_06_02: Wer ohne Echo springt, sitzt auf dem Papier fest: Sackgasse.
+# art w04_06_02: gefahr_als_werkzeug
+w04_06_03 | Der Block muss hinunter zur Platte. Unter der Kante liegt Weichpapier, und daneben hängt ein Haken.
+# irrweg w04_06_03: Der Spieler schiebt den Block über die Kante. Er fällt auf das Weichpapier, es reißt sofort, und der Block verschwindet im Loch darunter.
+# gedanke w04_06_03: Der Block darf nicht auf das Papier fallen. Häng ein Echo an den Haken: Darüber rollt der Block eine Zelle weiter und landet auf festem Boden. Hol dann das Echo unter deinen Füßen weg: Dich trägt das Papier.
+# strafe w04_06_03: Ohne Block bleibt die Platte im Regen leer und die Tür zu: Sackgasse.
+# art w04_06_03: stuetze

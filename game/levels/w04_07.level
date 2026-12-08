@@ -1,0 +1,17 @@
+# name: Schirm
+# type: normal
+w04_07_01 | Oben steht ein Block neben einem Haken. Unten liegen drei Felder Regen vor dem Ausgang.
+# irrweg w04_07_01: Der Spieler schiebt den Block zweimal. Der leere Haken hält ihn nicht: Der Block fällt bis auf den Boden und liegt dort mitten im Weg.
+# gedanke w04_07_01: Der Block ist ein Dach, wenn ihn etwas hält. Schieb ihn einmal, häng ein Echo an den Haken und schieb ihn darauf. Unter dem Block bleibt das Echo trocken, und unter beiden steht Inky später im Trockenen.
+# strafe w04_07_01: Ein Block auf dem Boden lässt sich nicht übersteigen, und ohne Dach sind drei Regenfelder eines zu viel: Sackgasse.
+# art w04_07_01: umdeutung
+w04_07_02 | Die Platte liegt links im Regenschacht. Die Tür ist tief unten rechts.
+# irrweg w04_07_02: Der Spieler springt hinunter zur Tür. Von unten sieht er den Schacht mit der Platte nicht mehr, und hinauf kommt er nicht.
+# gedanke w04_07_02: Ein Echo auf der Platte ist nass und drückt nicht. Wirf ein zweites darauf: Das obere ist das Dach des unteren. Drei Züge lang ist die Tür offen, also wirf beide von oben und spring erst dann.
+# strafe w04_07_02: Wer zuerst springt, steht vor der geschlossenen Tür: Sackgasse.
+# art w04_07_02: zeit
+w04_07_03 | Durch ein Loch im Boden fällt der Regen in eine Grube. Der Block daneben soll unten zur Platte.
+# irrweg w04_07_03: Der Spieler schiebt den Block in das Loch. Er fällt bis in die Grube, füllt sie bündig aus und lässt sich nie mehr bewegen.
+# gedanke w04_07_03: Wirf zuerst ein Echo durch das Loch in die Grube. Der Block landet darauf und bleibt im Gang stehen. Er ist das Dach des Echos: Es hält, bis Inky unten ist und den Block zur Platte schiebt.
+# strafe w04_07_03: Ein versenkter Block erreicht die Platte nicht, und ein nasses Echo drückt sie nicht: Sackgasse.
+# art w04_07_03: reihenfolge

@@ -2441,13 +2441,23 @@ s = run(so, [R, R])
 check("T1 Weichpapier: verlaesst Inky es, reisst es und ist Luft",
       at(s, (3, 2)) and not solid(so, s, (2, 3)) and solid(so, s, (3, 3)))
 check("T1 Weichpapier: wer zurueckgeht, faellt durch das Loch", at(run(so, [R, R, L]), (2, 4)))
+sot = lvl("""
+#######
+#S....E
+##u####
+#######
+""")
+s = run(sot, [R, R, R, T(2, 1)])
+check("T2 Weichpapier: ein Echo in der gerissenen Zelle ist fest (Fehler aus T1 behoben)",
+      s is not None and (2, 2) in s[STATUES] and solid(sot, s, (2, 2)))
+check("T2 Weichpapier: Inky geht ueber das Echo im Loch und faellt nicht hinein", at(run(sot, [R, R, R, T(2, 1), L, L]), (2, 1)))
 s = run(so, [T(2, 2)])
 check("T1 Weichpapier: ein Echo traegt es", s[STATUES] == frozenset({(2, 2)}) and solid(so, s, (2, 3)))
 s = run(so, [T(2, 2), S(2, 2)])
 check("T1 Weichpapier: wird das Echo zurueckgeholt, reisst es", not solid(so, s, (2, 3)))
 s = run(so, [T(2, 2), T(2, 1)])
 check("T1 Weichpapier: unter zwei Echos uebereinander reisst es sofort, beide fallen",
-      s is not None and s[STATUES] == frozenset({(2, 4), (2, 3)}) and not solid(so, s, (2, 3)))
+      s is not None and s[STATUES] == frozenset({(2, 4), (2, 3)}) and solid(so, s, (2, 3)))  # T2: das Echo im Loch ist fest
 s = run(so, [T(2, 2), R])
 check("T1 Weichpapier: unter Inky auf einem Echo reisst es sofort, beide fallen",
       at(s, (2, 3)) and s[STATUES] == frozenset({(2, 4)}))
@@ -2788,6 +2798,15 @@ check("T2 end: dark: geht Inky selbst hinein, ist der Raum geschafft", s is not 
 s = run(ed, [T(2, 1), R])
 check("T2 end: dark: ein Echo kauft auch hier einen Schritt",
       s is not None and not s[STATUES] and (2, 1) not in s[RN][2] and (7, 1) in s[RN][2])
+ed1 = lvl("""
+##########
+#d..S...d#
+##########
+""", ink=1, extra=ED)
+s = run(ed1, [T(3, 1)])
+check("T2 end: dark: das letzte Stueck wirft Inky hier nicht (kein Tod im Abschlussraum)",
+      s is not None and solver.apply_throw(ed1, s, (5, 1)) is None
+      and not any(n[DEAD] for _a, n in solver.all_actions(ed1, s)))
 r = solver.bfs(ed, 3)
 check("T2 end: dark: die Suche findet den kuerzesten Weg ins Dunkel", r[0] == 2)
 def perr(text):

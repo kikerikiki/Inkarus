@@ -248,8 +248,9 @@ static func is_solid(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> b
 		return true
 	if not s.dark.is_empty() and s.dark.has(cell):
 		return true  # Dunkelheit: nicht betretbar
-	if ch == "u":
-		return not s.used.has(PuzzleState.used_key(cell, "ug"))  # Weichpapier
+	if ch == "u" and not s.used.has(PuzzleState.used_key(cell, "ug")):
+		return true  # Weichpapier: fest, bis es reißt. Gerissen ist die Zelle Luft,
+		# und was darin liegt, ist fest wie überall (Lauf T2).
 	if obj_at(s, cell) != "":
 		return true
 	if data.has_new:
@@ -1721,6 +1722,10 @@ static func throw_outcome(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) ->
 	var out := _throw_outcome(data, s, t)
 	if not out.is_empty():
 		out["dissolve"] = s.spent >= budget_of(data, s)
+		# Lauf T2, 2.5: Im Abschlussraum (end: dark) wirft Inky sein letztes Stück
+		# nicht. Der Raum kennt keinen Tod (E3).
+		if data.end_dark and out["dissolve"]:
+			return {}
 	return out
 
 static func _throw_outcome(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> Dictionary:

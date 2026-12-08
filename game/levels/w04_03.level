@@ -1,0 +1,17 @@
+# name: Rüberschieben
+# type: normal
+w04_03_01 | Die Grube liegt unter dem Dach, zu weit für einen Wurf. Ein nasser Stein lässt sich schieben.
+# irrweg w04_03_01: Der Spieler geht bis an die Grube und will von dort werfen. Im zweiten Regenfeld bleibt ihm dafür kein Zug.
+# gedanke w04_03_01: Wirf den Stein vom Vorsprung in den Regen vor die Grube. Dort ist er nass, und du schiebst ihn im Gehen über die Kante. Unten im Trockenen wird er fest.
+# strafe w04_03_01: Wer im Regen wirft, verläuft im nächsten Feld. Wer ohne Stein in die Grube tritt, sitzt fest.
+# art w04_03_01: gefahr_als_werkzeug
+w04_03_02 | Die Platte liegt hinter dir unter der niedrigen Decke. Darauf werfen kann man nicht.
+# irrweg w04_03_02: Der Spieler springt zur Tür hinunter. Sie ist zu, und zur Platte hinauf kommt er nicht mehr.
+# gedanke w04_03_02: Auf die Platte kannst du nicht werfen, aber schieben. Wirf den Stein in den Regen vor die Nische und schieb ihn hinein. Unter der Decke trocknet er und drückt.
+# strafe w04_03_02: Von unten ist die Platte unerreichbar: Sackgasse.
+# art w04_03_02: richtung
+w04_03_03 | Hier drin ist alles trocken. Über dem Platz vor der Nische sitzt eine Klappe im Dach.
+# irrweg w04_03_03: Der Spieler wirft den Stein in den Schacht auf die Platte, damit die Klappe offen bleibt. Sie bleibt offen, aber der Stein liegt zu tief zum Zurückholen, und zum Schieben ist keiner mehr da.
+# gedanke w04_03_03: Du selbst bist das Gewicht. Stell dich auf die Platte neben der Nische: Die Klappe geht auf, es regnet herein, und der Stein davor wird nass. Jetzt lässt er sich in die Nische schieben.
+# strafe w04_03_03: Der Stein im Schacht ist verloren: Sackgasse.
+# art w04_03_03: umdeutung

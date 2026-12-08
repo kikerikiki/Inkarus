@@ -1,0 +1,17 @@
+# name: Es wird dunkel
+# type: normal
+w04_11_01 | Das Dunkel kriecht den Schacht herab zum Ausgang. Alle drei Züge nimmt es ein Feld.
+# irrweg w04_11_01: Der Spieler lässt sich Zeit und probiert Würfe aus. Nach zwölf Zügen hat das Dunkel den Ausgang erreicht.
+# gedanke w04_11_01: Zähl mit: Das Dunkel braucht drei Züge für ein Feld. Wirf den Stein in die Grube und geh hinüber, dann bist du lange vor ihm am Ausgang.
+# strafe w04_11_01: Ist der Ausgang dunkel, gibt es keinen Weg mehr. Wer das Dunkel berührt, zerfließt.
+# art w04_11_01: zeit
+w04_11_02 | Das Dunkel sitzt über dem Steg zum Ausgang. Dein Weg führt unten herum und die Leiter hinauf.
+# irrweg w04_11_02: Der Spieler rennt sofort los. Das Dunkel braucht sechs Züge bis in den Ausgang, er braucht sieben.
+# gedanke w04_11_02: Ein Echo im Weg des Dunkels wird gefressen, und das kostet es einen Schritt. Wirf den Stein vom Start aus auf den Steg unter das Dunkel, dann lauf. Die Tinte ist weg, aber du bist einen Zug früher da.
+# strafe w04_11_02: Von unten sieht Inky den Steg nicht mehr: Sackgasse. Wer weiterläuft, tritt in den dunklen Ausgang und zerfließt.
+# art w04_11_02: opfern
+w04_11_03 | Über dem Hof ist kein Dach, nur das Dunkel in der Mitte. Es wächst nach beiden Seiten.
+# irrweg w04_11_03: Der Spieler springt sofort hinunter und rennt. Im dritten Regenfeld ist das Dunkel noch nicht über ihm, und er verläuft.
+# gedanke w04_11_03: Das Dunkel ist ein Dach. Nach drei Zügen reicht es ein Feld weiter. Wirf zuerst den Stein in die Grube: Der Wurf kostet genau den Zug, den das Dunkel braucht. Dann lauf unter ihm hindurch, bevor es herabkommt.
+# strafe w04_11_03: Vom Hof führt kein Weg zurück unter das Dach am Start. Wer zu früh losläuft, verläuft im Regen.
+# art w04_11_03: umdeutung

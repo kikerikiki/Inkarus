@@ -176,7 +176,7 @@ def end_dark_problems(text: str, rid: str) -> list:
         s = todo.pop()
         if s[11]:
             continue
-        succ = solver.successors(d, s)
+        succ = solver.all_actions(d, s)   # auch Wuerfe ueber das Budget
         if not succ:
             stuck += 1
         for _a, n in succ:

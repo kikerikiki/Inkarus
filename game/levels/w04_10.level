@@ -1,0 +1,17 @@
+# name: Weglocken
+# type: normal
+w04_10_01 | Der Stopper hält die Wolke auf. Dahinter bleibt es trocken.
+# irrweg w04_10_01: Der Spieler weicht vor der Kante nach links aus. Die Wolke kommt mit, und unter ihr hält Inky nur drei Züge.
+# gedanke w04_10_01: Geh nach rechts über die Kante. Am Stopper bleibt die Wolke hängen. Im Becken dahinter ist es trocken, und ein trockener Stein ist eine Stufe.
+# strafe w04_10_01: Wer unter der Wolke bleibt, verläuft nach drei Zügen.
+# art w04_10_01: richtung
+w04_10_02 | Über dir hängt ein Haken auf der Höhe der Wolke. Der Ausgang liegt oben auf dem Steg, auf dem Rückweg.
+# irrweg w04_10_02: Der Spieler läuft vor der Wolke davon, wie er es gelernt hat. Oben auf dem Steg muss er zurück nach links, ihr entgegen, und dort erwischt sie ihn.
+# gedanke w04_10_02: Die Wolke kommt an nichts Festem vorbei. Häng den Stein gleich zu Beginn an den Haken, solange sie noch links davon steht. Dann gehört dir der ganze Raum rechts.
+# strafe w04_10_02: Nach dem ersten Schritt steht die Wolke schon unter dem Haken, und der Wurf reicht nicht mehr hinauf: Sackgasse. Wer es trotzdem versucht, verläuft auf dem Steg.
+# art w04_10_02: sicherer_weg_falsch
+w04_10_03 | Die Platte liegt in einer Nische, davor ein Oberlicht über Weichpapier. Die Wolke steht hinter dir.
+# irrweg w04_10_03: Der Spieler springt gleich hinunter und wirft den Stein ins Oberlicht vor die Nische. Die Wolke bleibt zwei Felder zurück, der Stein bleibt trocken und fest und lässt sich nicht schieben. Steigt Inky auf ihn, reißt das Weichpapier.
+# gedanke w04_10_03: Nur ein nasser Stein lässt sich schieben, also brauchst du die Wolke. Geh ihr erst einen Schritt entgegen, dann kommt sie mit dir herunter und steht über dem Oberlicht. Schieb den nassen Stein in die Nische: Dort ist er trocken und drückt die Platte.
+# strafe w04_10_03: Unten kommt die Wolke nicht mehr näher: Sackgasse.
+# art w04_10_03: gefahr_als_werkzeug

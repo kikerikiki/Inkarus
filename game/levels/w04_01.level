@@ -12,6 +12,6 @@ w04_01_02 | Du stehst schon im Regen. Das nahe Dach liegt links, der Ausgang rec
 # art w04_01_02: richtung
 w04_01_03 | Unter dem Boden liegt ein trockener Keller. Hinein kommt man leicht.
 # irrweg w04_01_03: Der Spieler springt in die erste Grube und geht durch den Keller, dort regnet es nicht. Am anderen Ende ist der Schacht zwei Zellen hoch, und ein nasses Echo ist keine Stufe.
-# gedanke w04_01_03: Bleib oben. Ein Stein füllt die erste Grube, und bis du an der zweiten bist, ist er verlaufen und die Tinte wieder da. Derselbe Tropfen Tinte trägt dich zweimal.
+# gedanke w04_01_03: Bleib oben. Ein Stein füllt die erste Grube, und wenn du vor der zweiten stehst, ist er verlaufen und die Tinte wieder da. Derselbe Tropfen Tinte trägt dich zweimal.
 # strafe w04_01_03: Aus dem Keller führt kein Weg nach oben: Sackgasse.
 # art w04_01_03: sicherer_weg_falsch

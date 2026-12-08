@@ -1,0 +1,10 @@
+# name: Platzregen 3
+# par: 2
+# ink: 2
+# rain: 1
+# dark: 4
+# trap: 4,1
+###..##d
+###JJ##.
+#.S....E
+########

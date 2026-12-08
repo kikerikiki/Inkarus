@@ -1,0 +1,27 @@
+# name: Wolkenbruch
+# type: boss
+w04_12_01 | Die Platte liegt im Regen, daneben ruht ein Brocken. Inky steht auf dem Sims darüber.
+# irrweg w04_12_01: Der Spieler springt gleich hinunter und schiebt den Brocken an. Der rollt über die Platte hinweg bis an die Wand, und die Tür bleibt zu.
+# gedanke w04_12_01: Ein nasses Echo drückt keine Platte, aber es ist fest. Wirf es vom Sims aus hinter die Platte, dann spring hinunter und schieb: Der Brocken prallt am Echo ab und bleibt auf der Platte liegen.
+# strafe w04_12_01: Der Brocken liegt an der Wand und lässt sich nicht zurückholen: Sackgasse.
+# art w04_12_01: stuetze
+w04_12_02 | Die Wolke hängt genau über Inky. In ihrer Reihe, zwei Felder weiter, hängt ein Haken.
+# irrweg w04_12_02: Der Spieler läuft sofort aus dem Regen. Die Wolke zieht mit jedem Schritt mit, der Haken liegt dann schon unter ihr, und nach drei Zügen ist Inky verlaufen.
+# gedanke w04_12_02: Bleib im Regen stehen und wirf zuerst. Ein Echo am Haken in der Wolkenreihe ist fest, und an Festem kommt die Wolke nicht vorbei. Zwei Schritte, dann bist du draußen. Hol das Echo zurück, bevor du hinunterspringst: Unten brauchst du es als Stufe.
+# strafe w04_12_02: Wer zuerst läuft, wird die Wolke nicht mehr los: Sackgasse, und drei Züge später der Tod.
+# art w04_12_02: stoeren
+w04_12_03 | Die Platte liegt unter freiem Himmel. Von links kommt das Dunkel, die Tür ist zwei Schritte entfernt.
+# irrweg w04_12_03: Der Spieler läuft zuerst vor dem Dunkel davon, zur Tür hin. Von dort erreicht er die Platte nicht mehr, und die Tür bleibt zu.
+# gedanke w04_12_03: Ein Echo im Regen drückt die Platte nicht. Wirf ein zweites genau darauf: Das obere ist das Dach des unteren. Solange das obere hält, ist das untere trocken und die Tür offen. Das reicht genau bis in die Tür, dann ist das Dunkel an der Platte.
+# strafe w04_12_03: Wer einen Zug verschenkt, kommt zu spät: Das Dunkel frisst das Echo auf der Platte. Sackgasse.
+# art w04_12_03: zeit
+w04_12_04 | Inky steht im Regen. Links ist ein Dach, rechts oben wächst das Dunkel, und unter dem Dunkel liegt der Ausgang.
+# irrweg w04_12_04: Der Spieler rettet sich unter das Dach links, weg vom Dunkel. Von dort sind es drei Regenfelder bis unter das Dunkel, eines zu viel. Und wer wartet, bis es näher gekommen ist, findet die Stufe zum Ausgang schon dunkel.
+# gedanke w04_12_04: Das Dunkel ist ein Dach. Geh ihm entgegen: Nach zwei Regenfeldern stehst du darunter im Trockenen. Dort bleibt auch das Echo trocken und trägt dich als Stufe hinauf.
+# strafe w04_12_04: Wer nach links ausweicht, kommt nicht mehr rechtzeitig hinüber: Sackgasse. Wer es sofort versucht, verläuft im dritten Regenfeld.
+# art w04_12_04: gefahr_als_werkzeug
+w04_12_05 | Kein Regen mehr. Inky steht am Grund einer Mulde, Stufen führen nach beiden Seiten hinauf. Oben in beiden Ecken sitzt das Dunkel.
+# irrweg w04_12_05: Der Spieler sucht einen Ausgang und steigt die Stufen hinauf, erst links, dann rechts. Es gibt keinen Ausgang, oben wartet nur das Dunkel.
+# gedanke w04_12_05: Hier ist nichts zu lösen. Inky kann ein Stück gehen, ein Echo setzen, das einen Schritt kauft, oder dem Dunkel entgegengehen. Der Raum endet, wenn das Dunkel ihn berührt.
+# strafe w04_12_05: Keine. Jeder Weg endet gleich.
+# art w04_12_05: umdeutung

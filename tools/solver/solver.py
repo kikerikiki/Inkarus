@@ -543,8 +543,9 @@ def is_solid(d: Level, w: W, cell):
         return True
     if w.dark and cell in w.dark:
         return True  # Dunkelheit: nicht betretbar
-    if ch == "u":
-        return (cell, "ug") not in w.used  # Weichpapier: fest, bis es reisst
+    if ch == "u" and (cell, "ug") not in w.used:
+        return True  # Weichpapier: fest, bis es reisst. Gerissen ist die
+        # Zelle Luft, und was darin liegt, ist fest wie ueberall (Lauf T2).
     if cell in w.statues or cell in w.blocks or cell in w.boulders:
         return True
     if cell in w.wet:
@@ -1952,6 +1953,8 @@ def apply_throw(d: Level, state, t):
     out = throw_outcome(d, state, t)
     if out is None:
         return None
+    if d.end_dark and state[9] >= budget_of(d, state[6]):
+        return None  # Lauf T2, 2.5: im Abschlussraum wirft Inky sein letztes Stueck nicht
     w = W(state)
     if d.sprouts:
         w.tops = _bamboo_tops(d, w)

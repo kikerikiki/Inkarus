@@ -1,0 +1,17 @@
+# name: Platzregen
+# type: bonus
+w04_13_01 | Ein einziges Regenfeld im Gang. Darunter eine flache Grube mit Löschblatt, darüber ein Haken.
+# irrweg w04_13_01: Der Spieler wirft den Stein in die Grube, wie immer. Das Löschblatt hält ihn für alle Zeit fest, aber der Weg darüber liegt weiter im Regen, und ein Zug im Platzregen ist einer zu viel.
+# gedanke w04_13_01: Im Platzregen brauchst du das Echo nicht unter den Füßen, sondern über dem Kopf. Geh an den Rand, wirf es an den Haken und lauf durch die Grube, solange es hält: einen Zug.
+# strafe w04_13_01: Die Tinte liegt im Löschblatt und kommt nie zurück. Ohne Dach gibt es keinen Weg: Sackgasse.
+# art w04_13_01: sicherer_weg_falsch
+w04_13_02 | Durch ein Loch im Dach regnet es bis in den unteren Gang. Im Boden des oberen Gangs hängt dort ein Haken, davor steht ein Block.
+# irrweg w04_13_02: Der Spieler schiebt den Block über das Loch, als Schirm. Der Block hängt nicht am Haken: Er fällt durch bis in den unteren Gang und liegt dort im Regen.
+# gedanke w04_13_02: Erst das Echo an den Haken, dann den Block darauf. Der Block hält das Echo trocken, das Echo hält den Block: ein Dach, das bleibt. Darunter kommst du trocken durch.
+# strafe w04_13_02: Der Block liegt unten im Regen, und wer ihn dort schiebt, steht selbst darin: Sackgasse.
+# art w04_13_02: reihenfolge
+w04_13_03 | Zwei Regenfelder nebeneinander, über jedem ein Haken. Über dem Ausgang wartet das Dunkel.
+# irrweg w04_13_03: Der Spieler wirft zuerst das hintere Dach, dann das vordere, und will dann laufen. Das hintere ist schon verlaufen, wenn das vordere hängt, und für einen zweiten Versuch lässt das Dunkel keine Zeit.
+# gedanke w04_13_03: Ein Dach hält einen Zug, aber die Tinte ist sofort wieder da. Wirf das vordere, tritt darunter, wirf es noch einmal über dich und erst dann das hintere: So hängt immer eines über dir.
+# strafe w04_13_03: Ein verschenkter Zug genügt, und das Dunkel nimmt den Ausgang: Sackgasse.
+# art w04_13_03: knappheit

@@ -1,0 +1,17 @@
+# name: Unterstand
+# type: normal
+w04_02_01 | Die Wand ist drei hoch, davor liegt eine Stufe. Hier unten regnet es nicht.
+# irrweg w04_02_01: Der Spieler legt einen Stein auf die Stufe und will hinauf. Vom Boden aus ist das zwei hoch, zu viel für einen Schritt.
+# gedanke w04_02_01: Unter dem Dach verläuft nichts, also dürfen zwei Steine gleichzeitig liegen. Einer vor die Stufe, einer darauf: eine Treppe, die bleibt.
+# strafe w04_02_01: Keine: Trockene Steine holst du einfach zurück.
+# art w04_02_01: stuetze
+w04_02_02 | Vom Vorsprung siehst du die tiefe Grube unter dem Dach. Dazwischen liegen zwei Regenfelder.
+# irrweg w04_02_02: Der Spieler steigt zuerst hinunter und will an der Grube werfen. Dort steht er im Regen und hat keinen Zug mehr übrig, und zurück auf den Vorsprung kommt er nicht.
+# gedanke w04_02_02: Wirf, bevor du gehst. Was unter dem Dach liegt, wartet auf dich: Beide Steine vom Vorsprung in die Grube, dann erst durch den Regen.
+# strafe w04_02_02: Unten gibt es kein Dach vor der Grube: Sackgasse. Wer im Regen wirft, verläuft im nächsten Feld.
+# art w04_02_02: reihenfolge
+w04_02_03 | Die Stufe unter dem Vordach bleibt liegen. Oben wartet eine Grube im Regen.
+# irrweg w04_02_03: Der Spieler wirft den Stein sofort unter das Dach, wie im Raum davor. Aber er steht im Regen, und der Wurf kostet genau den Zug, der ihm bis zum Dach fehlt.
+# gedanke w04_02_03: Erst unterstellen, dann werfen. Und der trockene Stein kommt nicht von selbst zurück: Hol ihn von oben, bevor du zur Grube gehst.
+# strafe w04_02_03: Wer im Regen wirft, erreicht das Dach nicht mehr und verläuft zwei Schritte später.
+# art w04_02_03: zeit

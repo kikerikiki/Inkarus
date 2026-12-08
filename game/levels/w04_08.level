@@ -1,0 +1,17 @@
+# name: Löschblatt
+# type: normal
+w04_08_01 | Vor der hohen Stufe liegt ein Löschblatt im Regen.
+# irrweg w04_08_01: Der Spieler wirft das Echo neben das Blatt und will darauf steigen. Im Regen ist es nass: Inky schiebt es nur vor sich her.
+# gedanke w04_08_01: Auf dem Löschblatt bleibt das Echo trocken und fest, auch im Regen. Wirf es dorthin und steig darüber hinauf. Zurück bekommst du es nicht.
+# strafe w04_08_01: Keine: Ein nasses Echo verläuft, und die Tinte ist wieder da. Wird es auf das Blatt geschoben, ist es dort fest.
+# art w04_08_01: nicht_zurueckholen
+w04_08_02 | Das Löschblatt liegt schon in Wurfweite. Davor ist eine Grube im Regen.
+# irrweg w04_08_02: Der Spieler baut gleich die Stufe auf dem Löschblatt. Dort bleibt das Echo für immer, und für die Grube davor ist keine Tinte mehr da.
+# gedanke w04_08_02: Erst leihen, dann opfern. Wirf das Echo in die Grube, steig hinüber und hol es zurück. Erst dann kommt es auf das Blatt.
+# strafe w04_08_02: Tinte auf dem Löschblatt kommt nie zurück: Sackgasse.
+# art w04_08_02: opfern
+w04_08_03 | Unten liegt ein Brocken, am Ende des Gangs die Platte, dahinter ein Löschblatt im Regen.
+# irrweg w04_08_03: Der Spieler springt hinunter und stößt den Brocken an. Er rollt über die Platte hinweg bis an die Wand, und die Tür bleibt zu.
+# gedanke w04_08_03: Der Brocken bleibt dort liegen, wo ihn etwas aufhält. Wirf von oben ein Echo durch das Loch auf das Löschblatt: Dort wartet es trocken, bis du unten bist, und der Brocken bleibt davor auf der Platte liegen.
+# strafe w04_08_03: Von unten ist das Löschblatt nicht mehr zu sehen, und hinauf führt kein Weg: Sackgasse.
+# art w04_08_03: reihenfolge

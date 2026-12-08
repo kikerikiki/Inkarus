@@ -1732,3 +1732,7 @@ veraltet ist: gemeldet). **Grund:** Die Texte gehören Kiki.
 `p_patch_test1.py`, `p_test_sections.gd` und `out_p/` liegen neben dieser
 Datei. **Grund:** Lange Befehle nimmt die Shell nicht an; `build/` ist nicht
 im Repository. Erlaubt war streng genommen nur diese Notizdatei: gemeldet.
+
+### Nachträge zu Abschnitt 2 (beim Raumbau gefunden)
+- **Abschlussraum: Inky wirft sein letztes Stück nicht.** In `end: dark` ist ein Wurf ohne verfügbare Tinte kein gültiger Zug (sonst überall: gültig und tödlich, R2). **Grund:** E3 verlangt, dass in diesem Raum kein Zustand tot ist. Über den Raumbau ist das nicht lösbar: Mit `ink 0` wäre schon der erste Wurf tödlich. `end_dark_problems` zählt jetzt alle Züge (`all_actions`), nicht nur die im Budget.
+- **Gerissenes Weichpapier: was in der Zelle liegt, ist fest.** `is_solid` gab für eine `u`-Zelle nur zurück, ob sie gerissen ist, und sah Objekte darin nicht. Ein Echo im Loch war kein Dach und kein Boden, ein Block konnte in dieselbe Zelle rutschen. Behoben in beiden Regeldateien, zwei Regelfälle. Fehler aus T1, gefunden von Builder B.

@@ -1,0 +1,12 @@
+# name: Es wird dunkel 2
+# par: 1
+# ink: 1
+# rain: 3
+# dark: 3
+# trap: m4,2
+###d#.##
+#HE...##
+#H##.S##
+#H##.###
+#H...###
+########

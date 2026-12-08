@@ -32,7 +32,7 @@ WORLD_COUNT = 5
 LEVELS_PER_WORLD = 13
 # Welten im Bau: Fehlende Level sind dort ein Hinweis ("Welt N
 # unvollstaendig"), kein Fehler. Alle anderen Welten muessen vollstaendig sein.
-WORLDS_IN_PROGRESS = (4,)  # Regen (Masterplan Trauer, T1: nur Pilot-Level)
+WORLDS_IN_PROGRESS = ()  # Welt 4 ist seit Lauf T2 vollstaendig
 
 
 @dataclass

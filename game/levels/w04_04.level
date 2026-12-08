@@ -1,0 +1,17 @@
+# name: Aufgehängt
+# type: normal
+w04_04_01 | Vier Regenfelder am Stück. In der Mitte hängt ein Haken.
+# irrweg w04_04_01: Der Spieler läuft los wie von Dach zu Dach. Es sind vier Regenfelder, und im dritten verläuft er.
+# gedanke w04_04_01: Ein Echo am Haken ist ein Dach. Häng es auf und geh darunter durch: Dort zählt der Regen neu. Es hält drei Züge, das reicht bis hinüber.
+# strafe w04_04_01: Wer ohne Dach geht, verläuft im dritten Regenfeld.
+# art w04_04_01: zeit
+w04_04_02 | Vor der Wand ist kein Boden, nur ein Haken über dem Schacht.
+# irrweg w04_04_02: Der Spieler wirft den Stein in den Schacht, wie in jede Grube. Er fällt bis auf den Grund. Dort ist es trocken, er verläuft nicht, und zum Zurückholen liegt er zu tief.
+# gedanke w04_04_02: Ziel auf den Haken. Dort bleibt der Stein hängen, und unter dem Dach ist er trocken und fest: eine Stufe mitten in der Luft.
+# strafe w04_04_02: Der Stein im Schacht ist verloren: Sackgasse.
+# art w04_04_02: knappheit
+w04_04_03 | Die Platte liegt im Regen. Ein nasser Stein drückt sie nicht. Über ihr hängt ein Haken.
+# irrweg w04_04_03: Der Spieler steht im Regen und läuft zuerst unter das Dach links. Von dort reicht kein Wurf bis zur Platte, und der Rückweg durch den Regen verbraucht die Züge, die er für die beiden Würfe braucht.
+# gedanke w04_04_03: Bleib stehen und wirf zweimal: einen Stein auf die Platte, einen an den Haken darüber. Der obere ist das Dach des unteren, der wird trocken und drückt. Drei Züge lang ist die Tür offen: über den Stein und hinein.
+# strafe w04_04_03: Wer zurückkommt, steht mit seinem letzten Zug vor der Platte: Sackgasse. Wer dort noch wirft, verläuft.
+# art w04_04_03: sicherer_weg_falsch

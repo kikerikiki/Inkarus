@@ -3,8 +3,7 @@
 Erzeugt von `tools/solver/make_levels_md.py` aus den Manifesten und den
 Solver-Kennzahlen. Nicht von Hand ändern. Pro Raum: Ideenzeile, `par`
 (Echos der Minimallösung), Länge der Minimallösung in Aktionen, Mechaniken.
-Stand: 55 Level, 173 Räume.
-Im Bau (unvollständig): Welt 4.
+Stand: 65 Level, 205 Räume.
 
 ## Welt 1 — Notizbuch
 
@@ -416,7 +415,7 @@ Tropfen: Raum 1 (kostet 1 Echo mehr).
 
 ## Welt 4 — Regen
 
-3 Level, 9 Räume.
+13 Level, 41 Räume.
 
 ### w04_01 — Es regnet
 
@@ -424,9 +423,39 @@ Tropfen: Raum 1 (kostet 1 Echo mehr).
 |---|---|---|---|---|
 | 1 | Es regnet durch jede Lücke im Dach. Ein Echo im Regen hält drei Züge, du auch. | 1 | 6 | regen |
 | 2 | Du stehst schon im Regen. Das nahe Dach liegt links, der Ausgang rechts. | 1 | 7 | regen |
-| 3 | Unter dem Boden liegt ein trockener Keller. Hinein kommt man leicht. | 1 | 9 | regen |
+| 3 | Unter dem Boden liegt ein trockener Keller. Hinein kommt man leicht. | 1 | 8 | regen |
 
 Tropfen: Raum 1 (kostet 8 Aktionen mehr).
+
+### w04_02 — Unterstand
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Die Wand ist drei hoch, davor liegt eine Stufe. Hier unten regnet es nicht. | 2 | 5 | mehrfach, regen |
+| 2 | Vom Vorsprung siehst du die tiefe Grube unter dem Dach. Dazwischen liegen zwei Regenfelder. | 2 | 7 | mehrfach, regen |
+| 3 | Die Stufe unter dem Vordach bleibt liegen. Oben wartet eine Grube im Regen. | 1 | 10 | regen, saugen |
+
+Tropfen: Raum 1 (kostet 6 Aktionen mehr).
+
+### w04_03 — Rüberschieben
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Die Grube liegt unter dem Dach, zu weit für einen Wurf. Ein nasser Stein lässt sich schieben. | 1 | 8 | regen |
+| 2 | Die Platte liegt hinter dir unter der niedrigen Decke. Darauf werfen kann man nicht. | 1 | 10 | platte, regen, tuer |
+| 3 | Hier drin ist alles trocken. Über dem Platz vor der Nische sitzt eine Klappe im Dach. | 1 | 6 | platte, regen, tuer |
+
+Tropfen: Raum 2 (kostet 1 Echo mehr).
+
+### w04_04 — Aufgehängt
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Vier Regenfelder am Stück. In der Mitte hängt ein Haken. | 1 | 7 | haken, regen |
+| 2 | Vor der Wand ist kein Boden, nur ein Haken über dem Schacht. | 1 | 4 | haken, regen |
+| 3 | Die Platte liegt im Regen. Ein nasser Stein drückt sie nicht. Über ihr hängt ein Haken. | 2 | 7 | haken, mehrfach, platte, regen, tuer |
+
+Tropfen: Raum 2 (kostet 4 Aktionen mehr).
 
 ### w04_05 — Durchweicht
 
@@ -438,15 +467,87 @@ Tropfen: Raum 1 (kostet 8 Aktionen mehr).
 
 Tropfen: Raum 2 (kostet 1 Echo mehr).
 
+### w04_06 — Zu schwer
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Ein Block steht im Gang, dahinter liegt ein Bogen Weichpapier über einem Schacht. | 1 | 8 | block, regen, weichpapier |
+| 2 | Im Schacht hängt ein Bogen Weichpapier. Wer hineinspringt, steht darauf und kommt nicht mehr weg. | 1 | 5 | regen, weichpapier |
+| 3 | Der Block muss hinunter zur Platte. Unter der Kante liegt Weichpapier, und daneben hängt ein Haken. | 1 | 10 | block, haken, platte, regen, saugen, tuer, weichpapier |
+
+Tropfen: Raum 3 (kostet 7 Aktionen mehr).
+
+### w04_07 — Schirm
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Oben steht ein Block neben einem Haken. Unten liegen drei Felder Regen vor dem Ausgang. | 1 | 13 | block, haken, regen |
+| 2 | Die Platte liegt links im Regenschacht. Die Tür ist tief unten rechts. | 2 | 6 | haken, mehrfach, platte, regen, tuer |
+| 3 | Durch ein Loch im Boden fällt der Regen in eine Grube. Der Block daneben soll unten zur Platte. | 1 | 16 | block, platte, regen, tuer |
+
+Tropfen: Raum 2 (kostet 1 Echo mehr).
+
+### w04_08 — Löschblatt
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Vor der hohen Stufe liegt ein Löschblatt im Regen. | 1 | 6 | loeschblatt, regen |
+| 2 | Das Löschblatt liegt schon in Wurfweite. Davor ist eine Grube im Regen. | 1 | 9 | loeschblatt, regen, saugen |
+| 3 | Unten liegt ein Brocken, am Ende des Gangs die Platte, dahinter ein Löschblatt im Regen. | 1 | 10 | boulder, loeschblatt, platte, regen, tuer |
+
+Tropfen: Raum 2 (kostet 5 Aktionen mehr).
+
 ### w04_09 — Die Wolke
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Es regnet nur unter der Wolke, und die Wolke folgt dir. | 1 | 5 | regen, wolke |
-| 2 | Die Platte liegt im Regen, gleich hinter dir. Was du zurücklässt, trocknet. | 1 | 6 | platte, regen, tuer, wolke |
-| 3 | Die Wolke kommt dir entgegen. Die Grube liegt genau dort, wo ihr euch trefft. | 1 | 8 | regen, wolke |
+| 2 | Die Platte liegt unter der Wolke, und über ihr hängt ein Haken. Was du zurücklässt, trocknet. | 1 | 9 | haken, platte, regen, tuer, wolke |
+| 3 | Zwei Platten öffnen dieselbe Tür. Die eine liegt unter einem Dach, die andere im Freien. | 1 | 9 | platte, regen, tuer, wolke |
 
-Tropfen: Raum 2 (kostet 1 Echo mehr).
+Tropfen: Raum 2 (kostet 8 Aktionen mehr).
+
+### w04_10 — Weglocken
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Der Stopper hält die Wolke auf. Dahinter bleibt es trocken. | 1 | 6 | regen, wolke |
+| 2 | Über dir hängt ein Haken auf der Höhe der Wolke. Der Ausgang liegt oben auf dem Steg, auf dem Rückweg. | 1 | 13 | haken, leiter, regen, wolke |
+| 3 | Die Platte liegt in einer Nische, davor ein Oberlicht über Weichpapier. Die Wolke steht hinter dir. | 1 | 8 | platte, regen, tuer, weichpapier, wolke |
+
+Tropfen: Raum 1 (kostet 8 Aktionen mehr).
+
+### w04_11 — Es wird dunkel
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Das Dunkel kriecht den Schacht herab zum Ausgang. Alle drei Züge nimmt es ein Feld. | 1 | 5 | dunkel, regen |
+| 2 | Das Dunkel sitzt über dem Steg zum Ausgang. Dein Weg führt unten herum und die Leiter hinauf. | 1 | 8 | dunkel, leiter, regen |
+| 3 | Über dem Hof ist kein Dach, nur das Dunkel in der Mitte. Es wächst nach beiden Seiten. | 1 | 9 | dunkel, regen |
+
+Tropfen: Raum 1 (kostet 6 Aktionen mehr). Geheimer Ausgang: Raum 3.
+
+### w04_12 — Wolkenbruch (Abschlusslevel)
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Die Platte liegt im Regen, daneben ruht ein Brocken. Inky steht auf dem Sims darüber. | 1 | 6 | boulder, platte, regen, tuer |
+| 2 | Die Wolke hängt genau über Inky. In ihrer Reihe, zwei Felder weiter, hängt ein Haken. | 1 | 8 | haken, regen, saugen, wolke |
+| 3 | Die Platte liegt unter freiem Himmel. Von links kommt das Dunkel, die Tür ist zwei Schritte entfernt. | 2 | 5 | dunkel, mehrfach, platte, regen, tuer |
+| 4 | Inky steht im Regen. Links ist ein Dach, rechts oben wächst das Dunkel, und unter dem Dunkel liegt der Ausgang. | 1 | 6 | dunkel, regen |
+| 5 | Kein Regen mehr. Inky steht am Grund einer Mulde, Stufen führen nach beiden Seiten hinauf. Oben in beiden Ecken sitzt das Dunkel. | 0 | 4 | dunkel, laufen |
+
+Tropfen: Raum 2 (kostet 6 Aktionen mehr).
+
+### w04_13 — Platzregen (Bonuslevel)
+
+| Raum | Idee | par | Länge | Mechaniken |
+|---|---|---|---|---|
+| 1 | Ein einziges Regenfeld im Gang. Darunter eine flache Grube mit Löschblatt, darüber ein Haken. | 1 | 6 | haken, loeschblatt, regen |
+| 2 | Durch ein Loch im Dach regnet es bis in den unteren Gang. Im Boden des oberen Gangs hängt dort ein Haken, davor steht ein Block. | 1 | 12 | block, haken, regen |
+| 3 | Zwei Regenfelder nebeneinander, über jedem ein Haken. Über dem Ausgang wartet das Dunkel. | 2 | 8 | dunkel, haken, mehrfach, regen |
+
+Tropfen: Raum 2 (kostet 5 Aktionen mehr).
 
 ## Welt 5 — Tuschebild
 
