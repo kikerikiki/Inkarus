@@ -84,6 +84,10 @@ zeichnen ohne Animation und bleiben stumm.
 | `koi` | Etwas landet auf einem Koi (Sturz, Fall eines Objekts, Schritt auf ihn) oder wird abgestreift (`koi_move` mit `shed`). Nicht bei jedem Koi-Schritt | `LevelAnimator._sound_plan` |
 | `bamboo` | Bambus wächst um eine Zelle (Ereignis `bamboo_grow`) | `EVENT_SLOTS`; höchstens einmal je Aktion, 6 dB leiser |
 | `dissolve` | Block oder Brocken löst sich im Wasser auf | `RoomView._dissolve_in_water`; sein `obj_gone` spielt nicht `echo_lost` |
+| `wash_out` | Welt 4: Ein Echo verläuft im Regen (Zähler abgelaufen). **Noch ohne Datei, stumm** | Regelereignis `washed` |
+| `soft_tear` | Welt 4: Weichpapier reißt. **Noch ohne Datei, stumm** | Regelereignis `soft_tear` |
+| `blot` | Welt 4: Das Löschblatt saugt ein Echo fest. **Noch ohne Datei, stumm** | `RainArt.BlotCell.refresh` (das Blatt wird voll) |
+| `dark_step` | Welt 4: Die Dunkelheit nimmt Zellen (ihr Schritt). **Noch ohne Datei, stumm** | Regelereignis `dark` |
 
 Dazu: `step` und `step_up` mit zufälliger Tonhöhe ±6 % je Schritt.
 
@@ -159,3 +163,9 @@ an seinen Zeitmarken. Wird die Animation per Tap übersprungen oder der Titel
 ein zweites Mal geöffnet, bleiben Tropfen, Aufplatzen und Landung stumm; nur
 `title_drip` läuft im Ruhezustand weiter. Die Knöpfe des Titels spielen `ui_tap`.
 
+## Stille im Abschlussraum der Trauer (Lauf T2)
+
+In einem Raum mit der Kopfzeile `end: dark` (der letzte Raum von Welt 4) klingt
+nichts: `SoundBank.hush` ist dort gesetzt, `play` spielt keinen Slot (auch
+keinen Schritt, keinen Knopf, kein `level_clear`). Die Level-Szene setzt es beim
+Betreten des Raums und löscht es beim Verlassen der Szene. Haptik bleibt.

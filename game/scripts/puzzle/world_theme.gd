@@ -21,6 +21,12 @@ extends Resource
 @export var front_still: bool = false
 ## Raumwechsel als Schriftrolle (ScrollWipe) statt Tintenwisch.
 @export var scroll_wipe: bool = false
+## Raumwechsel als Regenvorhang von oben (RainWipe, Welt 4) statt Tintenwisch.
+@export var rain_wipe: bool = false
+## Welt 4 (Lauf T2, 5.3): das Dunkel am Bildrand, als Ebene über allen
+## Hintergrund-Ebenen und hinter dem Spielfeld. Deckkraft nach der Nummer des
+## Levels (LevelBackdrop.dark_alpha).
+@export var dark_frame: Texture2D
 ## Zusatzebene des Abschlusslevels. Pfad statt Textur: Geladen wird sie nur dort.
 @export_file("*.png") var boss_layer: String = ""
 ## So weit hängt sie tiefer (das Auge schaut unter der Kopfzeile hervor).

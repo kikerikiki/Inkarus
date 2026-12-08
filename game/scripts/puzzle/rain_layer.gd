@@ -6,7 +6,8 @@ extends Node2D
 ## der Streifen `regen` (4 Bilder, je Bild eine Viertelzelle tiefer, oben und
 ## unten nahtlos). Wo die Spalte auf ein Dach trifft (feste Zelle, Echo,
 ## Weichpapier), spritzt `regen_aufprall`; Inky ist kein Dach, der Regen fällt
-## durch ihn hindurch. Mit Wolke (`K`) regnet es nur unter ihr: Das Bild
+## durch ihn hindurch. In jeder Regenzelle liegt der Schleier `regenschleier`
+## (Lauf T2; vorher ein graues Rechteck). Mit Wolke (`K`) regnet es nur unter ihr: Das Bild
 ## `wolke` ist drei Zellen breit, sitzt in ihrer Reihe mittig auf
 ## `state.cloud_x`, gleitet beim Ziehen und ruckt kurz an, wenn sie gehalten
 ## wird (`cloud_held`). Nie unter der Kopfzeile oder einer Erklärkarte (wie
@@ -14,9 +15,13 @@ extends Node2D
 ## und die Wolke springt, statt zu gleiten. Reine Darstellung, keine Regel.
 
 const RAIN_ALPHA := 1.0
-## Ein blasser kühler Schleier in jeder Regenzelle: Die feinen Striche allein
-## heben die nassen Spalten auf kleinem Bildschirm kaum vom Trockenen ab.
-const VEIL := Color(0.36, 0.38, 0.48, 0.075)
+## Der Schleier in jeder Regenzelle (Lauf T2, Streifen `regenschleier`): Die
+## feinen Striche allein heben die nassen Spalten auf kleinem Bildschirm kaum
+## vom Trockenen ab. Bild 1 = linke Spalte der Wolke (läuft nach links aus),
+## Bild 2 = Mitte, Bild 3 = rechte Spalte. Ohne Wolke (Regen überall) nur das
+## mittlere Bild.
+const VEIL_STRIP := "regenschleier"
+const VEIL_ALPHA := 1.0
 const GLIDE := 0.18
 ## So weit ruckt die gehaltene Wolke an (px) und so lange (hin und zurück).
 const NUDGE := 9.0
@@ -143,6 +148,13 @@ func cloud_drawn_col() -> float:
 		return -99.0
 	return (cloud.position.x - room.grid.origin.x) / PuzzleGrid.CELL_SIZE - 0.5
 
+## Bild von `regenschleier` in dieser Zelle: 0 links, 1 Mitte, 2 rechts unter
+## der Wolke; ohne Wolke immer 1.
+func veil_frame(cell: Vector2i) -> int:
+	if cloud == null:
+		return 1
+	return clampi(cell.x - _cloud_col, -1, 1) + 1
+
 ## Bild des Regens gerade (0 bei „Bewegung reduzieren“).
 func rain_frame() -> int:
 	return _frame
@@ -207,10 +219,11 @@ func _draw() -> void:
 	var n := ObjectArt.frames("regen")
 	var hn := ObjectArt.frames("regen_aufprall")
 	var mod := Color(1, 1, 1, RAIN_ALPHA)
+	var veil := Color(1, 1, 1, VEIL_ALPHA)
 	for cell: Vector2i in _cells:
 		if not _shown(cell, blocked):
 			continue
-		draw_rect(g.cell_rect(cell), VEIL)
+		ObjectArt.draw(self, VEIL_STRIP, veil_frame(cell), g.cell_rect(cell), ObjectArt.FULL, veil)
 		# je Spalte um ein Bild (eine Viertelzelle) versetzt: kein Kachelmuster
 		ObjectArt.draw(self, "regen", posmod(_frame + cell.x * 3, n), g.cell_rect(cell),
 			ObjectArt.FULL, mod)
@@ -224,7 +237,10 @@ func _draw() -> void:
 			# Ein Echo als oberstes Dach steht selbst im Regen: der Schleier
 			# liegt über seiner ganzen Zelle, die Striche enden auf dem Kopf.
 			var whole: bool = _wet_roofs.has(cell + Vector2i.DOWN)
-			draw_rect(Rect2(r.position + Vector2(0, cs), Vector2(cs, cs if whole else drop)), VEIL)
+			var part := 1.0 if whole else drop / cs
+			ObjectArt.draw(self, VEIL_STRIP, veil_frame(cell),
+				Rect2(r.position + Vector2(0, cs), Vector2(cs, cs * part)),
+				Rect2(0, 0, 1, part), veil)
 			ObjectArt.draw(self, "regen", posmod(_frame + cell.x * 3, n),
 				Rect2(r.position + Vector2(0, cs), Vector2(cs, drop)),
 				Rect2(0, 0, 1, drop / cs), mod)

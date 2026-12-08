@@ -47,6 +47,8 @@ var _door_solid: Dictionary = {} # Vector2i -> bool, wie die Tür zuletzt gezeic
 var wind_layer: WindLayer
 ## Welt 4 „Regen“ (Lauf T1): Regen und Wolke, Dunkelheit (RainLayer, RainArt).
 var rain_layer: RainLayer
+## Lauf T2: Der Raum hat Haken 'J' (ein Echo daran hängt tiefer).
+var has_hook := false
 var dark_layer: RainArt.DarkLayer
 var _mechs: Dictionary = {}     # Vector2i -> MechCell
 var point_cells: Array[Vector2i] = []
@@ -319,6 +321,9 @@ func _add_paper(holder: Node2D, ch: String, cell: Vector2i) -> bool:
 			node = RainArt.BlotCell.new()
 		"I":
 			node = RainArt.StopperCell.new()
+		"J":
+			node = RainArt.HookCell.new()
+			has_hook = true
 		"L":
 			if theme_res.look == 3:
 				node = PaperArt.ScissorCell.new()
@@ -776,7 +781,7 @@ func spawn_echo(cell: Vector2i, state: PuzzleState, facing: int, boost: float = 
 
 func _add_echo(cell: Vector2i) -> EchoSprite:
 	var n := EchoSprite.make(int(_echo_facing.get(cell, 1)))
-	n.drops.rain = maxi(data.rain, 0)   # Welt 4: der Zähler als Regentropfen
+	n.set_rain(maxi(data.rain, 0))   # Welt 4: der Zähler als Regentropfen, Auflage `echo_nass`
 	n.position = grid.cell_center(cell)
 	n.set_meta("cell", cell)
 	_objects.add_child(n)

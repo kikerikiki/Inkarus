@@ -227,14 +227,29 @@
       "text": "Im Regen verläufst du nach drei Zügen, dein Echo auch. Dächer schützen."
     },
     {
+      "id": "haken",
+      "title": "Haken",
+      "text": "Ein Echo am Haken hängt. Darunter bleibt es trocken."
+    },
+    {
       "id": "weichpapier",
       "title": "Weichpapier",
       "text": "Weichpapier trägt einmal. Gehst du herunter, reißt es."
     },
     {
+      "id": "loeschblatt",
+      "title": "Löschblatt",
+      "text": "Ein Echo auf dem Löschblatt bleibt fest. Zurück kommt es nie."
+    },
+    {
       "id": "wolke",
       "title": "Wolke",
       "text": "Es regnet nur unter der Wolke. Sie folgt dir."
+    },
+    {
+      "id": "dunkel",
+      "title": "Dunkelheit",
+      "text": "Das Dunkel wächst. Berühre es nie. Ein Echo hält es auf."
     },
     {
       "id": "pinsel",

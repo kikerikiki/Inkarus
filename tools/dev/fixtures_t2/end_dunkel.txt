@@ -1,0 +1,8 @@
+# name: T2 Ende im Dunkel
+# par: 0
+# ink: 2
+# dark: 2
+# end: dark
+##########
+#..S...d.#
+##########

@@ -126,6 +126,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	Notes.world = 0
+	SoundBank.hush = false
 	if Ink.changed.is_connected(_on_ink_changed):
 		Ink.changed.disconnect(_on_ink_changed)
 	if GameState.changed.is_connected(_update_tremble):
@@ -224,6 +225,8 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 	if theme_res.scroll_wipe:
 		wipe = ScrollWipe.new()
 		(wipe as ScrollWipe).scene = self
+	elif theme_res.rain_wipe:
+		wipe = RainWipe.new()   # Welt 4: Regenvorhang von oben
 	else:
 		wipe = InkWipe.new()
 	wipe.name = "Wipe"
@@ -357,6 +360,8 @@ func _enter_room(index: int) -> void:
 	state = PuzzleRules.initial_state(data)
 	_initial_key = state.key()
 	room.clear_objects()
+	# Lauf T2: Im Abschlussraum der Trauer (`end: dark`) ist es still.
+	SoundBank.hush = data.end_dark
 	Ink.set_budget(data.ink)
 	hud.set_par(data.par)
 	sync_board()
@@ -789,11 +794,23 @@ func wet_ink() -> int:
 			n += 1
 	return mini(n, bound_ink())
 
+## Lauf T2: Tinte, die als Echo auf einem Löschblatt 'v' liegt. Sie steht
+## noch da, kommt aber nie zurück: eigenes Zeichen in der Kopfzeile.
+func blot_ink() -> int:
+	if state == null:
+		return 0
+	var n := 0
+	for group: Dictionary in [state.statues, state.wet]:
+		for cell: Vector2i in group:
+			if data.at(cell) == "v":
+				n += 1
+	return mini(n, Ink.spent - bound_ink())
+
 ## Lauf C, Teil 2: Die Kopfzeile ist die einzige Tintenanzeige im Raum.
 func _show_ink() -> void:
 	if state == null or hud == null:
 		return
-	hud.set_ink(Ink.spent, Ink.budget, bound_ink(), wet_ink())
+	hud.set_ink(Ink.spent, Ink.budget, bound_ink(), wet_ink(), blot_ink())
 
 ## Nur noch Inky selbst übrig: der nächste Wurf löst ihn auf.
 func last_piece() -> bool:
@@ -890,7 +907,17 @@ func support_drop(cell: Vector2i) -> float:
 ## viel, wie Schiff, Koi oder Frosch unter seinem Stapel kleiner sind als ihre
 ## Zelle. Sonst schwebte Fracht über dem Deck.
 func cargo_drop(cell: Vector2i) -> float:
-	if state == null or not data.has_new:
+	if state == null:
+		return 0.0
+	# Lauf T2, 2.1: Ein Echo am Haken hängt 6 px (im 144er-Bild) tiefer, und
+	# mit ihm, was darauf steht.
+	if not rooms.is_empty() and current_room().has_hook:
+		var hook := cell
+		while PuzzleRules.obj_at(state, hook) != "":
+			if data.at(hook) == "J" and (state.statues.has(hook) or state.wet.has(hook)):
+				return RainArt.HOOK_DROP
+			hook += Vector2i.DOWN
+	if not data.has_new:
 		return 0.0
 	# Lauf E: Im Pinselpunkt steht das Echo auf dem Sockelstrich seines Bildes,
 	# auch über Luft; was darauf steht, steht mit ihm höher.

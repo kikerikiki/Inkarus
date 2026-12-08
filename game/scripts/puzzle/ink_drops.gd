@@ -9,6 +9,8 @@ extends RefCounted
 ##   leerer Umriss    steckt in einem Echo, lässt sich zurückholen
 ##   Umriss + blau    steckt in einem NASSEN Echo (Wasserfüllung, zwei
 ##                    Spritzer darüber wie auf der Karte „Nasse Tinte“)
+##   Umriss + Blatt   liegt als Echo auf einem Löschblatt (Welt 4, Lauf T2):
+##                    Es steht noch da, kommt aber nie zurück
 ##   Umriss + Klecks  endgültig verbraucht (gefüllt, verloren, aufgesaugt)
 ##   Helm             das letzte Stück: Inky selbst
 ##
@@ -27,6 +29,7 @@ var _spent := 0
 var _budget := -1
 var _bound := 0
 var _wet := 0                  # davon nass (die ersten _wet der gebundenen)
+var _blotted := 0              # auf dem Löschblatt (nach den gebundenen)
 var _flash := -1               # Platz, an dem der Klecks aufblitzt
 var _flash_t := 0.0
 var _pulse := 0.0
@@ -42,15 +45,18 @@ func attach(ci: CanvasItem) -> void:
 func deadly() -> bool:
 	return _spent >= _budget and _budget >= 0
 
-func set_ink(spent: int, budget: int, bound: int, wet: int = 0) -> void:
+func set_ink(spent: int, budget: int, bound: int, wet: int = 0, blotted: int = 0) -> void:
 	wet = clampi(wet, 0, bound)
-	if spent == _spent and budget == _budget and bound == _bound and wet == _wet:
+	blotted = clampi(blotted, 0, maxi(0, spent - bound))
+	if spent == _spent and budget == _budget and bound == _bound and wet == _wet \
+			and blotted == _blotted:
 		return
 	var threw := budget == _budget and spent == _spent + 1 and spent <= budget
 	_spent = spent
 	_budget = budget
 	_bound = bound
 	_wet = wet
+	_blotted = blotted
 	if threw:
 		_start_flash(budget - spent)
 	_update_pulse()
@@ -111,8 +117,10 @@ func draw(center: Vector2) -> void:
 				_wet_slot(c)
 			_tex(empty, c, 1.0, 1.0)
 			_tex(empty, c, 1.0, 1.0)   # zweimal: das Bild ist sehr blass
-			if i >= have + _bound:
+			if i >= have + _bound + _blotted:
 				_tex(blot, c, 0.75, 0.55)
+			elif i >= have + _bound:
+				_blot_slot(c)
 		if i == _flash:
 			_tex(blot, c, 0.9 + 0.8 * _flash_t, 1.0 - _flash_t)
 		x += STEP * k
@@ -127,6 +135,28 @@ func _wet_slot(c: Vector2) -> void:
 
 func wet() -> int:
 	return _wet
+
+## Tinte auf dem Löschblatt (Lauf T2): im Tropfen ein kleines Blatt mit
+## umgeknickter Ecke und zwei Zeilen, in der Akzentfarbe.
+func _blot_slot(c: Vector2) -> void:
+	var w := 7.6 * k
+	var h := 8.6 * k
+	var fold := 2.8 * k
+	var o := c + Vector2(-w * 0.5, -h * 0.5 + 2.2 * k)
+	var sheet := PackedVector2Array([o, o + Vector2(w - fold, 0), o + Vector2(w, fold),
+		o + Vector2(w, h), o + Vector2(0, h)])
+	_ci.draw_colored_polygon(sheet, Color(UiKit.COLOR_PAPER, 1.0))
+	var ink := PuzzleLevelScene.COLOR_ACCENT
+	sheet.append(o)
+	_ci.draw_polyline(sheet, ink, 1.1 * k, true)
+	_ci.draw_polyline(PackedVector2Array([o + Vector2(w - fold, 0), o + Vector2(w - fold, fold),
+		o + Vector2(w, fold)]), ink, 0.9 * k, true)
+	for row in 2:
+		var y := o.y + h * (0.55 + 0.25 * float(row))
+		_ci.draw_line(Vector2(o.x + 1.6 * k, y), Vector2(o.x + w - 1.6 * k, y), Color(ink, 0.8), 0.8 * k, true)
+
+func blotted() -> int:
+	return _blotted
 
 ## Inky selbst als letztes Stück.
 func _helmet(c: Vector2) -> void:

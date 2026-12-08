@@ -1,11 +1,14 @@
 class_name RainArt
 extends RefCounted
 
-## Welt 4 „Regen“ (Lauf T1, T1.2): alles außer Regen und Wolke (RainLayer).
-## Zähler als Tropfen (`regen_anzeige`) über nassen Echos und über Inky,
-## Weichpapier `u`, Löschblatt `v`, Wolken-Stopper `I` (Platzhalter),
-## Dunkelheit (Platzhalter), das verlaufende Echo (`echo_verlaeuft`) und die
-## Frage der Wurfvorschau, ob das Echo am Ziel im Regen steht.
+## Welt 4 „Regen“ (Lauf T1, T1.2; Grafik aus Lauf T2): alles außer Regen und
+## Wolke (RainLayer). Zähler als Tropfen (`regen_anzeige`) über nassen Echos
+## und über Inky, Weichpapier `u`, Löschblatt `v`, Wolken-Stopper `I`
+## (`wolken_stopper`), Haken `J` (`haken`), Dunkelheit (`dunkel`,
+## `dunkel_rand`, `dunkel_ansage`, `dunkel_frisst`), das verlaufende Echo
+## (`echo_verlaeuft`), die Tode im Regen und im Dunkel (`tod_regen`,
+## `tod_dunkel`), das Schlussbild von `end: dark` und die Frage der
+## Wurfvorschau, ob das Echo am Ziel im Regen steht.
 ##
 ## Reine Darstellung: Was nass ist, was reißt und was die Dunkelheit nimmt,
 ## sagt allein PuzzleRules.
@@ -21,9 +24,21 @@ const INK := Color(0.10, 0.09, 0.08)
 const RAIN_INK := Color(0.36, 0.38, 0.48)
 const DARK := Color(0.045, 0.04, 0.06)
 ## Das Bild `echo_verlaeuft` ist hellgrau wie ein trockenes Echo; was
-## verläuft, ist aber immer nass (dunkel). Abgedunkelt, damit es nicht
-## aufblitzt.
-const WASH_TONE := Color(0.5, 0.5, 0.54)
+## verläuft, ist aber immer nass, also in der Farbe des Skins (Lauf T2). Das
+## Grau des Bildes wird mit ihr eingefärbt; WASH_LIFT hellt sie so weit auf,
+## dass die Zeichnung im Bild auch bei schwarzer Tinte lesbar bleibt.
+const WASH_LIFT := 0.38
+## Das hängende Echo am Haken hängt so viel tiefer (6 px im 144er-Bild).
+const HOOK_DROP := PuzzleGrid.CELL_SIZE * 6.0 / 144.0
+## Nach `tod_dunkel` im Abschlussraum (`end: dark`) steht die Träne so lange
+## allein, bevor der Raum als geschafft gilt.
+const TEAR_HOLD := 0.9
+
+## Farbe des verlaufenden Echos: die Tinte des gewählten Skins.
+static func wash_tone() -> Color:
+	var ink := Skins.color()
+	return Color(lerpf(ink.r, 1.0, WASH_LIFT), lerpf(ink.g, 1.0, WASH_LIFT),
+		lerpf(ink.b, 1.0, WASH_LIFT), 1.0)
 ## Mehr Tropfen passen nicht in ein Schildchen: darüber eine Zahl.
 const MAX_SLOTS := 5
 
@@ -176,12 +191,15 @@ static func draw_preview(ci: CanvasItem, land: Vector2, left: int, total: int) -
 # ---------------------------------------------------------------- Ereignisse
 
 ## Vor dem Abspielen einer Aktion (LevelAnimator._prepare): Ein Echo, das in
-## dieser Aktion verläuft, gehört ab jetzt nicht mehr zum Objekt-Abgleich. Es
-## bleibt stehen, bis sein `washed` gespielt wird (sonst zerflösse es wie ein
-## zurückgeholtes).
+## dieser Aktion verläuft oder von der Dunkelheit gefressen wird, gehört ab
+## jetzt nicht mehr zum Objekt-Abgleich. Es bleibt stehen, bis sein Ereignis
+## gespielt wird (sonst zerflösse es wie ein zurückgeholtes). Zellen, die die
+## Dunkelheit in dieser Aktion nimmt, bleiben hell bis zu ihrem Ereignis.
 static func prepare(room: RoomView, events: Array) -> void:
 	var src: Dictionary = {}     # Zelle jetzt -> Zelle des Nodes
 	var wash: Dictionary = {}    # Zelle des Verlaufens -> Node
+	var eaten: Dictionary = {}   # Zelle des Gefressenen -> Node
+	var growth: Array = []
 	for e: Dictionary in events:
 		match str(e["t"]):
 			"push", "obj_fall":
@@ -191,13 +209,31 @@ static func prepare(room: RoomView, events: Array) -> void:
 				src[e["to"]] = o
 			"washed":
 				var at: Vector2i = e["at"]
-				var key := "e:%s" % src.get(at, at)
-				var n: Node2D = room._obj_nodes.get(key)
+				var n := _take(room, src.get(at, at))
 				if n != null:
-					room._obj_nodes.erase(key)
-					n.set_meta("dissolving", true)
 					wash[at] = n
+			"obj_gone":
+				if bool(e.get("dark", false)):
+					var at: Vector2i = e["at"]
+					var n := _take(room, src.get(at, at))
+					if n != null:
+						eaten[at] = n
+			"dark":
+				growth.append_array(e["cells"])
 	room.set_meta("w4_wash", wash)
+	room.set_meta("w4_eaten", eaten)
+	if room.dark_layer != null:
+		room.dark_layer.hold(growth)
+
+## Den Echo-Node der Zelle aus dem Objekt-Abgleich nehmen (null: dort steht
+## kein Echo, z. B. ein Block).
+static func _take(room: RoomView, cell: Vector2i) -> Node2D:
+	var key := "e:%s" % cell
+	var n: Node2D = room._obj_nodes.get(key)
+	if n != null:
+		room._obj_nodes.erase(key)
+		n.set_meta("dissolving", true)
+	return n
 
 ## Ereignisse der Regeln, die mehr brauchen als den Abgleich mit dem Zustand
 ## (LevelAnimator.play).
@@ -210,38 +246,93 @@ static func event(scene: PuzzleLevelScene, e: Dictionary) -> void:
 		"cloud_held":
 			if room.rain_layer != null:
 				room.rain_layer.cloud_held(int(e["dx"]))
+		"dark":
+			if room.dark_layer != null:
+				room.dark_layer.grow(e["cells"], scene.state)
+		"obj_gone":
+			if bool(e.get("dark", false)):
+				eaten(room, e["at"])
 
 ## Das Echo auf `at` verläuft: Sein Bild ist sofort weg, an der Zelle läuft
-## einmal `echo_verlaeuft` (6 Bilder).
+## einmal `echo_verlaeuft` (6 Bilder) in der Farbe des Skins.
 static func wash(room: RoomView, at: Vector2i) -> void:
 	var held: Dictionary = room.get_meta("w4_wash", {})
 	var facing := 1
+	var sink := 0.0
 	var n: Variant = held.get(at)
 	held.erase(at)
 	if n != null and is_instance_valid(n) and not (n as Node).is_queued_for_deletion():
 		if n is EchoSprite:
 			facing = (n as EchoSprite).facing
+		sink = float((n as Node).get_meta("sink", 0.0))
 		(n as Node).queue_free()
-	var fx := StripSprite.make("echo_verlaeuft", room.grid.cell_center(at))
+	var fx := StripSprite.make("echo_verlaeuft", room.grid.cell_center(at) + Vector2(0, sink))
 	fx.name = "Verlaeuft"
 	fx.scale.x = float(facing)
 	fx.set_meta("dissolving", true)
 	fx.set_meta("washed_at", at)
-	fx.modulate = WASH_TONE
+	fx.modulate = wash_tone()
 	room._objects.add_child(fx)
 	room.set_meta("w4_washed", int(room.get_meta("w4_washed", 0)) + 1)
 	fx.once(PackedInt32Array(range(ObjectArt.frames("echo_verlaeuft"))), fx.queue_free)
 
-## Inky zerfließt im Regen (Tod "rain"): dasselbe Bild an seiner Stelle, in
-## seiner Farbe. Platzhalter.
-static func melt_fx(room: RoomView, field_pos: Vector2, facing: int) -> void:
-	var fx := StripSprite.make("echo_verlaeuft", field_pos)
-	fx.name = "Zerfliesst"
+## Die Dunkelheit frisst das Echo auf `at` (die Zelle bleibt hell): Sie
+## schnappt zu (`dunkel_frisst`), das Echo ist weg, sie zieht sich zurück.
+static func eaten(room: RoomView, at: Vector2i) -> void:
+	var held: Dictionary = room.get_meta("w4_eaten", {})
+	var n: Variant = held.get(at)
+	held.erase(at)
+	var gone := func() -> void:
+		if n != null and is_instance_valid(n) and not (n as Node).is_queued_for_deletion():
+			(n as Node).queue_free()
+	room.set_meta("w4_eaten_count", int(room.get_meta("w4_eaten_count", 0)) + 1)
+	if room.dark_layer == null or ObjectArt.reduced():
+		gone.call()
+		return
+	room.dark_layer.snap_at(at, gone)
+
+## Inky zerfließt im Regen (Tod "rain"): `tod_regen` an seiner Stelle, sein
+## eigenes Bild ist weg. Rückgabe: Dauer in Sekunden.
+static func rain_death(room: RoomView, field_pos: Vector2, facing: int) -> float:
+	var fx := StripSprite.make("tod_regen", field_pos)
+	fx.name = "TodRegen"
 	fx.scale.x = float(facing)
-	fx.modulate = Color(0.25, 0.25, 0.3)
 	fx.set_meta("dissolving", true)
 	room._objects.add_child(fx)
-	fx.once(PackedInt32Array([2, 3, 4, 5]), fx.queue_free)
+	var n := ObjectArt.frames("tod_regen")
+	fx.once(PackedInt32Array(range(n)), func() -> void:
+		var tw := fx.create_tween()
+		tw.tween_property(fx, "modulate:a", 0.0, 0.25)
+		tw.tween_callback(fx.queue_free))
+	return float(n) / ObjectArt.fps("tod_regen")
+
+## Das Dunkel schließt sich um Inky (Tod "dark" und Schlussbild `end: dark`):
+## `tod_dunkel` auf seiner Zelle, über der Dunkelheit; die Zelle selbst bleibt
+## darunter so lange hell. Das letzte Bild (dunkel, nur die Träne) bleibt
+## stehen, bis der Raum neu beginnt. Rückgabe: Dauer in Sekunden.
+static func dark_death(room: RoomView, cell: Vector2i, facing: int) -> float:
+	# Stand die Zelle schon dunkel da (Inky ist hineingegangen), beginnt das
+	# Bild dort, wo das Dunkel ihn schon umschließt (Bild 3).
+	var first := 2 if room.dark_layer != null and room.dark_layer.shown(cell) else 0
+	var old := room._objects.get_node_or_null("TodDunkel")
+	if old != null:
+		old.name = "TodDunkelAlt"
+		old.queue_free()
+	var fx := StripSprite.make("tod_dunkel", room.grid.cell_center(cell))
+	fx.name = "TodDunkel"
+	fx.scale.x = float(facing)
+	fx.z_index = 6   # über der Dunkelheit (5)
+	fx.set_meta("dissolving", true)
+	fx.set_meta("cell", cell)
+	room._objects.add_child(fx)
+	if room.dark_layer != null:
+		room.dark_layer.cover(cell, fx)
+	var n := ObjectArt.frames("tod_dunkel")
+	if ObjectArt.reduced():
+		fx.still(n - 1)
+		return 0.25
+	fx.once(PackedInt32Array(range(first, n)))
+	return float(n - first) / ObjectArt.fps("tod_dunkel")
 
 # ---------------------------------------------------------------- Zellen
 
@@ -258,7 +349,29 @@ class SoftCell:
 	var tears := 0
 
 	func _built() -> void:
-		art = _strip("weichpapier")
+		art = Outlined.new()
+		art.strip = "weichpapier"
+		art.position = Vector2(PaperArt.CS, PaperArt.CS) * 0.5
+		art.parts = [[Rect2(-PaperArt.CS * 0.5, -PaperArt.CS * 0.5, PaperArt.CS, PaperArt.CS), ObjectArt.FULL]]
+		art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		add_child(art)
+
+	## Der Streifen mit dunklem Rand (Lauf T2): Das Bild liegt achtmal um
+	## RIM px versetzt in dunkler Tinte unter sich selbst. So folgt der Rand
+	## jeder Form, auch der gerissenen, und das blasse Papier hebt sich vom
+	## hellen Raumpapier ab.
+	class Outlined:
+		extends StripSprite
+		const RIM := 1.3
+		const RIM_INK := Color(0.16, 0.16, 0.22, 0.9)
+
+		func _draw() -> void:
+			for p: Array in parts:
+				for i in 8:
+					var r: Rect2 = p[0]
+					r.position += Vector2.from_angle(TAU * float(i) / 8.0) * RIM
+					ObjectArt.draw(self, strip, frame, r, p[1], RIM_INK)
+			super()
 
 	func look() -> int:
 		return _look
@@ -309,85 +422,243 @@ class BlotCell:
 		elif now != _bound:
 			_bound = now
 			if now:
+				RoomView.cue_from(self, "blot")
 				art.once(PackedInt32Array([1, 2]))
 			else:
 				art.still(0)
 		_known = true
 
-## Wolken-Stopper 'I': Platzhalter. Ein blasser gestrichelter Pfosten mit
-## zwei Querstrichen; die Wolke bedeckt diese Zelle nie.
+## Wolken-Stopper 'I' (Lauf T2, Bild `wolken_stopper`): eine Reißzwecke im
+## oberen Rand der Zelle; die Wolke bedeckt diese Zelle nie.
 class StopperCell:
 	extends PaperArt.Cell
 
-	func _draw() -> void:
-		var cs := PaperArt.CS
-		var col := Color(ink, 0.38)
-		var x := cs * 0.5
-		draw_dashed_line(Vector2(x, cs * 0.12), Vector2(x, cs * 0.88), col, 2.5, 7.0, true)
-		draw_line(Vector2(x - 9.0, cs * 0.12), Vector2(x + 9.0, cs * 0.12), col, 2.5, true)
-		draw_line(Vector2(x - 9.0, cs * 0.88), Vector2(x + 9.0, cs * 0.88), col, 2.5, true)
+	func _built() -> void:
+		art = _strip("wolken_stopper")
+
+## Haken 'J' (Lauf T2, 2.1; Streifen `haken`): Bild 1 leer, Bild 2 belastet
+## (ein Echo hängt in der Zelle; es ist HOOK_DROP tiefer gezeichnet, siehe
+## PuzzleLevelScene.cargo_drop). Der Haken selbst ist nicht fest.
+class HookCell:
+	extends PaperArt.Cell
+	var _loaded := false
+
+	func _built() -> void:
+		art = _strip("haken")
+
+	func loaded() -> bool:
+		return _loaded
+
+	func refresh(s: PuzzleState, _snap: bool = false) -> void:
+		_loaded = s.statues.has(cell) or s.wet.has(cell)
+		art.still(1 if _loaded else 0)
 
 # ---------------------------------------------------------------- Dunkelheit
 
-## Dunkelheit (Platzhalter): Dunkle Zellen sind tintenschwarz mit weichem
-## Rand. Zellen, die ein Schritt nimmt, blenden ein. In der Aktion vor dem
-## nächsten Schritt (PuzzleRules.dark_steps_left == 1) pulsiert ein dunkler
-## Schleier in den Zellen, nach denen sie greift; bei „Bewegung reduzieren“
-## steht er still.
+## Dunkelheit (Lauf T2, Grafik `dunkel*`). Dunkle Zellen tragen die Kachel
+## `dunkel`. In jeder Zelle daneben, die keine Wand ist, liegt `dunkel_rand`
+## (Schleife), die dunkle Kante zur Dunkelheit gedreht. In der Aktion vor dem
+## nächsten Schritt (PuzzleRules.dark_steps_left == 1) liegt `dunkel_ansage`
+## (Schleife) auf jeder Zelle, nach der sie greift, auch auf der mit einem
+## Echo. Nimmt sie eine Zelle, läuft dort einmal `dunkel_frisst`; frisst sie
+## ein Echo, schnappt dasselbe Bild zu und zieht sich wieder zurück. Bei
+## „Bewegung reduzieren“ steht alles auf Bild 1 und Neues ist sofort da.
+##
+## Rand und Ansage liegen unter Echos und Inky (dieser Node), die Kachel und
+## das Fressen über allem (Kind `Fill`, z 5).
 class DarkLayer:
 	extends Node2D
-	const FADE := 0.3
-	const EDGE := [[3.0, 0.42], [6.0, 0.24], [9.0, 0.12]]
-	const WARN_LOW := 0.14
-	const WARN_HIGH := 0.38
-	const PULSE := 1.1   # s je Puls
+	## Seite, auf der das Dunkel liegt -> Drehung von `dunkel_rand` (im Bild
+	## liegt die dunkle Kante links): links 0, oben 90°, rechts 180°, unten 270°.
+	const SIDES := [Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN]
+	## Bilder beim Fressen eines Echos: zu, dann wieder auf.
+	const SNAP_SEQ := [0, 1, 2, 3, 4, 4, 3, 2, 1, 0]
+	const SNAP_SPEED := 1.6
+	## Bei diesem Bild von SNAP_SEQ ist das Echo weg.
+	const SNAP_GONE := 4
 
 	var room: RoomView
-	## Zelle -> Deckkraft 0..1
-	var _alpha: Dictionary = {}
+	var fill: Fill
+	## Dunkle Zellen laut Zustand.
+	var _dark: Dictionary = {}
+	## Davon noch hell: Ihr Schritt (`dark`) ist in dieser Aktion noch nicht
+	## gespielt.
+	var _held: Dictionary = {}
+	## Zelle, über der `tod_dunkel` liegt (ihre Kachel ist so lange weg).
+	var _covered := Vector2i(-1, -1)
+	var _cover_fx: Node
+	## Zelle -> Fortschritt in Bildern von `dunkel_frisst` (läuft gerade).
+	var _eat: Dictionary = {}
+	## Zelle -> [Fortschritt, Callable „Echo weg“, schon gerufen]
+	var _snaps: Dictionary = {}
+	## [Zelle, Seite 0..3] für `dunkel_rand`.
+	var _edges: Array = []
 	var _next: Array[Vector2i] = []
 	var _warn := false
-	var _t := 0.0
+	var _clock := 0.0
+	var _edge_frame := 0
+	var _warn_frame := 0
+	## Wie oft `dunkel_frisst` gestartet ist (Tests).
+	var eats := 0
+	var snaps := 0
 
 	func setup(p_room: RoomView) -> void:
 		room = p_room
 		name = "Dark"
-		z_index = 5
-		set_process(false)
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		fill = Fill.new()
+		fill.name = "Fill"
+		fill.layer = self
+		fill.z_index = 5
+		fill.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		add_child(fill)
 		refresh(PuzzleRules.initial_state(room.data), true)
 
+	# ------------------------------------------------------------ Zustand
+
 	func refresh(s: PuzzleState, snap: bool) -> void:
-		var d := room.data
 		var instant := snap or ObjectArt.reduced()
-		for cell: Vector2i in _alpha.keys():
+		if snap:
+			_held.clear()
+			_eat.clear()
+			_finish_snaps()
+		for cell: Vector2i in _dark.keys():
 			if not s.dark.has(cell):
-				_alpha.erase(cell)
+				_dark.erase(cell)
+				_eat.erase(cell)
+		for cell: Vector2i in _held.keys():
+			if not s.dark.has(cell):
+				_held.erase(cell)
 		for cell: Vector2i in s.dark:
-			if not _alpha.has(cell):
-				_alpha[cell] = 1.0 if instant else 0.0
-			elif instant:
-				_alpha[cell] = 1.0
+			if not _dark.has(cell):
+				_dark[cell] = true
+				if not instant and not _held.has(cell):
+					_start_eat(cell)
+		# `tod_dunkel` bleibt nur, solange Inky tot oder der Raum geschafft ist.
+		if _covered.x >= 0 and (snap or not (s.dead or s.won)):
+			_uncover()
+		# Solange ein Schritt noch aussteht, bleibt die Ansage, wie sie war.
+		if _held.is_empty():
+			_read_warning(s)
+		_rebuild_edges()
+		set_process(true)
+		_redraw()
+
+	func _read_warning(s: PuzzleState) -> void:
+		var d := room.data
 		_warn = PuzzleRules.dark_steps_left(d, s) == 1 and not s.dead and not s.won
 		_next.clear()
-		if _warn:
-			var seen: Dictionary = {}
-			for c: Vector2i in s.dark:
-				for n: Vector2i in [c + Vector2i.RIGHT, c + Vector2i.LEFT, c + Vector2i.DOWN, c + Vector2i.UP]:
-					if d.in_bounds(n) and not s.dark.has(n) and not seen.has(n) \
-							and d.at(n) != "#" and d.at(n) != "h":
-						seen[n] = true
-						_next.append(n)
-		set_process(true)
-		queue_redraw()
+		if not _warn:
+			return
+		# die Wachstumsregel aus PuzzleRules._dark_step: jede Zelle neben einer
+		# dunklen, die keine Wand ('#', 'h') ist
+		var seen: Dictionary = {}
+		for c: Vector2i in s.dark:
+			for n: Vector2i in [c + Vector2i.RIGHT, c + Vector2i.LEFT, c + Vector2i.DOWN, c + Vector2i.UP]:
+				if d.in_bounds(n) and not s.dark.has(n) and not seen.has(n) \
+						and d.at(n) != "#" and d.at(n) != "h":
+					seen[n] = true
+					_next.append(n)
 
-	## Tests.
+	## Rand: jede Zelle neben einer sichtbar dunklen, die nicht selbst dunkel
+	## und keine Wand ist, je Seite einmal.
+	func _rebuild_edges() -> void:
+		var d := room.data
+		_edges.clear()
+		for c: Vector2i in _dark:
+			if not shown(c):
+				continue
+			for i in SIDES.size():
+				# das Dunkel `c` liegt auf der Seite SIDES[i] der Zelle `n`
+				var n: Vector2i = c - SIDES[i]
+				if d.in_bounds(n) and d.at(n) != "#" and not (_dark.has(n) and shown(n)):
+					_edges.append([n, i])
+
+	## Vor einer Aktion (RainArt.prepare): Diese Zellen nimmt die Dunkelheit
+	## erst mit ihrem Ereignis `dark`. Was von der vorigen Aktion noch hell
+	## gehalten war, ist jetzt dunkel.
+	func hold(cells: Array) -> void:
+		_held.clear()
+		for c: Vector2i in cells:
+			_held[c] = true
+
+	## Ereignis `dark`: Die Zellen werden dunkel (`dunkel_frisst`). Die Zelle,
+	## in der Inky dabei steht, bleibt hell, bis `tod_dunkel` sie schließt.
+	func grow(cells: Array, s: PuzzleState) -> void:
+		for c: Vector2i in cells:
+			_held.erase(c)
+			_dark[c] = true
+			if s != null and c == s.player and (s.dead or s.won):
+				_covered = c
+			elif not ObjectArt.reduced():
+				_start_eat(c)
+		if _held.is_empty() and s != null:
+			_read_warning(s)
+		_rebuild_edges()
+		set_process(true)
+		_redraw()
+
+	func _start_eat(cell: Vector2i) -> void:
+		_eat[cell] = 0.0
+		eats += 1
+
+	## Sie schnappt nach dem Echo auf `cell` und zieht sich zurück; `gone`
+	## wird gerufen, wenn sie ganz zu ist.
+	func snap_at(cell: Vector2i, gone: Callable) -> void:
+		_snaps[cell] = [0.0, gone, false]
+		snaps += 1
+		set_process(true)
+		_redraw()
+
+	func _finish_snaps() -> void:
+		for cell: Vector2i in _snaps:
+			var sn: Array = _snaps[cell]
+			if not bool(sn[2]) and (sn[1] as Callable).is_valid():
+				(sn[1] as Callable).call()
+		_snaps.clear()
+
+	## `tod_dunkel` liegt über `cell`: Ihre Kachel ist weg, solange `fx` lebt.
+	func cover(cell: Vector2i, fx: Node) -> void:
+		_covered = cell
+		_cover_fx = fx
+		_eat.erase(cell)
+		_rebuild_edges()
+		_redraw()
+
+	func _uncover() -> void:
+		_covered = Vector2i(-1, -1)
+		if _cover_fx != null and is_instance_valid(_cover_fx) and not _cover_fx.is_queued_for_deletion():
+			_cover_fx.queue_free()
+		_cover_fx = null
+
+	func _redraw() -> void:
+		queue_redraw()
+		fill.queue_redraw()
+
+	# ------------------------------------------------------------ Abfragen (Tests)
+
 	func dark_cells() -> Array:
-		var out := _alpha.keys()
+		var out := _dark.keys()
 		out.sort()
 		return out
 
+	## Trägt die Zelle gerade ihre Kachel (oder das Bild, das sie schließt)?
+	func shown(cell: Vector2i) -> bool:
+		return _dark.has(cell) and not _held.has(cell) and cell != _covered
+
+	## 0 = hell, 1 = ganz dunkel, dazwischen läuft `dunkel_frisst`.
 	func alpha_of(cell: Vector2i) -> float:
-		return float(_alpha.get(cell, 0.0))
+		if not shown(cell):
+			return 0.0
+		if _eat.has(cell):
+			return clampf((float(_eat[cell]) + 0.5) / float(ObjectArt.frames("dunkel_frisst")), 0.05, 0.95)
+		return 1.0
+
+	func eating(cell: Vector2i) -> bool:
+		return _eat.has(cell)
+
+	func covered_cell() -> Vector2i:
+		return _covered
 
 	func warns() -> bool:
 		return _warn
@@ -397,38 +668,116 @@ class DarkLayer:
 		out.sort()
 		return out
 
-	func warn_alpha() -> float:
-		if not _warn:
-			return 0.0
-		if ObjectArt.reduced():
-			return (WARN_LOW + WARN_HIGH) * 0.5
-		return lerpf(WARN_LOW, WARN_HIGH, 0.5 - 0.5 * cos(_t * TAU / PULSE))
+	## Bild von `dunkel_ansage` gerade (-1: keine Ansage).
+	func warn_frame() -> int:
+		return _warn_frame if _warn else -1
+
+	func edge_frame() -> int:
+		return _edge_frame
+
+	## Seiten (0 links, 1 oben, 2 rechts, 3 unten), auf denen `cell` einen
+	## dunklen Rand trägt.
+	func edge_sides(cell: Vector2i) -> Array:
+		var out: Array = []
+		for e: Array in _edges:
+			if e[0] == cell:
+				out.append(int(e[1]))
+		out.sort()
+		return out
+
+	func edge_cells() -> Array:
+		var seen: Dictionary = {}
+		for e: Array in _edges:
+			seen[e[0]] = true
+		var out := seen.keys()
+		out.sort()
+		return out
+
+	static func edge_angle(side: int) -> float:
+		return float(side) * PI * 0.5
+
+	# ------------------------------------------------------------ Bild
 
 	func _process(delta: float) -> void:
 		var busy := false
-		for cell: Vector2i in _alpha:
-			if float(_alpha[cell]) < 1.0:
-				_alpha[cell] = minf(1.0, float(_alpha[cell]) + delta / FADE)
+		var dirty := false
+		var per := ObjectArt.fps("dunkel_frisst")
+		var last := float(ObjectArt.frames("dunkel_frisst"))
+		for cell: Vector2i in _eat.keys():
+			var before := int(float(_eat[cell]))
+			_eat[cell] = float(_eat[cell]) + delta * per
+			if float(_eat[cell]) >= last:
+				_eat.erase(cell)
+				dirty = true
+			else:
 				busy = true
-		if _warn and not ObjectArt.reduced():
-			_t += delta
+				dirty = dirty or int(float(_eat[cell])) != before
+		for cell: Vector2i in _snaps.keys():
+			var sn: Array = _snaps[cell]
+			var before := int(float(sn[0]))
+			sn[0] = float(sn[0]) + delta * per * SNAP_SPEED
+			if not bool(sn[2]) and float(sn[0]) >= float(SNAP_GONE):
+				sn[2] = true
+				if (sn[1] as Callable).is_valid():
+					(sn[1] as Callable).call()
+			if float(sn[0]) >= float(SNAP_SEQ.size()):
+				_snaps.erase(cell)
+				dirty = true
+			else:
+				busy = true
+				dirty = dirty or int(float(sn[0])) != before
+		if dirty:
+			fill.queue_redraw()
+		var loops := not _edges.is_empty() or _warn
+		if loops and not ObjectArt.reduced():
 			busy = true
-		if busy:
+			_clock += delta
+			var ef := int(_clock * ObjectArt.fps("dunkel_rand")) % ObjectArt.frames("dunkel_rand")
+			var wf := int(_clock * ObjectArt.fps("dunkel_ansage")) % ObjectArt.frames("dunkel_ansage")
+			if ef != _edge_frame or wf != _warn_frame:
+				_edge_frame = ef
+				_warn_frame = wf
+				queue_redraw()
+		elif _edge_frame != 0 or _warn_frame != 0:
+			_edge_frame = 0
+			_warn_frame = 0
 			queue_redraw()
-		else:
+		if not busy:
 			set_process(false)
 
 	func _draw() -> void:
 		var g := room.grid
-		for cell: Vector2i in _next:
-			var r := g.cell_rect(cell)
-			var a := warn_alpha()
-			draw_rect(r.grow(-3.0), Color(RainArt.DARK, a))
-			draw_rect(r.grow(-11.0), Color(RainArt.DARK, a * 0.6))
-		for cell: Vector2i in _alpha:
-			var a := float(_alpha[cell])
-			var r := g.cell_rect(cell)
-			for e: Array in EDGE:
-				draw_rect(r.grow(float(e[0])), Color(RainArt.DARK, float(e[1]) * a))
-		for cell: Vector2i in _alpha:
-			draw_rect(g.cell_rect(cell), Color(RainArt.DARK, float(_alpha[cell])))
+		var cs := PuzzleGrid.CELL_SIZE
+		var box := Rect2(-cs * 0.5, -cs * 0.5, cs, cs)
+		var n := ObjectArt.frames("dunkel_rand")
+		for e: Array in _edges:
+			var cell: Vector2i = e[0]
+			draw_set_transform(g.cell_center(cell), edge_angle(int(e[1])))
+			# je Zelle und Seite um ein Bild versetzt: Die Ränder wabern nicht im Takt
+			ObjectArt.draw(self, "dunkel_rand",
+				posmod(_edge_frame + cell.x * 3 + cell.y + int(e[1]), n) if not ObjectArt.reduced() else 0, box)
+		draw_set_transform(Vector2.ZERO)
+		if _warn:
+			for cell: Vector2i in _next:
+				ObjectArt.draw(self, "dunkel_ansage", _warn_frame, g.cell_rect(cell))
+
+	## Die Kacheln und das Fressen, über Echos, Inky und Regen.
+	class Fill:
+		extends Node2D
+		var layer: DarkLayer
+
+		func _draw() -> void:
+			var g := layer.room.grid
+			var last := ObjectArt.frames("dunkel_frisst") - 1
+			for cell: Vector2i in layer._dark:
+				if not layer.shown(cell):
+					continue
+				if layer._eat.has(cell):
+					ObjectArt.draw(self, "dunkel_frisst", mini(int(float(layer._eat[cell])), last),
+						g.cell_rect(cell))
+				else:
+					ObjectArt.draw(self, "dunkel", 0, g.cell_rect(cell))
+			for cell: Vector2i in layer._snaps:
+				var seq: Array = layer.SNAP_SEQ
+				var i := mini(int(float((layer._snaps[cell] as Array)[0])), seq.size() - 1)
+				ObjectArt.draw(self, "dunkel_frisst", int(seq[i]), g.cell_rect(cell))

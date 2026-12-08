@@ -1,15 +1,18 @@
 class_name Story
 extends RefCounted
 
-## Die Geschichte (Runde 5): Fetzen der herausgerissenen Seite und die fünf
-## Bildfolgen. Welt 4 (Regen, T1.0) hat noch keine Texte und keine Folge: Sie
-## hat im Reiter keine Seite, nach ihrem Abschlusslevel spielt nichts. Alle Texte liegen in `res://data/story.json`, nicht im Code.
+## Die Geschichte (Runde 5): Fetzen der herausgerissenen Seite und die
+## Bildfolgen. Welt 4 (Regen) hat seit Lauf T2 ihre Plätze, aber noch keinen
+## Inhalt: sechs leere Fetzen (Level 1, 3, 5, 7, 9, 12; in den anderen Leveln
+## liegt keiner, `order` nennt dort 0) und die leere Folge `welt4`. Ein leerer
+## Platz zählt nicht und zeigt nichts: Die Welt hat im Reiter keine Seite,
+## nach ihrem Abschlusslevel spielt nichts, bis Texte und Bilder da sind. Alle Texte liegen in `res://data/story.json`, nicht im Code.
 ## Ein Fetzen gehört zu genau einem Level: Er ist gefunden, sobald der dritte
 ## Stern (Tropfen) des Levels verdient ist. Gesehene Bildfolgen merkt sich
 ## GameState unter den Notizen (Schlüssel `seq:<name>`).
 
 const PATH := "res://data/story.json"
-const SEQUENCES := ["intro", "welt1", "welt2", "welt3", "finale"]
+const SEQUENCES := ["intro", "welt1", "welt2", "welt3", "welt4", "finale"]
 const SEQUENCE_TITLES := {
 	"intro": "Der Klecks", "welt1": "Über den Rand",
 	"welt2": "Der Erste", "welt3": "Der Kranich", "finale": "Die letzte Seite",

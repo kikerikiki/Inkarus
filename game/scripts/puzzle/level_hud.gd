@@ -231,9 +231,9 @@ func clear_message() -> void:
 
 ## Die einzige Tintenanzeige im Raum (seit Lauf C): frei, in Echos (davon
 ## nass), verbraucht, Inky selbst.
-func set_ink(spent: int, budget: int, bound: int, wet: int = 0) -> void:
+func set_ink(spent: int, budget: int, bound: int, wet: int = 0, blotted: int = 0) -> void:
 	if ink_row != null:
-		ink_row.set_ink(spent, budget, bound, wet)
+		ink_row.set_ink(spent, budget, bound, wet, blotted)
 		head_paper.budget = budget
 		head_paper.queue_redraw()
 
@@ -687,7 +687,7 @@ class InkRow:
 	func _ready() -> void:
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		drops.attach(self)
-	func set_ink(spent: int, budget: int, bound: int, wet: int = 0) -> void:
-		drops.set_ink(spent, budget, bound, wet)
+	func set_ink(spent: int, budget: int, bound: int, wet: int = 0, blotted: int = 0) -> void:
+		drops.set_ink(spent, budget, bound, wet, blotted)
 	func _draw() -> void:
 		drops.draw(size * 0.5)

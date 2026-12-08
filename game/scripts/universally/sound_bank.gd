@@ -70,6 +70,11 @@ const SLOTS := {
 	"koi": "Etwas landet auf dem Koi oder wird abgestreift",
 	"bamboo": "Bambus wächst um eine Zelle, höchstens einmal je Aktion",
 	"dissolve": "Block oder Brocken löst sich im Wasser auf",
+	# Welt 4 „Regen“ (Lauf T2). Noch ohne Datei, also stumm.
+	"wash_out": "Welt 4: Ein Echo verläuft im Regen (Zähler abgelaufen)",
+	"soft_tear": "Welt 4: Weichpapier reißt",
+	"blot": "Welt 4: Das Löschblatt saugt ein Echo fest",
+	"dark_step": "Welt 4: Die Dunkelheit nimmt Zellen (ihr Schritt)",
 }
 
 ## Regel-Ereignis -> Slot. Alles andere bleibt stumm. `obj_gone` eines Blocks
@@ -80,6 +85,7 @@ const EVENT_SLOTS := {
 	"push": "push", "obj_gone": "echo_lost", "eaten": "echo_lost",
 	"echo_lost": "echo_lost", "dried": "dried", "death": "death", "drop": "drop",
 	"bamboo_grow": "bamboo",
+	"washed": "wash_out", "soft_tear": "soft_tear", "dark": "dark_step",
 }
 
 ## Vorrang-Stufen (höher gewinnt). Slots ohne Eintrag haben keine Stufe.
@@ -88,6 +94,7 @@ const TIER := {
 	"plate": 1, "door": 1, "press": 1, "frog": 1, "frog_bonk": 1,
 	"scissors": 1, "fold": 1, "ship": 1, "paper_rip": 1, "brush": 1,
 	"koi": 1, "bamboo": 1, "dissolve": 1, "push": 1, "fill": 1, "dried": 1,
+	"wash_out": 1, "soft_tear": 1, "blot": 1, "dark_step": 1,
 	"step": 0, "step_up": 0, "land": 0,
 }
 
@@ -129,6 +136,14 @@ var _once_done: Dictionary = {}
 ## Protokoll für Tests: jedes gespielte {"slot", "db", "pitch", "path"}.
 var log_enabled := false
 var played: Array[Dictionary] = []
+
+## Stille (Lauf T2): Im Abschlussraum der Trauer (`end: dark`) klingt nichts,
+## auch kein Schritt und kein Knopf. Die Level-Szene setzt und löscht es.
+## Haptik bleibt. `hushed`: was deshalb nicht gespielt wurde (Tests).
+var hush := false
+var hushed: Array[String] = []
+## Jeder angeforderte Slot, auch die ohne Datei (Tests; nur mit log_enabled).
+var asked: Array[String] = []
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -251,6 +266,12 @@ func play(slot: String) -> void:
 		_action_dead = false   # der Raum steht wieder, Mechaniken dürfen klingen
 	if HAPTICS.has(slot) and bool(GameState.setting("haptics")):
 		Input.vibrate_handheld(int(HAPTICS[slot]))
+	if log_enabled:
+		asked.append(slot)
+	if hush:
+		if log_enabled:
+			hushed.append(slot)
+		return
 	var stream := stream_for(slot)
 	var volume := float(GameState.setting("volume"))
 	if stream == null or volume <= 0.001:

@@ -47,6 +47,10 @@ static var _head_cache: Dictionary = {}
 
 var fig: AnimatedSprite2D
 var drops: Drops
+## Welt 4 (Lauf T2): Auflage `echo_nass` (Glanz und Tropfen, Schleife) über
+## jedem nassen Echo in einem Regenraum. Sie folgt nicht dem Skin: Sie sagt
+## „das ist ein nasses Echo, nicht Inky“.
+var gloss: StripSprite
 ## Sollzustand laut Regeln.
 var wet := false
 var facing := 1
@@ -154,6 +158,12 @@ func _build() -> void:
 	drops.visible = false
 	_place_mark(drops)
 	add_child(drops)
+	gloss = StripSprite.make("echo_nass")
+	gloss.name = "Nass"
+	gloss.scale.x = float(facing)
+	gloss.visible = false
+	gloss.loop(0)
+	add_child(gloss)
 	fig.animation_finished.connect(_on_finished)
 	fig.frame_changed.connect(_apply_tint)
 	_stand(false)
@@ -163,9 +173,20 @@ func set_facing(dir: int) -> void:
 		return
 	facing = dir
 	fig.scale.x = absf(fig.scale.x) * float(dir)
+	gloss.scale.x = float(dir)
 	_place_mark(drops)
 
 # ---------------------------------------------------------------- Zustände
+
+## `rain` des Raums (0 = kein Regenraum): Zähler als Regentropfen und die
+## Auflage `echo_nass`.
+func set_rain(n: int) -> void:
+	drops.rain = n
+	_sync_gloss()
+
+## Die Auflage liegt nur auf dem stehenden nassen Echo eines Regenraums.
+func _sync_gloss() -> void:
+	gloss.visible = phase == "wet" and drops.rain > 0
 
 ## Steht ohne Animation im Zustand (Aufbau, Undo, Neustart).
 func settle(p_wet: bool) -> void:
@@ -179,6 +200,7 @@ func spawn(p_wet: bool, p_boost: float = 1.0) -> void:
 	boost = p_boost
 	phase = "spawn"
 	drops.visible = false
+	_sync_gloss()
 	fig.play(A_SPAWN)
 	fig.set_frame_and_progress(0, 0.0)
 	_run()
@@ -211,6 +233,7 @@ func dissolve(p_boost: float = 1.0) -> void:
 	phase = "dissolve"
 	boost = p_boost
 	drops.visible = false
+	_sync_gloss()
 	fig.play(A_DISSOLVE)
 	fig.set_frame_and_progress(0 if was_dry else DISSOLVE_WET_START, 0.0)
 	_run()
@@ -238,12 +261,14 @@ func _stand(p_wet: bool) -> void:
 	fig.animation = A_WET if p_wet else A_DRY
 	fig.frame = 0
 	drops.visible = p_wet
+	_sync_gloss()
 	_apply_tint()
 	set_process(false)
 
 func _dry_out() -> void:
 	phase = "drying"
 	drops.visible = false
+	_sync_gloss()
 	_flash_dry()
 	fig.play(A_DRYING)
 	fig.set_frame_and_progress(0, 0.0)
