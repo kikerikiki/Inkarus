@@ -52,32 +52,32 @@
 #####.####
 #####.####
 ##########
--- Nur ein fallender Brocken zerschlägt die rissige Wand: Stoß ihn in den Schacht, dann ist der Weg nach unten frei.
-! irrweg: Der Spieler sucht einen Weg nach unten und steht vor der rissigen Wand. Er wirft ein Echo darauf, doch es zerschlägt sie nicht.
-! gedanke: Die rissige Wand hält dich und dein Echo. Nur ein Brocken, der auf sie fällt, bricht sie. Stoß ihn in den Schacht, spring hinterher und bau dir mit dem Echo die Brücke zum Ausgang.
-! strafe: Keine Gefahr.
+-- Nur ein fallender Brocken zerschlägt die rissige Wand, und er bleibt in der Lücke liegen: Stoß ihn ein zweites Mal, dann ist der Weg nach unten frei.
+! irrweg: Der Spieler springt dem Brocken in den Schacht hinterher. Der Brocken steckt in der zerschlagenen Wand, Inky landet auf ihm und kommt aus dem engen Schacht nicht mehr heraus.
+! gedanke: Die rissige Wand hält dich und dein Echo. Nur ein Brocken, der auf sie fällt, bricht sie, und er bleibt in der Lücke liegen, auch über dem Loch. Geh außen herum hinunter, stell dein Echo als Stufe in die Grube und stoß den Brocken aus der Lücke: Dann fällst du durch sie zum Ausgang.
+! strafe: Keine Gefahr, aber drei Sackgassen: Wer dem Brocken in den Schacht folgt, sitzt auf ihm fest. Wer zuerst links hinuntergeht, kommt nicht mehr hinauf zum Brocken. Wer ohne Stufe in die Grube tritt, kommt aus ihr nicht mehr heraus.
 ! art: umdeutung
 @ par 1 ink 1 note risswand
-##########
-#.SO.....#
-####.#####
-####%#####
-#E...#####
-###..#####
-###.######
-##########
--- Im Wasser versinkt der Brocken: Füll die Pfütze über ihn hinweg, dann rollt er bis auf die Platte und zerschlägt im Fall die rissige Wand darüber.
-! irrweg: Der Spieler stößt den Brocken sofort an, wie eben gelernt, und er versinkt in der Pfütze vor der Platte.
-! gedanke: Wirf über den Brocken hinweg in die Pfütze. Dann rollt er über sie, fällt auf die rissige Wand, zerschlägt sie und landet auf der Platte darunter; das zweite Echo bleibt für die Stufe hinter der Tür.
-! strafe: Der Brocken ist weg, und kein Echo zerschlägt die rissige Wand über der Platte: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
+#########
+#.SO.####
+#.##.####
+#...%.###
+##.#.####
+##.#.####
+####.E###
+#########
+-- Im Wasser versinkt der Brocken: Füll die Pfütze über ihn hinweg, dann rollt er durch die rissige Wand und bleibt in der Mulde dahinter liegen.
+! irrweg: Der Spieler stößt den Brocken sofort an, wie eben gelernt, und er versinkt in der Pfütze vor der rissigen Wand.
+! gedanke: Den Weg öffnet nur der Brocken, und er muss heil über die Pfütze kommen. Wirf über ihn hinweg in die Pfütze, dann stoß ihn: Er rollt über sie, zerschlägt die rissige Wand, rollt durch die Lücke weiter und fällt in die Mulde dahinter. Über seinen Rücken gehst du zum Schacht. Das zweite Echo bleibt für die Stufe unten.
+! strafe: Der Brocken ist weg, und kein Echo zerschlägt die rissige Wand: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
 ! art: reihenfolge
 @ par 2 ink 2 trap m3,2
 ##########
 #...*.####
-#.SO..####
-####~.####
-#####%.D.#
-#####P##.#
+#.SO.%...#
+####~#.#.#
+########.#
+########.#
 ######E..#
 #######..#
 #######..#
@@ -226,15 +226,15 @@ E.DS....##
 ###.#####
 #########
 -- Die Glut frisst sich zum Ausgang, und dein Weg dorthin führt unten herum. Lösch sie, bevor du springst.
-! irrweg: Der Spieler springt gleich in den Spalt und läuft unten zur Leiter. Von unten erreicht er die Glut nicht mehr, und als er oben ankommt, ist der Boden unter dem Ausgang verbrannt.
-! gedanke: Erst löschen, dann gehen. Von hier oben erreicht dein Echo die Glut, von unten nicht mehr. Danach hast du alle Zeit für den Umweg.
-! strafe: Ohne Boden kommst du nicht in den Ausgang: Sackgasse.
+! irrweg: Der Spieler springt gleich in den Spalt und läuft unten zur Leiter. Von unten erreicht er die Glut nicht mehr, und als er oben über dem Ausgang ankommt, ist der Boden darunter verbrannt.
+! gedanke: Erst löschen, dann gehen. Von hier oben erreicht dein Echo die Glut, von unten nicht mehr. Danach hast du alle Zeit für den Umweg über die Leiter, von oben lässt du dich in den Ausgang fallen.
+! strafe: Ohne Boden fällt Inky durch den Ausgang hindurch: Sackgasse.
 ! tipp: Brennt der Boden unter dem Ausgang weg, kommst du nicht mehr hinein.
 ! art: reihenfolge
 @ par 1 ink 1 trap m3,2
 ##########
-##########
-#.S...E.H#
+######..H#
+#.S...E#H#
 ###.g###H#
 ###.....H#
 ##########
@@ -313,7 +313,7 @@ E..DSO.P.#
 ! art: stoeren
 @ par 2 ink 2 trap 4,6
 #########
-#...H.X.#
+#...H..X#
 #...H..E#
 #...H#~##
 #...H####
@@ -376,18 +376,17 @@ E..DSO.P.#
 #####P#D##
 #######^##
 ##########
--- Zwei Brocken, die sich berühren, bewegt niemand mehr: Steig über den ersten und schieb beide von der Mitte aus auseinander; der erste zerschlägt im Fall die rissige Wand über der Platte.
+-- Zwei Brocken, die sich berühren, bewegt niemand mehr: Steig über den ersten und schieb beide von der Mitte aus auseinander; der erste fällt in die Mulde, zerschlägt rollend die rissige Wand und rollt durch sie auf die Platte.
 ! irrweg: Der Spieler stößt den ersten Brocken an, weil er vor ihm liegt. Er rollt bis an den zweiten und bleibt dort liegen: Von links klemmt der eine, von rechts der andere.
-! gedanke: Der vordere Brocken gehört nach links auf die Platte hinter dir, der hintere ist nur im Weg. Die Platte liegt in der Grube unter einer rissigen Wand: Ein Echo auf ihr ist dein Boden am Rand. Stell die Stufe auf deinen eigenen Platz, steig über den ersten und hol sie von seinem Rücken aus zurück. Von der Mitte aus rollt der eine auf die Platte und der andere durch die offene Tür davon.
-! strafe: Die Platte bleibt für immer leer, denn unter der rissigen Wand erreicht sie kein Echo: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
+! gedanke: Der vordere Brocken gehört nach links auf die Platte hinter dir, der hintere ist nur im Weg. Die Platte liegt hinter einer rissigen Wand am Grund der Mulde: Ein Echo in der Mulde ist dein Boden am Rand. Stell die Stufe auf deinen eigenen Platz, steig über den ersten und hol beide von seinem Rücken aus zurück. Von der Mitte aus rollt der eine durch die Wand auf die Platte und der andere durch die offene Tür davon.
+! strafe: Die Platte bleibt für immer leer, denn hinter der rissigen Wand erreicht sie kein Echo: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
 ! art: richtung
-@ par 2 ink 2 trap m3,3
+@ par 2 ink 2 trap m4,3
 ##########
-#....#####
-#....#####
-#.SO.O.D.E
-#.######~#
-#%########
+#.....####
+#.....####
+#..SO.OD.E
+#%.#####~#
 #P########
 ##########
 -- Was die eine Schale senkt, hebt die andere in den Dorn: Hol dein Gewicht zurück, bevor du weitergehst.
@@ -449,18 +448,18 @@ E..DSO.P.#
 == w02_12 | Zorn | boss
 -- Der Brocken liegt hinter dir, und am Ende des Gangs glüht der Rand. Lösch ihn, solange dein Wurf hinreicht, dann steig über den Brocken und stoß ihn in den Schacht.
 ! irrweg: Der Spieler geht zuerst nach links zum Brocken. Von dort reicht kein Wurf mehr an die Glut am Rand: Sie brennt durch, und der Gang hat ein Loch.
-! gedanke: Die Glut am Ende des Gangs reißt nach dem zweiten Zug ein Loch, in das der Brocken stürzen würde. Lösch sie sofort von hier aus. Mit dem zweiten Echo als Stufe steigst du über den Brocken, holst es zurück und stößt ihn an: Er rollt in den Schacht und zerschlägt die rissige Wand über dem Ausgang.
-! strafe: Brennt der Rand durch, fällt der Brocken in die Dornen statt auf die rissige Wand: Sackgasse.
+! gedanke: Die Glut am Ende des Gangs reißt nach dem zweiten Zug ein Loch, in das der Brocken stürzen würde. Lösch sie sofort von hier aus. Mit dem zweiten Echo als Stufe steigst du über den Brocken, holst es zurück und stößt ihn an: Er rollt über den Rand, zerschlägt die rissige Wand vor dem Schacht und stürzt hinunter. Durch die Lücke folgst du ihm zum Ausgang.
+! strafe: Brennt der Rand durch, fällt der Brocken in die Dornen, bevor er die rissige Wand erreicht: Sackgasse.
 ! art: zeit
 @ par 2 ink 2 trap m3,4
 ##########
 #.....*..#
 #.#......#
 #....##..#
-#.O.S....#
+#.O.S...%#
 #######g.#
 #^^^^^^^.#
-#######.%#
+#######..#
 #......E.#
 ##########
 -- Die Glut unter dem Brocken lässt ihn auf die linke Schale fallen. Die rechte steigt, und du baust dir zwei Stufen hinauf.
@@ -491,7 +490,7 @@ E..DSO.P.#
 #....S...#
 #.g#######
 #.^^^^^^^#
-#...E#####
+#.#.E#####
 #....#####
 ##########
 -- Der Sand ist deine Falltür, und darunter brennt der Boden, auf dem du landest. Lösch ihn, ohne den Sand zu treffen.
@@ -552,8 +551,8 @@ E..DSO.P.#
 ##########
 -- Wieder soll der Brocken in die Grube, doch noch trägt ihr Boden: Lass die Glut erst brennen, dann stoß.
 ! irrweg: Der Spieler macht es wie in Raum 1 und stößt den Brocken sofort an. Er rollt über die Glut hinweg und versinkt in der Pfütze dahinter. Wer wie in Raum 2 die Glut löscht, schickt ihn ebenso in die Pfütze.
-! gedanke: Nach deinem zweiten Zug frisst die Glut ein Loch in den Gang. Erst dann stößt du: Der Brocken fällt hinein, zerschlägt die rissige Wand darunter und öffnet dir den Schacht nach unten. Die zwei Züge davor sind ein Echo auf seinen Rücken und zurück. Unten füllt ein Echo die Pfütze, das andere ist die Stufe zum Ausgang.
-! strafe: Ohne Brocken bleibt die rissige Wand im Schacht ganz, und oben endet der Gang blind: Sackgasse. Wer in eine offene Pfütze tritt, stirbt.
+! gedanke: Nach deinem zweiten Zug frisst die Glut ein Loch in den Gang. Erst dann stößt du: Der Brocken fällt hinein, rollt am Grund weiter, zerschlägt die rissige Wand daneben und öffnet dir den Weg nach unten. Die zwei Züge davor sind ein Echo auf seinen Rücken und zurück. Unten füllt ein Echo die Pfütze, das andere ist die Stufe zum Ausgang.
+! strafe: Ohne Brocken bleibt die rissige Wand am Grund des Schachts ganz, und der Schacht endet blind: Sackgasse. Wer in eine offene Pfütze tritt, stirbt.
 ! art: zeit
 @ par 2 ink 2 trap m2,3
 ##########
@@ -561,7 +560,7 @@ E..DSO.P.#
 #...######
 #SO...####
 ##%g~##.E#
-###.##..##
-###%....##
-###.#~####
+###.%#..##
+####....##
+#####~####
 ##########

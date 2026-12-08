@@ -12,6 +12,6 @@ w02_13_02 | Dieselbe Grube, aber an ihrem Grund brennt Glut: Lösch sie, bevor d
 # art w02_13_02: opfern
 w02_13_03 | Wieder soll der Brocken in die Grube, doch noch trägt ihr Boden: Lass die Glut erst brennen, dann stoß.
 # irrweg w02_13_03: Der Spieler macht es wie in Raum 1 und stößt den Brocken sofort an. Er rollt über die Glut hinweg und versinkt in der Pfütze dahinter. Wer wie in Raum 2 die Glut löscht, schickt ihn ebenso in die Pfütze.
-# gedanke w02_13_03: Nach deinem zweiten Zug frisst die Glut ein Loch in den Gang. Erst dann stößt du: Der Brocken fällt hinein, zerschlägt die rissige Wand darunter und öffnet dir den Schacht nach unten. Die zwei Züge davor sind ein Echo auf seinen Rücken und zurück. Unten füllt ein Echo die Pfütze, das andere ist die Stufe zum Ausgang.
-# strafe w02_13_03: Ohne Brocken bleibt die rissige Wand im Schacht ganz, und oben endet der Gang blind: Sackgasse. Wer in eine offene Pfütze tritt, stirbt.
+# gedanke w02_13_03: Nach deinem zweiten Zug frisst die Glut ein Loch in den Gang. Erst dann stößt du: Der Brocken fällt hinein, rollt am Grund weiter, zerschlägt die rissige Wand daneben und öffnet dir den Weg nach unten. Die zwei Züge davor sind ein Echo auf seinen Rücken und zurück. Unten füllt ein Echo die Pfütze, das andere ist die Stufe zum Ausgang.
+# strafe w02_13_03: Ohne Brocken bleibt die rissige Wand am Grund des Schachts ganz, und der Schacht endet blind: Sackgasse. Wer in eine offene Pfütze tritt, stirbt.
 # art w02_13_03: zeit

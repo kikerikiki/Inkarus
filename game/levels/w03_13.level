@@ -2,7 +2,7 @@
 # type: bonus
 w03_13_01 | Hier ist die Platte der Schlüssel zum Loch: Steig in den offenen Boden und hol dein Echo zurück, dann schließt er sich unter dir.
 # irrweg w03_13_01: Der Spieler steigt links in den Schacht hinunter, um an die Platte zu kommen. Er fällt bis in den Gang am Grund, und von dort führt kein Weg mehr hinauf.
-# gedanke w03_13_01: Verkehrt gefaltet sind die Böden fest, solange die Platte frei ist. Ein Echo auf der Platte öffnet sie. Steig in das offene Feld unter dem Ausgang, und hol das Echo zurück: Der Boden faltet sich um dich herum zu und trägt dich hinauf.
+# gedanke w03_13_01: Verkehrt gefaltet sind die Böden fest, solange die Platte frei ist. Ein Echo auf der Platte öffnet sie. Steig über ein zweites Echo in das offene Feld links vor dem Ausgang und hol von dort das Echo von der Platte zurück: Solange du im Feld stehst, bleibt es offen. Dann steig schräg nach links oben auf den Absatz. Hinter dir faltet sich der Boden zu, und du gehst über ihn zwei Schritte nach rechts in den Ausgang.
 # strafe w03_13_01: Im Gang am Grund sitzt du fest: Sackgasse.
 # art w03_13_01: umdeutung
 w03_13_02 | Ein Echo auf der Platte öffnet dir das Loch nach unten; hol es zurück, bevor du zur Fähre gehst, sonst fehlt drüben der Boden.
