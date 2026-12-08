@@ -534,7 +534,7 @@ Tropfen: Raum 3 (kostet 3 Aktionen mehr). Geheimer Ausgang: Raum 3.
 | 1 | Inky steht unter der Wolke vor einer tiefen Grube. In der Decke über dem Gang schläft das Dunkel, und hinten wartet die hohe Stufe zum Ausgang. | 1 | 10 | dunkel, regen, wolke |
 | 2 | Inky steht auf einem Sims. Vor ihm hängt ein leerer Haken über einer Grube, unten in der Grube liegt die Platte im Regen. Hinter dem Sims führt ein Schacht hinab zur Tür. | 2 | 10 | haken, mehrfach, platte, regen, tuer |
 | 3 | Vier Felder Regen bis zur hohen Stufe am Ausgang. Über dem Gang hängen zwei Haken, und neben dem Ausgang kriecht das Dunkel herab. | 2 | 9 | dunkel, haken, loeschblatt, mehrfach, regen |
-| 4 | Inky steht oben auf dem Sims neben einem Brocken. Links fällt ein Schacht ab. Auf seinem Grund liegt Weichpapier, und darunter wartet die Platte. | 1 | 13 | boulder, haken, platte, tuer, weichpapier |
+| 4 | Inky steht oben neben einem Brocken. Links fällt ein Schacht ab, auf seinem Grund liegt Weichpapier und darunter die Platte. Über dem Haken ist die Decke offen, dort regnet es. | 2 | 16 | boulder, haken, mehrfach, platte, regen, tuer, weichpapier |
 | 5 | Kein Regen mehr. Inky steht am Grund einer Mulde, Stufen führen nach beiden Seiten hinauf. Oben in beiden Ecken sitzt das Dunkel. | 0 | 4 | dunkel, laufen |
 
 Tropfen: Raum 2 (kostet 5 Aktionen mehr).

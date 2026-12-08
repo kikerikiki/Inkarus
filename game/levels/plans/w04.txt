@@ -482,17 +482,17 @@ ED.O...Pv#
 #..J..J.##
 #S.....v##
 ##########
--- Inky steht oben auf dem Sims neben einem Brocken. Links fällt ein Schacht ab. Auf seinem Grund liegt Weichpapier, und darunter wartet die Platte.
-! irrweg: Der Spieler schiebt den Brocken gleich an. Er rollt nach rechts, fällt durch den leeren Haken in den Gang darunter und bleibt dort liegen. Zur Platte kommt er nie.
-! gedanke: Der Brocken muss nach links in den Schacht, also musst du hinter ihn. Spring in den Schacht: Das Weichpapier trägt dich einmal und reißt hinter dir. Geh unten durch, häng das Echo an den Haken und steig darüber hinter den Brocken. Jetzt rollt er durch das Loch, das du hinterlassen hast, bis auf die Platte.
+-- Inky steht oben neben einem Brocken. Links fällt ein Schacht ab, auf seinem Grund liegt Weichpapier und darunter die Platte. Über dem Haken ist die Decke offen, dort regnet es.
+! irrweg: Der Spieler schiebt den Brocken gleich an. Er rollt nach rechts, fällt durch den leeren Haken in den Gang darunter und bleibt dort liegen. Wer erst später an den Haken denkt, hängt den Stein von unten hinein und will hinaufsteigen: Im Regen ist der Stein nass und keine Stufe.
+! gedanke: Der Brocken muss nach links in den Schacht, also musst du hinter ihn. Spring zuerst selbst in den Schacht: Das Weichpapier trägt dich einmal und reißt hinter dir. Geh unten durch und rechts hinauf. Leg einen Stein neben den Haken, dort ist es trocken, und stell dich darauf. Erst jetzt hängst du den zweiten Stein an den Haken. Nass ist er keine Stufe, aber von oben kannst du über ihn gehen, hinter den Brocken. Der rollt durch das Loch im Papier bis auf die Platte.
 ! strafe: Der Brocken im Gang ist verloren: Sackgasse.
 ! art: richtung
-@ par 1 ink 1 trap m4,2
-##.###..#
-#.......#
-#..SO...#
+@ par 2 ink 2 rain 3 trap m4,2
+#####.###
+####...##
+##.SO...#
 ##.##J.##
-#.....###
+##....###
 ##u######
 #P.D.E###
 #########
