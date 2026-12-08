@@ -1,0 +1,7 @@
+# name: T3 Dunkel, sechs Aktionen
+# par: 0
+# ink: 2
+# dark: 6
+##########
+#E.S....d#
+##########

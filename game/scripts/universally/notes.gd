@@ -59,6 +59,19 @@ static func text(id: String) -> String:
 	_load()
 	return str((_by_id.get(id, {}) as Dictionary).get("text", ""))
 
+## Lauf T3, A2.1: Tipp einer Karte (Feld `tip`, höchstens MAX_WORDS Wörter;
+## "" = keiner). Er steht beim ersten Betreten eines Raums mit dieser Karte
+## oben in der Mitte (PuzzleLevelScene._offer_tip).
+static func tip(id: String) -> String:
+	_load()
+	return str((_by_id.get(id, {}) as Dictionary).get("tip", ""))
+
+## Wann der Tipp erledigt ist (Feld `tip_done`): "push_wet" = der Spieler hat
+## ein nasses Echo geschoben. "" = er bleibt, bis der Raum verlassen ist.
+static func tip_done(id: String) -> String:
+	_load()
+	return str((_by_id.get(id, {}) as Dictionary).get("tip_done", ""))
+
 ## Symbol einer Karte: ein paar Tuschestriche, mittig in `c`, Größe `s`.
 static func draw_symbol(ci: CanvasItem, id: String, c: Vector2, s: float,
 		ink: Color, accent: Color, danger: Color) -> void:

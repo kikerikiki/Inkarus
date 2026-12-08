@@ -319,6 +319,11 @@
    "fps": 4,
    "loop": true
   },
+  "dunkel_stufe": {
+   "frames": 4,
+   "fps": 1,
+   "loop": false
+  },
   "dunkel_frisst": {
    "frames": 6,
    "fps": 12,
@@ -339,7 +344,12 @@
    "fps": 1,
    "loop": false
   },
-  "echo_nass": {
+  "echo_nass_form": {
+   "frames": 4,
+   "fps": 6,
+   "loop": true
+  },
+  "echo_nass_auflage": {
    "frames": 4,
    "fps": 6,
    "loop": true

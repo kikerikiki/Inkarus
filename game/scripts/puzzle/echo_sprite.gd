@@ -47,9 +47,14 @@ static var _head_cache: Dictionary = {}
 
 var fig: AnimatedSprite2D
 var drops: Drops
-## Welt 4 (Lauf T2): Auflage `echo_nass` (Glanz und Tropfen, Schleife) über
-## jedem nassen Echo in einem Regenraum. Sie folgt nicht dem Skin: Sie sagt
-## „das ist ein nasses Echo, nicht Inky“.
+## Welt 4 (Lauf T3, A3): Das stehende nasse Echo eines Regenraums ist nicht
+## mehr das Skin-Bild mit einer Auflage, sondern eine eigene Gestalt.
+## `wet_form` (Streifen `echo_nass_form`, weiß gezeichnet, durchscheinend,
+## Schleife) ersetzt `fig` und trägt die Farbe des Skins (wet_tone); darüber
+## liegt `gloss` (Streifen `echo_nass_auflage`: Tropfen, Lache, Glanz), das
+## dem Skin nicht folgt. So ist es von Inky und vom trockenen Echo zu
+## unterscheiden. Die alte Auflage `echo_nass` gibt es nicht mehr.
+var wet_form: StripSprite
 var gloss: StripSprite
 ## Sollzustand laut Regeln.
 var wet := false
@@ -158,7 +163,15 @@ func _build() -> void:
 	drops.visible = false
 	_place_mark(drops)
 	add_child(drops)
-	gloss = StripSprite.make("echo_nass")
+	wet_form = StripSprite.make("echo_nass_form")
+	wet_form.name = "NassForm"
+	wet_form.scale.x = float(facing)
+	wet_form.visible = false
+	wet_form.modulate = wet_tone()
+	wet_form.loop(0)
+	add_child(wet_form)
+	move_child(wet_form, drops.get_index())   # unter dem Schildchen
+	gloss = StripSprite.make("echo_nass_auflage")
 	gloss.name = "Nass"
 	gloss.scale.x = float(facing)
 	gloss.visible = false
@@ -174,19 +187,36 @@ func set_facing(dir: int) -> void:
 	facing = dir
 	fig.scale.x = absf(fig.scale.x) * float(dir)
 	gloss.scale.x = float(dir)
+	wet_form.scale.x = float(dir)
 	_place_mark(drops)
 
 # ---------------------------------------------------------------- Zustände
 
 ## `rain` des Raums (0 = kein Regenraum): Zähler als Regentropfen und die
-## Auflage `echo_nass`.
+## nasse Gestalt (`echo_nass_form` mit `echo_nass_auflage`).
 func set_rain(n: int) -> void:
 	drops.rain = n
 	_sync_gloss()
 
-## Die Auflage liegt nur auf dem stehenden nassen Echo eines Regenraums.
+## Farbe der nassen Gestalt: die Tinte des gewählten Skins. Das Bild ist weiß
+## und halb durchsichtig; eingefärbt wird es über die Modulation (der
+## Tinten-Shader der Skins färbt Dunkles und ließe Weiß weiß).
+static func wet_tone() -> Color:
+	var ink := Skins.color()
+	return Color(ink.r, ink.g, ink.b, 1.0)
+
+## Steht das Echo gerade als nasse Gestalt da (Regenraum, nass, in Ruhe)?
+func rain_wet() -> bool:
+	return phase == "wet" and drops.rain > 0
+
+## Die nasse Gestalt ersetzt das Bild des stehenden nassen Echos eines
+## Regenraums; solange es wächst, trocknet oder zerfließt, gilt `fig`.
 func _sync_gloss() -> void:
-	gloss.visible = phase == "wet" and drops.rain > 0
+	var on := rain_wet()
+	gloss.visible = on
+	wet_form.visible = on
+	wet_form.modulate = wet_tone()
+	fig.visible = not on
 
 ## Steht ohne Animation im Zustand (Aufbau, Undo, Neustart).
 func settle(p_wet: bool) -> void:

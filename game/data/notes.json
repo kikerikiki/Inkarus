@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Alle Erklärkarten des Spiels. Ein Eintrag pro Mechanik oder Grundlage. text: höchstens 12 Wörter, Du-Form, konkret. Reihenfolge = Reihenfolge im Notizen-Bildschirm. Räume verweisen per Header `note: <id>`.",
+  "_hinweis": "Alle Erklärkarten des Spiels. Ein Eintrag pro Mechanik oder Grundlage. text: höchstens 12 Wörter, Du-Form, konkret. Reihenfolge = Reihenfolge im Notizen-Bildschirm. Räume verweisen per Header `note: <id>`. tip (optional, höchstens 12 Wörter): steht beim ersten Betreten eines Raums mit der Karte oben in der Mitte; tip_done: wann er geht (push_wet = nasses Echo geschoben, leer = beim Verlassen des Raums).",
   "notes": [
     {
       "id": "laufen",
@@ -225,6 +225,13 @@
       "id": "regen",
       "title": "Regen",
       "text": "Im Regen verläufst du nach drei Zügen, dein Echo auch. Dächer schützen."
+    },
+    {
+      "id": "nass_schieben",
+      "title": "Nass schieben",
+      "text": "Ein nasses Echo kannst du schieben. Lauf von der Seite dagegen.",
+      "tip": "Lauf gegen das nasse Echo. Es rutscht weiter.",
+      "tip_done": "push_wet"
     },
     {
       "id": "haken",

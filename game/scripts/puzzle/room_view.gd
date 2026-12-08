@@ -781,7 +781,7 @@ func spawn_echo(cell: Vector2i, state: PuzzleState, facing: int, boost: float = 
 
 func _add_echo(cell: Vector2i) -> EchoSprite:
 	var n := EchoSprite.make(int(_echo_facing.get(cell, 1)))
-	n.set_rain(maxi(data.rain, 0))   # Welt 4: der Zähler als Regentropfen, Auflage `echo_nass`
+	n.set_rain(maxi(data.rain, 0))   # Welt 4: der Zähler als Regentropfen, die nasse Gestalt
 	n.position = grid.cell_center(cell)
 	n.set_meta("cell", cell)
 	_objects.add_child(n)

@@ -1,0 +1,9 @@
+# name: T3 Nass schieben
+# par: 0
+# ink: 2
+# rain: 5
+# note: nass_schieben
+####.....#
+#........#
+#S.....#E#
+##########

@@ -145,6 +145,118 @@ class InkyMark:
 	func _draw() -> void:
 		RainArt.draw_counter(self, Vector2.ZERO, count, total)
 
+# ---------------------------------------------------------------- Schub-Pfeil
+
+## Blau der Pfeile an den Pinselpunkten (`pinselpunkt_rechts`): gut für dich.
+const PUSH_BLUE := Color(0.16, 0.30, 0.63)
+
+## Würde ein Schritt von Inky das nasse Echo auf `cell` schieben? Rückgabe:
+## die Schubrichtung (-1 links, 1 rechts), 0 = nein. Gefragt wird die Regel
+## selbst: der Schritt auf einer Kopie des Zustands (Lauf T3, A2.1).
+static func push_dir(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> int:
+	if data == null or s == null or s.dead or s.won or not s.wet.has(cell) \
+			or cell.y != s.player.y or absi(cell.x - s.player.x) != 1:
+		return 0
+	var dx := cell.x - s.player.x
+	for e: Dictionary in PuzzleRules.apply_move(data, s.clone(), dx):
+		if str(e["t"]) == "push" and e["from"] == cell:
+			return dx
+	return 0
+
+## Nach jedem Abgleich (PuzzleLevelScene.sync_board): Steht Inky direkt neben
+## einem nassen Echo, das ein Schritt schieben würde, trägt es einen kleinen
+## Pfeil in Schubrichtung. In jeder Welt mit nassen Echos.
+static func sync_push(scene: PuzzleLevelScene) -> void:
+	if scene.rooms.is_empty():
+		return
+	var room := scene.current_room()
+	var hint := room.get_node_or_null("PushHint") as PushHint
+	var s := scene.state
+	var at := Vector2i(-1, -1)
+	var dir := 0
+	if s != null and not s.wet.is_empty():
+		for dx: int in [-1, 1]:
+			var cell: Vector2i = s.player + Vector2i(dx, 0)
+			if push_dir(scene.data, s, cell) != 0:
+				at = cell
+				dir = dx
+				break
+	if hint == null:
+		if dir == 0:
+			return
+		hint = PushHint.new()
+		hint.name = "PushHint"
+		hint.scene = scene
+		room.add_child(hint)
+	var center := Vector2.ZERO
+	if dir != 0:
+		center = room.grid.cell_center(at) + Vector2(0, scene.cargo_drop(at))
+	hint.point(at, dir, center)
+
+## Der Pfeil am nassen Echo: an der Seite, zu der es rutscht, auf halber Höhe
+## der Gestalt. Gezeichnet im Stil der Pfeile an den Pinselpunkten (blauer
+## Schaft mit Spitze), mit hellem Rand, damit er auch vor Regen und Dunkel
+## steht. Er wippt leicht in Schubrichtung; bei „Bewegung reduzieren“ steht
+## er. Solange eine Aktion läuft, ist er weg.
+class PushHint:
+	extends Node2D
+	## Maße in px bei 72er-Zellen: wie der Pfeil im Pinselpunkt, etwas größer.
+	const LEN := 24.0
+	const HEAD := 10.0
+	const HEAD_H := 16.0
+	const SHAFT_H := 5.0
+	## Mitte des Pfeils: so weit neben und unter der Zellmitte.
+	const SIDE := 0.40
+	const DOWN := 0.14
+	const BOB := 3.0
+	var scene: PuzzleLevelScene
+	var cell := Vector2i(-1, -1)
+	var dir := 0
+	var _base := Vector2.ZERO
+	var _clock := 0.0
+
+	func _ready() -> void:
+		z_index = 4
+
+	func point(p_cell: Vector2i, p_dir: int, center: Vector2) -> void:
+		if p_cell != cell or p_dir != dir:
+			_clock = 0.0
+			queue_redraw()
+		cell = p_cell
+		dir = p_dir
+		_base = center + Vector2(RainArt.CS * SIDE * float(dir), RainArt.CS * DOWN)
+		position = _base
+		visible = shown()
+		set_process(dir != 0)
+
+	## Ist der Pfeil gerade zu sehen (Tests)?
+	func shown() -> bool:
+		return dir != 0 and scene != null and not scene._busy and not scene._transitioning \
+			and not scene.level_done
+
+	func _process(delta: float) -> void:
+		visible = shown()
+		if not visible or ObjectArt.reduced():
+			position = _base
+			return
+		_clock += delta
+		position = _base + Vector2(float(dir) * BOB * (0.5 - 0.5 * cos(_clock * TAU * 1.2)), 0)
+
+	func _draw() -> void:
+		if dir == 0:
+			return
+		var d := float(dir)
+		var x0 := -LEN * 0.5 * d
+		var x1 := (LEN * 0.5 - HEAD) * d
+		var x2 := LEN * 0.5 * d
+		var pts := PackedVector2Array([Vector2(x0, -SHAFT_H * 0.5), Vector2(x1, -SHAFT_H * 0.5),
+			Vector2(x1, -HEAD_H * 0.5), Vector2(x2, 0), Vector2(x1, HEAD_H * 0.5),
+			Vector2(x1, SHAFT_H * 0.5), Vector2(x0, SHAFT_H * 0.5)])
+		var rim := pts.duplicate()
+		rim.append(pts[0])
+		draw_polyline(rim, RainArt.PAPER, 5.0, true)
+		draw_colored_polygon(pts, RainArt.PUSH_BLUE)
+
 # ---------------------------------------------------------------- Vorschau
 
 static var _wet_cache: Array = []
@@ -297,6 +409,7 @@ static func rain_death(room: RoomView, field_pos: Vector2, facing: int) -> float
 	var fx := StripSprite.make("tod_regen", field_pos)
 	fx.name = "TodRegen"
 	fx.scale.x = float(facing)
+	fx.material = Skins.material()   # Lauf T3: in der Farbe des Skins, wie Inky
 	fx.set_meta("dissolving", true)
 	room._objects.add_child(fx)
 	var n := ObjectArt.frames("tod_regen")
@@ -305,6 +418,22 @@ static func rain_death(room: RoomView, field_pos: Vector2, facing: int) -> float
 		tw.tween_property(fx, "modulate:a", 0.0, 0.25)
 		tw.tween_callback(fx.queue_free))
 	return float(n) / ObjectArt.fps("tod_regen")
+
+## Material für `tod_dunkel` (Lauf T3): färbt nur Inky in der Farbe des Skins,
+## Dunkel und Träne bleiben (shaders/dark_death_tint.gdshader). Eines je Farbe.
+const DARK_DEATH_SHADER := "res://shaders/dark_death_tint.gdshader"
+static var _dark_death_mats: Dictionary = {}
+
+static func dark_death_material() -> ShaderMaterial:
+	var ink := Skins.color()
+	var key := ink.to_html(false)
+	if not _dark_death_mats.has(key):
+		var m := ShaderMaterial.new()
+		m.shader = load(DARK_DEATH_SHADER)
+		m.set_shader_parameter("ink", ink)
+		m.set_shader_parameter("frames", float(ObjectArt.frames("tod_dunkel")))
+		_dark_death_mats[key] = m
+	return _dark_death_mats[key]
 
 ## Das Dunkel schließt sich um Inky (Tod "dark" und Schlussbild `end: dark`):
 ## `tod_dunkel` auf seiner Zelle, über der Dunkelheit; die Zelle selbst bleibt
@@ -321,6 +450,7 @@ static func dark_death(room: RoomView, cell: Vector2i, facing: int) -> float:
 	var fx := StripSprite.make("tod_dunkel", room.grid.cell_center(cell))
 	fx.name = "TodDunkel"
 	fx.scale.x = float(facing)
+	fx.material = dark_death_material()
 	fx.z_index = 6   # über der Dunkelheit (5)
 	fx.set_meta("dissolving", true)
 	fx.set_meta("cell", cell)
@@ -457,10 +587,11 @@ class HookCell:
 
 ## Dunkelheit (Lauf T2, Grafik `dunkel*`). Dunkle Zellen tragen die Kachel
 ## `dunkel`. In jeder Zelle daneben, die keine Wand ist, liegt `dunkel_rand`
-## (Schleife), die dunkle Kante zur Dunkelheit gedreht. In der Aktion vor dem
-## nächsten Schritt (PuzzleRules.dark_steps_left == 1) liegt `dunkel_ansage`
-## (Schleife) auf jeder Zelle, nach der sie greift, auch auf der mit einem
-## Echo. Nimmt sie eine Zelle, läuft dort einmal `dunkel_frisst`; frisst sie
+## (Schleife), die dunkle Kante zur Dunkelheit gedreht. Auf jeder Zelle, nach
+## der sie als Nächstes greift (auch auf der mit einem Echo), liegt
+## `dunkel_stufe`: je näher der Schritt, desto dunkler (Lauf T3, stage_for).
+## In der Aktion vor dem Schritt (PuzzleRules.dark_steps_left == 1) pulsiert
+## dort zusätzlich `dunkel_ansage` (Schleife). Nimmt sie eine Zelle, läuft dort einmal `dunkel_frisst`; frisst sie
 ## ein Echo, schnappt dasselbe Bild zu und zieht sich wieder zurück. Bei
 ## „Bewegung reduzieren“ steht alles auf Bild 1 und Neues ist sofort da.
 ##
@@ -495,6 +626,8 @@ class DarkLayer:
 	var _edges: Array = []
 	var _next: Array[Vector2i] = []
 	var _warn := false
+	## Bild von `dunkel_stufe` auf den Zellen in `_next` (-1: keines).
+	var _stage := -1
 	var _clock := 0.0
 	var _edge_frame := 0
 	var _warn_frame := 0
@@ -546,9 +679,12 @@ class DarkLayer:
 
 	func _read_warning(s: PuzzleState) -> void:
 		var d := room.data
-		_warn = PuzzleRules.dark_steps_left(d, s) == 1 and not s.dead and not s.won
+		var left := PuzzleRules.dark_steps_left(d, s)
+		var live := not s.dead and not s.won
+		_warn = left == 1 and live
+		_stage = stage_for(left) if live else -1
 		_next.clear()
-		if not _warn:
+		if _stage < 0:
 			return
 		# die Wachstumsregel aus PuzzleRules._dark_step: jede Zelle neben einer
 		# dunklen, die keine Wand ('#', 'h') ist
@@ -559,6 +695,15 @@ class DarkLayer:
 						and d.at(n) != "#" and d.at(n) != "h":
 					seen[n] = true
 					_next.append(n)
+
+	## Bild von `dunkel_stufe`, wenn das Dunkel in `left` Aktionen wächst
+	## (Lauf T3, A3): das letzte Bild = der nächste Zug frisst, das davor =
+	## noch zwei Züge, und so weiter. Der Streifen hat vier Bilder; bei
+	## `dark: k` kommen also die letzten k davon vor, bei k > 4 steht bis vier
+	## Züge vor dem Schritt nichts (-1).
+	static func stage_for(left: int) -> int:
+		var n := ObjectArt.frames("dunkel_stufe")
+		return n - left if left >= 1 and left <= n else -1
 
 	## Rand: jede Zelle neben einer sichtbar dunklen, die nicht selbst dunkel
 	## und keine Wand ist, je Seite einmal.
@@ -663,10 +808,16 @@ class DarkLayer:
 	func warns() -> bool:
 		return _warn
 
+	## Zellen, nach denen das Dunkel als Nächstes greift und die deshalb eine
+	## Stufe tragen (in der letzten Stufe dazu die Ansage).
 	func next_cells() -> Array:
 		var out: Array = _next.duplicate()
 		out.sort()
 		return out
+
+	## Bild von `dunkel_stufe` gerade (-1: keine Stufe).
+	func stage_frame() -> int:
+		return _stage
 
 	## Bild von `dunkel_ansage` gerade (-1: keine Ansage).
 	func warn_frame() -> int:
@@ -757,6 +908,9 @@ class DarkLayer:
 			ObjectArt.draw(self, "dunkel_rand",
 				posmod(_edge_frame + cell.x * 3 + cell.y + int(e[1]), n) if not ObjectArt.reduced() else 0, box)
 		draw_set_transform(Vector2.ZERO)
+		if _stage >= 0:
+			for cell: Vector2i in _next:
+				ObjectArt.draw(self, "dunkel_stufe", _stage, g.cell_rect(cell))
 		if _warn:
 			for cell: Vector2i in _next:
 				ObjectArt.draw(self, "dunkel_ansage", _warn_frame, g.cell_rect(cell))

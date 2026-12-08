@@ -181,6 +181,26 @@ func _run() -> void:
 	solve_world(3)
 	check(catalog.world_unlocked(4) and not catalog.world_unlocked(5) and catalog.blocking_world(5) == 4,
 		"Mit Abschlusslevel in Welt 4 (%s): Welt 5 wartet auf Welt 4" % boss4)
+	# Lauf T3, A1.1: Eine Welt, in der schon ein Level geschafft ist, bleibt
+	# offen; die Kette gilt nur für Welten ohne geschafftes Level.
+	gs.progress[w5[0]] = {"done": true}
+	check(catalog.world_started(5) and catalog.world_unlocked(5) and catalog.is_unlocked(w5[0])
+		and catalog.is_unlocked(w5[1]) and not catalog.is_unlocked(w5[2]) and catalog.frontier(5) == w5[1],
+		"Ein geschafftes Level in Welt 5 (alter Spielstand): Welt 5 ist offen, ihre Level öffnen der Reihe nach")
+	check(catalog.world_unlocked(4) and not catalog.world_started(4) and catalog.is_unlocked(catalog.path_ids(4)[0]),
+		"Welt 4 ist dabei offen wie bisher nach Welt 3")
+	gs.progress.erase(catalog.boss_of(3))
+	check(catalog.world_unlocked(5) and not catalog.world_unlocked(4) and catalog.blocking_world(4) == 3,
+		"Fehlt das Abschlusslevel von Welt 3: Welt 5 bleibt offen (dort ist etwas geschafft), Welt 4 ist zu")
+	gs.progress = {w5[0]: {"done": true}}
+	check(catalog.world_unlocked(5) and not catalog.world_unlocked(2) and not catalog.world_unlocked(3)
+		and not catalog.world_unlocked(4), "Nur das eine Level in Welt 5: Welt 5 offen, Welt 2 bis 4 folgen der Kette")
+	gs.progress = {}
+	solve_world(1)
+	solve_world(2)
+	solve_world(3)
+	check(not catalog.world_started(5) and not catalog.world_unlocked(5) and catalog.blocking_world(5) == 4,
+		"Frischer Stand ohne Level in Welt 5: Kette wie bisher, Welt 5 wartet auf Welt 4")
 	for id: String in catalog.path_ids(4):
 		if id != boss4:
 			gs.progress[id] = {"done": true}

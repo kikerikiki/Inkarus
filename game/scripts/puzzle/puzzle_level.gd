@@ -376,6 +376,7 @@ func _enter_room(index: int) -> void:
 ## verschwinden mit der ersten Aktion und sind über das Fragezeichen
 ## jederzeit wieder da.
 func _introduce_room() -> void:
+	_offer_tip()
 	var rules := rule_notes(data)
 	hud.set_rules(rule_labels(data))
 	hud.help_button.visible = not (data.notes.is_empty() and rules.is_empty())
@@ -389,6 +390,44 @@ func _introduce_room() -> void:
 	_show_notes()
 	if data.demo_cell.x >= 0:
 		anim.demo_fall(current_room(), data.demo_cell)
+
+## Lauf T3, A2.1: der Tipp oben in der Mitte. Hat eine Karte des Raums in
+## notes.json ein Feld `tip`, steht der Text beim ersten Betreten des Raums
+## da (je Spielstand einmal, Merker TIP_FLAG), bis der Spieler den Raum
+## verlässt oder das Verlangte getan hat (`tip_done`, siehe _tip_events).
+## Ein Neustart des Levels, der wieder in denselben Raum führt, nimmt ihn
+## nicht weg.
+const TIP_FLAG := "_tipp_%s"
+var _tip_id := ""
+var _tip_room := -1
+
+func _offer_tip() -> void:
+	if _tip_id == "" or _tip_room != room_index:
+		_tip_id = ""
+		_tip_room = room_index
+		for id in data.notes:
+			if Notes.tip(id) != "" and not GameState.note_seen(TIP_FLAG % id):
+				GameState.mark_note(TIP_FLAG % id)
+				_tip_id = id
+				break
+	hud.set_tip(Notes.tip(_tip_id) if _tip_id != "" else "")
+
+## Welcher Tipp gerade steht ("" = keiner; Tests).
+func tip_id() -> String:
+	return _tip_id
+
+## Die Ereignisse einer Aktion: Hat der Spieler getan, was der Tipp verlangt,
+## ist er weg. `tip_done` der Karte: "push_wet" = ein nasses Echo geschoben.
+## Ohne `tip_done` bleibt der Tipp, bis der Raum verlassen ist.
+func _tip_events(events: Array) -> void:
+	if _tip_id == "":
+		return
+	var want := Notes.tip_done(_tip_id)
+	for e: Dictionary in events:
+		if want == "push_wet" and str(e["t"]) == "push" and str(e.get("kind", "")) == "w":
+			_tip_id = ""
+			hud.set_tip("")
+			return
 
 ## Karten für Raumregeln, die vom Standard abweichen. Sie hängen an den
 ## Header-Werten, nicht an `note:`: kein Raum kann sie vergessen.
@@ -612,6 +651,7 @@ func _walk_async(moves: Array, slip_dir: int = 0) -> void:
 		if ev.is_empty():
 			break
 		acted = true
+		_tip_events(ev)
 		var w: Dictionary = await anim.play(ev)
 		if my_run != anim.run_id:
 			return
@@ -647,6 +687,7 @@ func _run_events(snapshot: PuzzleState, events: Array) -> void:
 		return
 	_undo.append(snapshot)
 	_busy = true
+	_tip_events(events)
 	_run_events_async(events)
 
 func _run_events_async(events: Array) -> void:
@@ -742,6 +783,7 @@ func sync_board() -> void:
 		return
 	current_room().sync(state, true)
 	RainArt.sync_inky(self)   # Welt 4: Inkys Regenzähler
+	RainArt.sync_push(self)   # Lauf T3: Pfeil am nassen Echo neben Inky
 
 func sync_objects() -> void:
 	current_room().sync_objects(state)

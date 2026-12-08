@@ -47,6 +47,12 @@ var restart_button: UiKit.IconButton
 var back_button: UiKit.IconButton
 var win_overlay: Control
 var _feedback_tween: Tween
+## Lauf T3, A2.1: der Tipp eines Raums, oben in der Mitte unter der
+## Kopfzeile (dort, wo sonst die Erklärkarte liegt). Solange eine Karte
+## liegt, ist er weg; geht sie, steht er da, bis die Szene ihn nimmt.
+var tip_slip: TipSlip
+var _tip := ""
+var _tip_tween: Tween
 var help_button: UiKit.IconButton
 var card_box: VBoxContainer
 ## Die Karten des Raums; gezeigt wird immer nur eine (`_note_index`).
@@ -171,11 +177,17 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 	feedback.add_theme_color_override("font_outline_color", PuzzleLevelScene.COLOR_PAPER)
 	feedback.add_theme_constant_override("outline_size", 8)
 	add_child(feedback)
+
+	tip_slip = TipSlip.new()
+	tip_slip.name = "Tip"
+	tip_slip.modulate.a = 0.0
+	add_child(tip_slip)
 	SafeArea.watch(self, _apply_safe_area)
 
 func _apply_safe_area() -> void:
 	SafeArea.fit([head_paper, title, budget_label, ink_row, rules_label, dots, back_button, help_button,
 		undo_button, restart_button, feedback], SafeArea.level_push(SafeArea.view_of(self)))
+	_place_tip()
 
 ## Überlagerungen (Pause, Levelende): die Mitte des sicheren Bereichs.
 func _fit_center(center: Control) -> void:
@@ -227,6 +239,89 @@ func clear_message() -> void:
 	if feedback != null:
 		feedback.text = ""
 
+# ---------------------------------------------------------------- Tipp
+
+## Der Tipp des Raums ("" = keiner). Er bleibt stehen, bis er leer gesetzt
+## wird; Meldungen (`message`) schreiben woanders (unten) und stören ihn nicht.
+func set_tip(text: String) -> void:
+	_tip = text
+	if text != "":
+		tip_slip.set_text(text)
+		_place_tip()
+	_sync_tip()
+
+func tip_text() -> String:
+	return _tip
+
+## Steht der Tipp gerade sichtbar da (keine Karte liegt darüber)?
+func tip_visible() -> bool:
+	return _tip != "" and not _notes_shown
+
+func _place_tip() -> void:
+	if tip_slip == null or not is_inside_tree():
+		return
+	var view := get_viewport().get_visible_rect().size
+	var safe := SafeArea.rect(view)
+	tip_slip.fit(safe.size.x - 2.0 * TipSlip.MARGIN)
+	tip_slip.position = Vector2(roundf(safe.position.x + (safe.size.x - tip_slip.size.x) * 0.5),
+		card_top(view) + TipSlip.GAP)
+
+func _sync_tip() -> void:
+	if tip_slip == null:
+		return
+	if _tip_tween != null:
+		_tip_tween.kill()
+	_tip_tween = create_tween()
+	_tip_tween.tween_property(tip_slip, "modulate:a", 1.0 if tip_visible() else 0.0, 0.2)
+
+## Der Zettel mit dem Tipp: Papier mit Tintenrand wie die Schildchen im Raum,
+## ein Satz, mittig. Frisst keine Eingaben.
+class TipSlip:
+	extends Control
+	const FONT_SIZE := 24
+	const PAD := Vector2(16, 9)
+	const MARGIN := 28.0
+	const GAP := 8.0
+	const MAX_WIDTH := 560.0
+	var label: Label
+	var _text := ""
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label = Label.new()
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.add_theme_font_size_override("font_size", FONT_SIZE)
+		label.add_theme_constant_override("line_spacing", 0)
+		label.add_theme_color_override("font_color", PuzzleLevelScene.COLOR_INK)
+		add_child(label)
+
+	func set_text(text: String) -> void:
+		_text = text
+		label.text = text
+
+	## So breit wie der Satz, höchstens `room` (und MAX_WIDTH); dann bricht er um.
+	func fit(room: float) -> void:
+		var font := label.get_theme_font("font")
+		var wide := minf(MAX_WIDTH, room) - 2.0 * PAD.x
+		var one := font.get_string_size(_text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE)
+		var w := minf(ceilf(one.x) + 2.0, wide)
+		var h := font.get_multiline_string_size(_text, HORIZONTAL_ALIGNMENT_LEFT, w, FONT_SIZE).y
+		label.position = PAD
+		label.size = Vector2(w, h)
+		size = Vector2(w, h) + 2.0 * PAD
+		queue_redraw()
+
+	func _draw() -> void:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = PuzzleLevelScene.COLOR_PAPER
+		sb.border_color = PuzzleLevelScene.COLOR_INK
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(7)
+		sb.anti_aliasing = true
+		draw_style_box(sb, Rect2(Vector2.ZERO, size))
+
 # ---------------------------------------------------------------- Erklärkarten
 
 ## Die einzige Tintenanzeige im Raum (seit Lauf C): frei, in Echos (davon
@@ -255,6 +350,7 @@ func show_notes(ids: PackedStringArray) -> void:
 	_note_index = 0
 	_stop_card_tweens()
 	_notes_shown = not _note_ids.is_empty()
+	_sync_tip()
 	_clear_cards()
 	card_box.modulate.a = 0.0
 	if not _notes_shown:
@@ -363,6 +459,7 @@ func hide_notes() -> void:
 	if not _notes_shown:
 		return
 	_notes_shown = false
+	_sync_tip()
 	_stop_card_tweens()
 	_card_tween = create_tween()
 	_card_tween.tween_property(card_box, "modulate:a", 0.0, 0.2)

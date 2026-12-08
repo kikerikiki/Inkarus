@@ -1,5 +1,9 @@
 extends SceneTree
 ## Lauf T1, T1.2 und Lauf T2 (Auftrag 4): die Darstellung von Welt 4 „Regen“.
+## Lauf T3, Teil A: die nasse Gestalt (`echo_nass_form` in Skin-Farbe mit
+## `echo_nass_auflage`), die Stufen des Dunkels (`dunkel_stufe` bei dark 2, 3,
+## 4, 6), der Pfeil am nassen Echo, der Tipp oben in der Mitte, die Tode in
+## Skin-Farbe, die Karte `nass_schieben`.
 ## T2: Zähler nach dem Wurf n (2.2), Haken leer/belastet mit 6 px, Auflage
 ## `echo_nass`, Regenschleier je Spalte, Stopper, Dunkel mit Rand, Ansage und
 ## Fressen, die Tode aus `tod_regen` und `tod_dunkel`, `end: dark` mit Stille,
@@ -16,6 +20,7 @@ const Rules := preload("res://scripts/puzzle/puzzle_rules.gd")
 const DIR := "res://../build/rain_view_rooms/"
 const FIX := "res://../tools/dev/fixtures_t1/"
 const FIX2 := "res://../tools/dev/fixtures_t2/"
+const FIX3 := "res://../tools/dev/fixtures_t3/"
 const CS := 72.0
 
 const PLAIN := "##########\n#........#\n#S......E#\n##########"
@@ -102,6 +107,14 @@ func fixture(name: String, world := 1) -> void:
 func fixture2(name: String, world := 1) -> void:
 	await open_path(FIX2 + name + ".txt", world)
 
+func fixture3(name: String, world := 4) -> void:
+	await open_path(FIX3 + name + ".txt", world)
+
+## Skin wählen, als wäre er frei (mitgebracht), ohne Sterne.
+func wear(id: String) -> void:
+	gs.owned_skins[id] = true
+	gs.settings["skin"] = id
+
 func suck_at(cell: Vector2i) -> void:
 	scene.act_suck(cell)
 	await settle()
@@ -172,8 +185,14 @@ func _rain() -> void:
 		"Wurf in den Regen: Das Echo ist nass, Zähler 3 (T2, 2.2: der Wurf zählt nicht mit)")
 	check(e != null and e.drops.visible and e.drops.rain == 3 and e.drops.count == 3,
 		"über dem nassen Echo: 3 von 3 Tropfen")
-	check(e != null and e.gloss != null and e.gloss.visible and e.gloss.strip == "echo_nass"
-		and e.gloss.get_parent() == e, "Auflage `echo_nass` liegt über dem nassen Echo")
+	check(e != null and e.gloss != null and e.gloss.visible and e.gloss.strip == "echo_nass_auflage"
+		and e.gloss.get_parent() == e, "Auflage `echo_nass_auflage` liegt über dem nassen Echo")
+	check(e.wet_form != null and e.wet_form.visible and e.wet_form.strip == "echo_nass_form"
+		and not e.fig.visible and e.wet_form.get_index() < e.gloss.get_index(),
+		"die nasse Gestalt `echo_nass_form` ersetzt das Echo-Bild, die Auflage liegt darüber")
+	check(not ResourceLoader.exists("res://textures/objects/echo_nass.png")
+		and load("res://scripts/puzzle/object_art.gd").info("echo_nass").is_empty(),
+		"die alte Auflage `echo_nass` gibt es nicht mehr (Datei und Eintrag)")
 	var gloss_frames := {}
 	var until := Time.get_ticks_msec() + 700
 	while Time.get_ticks_msec() < until:
@@ -441,7 +460,9 @@ func _dark() -> void:
 	var dl: Node = room().dark_layer
 	check(dl != null and room().rain_layer == null and dl.dark_cells() == [v(8, 1)] and dl.alpha_of(v(8, 1)) == 1.0,
 		"die dunkle Zelle steht dunkel da")
-	check(not dl.warns() and dl.next_cells().is_empty() and dl.warn_frame() == -1, "zwei Aktionen vor dem Schritt: keine Ansage")
+	check(not dl.warns() and dl.warn_frame() == -1, "zwei Aktionen vor dem Schritt: keine Ansage")
+	check(dl.stage_frame() == 2 and dl.next_cells() == [v(7, 1)],
+		"dark 2, zwei Aktionen davor: `dunkel_stufe` Bild 3 auf der Zelle, nach der sie greift")
 	check(dl.fill != null and dl.fill.z_index == 5 and dl.z_index == 0, "Kachel `dunkel` über allem, Rand und Ansage unter Echos und Inky")
 	check(dl.edge_cells() == [v(7, 1)] and dl.edge_sides(v(7, 1)) == [2],
 		"`dunkel_rand` in der freien Zelle daneben, dunkle Kante nach rechts gedreht (nicht in der Wand)")
@@ -986,9 +1007,11 @@ func _notes_story() -> void:
 	print("Erklärkarten und Geschichte")
 	var notes: GDScript = load("res://scripts/universally/notes.gd")
 	var ids: Array = Array(notes.ids())
-	var six := ["regen", "haken", "weichpapier", "loeschblatt", "wolke", "dunkel"]
+	var six := ["regen", "nass_schieben", "haken", "weichpapier", "loeschblatt", "wolke", "dunkel"]
 	var at := ids.find("regen")
-	check(at >= 0 and ids.slice(at, at + 6) == six and ids[at + 6] == "pinsel", "sechs Karten der Welt 4 vor `pinsel`: %s" % str(ids.slice(at, at + 6)))
+	check(at >= 0 and ids.slice(at, at + 7) == six and ids[at + 7] == "pinsel",
+		"sieben Karten der Welt 4 vor `pinsel`, `nass_schieben` vor `haken`: %s" % str(ids.slice(at, at + 7)))
+	check(notes.title("nass_schieben") == "Nass schieben", "Karte nass_schieben heißt „Nass schieben“")
 	for id: String in six:
 		var words: int = notes.text(id).split(" ", false).size()
 		check(notes.has(id) and words >= 3 and words <= notes.MAX_WORDS, "Karte %s: „%s“ (%d Wörter)" % [id, notes.text(id), words])
@@ -1005,6 +1028,391 @@ func _notes_story() -> void:
 	check(empty, "alle Plätze leer: kein Text, nichts wird gezeigt oder gezählt")
 	check(story.SEQUENCES.has("welt4") and story.frames("welt4").is_empty() and story.sequence_after("w04_12") == "",
 		"Bildfolge welt4: Platz da, leer, nach dem Abschlusslevel spielt nichts")
+
+# ---------------------------------------------------------------- Lauf T3: nasse Gestalt
+
+func _t3_wet_form() -> void:
+	print("T3: nasses Echo als eigene Gestalt in Skin-Farbe")
+	var skins: GDScript = load("res://scripts/universally/skins.gd")
+	var es: GDScript = load("res://scripts/puzzle/echo_sprite.gd")
+	for id: String in ["schwarz", "rot", "nachtblau"]:
+		wear(id)
+		check(skins.current()["id"] == id, "Skin %s ist gewählt" % id)
+		await fixture3("nass_trocken")
+		# erst das trockene unter dem Dach, dann das nasse daneben im Regen
+		await step(1)
+		await throw_at(v(4, 3))
+		await throw_at(v(3, 3))
+		var wet_e: Node = echo(v(3, 3))
+		var dry_e: Node = echo(v(4, 3))
+		var ink: Color = skins.color_of(id)
+		check(scene.state.wet.has(v(3, 3)) and scene.state.statues.has(v(4, 3)) and wet_e != null and dry_e != null,
+			"%s: nasses Echo im Regen, trockenes unter dem Dach" % id)
+		if wet_e == null or dry_e == null:
+			continue
+		check(wet_e.rain_wet() and wet_e.wet_form.visible and not wet_e.fig.visible and wet_e.gloss.visible,
+			"%s: das nasse zeigt `echo_nass_form` und die Auflage, nicht das Echo-Bild" % id)
+		check(wet_e.wet_form.modulate.is_equal_approx(Color(ink.r, ink.g, ink.b, 1.0))
+			and wet_e.wet_form.modulate.is_equal_approx(es.wet_tone()) and wet_e.wet_form.material == null,
+			"%s: die Form trägt die Skin-Farbe (%s)" % [id, wet_e.wet_form.modulate.to_html(false)])
+		check(wet_e.gloss.modulate == Color.WHITE and wet_e.gloss.material == null,
+			"%s: die Auflage ist nicht eingefärbt" % id)
+		check(not dry_e.rain_wet() and dry_e.fig.visible and not dry_e.wet_form.visible and not dry_e.gloss.visible,
+			"%s: das trockene zeigt das Echo-Bild, keine nasse Gestalt" % id)
+		var seen := {}
+		var until := Time.get_ticks_msec() + 800
+		while Time.get_ticks_msec() < until:
+			await process_frame
+			seen[wet_e.wet_form.frame] = true
+		check(seen.size() >= 3, "%s: die Form läuft als Schleife (%d Bilder): der Umriss schwimmt" % [id, seen.size()])
+	# solange es wächst, gilt das Echo-Bild; steht es, die nasse Gestalt
+	wear("rot")
+	await fixture3("nass_trocken")
+	scene.act_throw(v(3, 3))
+	var grew := false
+	for i in 900:
+		await process_frame
+		var e: Node = echo(v(3, 3))
+		if e != null and e.phase == "spawn":
+			grew = grew or (e.fig.visible and not e.wet_form.visible and not e.gloss.visible)
+		if not scene._busy and e != null and e.phase == "wet":
+			break
+	await settle()
+	check(grew and echo(v(3, 3)).wet_form.visible and not echo(v(3, 3)).fig.visible,
+		"beim Wachsen aus der Lache das Echo-Bild, danach die nasse Gestalt")
+	await key(KEY_Z)
+	check(echo(v(3, 3)) == null, "Undo: das nasse Echo ist weg")
+	# Welt 5 und jeder Raum ohne Regen: `wet: on` zeigt das Echo-Bild wie bisher
+	await fixture3("nass_ohne_regen", 5)
+	await throw_at(v(3, 1))
+	var w5: Node = echo(v(3, 1))
+	check(scene.state.wet.has(v(3, 1)) and w5 != null and w5.wet and w5.fig.visible and not w5.wet_form.visible
+		and not w5.gloss.visible and w5.drops.visible and w5.drops.rain == 0,
+		"Welt 5, `wet: on` ohne Regen: unverändert das nasse Echo-Bild des Skins mit `nass_anzeige`")
+	wear("schwarz")
+
+# ---------------------------------------------------------------- Lauf T3: Stufen des Dunkels
+
+func _t3_stages() -> void:
+	print("T3: Stufen des Dunkels")
+	var ra: GDScript = load("res://scripts/puzzle/rain_art.gd")
+	var dlc: GDScript = ra.DarkLayer
+	check(load("res://scripts/puzzle/object_art.gd").frames("dunkel_stufe") == 4, "`dunkel_stufe` hat vier Bilder")
+	check(dlc.stage_for(1) == 3 and dlc.stage_for(2) == 2 and dlc.stage_for(3) == 1 and dlc.stage_for(4) == 0
+		and dlc.stage_for(5) == -1 and dlc.stage_for(0) == -1 and dlc.stage_for(-1) == -1,
+		"Bild 4 = der nächste Zug frisst, Bild 3 = noch zwei, Bild 2 = noch drei, Bild 1 = noch vier, davor nichts")
+	# [Raum, k, erwartete Bilder vor jeder Aktion bis zum Schritt]
+	for spec: Array in [["dunkel", 2, [2, 3]], ["dunkel_rand", 3, [1, 2, 3]], ["dunkel_4", 4, [0, 1, 2, 3]],
+			["dunkel_6", 6, [-1, -1, 0, 1, 2, 3]]]:
+		var k: int = spec[1]
+		if str(spec[0]) == "dunkel":
+			await fixture("dunkel")
+		elif str(spec[0]) == "dunkel_rand":
+			await fixture2("dunkel_rand")
+		else:
+			await fixture3(str(spec[0]))
+		var dl: Node = room().dark_layer
+		var want: Array = spec[2]
+		var got: Array = []
+		var warn_ok := true
+		var cells_ok := true
+		var dir := 1
+		for i in k:
+			got.append(dl.stage_frame())
+			warn_ok = warn_ok and dl.warns() == (i == k - 1)
+			cells_ok = cells_ok and (dl.next_cells().is_empty() == (int(want[i]) < 0))
+			if i < k - 1:
+				# hin und her gehen, weit weg vom Dunkel
+				var before: Vector2i = scene.state.player
+				await step(dir)
+				if scene.state.player == before:
+					dir = -dir
+					await step(dir)
+				dir = -dir
+		check(got == want, "dark %d: Bilder von `dunkel_stufe` vor jeder Aktion %s (erwartet %s)" % [k, str(got), str(want)])
+		check(warn_ok, "dark %d: `dunkel_ansage` pulsiert nur in der letzten Stufe" % k)
+		check(cells_ok and Rules.dark_steps_left(scene.data, scene.state) == 1,
+			"dark %d: Stufe genau auf den Zellen, nach denen das Dunkel greift" % k)
+		var grow: Array = dl.next_cells()
+		await step(dir)
+		await settle()
+		var took := true
+		for c: Vector2i in grow:
+			took = took and scene.state.dark.has(c)
+		check(took and not grow.is_empty() and dl.stage_frame() == dlc.stage_for(k) and not dl.warns(),
+			"dark %d: nach dem Schritt sind diese Zellen dunkel, die Stufe beginnt neu (Bild %d)" % [k, dlc.stage_for(k) + 1])
+		await key(KEY_Z)
+		check(dl.stage_frame() == 3 and dl.warns() and dl.next_cells() == grow, "dark %d: Undo stellt die letzte Stufe wieder her" % k)
+		await key(KEY_R)
+		check(dl.stage_frame() == int(want[0]) and dl.warns() == (k == 1), "dark %d: Neustart, Stufe wie am Anfang" % k)
+	# Bewegung reduzieren: Stufe steht, wie sie ist
+	gs.settings["reduce_motion"] = true
+	await fixture3("dunkel_4")
+	await step(-1)
+	check(room().dark_layer.stage_frame() == 1, "Bewegung reduzieren: die Stufe zeigt dasselbe Bild")
+	gs.settings["reduce_motion"] = false
+
+# ---------------------------------------------------------------- Lauf T3: Pfeil am nassen Echo
+
+func push_hint() -> Node:
+	return room().get_node_or_null("PushHint")
+
+func arrow_on(cell: Vector2i, dir: int) -> bool:
+	var h := push_hint()
+	return h != null and h.shown() and h.visible and h.cell == cell and h.dir == dir
+
+func no_arrow() -> bool:
+	var h := push_hint()
+	return h == null or (not h.shown() and not h.visible)
+
+func _t3_push() -> void:
+	print("T3: Pfeil am nassen Echo")
+	var ra: GDScript = load("res://scripts/puzzle/rain_art.gd")
+	await fixture3("nass_schieben")
+	check(no_arrow(), "ohne Echo kein Pfeil")
+	await throw_at(v(4, 2))
+	check(scene.state.wet.has(v(4, 2)) and no_arrow(), "nasses Echo zwei Zellen weiter: kein Pfeil")
+	await step(1)
+	check(no_arrow() and scene.state.player == v(2, 2), "noch eine Zelle Abstand: kein Pfeil")
+	await step(1)
+	await process_frame
+	check(scene.state.player == v(3, 2) and ra.push_dir(scene.data, scene.state, v(4, 2)) == 1 and arrow_on(v(4, 2), 1),
+		"Inky direkt links neben dem nassen Echo: Pfeil nach rechts am Echo")
+	var h := push_hint()
+	var c: Vector2 = room().grid.cell_center(v(4, 2))
+	check(h != null and h.position.x > c.x + CS * 0.2 and h.position.x < c.x + CS * 0.6
+		and absf(h.position.y - c.y) < CS * 0.4 and h.z_index == 4,
+		"er sitzt an der Seite, zu der das Echo rutscht, auf Höhe der Gestalt")
+	var xs := {}
+	var until := Time.get_ticks_msec() + 900
+	while Time.get_ticks_msec() < until:
+		await process_frame
+		xs[snappedf(h.position.x, 0.5)] = true
+	check(xs.size() >= 3, "er wippt in Schubrichtung (%d Lagen)" % xs.size())
+	# während der Aktion ist er weg
+	scene.act_walk([["m", 1]])
+	await process_frame
+	var hidden_busy: bool = scene._busy and not h.shown() and not h.visible
+	await settle()
+	check(hidden_busy, "solange die Aktion läuft, ist der Pfeil weg")
+	check(scene.state.wet.has(v(5, 2)) and scene.state.player == v(4, 2) and arrow_on(v(5, 2), 1),
+		"nach dem Schub: Das Echo steht eine Zelle weiter, der Pfeil sitzt wieder an ihm")
+	await step(1)
+	check(scene.state.wet.has(v(6, 2)) and scene.state.player == v(5, 2)
+		and ra.push_dir(scene.data, scene.state, v(6, 2)) == 0 and no_arrow(),
+		"das Echo steht vor der Wand: Ein Schritt schiebt es nicht, kein Pfeil")
+	await key(KEY_Z)
+	await process_frame
+	check(arrow_on(v(5, 2), 1), "Undo: der Pfeil ist wieder da")
+	# von rechts: Pfeil nach links
+	await put_inky(v(6, 2))
+	await process_frame
+	check(ra.push_dir(scene.data, scene.state, v(5, 2)) == -1 and arrow_on(v(5, 2), -1),
+		"Inky rechts neben dem nassen Echo: Pfeil nach links")
+	check(push_hint().position.x < room().grid.cell_center(v(5, 2)).x - CS * 0.2, "er sitzt dann links am Echo")
+	await key(KEY_R)
+	await process_frame
+	check(no_arrow(), "Neustart: kein Pfeil")
+	# trockenes Echo: kein Pfeil
+	await throw_at(v(3, 2))
+	await step(1)
+	check(scene.state.statues.has(v(3, 2)) and scene.state.player == v(2, 2) and no_arrow(),
+		"neben einem trockenen Echo: kein Pfeil")
+	# Bewegung reduzieren: Pfeil steht
+	gs.settings["reduce_motion"] = true
+	await fixture3("nass_schieben")
+	await throw_at(v(4, 2))
+	await step(1)
+	await step(1)
+	await process_frame
+	h = push_hint()
+	xs = {}
+	until = Time.get_ticks_msec() + 500
+	while Time.get_ticks_msec() < until:
+		await process_frame
+		xs[snappedf(h.position.x, 0.5)] = true
+	check(arrow_on(v(4, 2), 1) and xs.size() == 1, "Bewegung reduzieren: der Pfeil steht still")
+	gs.settings["reduce_motion"] = false
+	# andere Welt, nass ohne Regen (`wet: on`)
+	await fixture3("nass_ohne_regen", 5)
+	await throw_at(v(3, 1))
+	await step(1)
+	await process_frame
+	check(scene.state.wet.has(v(3, 1)) and scene.state.player == v(2, 1) and arrow_on(v(3, 1), 1),
+		"Welt 5, `wet: on`: derselbe Pfeil am nassen Echo")
+	await step(-1)
+	await step(1)
+	await process_frame
+	check(not scene.state.wet.has(v(3, 1)) and no_arrow(), "ist es getrocknet, ist der Pfeil weg")
+
+# ---------------------------------------------------------------- Lauf T3: Tipp
+
+func open_keep_notes(path: String, world := 4) -> void:
+	cls.theme_override_world = world
+	cls.next_level_path = path
+	change_scene_to_file("res://scenes/puzzle/puzzle_level.tscn")
+	await process_frame
+	await process_frame
+	scene = current_scene
+
+func _t3_tip() -> void:
+	print("T3: Tipp oben in der Mitte")
+	var notes: GDScript = load("res://scripts/universally/notes.gd")
+	var tip: String = notes.tip("nass_schieben")
+	var words: int = tip.split(" ", false).size()
+	check(tip != "" and words <= notes.MAX_WORDS and notes.tip_done("nass_schieben") == "push_wet",
+		"Karte nass_schieben hat einen Tipp: „%s“ (%d Wörter)" % [tip, words])
+	check(notes.tip("regen") == "" and notes.tip("gibtesnicht") == "", "Karten ohne Feld `tip` haben keinen")
+	gs.notes = {}
+	await open_keep_notes(FIX3 + "nass_schieben.txt")
+	var hud: Node = scene.hud
+	check(scene.tip_id() == "nass_schieben" and hud.tip_text() == tip and gs.note_seen("_tipp_nass_schieben"),
+		"erstes Betreten: Der Tipp gehört zum Raum und ist im Spielstand vermerkt")
+	check(hud.notes_visible() and not hud.tip_visible(), "solange die Erklärkarte liegt, steht der Tipp nicht darunter")
+	await throw_at(v(4, 2))
+	await create_timer(0.4).timeout
+	var view: Vector2 = scene.get_viewport_rect().size
+	var r: Rect2 = hud.tip_slip.get_global_rect()
+	check(not hud.notes_visible() and hud.tip_visible() and hud.tip_slip.modulate.a > 0.95 and hud.tip_slip.label.text == tip,
+		"nach der ersten Aktion ist die Karte weg und der Tipp steht da")
+	check(absf(r.get_center().x - view.x * 0.5) < 2.0 and r.position.y >= hud_cls.card_top(view)
+		and r.end.y < hud_cls.card_top(view) + 110.0 and r.position.x >= 0.0 and r.end.x <= view.x,
+		"oben in der Mitte, direkt unter der Kopfzeile, ganz im Bild (%s)" % str(r))
+	hud.message("Raumanfang")
+	await process_frame
+	check(hud.tip_visible() and hud.tip_text() == tip and hud.feedback.text == "Raumanfang",
+		"eine Meldung (unten) nimmt den Tipp nicht weg")
+	scene._toggle_notes()
+	await create_timer(0.3).timeout
+	check(hud.notes_visible() and not hud.tip_visible() and hud.tip_slip.modulate.a < 0.05, "Karte über das Fragezeichen: Der Tipp weicht ihr")
+	scene._toggle_notes()
+	await create_timer(0.3).timeout
+	check(hud.tip_visible() and hud.tip_slip.modulate.a > 0.95, "Karte weg: Der Tipp steht wieder")
+	await step(1)
+	await step(1)
+	check(scene.tip_id() == "nass_schieben" and hud.tip_visible(), "bis zum Echo gegangen: Der Tipp steht noch")
+	await step(1)
+	await create_timer(0.3).timeout
+	check(scene.state.wet.has(v(5, 2)) and scene.tip_id() == "" and hud.tip_text() == "" and not hud.tip_visible()
+		and hud.tip_slip.modulate.a < 0.05, "das nasse Echo geschoben: Der Tipp ist weg")
+	await key(KEY_Z)
+	check(scene.tip_id() == "" and not hud.tip_visible(), "Undo holt ihn nicht zurück")
+	# Neustart des Raums vor dem Schub: Der Tipp bleibt
+	gs.notes = {}
+	await open_keep_notes(FIX3 + "nass_schieben.txt")
+	scene.hud.hide_notes()
+	await throw_at(v(4, 2))
+	scene.restart_level()
+	await settle()
+	check(scene.tip_id() == "nass_schieben" and scene.hud.tip_text() == tip,
+		"Neustart des Raums, bevor geschoben ist: Der Tipp bleibt")
+	# zweites Betreten (derselbe Spielstand): kein Tipp mehr
+	await open_keep_notes(FIX3 + "nass_schieben.txt")
+	check(scene.tip_id() == "" and scene.hud.tip_text() == "" and not scene.hud.tip_visible(),
+		"zweites Betreten mit demselben Spielstand: kein Tipp")
+	# Raum verlassen: Der Tipp geht nicht mit in den nächsten Raum
+	gs.notes = {}
+	var man := "res://../build/rain_view_rooms/t3_tipp.level"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
+	var f := FileAccess.open(man, FileAccess.WRITE)
+	f.store_string("# name: T3 Tipp\n# type: normal\n../../../tools/dev/fixtures_t3/tipp_zwei_a\n../../../tools/dev/fixtures_t3/tipp_zwei_b\n")
+	f.close()
+	await open_keep_notes(man)
+	if scene.rooms.size() == 2:
+		scene.hud.hide_notes()
+		check(scene.tip_id() == "nass_schieben" and scene.room_index == 0, "Level mit zwei Räumen: Tipp in Raum 1")
+		scene.act_walk([["m", 1], ["m", 1], ["m", 1], ["m", 1], ["m", 1], ["m", 1], ["m", 1]])
+		for i in 2000:
+			await process_frame
+			if scene.room_index == 1 and not scene._busy and not scene._transitioning:
+				break
+		await create_timer(0.4).timeout
+		check(scene.room_index == 1 and scene.tip_id() == "" and scene.hud.tip_text() == "" and not scene.hud.tip_visible(),
+			"Raum verlassen, ohne zu schieben: Im nächsten Raum steht kein Tipp")
+	else:
+		check(false, "Level mit zwei Räumen lädt (%d Räume)" % scene.rooms.size())
+	check(not Array(notes.ids()).has("_tipp_nass_schieben"), "der Merker zählt nicht als Erklärkarte")
+	gs.notes = {}
+
+# ---------------------------------------------------------------- Lauf T3: Tod in Skin-Farbe
+
+func _t3_deaths() -> void:
+	print("T3: Tod im Regen und im Dunkel in Skin-Farbe")
+	var skins: GDScript = load("res://scripts/universally/skins.gd")
+	var ra: GDScript = load("res://scripts/puzzle/rain_art.gd")
+	for id: String in ["rot", "schwarz", "kuli"]:
+		wear(id)
+		var ink: Color = skins.color()
+		await fixture("regen_dach")
+		await step(1)
+		await step(1)
+		scene.act_walk([["m", -1]])
+		var mat: Material = null
+		var seen := false
+		for i in 900:
+			await process_frame
+			var fx: Node = room()._objects.get_node_or_null("TodRegen")
+			if fx != null and not fx.is_queued_for_deletion():
+				seen = true
+				mat = fx.material
+			if not scene._busy and not scene.state.dead:
+				break
+		await settle()
+		check(seen and mat != null and mat == skins.material() and mat == scene.player_sprite.material
+			or (seen and skins.is_style(id) and mat == skins.material()),
+			"%s: `tod_regen` trägt das Tinten-Material des Skins (dasselbe Verfahren wie Inky)" % id)
+		check(mat is ShaderMaterial and (mat as ShaderMaterial).get_shader_parameter("ink").is_equal_approx(ink),
+			"%s: Farbe des Materials = Farbe des Skins (%s)" % [id, ink.to_html(false)])
+		await fixture("dunkel")
+		await put_inky(v(6, 1))
+		await step(1)
+		scene.act_throw(v(5, 1))
+		mat = null
+		seen = false
+		for i in 900:
+			await process_frame
+			var fx: Node = room()._objects.get_node_or_null("TodDunkel")
+			if fx != null and not fx.is_queued_for_deletion():
+				seen = true
+				mat = fx.material
+			if not scene._busy and not scene.state.dead:
+				break
+		await settle()
+		check(seen and mat is ShaderMaterial and mat == ra.dark_death_material()
+			and (mat as ShaderMaterial).shader.resource_path == ra.DARK_DEATH_SHADER
+			and (mat as ShaderMaterial).get_shader_parameter("ink").is_equal_approx(ink)
+			and is_equal_approx(float((mat as ShaderMaterial).get_shader_parameter("frames")), 6.0),
+			"%s: `tod_dunkel` färbt Inky in Skin-Farbe, Dunkel und Träne bleiben (eigener Shader)" % id)
+	wear("schwarz")
+
+# ---------------------------------------------------------------- Lauf T3: Schleier und Haken
+
+func _t3_veil_hook() -> void:
+	print("T3: neuer Regenschleier, neuer Haken")
+	var art: GDScript = load("res://scripts/puzzle/object_art.gd")
+	for name: String in ["haken", "regenschleier", "echo_nass_form", "echo_nass_auflage", "dunkel_stufe"]:
+		var src := FileAccess.get_file_as_bytes(
+			"res://../docs/auftraege/trauer/lauf_t3/Inkarus_Lauf_T3/grafik_welt4/objekte/%s.png" % name)
+		var used := FileAccess.get_file_as_bytes("res://textures/objects/%s.png" % name)
+		var tex: Texture2D = art.tex(name)
+		var same := not src.is_empty() and src == used and tex != null
+		check(same and tex.get_width() == 144 * art.frames(name) and tex.get_height() == 144,
+			"`%s`: die Datei im Spiel ist die gelieferte, %d Bilder" % [name, art.frames(name)])
+	# der neue Schleier deckt deutlich stärker als der alte (höchstens rund 12 %)
+	var veil: Image = art.tex("regenschleier").get_image()
+	veil.convert(Image.FORMAT_RGBA8)
+	var sum := 0.0
+	for y in range(0, 144, 4):
+		for x in range(144, 288, 4):
+			sum += veil.get_pixel(x, y).a
+	var cover := sum / (36.0 * 36.0)
+	check(cover > 0.18, "der Schleier deckt in der Mitte im Mittel %.0f %% (alt rund 11 %%)" % (cover * 100.0))
+	await fixture2("haken")
+	check(room().paper_at(v(3, 1)).art.strip == "haken" and room().paper_at(v(3, 1)).art.frame == 0, "Haken leer: Bild 1")
+	await throw_at(v(3, 1))
+	check(room().paper_at(v(3, 1)).art.frame == 1 and echo(v(3, 1)).rain_wet()
+		and is_equal_approx(echo(v(3, 1)).wet_form.position.y, load("res://scripts/puzzle/rain_art.gd").HOOK_DROP),
+		"Haken belastet: Bild 2, die nasse Gestalt hängt 6 px tiefer")
 
 func _run() -> void:
 	await process_frame
@@ -1033,6 +1441,12 @@ func _run() -> void:
 	await _wipe()
 	await _sound()
 	await _notes_story()
+	await _t3_wet_form()
+	await _t3_stages()
+	await _t3_push()
+	await _t3_tip()
+	await _t3_deaths()
+	await _t3_veil_hook()
 	cls.theme_override_world = 0
 	print("== %d Fehler ==" % failures)
 	quit(1 if failures > 0 else 0)

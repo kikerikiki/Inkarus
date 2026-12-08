@@ -127,13 +127,26 @@ static func blocking_world(world: int) -> int:
 			return w
 	return 0
 
+## Ist in der Welt schon ein Level geschafft (Hauptpfad oder Bonus)?
+static func world_started(world: int) -> bool:
+	for id in ids_for_world(world):
+		if GameState.is_solved(id):
+			return true
+	return false
+
 ## Welt 1 ist offen; jede weitere öffnet, wenn sie Level hat und keine Welt
 ## davor sperrt (siehe world_blocks): nach dem Abschlusslevel der letzten
 ## Welt davor, die eines hat.
+## Lauf T3, A1.1: Eine Welt, in der schon ein Level geschafft ist, bleibt
+## offen. Die Kette (3 -> 4 -> 5) gilt nur für Welten ohne geschafftes Level:
+## Wer das Tuschebild aus einem alten Spielstand mitbringt, kommt weiter
+## hinein, auch wenn der Regen davor noch nicht geschafft ist.
 static func world_unlocked(world: int) -> bool:
 	if world <= 1:
 		return true
-	return not ids_for_world(world).is_empty() and blocking_world(world) == 0
+	if ids_for_world(world).is_empty():
+		return false
+	return world_started(world) or blocking_world(world) == 0
 
 ## Nächstes Level auf dem Hauptpfad derselben Welt, "" nach dem Abschlusslevel.
 static func next_id(id: String) -> String:
