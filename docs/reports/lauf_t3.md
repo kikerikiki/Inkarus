@@ -177,7 +177,7 @@ normale Länge 6.
   - Mehr Zustände in Raum 2 und 3 gäbe es nur über leere Flächen. Die Versuche mit
     Hallen erlaubten beliebige Warte-Würfe und kosteten die eindeutige Lösung.
 - **W6d in Welt 2:** Die Drittel-Mittel des Gewichts sind 718, 600 und 683, das mittlere
-  Drittel fällt ab.
+  Drittel fällt ab. Vor T3 waren es 671, 565 und 344; besser, aber nicht ganz behoben.
   - Level 2 ist durch den Lehrraum der rissigen Wand leichter geworden: 246 statt 776.
     Der schwere alte Raum 02_03 liegt jetzt geparkt.
   - Die neuen Glut-Level 6 und 7 wiegen 327 und 283.
@@ -432,7 +432,15 @@ Die 23 Warnungen:
 - W6d für Welt 1 und 2,
 - W6 für Welt 4.
 
-Neu in T3 sind nur A5 für w02_13 und W6d für Welt 2. Alle anderen standen schon vorher.
+Neu in T3 ist nur A5 für w02_13. Alle anderen standen schon vor dem Lauf.
+
+Durch T3 weggefallen sind:
+- A1 für Welt 2: Vorher wog der Abschluss 417, sechs Level waren schwerer.
+- A1 für Welt 4.
+- W6d für Welt 4: Die Drittel-Mittel waren 254, 582, 206.
+
+Besser, aber nicht weg ist W6d in Welt 2: Die Drittel-Mittel lagen bei 671, 565 und 344,
+jetzt bei 718, 600 und 683.
 
 **Korrektur am Test `playthrough_all`:** Auf dem Weg zum Tropfen in w04_11_03 steigt
 Inky über das Leiterende hinaus und fällt zurück; das kostet einen Zug Warten. Im Spiel
