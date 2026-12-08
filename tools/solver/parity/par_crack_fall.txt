@@ -1,0 +1,11 @@
+# name: T3 rissige Wand: Sturz durch zwei uebereinander
+# par: 0
+# ink: 1
+########
+#SO...E#
+###.####
+###%####
+###.####
+###%####
+###~####
+########

@@ -59,6 +59,7 @@ in `tools/solver/solver.py`. **Bei Regeländerungen beide anpassen und
 | `rain` | nein | `n` (ohne Wert 3): Es regnet (Welt 4). Ein Echo im Regen hält n Aktionen, Inky ebenso. Nicht zusammen mit `wet`. Im Bauplan `rain 3` |
 | `dark` | nein | `k` (ohne Wert 3): Die Dunkelheit `d` breitet sich alle k Aktionen aus (Welt 4). Im Bauplan `dark 3` |
 | `end` | nein | `dark`: der Abschlussraum von Welt 4 (Lauf T2, 2.5). Kein Ausgang, kein Regen, keine tödliche Zelle. Jede Berührung mit dem Dunkel beendet den Raum als geschafft. Sein letztes Stück wirft Inky hier nicht (der Wurf ist kein Zug): In diesem Raum stirbt niemand. Im Bauplan `end dark` |
+| `look` | nein | `n`: Der Raum sieht aus wie ein Raum von Welt n (Lauf T3: der Rückfall im Bonuslevel von Welt 2). Sein Raster ist das eines Raums von Welt n, unverändert (`check_rooms` L1). Reine Darstellung. Im Bauplan `look 1` |
 | `trap` | nein | `x,y`: der naheliegende erste Zug als Wurf auf die Zelle; `mx,y`: als Schritt in Richtung der Zelle. Im Pilot von Hand der erste Zug des Irrwegs; als Falle zählt nur „tot“ oder „unlösbar“ (`check_challenge.py`, `trap_kind`) |
 | `mechanics` | nein | Komma-Liste, rein dokumentarisch |
 | `note` | nein | Erklärkarte(n) dieses Raums, IDs aus `game/data/notes.json`, mit Komma getrennt. Im Einführungsraum einer Gefahr muss man an ihr sterben können (`check_rooms`, T2) |
@@ -116,6 +117,22 @@ beiden Zuständen.
 | `t` | Klebestreifen | Was auf der Zelle steht, lässt sich nicht zurücksaugen |
 | `k` | Ink Eater | Läuft pro Aktion einen Schritt auf seiner Pendelroute, frisst Tinte auf dem Weg, tötet den Player bei Berührung |
 | `<` `>` | Waage | Zwei Schalen: die schwerere hängt eine Zelle tiefer (Gewicht = Player/Objekte auf der Schale) |
+
+## Zellzeichen — Welt 2: Wüste als Wut (Lauf T3)
+
+| Zeichen | Mechanik | Regel |
+|---|---|---|
+| `%` | Rissige Wand | Fest wie Wand (kein Wurfziel, sperrt die Sicht, trägt). Nur ein Brocken in Bewegung zerschlägt sie: Sie ist dann für immer Luft, und der Brocken verliert seine Bewegung. **Rollend:** Trifft der rollende Brocken seitlich auf sie, bricht sie, und er bleibt davor liegen. Ein Brocken, der direkt vor ihr liegt, lässt sich nicht gegen sie schieben (er rollt nicht, der Zug gilt nicht). **Fallend:** Fällt er mindestens eine Zelle tief auf sie, bricht sie, und er sackt in die Lücke (und weiter, wenn darunter nichts ist). Je Stoß und je Sturz zerschlägt ein Brocken höchstens eine: Von zwei rissigen Wänden hintereinander bricht die erste, die zweite braucht einen neuen Stoß oder Sturz. Wer über sie rollt oder auf ihr ruht, zerschlägt sie nicht. Inky, Echos und Blöcke zerschlagen sie nie. Glut frisst sich nicht hinein |
+| `g` | Glut | Brennende Bodenzelle. **Fest** (trägt Block, Brocken, Echo). **Wer auf ihr steht, stirbt:** Beendet Inky eine Aktion in der Zelle direkt über einer Glut, verbrennt er (außer im Ausgang). **Sie frisst alle zwei Aktionen** (am Ende jeder Aktion mit geradem Takt, also nach der 2., 4., 6. Aktion des Raums): Jede Glut entzündet die Bodenzellen direkt links und rechts neben sich und ist selbst danach für immer Luft; was auf ihr stand, fällt. **Bodenzelle** ist nur Wand `#`, über der kein fester Grund liegt (Wand, Glut, Verkohltes, rissige Wand, gefüllter Sand, gefülltes Wasser). Dinge auf der Zelle (Echo, Block, Brocken) und Inky schützen sie nicht. Es brennen also nicht: Wand unter Wand, Sand (offen oder gefüllt), Wasser (offen oder gefüllt), rissige Wand, Türen, Platten, Verkohltes, Ausgebranntes. Eine Stufe hinauf oder hinab hält sie auf (sie frisst nur waagerecht). **Löschen:** Ein Echo, das am Ende einer Aktion direkt auf einer Glut liegt (geworfen, gefallen, oder die Zelle unter ihm hat gerade Feuer gefangen), löscht sie und ist verloren (die Tinte bleibt verbraucht). Die Zelle bleibt fester, verkohlter Boden, auf dem Inky gefahrlos geht und den keine Glut mehr nimmt. Block und Brocken verbrennen nicht und löschen nicht; brennt der Boden unter ihnen weg, fallen sie in die Lücke. Der Wind bewegt die Glut nicht (er trägt nur das Echo) |
+
+**Reihenfolge je Aktion mit Glut:** Zug, Takt+1, Pipeline mit Schwerkraft,
+Sieg (wer im Ausgang steht, hat gewonnen, bevor die Glut zählt), dann
+**Löschen** (Echo auf Glut), **Tod** (Inky auf Glut), bei geradem Takt
+**Fressen** (alle Gluten zugleich), **Schwerkraft**, noch einmal **Löschen**
+und **Tod**, Sieg. Die Darstellung zeigt „ruhig“, wenn die nächste Aktion
+sicher ist, und „lodert“, wenn die Glut am Ende der nächsten Aktion frisst.
+Inky neben einer lodernden Glut muss also mit dem nächsten Zug von der
+Nachbarzelle herunter sein.
 
 ## Zellzeichen — Welt 3: Origami (Lauf A)
 

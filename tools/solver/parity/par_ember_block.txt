@@ -1,0 +1,9 @@
+# name: T3 Glut unter Block und unter Brocken
+# par: 0
+# ink: 1
+##########
+#........#
+#S.B..O..E
+###g##g###
+###.##.###
+##########

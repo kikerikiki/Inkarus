@@ -70,6 +70,14 @@ var start_dark: Array[Vector2i] = []    # dunkle Zellen 'd'
 ## Lauf T2, 2.5: Header `end: dark`, der Abschlussraum ohne Ausgang.
 var end_dark: bool = false
 var has_w4: bool = false                # Regen oder Dunkelheit: Zusatz im Zustand
+## Welt 2 als Wut (Lauf T3, B1): Glut 'g' beim Start (zeilenweise), rissige
+## Wand '%'.
+## Lauf T3, B2: Header `look: n`. Der Raum sieht aus wie ein Raum von Welt n
+## (Rückfall im Bonuslevel von Welt 2). Reine Darstellung, keine Regel.
+var look: int = 0
+var embers: Array[Vector2i] = []
+var has_ember: bool = false
+var has_crack: bool = false
 var error: String = ""
 
 # Grid als Array von Strings (eine Zeile pro Reihe); 'S' ist bereits zu '.'
@@ -111,6 +119,7 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 				"rain": d.rain = int(value) if value != "" else 3
 				"dark": d.dark_k = int(value) if value != "" else 3
 				"end": d.end_dark = value == "dark"
+				"look": d.look = int(value)
 				"note":
 					for n in value.split(","):
 						if n.strip_edges() != "":
@@ -219,6 +228,10 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 				"d":
 					d.start_dark.append(cell)
 					line[c] = "."
+				"g":
+					d.embers.append(cell)
+				"%":
+					d.has_crack = true
 				".", "#", "x", "P", "Q", "D", "F", "~", "i", "V", "H", \
 				"N", "a", "^", "c", "z", "p", "f", "G", "j", "h", "t", "[", "]", \
 				"I", "v", "J":
@@ -230,6 +243,7 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 	d.has_new = d.has_frog or d.has_brush or d.has_fold or not d.start_ships.is_empty() \
 		or not d.start_koi.is_empty() or not d.sprouts.is_empty()
 	d.has_w4 = d.rain != 0 or d.dark_k != 0
+	d.has_ember = not d.embers.is_empty()
 	if d.rifts.size() != 0 and d.rifts.size() != 2:
 		d.error = "Rift braucht genau 2 Zellen"
 	elif d.rain < 0 or d.dark_k < 0:

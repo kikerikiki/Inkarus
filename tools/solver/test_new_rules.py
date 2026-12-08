@@ -2883,6 +2883,289 @@ s = run(bs6, [R, R])
 check("T3 Brocken: unter dem Weichpapier Wasser, er versinkt",
       s is not None and s[BOULDERS] == frozenset() and not solid(bs6, s, (4, 2)))
 
+head("Lauf T3, B1: rissige Wand")
+cw = lvl("""
+##########
+#SO..%.%.#
+#########E
+""")
+s0 = solver.start_state(cw)
+check("T3 Riss: die rissige Wand ist fest", solid(cw, s0, (5, 1)) and solid(cw, s0, (7, 1)))
+s = run(cw, [R])
+check("T3 Riss: der rollende Brocken zerschlaegt sie, sie ist Luft, er bleibt davor liegen",
+      s is not None and s[BOULDERS] == frozenset({(4, 1)}) and not solid(cw, s, (5, 1)))
+check("T3 Riss: zwei hintereinander, ein Stoss zerschlaegt nur die erste", solid(cw, s, (7, 1)))
+s = run(cw, [R, R, R])
+check("T3 Riss: der zweite Stoss zerschlaegt die zweite",
+      s is not None and s[BOULDERS] == frozenset({(6, 1)}) and not solid(cw, s, (7, 1)))
+s = run(cw, [R, R, R, R, R, R])
+check("T3 Riss: die zerschlagene Wand bleibt fuer immer Luft, Inky geht hindurch", at(s, (7, 1)))
+cw2 = lvl("""
+########
+#SO%..E#
+########
+""")
+check("T3 Riss: ein Brocken, der direkt davor liegt, rollt nicht: kein Zug", run(cw2, [R]) is None)
+cw3 = lvl("""
+########
+#S.%..E#
+########
+""")
+check("T3 Riss: Inky zerschlaegt sie nicht", run(cw3, [R, R]) is None)
+check("T3 Riss: kein Wurfziel, sie sperrt die Sicht",
+      solver.apply_throw(cw3, solver.start_state(cw3), (3, 1)) is None
+      and solver.apply_throw(cw3, solver.start_state(cw3), (4, 1)) is None)
+cw4 = lvl("""
+########
+#SB.%.E#
+########
+""")
+s = run(cw4, [R])
+check("T3 Riss: ein Block zerschlaegt sie nicht", s is not None and s[BLOCKS] == frozenset({(3, 1)}) and solid(cw4, s, (4, 1)))
+check("T3 Riss: der Block steht dann davor fest", run(cw4, [R, R]) is None)
+cw5 = lvl("""
+########
+#SO...E#
+###.####
+###%####
+###.####
+###%####
+###.####
+########
+""")
+s = run(cw5, [R])
+check("T3 Riss: der fallende Brocken zerschlaegt sie und sackt in die Luecke",
+      s is not None and not solid(cw5, s, (3, 3)) and s[BOULDERS] == frozenset({(3, 4)}))
+check("T3 Riss: zwei uebereinander, ein Sturz zerschlaegt nur die obere", solid(cw5, s, (3, 5)))
+cw6 = lvl("""
+########
+#S.O..#E
+####%###
+####.###
+########
+""")
+s = run(cw6, [R, R])
+check("T3 Riss: wer ueber sie rollt, zerschlaegt sie nicht",
+      s is not None and solid(cw6, s, (4, 2)) and s[BOULDERS] == frozenset({(5, 1)}))
+cw7 = lvl("""
+########
+#S....E#
+#.#P####
+#.#D####
+#O#.####
+#%#.####
+#.#.####
+########
+""")
+check("T3 Riss: ein ruhender Brocken auf ihr zerschlaegt sie nicht", solid(cw7, solver.start_state(cw7), (1, 5)))
+cw8 = lvl("""
+########
+#S.O..E#
+####.###
+####%###
+####~###
+########
+""")
+s = run(cw8, [R, R])
+check("T3 Riss: unter der zerschlagenen Wand Wasser, der Brocken versinkt",
+      s is not None and s[BOULDERS] == frozenset() and not solid(cw8, s, (4, 3)))
+cw9 = lvl("""
+########
+#S.B..E#
+####.###
+####%###
+####.###
+########
+""")
+s = run(cw9, [R, R])
+check("T3 Riss: ein fallender Block zerschlaegt sie nicht",
+      s is not None and s[BLOCKS] == frozenset({(4, 2)}) and solid(cw9, s, (4, 3)))
+
+head("Lauf T3, B1: Glut")
+def burn(d, s):
+    return solver.burning_cells(d, solver.W(s))
+def used(s, cell, tag):
+    return (cell, tag) in s[6]
+em = lvl("""
+##########
+#........#
+#S.......E
+####g#####
+##########
+""")
+s0 = solver.start_state(em)
+check("T3 Glut: die Glutzelle ist fest und brennt", solid(em, s0, (4, 3)) and burn(em, s0) == [(4, 3)])
+s = run(em, [R])
+check("T3 Glut: nach der ersten Aktion frisst sie noch nicht", burn(em, s) == [(4, 3)])
+s = run(em, [R, L])
+check("T3 Glut: nach zwei Aktionen brennen die Bodenzellen links und rechts",
+      burn(em, s) == [(3, 3), (5, 3)])
+check("T3 Glut: die Zelle, die gebrannt hat, ist Luft", not solid(em, s, (4, 3)))
+s = run(em, [R, L, R])
+check("T3 Glut: zwischen zwei Schritten ruht sie", burn(em, s) == [(3, 3), (5, 3)])
+s = run(em, [R, L, R, L])
+check("T3 Glut: nach vier Aktionen ist sie zwei Zellen weit", burn(em, s) == [(2, 3), (6, 3)]
+      and not solid(em, s, (3, 3)) and not solid(em, s, (5, 3)))
+em0 = lvl("""
+######
+#S..E#
+##g###
+######
+""")
+s = run(em0, [R])
+check("T3 Glut: wer auf ihr steht, stirbt", s is not None and s[DEAD] and s[PLAYER] == (2, 1))
+s = run(em, [R, R])
+check("T3 Glut: neben ihr steht Inky sicher, wenn sie nicht frisst", not run(em, [R])[DEAD])
+check("T3 Glut: frisst sie sich unter Inky, stirbt er", s is not None and s[DEAD] and s[PLAYER] == (3, 2))
+s = run(em, [T(4, 2)])
+check("T3 Glut: ein Echo, das auf ihr landet, loescht sie und ist verloren",
+      s is not None and s[STATUES] == frozenset() and s[SPENT] == 1 and burn(em, s) == [])
+check("T3 Glut: die geloeschte Zelle bleibt fest und verkohlt", solid(em, s, (4, 3)) and used(s, (4, 3), "gc"))
+s = run(em, [T(4, 2), R, R, R, R])
+check("T3 Glut: ueber Verkohltes geht Inky gefahrlos", at(s, (5, 2)) and not s[DEAD])
+s = run(em, [R, T(4, 1)])
+check("T3 Glut: auch ein Echo, das von oben auf sie faellt, loescht sie", s[STATUES] == frozenset() and burn(em, s) == [])
+s = run(em, [R, L, T(3, 2)])
+check("T3 Glut: zwei Fronten, ein Echo loescht nur eine", burn(em, s) == [(5, 3)] and solid(em, s, (3, 3)))
+s = run(em, [R, L, T(3, 2), R])
+check("T3 Glut: Verkohltes haelt sie auf, die andere Front frisst weiter",
+      burn(em, s) == [(6, 3)] and solid(em, s, (3, 3)) and solid(em, s, (2, 3)))
+em1 = lvl("""
+##########
+#........#
+#S.......E
+######g###
+##########
+""")
+s = run(em1, [R, T(5, 2)])
+check("T3 Glut: ein Echo auf der Nachbarzelle wird verzehrt, wenn das Feuer kommt, die Zelle verkohlt",
+      s is not None and s[STATUES] == frozenset() and used(s, (5, 3), "gc") and burn(em1, s) == [(7, 3)])
+em2 = lvl("""
+##########
+#........#
+#S.B.O...E
+###g#g####
+###.#.####
+##########
+""")
+s0 = solver.start_state(em2)
+check("T3 Glut unter Block und Brocken: sie verbrennen nicht", s0[BLOCKS] == frozenset({(3, 2)}) and s0[BOULDERS] == frozenset({(5, 2)}))
+s = run(em2, [T(2, 2), S(2, 2)])
+check("T3 Glut unter Block: ist der Boden weg, faellt der Block",
+      s is not None and s[BLOCKS] == frozenset({(3, 4)}))
+check("T3 Glut unter Brocken: ist der Boden weg, faellt der Brocken", s[BOULDERS] == frozenset({(5, 4)}))
+check("T3 Glut unter Block: das Feuer frisst unter dem Block weiter in die Nachbarzellen",
+      burn(em2, s) == [(2, 3), (4, 3), (6, 3)])
+em3 = lvl("""
+##########
+#........#
+#.SB.....E
+####g#####
+##########
+""")
+s = run(em3, [R])
+check("T3 Glut: Inky schiebt den Block auf die Glut, er verbrennt nicht",
+      s is not None and s[BLOCKS] == frozenset({(4, 2)}) and not s[DEAD] and burn(em3, s) == [(4, 3)])
+s = run(em3, [R, L])
+check("T3 Glut: brennt der Boden unter dem Block weg, faellt er in die Luecke und ist dort Boden",
+      s is not None and s[BLOCKS] == frozenset({(4, 3)}) and burn(em3, s) == [(3, 3), (5, 3)] and not s[DEAD])
+em4 = lvl("""
+##########
+#........#
+#S.......E
+###a#g#a##
+##########
+""", extra="# radius: 6\n")
+s = run(em4, [T(7, 2), R])
+check("T3 Glut neben Sand: sie frisst sich in den Boden bis an den Sand", burn(em4, s) == [(4, 3), (6, 3)])
+s = run(em4, [T(7, 2), R, L, R])
+check("T3 Glut neben Sand: offener Sand ist kein Boden, sie frisst sich nicht hinein",
+      s is not None and burn(em4, s) == [] and not used(s, (3, 3), "gi"))
+check("T3 Glut neben Sand: gefuellter Sand brennt nicht",
+      solid(em4, s, (7, 3)) and (7, 3) in s[FILLED] and not used(s, (7, 3), "gi"))
+em5 = lvl("""
+##########
+#........#
+#S...#...E
+####g##~##
+##########
+""")
+s = run(em5, [R, L])
+check("T3 Glut: Wand ohne freie Zelle darueber haelt sie auf", burn(em5, s) == [(3, 3)])
+em6 = lvl("""
+##########
+#........#
+#S.......E
+###g~#####
+##########
+""")
+s = run(em6, [R, L])
+check("T3 Glut: Wasser haelt sie auf", burn(em6, s) == [(2, 3)])
+em7 = lvl("""
+##########
+#........#
+#S.......E
+###g%#####
+##########
+""")
+s = run(em7, [R, L])
+check("T3 Glut: rissige Wand brennt nicht", burn(em7, s) == [(2, 3)] and solid(em7, s, (4, 3)))
+emw = lvl("""
+##########
+#........#
+#S.......E
+####g#####
+##########
+""", extra="# wind: 1\n")
+s = run(emw, [T(3, 2)])
+check("T3 Glut und Wind: der Wind traegt das Echo eine Zelle weiter auf die Glut, es loescht",
+      s is not None and s[STATUES] == frozenset() and burn(emw, s) == [])
+s = run(emw, [T(4, 2)])
+check("T3 Glut und Wind: wer auf die Glut zielt, trifft daneben, sie brennt weiter",
+      s is not None and s[STATUES] == frozenset({(5, 2)}) and burn(emw, s) == [(4, 3)])
+s = run(emw, [T(4, 2), R])
+check("T3 Glut und Wind: das Echo daneben wird verzehrt, wenn das Feuer kommt",
+      s[STATUES] == frozenset() and used(s, (5, 3), "gc") and burn(emw, s) == [(3, 3)])
+em8 = lvl("""
+##########
+#S.......#
+###%g%####
+####E#####
+##########
+""")
+s = run(em8, [R, R, R])
+check("T3 Glut als Werkzeug: sie frisst den Boden ueber dem Ausgang weg, Inky faellt hinein",
+      s is not None and s[WON])
+em9 = lvl("""
+##########
+#........#
+#.S.E....#
+####g#####
+##########
+""")
+s = run(em9, [R, R])
+check("T3 Glut: wer die Aktion im Ausgang beendet, hat gewonnen, auch ueber der Glut", s is not None and s[WON] and not s[DEAD])
+em10 = lvl("""
+########
+#S....E#
+#g######
+#.######
+########
+""")
+s0 = solver.start_state(em10)
+s = run(em10, [R])
+check("T3 Glut: Inky startet auf der Glut und geht weg, er lebt", s is not None and not s[DEAD])
+em11 = lvl("""
+##########
+#........#
+#S.O.....E
+#####g####
+#####.####
+##########
+""")
+s = run(em11, [R, R])
+check("T3 Glut: ein Brocken rollt ueber die Glut hinweg", s is not None and (5, 2) not in s[BOULDERS] and burn(em11, s) == [(4, 3), (6, 3)])
+
 if "--export" in sys.argv:
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "parity", "new_rule_cases.txt")
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
