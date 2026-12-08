@@ -1603,3 +1603,132 @@ Die Wolke zieht am Ende von Aktionen mit Zug `m`. Werfen, Zurückholen und ein S
 
 ### Tropfen-Prüfung über gleiche Zustände
 `placement_sets` rechnet je Zustand einmal aus, welche Mengen von Ablagezellen von dort bis zum Ziel möglich sind, und setzt sie zusammen. Vorher lief die Suche jeden kürzesten Weg einzeln ab. w04_01_01: 14,6 s → 0,5 s. Die Ergebnisse aller 167 Räume der Welten 1, 2, 3 und 5 sind unverändert (`solutions.json` verglichen).
+## Lauf T2, Abschnitt 4: Darstellung von Welt 4 „Regen“ (Builder P)
+
+### Regenschleier: Bild nach Lage zur Wolke, ohne Wolke das mittlere
+`RainLayer.veil_frame`: Zelle links von der Wolkenspalte Bild 0, in der Spalte
+Bild 1, rechts Bild 2; Regen ohne Wolke nimmt Bild 1. Das T1-Rechteck ist weg.
+**Grund:** Die drei Bilder sind linker Rand, Mitte, rechter Rand. Gemeldet: Die
+Grafik deckt höchstens rund 12 %, der Schleier ist am Telefon kaum zu sehen.
+
+### Echo am Haken hängt 6 px tiefer, über `cargo_drop`
+`PuzzleLevel.cargo_drop` liefert `RainArt.HOOK_DROP` (6 von 144 px), wenn ein
+Echo auf `J` steht; der Haken zeigt dann Bild 1. Geprüft wird nur in Räumen mit
+Haken (`RoomView.has_hook`). **Grund:** Der Auftrag nennt 6 px. Über
+`cargo_drop` sinkt alles mit, was auf dem Echo steht, auch Inky.
+
+### `echo_nass` liegt als eigene Schicht über dem Echo
+Sichtbar, solange das Echo nass ist und sein Zähler über 0 steht; spiegelt mit
+der Blickrichtung. **Grund:** Der Auftrag nennt es Überlagerung. Gemeldet: Die
+Grafik ist schwarz gezeichnet und folgt der Skin-Farbe nicht.
+
+### `echo_verlaeuft` wird mit der aufgehellten Skin-Farbe eingefärbt
+`RainArt.wash_tone()` = Skin-Farbe, um 38 % zum Papier hin aufgehellt.
+**Grund:** Auftrag 4.5. Ohne Aufhellung sähe das Verlaufen bei dunklen Skins
+wie ein neuer Fleck aus statt wie Auswaschen.
+
+### Weiches Papier: Umriss aus acht versetzten Kopien
+`SoftCell.Outlined` zeichnet das Bild achtmal um 1,3 px versetzt in
+Dunkelblau, dann das Bild selbst. **Grund:** Die Grafik darf ich nicht ändern,
+ein Shader wäre für drei Zellen viel. So gilt der Umriss für heil, belastet und
+gerissen, auch in anderen Welten.
+
+### Dunkelheit: Fläche über den Figuren, Rand und Ansage darunter
+`DarkLayer` zeichnet `dunkel_rand` (gedreht, je freie Nachbarseite) und
+`dunkel_ansage` auf Höhe der Objekte; das Kind `Fill` (z 5) zeichnet `dunkel`,
+`dunkel_frisst` und das Zuschnappen. **Grund:** Was das Dunkel frisst, muss
+darunter verschwinden; Rand und Ansage dürfen Inky nicht verdecken.
+
+### Der Rand wird nicht in Wandzellen gezeichnet
+`dunkel_rand` kommt nur an Seiten, deren Nachbar frei und nicht dunkel ist.
+**Grund:** In der Wand sieht man ihn nicht, und er würde über den Wandrand
+malen.
+
+### Die Ansage steht nur in der Aktion vor dem Schritt
+`dunkel_ansage` auf allen Zielzellen, sobald `dark_steps_left == 1`.
+**Grund:** So war es in T1 (dort als blasse Fläche). Früher angesagt stünde sie
+bei `dark: 3` zwei Aktionen lang und sagte nicht mehr „jetzt“.
+
+### Ein gefressenes Echo: `dunkel_frisst` schnappt zu und geht wieder auf
+Hält ein Echo das Dunkel auf (`obj_gone` mit `dark`), läuft auf seiner Zelle
+die Folge 0–4–0 und das Echo verschwindet beim vierten Bild. Die Zelle bleibt
+hell. **Grund:** Regel: Das Echo stirbt, das Dunkel wächst dort nicht.
+
+### `tod_dunkel` beginnt bei Bild 2, wenn die Zelle schon dunkel ist
+Läuft Inky ins Dunkel, ist die Zelle schon schwarz; das Zuwachsen (Bild 0–1)
+entfällt. Wächst das Dunkel auf Inky, läuft alles ab Bild 0. Das letzte Bild
+(nur die Träne) bleibt stehen. **Grund:** Sonst würde eine dunkle Zelle kurz
+hell und wieder dunkel.
+
+### `end: dark`: Inky weg, `tod_dunkel`, Träne 0,9 s allein, dann normaler Sieg
+`LevelAnimator._dark_end` blendet Inky aus, spielt `RainArt.dark_death` und
+wartet `TEAR_HOLD` (0,9 s). Danach kommt das Ereignis `win` wie in jedem Raum.
+**Grund:** Auftrag 4.2. 0,9 s ist lang genug zum Sehen, kurz genug, dass es
+nicht wie ein Hänger wirkt.
+
+### Stille hängt am Raum mit `end: dark`, nicht an der Levelnummer
+`PuzzleLevel._enter_room` setzt `SoundBank.hush = data.end_dark`. Solange das
+gilt, spielt `SoundBank.play` nichts (Haptik bleibt). Die Stille hält bis zum
+Verlassen des Levels, also auch über den Siegbildschirm. **Grund:** „Der letzte
+Raum“ ist der mit `end: dark`; so hängt nichts an der Raumzahl. Ein Jubelton
+nach der Träne bräche die Szene. `SoundBank.asked` zählt die Anfragen weiter,
+damit Tests sehen, dass die Ereignisse kommen.
+
+### `dunkel_rand_hintergrund`: elf gleiche Stufen, Level aus der ID
+`LevelBackdrop.dark_alpha(level)` = (Level − 1) / 10, begrenzt auf 0…1; die
+Levelnummer kommt aus `w04_LL_RR`. Level 12 und höher bleiben bei 1.
+**Grund:** Auftrag: Level 1 = 0, Level 11 = 1, elf Stufen. Nichts hängt an der
+Raumzahl.
+
+### Der Rahmen liegt hinter dem Feld und wird im Feld auf 12 % gedämpft
+Die Schicht ist das letzte Kind des Hintergrunds, mit der Feldmaske
+(`FIELD_DARK 0.12`, weicher Rand 64 px). **Grund:** Bei Level 11 ragt das
+Schwarz bei breiten Räumen sonst ins Feld und man liest Regen und Zähler nicht
+mehr. Geprüft an Level 1, 6, 11 und an zwei breiten Räumen.
+
+### Regenvorhang als eigener Wechsel `RainWipe`, über das Thema geschaltet
+`WorldTheme.rain_wipe` (nur `world_4.tres`). 54 Strähnen fallen in 0,32 s von
+oben zu, laufen in 0,38 s nach unten ab. Bei „Bewegung reduzieren“ der
+normale Wechsel. **Grund:** Auftrag 4.4. Über das Thema bleibt Welt 4 der
+einzige Ort, kein Welt-Vergleich im Code.
+
+### Tinte auf dem Löschblatt: Tropfen mit kleinem Blatt
+`InkDrops` zeichnet für jedes Echo auf `L` einen Tropfen mit einem Blatt mit
+Eselsohr in der Akzentfarbe.
+Verlorene Tinte bleibt durchgestrichen wie bisher. **Grund:** Auftrag 4.6. Das
+Blatt sagt „liegt fest“, der Strich sagt „weg“.
+
+### Vorschau zeigt den Zähler nach dem Wurf
+Der Test erwartet jetzt bei `rain: 1` im Regen die Anzeige 1 (nicht 0), und
+die Hakenzelle zeigt in der Vorschau den Zähler voll. **Grund:** Regel 2.2 und
+2.1; die Vorschau rechnet weiter auf `state.clone()`.
+
+### Erklärkarten in der Reihenfolge, in der die Mechaniken kommen
+`notes.json`: regen, haken, weichpapier, loeschblatt, wolke, dunkel, dann
+`pinsel`. Texte: Haken „Ein Echo am Haken hängt. Darunter bleibt es trocken.“,
+Löschblatt „Ein Echo auf dem Löschblatt bleibt fest. Zurück kommt es nie.“,
+Dunkelheit „Das Dunkel wächst. Berühre es nie. Ein Echo hält es auf.“
+**Grund:** Auftrag: vor `pinsel`, höchstens zwölf Wörter.
+
+### Kartenbilder sind Ausschnitte aus dem Spiel, 480 × 300
+`tools/dev/t2_shot.gd -- doc karten` schreibt sie nach
+`game/textures/notes/<id>.png`. Import wie die anderen Kartenbilder.
+**Grund:** Auftrag: Platzhalter aus Bildschirmfotos. Mit dem Werkzeug lassen
+sie sich nach jeder Grafikänderung neu erzeugen.
+
+### Vier Klangplätze, stumm, an die Regel-Ereignisse gehängt
+`wash_out` ← `washed`, `soft_tear` ← `soft_tear`, `dark_step` ← `dark`;
+`blot` ruft die Löschblatt-Zelle selbst, wenn sie ein Echo aufnimmt.
+**Grund:** Für das Löschblatt gibt es kein eigenes Regel-Ereignis ohne
+Nebenbedeutung. Keine Audiodatei angefasst.
+
+### Geschichte: nur leere Plätze, `welt4` als Folge ohne Bilder
+`story.json`: `scraps["4"]` sechs leere Texte, `order["4"]` legt sie auf Level
+1, 3, 5, 7, 9, 12; `sequences.welt4` mit leerer Bildliste. `Story.SEQUENCES`
+kennt `welt4`. Bestehende Texte unverändert (auch `_hinweis`, der jetzt etwas
+veraltet ist: gemeldet). **Grund:** Die Texte gehören Kiki.
+
+### Hilfsdateien im Hauptordner unter `build/t2/`
+`p_patch_test1.py`, `p_test_sections.gd` und `out_p/` liegen neben dieser
+Datei. **Grund:** Lange Befehle nimmt die Shell nicht an; `build/` ist nicht
+im Repository. Erlaubt war streng genommen nur diese Notizdatei: gemeldet.
