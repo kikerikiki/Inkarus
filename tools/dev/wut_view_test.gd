@@ -18,7 +18,7 @@ extends SceneTree
 ##     Spritzfleck an der Wand, Wackeln und Fleck nach dem Fall, Presse
 ##     doppelt, Neustart brennt weg; nicht in Welt 1 und nicht bei `look: 1`
 ##   - `look: 1`: Thema, Hintergrund und Wände von Welt 1
-##   - „Bewegung reduzieren“: kein Wackeln, keine Flecken, keine Trümmer,
+##   - „Bewegung reduzieren“: kein Wackeln, keine Flecken, keine Bruch-Animation,
 ##     Glut ohne Fress-Animation, Neustart nur Ausblenden
 ##   - Ton-Slots ember/crack stumm, Karten, leere Plätze der Geschichte
 ## Exit-Code 0 = alles grün.
@@ -144,6 +144,15 @@ func _strips() -> void:
 			and bool(oa.info(id).get("loop", false)) == bool(m["loop"])
 			and tex.get_width() == 144 * int(m["frames"]) and tex.get_height() == 144,
 			"%s: %d Bilder, %s fps, Schleife %s wie meta.json" % [id, int(m["frames"]), m["fps"], m["loop"]])
+	# Lauf T4, A4: die Bilder der rissigen Wand (meta.json des Pakets welt2)
+	for id: String in ["risswand", "risswand_bricht"]:
+		var t4: Texture2D = oa.tex(id)
+		var n: int = 1 if id == "risswand" else 6
+		var f: float = 1.0 if id == "risswand" else 14.0
+		check(t4 != null and oa.frames(id) == n and is_equal_approx(oa.fps(id), f)
+			and not bool(oa.info(id).get("loop", true))
+			and t4.get_width() == 144 * n and t4.get_height() == 144,
+			"%s: %d Bilder, %s fps, keine Schleife, 144 px" % [id, n, f])
 
 func _beat() -> void:
 	print("Glut: ruhig/lodert, Fressen, Ausgebranntes, Block in der Lücke")
@@ -249,7 +258,20 @@ func _crack() -> void:
 		"heil: Wandkachel mit Riss")
 	var sh := shakes()
 	await step(1)
-	await step(1)
+	scene.act_walk([["m", 1]])
+	var broke := 0
+	var last_frame := -1
+	for i in 90:
+		await process_frame
+		var an: Node = l.get_node_or_null("Bricht_6_2")
+		if an != null and not an.is_queued_for_deletion():
+			broke += 1
+			last_frame = an.frame
+			if broke == 1:
+				check(an.strip == "risswand_bricht", "Bruch spielt risswand_bricht")
+	check(broke > 0 and last_frame >= 3, "Animation startet beim Bruch und läuft (%d Bilder gesehen, zuletzt %d)" % [broke, last_frame])
+	await settle()
+	check(l.breaking() == 0 and l.get_node_or_null("Bricht_6_2") == null, "Animation ist einmal gelaufen und weg, die Zelle leer")
 	check(l.cracks == 1 and l.shown(v(6, 2)) == Ember.OPEN and not room().wall_painter.is_wall_drawn(v(6, 2)),
 		"rollender Brocken: die Wand ist Luft")
 	check(scene.state.boulders.has(v(5, 2)) and room().object_kind_at(v(5, 2)) == "o", "der Brocken bleibt davor liegen")
@@ -408,14 +430,13 @@ func _reduced() -> void:
 	sh = shakes()
 	await step(1)
 	scene.act_walk([["m", 1]])
-	var rubble := 0
+	var playing := 0
 	for i in 60:
 		await process_frame
-		for n: Node in scene.effects.get_children():
-			if str(n.name).begins_with("Rubble"):
-				rubble += 1
+		playing = maxi(playing, layer().breaking())
 	await settle()
-	check(rubble == 0 and shakes() == sh and layer().shown(v(6, 2)) == Ember.OPEN, "Riss bricht ohne Trümmer und Wackeln")
+	check(playing == 0 and shakes() == sh and layer().shown(v(6, 2)) == Ember.OPEN and layer().cracks == 1,
+		"Riss bricht ohne Animation und Wackeln, die Zelle ist sofort leer")
 	gs.settings["reduce_motion"] = false
 
 func _sound_notes_story() -> void:
