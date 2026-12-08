@@ -119,7 +119,12 @@ func _run() -> void:
 		"Welt 4 (Regen) ist neu und leer")
 	check(gs.has_secret(1) and gs.has_secret(3) and gs.has_secret(5) and not gs.has_secret(4) and not gs.has_secret(2),
 		"Geheime Ausgänge: 1, 3 und 5 (vorher 4); Welt 4 hat keinen")
-	check(catalog.is_unlocked("w05_13"), "Das Bonuslevel des Tuschebilds bleibt offen (w05_13)")
+	# Lauf T2: Mit dem Abschlusslevel von Welt 4 gilt die Kette 3 -> 4 -> 5
+	# (Antwort 8 der Regie). Ein alter Spielstand behält alles, was im
+	# Tuschebild verdient ist; betreten kann man es erst wieder nach dem Regen.
+	var chain: bool = catalog.blocking_world(5) == 4
+	check(catalog.is_unlocked("w05_13") != chain and gs.has_secret(5),
+		"Das Bonuslevel des Tuschebilds: Zugang verdient; offen, sobald Welt 5 offen ist (w05_13)")
 	check(gs.map_pos == {"world": 5, "level": "w05_04"}, "Inky steht auf der Karte in Welt 5 auf w05_04: %s" % str(gs.map_pos))
 	check(story.scrap_found("w05_01") and story.scrap_found("w05_02") and not story.scrap_found("w05_03")
 		and story.scrap_found("w05_12") and story.has_scrap("w05_02"),
@@ -132,9 +137,13 @@ func _run() -> void:
 	check(gs.setting("haptics") == false and is_equal_approx(float(gs.setting("volume")), 0.5)
 		and is_equal_approx(float(gs.setting("music_volume")), 0.3) and gs.setting("reduce_motion") == true,
 		"Einstellungen bleiben")
-	check(catalog.world_unlocked(5) and catalog.is_unlocked("w05_02") and catalog.is_unlocked("w05_04")
-		and not catalog.is_unlocked("w05_05"),
-		"Welt 5 ist offen, die Level öffnen wie vorher (w05_04 offen, w05_05 noch zu)")
+	if chain:
+		check(not catalog.world_unlocked(5) and not catalog.is_unlocked("w05_02") and catalog.world_unlocked(4),
+			"Kette 3 -> 4 -> 5: Welt 4 ist offen, Welt 5 wartet auf das Abschlusslevel von Welt 4")
+	else:
+		check(catalog.world_unlocked(5) and catalog.is_unlocked("w05_02") and catalog.is_unlocked("w05_04")
+			and not catalog.is_unlocked("w05_05"),
+			"Welt 5 ist offen, die Level öffnen wie vorher (w05_04 offen, w05_05 noch zu)")
 	check(not catalog.ids_for_world(4).is_empty() or not catalog.world_unlocked(4),
 		"Welt 4 ohne Level ist „nicht gebaut“; mit Leveln wäre sie offen (Welt 3 ist geschafft)")
 	# Skins: 128 Sterne. Stempel (alt 130) war nicht frei, Tipp-Ex (alt 105,

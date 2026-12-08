@@ -304,8 +304,13 @@ func _run() -> void:
 	await snap("levelkarte_welt4")
 	gs.map_pos = {"world": 5}
 	var m3: Node = await open_map(false)
-	check(not m3.overview and m3.world == 5 and m3.header.text == "Welt 5 — Tuschebild",
-		"Welt 5 öffnet nach Welt 3, solange Welt 4 kein Abschlusslevel hat: " + m3.header.text)
+	# Lauf T2: Welt 4 hat ihr Abschlusslevel, es gilt die Kette 3 -> 4 -> 5.
+	if catalog.blocking_world(5) == 4:
+		check(not catalog.world_unlocked(5) and not (not m3.overview and m3.world == 5),
+			"Welt 5 bleibt zu, bis das Abschlusslevel von Welt 4 geschafft ist: " + m3.header.text)
+	else:
+		check(not m3.overview and m3.world == 5 and m3.header.text == "Welt 5 — Tuschebild",
+			"Welt 5 öffnet nach Welt 3, solange Welt 4 kein Abschlusslevel hat: " + m3.header.text)
 	await snap("levelkarte_welt5")
 	set_catalog([])
 	if catalog.ids_for_world(4).is_empty():

@@ -83,7 +83,7 @@ func _run() -> void:
 		var s := _play(data, entry["actions"])
 		if s == null:
 			_fail("%s: Lösung abgelehnt oder tödlich" % room_id)
-		elif not s.won or s.player != data.exit_cell:
+		elif not s.won or (s.player != data.exit_cell and not data.end_dark):  # end: dark hat keinen Ausgang (Lauf T2)
 			_fail("%s: Lösung endet nicht am Ausgang" % room_id)
 		elif s.peak != int(entry["par"]) or s.peak != data.par:
 			_fail("%s: peak %d != par %d (Header %d)" % [room_id, s.peak, entry["par"], data.par])
