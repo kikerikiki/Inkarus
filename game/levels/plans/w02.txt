@@ -66,16 +66,16 @@
 ##.#.####
 ####.E###
 #########
--- Im Wasser versinkt der Brocken: Füll die Pfütze über ihn hinweg, dann rollt er durch die rissige Wand bis auf die Platte.
+-- Im Wasser versinkt der Brocken: Füll die Pfütze über ihn hinweg, dann rollt er durch die rissige Wand und bleibt in der Mulde dahinter liegen.
 ! irrweg: Der Spieler stößt den Brocken sofort an, wie eben gelernt, und er versinkt in der Pfütze vor der rissigen Wand.
-! gedanke: Wirf über den Brocken hinweg in die Pfütze. Dann rollt er über sie, zerschlägt die rissige Wand, rollt durch die Lücke weiter und fällt in die Mulde mit der Platte dahinter. Dort bleibt er liegen und hält die Tür offen; du gehst über seinen Rücken durch die Tür in den Schacht. Das zweite Echo bleibt für die Stufe unten.
-! strafe: Der Brocken ist weg, und kein Echo zerschlägt die rissige Wand vor der Platte: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
+! gedanke: Den Weg öffnet nur der Brocken, und er muss heil über die Pfütze kommen. Wirf über ihn hinweg in die Pfütze, dann stoß ihn: Er rollt über sie, zerschlägt die rissige Wand, rollt durch die Lücke weiter und fällt in die Mulde dahinter. Über seinen Rücken gehst du zum Schacht. Das zweite Echo bleibt für die Stufe unten.
+! strafe: Der Brocken ist weg, und kein Echo zerschlägt die rissige Wand: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
 ! art: reihenfolge
 @ par 2 ink 2 trap m3,2
 ##########
 #...*.####
-#.SO.%.D.#
-####~#P#.#
+#.SO.%...#
+####~#.#.#
 ########.#
 ########.#
 ######E..#
