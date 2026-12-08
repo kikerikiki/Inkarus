@@ -1553,6 +1553,16 @@ static func _roll_boulder(data: PuzzleLevelData, s: PuzzleState, start: Vector2i
 				events.append({"t": "obj_gone", "at": pos})
 			return
 		var rest: Vector2i = res["cell"]
+		var under := rest + DOWN
+		if not data.soft.is_empty() and data.at(under) == "u" 				and not s.used.has(PuzzleState.used_key(under, "ug")):
+			# Lauf T3, A1.3: Der rollende Brocken reißt jedes Weichpapier,
+			# über das er rollt, und fällt hinein; unten rollt er weiter.
+			s.used.erase(PuzzleState.used_key(under, "ua"))
+			s.used[PuzzleState.used_key(under, "ug")] = true
+			events.append({"t": "soft_tear", "at": under})
+			_remove_obj(s, rest)
+			pos = rest
+			continue
 		var nxt := rest + Vector2i(dx, 0)
 		if not s.dark.is_empty() and s.dark.has(nxt):
 			_remove_obj(s, rest)    # rollt ins Dunkel und ist weg (2.4)

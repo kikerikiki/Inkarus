@@ -2817,6 +2817,72 @@ check("T2 end: dark ohne Dunkelheit ist ungueltig", perr("# dark: 2\n# end: dark
 check("T2 end: dark ohne dark im Kopf ist ungueltig", perr("# end: dark\n#####\n#dS.#\n#####\n") != "")
 check("T2 end: dark mit toedlicher Zelle ist ungueltig", perr(ED + "#####\n#dS~#\n#####\n") != "")
 
+head("Lauf T3, A1.3: rollender Brocken und Weichpapier")
+bs = lvl("""
+#########
+#SO....E#
+###u#u###
+###.#...#
+#########
+""")
+s = run(bs, [R])
+check("T3 Brocken: er reisst das erste Weichpapier, ueber das er rollt, und faellt hinein",
+      s is not None and s[BOULDERS] == frozenset({(3, 3)}) and not solid(bs, s, (3, 2))
+      and solid(bs, s, (5, 2)))
+bs2 = lvl("""
+#########
+#SO....E#
+###u#####
+###.....#
+#########
+""")
+s = run(bs2, [R])
+check("T3 Brocken: unten rollt er in seiner Richtung weiter",
+      s is not None and s[BOULDERS] == frozenset({(7, 3)}) and not solid(bs2, s, (3, 2)))
+bs3 = lvl("""
+#########
+#SO....E#
+###uu####
+###..####
+#########
+""")
+s = run(bs3, [R])
+check("T3 Brocken: zwei Weichpapiere nebeneinander, nur das erste reisst (er faellt hinein und rollt unten weiter)",
+      s is not None and s[BOULDERS] == frozenset({(4, 3)}) and solid(bs3, s, (4, 2)))
+bs4 = lvl("""
+#########
+#S.O...E#
+####u####
+####.####
+####u####
+####.####
+#########
+""")
+s = run(bs4, [R, R])
+check("T3 Brocken: er faellt durch zwei Weichpapiere uebereinander",
+      s is not None and s[BOULDERS] == frozenset({(4, 5)}) and not solid(bs4, s, (4, 2))
+      and not solid(bs4, s, (4, 4)))
+bs5 = lvl("""
+#########
+#SB....E#
+###uu####
+###..####
+#########
+""")
+s = run(bs5, [R])
+check("T3 Block: fuer den Block bleibt es beim Alten (reisst, wo er liegen bleibt)",
+      s is not None and s[BLOCKS] == frozenset({(3, 3)}) and solid(bs5, s, (4, 2)))
+bs6 = lvl("""
+#########
+#S.O...E#
+####u####
+####~####
+#########
+""")
+s = run(bs6, [R, R])
+check("T3 Brocken: unter dem Weichpapier Wasser, er versinkt",
+      s is not None and s[BOULDERS] == frozenset() and not solid(bs6, s, (4, 2)))
+
 if "--export" in sys.argv:
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "parity", "new_rule_cases.txt")
     with open(out, "w", encoding="utf-8", newline="\n") as fh:

@@ -1853,6 +1853,15 @@ def _roll_boulder(d: Level, w: W, start, dx):
         status, rest = drop_object(d, w, pos, "o")
         if status != "rest":
             return
+        under = (rest[0], rest[1] + 1)
+        if d.soft and d.at(under) == "u" and (under, "ug") not in w.used:
+            # Lauf T3, A1.3: Der rollende Brocken reisst jedes Weichpapier,
+            # ueber das er rollt, und faellt hinein; unten rollt er weiter.
+            w.used.discard((under, "ua"))
+            w.used.add((under, "ug"))
+            _remove_obj(w, rest)
+            pos = rest
+            continue
         nxt = (rest[0] + dx, rest[1])
         if w.dark and nxt in w.dark:
             _remove_obj(w, rest)    # rollt ins Dunkel und ist weg (2.4)

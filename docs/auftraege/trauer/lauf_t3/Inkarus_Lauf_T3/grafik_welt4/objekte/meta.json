@@ -1,0 +1,31 @@
+{
+ "frame_w": 144,
+ "frame_h": 144,
+ "anims": {
+  "haken": {
+   "frames": 2,
+   "fps": 1,
+   "loop": false
+  },
+  "echo_nass_form": {
+   "frames": 4,
+   "fps": 6,
+   "loop": true
+  },
+  "echo_nass_auflage": {
+   "frames": 4,
+   "fps": 6,
+   "loop": true
+  },
+  "dunkel_stufe": {
+   "frames": 4,
+   "fps": 1,
+   "loop": false
+  },
+  "regenschleier": {
+   "frames": 3,
+   "fps": 1,
+   "loop": false
+  }
+ }
+}
