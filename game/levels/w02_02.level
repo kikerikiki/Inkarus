@@ -8,10 +8,10 @@ w02_02_01 | Ein Stoß genügt: Der Brocken rollt und fällt, bis ihn etwas aufh�
 w02_02_02 | Nur ein fallender Brocken zerschlägt die rissige Wand, und er bleibt in der Lücke liegen: Stoß ihn ein zweites Mal, dann ist der Weg nach unten frei.
 # irrweg w02_02_02: Der Spieler springt dem Brocken in den Schacht hinterher. Der Brocken steckt in der zerschlagenen Wand, Inky landet auf ihm und kommt aus dem engen Schacht nicht mehr heraus.
 # gedanke w02_02_02: Die rissige Wand hält dich und dein Echo. Nur ein Brocken, der auf sie fällt, bricht sie, und er bleibt in der Lücke liegen, auch über dem Loch. Geh außen herum hinunter, stell dein Echo als Stufe in die Grube und stoß den Brocken aus der Lücke: Dann fällst du durch sie zum Ausgang.
-# strafe w02_02_02: Wer dem Brocken in den Schacht folgt, sitzt auf ihm fest: Sackgasse. Sonst keine Gefahr.
+# strafe w02_02_02: Keine Gefahr, aber drei Sackgassen: Wer dem Brocken in den Schacht folgt, sitzt auf ihm fest. Wer zuerst links hinuntergeht, kommt nicht mehr hinauf zum Brocken. Wer ohne Stufe in die Grube tritt, kommt aus ihr nicht mehr heraus.
 # art w02_02_02: umdeutung
 w02_02_03 | Im Wasser versinkt der Brocken: Füll die Pfütze über ihn hinweg, dann rollt er durch die rissige Wand bis auf die Platte.
 # irrweg w02_02_03: Der Spieler stößt den Brocken sofort an, wie eben gelernt, und er versinkt in der Pfütze vor der rissigen Wand.
-# gedanke w02_02_03: Wirf über den Brocken hinweg in die Pfütze. Dann rollt er über sie, zerschlägt die rissige Wand, rollt durch die Lücke weiter und fällt auf die Platte dahinter; das zweite Echo bleibt für die Stufe hinter der Tür.
+# gedanke w02_02_03: Wirf über den Brocken hinweg in die Pfütze. Dann rollt er über sie, zerschlägt die rissige Wand, rollt durch die Lücke weiter und fällt in die Mulde mit der Platte dahinter. Dort bleibt er liegen und hält die Tür offen; du gehst über seinen Rücken durch die Tür in den Schacht. Das zweite Echo bleibt für die Stufe unten.
 # strafe w02_02_03: Der Brocken ist weg, und kein Echo zerschlägt die rissige Wand vor der Platte: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
 # art w02_02_03: reihenfolge
