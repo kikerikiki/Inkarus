@@ -363,6 +363,31 @@
    "frames": 6,
    "fps": 8,
    "loop": false
+  },
+  "glut_ruhig": {
+   "frames": 4,
+   "fps": 8,
+   "loop": true
+  },
+  "glut_lodert": {
+   "frames": 4,
+   "fps": 10,
+   "loop": true
+  },
+  "glut_frisst": {
+   "frames": 4,
+   "fps": 10,
+   "loop": false
+  },
+  "verbrannt": {
+   "frames": 1,
+   "fps": 1,
+   "loop": false
+  },
+  "glut_geloescht": {
+   "frames": 5,
+   "fps": 12,
+   "loop": false
   }
  }
 }

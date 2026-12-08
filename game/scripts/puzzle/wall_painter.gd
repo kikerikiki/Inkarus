@@ -13,7 +13,9 @@ extends Node2D
 ## - Füllmuster sind an Weltkoordinaten ausgerichtet, damit sie nahtlos über
 ##   Zellgrenzen laufen (max. ~25 % Deckung — die Kante trägt die Lesbarkeit).
 ## - Gezeichnet wird ein einziges Mal beim Levelaufbau; der CanvasItem-Cache
-##   übernimmt danach. Keine Arbeit pro Frame.
+##   übernimmt danach. Keine Arbeit pro Frame. Ausnahme Welt 2 (Lauf T3):
+##   Brennt eine Wand weg oder bricht eine rissige Wand, zeichnet er neu
+##   (`set_override`).
 
 var data: PuzzleLevelData
 var grid: PuzzleGrid
@@ -37,8 +39,29 @@ func setup(p_data: PuzzleLevelData, p_grid: PuzzleGrid, p_theme: WorldTheme) -> 
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	queue_redraw()
 
+## Lauf T3, B1: Zellen, die anders gezeichnet werden, als das Raster sagt
+## (Zelle -> true Wand, false keine Wand). Glut frisst Wand zu Luft, eine
+## rissige Wand bricht, eine gelöschte Glut ist verkohlter Boden. Gesetzt von
+## EmberArt.EmberLayer über `set_override`; ohne Glut und Riss bleibt es leer.
+var override: Dictionary = {}
+
 func _is_wall(cell: Vector2i) -> bool:
-	return data.in_bounds(cell) and data.at(cell) == "#"
+	if not data.in_bounds(cell):
+		return false
+	if override.has(cell):
+		return bool(override[cell])
+	return data.at(cell) == "#"
+
+## Neue Abweichungen vom Raster; gezeichnet wird nur, wenn sich etwas ändert.
+func set_override(o: Dictionary) -> void:
+	if o == override:
+		return
+	override = o.duplicate()
+	queue_redraw()
+
+## Wird die Zelle gerade als Wand gezeichnet? (Darstellung und Tests)
+func is_wall_drawn(cell: Vector2i) -> bool:
+	return _is_wall(cell)
 
 # ---------------------------------------------------------------- Hashes
 

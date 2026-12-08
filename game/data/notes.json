@@ -127,6 +127,23 @@
       "text": "Die schwerere Schale sinkt, die andere steigt."
     },
     {
+      "id": "glut",
+      "title": "Glut",
+      "text": "Alle zwei Züge frisst die Glut den Boden neben sich.",
+      "tip": "Tinte im Sand löscht nicht. Wirf durch den Sand auf die Glut."
+    },
+    {
+      "id": "glut_loeschen",
+      "title": "Löschen",
+      "text": "Wirf dein Echo auf die Glut: Sie erlischt, dein Echo auch."
+    },
+    {
+      "id": "risswand",
+      "title": "Rissige Wand",
+      "text": "Du zerschlägst sie nicht: Nur ein rollender oder fallender Brocken bricht sie.",
+      "tip": "Ein Echo bricht sie nicht. Lass einen Brocken auf sie fallen."
+    },
+    {
       "id": "nass",
       "title": "Nasse Tinte",
       "text": "Frisch ist ein Echo nass: schiebbar, aber nicht besteigbar."

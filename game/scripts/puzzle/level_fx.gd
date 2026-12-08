@@ -25,6 +25,8 @@ const DEATH_AT := {
 	"abyss": [0.14, 0.5, 0.42],
 	"dissolve": [0.38, 0.2, 0.36],
 	"light": [0.05, 0.0, 0.5],
+	"ember": [0.2, 0.3, 0.42],
+	"burst": [0.08, 0.0, 0.78],   # Welt 2: Inky zerplatzt
 }
 
 static var _meta: Dictionary = {}

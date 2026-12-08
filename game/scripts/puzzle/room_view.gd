@@ -92,6 +92,11 @@ var _flings: Array = []
 ## Tinte, die die Schere erst am Ende dieser Aktion zerschneidet: Zelle -> true.
 var _gone_holds: Dictionary = {}
 var hint: GestureHint
+## Welt 2 (Lauf T3): Glut und rissige Wand; Flecken an der Wand hinter einem
+## gelandeten Echo und unter Inky nach einem Fall (EmberArt).
+var ember_layer: EmberArt.EmberLayer
+var wall_stains: Node2D
+var floor_stains: Node2D
 
 func setup(p_scene: PuzzleLevelScene, p_index: int, p_data: PuzzleLevelData,
 		p_theme: WorldTheme, viewport_size: Vector2) -> void:
@@ -104,9 +109,19 @@ func setup(p_scene: PuzzleLevelScene, p_index: int, p_data: PuzzleLevelData,
 	strip_player.room = self
 	add_child(strip_player)
 	_build_paper()
+	wall_stains = Node2D.new()
+	wall_stains.name = "WallStains"
+	add_child(wall_stains)
 	wall_painter = WallPainter.new()
 	add_child(wall_painter)
 	wall_painter.setup(data, grid, theme_res)
+	if data.has_ember or data.has_crack:
+		ember_layer = EmberArt.EmberLayer.new()
+		add_child(ember_layer)
+		ember_layer.setup(self)
+	floor_stains = Node2D.new()
+	floor_stains.name = "FloorStains"
+	add_child(floor_stains)
 	_build_elements()
 	_build_trace()
 	if theme_res.look == 3:
@@ -174,7 +189,9 @@ static func cue_from(n: Node, slot: String) -> void:
 # ---------------------------------------------------------------- Aufbau
 
 func _build_paper() -> void:
-	var is_bonus := scene != null and scene.manifest != null and scene.manifest.type == "bonus"
+	# Ein Rückfall-Raum (`look`) liegt auf dem Blatt seiner Welt, nicht auf
+	# der herausgerissenen Seite.
+	var is_bonus := scene != null and scene.manifest != null and scene.manifest.type == "bonus" 		and data.look <= 0
 	if is_bonus:
 		# Bonuslevel spielen auf der herausgerissenen Seite selbst: ein
 		# vergilbtes Blatt mit Risskanten rundum statt des sauberen Feldes.
@@ -243,7 +260,7 @@ func _build_elements() -> void:
 		for c in data.cols:
 			var cell := Vector2i(c, r)
 			var ch := data.at(cell)
-			if r == data.rows - 1 and ch != "#" and not "()Y".contains(ch):
+			if r == data.rows - 1 and ch != "#" and not "()Yg%".contains(ch):
 				_add_abyss(holder, cell)
 			if _add_paper(holder, ch, cell):
 				continue
@@ -554,6 +571,8 @@ func refresh_elements(state: PuzzleState) -> void:
 		rain_layer.refresh(state, snap)
 	if dark_layer != null:
 		dark_layer.refresh(state, snap)
+	if ember_layer != null:
+		ember_layer.refresh(state, snap)
 	for cell: Vector2i in _mechs:
 		# Kaffeefleck und Licht merken ein Echo erst, wenn es angekommen ist.
 		var mech: MechCell = _mechs[cell]
@@ -636,6 +655,10 @@ func clear_objects() -> void:
 	_snap = true
 	_echo_facing.clear()
 	_purge_stray_echoes()
+	for holder: Node2D in [wall_stains, floor_stains]:
+		if holder != null:
+			for n: Node in holder.get_children():
+				n.queue_free()
 
 ## Echos, die gerade zerfließen (zurückgeholt oder verschwunden), gehören zu
 ## keiner Zelle mehr. Nach Undo oder Neustart darf keines davon stehen
@@ -1245,6 +1268,9 @@ func _move_objects(desired: Dictionary) -> void:
 		tw.tween_property(n, "position", grid.cell_center(dest), 0.0)
 		if lands and kind != "e" and scene != null and scene.fx != null:
 			tw.tween_callback(scene.fx.dust.bind(cell_center(dest)))   # Block, Brocken setzt auf
+		if kind == "o" and (lands or dx > 0) and theme_res.wut and scene != null:
+			# Welt 2 (B3): Der Brocken schlägt auf oder bleibt liegen, das Bild ruckt.
+			tw.tween_callback(func() -> void: EmberArt.shake(scene, 4.0))
 		# Der Tween endet und ist dann weg: Ein stehendes Echo hat keinen.
 		tw.finished.connect(func() -> void:
 			if is_instance_valid(n) and n.has_meta("move") and n.get_meta("move") == tw:
@@ -1528,7 +1554,7 @@ class Board:
 			and scene.input.gesture_reason(gesture.intent, gesture.source, target) == ""
 		var out := {"valid": valid, "mark": target, "line_to": gesture.position, "outcome": {}}
 		if valid and gesture.intent == "throw":
-			out["outcome"] = PuzzleRules.throw_outcome(room.data, scene.state, target)
+			out["outcome"] = EmberArt.throw_outcome(room.data, scene.state, target)
 			# Welt 4: Steht das Echo am Ziel im Regen? (-1 nein, sonst sein Zähler)
 			out["rain"] = RainArt.throw_wet(room.data, scene.state, target) \
 				if out["outcome"].get("kind", "") == "rest" else -1

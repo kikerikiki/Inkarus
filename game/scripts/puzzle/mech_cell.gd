@@ -16,6 +16,8 @@ var data: PuzzleLevelData
 ## Einkleidung der Welt (WorldTheme.look): in Welt 5 ist die Lampe eine
 ## Papierlaterne (Streifen `laterne` statt `lampe`).
 var look := 0
+## Welt 2 (Lauf T3, B3): Die Presse wackelt doppelt so stark.
+var jolt := 1.0
 var _spr: Sprite2D      # L, h
 var _art: StripSprite   # Streifen des Grafikpakets
 var _extra: StripSprite # l: Lichtkegel, Waage: Kette
@@ -52,6 +54,7 @@ func setup(p_ch: String, p_cell: Vector2i, top_left: Vector2,
 	ink = p_theme.wall_ink
 	data = p_data
 	look = p_theme.look
+	jolt = 2.0 if p_theme.wut else 1.0
 	if SPRITES.has(ch):
 		_spr = Sprite2D.new()
 		var tex := load(SPRITES[ch]) as Texture2D
@@ -88,7 +91,7 @@ func setup(p_ch: String, p_cell: Vector2i, top_left: Vector2,
 ## Schlag bevor (die nächste Aktion), also zittert sie hier stets stark.
 func _press_rest() -> void:
 	_art.swap("presse_ruhe")
-	_art.shake = 1.2
+	_art.shake = 1.2 * jolt
 	_art.loop(ObjectArt.start_of("presse_ruhe", cell), false, 2.0)
 
 ## Der Schlag im ungeraden Takt: Bild 2 bis 5 des Streifens, Bild 4 ist der
@@ -118,6 +121,7 @@ func _refresh_press(s: PuzzleState, snap: bool) -> void:
 	else:
 		_press_strike(s.player == cell)
 		RoomView.cue_from(self, "press")
+		EmberArt.press_struck(self)
 
 ## Lauf E: Der Lichtkegel aus drei Bildern, eine Zelle je Bild: "oben" direkt
 ## unter der Lampe, "unten" (mit Lichtfleck am Boden) in der letzten

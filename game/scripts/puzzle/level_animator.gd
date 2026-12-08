@@ -43,6 +43,8 @@ const TEAR_PAUSE := 0.14
 const EXIT_TIME := 0.1
 ## Dasselbe beim harten Schnitt ("Bewegung reduzieren").
 const EXIT_TIME_CUT := 0.2
+## Welt 2 (Lauf T3, B3): Der Wurf ist 20 Prozent schneller (Ausholen und Flug).
+const WUT_THROW := 1.2
 
 var scene: PuzzleLevelScene
 ## Generation: Jeder Abbruch erhöht sie; laufende Coroutinen prüfen sie nach
@@ -204,6 +206,7 @@ func play(events: Array) -> Dictionary:
 				_land_squash(cells)
 				if _on_floor(events, i):
 					scene.fx.landing(e["to"], cells)
+					EmberArt.player_landed(scene, e["to"], cells)   # Welt 2: Wackeln, Fleck
 			"throw":
 				await _throw(events, i, owned)
 			"echo_fall":
@@ -259,6 +262,17 @@ func play(events: Array) -> Dictionary:
 					RainArt.event(scene, e)   # Welt 4: die Dunkelheit frisst ein Echo
 			"washed", "cloud_held", "dark":
 				RainArt.event(scene, e)   # Welt 4: Echo verläuft, Wolke ruckt an, das Dunkel wächst
+			"ember":
+				# Welt 2: Die Glut frisst (alle zugleich), was darauf stand, fällt
+				# im Abgleich danach.
+				EmberArt.event(scene, e)
+				await _wait(0.12)
+			"quench":
+				if not owned.has(i):
+					EmberArt.event(scene, e)
+					await _wait(0.1)
+			"crack":
+				await _crack(e)
 			"dark_end":
 				# Abschlussraum `end: dark` (Lauf T2, 2.5): Das Dunkel schließt
 				# sich um Inky, die Träne bleibt allein stehen. Danach kommt
@@ -473,6 +487,8 @@ func _prepare(events: Array) -> void:
 	var room := scene.current_room()
 	if scene.data.has_w4:
 		RainArt.prepare(room, events)
+	if scene.data.has_ember or scene.data.has_crack:
+		EmberArt.prepare(room, events)   # Welt 2: Glut und rissige Wand warten auf ihr Ereignis
 	_ride_ship = null
 	_ride_cargo = []
 	_last_koi = -1
@@ -770,8 +786,18 @@ func _throw(events: Array, index: int, owned: Dictionary) -> void:
 				break
 	if fx.outcome == "statue" and fx.carry_to.x < 0:
 		_tear_after(fx, events, index, owned)
+	if fx.outcome == "statue" and scene.data.has_ember:
+		# Welt 2: Das Echo landet auf der Glut und löscht sie. Das zeigt das
+		# Geschoss bei seiner Ankunft (EmberArt.quench).
+		for j in range(index + 1, events.size()):
+			var ev: Dictionary = events[j]
+			if ev["t"] == "quench" and ev["echo"] == fx.spawn_cell():
+				fx.quench_at = ev["at"]
+				owned[j] = true
+				break
+	fx.wut = EmberArt.wut(scene)
 	scene.effects.add_child(fx)
-	fx.windup(scene.play_once("throw", 0, _speed))
+	fx.windup(scene.play_once("throw", 0, _speed * (WUT_THROW if fx.wut else 1.0)))
 	scene.fx.watch_shot(fx)
 	await _wait(0.2)
 
@@ -848,6 +874,12 @@ class ShotFx:
 	var flings: Array = []
 	## Ein Koi trägt das gelandete Echo in derselben Aktion hierhin.
 	var carry_to := Vector2i(-1, -1)
+	## Welt 2: Das Echo landet auf dieser Glut und löscht sie ((-1, -1) = nein).
+	var quench_at := Vector2i(-1, -1)
+	## Welt 2: härterer Wurf (WUT_THROW), größerer Spritzer, Fleck an der Wand.
+	var wut := false
+	## Flugdauer des ersten Bogens in Sekunden (Tests).
+	var flight_time := 0.0
 	## Seidenpapier (4.1): Nach dem Aufschlag reißt das Papier `tear_cell`, und
 	## das Echo fällt nach `tear_to` (in eine Pfütze, wenn `tear_fill`).
 	var tear_cell := Vector2i(-1, -1)
@@ -1044,6 +1076,9 @@ class ShotFx:
 			_b = _floor_point(entry)
 		_lift = PuzzleGrid.CELL_SIZE * (0.3 + 0.12 * dist)
 		_dur = 0.16 + 0.035 * dist
+		if wut:
+			_dur /= LevelAnimator.WUT_THROW
+		flight_time = _dur
 		_begin_flight()
 
 	func _launch_return() -> void:
@@ -1097,8 +1132,18 @@ class ShotFx:
 		var current := scene.current_room() == room
 		match outcome:
 			"statue":
+				if quench_at.x >= 0:
+					# Welt 2: auf der Glut gelandet, sie erlischt, das Echo auch.
+					room._echo_holds.erase(spawn_cell())
+					SoundBank.event("echo_lost")
+					EmberArt.quench(scene, room, quench_at, spawn_cell(), null, facing)
+					if current:
+						scene.sync_board()
+					return
 				SoundBank.event("statue")
 				room.spawn_echo(spawn_cell(), scene.state if current else null, facing, boost)
+				if wut and current:
+					EmberArt.echo_landed(scene, room, spawn_cell())
 				if current:
 					scene.sync_board()
 			"fill":
@@ -1151,7 +1196,9 @@ var dark_ends := 0
 ## Lauf T1, T1.2: "rain" (Inkys Zähler ist abgelaufen) und "dark" (die
 ## Dunkelheit nimmt seine Zelle, oder er geht hinein); seit Lauf T2 aus den
 ## Streifen `tod_regen` und `tod_dunkel`.
-const DEATH_OWN := ["puddle", "eraser", "spikes", "press", "abyss", "dissolve", "light", "rain", "dark"]
+## Lauf T3, B1: "ember", Inky verbrennt auf der Glut. In Welt 2 zerplatzt
+## Inky bei jedem Tod (B3, Darstellung "burst").
+const DEATH_OWN := ["puddle", "eraser", "spikes", "press", "abyss", "dissolve", "light", "rain", "dark", "ember"]
 
 func _death(cause: String = "") -> void:
 	var my_run := run_id
@@ -1168,7 +1215,32 @@ func _death(cause: String = "") -> void:
 	var look := cause
 	if cause == "abyss" and RoomView.abyss_spikes(scene.data, scene.state.player):
 		look = "spikes"
+	if EmberArt.wut(scene) and look != "rain" and look != "dark":
+		look = "burst"
 	match look:
+		"burst":
+			# Welt 2: Inky zerplatzt. Kurz prall, dann fliegt die Tinte weit in
+			# alle Richtungen; auf der Glut sprühen dazu Funken.
+			tw.tween_property(spr, "scale", Vector2(absf(base.x) * 1.45 * sx, absf(base.y) * 1.35), 0.08) \
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			tw.tween_property(spr, "modulate:a", 0.0, 0.03)
+			tw.tween_callback(func() -> void:
+				_burst(node.position + sunk, Skins.color(), 18, cs * 1.05, 0.34, 6.0)
+				_burst(node.position + sunk, Skins.color(), 8, cs * 0.5, 0.26, 4.0)
+				if cause == "ember":
+					_rise(node.position + sunk + Vector2(0, cs * 0.3), EmberArt.WARN, 10, cs)
+				EmberArt.shake(scene, 6.0, 0.22))
+			tw.tween_interval(0.3)
+		"ember":
+			# Auf der Glut verbrannt (außerhalb von Welt 2): Inky glüht auf,
+			# sackt ein, Funken steigen, er ist weg.
+			tw.tween_property(spr, "modulate", Color(1.0, 0.55, 0.3, 1.0), 0.08)
+			tw.tween_callback(func() -> void:
+				_rise(node.position + sunk + Vector2(0, cs * 0.3), EmberArt.WARN, 12, cs))
+			tw.tween_property(spr, "scale", Vector2(absf(base.x) * 0.9 * sx, absf(base.y) * 0.25), 0.22) \
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.parallel().tween_property(node, "position:y", node.position.y + cs * 0.34, 0.22)
+			tw.parallel().tween_property(spr, "modulate", Color(0.1, 0.06, 0.04, 0.0), 0.24)
 		"puddle":
 			# In der Pfütze zerfließen: Inky sinkt ein, wird breit und blau.
 			tw.tween_property(spr, "scale", Vector2(absf(base.x) * 1.7 * sx, absf(base.y) * 0.12), 0.32) \
@@ -1252,6 +1324,39 @@ func _death(cause: String = "") -> void:
 		return
 	# Sofortiger Raum-Reset — kein Game-Over-Screen, kein Szenenreload.
 	scene.on_death()
+
+## Welt 2: Ein Brocken zerschlägt die rissige Wand. Sie bricht erst, wenn
+## sein Bild sie erreicht hat (er rollt oder fällt noch), höchstens 0,6 s.
+func _crack(e: Dictionary) -> void:
+	var my_run := run_id
+	var room := scene.current_room()
+	var at: Vector2i = e["at"]
+	var from: Vector2i = e["from"]
+	var dir := Vector2(at - from)
+	var goal := room.grid.cell_center(from)
+	var node: Node2D = null
+	var best := INF
+	for key: String in room._obj_nodes:
+		if not key.begins_with("o:"):
+			continue
+		var n: Node2D = room._obj_nodes[key]
+		var d := (n.get_meta("cell", from) as Vector2i).distance_to(from)
+		if d < best:
+			best = d
+			node = n
+	var t := 0.0
+	while node != null and is_instance_valid(node) and t < 0.6:
+		var mv: Variant = node.get_meta("move") if node.has_meta("move") else null
+		if not (mv is Tween and (mv as Tween).is_running()):
+			break
+		if (node.position - goal).dot(dir) >= -2.0:
+			break
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		if my_run != run_id:
+			return
+	EmberArt.crack(scene, room, at)
+	await _wait(0.08)
 
 ## Zuletzt gespielte Todesart (für den death_test).
 var last_death := ""

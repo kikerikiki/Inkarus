@@ -75,6 +75,9 @@ const SLOTS := {
 	"soft_tear": "Welt 4: Weichpapier reißt",
 	"blot": "Welt 4: Das Löschblatt saugt ein Echo fest",
 	"dark_step": "Welt 4: Die Dunkelheit nimmt Zellen (ihr Schritt)",
+	# Welt 2 „Wüste“ als Wut (Lauf T3). Noch ohne Datei, also stumm.
+	"ember": "Welt 2: Die Glut frisst sich weiter (alle zwei Aktionen)",
+	"crack": "Welt 2: Eine rissige Wand bricht unter einem Brocken",
 }
 
 ## Regel-Ereignis -> Slot. Alles andere bleibt stumm. `obj_gone` eines Blocks
@@ -86,6 +89,7 @@ const EVENT_SLOTS := {
 	"echo_lost": "echo_lost", "dried": "dried", "death": "death", "drop": "drop",
 	"bamboo_grow": "bamboo",
 	"washed": "wash_out", "soft_tear": "soft_tear", "dark": "dark_step",
+	"ember": "ember", "crack": "crack", "quench": "echo_lost",
 }
 
 ## Vorrang-Stufen (höher gewinnt). Slots ohne Eintrag haben keine Stufe.
@@ -94,7 +98,7 @@ const TIER := {
 	"plate": 1, "door": 1, "press": 1, "frog": 1, "frog_bonk": 1,
 	"scissors": 1, "fold": 1, "ship": 1, "paper_rip": 1, "brush": 1,
 	"koi": 1, "bamboo": 1, "dissolve": 1, "push": 1, "fill": 1, "dried": 1,
-	"wash_out": 1, "soft_tear": 1, "blot": 1, "dark_step": 1,
+	"wash_out": 1, "soft_tear": 1, "blot": 1, "dark_step": 1, "ember": 1, "crack": 1,
 	"step": 0, "step_up": 0, "land": 0,
 }
 

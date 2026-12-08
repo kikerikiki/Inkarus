@@ -11,10 +11,13 @@ shift
 mkdir -p "$OUT"
 TESTS="$*"
 if [ -z "$TESTS" ]; then
-  TESTS="smoke_test flow_test room_flow_test story_test death_test worlds_test migrate_test rain_view_test new_view_test echo_anim_test safe_area_test sound_test scroll_test"
+  TESTS="smoke_test flow_test room_flow_test story_test death_test worlds_test migrate_test rain_view_test new_view_test echo_anim_test safe_area_test sound_test scroll_test boulder_test new_rules_test wut_view_test"
 fi
 for t in $TESTS; do
-  "$G" --headless --path game --script res://../tools/dev/$t.gd > "$OUT/t_$t.txt" 2>&1
+  # wut_view_test vergleicht Wurfzeiten in Frames: feste Bildrate
+  FPS=""
+  [ "$t" = "wut_view_test" ] && FPS="--fixed-fps 60"
+  "$G" --headless $FPS --path game --script res://../tools/dev/$t.gd > "$OUT/t_$t.txt" 2>&1
   code=$?
   e=$(grep -c "SCRIPT ERROR" "$OUT/t_$t.txt")
   ok=$(grep -c "^ *OK " "$OUT/t_$t.txt")

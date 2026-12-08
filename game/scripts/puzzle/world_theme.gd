@@ -43,6 +43,10 @@ extends Resource
 ## Eine Kennung der Einkleidung, keine Weltnummer: Das Tuschebild ist seit
 ## T1.0 Welt 5 und behält `look = 4`.
 @export var look: int = 0
+## Welt 2 als Wut (Lauf T3, B3): härterer Wurf, Wackeln, Zerplatzen, Neustart
+## als Brand. Reine Darstellung. Ein Raum mit `look: 1` zeichnet mit dem Thema
+## von Welt 1 und hat das deshalb nicht.
+@export var wut: bool = false
 
 @export_group("Wandstil")
 @export var wall_ink: Color = Color(0.10, 0.09, 0.08)

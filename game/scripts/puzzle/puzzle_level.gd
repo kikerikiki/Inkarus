@@ -41,6 +41,9 @@ var rooms: Array[RoomView] = []
 var room_index := 0
 var theme_res: WorldTheme
 var backdrop: LevelBackdrop
+## Lauf T3, B2: Räume mit `look: n` zeichnen mit dem Thema von Welt n, auch
+## ihr Hintergrund (Welt n -> LevelBackdrop, beim Betreten sichtbar).
+var look_backdrops: Dictionary = {}
 
 # Aktueller Raum — `data`/`grid`/`state` zeigen immer auf ihn.
 var data: PuzzleLevelData
@@ -205,8 +208,12 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 		room.name = "Room%d" % i
 		room.position = Vector2(pitch * float(i), 0.0)
 		world.add_child(room)
-		room.setup(self, i, room_data[i], theme_res, view)
+		room.setup(self, i, room_data[i], theme_for_look(room_data[i].look), view)
 		rooms.append(room)
+		var lk := room_data[i].look
+		if lk > 0 and not look_backdrops.has(lk):
+			look_backdrops[lk] = _add_backdrop(theme_for_look(lk), true)
+			(look_backdrops[lk] as LevelBackdrop).visible = false
 
 	fx = LevelFx.new()
 	fx.setup(self, world)
@@ -256,11 +263,34 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 
 ## Welt-Hintergrund (Ebenen, Boss-Ebene, Parallaxe): LevelBackdrop.
 func _build_background() -> void:
-	backdrop = LevelBackdrop.new()
-	backdrop.name = "Backdrop"
-	backdrop.scene = self
-	backdrop.theme_res = theme_res
-	add_child(backdrop)
+	backdrop = _add_backdrop(theme_res, false)
+
+func _add_backdrop(t: WorldTheme, plain: bool) -> LevelBackdrop:
+	var b := LevelBackdrop.new()
+	b.name = "Backdrop" if not plain else "BackdropLook"
+	b.scene = self
+	b.theme_res = t
+	b.plain = plain
+	add_child(b)
+	return b
+
+## Thema eines Raums: `look: n` (Lauf T3, B2) zeichnet ihn wie Welt n.
+func theme_for_look(look: int) -> WorldTheme:
+	if look <= 0:
+		return theme_res
+	return WorldTheme.for_level("w%02d_01" % look)
+
+## Der Hintergrund des aktuellen Raums ist sichtbar, die anderen nicht.
+func _show_backdrop() -> void:
+	if look_backdrops.is_empty():
+		return
+	var lk := data.look if data != null else 0
+	backdrop.visible = not look_backdrops.has(lk)
+	for k: int in look_backdrops:
+		var b: LevelBackdrop = look_backdrops[k]
+		b.visible = k == lk
+		b.jump()
+	backdrop.jump()
 
 ## Player als AnimatedSprite2D aus den A3-Strips (tools/dev/make_player_anim.py).
 ## Die Animationen sind rein kosmetisch: Aktionen tweenen die Node-Position mit
@@ -360,6 +390,7 @@ func _enter_room(index: int) -> void:
 	state = PuzzleRules.initial_state(data)
 	_initial_key = state.key()
 	room.clear_objects()
+	_show_backdrop()
 	# Lauf T2: Im Abschlussraum der Trauer (`end: dark`) ist es still.
 	SoundBank.hush = data.end_dark
 	Ink.set_budget(data.ink)
@@ -522,7 +553,29 @@ func restart_level() -> void:
 	if not state.dead and not state.won and state.key() != _initial_key:
 		_undo.append(state.clone())
 	SoundBank.play("restart")
+	if EmberArt.wut(self):
+		_burn_restart()
 	_reset_room()
+
+## Welt 2 (Lauf T3, B3): Das alte Bild brennt vom Rand her weg, darunter
+## steht der frische Raum sofort (EmberArt.BurnWipe). Ohne Fenster (headless)
+## gibt es kein Bild des letzten Frames; dann brennt ein leeres Blatt weg.
+var burn_wipes := 0
+
+func _burn_restart() -> void:
+	var old := get_node_or_null("BurnWipe")
+	if old != null:
+		old.name = "BurnWipeAlt"
+		old.queue_free()
+	var img: Image = null
+	if DisplayServer.get_name() != "headless":
+		var tex := get_viewport().get_texture()
+		if tex != null:
+			img = tex.get_image()
+	var w := EmberArt.BurnWipe.new()
+	add_child(w)
+	w.start(img, get_viewport_rect().size)
+	burn_wipes += 1
 
 ## Level von vorn (nach dem Level-Ende): Raum 1, frische Sterne-Zählung.
 func replay_level() -> void:

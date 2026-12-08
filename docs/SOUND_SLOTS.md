@@ -88,6 +88,8 @@ zeichnen ohne Animation und bleiben stumm.
 | `soft_tear` | Welt 4: Weichpapier reißt. **Noch ohne Datei, stumm** | Regelereignis `soft_tear` |
 | `blot` | Welt 4: Das Löschblatt saugt ein Echo fest. **Noch ohne Datei, stumm** | `RainArt.BlotCell.refresh` (das Blatt wird voll) |
 | `dark_step` | Welt 4: Die Dunkelheit nimmt Zellen (ihr Schritt). **Noch ohne Datei, stumm** | Regelereignis `dark` |
+| `ember` | Welt 2: Die Glut frisst sich weiter (alle zwei Aktionen). **Noch ohne Datei, stumm** | Regelereignis `ember` |
+| `crack` | Welt 2: Eine rissige Wand bricht unter einem Brocken. **Noch ohne Datei, stumm** | Regelereignis `crack` |
 
 Dazu: `step` und `step_up` mit zufälliger Tonhöhe ±6 % je Schritt.
 

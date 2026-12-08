@@ -83,6 +83,14 @@
       "Jetzt steht wieder einer unter der Lampe. Er ist blasser als der Erste.",
       "Wenn er klug ist, gibt er nur ein Stück her.",
       "Die neue letzte Seite, in seiner Schrift: Ich bin geblieben. Aber nicht ganz."
+    ],
+    "2_wut": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
     ]
   },
   "order": {
@@ -175,6 +183,21 @@
       11,
       12,
       13
+    ],
+    "2_wut": [
+      1,
+      0,
+      2,
+      0,
+      3,
+      0,
+      4,
+      0,
+      5,
+      0,
+      0,
+      6,
+      0
     ]
   },
   "sequences": {
@@ -242,6 +265,10 @@
           "text": "Dahinter war alles gefaltet."
         }
       ]
+    },
+    "welt2_wut": {
+      "when": "nach dem Abschlusslevel von Welt 2, wenn sie Wut ist (Lauf T3, noch nicht aktiv: ersetzt dann welt2)",
+      "frames": []
     },
     "welt3": {
       "when": "nach dem Abschlusslevel von Welt 3",

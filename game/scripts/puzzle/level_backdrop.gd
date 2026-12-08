@@ -63,6 +63,9 @@ void fragment() {
 
 var scene: PuzzleLevelScene
 var theme_res: WorldTheme
+## Hintergrund eines Raums mit `look` (Lauf T3): ohne Boss-Ebene und ohne
+## das Dunkel am Rand, nur die Ebenen der Welt.
+var plain := false
 var back: Layer
 var middle: Layer
 var boss: Layer
@@ -87,13 +90,13 @@ func _ready() -> void:
 		solid.set_anchors_preset(Control.PRESET_FULL_RECT)
 		add_child(solid)
 	middle = _add(theme_res.layer_middle, "cover", OVERSIZE, FACTOR_MIDDLE, FIELD_MIDDLE)
-	if scene.manifest != null and scene.manifest.type == "boss" and theme_res.boss_layer != "":
+	if not plain and scene.manifest != null and scene.manifest.type == "boss" and theme_res.boss_layer != "":
 		boss = _add(load(theme_res.boss_layer) as Texture2D, "top", OVERSIZE, FACTOR_MIDDLE, FIELD_BOSS)
 		boss.drop = theme_res.boss_drop
 	front = _add(theme_res.layer_front, "split",
 		1.0 if theme_res.front_still else OVERSIZE,
 		0.0 if theme_res.front_still else FACTOR_FRONT, FIELD_FRONT)
-	if theme_res.dark_frame != null:
+	if theme_res.dark_frame != null and not plain:
 		dark = _add(theme_res.dark_frame, "cover", 1.0, 0.0, FIELD_DARK, DARK_FEATHER)
 		dark.name = "DarkFrame"
 		var level := dark_level(scene.manifest.id if scene.manifest != null else "")

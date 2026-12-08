@@ -1,0 +1,8 @@
+# name: T3 Rissige Wand, rollend
+# par: 0
+# ink: 2
+# note: risswand
+##########
+#........#
+#S.O..%.E#
+##########
