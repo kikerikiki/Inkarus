@@ -388,6 +388,16 @@
    "frames": 5,
    "fps": 12,
    "loop": false
+  },
+  "risswand": {
+   "frames": 1,
+   "fps": 1,
+   "loop": false
+  },
+  "risswand_bricht": {
+   "frames": 6,
+   "fps": 14,
+   "loop": false
   }
  }
 }

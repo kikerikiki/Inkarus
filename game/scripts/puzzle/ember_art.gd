@@ -9,7 +9,7 @@ extends RefCounted
 ##   EmberLayer  je Raum mit Glut oder rissiger Wand: Glut (ruhig/lodert),
 ##               Fressen, Löschen, Ausgebranntes, Verkohltes, Risse; stellt
 ##               den WallPainter um, wenn eine Wand wegbrennt oder bricht
-##   Rubble      Trümmer einer brechenden rissigen Wand
+##   risswand / risswand_bricht  Bilder der rissigen Wand (Lauf T4, A4)
 ##   BurnWipe    Neustart in Welt 2: das Bild brennt vom Rand her weg
 ##   Gefühl      `wut`, `shake`, Flecken (Wurf, Fall)
 
@@ -32,7 +32,6 @@ const RIM := 0.24
 ## Die Glut warnt: Zellen, die sie am Ende der nächsten Aktion nimmt, glühen
 ## an der Oberkante (Rot heißt tödlich, das passt).
 const WARN := Color(0.95, 0.33, 0.10)
-const CRACK_INK := Color(0.09, 0.06, 0.04, 0.92)
 
 # ---------------------------------------------------------------- Gefühl
 
@@ -232,7 +231,9 @@ static func _wipe_stains(room: RoomView, cell: Vector2i) -> void:
 			if s.get_meta("cell", Vector2i(-99, -99)) == cell:
 				s.queue_free()
 
-## Die rissige Wand `at` bricht: Trümmer fallen, das Bild wackelt.
+## Die rissige Wand `at` bricht: `risswand_bricht` spielt einmal (in der
+## Ebene, hängt nur an der Zelle), das Bild wackelt. Bei „Bewegung
+## reduzieren“ steht die Zelle sofort leer da.
 static func crack(scene: PuzzleLevelScene, room: RoomView, at: Vector2i) -> void:
 	if room.ember_layer == null:
 		return
@@ -240,11 +241,6 @@ static func crack(scene: PuzzleLevelScene, room: RoomView, at: Vector2i) -> void
 	_wipe_stains(room, at)
 	if ObjectArt.reduced():
 		return
-	var r := Rubble.new()
-	r.name = "Rubble"
-	r.setup(room, at)
-	scene.effects.add_child(r)
-	scene.fx.dust(room.cell_center(at) + Vector2(0, -CS * 0.2))
 	shake(scene, 5.0 * jolt(scene), 0.26)
 
 # ---------------------------------------------------------------- Ebene
@@ -455,6 +451,20 @@ class EmberLayer:
 		_shown[cell] = OPEN
 		_update_walls()
 		queue_redraw()
+		if not ObjectArt.reduced():
+			var f := StripSprite.make("risswand_bricht", room.grid.cell_center(cell))
+			f.name = "Bricht_%d_%d" % [cell.x, cell.y]
+			f.z_index = 2
+			add_child(f)
+			f.once(PackedInt32Array(range(ObjectArt.frames("risswand_bricht"))), f.queue_free)
+
+	## Läuft `risswand_bricht` gerade (Zahl der Bilder, für Tests)?
+	func breaking() -> int:
+		var n := 0
+		for ch: Node in get_children():
+			if str(ch.name).begins_with("Bricht_") and not ch.is_queued_for_deletion():
+				n += 1
+		return n
 
 	## Der WallPainter zeichnet, was wir zeigen: Brennendes, Ausgebranntes und
 	## Zerschlagenes ist keine Wand, Verkohltes und rissige Wand sind eine.
@@ -539,78 +549,9 @@ class EmberLayer:
 			return true
 		return int(_shown.get(c, NONE)) == BURN
 
-	## Platzhalter der rissigen Wand: die Wandkachel (WallPainter) mit einem
-	## dunklen, gezackten Riss von oben nach unten und einem Seitenast.
-	func _draw_crack(c: Vector2i, rect: Rect2) -> void:
-		var pts := PackedVector2Array()
-		var n := 6
-		var x0 := rect.position.x + rect.size.x * (0.38 + 0.24 * WallPainter._h01(c.x, c.y, 31))
-		for i in n + 1:
-			var t := float(i) / float(n)
-			var jag := (WallPainter._h01(c.x + i, c.y, 37) - 0.5) * rect.size.x * 0.34
-			pts.append(Vector2(x0 + jag, rect.position.y + 3.0 + t * (rect.size.y - 6.0)))
-		draw_polyline(pts, CRACK_INK, 4.2, true)
-		var k := 2 + int(WallPainter._h01(c.x, c.y, 41) * 2.0)
-		var side := 1.0 if WallPainter._h01(c.x, c.y, 43) < 0.5 else -1.0
-		var tip := pts[k] + Vector2(side * rect.size.x * 0.3, rect.size.y * 0.12)
-		draw_polyline(PackedVector2Array([pts[k], pts[k].lerp(tip, 0.5) + Vector2(0, -4.0), tip]),
-			CRACK_INK, 2.6, true)
-		draw_polyline(pts, Color(1, 0.93, 0.8, 0.25), 1.2, true)
-
-# ---------------------------------------------------------------- Trümmer
-
-## Die rissige Wand bricht: vier Stücke der Wandkachel fallen, drehen sich
-## und verblassen; dazu Krümel. Lebt in `scene.effects` (Abbruch räumt auf).
-class Rubble:
-	extends Node2D
-	var _tex: Texture2D
-	var _mod := Color.WHITE
-	var _rect := Rect2()
-	var _t := 0.0
-	const DUR := 0.42
-	const FALL := 1.1   # Zellen
-
-	func setup(room: RoomView, cell: Vector2i) -> void:
-		_tex = room.theme_res.wall_fill_texture
-		_mod = room.theme_res.wall_fill_modulate
-		_rect = room.grid.cell_rect(cell)
-		position = room.position
-		z_index = 18
-		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-
-	func _process(delta: float) -> void:
-		_t += delta
-		if _t >= DUR:
-			queue_free()
-			return
-		queue_redraw()
-
-	func _draw() -> void:
-		var u := clampf(_t / DUR, 0.0, 1.0)
-		var half := _rect.size * 0.5
-		var ink := Color(0.24, 0.16, 0.09)
-		for i in 4:
-			var q := Vector2(float(i % 2), float(i / 2))
-			var src := Rect2(_rect.position + q * half, half)
-			var spread := Vector2((q.x - 0.5) * 2.0, 0.0) * CS * 0.25 * u
-			var drop := Vector2(0, CS * FALL * u * u)
-			var ang := (q.x - 0.5) * 1.4 * u
-			var center := src.get_center() + spread + drop
-			draw_set_transform(center, ang, Vector2.ONE * (1.0 - 0.3 * u))
-			var local := Rect2(-half * 0.5, half)
-			var a := 1.0 - u * u
-			if _tex != null:
-				draw_texture_rect_region(_tex, local, src, Color(_mod, a))
-			else:
-				draw_rect(local, Color(0.7, 0.55, 0.35, a))
-			draw_rect(local, Color(ink, a), false, 2.0)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		for k in 8:
-			var x := _rect.position.x + _rect.size.x * WallPainter._h01(k, 3, 51)
-			var y := _rect.position.y + _rect.size.y * (0.3 + 0.5 * WallPainter._h01(k, 5, 53)) \
-				+ CS * 1.4 * u * u * (0.7 + 0.6 * WallPainter._h01(k, 7, 57))
-			draw_circle(Vector2(x, y), 2.0 + 2.0 * WallPainter._h01(k, 9, 59), Color(ink, 1.0 - u))
+	## Die rissige Wand, heil: das Bild `risswand` über die ganze Zelle.
+	func _draw_crack(_c: Vector2i, rect: Rect2) -> void:
+		ObjectArt.draw(self, "risswand", 0, rect)
 
 # ---------------------------------------------------------------- Neustart
 
