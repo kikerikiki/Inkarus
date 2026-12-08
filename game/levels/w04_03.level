@@ -1,9 +1,9 @@
 # name: Rüberschieben
 # type: normal
-w04_03_01 | Die Grube liegt unter dem Dach, zu weit für einen Wurf. Ein nasser Stein lässt sich schieben.
-# irrweg w04_03_01: Der Spieler geht bis an die Grube und will von dort werfen. Im zweiten Regenfeld bleibt ihm dafür kein Zug.
-# gedanke w04_03_01: Wirf den Stein vom Vorsprung in den Regen vor die Grube. Dort ist er nass, und du schiebst ihn im Gehen über die Kante. Unten im Trockenen wird er fest.
-# strafe w04_03_01: Wer im Regen wirft, verläuft im nächsten Feld. Wer ohne Stein in die Grube tritt, sitzt fest.
+w04_03_01 | Vor dem Ausgang liegt eine Grube, und über dir ist offener Himmel. Ein nasser Stein ist keine Stufe, aber er lässt sich schieben.
+# irrweg w04_03_01: Der Spieler geht ohne Stein zum Ausgang und fällt in die Grube davor. Von unten kommt er nicht mehr hinauf.
+# gedanke w04_03_01: Wirf den Stein in den Regen vor dir. Er bleibt nass und liegt dir im Weg. Geh einfach weiter zum Ausgang: Du schiebst ihn vor dir her in die Grube, und dort unten trägt er dich.
+# strafe w04_03_01: Wer ohne Stein in die Grube fällt, sitzt fest.
 # art w04_03_01: gefahr_als_werkzeug
 w04_03_02 | Die Platte liegt hinter dir unter der niedrigen Decke. Darauf werfen kann man nicht.
 # irrweg w04_03_02: Der Spieler springt zur Tür hinunter. Sie ist zu, und zur Platte hinauf kommt er nicht mehr.

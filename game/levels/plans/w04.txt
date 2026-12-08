@@ -79,18 +79,19 @@
 #S....#.##
 ##########
 == w04_03 | Rüberschieben | normal
--- Die Grube liegt unter dem Dach, zu weit für einen Wurf. Ein nasser Stein lässt sich schieben.
-! irrweg: Der Spieler geht bis an die Grube und will von dort werfen. Im zweiten Regenfeld bleibt ihm dafür kein Zug.
-! gedanke: Wirf den Stein vom Vorsprung in den Regen vor die Grube. Dort ist er nass, und du schiebst ihn im Gehen über die Kante. Unten im Trockenen wird er fest.
-! strafe: Wer im Regen wirft, verläuft im nächsten Feld. Wer ohne Stein in die Grube tritt, sitzt fest.
+-- Vor dem Ausgang liegt eine Grube, und über dir ist offener Himmel. Ein nasser Stein ist keine Stufe, aber er lässt sich schieben.
+! irrweg: Der Spieler geht ohne Stein zum Ausgang und fällt in die Grube davor. Von unten kommt er nicht mehr hinauf.
+! gedanke: Wirf den Stein in den Regen vor dir. Er bleibt nass und liegt dir im Weg. Geh einfach weiter zum Ausgang: Du schiebst ihn vor dir her in die Grube, und dort unten trägt er dich.
+! strafe: Wer ohne Stein in die Grube fällt, sitzt fest.
 ! art: gefahr_als_werkzeug
-@ par 1 ink 1 rain 3
-###..#####
-#S...#..E#
-###....###
-#####.####
-#####.####
-##########
+@ par 1 ink 1 rain 3 note nass_schieben
+##..###
+#S..###
+##..###
+##...E#
+####.##
+####.##
+#######
 -- Die Platte liegt hinter dir unter der niedrigen Decke. Darauf werfen kann man nicht.
 ! irrweg: Der Spieler springt zur Tür hinunter. Sie ist zu, und zur Platte hinauf kommt er nicht mehr.
 ! gedanke: Auf die Platte kannst du nicht werfen, aber schieben. Wirf den Stein in den Regen vor die Nische und schieb ihn hinein. Unter der Decke trocknet er und drückt.
@@ -399,94 +400,102 @@ ED.O...Pv#
 ##.#####
 ########
 == w04_11 | Es wird dunkel | normal
--- Das Dunkel kriecht den Schacht herab zum Ausgang. Alle drei Züge nimmt es ein Feld.
-! irrweg: Der Spieler lässt sich Zeit und probiert Würfe aus. Nach zwölf Zügen hat das Dunkel den Ausgang erreicht.
-! gedanke: Zähl mit: Das Dunkel braucht drei Züge für ein Feld. Wirf den Stein in die Grube und geh hinüber, dann bist du lange vor ihm am Ausgang.
-! strafe: Ist der Ausgang dunkel, gibt es keinen Weg mehr. Wer das Dunkel berührt, zerfließt.
+-- Das Dunkel steht direkt neben dir. Alle drei Züge nimmt es ein Feld, auch das, auf dem du eben noch gestanden hast. Lauf, es kommt.
+! irrweg: Der Spieler springt ohne Stein in den Schacht links. Unten fehlt ihm eine Stufe, und das Dunkel kommt nach.
+! gedanke: Lauf sofort nach links und wirf den Stein im Laufen in den Schacht. Dann spring auf ihn und lauf unten herum zum Ausgang. Für Probewürfe ist keine Zeit: Das Dunkel erreicht den Ausgang genau in dem Zug, in dem du ihn betrittst.
+! strafe: Jeder verschenkte Zug kostet das Spiel. Wer das Dunkel berührt, zerfließt.
 ! art: zeit
-@ par 1 ink 1 rain 3 dark 3 note dunkel
-######.###
-######.#d#
-######.#.#
-######.#.#
-#*.S...E.#
-##.##.####
-##.##.####
-##########
+@ par 1 ink 1 dark 3 note dunkel
+#.######
+#....Sd#
+#.####.#
+#....E.#
+#.######
+#.######
+########
 -- Das Dunkel sitzt über dem Steg zum Ausgang. Dein Weg führt unten herum und die Leiter hinauf.
 ! irrweg: Der Spieler rennt sofort los. Das Dunkel braucht sechs Züge bis in den Ausgang, er braucht sieben.
 ! gedanke: Ein Echo im Weg des Dunkels wird gefressen, und das kostet es einen Schritt. Wirf den Stein vom Start aus auf den Steg unter das Dunkel, dann lauf. Die Tinte ist weg, aber du bist einen Zug früher da.
 ! strafe: Von unten sieht Inky den Steg nicht mehr: Sackgasse. Wer weiterläuft, tritt in den dunklen Ausgang und zerfließt.
 ! art: opfern
-@ par 1 ink 1 rain 3 dark 3 trap m4,2
+@ par 1 ink 1 dark 3 trap m4,2
 ###d#.##
 #HE...##
 #H##.S##
 #H##.###
 #H...###
 ########
--- Über dem Hof ist kein Dach, nur das Dunkel in der Mitte. Es wächst nach beiden Seiten.
-! irrweg: Der Spieler springt sofort hinunter und rennt. Im dritten Regenfeld ist das Dunkel noch nicht über ihm, und er verläuft.
-! gedanke: Das Dunkel ist ein Dach. Nach drei Zügen reicht es ein Feld weiter. Wirf zuerst den Stein in die Grube: Der Wurf kostet genau den Zug, den das Dunkel braucht. Dann lauf unter ihm hindurch, bevor es herabkommt.
-! strafe: Vom Hof führt kein Weg zurück unter das Dach am Start. Wer zu früh losläuft, verläuft im Regen.
+-- Neben der Leiter fällt ein Schacht ohne Boden in die Tiefe. Das Dunkel kriecht von der Seite herein und füllt ihn Feld für Feld.
+! irrweg: Der Spieler wirft den Stein sofort in den Schacht, um sich eine Stufe zu bauen. Der Stein fällt bis ganz nach unten, außer Reichweite.
+! gedanke: Das Dunkel ist ein Boden, nicht für dich, aber für den Stein. Steig die Leiter hinauf, bis das Dunkel im Schacht angekommen ist, dann wirf: Der Stein bleibt auf dem Dunkel liegen, und du steigst über ihn zum Ausgang. Lange trägt er nicht, nach drei Zügen frisst es ihn.
+! strafe: Der Stein unten im Schacht ist verloren. Wer ohne Stein hinübergeht, fällt ins Dunkel. Wer oben wartet und einen Zug zu spät wirft, steht auf dem Stein, wenn das Dunkel ihn frisst.
 ! art: umdeutung
-@ par 1 ink 1 rain 3 dark 3 trap m2,1
-##...d...#
-#S.......X
-##.......#
-##.#.....E
-####.#####
-####.#####
+@ par 1 ink 1 dark 3 trap 7,3
+######.*.#
+#X....H.E#
+###.##H.##
+###.##H.d#
+######H.##
+######S.##
+#######.##
+#######.##
+#######.##
 ##########
 == w04_12 | Wolkenbruch | boss
--- Die Platte liegt im Regen, daneben ruht ein Brocken. Inky steht auf dem Sims darüber.
-! irrweg: Der Spieler springt gleich hinunter und schiebt den Brocken an. Der rollt über die Platte hinweg bis an die Wand, und die Tür bleibt zu.
-! gedanke: Ein nasses Echo drückt keine Platte, aber es ist fest. Wirf es vom Sims aus hinter die Platte, dann spring hinunter und schieb: Der Brocken prallt am Echo ab und bleibt auf der Platte liegen.
-! strafe: Der Brocken liegt an der Wand und lässt sich nicht zurückholen: Sackgasse.
-! art: stuetze
-@ par 1 ink 1 rain 3 trap m6,1
-###..#.###
-###..S.###
-###..#.###
-###.PO.DE#
-##########
--- Die Wolke hängt genau über Inky. In ihrer Reihe, zwei Felder weiter, hängt ein Haken.
-! irrweg: Der Spieler läuft sofort aus dem Regen. Die Wolke zieht mit jedem Schritt mit, der Haken liegt dann schon unter ihr, und nach drei Zügen ist Inky verlaufen.
-! gedanke: Bleib im Regen stehen und wirf zuerst. Ein Echo am Haken in der Wolkenreihe ist fest, und an Festem kommt die Wolke nicht vorbei. Zwei Schritte, dann bist du draußen. Hol das Echo zurück, bevor du hinunterspringst: Unten brauchst du es als Stufe.
-! strafe: Wer zuerst läuft, wird die Wolke nicht mehr los: Sackgasse, und drei Züge später der Tod.
-! art: stoeren
-@ par 1 ink 1 rain 3 trap m3,1
-#.K.J..#
-#.S...##
-#####.##
-###*...E
-####...#
-####...#
-########
--- Die Platte liegt unter freiem Himmel. Von links kommt das Dunkel, die Tür ist zwei Schritte entfernt.
-! irrweg: Der Spieler läuft zuerst vor dem Dunkel davon, zur Tür hin. Von dort erreicht er die Platte nicht mehr, und die Tür bleibt zu.
-! gedanke: Ein Echo im Regen drückt die Platte nicht. Wirf ein zweites genau darauf: Das obere ist das Dach des unteren. Solange das obere hält, ist das untere trocken und die Tür offen. Das reicht genau bis in die Tür, dann ist das Dunkel an der Platte.
-! strafe: Wer einen Zug verschenkt, kommt zu spät: Das Dunkel frisst das Echo auf der Platte. Sackgasse.
-! art: zeit
-@ par 2 ink 2 rain 3 dark 4 trap m5,3
-##.#####
-##.#####
-##....##
-#dP.S.DE
-########
--- Inky steht im Regen. Links ist ein Dach, rechts oben wächst das Dunkel, und unter dem Dunkel liegt der Ausgang.
-! irrweg: Der Spieler rettet sich unter das Dach links, weg vom Dunkel. Von dort sind es drei Regenfelder bis unter das Dunkel, eines zu viel. Und wer wartet, bis es näher gekommen ist, findet die Stufe zum Ausgang schon dunkel.
-! gedanke: Das Dunkel ist ein Dach. Geh ihm entgegen: Nach zwei Regenfeldern stehst du darunter im Trockenen. Dort bleibt auch das Echo trocken und trägt dich als Stufe hinauf.
-! strafe: Wer nach links ausweicht, kommt nicht mehr rechtzeitig hinüber: Sackgasse. Wer es sofort versucht, verläuft im dritten Regenfeld.
+-- Inky steht unter der Wolke vor einer tiefen Grube. In der Decke über dem Gang schläft das Dunkel, und hinten wartet die hohe Stufe zum Ausgang.
+! irrweg: Der Spieler läuft los, ohne zu werfen, und fällt in die Grube. Sie ist zwei Felder tief, und unter der Wolke verläuft Inky dort.
+! gedanke: Das Dunkel ist fest, auch für die Wolke. Wirf den Stein in die Grube und geh hinüber; der Stein verläuft im Regen, und die Tinte ist wieder da. Bis du unter dem Dach bist, ist das Dunkel oben in der Wolkenreihe und lässt die Wolke nicht weiter. Hinten ist es trocken: Dort trägt dich der Stein als Stufe.
+! strafe: Wer ohne Stein springt, sitzt in der Grube fest: Sackgasse.
 ! art: gefahr_als_werkzeug
-@ par 1 ink 1 rain 3 dark 2 trap m3,5
-####....d#
-####.....#
-####.....#
-####.....E
-#........#
-#...S....#
+@ par 1 ink 1 rain 3 dark 3 trap m2,3
+.K........
+##..#d#..E
+##..###..#
+#S.......#
+##.#######
+##.#######
 ##########
+-- Inky steht auf einem Sims. Vor ihm hängt ein leerer Haken über einer Grube, unten in der Grube liegt die Platte im Regen. Hinter dem Sims führt ein Schacht hinab zur Tür.
+! irrweg: Der Spieler läuft gleich nach rechts los. Der leere Haken hält ihn nicht: Inky fällt hindurch auf die Platte und kommt aus der Grube nicht mehr heraus.
+! gedanke: Erst die Platte, dann den Haken: Der Stein am Haken ist das Dach des Steins auf der Platte, und die Tür geht auf. Über den Stein am Haken gehst du zum Schacht und fällst genau in die offene Tür. Dann verläuft das Dach, und seine Tinte ist wieder bei dir: Sie wird der Trittstein in der Grube vor dem Ausgang.
+! strafe: Wer ohne Stein am Haken losgeht, fällt in die Grube: Sackgasse.
+! art: reihenfolge
+@ par 2 ink 2 rain 3 trap m2,2
+##.####.##
+#*...##.##
+#S.#.##.##
+##J#.##.##
+##.#.#..##
+##P#D...E#
+######.###
+######.###
+##########
+-- Vier Felder Regen bis zur hohen Stufe am Ausgang. Über dem Gang hängen zwei Haken, und neben dem Ausgang kriecht das Dunkel herab.
+! irrweg: Der Spieler hängt das Echo an den ersten Haken. Dort regnet es gar nicht, das Dach schützt nichts. Holt er den Stein zurück, fehlt ihm ein Zug, und das Dunkel ist vor ihm im Ausgang.
+! gedanke: Mit Zeit reicht ein Stein: erst Dach, dann Stufe. Das Dunkel lässt keine Zeit. Häng einen Stein an den zweiten Haken und geh darunter durch. Den anderen wirfst du auf das Löschblatt vor der Stufe, solange das Dach noch hängt.
+! strafe: Jeder verschenkte Zug bringt das Dunkel in den Ausgang: Sackgasse.
+! art: zeit
+@ par 2 ink 2 rain 3 dark 3 trap 3,3
+#####...#d
+#.......#.
+#.......E.
+#..J..J.##
+#S.....v##
+##########
+-- Inky steht oben auf dem Sims neben einem Brocken. Links fällt ein Schacht ab. Auf seinem Grund liegt Weichpapier, und darunter wartet die Platte.
+! irrweg: Der Spieler schiebt den Brocken gleich an. Er rollt nach rechts, fällt durch den leeren Haken in den Gang darunter und bleibt dort liegen. Zur Platte kommt er nie.
+! gedanke: Der Brocken muss nach links in den Schacht, also musst du hinter ihn. Spring in den Schacht: Das Weichpapier trägt dich einmal und reißt hinter dir. Geh unten durch, häng das Echo an den Haken und steig darüber hinter den Brocken. Jetzt rollt er durch das Loch, das du hinterlassen hast, bis auf die Platte.
+! strafe: Der Brocken im Gang ist verloren: Sackgasse.
+! art: richtung
+@ par 1 ink 1 trap m4,2
+##.###..#
+#.......#
+#..SO...#
+##.##J.##
+#.....###
+##u######
+#P.D.E###
+#########
 -- Kein Regen mehr. Inky steht am Grund einer Mulde, Stufen führen nach beiden Seiten hinauf. Oben in beiden Ecken sitzt das Dunkel.
 ! irrweg: Der Spieler sucht einen Ausgang und steigt die Stufen hinauf, erst links, dann rechts. Es gibt keinen Ausgang, oben wartet nur das Dunkel.
 ! gedanke: Hier ist nichts zu lösen. Inky kann ein Stück gehen, ein Echo setzen, das einen Schritt kauft, oder dem Dunkel entgegengehen. Der Raum endet, wenn das Dunkel ihn berührt.

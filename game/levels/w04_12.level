@@ -1,25 +1,25 @@
 # name: Wolkenbruch
 # type: boss
-w04_12_01 | Die Platte liegt im Regen, daneben ruht ein Brocken. Inky steht auf dem Sims darüber.
-# irrweg w04_12_01: Der Spieler springt gleich hinunter und schiebt den Brocken an. Der rollt über die Platte hinweg bis an die Wand, und die Tür bleibt zu.
-# gedanke w04_12_01: Ein nasses Echo drückt keine Platte, aber es ist fest. Wirf es vom Sims aus hinter die Platte, dann spring hinunter und schieb: Der Brocken prallt am Echo ab und bleibt auf der Platte liegen.
-# strafe w04_12_01: Der Brocken liegt an der Wand und lässt sich nicht zurückholen: Sackgasse.
-# art w04_12_01: stuetze
-w04_12_02 | Die Wolke hängt genau über Inky. In ihrer Reihe, zwei Felder weiter, hängt ein Haken.
-# irrweg w04_12_02: Der Spieler läuft sofort aus dem Regen. Die Wolke zieht mit jedem Schritt mit, der Haken liegt dann schon unter ihr, und nach drei Zügen ist Inky verlaufen.
-# gedanke w04_12_02: Bleib im Regen stehen und wirf zuerst. Ein Echo am Haken in der Wolkenreihe ist fest, und an Festem kommt die Wolke nicht vorbei. Zwei Schritte, dann bist du draußen. Hol das Echo zurück, bevor du hinunterspringst: Unten brauchst du es als Stufe.
-# strafe w04_12_02: Wer zuerst läuft, wird die Wolke nicht mehr los: Sackgasse, und drei Züge später der Tod.
-# art w04_12_02: stoeren
-w04_12_03 | Die Platte liegt unter freiem Himmel. Von links kommt das Dunkel, die Tür ist zwei Schritte entfernt.
-# irrweg w04_12_03: Der Spieler läuft zuerst vor dem Dunkel davon, zur Tür hin. Von dort erreicht er die Platte nicht mehr, und die Tür bleibt zu.
-# gedanke w04_12_03: Ein Echo im Regen drückt die Platte nicht. Wirf ein zweites genau darauf: Das obere ist das Dach des unteren. Solange das obere hält, ist das untere trocken und die Tür offen. Das reicht genau bis in die Tür, dann ist das Dunkel an der Platte.
-# strafe w04_12_03: Wer einen Zug verschenkt, kommt zu spät: Das Dunkel frisst das Echo auf der Platte. Sackgasse.
+w04_12_01 | Inky steht unter der Wolke vor einer tiefen Grube. In der Decke über dem Gang schläft das Dunkel, und hinten wartet die hohe Stufe zum Ausgang.
+# irrweg w04_12_01: Der Spieler läuft los, ohne zu werfen, und fällt in die Grube. Sie ist zwei Felder tief, und unter der Wolke verläuft Inky dort.
+# gedanke w04_12_01: Das Dunkel ist fest, auch für die Wolke. Wirf den Stein in die Grube und geh hinüber; der Stein verläuft im Regen, und die Tinte ist wieder da. Bis du unter dem Dach bist, ist das Dunkel oben in der Wolkenreihe und lässt die Wolke nicht weiter. Hinten ist es trocken: Dort trägt dich der Stein als Stufe.
+# strafe w04_12_01: Wer ohne Stein springt, sitzt in der Grube fest: Sackgasse.
+# art w04_12_01: gefahr_als_werkzeug
+w04_12_02 | Inky steht auf einem Sims. Vor ihm hängt ein leerer Haken über einer Grube, unten in der Grube liegt die Platte im Regen. Hinter dem Sims führt ein Schacht hinab zur Tür.
+# irrweg w04_12_02: Der Spieler läuft gleich nach rechts los. Der leere Haken hält ihn nicht: Inky fällt hindurch auf die Platte und kommt aus der Grube nicht mehr heraus.
+# gedanke w04_12_02: Erst die Platte, dann den Haken: Der Stein am Haken ist das Dach des Steins auf der Platte, und die Tür geht auf. Über den Stein am Haken gehst du zum Schacht und fällst genau in die offene Tür. Dann verläuft das Dach, und seine Tinte ist wieder bei dir: Sie wird der Trittstein in der Grube vor dem Ausgang.
+# strafe w04_12_02: Wer ohne Stein am Haken losgeht, fällt in die Grube: Sackgasse.
+# art w04_12_02: reihenfolge
+w04_12_03 | Vier Felder Regen bis zur hohen Stufe am Ausgang. Über dem Gang hängen zwei Haken, und neben dem Ausgang kriecht das Dunkel herab.
+# irrweg w04_12_03: Der Spieler hängt das Echo an den ersten Haken. Dort regnet es gar nicht, das Dach schützt nichts. Holt er den Stein zurück, fehlt ihm ein Zug, und das Dunkel ist vor ihm im Ausgang.
+# gedanke w04_12_03: Mit Zeit reicht ein Stein: erst Dach, dann Stufe. Das Dunkel lässt keine Zeit. Häng einen Stein an den zweiten Haken und geh darunter durch. Den anderen wirfst du auf das Löschblatt vor der Stufe, solange das Dach noch hängt.
+# strafe w04_12_03: Jeder verschenkte Zug bringt das Dunkel in den Ausgang: Sackgasse.
 # art w04_12_03: zeit
-w04_12_04 | Inky steht im Regen. Links ist ein Dach, rechts oben wächst das Dunkel, und unter dem Dunkel liegt der Ausgang.
-# irrweg w04_12_04: Der Spieler rettet sich unter das Dach links, weg vom Dunkel. Von dort sind es drei Regenfelder bis unter das Dunkel, eines zu viel. Und wer wartet, bis es näher gekommen ist, findet die Stufe zum Ausgang schon dunkel.
-# gedanke w04_12_04: Das Dunkel ist ein Dach. Geh ihm entgegen: Nach zwei Regenfeldern stehst du darunter im Trockenen. Dort bleibt auch das Echo trocken und trägt dich als Stufe hinauf.
-# strafe w04_12_04: Wer nach links ausweicht, kommt nicht mehr rechtzeitig hinüber: Sackgasse. Wer es sofort versucht, verläuft im dritten Regenfeld.
-# art w04_12_04: gefahr_als_werkzeug
+w04_12_04 | Inky steht oben auf dem Sims neben einem Brocken. Links fällt ein Schacht ab. Auf seinem Grund liegt Weichpapier, und darunter wartet die Platte.
+# irrweg w04_12_04: Der Spieler schiebt den Brocken gleich an. Er rollt nach rechts, fällt durch den leeren Haken in den Gang darunter und bleibt dort liegen. Zur Platte kommt er nie.
+# gedanke w04_12_04: Der Brocken muss nach links in den Schacht, also musst du hinter ihn. Spring in den Schacht: Das Weichpapier trägt dich einmal und reißt hinter dir. Geh unten durch, häng das Echo an den Haken und steig darüber hinter den Brocken. Jetzt rollt er durch das Loch, das du hinterlassen hast, bis auf die Platte.
+# strafe w04_12_04: Der Brocken im Gang ist verloren: Sackgasse.
+# art w04_12_04: richtung
 w04_12_05 | Kein Regen mehr. Inky steht am Grund einer Mulde, Stufen führen nach beiden Seiten hinauf. Oben in beiden Ecken sitzt das Dunkel.
 # irrweg w04_12_05: Der Spieler sucht einen Ausgang und steigt die Stufen hinauf, erst links, dann rechts. Es gibt keinen Ausgang, oben wartet nur das Dunkel.
 # gedanke w04_12_05: Hier ist nichts zu lösen. Inky kann ein Stück gehen, ein Echo setzen, das einen Schritt kauft, oder dem Dunkel entgegengehen. Der Raum endet, wenn das Dunkel ihn berührt.

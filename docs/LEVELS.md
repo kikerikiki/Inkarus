@@ -441,7 +441,7 @@ Tropfen: Raum 1 (kostet 6 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Die Grube liegt unter dem Dach, zu weit für einen Wurf. Ein nasser Stein lässt sich schieben. | 1 | 8 | regen |
+| 1 | Vor dem Ausgang liegt eine Grube, und über dir ist offener Himmel. Ein nasser Stein ist keine Stufe, aber er lässt sich schieben. | 1 | 5 | regen |
 | 2 | Die Platte liegt hinter dir unter der niedrigen Decke. Darauf werfen kann man nicht. | 1 | 10 | platte, regen, tuer |
 | 3 | Hier drin ist alles trocken. Über dem Platz vor der Nische sitzt eine Klappe im Dach. | 1 | 6 | platte, regen, tuer |
 
@@ -521,23 +521,23 @@ Tropfen: Raum 1 (kostet 8 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Das Dunkel kriecht den Schacht herab zum Ausgang. Alle drei Züge nimmt es ein Feld. | 1 | 5 | dunkel, regen |
-| 2 | Das Dunkel sitzt über dem Steg zum Ausgang. Dein Weg führt unten herum und die Leiter hinauf. | 1 | 8 | dunkel, leiter, regen |
-| 3 | Über dem Hof ist kein Dach, nur das Dunkel in der Mitte. Es wächst nach beiden Seiten. | 1 | 9 | dunkel, regen |
+| 1 | Das Dunkel steht direkt neben dir. Alle drei Züge nimmt es ein Feld, auch das, auf dem du eben noch gestanden hast. Lauf, es kommt. | 1 | 9 | dunkel |
+| 2 | Das Dunkel sitzt über dem Steg zum Ausgang. Dein Weg führt unten herum und die Leiter hinauf. | 1 | 8 | dunkel, leiter |
+| 3 | Neben der Leiter fällt ein Schacht ohne Boden in die Tiefe. Das Dunkel kriecht von der Seite herein und füllt ihn Feld für Feld. | 1 | 6 | dunkel, leiter |
 
-Tropfen: Raum 1 (kostet 6 Aktionen mehr). Geheimer Ausgang: Raum 3.
+Tropfen: Raum 3 (kostet 3 Aktionen mehr). Geheimer Ausgang: Raum 3.
 
 ### w04_12 — Wolkenbruch (Abschlusslevel)
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Die Platte liegt im Regen, daneben ruht ein Brocken. Inky steht auf dem Sims darüber. | 1 | 6 | boulder, platte, regen, tuer |
-| 2 | Die Wolke hängt genau über Inky. In ihrer Reihe, zwei Felder weiter, hängt ein Haken. | 1 | 8 | haken, regen, saugen, wolke |
-| 3 | Die Platte liegt unter freiem Himmel. Von links kommt das Dunkel, die Tür ist zwei Schritte entfernt. | 2 | 5 | dunkel, mehrfach, platte, regen, tuer |
-| 4 | Inky steht im Regen. Links ist ein Dach, rechts oben wächst das Dunkel, und unter dem Dunkel liegt der Ausgang. | 1 | 6 | dunkel, regen |
+| 1 | Inky steht unter der Wolke vor einer tiefen Grube. In der Decke über dem Gang schläft das Dunkel, und hinten wartet die hohe Stufe zum Ausgang. | 1 | 10 | dunkel, regen, wolke |
+| 2 | Inky steht auf einem Sims. Vor ihm hängt ein leerer Haken über einer Grube, unten in der Grube liegt die Platte im Regen. Hinter dem Sims führt ein Schacht hinab zur Tür. | 2 | 10 | haken, mehrfach, platte, regen, tuer |
+| 3 | Vier Felder Regen bis zur hohen Stufe am Ausgang. Über dem Gang hängen zwei Haken, und neben dem Ausgang kriecht das Dunkel herab. | 2 | 9 | dunkel, haken, loeschblatt, mehrfach, regen |
+| 4 | Inky steht oben auf dem Sims neben einem Brocken. Links fällt ein Schacht ab. Auf seinem Grund liegt Weichpapier, und darunter wartet die Platte. | 1 | 13 | boulder, haken, platte, tuer, weichpapier |
 | 5 | Kein Regen mehr. Inky steht am Grund einer Mulde, Stufen führen nach beiden Seiten hinauf. Oben in beiden Ecken sitzt das Dunkel. | 0 | 4 | dunkel, laufen |
 
-Tropfen: Raum 2 (kostet 6 Aktionen mehr).
+Tropfen: Raum 2 (kostet 5 Aktionen mehr).
 
 ### w04_13 — Platzregen (Bonuslevel)
 
