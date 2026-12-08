@@ -160,10 +160,10 @@ Tropfen: Raum 2 (kostet 6 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Ein Stoß genügt: Der Brocken rollt und fällt, bis ihn etwas aufhält. | 1 | 8 | boulder |
-| 2 | Im Wasser versinkt der Brocken: Füll die Pfütze über ihn hinweg, dann rollt er bis auf die Platte. | 2 | 10 | boulder, mehrfach, pfuetze, platte, tuer |
-| 3 | Die Falltür ist eine Weiche: Offen schickt sie den Brocken nach unten auf die zweite Platte. | 2 | 10 | boulder, mehrfach, pfuetze, platte, radierer, tuer |
+| 2 | Nur ein fallender Brocken zerschlägt die rissige Wand: Stoß ihn in den Schacht, dann ist der Weg nach unten frei. | 1 | 6 | boulder, risswand |
+| 3 | Im Wasser versinkt der Brocken: Füll die Pfütze über ihn hinweg, dann rollt er bis auf die Platte und zerschlägt im Fall die rissige Wand darüber. | 2 | 10 | boulder, mehrfach, pfuetze, platte, risswand, tuer |
 
-Tropfen: Raum 2 (kostet 2 Aktionen mehr).
+Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 
 ### w02_03 — Dornen
 
@@ -195,25 +195,25 @@ Tropfen: Raum 2 (kostet 8 Aktionen mehr).
 
 Tropfen: Raum 2 (kostet 4 Aktionen mehr).
 
-### w02_06 — Geröll
+### w02_06 — Glut
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Dein eigenes Gegengewicht hält dich oben: Hol es zurück, dann sinkt die Schale in den Stollen. | 2 | 14 | mehrfach, platte, saugen, spikes, tuer, waage |
-| 2 | Der Brocken liegt auf einer Falltür: Ein Echo auf der Platte daneben räumt ihn für dich weg. | 2 | 10 | boulder, mehrfach, platte, sand, saugen, spikes, tuer |
-| 3 | Der Brocken gehört auf die Platte hinter dir: Steig über ihn und schieb ihn zurück. | 2 | 13 | boulder, mehrfach, platte, sand, saugen, spikes, tuer |
+| 1 | Die Glut frisst den Boden auf dich zu, eine Zelle alle zwei Züge. Steh auf dem Sims, bevor sie unter deiner Stufe ankommt. | 1 | 7 | glut |
+| 2 | Die Glut liegt mitten im Weg. Wirf dein Echo auf sie: Es löscht sie und ist weg, aber die Zelle bleibt Boden. | 1 | 7 | glut |
+| 3 | Die Glut frisst sich zum Ausgang, und dein Weg dorthin führt unten herum. Lösch sie, bevor du springst. | 1 | 10 | glut, leiter |
 
-Tropfen: Raum 3 (kostet 4 Aktionen mehr).
+Tropfen: Raum 1 (kostet 1 Echo mehr).
 
-### w02_07 — Flugsand
+### w02_07 — Schwelbrand
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Unter dem Sand liegt die Platte: Nur du fällst hindurch. Halte die Tür mit den Füßen auf und wirf dein Echo zur zweiten Platte. | 2 | 9 | mehrfach, pfuetze, platte, sand, spikes, tuer |
-| 2 | Gegenwind vor der Platte: Dein erstes Echo landet davor und wird dein Podest. | 2 | 13 | mehrfach, pfuetze, platte, saugen, tuer, wind |
-| 3 | Stell dich in den Sandhaufen: Dort hält dein Körper den Wind von der Stufe ab. | 2 | 11 | mehrfach, pfuetze, platte, sand, saugen, tuer, wind |
+| 1 | Unter dem Sand brennt die Glut. Lass sie ausbrennen: Dann ist der Sand deine Tür nach unten. | 1 | 7 | glut, pfuetze, sand |
+| 2 | Zwei Gluten, dazwischen Sand. Lösch die linke, bevor sie dir den Boden unter den Füßen frisst. Durch den Sand fällst du nach unten, und das zweite Echo füllt die Pfütze. | 2 | 9 | glut, mehrfach, pfuetze, sand |
+| 3 | Zwei Gluten fressen sich unter dir aufeinander zu. Lösch die, auf die dich der Sand fallen lässt, und halte die zweite auf, bevor sie unter dich kommt. Wo sie schon gebrannt hat, ist dein Weg nach unten. | 2 | 7 | glut, mehrfach, pfuetze, sand |
 
-Tropfen: Raum 3 (kostet 2 Aktionen mehr).
+Tropfen: Raum 1 (kostet 1 Echo mehr).
 
 ### w02_08 — Gleichgewicht
 
@@ -225,22 +225,22 @@ Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 
 Tropfen: Raum 1 (kostet 6 Aktionen mehr). Geheimer Ausgang: Raum 3.
 
-### w02_09 — Oase
+### w02_09 — Funkenflug
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Die Platte jenseits der Dornen erreicht kein Wurf: Leg dein Echo oben auf die Falltür und tritt unten auf den Auslöser. | 2 | 11 | mehrfach, platte, spikes, tuer |
-| 2 | Vom Boden trägt der Wind dein Echo in die Dornen: Von der Leiter aus trägt er es bis auf die Platte. | 2 | 12 | leiter, mehrfach, pfuetze, platte, saugen, spikes, tuer, wind |
-| 3 | Der Brocken ist der Sockel: Mit einem Echo davor und einem auf seinem Rücken wird er zur Treppe. | 2 | 11 | boulder, mehrfach, pfuetze, saugen |
+| 1 | Unter der Glut liegt dein Weg nach unten, aber sie frisst sich auch zu dir. Der Wind weht dir entgegen: Ziel auf die Glut selbst. | 1 | 6 | glut, wind |
+| 2 | Der Wind trägt jedes Echo eine Zelle nach rechts. Riegel die Glut auf deiner Seite ab und lass sie nach rechts brennen: Sie stürzt den Brocken in den Gang, und dein zweites Echo wird die Stufe über ihn. | 2 | 9 | boulder, glut, mehrfach, wind |
+| 3 | Die Glut frisst die Decke über dir weg, und durch ihr Loch steigst du hinauf. Aber sie frisst auch auf den Ausgang zu. Der Wind weht nach links. | 2 | 11 | glut, mehrfach, saugen, wind |
 
-Tropfen: Raum 3 (kostet 4 Aktionen mehr).
+Tropfen: Raum 1 (kostet 1 Echo mehr).
 
 ### w02_10 — Karawane
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Der Brocken darf nicht in die Mulde: Dort drückt er die Platte, und die reißt dir die Brücke ein. Steig über ihn. | 1 | 12 | boulder, platte, saugen, spikes, tuer |
-| 2 | Zwei Brocken, die sich berühren, bewegt niemand mehr: Steig über den ersten und schieb beide von der Mitte aus auseinander. | 2 | 15 | boulder, mehrfach, pfuetze, platte, saugen, tuer |
+| 2 | Zwei Brocken, die sich berühren, bewegt niemand mehr: Steig über den ersten und schieb beide von der Mitte aus auseinander; der erste zerschlägt im Fall die rissige Wand über der Platte. | 2 | 16 | boulder, mehrfach, pfuetze, platte, risswand, saugen, tuer |
 | 3 | Was die eine Schale senkt, hebt die andere in den Dorn: Hol dein Gewicht zurück, bevor du weitergehst. | 2 | 12 | mehrfach, pfuetze, saugen, spikes, waage |
 
 Tropfen: Raum 3 (kostet 4 Aktionen mehr).
@@ -255,27 +255,27 @@ Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 
 Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 
-### w02_12 — Der Sandsturm (Abschlusslevel)
+### w02_12 — Zorn (Abschlusslevel)
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Sturm über der Falltür: Leg dein Echo oben auf sie, und unten lässt die Platte es auf die ferne Schale fallen. | 2 | 11 | mehrfach, platte, spikes, tuer, waage, wind |
-| 2 | Zwei Brocken im Sturm: Der eine gehört hinter dich auf die Schale, der andere in den Sand, und sie dürfen sich nie berühren. | 1 | 13 | boulder, sand, saugen, spikes, waage, wind |
-| 3 | Eine Treppe gegen den Wind: Jede Stufe hält nur, wenn hinter ihr schon etwas steht. | 3 | 10 | mehrfach, pfuetze, saugen, spikes, wind |
-| 4 | Die eine Schale hängt tief im Brunnen unter dem Sand: Ziele durch ihn hindurch. | 2 | 9 | mehrfach, pfuetze, sand, waage, wind |
-| 5 | Sand, Brocken, Schale, Leiter: Der Wind trägt dein Echo über den Brocken in den Sand, und alles andere folgt. | 2 | 11 | boulder, leiter, mehrfach, pfuetze, sand, spikes, waage, wind |
+| 1 | Der Brocken liegt hinter dir, und am Ende des Gangs glüht der Rand. Lösch ihn, solange dein Wurf hinreicht, dann steig über den Brocken und stoß ihn in den Schacht. | 2 | 14 | boulder, glut, mehrfach, risswand, saugen, spikes |
+| 2 | Die Glut unter dem Brocken lässt ihn auf die linke Schale fallen. Die rechte steigt, und du baust dir zwei Stufen hinauf. | 3 | 8 | boulder, glut, mehrfach, spikes, waage |
+| 3 | Der Wind trägt jedes Echo ein Feld nach rechts. Die Glut vor dem Schacht triffst du nur, wenn du links neben sie zielst. | 2 | 9 | glut, mehrfach, spikes, wind |
+| 4 | Der Sand ist deine Falltür, und darunter brennt der Boden, auf dem du landest. Lösch ihn, ohne den Sand zu treffen. | 3 | 9 | glut, mehrfach, sand, spikes |
+| 5 | Alles brennt, und unter dem Sims wartet der Ausgang. Die Glut neben dir muss durchbrennen, sonst kommst du nie hinunter. | 2 | 8 | glut, mehrfach, spikes |
 
-Tropfen: Raum 4 (kostet 2 Aktionen mehr).
+Tropfen: Raum 1 (kostet 3 Aktionen mehr).
 
-### w02_13 — Spuren im Sand (Bonuslevel)
+### w02_13 — Alte Seite (Bonuslevel)
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Die Falltür ist erst Weiche, dann Brücke: Der Brocken fällt hindurch, du gehst darüber. | 2 | 10 | boulder, mehrfach, pfuetze, platte, radierer, saugen, tuer |
-| 2 | Der Brocken gehört auf die Schale hinter dir: Steig über ihn, schieb ihn zurück, und die vordere Schale wird zur Stufe. | 2 | 16 | boulder, mehrfach, pfuetze, saugen, waage |
-| 3 | Der Brocken rollt, bis ihn etwas aufhält: Die Bremse muss liegen, bevor du hinuntersteigst. | 2 | 8 | boulder, mehrfach, pfuetze, platte, spikes, tuer |
+| 1 | Wie damals steht der Block nur im Weg: Lass ihn in der Pfütze versinken. | 2 | 8 | block, mehrfach, pfuetze |
+| 2 | Dieselbe Grube, aber an ihrem Grund brennt Glut: Lösch sie, bevor der Brocken hineinfällt. | 2 | 8 | boulder, glut, mehrfach |
+| 3 | Wieder soll der Brocken in die Grube, doch noch trägt ihr Boden: Lass die Glut erst brennen, dann stoß. | 2 | 11 | boulder, glut, mehrfach, pfuetze, risswand, saugen |
 
-Tropfen: Raum 3 (kostet 6 Aktionen mehr).
+Tropfen: Raum 2 (kostet 2 Aktionen mehr).
 
 ## Welt 3 — Origami
 
@@ -534,7 +534,7 @@ Tropfen: Raum 3 (kostet 3 Aktionen mehr). Geheimer Ausgang: Raum 3.
 | 1 | Inky steht unter der Wolke vor einer tiefen Grube. In der Decke über dem Gang schläft das Dunkel, und hinten wartet die hohe Stufe zum Ausgang. | 1 | 10 | dunkel, regen, wolke |
 | 2 | Inky steht auf einem Sims. Vor ihm hängt ein leerer Haken über einer Grube, unten in der Grube liegt die Platte im Regen. Hinter dem Sims führt ein Schacht hinab zur Tür. | 2 | 10 | haken, mehrfach, platte, regen, tuer |
 | 3 | Vier Felder Regen bis zur hohen Stufe am Ausgang. Über dem Gang hängen zwei Haken, und neben dem Ausgang kriecht das Dunkel herab. | 2 | 9 | dunkel, haken, loeschblatt, mehrfach, regen |
-| 4 | Inky steht oben auf dem Sims neben einem Brocken. Links fällt ein Schacht ab. Auf seinem Grund liegt Weichpapier, und darunter wartet die Platte. | 1 | 13 | boulder, haken, platte, tuer, weichpapier |
+| 4 | Inky steht oben neben einem Brocken. Links fällt ein Schacht ab, auf seinem Grund liegt Weichpapier und darunter die Platte. Über dem Haken ist die Decke offen, dort regnet es. | 2 | 16 | boulder, haken, mehrfach, platte, regen, tuer, weichpapier |
 | 5 | Kein Regen mehr. Inky steht am Grund einer Mulde, Stufen führen nach beiden Seiten hinauf. Oben in beiden Ecken sitzt das Dunkel. | 0 | 4 | dunkel, laufen |
 
 Tropfen: Raum 2 (kostet 5 Aktionen mehr).

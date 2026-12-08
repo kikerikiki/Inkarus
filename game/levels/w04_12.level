@@ -15,9 +15,9 @@ w04_12_03 | Vier Felder Regen bis zur hohen Stufe am Ausgang. Über dem Gang hä
 # gedanke w04_12_03: Mit Zeit reicht ein Stein: erst Dach, dann Stufe. Das Dunkel lässt keine Zeit. Häng einen Stein an den zweiten Haken und geh darunter durch. Den anderen wirfst du auf das Löschblatt vor der Stufe, solange das Dach noch hängt.
 # strafe w04_12_03: Jeder verschenkte Zug bringt das Dunkel in den Ausgang: Sackgasse.
 # art w04_12_03: zeit
-w04_12_04 | Inky steht oben auf dem Sims neben einem Brocken. Links fällt ein Schacht ab. Auf seinem Grund liegt Weichpapier, und darunter wartet die Platte.
-# irrweg w04_12_04: Der Spieler schiebt den Brocken gleich an. Er rollt nach rechts, fällt durch den leeren Haken in den Gang darunter und bleibt dort liegen. Zur Platte kommt er nie.
-# gedanke w04_12_04: Der Brocken muss nach links in den Schacht, also musst du hinter ihn. Spring in den Schacht: Das Weichpapier trägt dich einmal und reißt hinter dir. Geh unten durch, häng das Echo an den Haken und steig darüber hinter den Brocken. Jetzt rollt er durch das Loch, das du hinterlassen hast, bis auf die Platte.
+w04_12_04 | Inky steht oben neben einem Brocken. Links fällt ein Schacht ab, auf seinem Grund liegt Weichpapier und darunter die Platte. Über dem Haken ist die Decke offen, dort regnet es.
+# irrweg w04_12_04: Der Spieler schiebt den Brocken gleich an. Er rollt nach rechts, fällt durch den leeren Haken in den Gang darunter und bleibt dort liegen. Wer erst später an den Haken denkt, hängt den Stein von unten hinein und will hinaufsteigen: Im Regen ist der Stein nass und keine Stufe.
+# gedanke w04_12_04: Der Brocken muss nach links in den Schacht, also musst du hinter ihn. Spring zuerst selbst in den Schacht: Das Weichpapier trägt dich einmal und reißt hinter dir. Geh unten durch und rechts hinauf. Leg einen Stein neben den Haken, dort ist es trocken, und stell dich darauf. Erst jetzt hängst du den zweiten Stein an den Haken. Nass ist er keine Stufe, aber von oben kannst du über ihn gehen, hinter den Brocken. Der rollt durch das Loch im Papier bis auf die Platte.
 # strafe w04_12_04: Der Brocken im Gang ist verloren: Sackgasse.
 # art w04_12_04: richtung
 w04_12_05 | Kein Regen mehr. Inky steht am Grund einer Mulde, Stufen führen nach beiden Seiten hinauf. Oben in beiden Ecken sitzt das Dunkel.

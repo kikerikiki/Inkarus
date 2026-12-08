@@ -1,0 +1,17 @@
+# name: Geröll
+# type: normal
+w02_06_01 | Dein eigenes Gegengewicht hält dich oben: Hol es zurück, dann sinkt die Schale in den Stollen.
+# irrweg w02_06_01: Der Spieler tritt gleich auf die rechte Schale, sinkt und geht in den Stollen: Die Tür ist zu, und hinter ihm steigt die Schale wieder auf. Oder er lässt später sein Echo auf der linken Schale liegen und wundert sich, dass die rechte nicht mehr sinkt.
+# gedanke w02_06_01: Die Schale hebt dich zum Sims mit der Platte, solange das Echo gegenüber liegt, und sie senkt dich in den Stollen, sobald es weg ist. Erst die Platte von oben, dann das Gewicht zurückholen, dann sinken; unten ist es deine Stufe.
+# strafe w02_06_01: Sackgasse im Stollen vor der geschlossenen Tür. Solange das Gewicht liegt, trägt dich die Schale nicht hinunter. Wer unten sein Echo in den Dorn wirft, hat keine Stufe mehr; wer dort nach links tritt, stirbt.
+# art w02_06_01: stuetze
+w02_06_02 | Der Brocken liegt auf einer Falltür: Ein Echo auf der Platte daneben räumt ihn für dich weg.
+# irrweg w02_06_02: Der Spieler schiebt den Brocken an; er fällt auf die Platte, und die öffnet die Falltür, auf der der Spieler jetzt steht.
+# gedanke w02_06_02: Die Falltür unter dem Brocken ist das Werkzeug. Wirf ein Echo auf die Platte, der Brocken stürzt in die Dornen, dann hol das Echo zurück.
+# strafe w02_06_02: Tod in den Dornen.
+# art w02_06_02: gefahr_als_werkzeug
+w02_06_03 | Der Brocken gehört auf die Platte hinter dir: Steig über ihn und schieb ihn zurück.
+# irrweg w02_06_03: Der Spieler schiebt den Brocken nach vorn, weil er im Weg liegt; er versinkt im Sand.
+# gedanke w02_06_03: Nicht weg mit ihm, sondern zurück. Ein Echo ist die Stufe über den Brocken, gefüllter Sand der einzige Boden dahinter.
+# strafe w02_06_03: Der Brocken ist verloren, die Tür im Boden bleibt zu: Sackgasse. Wer auf offenen Sand tritt, fällt in die Dornen.
+# art w02_06_03: richtung

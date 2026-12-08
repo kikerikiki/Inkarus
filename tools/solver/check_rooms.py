@@ -316,7 +316,9 @@ G2_REQUIRES = {"lampe": {"nass"}, "faltboden": {"platte"},
                "wolke": {"regen"}, "weichpapier": {"regen"},
                "loeschblatt": {"regen"},
                # Lauf T2: Haken und Dunkelheit kommen ebenfalls mit dem Regen
-               "haken": {"regen"}, "dunkel": {"regen"}}
+               "haken": {"regen"}, "dunkel": {"regen"},
+               # Lauf T3: Die rissige Wand bricht nur unter einem Brocken.
+               "risswand": {"boulder"}}
 # Irrweg-Arten (Runde 6, Phase 4, Regel A). Neue Arten hier eintragen.
 ARTEN = {
     "reihenfolge": "Zwei Dinge sind zu tun, und nur eine Reihenfolge geht",
