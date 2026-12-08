@@ -329,7 +329,7 @@ Fair, weil alles rundenweise und fest ist. Hektisch wird es nicht, eng schon.
   Lauf (`Segmentation fault`, vermutlich `sound_test`, Ergebnis „0 Fehler“), einmal beim
   Builder in `death_test`. Wiederholungen liefen sauber. Ursache nicht gefunden.
 - **Lokaler Spielstand:** Die Godot-Läufe sollten einen eigenen Ordner nutzen
-  (`build/t1/appdata`). Trotzdem hat am 7.12. um 22:35 ein Lauf des Darstellungs-Builders
+  (`build/t1/appdata`). Trotzdem hat am 7.12. um 22:35 ein Lauf (vermutlich des Darstellungs-Builders)
   den echten Spielstand auf diesem Rechner auf Version 4 umgestellt. Der Inhalt war
   derselbe wie bei der Umstellung in T1, verloren ging nichts. Er ist wieder auf Version 3
   zurückgesetzt; die gefundene Fassung liegt in `build/t2/user_progress_v4_found_t2.save`.
