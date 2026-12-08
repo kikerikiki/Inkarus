@@ -21,3 +21,7 @@ tools/solver/.challenge_cache.json
 
 # Uebergabepakete fuer die Regie (Runde 6)
 handoff/
+
+# Claude Code: lokale Einstellungen und Agenten-Worktrees
+.claude/settings.local.json
+.claude/worktrees/
