@@ -11,8 +11,8 @@ w02_06_02 | Die Glut liegt mitten im Weg. Wirf dein Echo auf sie: Es löscht sie
 # strafe w02_06_02: Wer auf die Glut tritt, verbrennt. Wer zu lange wartet, sieht sie nach beiden Seiten fressen: Wo sie lag, ist ein Loch, und ein Echo löscht nur noch eine Seite.
 # art w02_06_02: opfern
 w02_06_03 | Die Glut frisst sich zum Ausgang, und dein Weg dorthin führt unten herum. Lösch sie, bevor du springst.
-# irrweg w02_06_03: Der Spieler springt gleich in den Spalt und läuft unten zur Leiter. Von unten erreicht er die Glut nicht mehr, und als er oben ankommt, ist der Boden unter dem Ausgang verbrannt.
-# gedanke w02_06_03: Erst löschen, dann gehen. Von hier oben erreicht dein Echo die Glut, von unten nicht mehr. Danach hast du alle Zeit für den Umweg.
-# strafe w02_06_03: Ohne Boden kommst du nicht in den Ausgang: Sackgasse.
+# irrweg w02_06_03: Der Spieler springt gleich in den Spalt und läuft unten zur Leiter. Von unten erreicht er die Glut nicht mehr, und als er oben über dem Ausgang ankommt, ist der Boden darunter verbrannt.
+# gedanke w02_06_03: Erst löschen, dann gehen. Von hier oben erreicht dein Echo die Glut, von unten nicht mehr. Danach hast du alle Zeit für den Umweg über die Leiter, von oben lässt du dich in den Ausgang fallen.
+# strafe w02_06_03: Ohne Boden fällt Inky durch den Ausgang hindurch: Sackgasse.
 # tipp w02_06_03: Brennt der Boden unter dem Ausgang weg, kommst du nicht mehr hinein.
 # art w02_06_03: reihenfolge

@@ -233,10 +233,10 @@
 ! art: richtung
 @ par 2 ink 2 trap 4,5
 ########
-#X..H..#
+#...H..#
 #.##H.E#
-#.##H.##
-##..H.##
+#X##H.##
+#...H.##
 #S...~##
 ####.###
 == w01_08 | Schiebeblöcke | normal

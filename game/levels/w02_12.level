@@ -2,8 +2,8 @@
 # type: boss
 w02_12_01 | Der Brocken liegt hinter dir, und am Ende des Gangs glüht der Rand. Lösch ihn, solange dein Wurf hinreicht, dann steig über den Brocken und stoß ihn in den Schacht.
 # irrweg w02_12_01: Der Spieler geht zuerst nach links zum Brocken. Von dort reicht kein Wurf mehr an die Glut am Rand: Sie brennt durch, und der Gang hat ein Loch.
-# gedanke w02_12_01: Die Glut am Ende des Gangs reißt nach dem zweiten Zug ein Loch, in das der Brocken stürzen würde. Lösch sie sofort von hier aus. Mit dem zweiten Echo als Stufe steigst du über den Brocken, holst es zurück und stößt ihn an: Er rollt in den Schacht und zerschlägt die rissige Wand über dem Ausgang.
-# strafe w02_12_01: Brennt der Rand durch, fällt der Brocken in die Dornen statt auf die rissige Wand: Sackgasse.
+# gedanke w02_12_01: Die Glut am Ende des Gangs reißt nach dem zweiten Zug ein Loch, in das der Brocken stürzen würde. Lösch sie sofort von hier aus. Mit dem zweiten Echo als Stufe steigst du über den Brocken, holst es zurück und stößt ihn an: Er rollt über den Rand, zerschlägt die rissige Wand vor dem Schacht und stürzt hinunter. Durch die Lücke folgst du ihm zum Ausgang.
+# strafe w02_12_01: Brennt der Rand durch, fällt der Brocken in die Dornen, bevor er die rissige Wand erreicht: Sackgasse.
 # art w02_12_01: zeit
 w02_12_02 | Die Glut unter dem Brocken lässt ihn auf die linke Schale fallen. Die rechte steigt, und du baust dir zwei Stufen hinauf.
 # irrweg w02_12_02: Der Spieler stellt sich auf die linke Schale, damit die rechte steigt. Aus der gesunkenen Schale reicht sein Wurf nicht mehr an die Glut vor der rechten Schale: Sie brennt durch.
