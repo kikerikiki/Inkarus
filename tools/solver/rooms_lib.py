@@ -175,7 +175,7 @@ import os  # noqa: E402
 _HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE_PATH = os.path.join(_HERE, ".rooms_cache.json")
 # Bei jeder Aenderung an Regeln oder Kennzahlen erhoehen: verwirft den Cache.
-CACHE_VERSION = 22
+CACHE_VERSION = 23
 _cache = None
 
 

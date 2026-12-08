@@ -126,7 +126,8 @@ func drawn_matches_state(what: String) -> void:
 		var want: int = Ember.EmberLayer.state_of(d, scene.state, c)
 		if l.shown(c) != want:
 			bad.append("%s zeigt %d statt %d" % [c, l.shown(c), want])
-		var wall := Rules.is_solid(d, scene.state, c) and not Rules.ember_at(d, scene.state, c)
+		# Lauf T4: ein Brocken in der zerschlagenen Wand ist fest, aber keine Wand
+		var wall := Rules.is_solid(d, scene.state, c) and not Rules.ember_at(d, scene.state, c) 				and Rules.obj_at(scene.state, c) == ""
 		if room().wall_painter.is_wall_drawn(c) != wall:
 			bad.append("%s Wand %s statt %s" % [c, room().wall_painter.is_wall_drawn(c), wall])
 	check(bad.is_empty(), "%s: gezeichnet steht, was der Zustand nennt %s" % [what, bad])
@@ -252,7 +253,8 @@ func _crack() -> void:
 	await step(1)
 	check(l.cracks == 1 and l.shown(v(6, 2)) == Ember.OPEN and not room().wall_painter.is_wall_drawn(v(6, 2)),
 		"rollender Brocken: die Wand ist Luft")
-	check(scene.state.boulders.has(v(5, 2)) and room().object_kind_at(v(5, 2)) == "o", "der Brocken bleibt davor liegen")
+	check(scene.state.boulders.has(v(8, 2)) and room().object_kind_at(v(8, 2)) == "o",
+		"T4: der Brocken rollt durch die Lücke weiter")
 	check(shakes() > sh, "Wackeln beim Bruch")
 	var stray := 0
 	for n: Node in scene.effects.get_children():
@@ -266,16 +268,15 @@ func _crack() -> void:
 	l = layer()
 	await step(1)
 	await step(1)
-	check(l.cracks == 1 and l.shown(v(4, 3)) == Ember.OPEN and scene.state.boulders.has(v(4, 4))
-		and room().object_kind_at(v(4, 4)) == "o", "fallender Brocken: Wand bricht, er sackt durch die Lücke")
+	check(l.cracks == 1 and l.shown(v(4, 3)) == Ember.OPEN and scene.state.boulders.has(v(4, 3))
+		and room().object_kind_at(v(4, 3)) == "o", "T4: fallender Brocken: Wand bricht, er bleibt in ihr liegen")
 	drawn_matches_state("fallend")
 	await fixture("riss_zwei")
 	l = layer()
 	await step(1)
 	await step(1)
 	check(l.shown(v(5, 2)) == Ember.OPEN and l.shown(v(6, 2)) == Ember.CRACK, "zwei hintereinander: der erste Stoß bricht eine")
-	await step(1)
-	check(l.shown(v(6, 2)) == Ember.OPEN and l.cracks == 2, "der zweite Stoß die zweite")
+	check(l.cracks == 1 and scene.state.boulders.has(v(5, 2)), "T4: er rollt in die Lücke und liegt vor der zweiten")
 	drawn_matches_state("zwei Wände")
 	scene.restart_level()
 	await settle()

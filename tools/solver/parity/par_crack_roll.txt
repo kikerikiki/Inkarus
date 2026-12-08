@@ -1,0 +1,9 @@
+# name: T4 rollender Brocken rollt durch die Luecke weiter, die zweite haelt
+# par: 0
+# ink: 1
+##########
+#SO.%.%.E#
+####.#####
+####%#####
+####.#####
+##########

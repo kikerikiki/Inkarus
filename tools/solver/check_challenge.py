@@ -257,7 +257,7 @@ def measure(text: str, rid: str) -> dict:
     )
     # Lauf C (Befund 6): Zustaende bei par-Tinte. Ein Raum mit mehr Tinte als
     # par (fuer den Tropfen) bekommt sonst Gewicht nur aus der Extra-Tinte.
-    # A2, A3 und A5 in check_rooms messen damit.
+    # A2 und A3 in check_rooms messen damit.
     r["states_par"] = n
     if d.ink > par:
         import re

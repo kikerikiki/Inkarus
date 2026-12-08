@@ -2030,3 +2030,49 @@ Gefühl-Effekte hängen am Raum-Thema, sind dort also aus. Die Musik bleibt die 
 ### Bekannt, nicht geändert
 Windwellen und Spur (`level_fx.on_step`) prüfen weiter statisch auf `#`; eine verkohlte
 Zelle gilt für sie also nicht als Wand. In den aktuellen Räumen ohne Wirkung.
+
+## Lauf T4, Teil A2: Regeln (regel-agent)
+
+### A2.1: Der fallende Brocken bleibt in der zerschlagenen Wand liegen
+Neue Marke `ck` in `used` (Zelle, „Brocken steckt“), gesetzt, wenn ein Brocken fallend
+eine rissige Wand zerschlägt. Solange er in dieser Zelle liegt, überspringen ihn die
+Schwerkraft (`settle`) und das Landen auf dem Koi. `_remove_obj` löscht die Marke, sobald
+der Brocken die Zelle verlässt (Schub, Förderband, Schiff, Dunkel); danach gilt die
+normale Regel, und die Lücke ist Luft wie jede andere: Ein Brocken, der später hineinrollt
+oder -fällt, fällt hindurch. **Grund:** „Fällt er später wieder …, gilt die normale
+Regel“ braucht ein Gedächtnis; ein Halt allein aus der Zelle hätte auch jeden späteren
+Brocken festgehalten. Wer im Sturz eine Wand zerschlägt, rollt nicht weiter (er „bleibt
+liegen“).
+
+Dazu ein Fehler aus T3, ohne den A2.1 nicht geht: `is_solid` gab für eine zerschlagene
+Wand immer „Luft“ zurück, auch wenn ein Brocken darin lag (Inky fiel durch ihn hindurch).
+Jetzt ist ein Brocken in der Lücke fest wie überall.
+
+### A2.2: Der rollende Brocken rollt nach dem Bruch weiter
+Er zerschlägt die Wand, rollt in die Lücke und von dort weiter wie ohne Wand (Kante
+hinab, Weichpapier, Dunkel). „Je Stoß höchstens eine“ zählt über Rollen und Fallen
+zusammen (`smashed`): Trifft er rollend eine zweite, bleibt er davor liegen; fällt er
+nach dem Bruch auf eine zweite, bleibt er auf ihr liegen. Folge: Ein Brocken liegt nach
+dem ersten Bruch oft direkt vor der zweiten Wand und lässt sich nicht mehr gegen sie
+schieben (bestehende Regel). Zwei rissige Wände in einer Reihe sind damit mit einem
+Brocken nicht mehr beide zu brechen.
+
+### A2.3: Der Ausgang zählt beim Betreten auch ohne Boden
+Wortlaut: „Endet Inky eine Aktion im Ausgang, hat er gewonnen, auch wenn darunter nichts
+trägt.“ Wörtlich genommen änderte das nichts, denn ohne Boden endet Inky die Aktion nie
+im Ausgang. Ausgelegt als: **Endet Inkys eigene Bewegung im Ausgang**, fällt er dort nicht
+weiter. Umgesetzt in `_player_fall`: Steht Inky zu Beginn eines Sturzes im Ausgang, fällt
+er nicht. Damit zählen Schritt, Stufe, Leiter, Riss-Sprung, Schiffsfahrt (endete schon
+bisher im Ausgang), Ende eines Froschflugs und Tragen durch Koi/Bambus.
+- **Durchfallen zählt nicht.** Wer im Sturz durch den Ausgang fällt oder ihn im
+  Froschbogen überfliegt, endet dort nicht (die Überschrift sagt „beim Betreten“; ein
+  Sturz ist kein Betreten). Er landet darunter, kein Sieg.
+- **Stirbt er im selben Schritt:** Die Reihenfolge bleibt: Zug, Pipeline, Sieg, dann
+  Regen/Dunkel/Glut. Was vor dem Sieg tötet (Schritt in ein Dunkel, das den Ausgang schon
+  geschluckt hat), tötet wie bei einem Ausgang mit Boden; was danach käme (Glut unter dem
+  Ausgang, Regen), zählt nicht mehr.
+- Gilt für `E` und `X`.
+
+### A2.4: A5 entfällt
+`check_rooms` warnt nicht mehr, wenn ein Bonuslevel leichter ist als ein normales Level.
+G6 bleibt.

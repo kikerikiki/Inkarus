@@ -104,6 +104,10 @@ const LEVELS := [
 	"res://../tools/solver/parity/par_crack.txt",
 	"res://../tools/solver/parity/par_crack_fall.txt",
 	"res://../tools/solver/parity/par_ember_crack.txt",
+	# Lauf T4, A2: Brocken in der Wand, Rollen durch die Lücke, Ausgang ohne Boden
+	"res://../tools/solver/parity/par_crack_lodge.txt",
+	"res://../tools/solver/parity/par_crack_roll.txt",
+	"res://../tools/solver/parity/par_exit_air.txt",
 ]
 const STEPS := 80
 ## Räume mit vollständigem Zustandsraum-Vergleich (Spur "<raum>#voll").
@@ -173,6 +177,9 @@ const FULL := [
 	"par_crack",
 	"par_crack_fall",
 	"par_ember_crack",
+	"par_crack_lodge",
+	"par_crack_roll",
+	"par_exit_air",
 ]
 ## Höchstzahl ausgewerteter Zustände je Raum (Breitensuche, feste Reihenfolge).
 const FULL_CAP := 6000

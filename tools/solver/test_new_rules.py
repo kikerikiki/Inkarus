@@ -2892,14 +2892,14 @@ cw = lvl("""
 s0 = solver.start_state(cw)
 check("T3 Riss: die rissige Wand ist fest", solid(cw, s0, (5, 1)) and solid(cw, s0, (7, 1)))
 s = run(cw, [R])
-check("T3 Riss: der rollende Brocken zerschlaegt sie, sie ist Luft, er bleibt davor liegen",
-      s is not None and s[BOULDERS] == frozenset({(4, 1)}) and not solid(cw, s, (5, 1)))
-check("T3 Riss: zwei hintereinander, ein Stoss zerschlaegt nur die erste", solid(cw, s, (7, 1)))
-s = run(cw, [R, R, R])
-check("T3 Riss: der zweite Stoss zerschlaegt die zweite",
-      s is not None and s[BOULDERS] == frozenset({(6, 1)}) and not solid(cw, s, (7, 1)))
-s = run(cw, [R, R, R, R, R, R])
-check("T3 Riss: die zerschlagene Wand bleibt fuer immer Luft, Inky geht hindurch", at(s, (7, 1)))
+check("T4 Riss: der rollende Brocken zerschlaegt sie, sie ist Luft, er rollt in die Luecke und weiter",
+      s is not None and s[BOULDERS] == frozenset({(6, 1)}) and not solid(cw, s, (5, 1)))
+check("T3 Riss: zwei hintereinander, ein Stoss zerschlaegt nur die erste, vor der zweiten bleibt er liegen",
+      solid(cw, s, (7, 1)))
+check("T4 Riss: er liegt jetzt direkt vor der zweiten, gegen sie laesst er sich nicht schieben",
+      run(cw, [R, R, R, R, R]) is None)
+s = run(cw, [R, R, R, R])
+check("T3 Riss: die zerschlagene Wand bleibt fuer immer Luft, Inky geht hindurch", at(s, (5, 1)))
 cw2 = lvl("""
 ########
 #SO%..E#
@@ -2934,8 +2934,8 @@ cw5 = lvl("""
 ########
 """)
 s = run(cw5, [R])
-check("T3 Riss: der fallende Brocken zerschlaegt sie und sackt in die Luecke",
-      s is not None and not solid(cw5, s, (3, 3)) and s[BOULDERS] == frozenset({(3, 4)}))
+check("T4 Riss: der fallende Brocken zerschlaegt sie und bleibt in ihr liegen, obwohl darunter Luft ist",
+      s is not None and ((3, 3), "cr") in s[6] and s[BOULDERS] == frozenset({(3, 3)}))
 check("T3 Riss: zwei uebereinander, ein Sturz zerschlaegt nur die obere", solid(cw5, s, (3, 5)))
 cw6 = lvl("""
 ########
@@ -2967,8 +2967,8 @@ cw8 = lvl("""
 ########
 """)
 s = run(cw8, [R, R])
-check("T3 Riss: unter der zerschlagenen Wand Wasser, der Brocken versinkt",
-      s is not None and s[BOULDERS] == frozenset() and not solid(cw8, s, (4, 3)))
+check("T4 Riss: unter der zerschlagenen Wand Wasser, der Brocken bleibt in der Wand und versinkt nicht",
+      s is not None and s[BOULDERS] == frozenset({(4, 3)}) and ((4, 3), "cr") in s[6])
 cw9 = lvl("""
 ########
 #S.B..E#
@@ -2980,6 +2980,116 @@ cw9 = lvl("""
 s = run(cw9, [R, R])
 check("T3 Riss: ein fallender Block zerschlaegt sie nicht",
       s is not None and s[BLOCKS] == frozenset({(4, 2)}) and solid(cw9, s, (4, 3)))
+
+head("Lauf T4, A2: Brocken in der rissigen Wand, Ausgang ohne Boden")
+s = run(cw5, [R, R])
+check("T4 Riss: der Brocken bleibt auch in den naechsten Aktionen in der Wand, Inky steht auf ihm",
+      at(s, (3, 2)) and s[BOULDERS] == frozenset({(3, 3)}))
+k1 = lvl("""
+#########
+#.SO..E.#
+#.##.####
+#...%.###
+####..###
+#########
+""")
+s = run(k1, [R])
+check("T4 Riss: Brocken steckt in der Wand ueber Luft", s is not None and s[BOULDERS] == frozenset({(4, 3)}))
+s = run(k1, [R, L, L, R, R])
+check("T4 Riss: Inky kommt neben den steckenden Brocken", at(s, (3, 3)) and s[BOULDERS] == frozenset({(4, 3)}))
+s = run(k1, [R, L, L, R, R, R])
+check("T4 Riss: weggeschoben gilt die normale Regel, er faellt",
+      s is not None and s[BOULDERS] == frozenset({(5, 4)}) and ((4, 3), "ck") not in s[6])
+check("T4 Riss: durch die Luecke faellt Inky danach hindurch", at(s, (4, 4)))
+k2 = lvl("""
+#########
+#SO.%..E#
+####.####
+####.####
+#########
+""")
+s = run(k2, [R])
+check("T4 Riss: rollend zerschlagen, in die Luecke und hinab wie ohne Wand",
+      s is not None and s[BOULDERS] == frozenset({(4, 3)}) and not solid(k2, s, (4, 1)))
+k3 = lvl("""
+#########
+#SO.%..E#
+####.####
+####%####
+####.####
+#########
+""")
+s = run(k3, [R])
+check("T4 Riss: nach dem rollenden Bruch faellt er auf eine zweite, sie haelt (je Stoss eine)",
+      s is not None and s[BOULDERS] == frozenset({(4, 2)}) and solid(k3, s, (4, 3)))
+k4 = lvl("""
+##########
+#SO.%%..E#
+##########
+""")
+s = run(k4, [R])
+check("T4 Riss: zwei direkt nebeneinander, die erste bricht, er rollt hinein und bleibt vor der zweiten",
+      s is not None and s[BOULDERS] == frozenset({(4, 1)}) and ((4, 1), "cr") in s[6] and solid(k4, s, (5, 1)))
+k5 = lvl("""
+##########
+#S.O....E#
+####.#####
+####%#####
+####.#####
+####%#####
+####.#####
+##########
+""")
+s = run(k5, [R, R])
+check("T4 Riss: rollt von der Kante, faellt auf die erste (bricht, steckt), die zweite bleibt",
+      s is not None and s[BOULDERS] == frozenset({(4, 3)}) and solid(k5, s, (4, 5)))
+ex1 = lvl("""
+#######
+#S.E..#
+###.###
+###.###
+#######
+""")
+s = run(ex1, [R, R])
+check("T4 Ausgang: Schritt in den Ausgang ohne Boden, gewonnen", won(s) and s[PLAYER] == (3, 1))
+ex2 = lvl("""
+######
+#S...#
+##E###
+##.###
+######
+""")
+s = run(ex2, [R])
+check("T4 Ausgang: wer durch den Ausgang hindurchfaellt, hat nicht gewonnen", at(s, (2, 3)) and not won(s))
+ex3 = lvl("""
+#######
+#..E..#
+#S.H..#
+#######
+""")
+s = run(ex3, [R, R])
+check("T4 Ausgang: vorher stand Inky in der Leiter unter dem Ausgang", at(s, (3, 2)) and not won(s))
+s = run(ex3, [R, R, UP])
+check("T4 Ausgang: von der Leiter in den Ausgang darueber, ohne Boden, gewonnen", won(s) and s[PLAYER] == (3, 1))
+ex4 = lvl("""
+########
+#S.X..E#
+###.####
+###.####
+########
+""")
+s = run(ex4, [R, R])
+check("T4 Ausgang: auch der geheime Ausgang zaehlt ohne Boden", won(s) and s[PLAYER] == (3, 1))
+ex5 = lvl("""
+########
+#S.....#
+##.#####
+##E#####
+##.#####
+########
+""")
+s = run(ex5, [R])
+check("T4 Ausgang: Sturz durch den Ausgang auf Boden darunter, kein Sieg", at(s, (2, 4)) and not won(s))
 
 head("Lauf T3, B1: Glut")
 def burn(d, s):

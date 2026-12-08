@@ -118,7 +118,14 @@ static func _remove_obj(s: PuzzleState, cell: Vector2i) -> void:
 	s.statues.erase(cell)
 	s.wet.erase(cell)
 	s.blocks.erase(cell)
-	s.boulders.erase(cell)
+	if s.boulders.has(cell):
+		s.boulders.erase(cell)
+		s.used.erase(PuzzleState.used_key(cell, "ck"))  # steckt nicht mehr in der Wand (T4 A2.1)
+
+## Lauf T4, A2.1: Ein Brocken, der fallend eine rissige Wand zerschlagen hat,
+## steckt in ihr fest und fällt nicht weiter, bis er die Zelle verlässt.
+static func lodged(s: PuzzleState, cell: Vector2i) -> bool:
+	return s.used.has(PuzzleState.used_key(cell, "ck"))
 
 static func _place_obj(s: PuzzleState, cell: Vector2i, kind: String, wet_timer: int = 0) -> void:
 	match kind:
@@ -377,8 +384,8 @@ static func is_solid(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> b
 		return true
 	if ch == "g":
 		return not s.used.has(PuzzleState.used_key(cell, "gb"))  # Glut und Verkohltes sind fest
-	if ch == "%":
-		return not s.used.has(PuzzleState.used_key(cell, "cr"))  # rissige Wand, bis sie bricht
+	if ch == "%" and not s.used.has(PuzzleState.used_key(cell, "cr")):
+		return true  # rissige Wand, bis sie bricht; danach Luft (ein Brocken darin ist fest)
 	if not s.dark.is_empty() and s.dark.has(cell):
 		return true  # Dunkelheit: nicht betretbar
 	if ch == "u" and not s.used.has(PuzzleState.used_key(cell, "ug")):
@@ -704,13 +711,15 @@ static func drop_object(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 		if kind == "o" and fell > 0 and data.has_crack and not s.smashed \
 				and data.at(below) == "%" \
 				and not s.used.has(PuzzleState.used_key(below, "cr")):
-			# Lauf T3, B1: Ein fallender Brocken zerschlägt die rissige Wand
-			# und verliert seine Bewegung; liegt nichts mehr unter ihm, sackt
-			# er in die Lücke, zerschlägt dabei aber nichts mehr.
+			# Lauf T3, B1 / T4, A2.1: Ein fallender Brocken zerschlägt die
+			# rissige Wand und bleibt in ihr liegen (Luft mit Brocken darin),
+			# auch wenn darunter Luft ist.
 			s.used[PuzzleState.used_key(below, "cr")] = true
+			s.used[PuzzleState.used_key(below, "ck")] = true
 			s.smashed = true
 			events.append({"t": "crack", "at": below, "from": pos})
-			continue
+			pos = below
+			break
 		if is_solid(data, s, below) \
 				or (data.has_fold and own_plate_holds(data, pos, below, kind)):
 			var fd := frog_dir(data.at(below)) if data.has_frog and kind != "o" else 0
@@ -1186,6 +1195,8 @@ static func _koi_land(data: PuzzleLevelData, s: PuzzleState, events: Array) -> v
 						break
 				elif (kind == "s" or kind == "w") and _is_sticky(data.at(cur)):
 					break
+				elif kind == "o" and lodged(s, cur):
+					break
 				elif below != s.player and not is_solid(data, s, below):
 					_fall_object(data, s, cur, kind, events)
 			cur += UP
@@ -1490,6 +1501,8 @@ static func settle(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void
 			var below := cell + DOWN
 			if data.in_bounds(below) and (below == s.player or is_solid(data, s, below)):
 				continue
+			if kind == "o" and lodged(s, cell):
+				continue  # steckt in der zerschlagenen Wand (T4 A2.1)
 			if not data.in_bounds(below):
 				_remove_obj(s, cell)
 				events.append({"t": "obj_gone", "at": cell})
@@ -1534,6 +1547,8 @@ static func _player_fall(data: PuzzleLevelData, s: PuzzleState, events: Array) -
 	var from := s.player
 	var moved := false
 	var drop_ev: Array = []  # hinter dem fall-Ereignis einsortiert
+	if at_exit(data, s.player):
+		return false  # T4 A2.3: der Ausgang zählt beim Betreten, auch ohne Boden
 	while true:
 		if is_ladder(data, s, s.player):
 			break
@@ -1708,8 +1723,8 @@ static func _roll_boulder(data: PuzzleLevelData, s: PuzzleState, start: Vector2i
 				events.append({"t": "obj_gone", "at": pos})
 			return
 		var rest: Vector2i = res["cell"]
-		if s.smashed:
-			return  # im Sturz eine rissige Wand zerschlagen: er bleibt liegen
+		if lodged(s, rest):
+			return  # im Sturz eine rissige Wand zerschlagen: er steckt in ihr
 		var under := rest + DOWN
 		if not data.soft.is_empty() and data.at(under) == "u" 				and not s.used.has(PuzzleState.used_key(under, "ug")):
 			# Lauf T3, A1.3: Der rollende Brocken reißt jedes Weichpapier,
@@ -1728,11 +1743,14 @@ static func _roll_boulder(data: PuzzleLevelData, s: PuzzleState, start: Vector2i
 			return
 		if data.has_crack and data.at(nxt) == "%" \
 				and not s.used.has(PuzzleState.used_key(nxt, "cr")):
-			# Lauf T3, B1: Der rollende Brocken zerschlägt die rissige Wand
-			# und bleibt davor liegen.
+			# Lauf T4, A2.2: Der rollende Brocken zerschlägt die rissige Wand
+			# und rollt in die Lücke und weiter. Je Stoß eine: Eine zweite
+			# hält ihn auf, er bleibt davor liegen.
+			if s.smashed:
+				return
 			s.used[PuzzleState.used_key(nxt, "cr")] = true
+			s.smashed = true
 			events.append({"t": "crack", "at": nxt, "from": rest})
-			return
 		if not data.in_bounds(nxt) or is_solid(data, s, nxt) or nxt == s.player \
 				or obj_at(s, nxt) != "":
 			return

@@ -1,0 +1,9 @@
+# name: T4 Ausgang ohne Boden: Durchfallen zaehlt nicht, Hinaufsteigen schon
+# par: 0
+# ink: 1
+#######
+#S....#
+##.####
+##E####
+##H####
+#######

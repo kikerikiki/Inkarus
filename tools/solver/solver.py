@@ -606,8 +606,8 @@ def is_solid(d: Level, w: W, cell):
         return True
     if ch == "g":
         return (cell, "gb") not in w.used   # Glut und Verkohltes sind fest
-    if ch == "%":
-        return (cell, "cr") not in w.used   # rissige Wand, bis sie bricht
+    if ch == "%" and (cell, "cr") not in w.used:
+        return True  # rissige Wand, bis sie bricht; danach Luft (ein Brocken darin ist fest)
     if w.dark and cell in w.dark:
         return True  # Dunkelheit: nicht betretbar
     if ch == "u" and (cell, "ug") not in w.used:
@@ -841,7 +841,15 @@ def _remove_obj(w: W, cell):
     w.statues.discard(cell)
     w.wet.pop(cell, None)
     w.blocks.discard(cell)
-    w.boulders.discard(cell)
+    if cell in w.boulders:
+        w.boulders.discard(cell)
+        w.used.discard((cell, "ck"))  # steckt nicht mehr in der Wand (T4 A2.1)
+
+
+def lodged(w: W, cell):
+    """Lauf T4, A2.1: Ein Brocken, der fallend eine rissige Wand zerschlagen
+    hat, steckt in ihr fest und faellt nicht weiter, bis er die Zelle verlaesst."""
+    return (cell, "ck") in w.used
 
 
 def _obj_at(w: W, cell):
@@ -943,12 +951,14 @@ def drop_object(d: Level, w: W, cell, kind, wet_timer=0, throw_probe=False,
             return ("gone", below)  # faellt ins Dunkel
         if kind == "o" and fell and d.has_crack and not w.smashed \
                 and d.at(below) == "%" and (below, "cr") not in w.used:
-            # Lauf T3, B1: Ein fallender Brocken zerschlaegt die rissige Wand
-            # und verliert seine Bewegung; liegt nichts mehr unter ihm,
-            # sackt er in die Luecke, zerschlaegt dabei aber nichts mehr.
+            # Lauf T3, B1 / T4, A2.1: Ein fallender Brocken zerschlaegt die
+            # rissige Wand und bleibt in ihr liegen (Luft mit Brocken darin),
+            # auch wenn darunter Luft ist.
             w.used.add((below, "cr"))
+            w.used.add((below, "ck"))
             w.smashed = True
-            continue
+            pos = below
+            break
         if is_solid(d, w, below) or (d.has_fold
                                      and own_plate_holds(d, pos, below, kind)):
             fd = frog_dir(d.at(below)) if d.has_frog and kind != "o" else 0
@@ -1429,6 +1439,8 @@ def _koi_land(d: Level, w: W):
                         break
                 elif kind in ("s", "w") and d.at(cur) in STICKY:
                     break
+                elif kind == "o" and lodged(w, cur):
+                    break
                 elif below != w.player and not is_solid(d, w, below):
                     timer = w.wet.get(cur, 0)
                     _remove_obj(w, cur)
@@ -1704,6 +1716,8 @@ def settle(d: Level, w: W):
             below = (cell[0], cell[1] + 1)
             if d.in_bounds(below) and (below == w.player or is_solid(d, w, below)):
                 continue
+            if kind == "o" and lodged(w, cell):
+                continue  # steckt in der zerschlagenen Wand (T4 A2.1)
             timer = w.wet.get(cell, 0)
             _remove_obj(w, cell)
             if not d.in_bounds(below):
@@ -1748,6 +1762,8 @@ def _player_fall(d: Level, w: W):
     """Laesst Inky fallen, bis er steht (oder stirbt). True, wenn er gefallen
     ist."""
     moved = False
+    if at_exit(d, w.player):
+        return False  # T4 A2.3: der Ausgang zaehlt beim Betreten, auch ohne Boden
     strokes = w.strokes
     while True:
         if d.at(w.player) == "H" or (strokes and stroke_at(d, w, w.player) == 2):
@@ -1988,8 +2004,8 @@ def _roll_boulder(d: Level, w: W, start, dx):
         status, rest = drop_object(d, w, pos, "o")
         if status != "rest":
             return
-        if w.smashed:
-            return  # im Sturz eine rissige Wand zerschlagen: er bleibt liegen
+        if lodged(w, rest):
+            return  # im Sturz eine rissige Wand zerschlagen: er steckt in ihr
         under = (rest[0], rest[1] + 1)
         if d.soft and d.at(under) == "u" and (under, "ug") not in w.used:
             # Lauf T3, A1.3: Der rollende Brocken reisst jedes Weichpapier,
@@ -2004,10 +2020,13 @@ def _roll_boulder(d: Level, w: W, start, dx):
             _remove_obj(w, rest)    # rollt ins Dunkel und ist weg (2.4)
             return
         if d.has_crack and d.at(nxt) == "%" and (nxt, "cr") not in w.used:
-            # Lauf T3, B1: Der rollende Brocken zerschlaegt die rissige Wand
-            # und bleibt davor liegen.
+            # Lauf T4, A2.2: Der rollende Brocken zerschlaegt die rissige Wand
+            # und rollt in die Luecke und weiter. Je Stoss eine: Eine zweite
+            # haelt ihn auf, er bleibt davor liegen.
+            if w.smashed:
+                return
             w.used.add((nxt, "cr"))
-            return
+            w.smashed = True
         if not d.in_bounds(nxt) or is_solid(d, w, nxt) or nxt == w.player \
                 or _obj_at(w, nxt) is not None:
             return

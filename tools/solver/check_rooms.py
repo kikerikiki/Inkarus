@@ -33,10 +33,10 @@ Pro Welt
           angefasst.
       W6d WARNUNG: Innerhalb einer Welt faellt das mittlere Gewicht der
           Level 1-4, 5-8, 9-12 nicht.
-      A1, A2, A5 und die Vergleiche in A3 rechnen ebenfalls mit dem Gewicht
+      A1, A2 und die Vergleiche in A3 rechnen ebenfalls mit dem Gewicht
       (A3: Zustaende des Raums). Sie bleiben WARNUNG, solange die drei
       Abschlusslevel sie verfehlen (Bericht R6_phase4.md, Frage an die Regie).
-      Seit Lauf C rechnen A2, A3 und A5 mit den Zustaenden bei par-Tinte
+      Seit Lauf C rechnen A2 und A3 mit den Zustaenden bei par-Tinte
       (`states_par` aus challenge.json), nicht bei der Tinte des Raums.
 Ueber alles
   G1  keine Duplikate: zwei Raeume mit weniger als 15 % abweichenden Zellen
@@ -82,7 +82,7 @@ Tutorial und Form (Nachtrag Runde 4)
 
 Unvollstaendige Welten (Lauf A; seit T1.0 fuenf Welten, Welt 4 im Bau)
   Die Welten in levels.WORLDS_IN_PROGRESS duerfen Luecken haben, solange sie
-  im Bau sind: W1, W2, die Kurvenregeln (W6, W6d, A1, A5) und die Regeln des
+  im Bau sind: W1, W2, die Kurvenregeln (W6, W6d, A1) und die Regeln des
   Finales (A2 bis A4, sie gelten dem Abschlusslevel der LETZTEN Welt) werden
   fuer sie nicht erzwungen, sondern als "HINWEIS Welt N unvollstaendig"
   gemeldet. Alle Regeln pro Raum und pro Level gelten dort trotzdem. Jede
@@ -370,7 +370,7 @@ def main() -> int:
 
     def weight(rids, key: str = "states") -> float | None:
         """Gewicht eines Levels: Median der Zustaende, Lehrraeume ausgenommen.
-        key "states_par": bei par-Tinte (Lauf C, fuer A2, A3, A5)."""
+        key "states_par": bei par-Tinte (Lauf C, fuer A2, A3)."""
         rows = [challenge[r] for r in rids if r in challenge and not challenge[r].get("error")]
         vals = [r.get(key, r["states"]) for r in rows if not r.get("teaching")]             or [r.get(key, r["states"]) for r in rows]
         return statistics.median(vals) if vals else None
@@ -495,7 +495,7 @@ def main() -> int:
             have_n = ", ".join(str(m.number) for m in wm) or "keine"
             notes.append(f"Welt {w} unvollstaendig: {len(wm)} von {levels.LEVELS_PER_WORLD} "
                          f"Level (Nummern: {have_n}), {len([x for x in rooms if x[0].world == w])} "
-                         "von 41 Raeumen. W1, W2, W6, A1 und A5 nicht erzwungen.")
+                         "von 41 Raeumen. W1, W2, W6 und A1 nicht erzwungen.")
         if not partial and w not in building:
             if (kinds["normal"], kinds["boss"], kinds["bonus"]) != (11, 1, 1):
                 fail(f"Welt {w}: W1 {kinds['normal']} normale, {kinds['boss']} Abschluss-, "
@@ -668,8 +668,7 @@ def main() -> int:
     #       jede Mechanik der Welt kommt vor
     #   A4  Finale Raum 5: ohne ein im Lampenlicht getrocknetes, zurueck-
     #       gelassenes Echo gibt es keine Loesung
-    #   A5  jedes Bonuslevel ist schwerer als jedes normale Level seiner Welt
-    #       und leichter als das Abschlusslevel
+    #   A5  (entfallen, Lauf T4 A2.4: ein Bonuslevel darf leichter sein)
     if not partial:
         import statistics
         means = {}      # level id -> Mittel
@@ -680,7 +679,7 @@ def main() -> int:
                 continue
             by_level.setdefault(m.id, []).append((i, rid, text, r))
             kind[m.id] = (m.world, m.type)
-        means_par = {}  # Lauf C: Gewicht bei par-Tinte fuer A2 und A5
+        means_par = {}  # Lauf C: Gewicht bei par-Tinte fuer A2
         for lid, rs in by_level.items():
             g = weight([x[1] for x in rs])
             if g is not None:
@@ -689,20 +688,14 @@ def main() -> int:
         for w in sorted({k[0] for k in kind.values()} - building):
             ids = [lid for lid in means if kind[lid][0] == w]
             boss = [lid for lid in ids if kind[lid][1] == "boss"]
-            bonus = [lid for lid in ids if kind[lid][1] == "bonus"]
-            normal = [lid for lid in ids if kind[lid][1] == "normal"]
             if boss:
                 b = boss[0]
                 for lid in ids:
                     if lid != b and means[lid] >= means[b]:
                         warn(f"A1 {b} (Gewicht {means[b]:.0f}) ist nicht das schwerste Level "
                              f"von Welt {w}: {lid} hat {means[lid]:.0f}")
-            if bonus and boss:
-                bo = bonus[0]
-                for lid in normal:
-                    if means_par[lid] >= means_par[bo]:
-                        warn(f"A5 Bonuslevel {bo} (Gewicht bei par {means_par[bo]:.0f}) liegt "
-                             f"nicht ueber {lid} ({means_par[lid]:.0f})")
+            # A5 ist mit Lauf T4 (A2.4) entfallen: Ein Bonuslevel darf leichter
+            # sein als die normalen Level. G6 fuer den geheimen Ausgang bleibt.
         # Das Finale ist das Abschlusslevel der LETZTEN Welt des Spiels, nicht
         # der letzten, die gerade Level hat.
         last = levels.WORLD_COUNT
