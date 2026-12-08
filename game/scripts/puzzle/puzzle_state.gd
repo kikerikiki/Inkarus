@@ -12,6 +12,9 @@ var filled: Dictionary = {}    # Vector2i -> true (gefüllte Pfützen/Sand)
 var blocks: Dictionary = {}    # Vector2i -> true (Schiebeblöcke 'B')
 var boulders: Dictionary = {}  # Vector2i -> true (Boulder 'O')
 var used: Dictionary = {}      # "x,y|tag" -> true (Einmal-Bits i/V/N/p/j)
+## Rissige Wand (Lauf T3): je Stoß und je Sturz zerschlägt ein Brocken nur
+## eine. Gilt nur innerhalb einer Aktion, gehört nicht zum Zustand.
+var smashed: bool = false
 var eaters: Array = []         # [[Vector2i, dir], ...]
 var ships: Dictionary = {}     # Vector2i -> true (Papierschiff 'b', Wasserzelle)
 var koi: Array = []            # [[Vector2i, dir], ...] nach (y, x) sortiert

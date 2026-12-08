@@ -137,17 +137,19 @@ NOTE_OF_MECHANIC = {
     "loeschblatt": "loeschblatt", "dunkel": "dunkel",
     # Lauf T2
     "haken": "haken",
+    # Lauf T3: Welt 2 als Wut
+    "glut": "glut", "risswand": "risswand",
 }
 NOTES_JSON = os.path.join(levels.ROOT, "game", "data", "notes.json")
 MAX_NOTE_WORDS = 12
 NOTE_IDS = set()
 # Karten, die eine Gefahr einfuehren: In ihrem Raum muss man sterben koennen.
 HAZARD_NOTES = {"pfuetze", "radierer", "spikes", "presse", "fresser",
-                "sperrzone", "letztes", "schere", "regen", "wolke", "dunkel"}
+                "sperrzone", "letztes", "schere", "regen", "wolke", "dunkel", "glut"}
 # Todesart je Zellzeichen (puzzle_rules.gd, cause_at). Fuer D1.
 CAUSE_OF_CHAR = {"~": "puddle", "x": "eraser", "^": "spikes", "z": "press",
                  "f": "zone", "k": "eater", "L": "light", "V": "dissolve",
-                 "b": "puddle", "C": "puddle", "d": "dark"}
+                 "b": "puddle", "C": "puddle", "d": "dark", "g": "ember"}
 
 
 def death_own() -> set:
@@ -379,6 +381,8 @@ def main() -> int:
         NOTE_IDS.add(note["id"])
         if len(note["text"].split()) > MAX_NOTE_WORDS:
             fail(f"T1 Erklaerkarte '{note['id']}' hat mehr als {MAX_NOTE_WORDS} Woerter")
+        if len(note.get("tip", "").split()) > MAX_NOTE_WORDS:
+            fail(f"T1 Tipp der Karte '{note['id']}' hat mehr als {MAX_NOTE_WORDS} Woerter")
     manifests = levels.all_manifests()
     if not manifests:
         print("keine Level gefunden")
@@ -573,8 +577,25 @@ def main() -> int:
 
     # G1: Duplikate ueber alle Raeume
     grids = [(x[2], rooms_lib.grid_of(x[3])) for x in rooms]
+    # Lauf T3, B2: Ein Raum mit Kopfzeile `look: n` ist der Rueckfall in Welt n:
+    # sein Grundriss ist der eines Raums von Welt n, unveraendert (L1). Gegen
+    # diesen einen Raum gilt G1 nicht.
+    look_twin = {}
+    for x in rooms:
+        look = rooms_lib.header_of(x[3]).get("look")
+        if look is None:
+            continue
+        ga = rooms_lib._norm(rooms_lib.grid_of(x[3]))   # Start und Tropfen zaehlen nicht
+        twins = [idb for idb, gb in grids
+                 if idb.startswith(f"w{int(look):02d}_") and rooms_lib._norm(gb) == ga]
+        if len(twins) != 1:
+            fail(f"{x[2]}: L1 look {look}: der Grundriss ist nicht der eines Raums von Welt {look}")
+        else:
+            look_twin[x[2]] = twins[0]
     for i, (ida, ga) in enumerate(grids):
         for idb, gb in grids[:i]:
+            if look_twin.get(ida) == idb or look_twin.get(idb) == ida:
+                continue
             diff = rooms_lib.difference(ga, gb)
             if diff < DUP_THRESHOLD:
                 fail(f"G1 Duplikat: {ida} und {idb} unterscheiden sich in {diff:.0%} der Zellen")

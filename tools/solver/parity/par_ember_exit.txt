@@ -1,0 +1,9 @@
+# name: T3 Glut als Werkzeug: der Boden ueber dem Ausgang
+# par: 0
+# ink: 1
+##########
+#S..B....#
+###%g#####
+####.#####
+####E#####
+##########

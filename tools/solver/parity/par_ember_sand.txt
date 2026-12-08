@@ -1,0 +1,8 @@
+# name: T3 Glut neben Sand und Wasser
+# par: 0
+# ink: 2
+##########
+#........#
+#.S......E
+#a##g#~###
+##########

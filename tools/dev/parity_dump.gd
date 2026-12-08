@@ -95,6 +95,15 @@ const LEVELS := [
 	"res://../tools/solver/parity/par_dark_kill.txt",
 	"res://../tools/solver/parity/par_dark_wet.txt",
 	"res://../tools/solver/parity/par_end_dark.txt",
+	# Lauf T3: Glut, rissige Wand
+	"res://../tools/solver/parity/par_ember.txt",
+	"res://../tools/solver/parity/par_ember_block.txt",
+	"res://../tools/solver/parity/par_ember_sand.txt",
+	"res://../tools/solver/parity/par_ember_wind.txt",
+	"res://../tools/solver/parity/par_ember_exit.txt",
+	"res://../tools/solver/parity/par_crack.txt",
+	"res://../tools/solver/parity/par_crack_fall.txt",
+	"res://../tools/solver/parity/par_ember_crack.txt",
 ]
 const STEPS := 80
 ## Räume mit vollständigem Zustandsraum-Vergleich (Spur "<raum>#voll").
@@ -156,6 +165,14 @@ const FULL := [
 	"par_dark_kill",
 	"par_dark_wet",
 	"par_end_dark",
+	"par_ember",
+	"par_ember_block",
+	"par_ember_sand",
+	"par_ember_wind",
+	"par_ember_exit",
+	"par_crack",
+	"par_crack_fall",
+	"par_ember_crack",
 ]
 ## Höchstzahl ausgewerteter Zustände je Raum (Breitensuche, feste Reihenfolge).
 const FULL_CAP := 6000

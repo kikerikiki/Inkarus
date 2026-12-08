@@ -242,10 +242,143 @@ static func stroke_at(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> 
 	return 0
 
 ## Fest im Sinne von: blockiert Bewegung, Sichtlinie und trägt Gewicht.
+## Lauf T3, B1: Brennt die Zelle gerade? Glut ist eine Startzelle 'g' oder ein
+## Wandstück, in das sie sich gefressen hat ("gi"), solange sie weder
+## ausgebrannt ("gb", Luft) noch gelöscht ("gc", verkohlt und fest) ist.
+static func ember_at(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> bool:
+	if s.used.has(PuzzleState.used_key(cell, "gb")) \
+			or s.used.has(PuzzleState.used_key(cell, "gc")):
+		return false
+	return s.used.has(PuzzleState.used_key(cell, "gi")) or data.at(cell) == "g"
+
+## Für die Anzeige: verkohlt (gelöscht, fest) und ausgebrannt (Luft).
+static func charred_at(s: PuzzleState, cell: Vector2i) -> bool:
+	return s.used.has(PuzzleState.used_key(cell, "gc"))
+
+static func burnt_at(s: PuzzleState, cell: Vector2i) -> bool:
+	return s.used.has(PuzzleState.used_key(cell, "gb"))
+
+static func cracked_open(s: PuzzleState, cell: Vector2i) -> bool:
+	return s.used.has(PuzzleState.used_key(cell, "cr"))
+
+## Für die Anzeige: Frisst die Glut am Ende der nächsten Aktion weiter?
+static func ember_eats_next(s: PuzzleState) -> bool:
+	return s.tick % 2 == 1
+
+## Fester Grund im Sinn der Glut: Wand, Glut, Verkohltes, rissige Wand,
+## gefülltes Wasser, gefüllter Sand. Dinge (Echo, Block, Brocken), Türen und
+## Inky zählen nicht.
+static func _ember_ground(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> bool:
+	var ch := data.at(cell)
+	if ch == "#" or ch == "g":
+		return not s.used.has(PuzzleState.used_key(cell, "gb"))
+	if ch == "h":
+		return true
+	if ch == "%":
+		return not s.used.has(PuzzleState.used_key(cell, "cr"))
+	if ch == "~" or ch == "a":
+		return s.filled.has(cell)
+	return false
+
+## Kann sich die Glut in diese Zelle fressen? Nur in eine Bodenzelle aus Wand:
+## fest, und die Zelle darüber ist kein fester Grund. Sand, Wasser,
+## Verkohltes, Ausgebranntes und rissige Wand brennen nicht.
+static func _burnable(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> bool:
+	if not data.in_bounds(cell) or data.at(cell) != "#":
+		return false
+	if s.used.has(PuzzleState.used_key(cell, "gb")) \
+			or s.used.has(PuzzleState.used_key(cell, "gc")) \
+			or s.used.has(PuzzleState.used_key(cell, "gi")):
+		return false
+	var above := cell + UP
+	return data.in_bounds(above) and not _ember_ground(data, s, above)
+
+## Alle Zellen, die gerade brennen, zeilenweise.
+static func burning_cells(data: PuzzleLevelData, s: PuzzleState) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for c in data.embers:
+		if ember_at(data, s, c):
+			out.append(c)
+	for key: String in s.used:
+		if key.ends_with("|gi"):
+			var xy := key.substr(0, key.length() - 3).split(",")
+			var c := Vector2i(int(xy[0]), int(xy[1]))
+			if ember_at(data, s, c):
+				out.append(c)
+	out.sort_custom(_cell_less)
+	return out
+
+## Ein Echo (nass oder trocken), das direkt auf einer Glut liegt, löscht sie
+## und ist verloren (die Tinte bleibt verbraucht, Ereignis "quench"). Die
+## Zelle bleibt fest und verkohlt. Danach fällt, was auf dem Echo stand. Steht
+## am Ende Inky auf einer Glut, stirbt er (cause "ember"; das Ereignis "death"
+## hängt end_of_action an).
+static func _ember_quench(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
+	var guard := 0
+	while guard < 50:
+		guard += 1
+		var hit := false
+		var inks: Array = s.statues.keys() + s.wet.keys()
+		inks.sort_custom(_cell_less)
+		for cell: Vector2i in inks:
+			var below := cell + DOWN
+			if ember_at(data, s, below):
+				_remove_obj(s, cell)
+				s.used[PuzzleState.used_key(below, "gc")] = true
+				events.append({"t": "quench", "at": below, "echo": cell})
+				hit = true
+		if not hit:
+			break
+		settle(data, s, events)
+		if s.dead or s.won:
+			return
+	if ember_at(data, s, s.player + DOWN) and not at_exit(data, s.player):
+		s.dead = true
+		s.cause = "ember"
+
+## Die Glut, am Ende der Aktion nach Schwerkraft und Sieg.
+## 1. Löschen und Tod (_ember_quench).
+## 2. Bei geradem Takt (alle zwei Aktionen) frisst jede Glut sich in die
+##    Bodenzellen links und rechts (_burnable) und ist selbst danach für immer
+##    Luft. Alle zugleich. Ereignis "ember": "burnt" (ausgebrannt), "fresh"
+##    (neu entzündet, je [Zelle, Herkunft]).
+## 3. Schwerkraft, dann wieder Löschen und Tod: Ein Echo auf einer Zelle, die
+##    gerade Feuer fängt, löscht sie sofort; Inky dort stirbt.
+static func _ember_step(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void:
+	_ember_quench(data, s, events)
+	if s.dead or s.won or s.tick % 2 == 1:
+		return
+	var burning := burning_cells(data, s)
+	if burning.is_empty():
+		return
+	var fresh: Array = []
+	var pairs: Array = []
+	for c in burning:
+		for n: Vector2i in [c + Vector2i.LEFT, c + Vector2i.RIGHT]:
+			if _burnable(data, s, n):
+				fresh.append(n)
+				pairs.append([n, c])
+	for c in burning:
+		s.used[PuzzleState.used_key(c, "gb")] = true
+	for n: Vector2i in fresh:
+		s.used[PuzzleState.used_key(n, "gi")] = true
+	events.append({"t": "ember", "burnt": burning, "fresh": pairs})
+	settle(data, s, events)
+	if s.dead or s.won:
+		return
+	_ember_quench(data, s, events)
+
 static func is_solid(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> bool:
 	var ch := data.at(cell)
-	if ch == "#" or ch == "h":
+	if ch == "#":
+		# Lauf T3: Boden, den die Glut gefressen hat, ist für immer Luft.
+		return not (data.has_ember and s.used.has(PuzzleState.used_key(cell, "gb")))
+	if ch == "h":
 		return true
+	if ch == "g":
+		return not s.used.has(PuzzleState.used_key(cell, "gb"))  # Glut und Verkohltes sind fest
+	if ch == "%":
+		return not s.used.has(PuzzleState.used_key(cell, "cr"))  # rissige Wand, bis sie bricht
 	if not s.dark.is_empty() and s.dark.has(cell):
 		return true  # Dunkelheit: nicht betretbar
 	if ch == "u" and not s.used.has(PuzzleState.used_key(cell, "ug")):
@@ -522,7 +655,7 @@ static func own_plate_holds(data: PuzzleLevelData, pos: Vector2i, below: Vector2
 ## die durchflogenen Zellen, "hit": wo er anstößt, sonst (-1, -1)).
 static func drop_object(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 		kind: String, wet_timer: int = 0, throw_probe: bool = false,
-		events: Array = []) -> Dictionary:
+		events: Array = [], fell: int = 0) -> Dictionary:
 	var ink := kind == "s" or kind == "w"
 	var pos := cell
 	var guard := 0
@@ -568,6 +701,16 @@ static func drop_object(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 			break
 		if not ink and not s.dark.is_empty() and s.dark.has(below):
 			return {"status": "gone", "cell": below}  # fällt ins Dunkel
+		if kind == "o" and fell > 0 and data.has_crack and not s.smashed \
+				and data.at(below) == "%" \
+				and not s.used.has(PuzzleState.used_key(below, "cr")):
+			# Lauf T3, B1: Ein fallender Brocken zerschlägt die rissige Wand
+			# und verliert seine Bewegung; liegt nichts mehr unter ihm, sackt
+			# er in die Lücke, zerschlägt dabei aber nichts mehr.
+			s.used[PuzzleState.used_key(below, "cr")] = true
+			s.smashed = true
+			events.append({"t": "crack", "at": below, "from": pos})
+			continue
 		if is_solid(data, s, below) \
 				or (data.has_fold and own_plate_holds(data, pos, below, kind)):
 			var fd := frog_dir(data.at(below)) if data.has_frog and kind != "o" else 0
@@ -591,6 +734,7 @@ static func drop_object(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 			pos = end
 			continue
 		pos = below
+		fell += 1
 	_place_obj(s, pos, kind, wet_timer)
 	return {"status": "rest", "cell": pos}
 
@@ -615,6 +759,15 @@ static func end_of_action(data: PuzzleLevelData, s: PuzzleState, events: Array,
 		_rain_end(data, s, events)
 		if not s.dead:
 			_dark_step(data, s, events)
+		if s.won:
+			return
+		if s.dead:
+			if s.cause == "":
+				s.cause = cause_at(data, s, s.player)
+			events.append({"t": "death", "at": s.player, "cause": s.cause})
+			return
+	if data.has_ember and not at_exit(data, s.player):
+		_ember_step(data, s, events)
 		if s.won:
 			return
 		if s.dead:
@@ -1043,7 +1196,8 @@ static func _fall_object(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 		kind: String, events: Array) -> bool:
 	var timer: int = s.wet.get(cell, 0)
 	_remove_obj(s, cell)
-	var res := drop_object(data, s, cell + DOWN, kind, timer, false, events)
+	s.smashed = false
+	var res := drop_object(data, s, cell + DOWN, kind, timer, false, events, 1)
 	if res["status"] == "rest" and res.get("cell", cell) == cell:
 		return false
 	if res["status"] == "rest":
@@ -1545,6 +1699,7 @@ static func _roll_boulder(data: PuzzleLevelData, s: PuzzleState, start: Vector2i
 		dx: int, events: Array) -> void:
 	var pos := start
 	var guard := 0
+	s.smashed = false
 	while guard < 200:
 		guard += 1
 		var res := drop_object(data, s, pos, "o", 0, false, events)
@@ -1553,6 +1708,8 @@ static func _roll_boulder(data: PuzzleLevelData, s: PuzzleState, start: Vector2i
 				events.append({"t": "obj_gone", "at": pos})
 			return
 		var rest: Vector2i = res["cell"]
+		if s.smashed:
+			return  # im Sturz eine rissige Wand zerschlagen: er bleibt liegen
 		var under := rest + DOWN
 		if not data.soft.is_empty() and data.at(under) == "u" 				and not s.used.has(PuzzleState.used_key(under, "ug")):
 			# Lauf T3, A1.3: Der rollende Brocken reißt jedes Weichpapier,
@@ -1568,6 +1725,13 @@ static func _roll_boulder(data: PuzzleLevelData, s: PuzzleState, start: Vector2i
 			_remove_obj(s, rest)    # rollt ins Dunkel und ist weg (2.4)
 			events.append({"t": "obj_roll", "from": rest, "to": nxt})
 			events.append({"t": "obj_gone", "at": nxt, "dark": true})
+			return
+		if data.has_crack and data.at(nxt) == "%" \
+				and not s.used.has(PuzzleState.used_key(nxt, "cr")):
+			# Lauf T3, B1: Der rollende Brocken zerschlägt die rissige Wand
+			# und bleibt davor liegen.
+			s.used[PuzzleState.used_key(nxt, "cr")] = true
+			events.append({"t": "crack", "at": nxt, "from": rest})
 			return
 		if not data.in_bounds(nxt) or is_solid(data, s, nxt) or nxt == s.player \
 				or obj_at(s, nxt) != "":

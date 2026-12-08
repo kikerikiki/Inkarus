@@ -107,6 +107,10 @@ class Level:
     start_dark: frozenset = frozenset()   # dunkle Zellen 'd'
     end_dark: bool = False          # Header "end: dark" (Lauf T2, 2.5)
     has_w4: bool = False            # Regen oder Dunkelheit: Zusatz im Zustand
+    # Welt 2 "Wueste" als Wut (Lauf T3, B1)
+    embers: tuple = ()              # Glut 'g' beim Start, zeilenweise
+    has_ember: bool = False
+    has_crack: bool = False         # rissige Wand '%'
     _plates: dict = field(default_factory=dict)
     _alive: dict = field(default_factory=dict)   # siehe _alive_map
     error: str = ""
@@ -193,6 +197,7 @@ def parse(text: str, level_id: str) -> Level:
     blocks, boulders, eaters = set(), set(), []
     ships, koi, sprouts, scissors = set(), [], [], []
     soft, dark = [], set()
+    embers = []
     for r, line in enumerate(grid_lines):
         if len(line) != d.cols:
             d.error = f"Zeile {r} hat Laenge {len(line)}, erwartet {d.cols}"
@@ -269,6 +274,10 @@ def parse(text: str, level_id: str) -> Level:
             elif ch == "d":
                 dark.add(cell)      # Dunkelheit: Lage im Zustand
                 chars[c] = "."
+            elif ch == "g":
+                embers.append(cell)  # Glut: brennt von Anfang an
+            elif ch == "%":
+                d.has_crack = True
             elif ch not in ".#xPQDF~iVHRNa^clzpfGjmht[]<>IvJ":  # '*', 'X' oben
                 d.error = f"unbekanntes Zeichen '{ch}' bei {c},{r}"
                 return d
@@ -282,6 +291,8 @@ def parse(text: str, level_id: str) -> Level:
     d.scissors = tuple(scissors)
     d.soft = tuple(soft)
     d.start_dark = frozenset(dark)
+    d.embers = tuple(embers)
+    d.has_ember = bool(embers)
     d.has_w4 = bool(d.rain or d.dark_k)
     d.has_new = bool(ships or koi or sprouts or d.has_frog or d.has_brush
                      or d.has_fold)
@@ -390,7 +401,8 @@ class W:
     __slots__ = ("player", "statues", "wet", "filled", "blocks", "boulders",
                  "used", "eaters", "tick", "spent", "dead", "won", "drop",
                  "ships", "koi", "bamboo", "strokes", "awake", "tops",
-                 "rn", "rain_inky", "cloud_x", "dark", "dark_t", "act")
+                 "rn", "rain_inky", "cloud_x", "dark", "dark_t", "act",
+                 "smashed")
 
     def __init__(self, state):
         (self.player, statues, wet, filled, blocks, boulders, used, eaters,
@@ -398,6 +410,7 @@ class W:
          ships, koi, bamboo, strokes, awake, rn) = state
         self.rn = rn is not None
         self.act = ""       # Art der laufenden Aktion ("m", "t"), nicht im Zustand
+        self.smashed = False  # rissige Wand: je Stoss und je Sturz eine (nicht im Zustand)
         if rn is None:
             self.rain_inky, self.cloud_x, self.dark, self.dark_t = -1, -99, _NONE, -1
         else:
@@ -537,10 +550,64 @@ def stroke_at(d: Level, w: W, cell):
     return 0
 
 
+def ember_at(d: Level, w: W, cell):
+    """Brennt die Zelle gerade? Glut ist eine Startzelle 'g' oder ein
+    Wandstueck, in das sie sich gefressen hat ("gi"), solange sie weder
+    ausgebrannt ("gb", Luft) noch geloescht ("gc", verkohlt und fest) ist."""
+    used = w.used
+    if (cell, "gb") in used or (cell, "gc") in used:
+        return False
+    return (cell, "gi") in used or d.at(cell) == "g"
+
+
+def _ember_ground(d: Level, w: W, cell):
+    """Fester Grund im Sinn der Glut: Wand, Glut, Verkohltes, rissige Wand,
+    gefuelltes Wasser, gefuellter Sand. Dinge (Echo, Block, Brocken), Tueren
+    und Inky zaehlen nicht."""
+    ch = d.at(cell)
+    if ch == "#" or ch == "g":
+        return (cell, "gb") not in w.used
+    if ch == "h":
+        return True
+    if ch == "%":
+        return (cell, "cr") not in w.used
+    if ch in "~a":
+        return cell in w.filled
+    return False
+
+
+def _burnable(d: Level, w: W, cell):
+    """Kann sich die Glut in diese Zelle fressen? Nur in eine Bodenzelle aus
+    Wand: fest, und die Zelle darueber ist kein fester Grund. Sand, Wasser,
+    Verkohltes, Ausgebranntes und rissige Wand brennen nicht."""
+    if not d.in_bounds(cell) or d.lines[cell[1]][cell[0]] != "#":
+        return False
+    used = w.used
+    if (cell, "gb") in used or (cell, "gc") in used or (cell, "gi") in used:
+        return False
+    above = (cell[0], cell[1] - 1)
+    return d.in_bounds(above) and not _ember_ground(d, w, above)
+
+
+def burning_cells(d: Level, w: W):
+    """Alle Zellen, die gerade brennen, zeilenweise."""
+    out = [c for c in d.embers if ember_at(d, w, c)]
+    out += [c for (c, tag) in w.used if tag == "gi" and ember_at(d, w, c)]
+    out.sort(key=lambda p: (p[1], p[0]))
+    return out
+
+
 def is_solid(d: Level, w: W, cell):
     ch = d.at(cell)
-    if ch in "#h":
+    if ch == "#":
+        # Lauf T3: Boden, den die Glut gefressen hat, ist fuer immer Luft.
+        return not (d.has_ember and (cell, "gb") in w.used)
+    if ch == "h":
         return True
+    if ch == "g":
+        return (cell, "gb") not in w.used   # Glut und Verkohltes sind fest
+    if ch == "%":
+        return (cell, "cr") not in w.used   # rissige Wand, bis sie bricht
     if w.dark and cell in w.dark:
         return True  # Dunkelheit: nicht betretbar
     if ch == "u" and (cell, "ug") not in w.used:
@@ -813,7 +880,7 @@ def own_plate_holds(d: Level, pos, below, kind):
 
 
 def drop_object(d: Level, w: W, cell, kind, wet_timer=0, throw_probe=False,
-                flings=None):
+                flings=None, fell=0):
     """Laesst ein Objekt ab `cell` fallen und wendet Lande-Regeln an.
     Rueckgabe (status, zelle):
       ("rest", pos)   — liegt; Objekt wurde platziert
@@ -874,6 +941,14 @@ def drop_object(d: Level, w: W, cell, kind, wet_timer=0, throw_probe=False,
             break
         if not ink and w.dark and below in w.dark:
             return ("gone", below)  # faellt ins Dunkel
+        if kind == "o" and fell and d.has_crack and not w.smashed \
+                and d.at(below) == "%" and (below, "cr") not in w.used:
+            # Lauf T3, B1: Ein fallender Brocken zerschlaegt die rissige Wand
+            # und verliert seine Bewegung; liegt nichts mehr unter ihm,
+            # sackt er in die Luecke, zerschlaegt dabei aber nichts mehr.
+            w.used.add((below, "cr"))
+            w.smashed = True
+            continue
         if is_solid(d, w, below) or (d.has_fold
                                      and own_plate_holds(d, pos, below, kind)):
             fd = frog_dir(d.at(below)) if d.has_frog and kind != "o" else 0
@@ -896,6 +971,7 @@ def drop_object(d: Level, w: W, cell, kind, wet_timer=0, throw_probe=False,
             pos = end
             continue
         pos = below
+        fell += 1
     _place_obj(w, pos, kind, wet_timer)
     return ("rest", pos)
 
@@ -923,6 +999,10 @@ def end_of_action(d: Level, w: W):
         if w.dead:
             return
         _dark_step(d, w)
+        if not w.dead and not w.won and at_exit(d, w.player):
+            w.won = True
+    if d.has_ember and not w.dead and not w.won:
+        _ember_step(d, w)
         if not w.dead and not w.won and at_exit(d, w.player):
             w.won = True
 
@@ -1125,6 +1205,59 @@ def _dark_step(d: Level, w: W):
     if w.dead or w.won:
         return
     _rain_settle(d, w)
+
+
+def _ember_quench(d: Level, w: W):
+    """Lauf T3, B1: Ein Echo (nass oder trocken), das direkt auf einer Glut
+    liegt, loescht sie und ist verloren (die Tinte bleibt verbraucht). Die
+    Zelle bleibt fest und verkohlt. Danach faellt, was auf dem Echo stand.
+    Steht am Ende Inky auf einer Glut, stirbt er."""
+    guard = 0
+    while guard < 50:
+        guard += 1
+        hit = False
+        for cell in sorted(list(w.statues) + list(w.wet), key=lambda p: (p[1], p[0])):
+            below = (cell[0], cell[1] + 1)
+            if ember_at(d, w, below):
+                _remove_obj(w, cell)
+                w.used.add((below, "gc"))
+                hit = True
+        if not hit:
+            break
+        settle(d, w)
+        if w.dead or w.won:
+            return
+    if ember_at(d, w, (w.player[0], w.player[1] + 1)) and not at_exit(d, w.player):
+        w.dead = True
+
+
+def _ember_step(d: Level, w: W):
+    """Lauf T3, B1: die Glut, am Ende der Aktion nach Schwerkraft und Sieg.
+    1. Loeschen und Tod (_ember_quench).
+    2. Bei geradem Takt (alle zwei Aktionen) frisst jede Glut sich in die
+       Bodenzellen links und rechts (_burnable) und ist selbst danach fuer
+       immer Luft. Alle zugleich.
+    3. Schwerkraft, dann wieder Loeschen und Tod: Ein Echo auf einer Zelle,
+       die gerade Feuer faengt, loescht sie sofort; Inky dort stirbt."""
+    _ember_quench(d, w)
+    if w.dead or w.won or w.tick % 2:
+        return
+    burning = burning_cells(d, w)
+    if not burning:
+        return
+    fresh = []
+    for (x, y) in burning:
+        for n in ((x - 1, y), (x + 1, y)):
+            if _burnable(d, w, n):
+                fresh.append(n)
+    for c in burning:
+        w.used.add((c, "gb"))
+    for n in fresh:
+        w.used.add((n, "gi"))
+    settle(d, w)
+    if w.dead or w.won:
+        return
+    _ember_quench(d, w)
 
 
 def _soft_step(d: Level, w: W):
@@ -1576,7 +1709,8 @@ def settle(d: Level, w: W):
             if not d.in_bounds(below):
                 changed = True
                 continue
-            status, rest = drop_object(d, w, below, kind, timer)
+            w.smashed = False
+            status, rest = drop_object(d, w, below, kind, timer, fell=1)
             if status != "rest" or rest != cell:
                 changed = True
         # Player fallen lassen
@@ -1848,11 +1982,14 @@ def _roll_boulder(d: Level, w: W, start, dx):
     ansteht oder verschwindet (x/^/~/a/f/Rand)."""
     pos = start
     guard = 0
+    w.smashed = False
     while guard < 200:
         guard += 1
         status, rest = drop_object(d, w, pos, "o")
         if status != "rest":
             return
+        if w.smashed:
+            return  # im Sturz eine rissige Wand zerschlagen: er bleibt liegen
         under = (rest[0], rest[1] + 1)
         if d.soft and d.at(under) == "u" and (under, "ug") not in w.used:
             # Lauf T3, A1.3: Der rollende Brocken reisst jedes Weichpapier,
@@ -1865,6 +2002,11 @@ def _roll_boulder(d: Level, w: W, start, dx):
         nxt = (rest[0] + dx, rest[1])
         if w.dark and nxt in w.dark:
             _remove_obj(w, rest)    # rollt ins Dunkel und ist weg (2.4)
+            return
+        if d.has_crack and d.at(nxt) == "%" and (nxt, "cr") not in w.used:
+            # Lauf T3, B1: Der rollende Brocken zerschlaegt die rissige Wand
+            # und bleibt davor liegen.
+            w.used.add((nxt, "cr"))
             return
         if not d.in_bounds(nxt) or is_solid(d, w, nxt) or nxt == w.player \
                 or _obj_at(w, nxt) is not None:
