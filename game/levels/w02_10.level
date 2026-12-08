@@ -5,10 +5,10 @@ w02_10_01 | Der Brocken darf nicht in die Mulde: Dort drückt er die Platte, und
 # gedanke w02_10_01: Dieser Brocken liegt gut, wo er ist. Ein Echo ist die Stufe über ihn hinweg; hol es von seinem Rücken aus zurück. Durch die Mulde gehst du selbst: Die Falltür ist nur offen, solange du darin stehst. Am Ende ist dasselbe Echo die Stufe zum Ausgang.
 # strafe w02_10_01: Über die offene Falltür kommt niemand: Sackgasse. Wer es versucht, stürzt in die Dornen, und ein Echo dorthin ist verloren.
 # art w02_10_01: umdeutung
-w02_10_02 | Zwei Brocken, die sich berühren, bewegt niemand mehr: Steig über den ersten und schieb beide von der Mitte aus auseinander.
+w02_10_02 | Zwei Brocken, die sich berühren, bewegt niemand mehr: Steig über den ersten und schieb beide von der Mitte aus auseinander; der erste zerschlägt im Fall die rissige Wand über der Platte.
 # irrweg w02_10_02: Der Spieler stößt den ersten Brocken an, weil er vor ihm liegt. Er rollt bis an den zweiten und bleibt dort liegen: Von links klemmt der eine, von rechts der andere.
-# gedanke w02_10_02: Der vordere Brocken gehört nach links auf die Platte hinter dir, der hintere ist nur im Weg. Stell die Stufe auf deinen eigenen Platz, steig über den ersten und hol sie von seinem Rücken aus zurück. Von der Mitte aus rollt der eine auf die Platte und der andere durch die offene Tür davon.
-# strafe w02_10_02: Die Platte bleibt für immer leer, und für Platte und zwei Pfützen reichen zwei Echos nicht: Sackgasse. Wer in eine offene Pfütze tritt, stirbt.
+# gedanke w02_10_02: Der vordere Brocken gehört nach links auf die Platte hinter dir, der hintere ist nur im Weg. Die Platte liegt in der Grube unter einer rissigen Wand: Ein Echo auf ihr ist dein Boden am Rand. Stell die Stufe auf deinen eigenen Platz, steig über den ersten und hol sie von seinem Rücken aus zurück. Von der Mitte aus rollt der eine auf die Platte und der andere durch die offene Tür davon.
+# strafe w02_10_02: Die Platte bleibt für immer leer, denn unter der rissigen Wand erreicht sie kein Echo: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
 # art w02_10_02: richtung
 w02_10_03 | Was die eine Schale senkt, hebt die andere in den Dorn: Hol dein Gewicht zurück, bevor du weitergehst.
 # irrweg w02_10_03: Der Spieler legt sein Echo auf die erste Schale, geht darüber auf den Absatz und läuft weiter. Die zweite Schale hängt jetzt gehoben unter dem Dorn; wer auf sie steigt, steht in ihm.

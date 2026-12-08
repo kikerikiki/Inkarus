@@ -1,17 +1,17 @@
-# name: Spuren im Sand
+# name: Alte Seite
 # type: bonus
-w02_13_01 | Die Falltür ist erst Weiche, dann Brücke: Der Brocken fällt hindurch, du gehst darüber.
-# irrweg w02_13_01: Der Spieler stößt den Brocken an. Er rollt über die geschlossene Falltür und versinkt in der Pfütze dahinter; unten fehlt dann der Sockel unter dem hohen Ausgang.
-# gedanke w02_13_01: Ein Echo auf der Platte öffnet die Falltür: Der Brocken fällt hindurch und rollt unten an die Wand unter dem Ausgang. Hol das Echo zurück, dann ist die Falltür wieder Boden. Füll die Pfütze, geh hinüber bis an das Loch, wirf dein Echo hinunter auf den Brocken und spring hinterher.
-# strafe w02_13_01: Ohne Brocken ist der Ausgang von unten drei Stufen hoch: Sackgasse. Ein zu kurz geworfenes Echo löscht der Radiergummi; wer hineintritt oder in die offene Pfütze läuft, stirbt.
-# art w02_13_01: zeit
-w02_13_02 | Der Brocken gehört auf die Schale hinter dir: Steig über ihn, schieb ihn zurück, und die vordere Schale wird zur Stufe.
-# irrweg w02_13_02: Der Spieler stößt den Brocken nach vorn. Er rollt bis an die Wand und bleibt auf der Schale unter dem Ausgang liegen: Sie hängt für immer unten.
-# gedanke w02_13_02: Die Schale unter dem Ausgang muss steigen, also gehört der Brocken auf die andere. Ein Echo ist die Stufe über ihn; hol es zurück, sonst hält es ihn auf. Von drüben rollt er zurück bis an die linke Wand. Dann stehen ein Echo, die gehobene Schale und ein zweites Echo darauf als Treppe.
-# strafe w02_13_02: Mit der Schale unten sind es drei Stufen bis zur Kante, und zwei Echos reichen nicht: Sackgasse. Wer oben in die offene Pfütze tritt, stirbt.
-# art w02_13_02: richtung
-w02_13_03 | Der Brocken rollt, bis ihn etwas aufhält: Die Bremse muss liegen, bevor du hinuntersteigst.
-# irrweg w02_13_03: Der Spieler springt zum Brocken hinunter und schiebt ihn zur Platte; er rollt darüber hinweg in die Dornen.
-# gedanke w02_13_03: Von unten ist der Brocken im Weg, von oben nicht. Wirf die Bremse durch die Lücke hinter die Platte, dann erst hinunter.
-# strafe w02_13_03: Von unten kommt kein Echo mehr an die Bremsstelle: Sackgasse. Durch die falsche Lücke fällt das Echo in die Dornen.
-# art w02_13_03: reihenfolge
+w02_13_01 | Wie damals steht der Block nur im Weg: Lass ihn in der Pfütze versinken.
+# irrweg w02_13_01: Der Spieler füllt zuerst die Pfütze, wie er es eben gelernt hat, und schiebt den Block hinüber: Im niedrigen Gang klemmt er vor der Kante.
+# gedanke w02_13_01: Nicht jeder Block wird gebraucht. Die Pfütze räumt ihn weg; danach füllst du sie und hast das zweite Echo für die Stufe.
+# strafe w02_13_01: Der Block versperrt den Gang für immer: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
+# art w02_13_01: gefahr_als_werkzeug
+w02_13_02 | Dieselbe Grube, aber an ihrem Grund brennt Glut: Lösch sie, bevor der Brocken hineinfällt.
+# irrweg w02_13_02: Der Spieler macht es wie in Raum 1 und stößt den Brocken in die Grube. Er bleibt auf der Glut liegen, und sobald sie verlischt, sackt er eine Zelle tiefer: Die Grube bleibt zwei Zellen tief.
+# gedanke w02_13_02: Die Glut ist der Boden, der den Brocken oben hält, aber nur noch zwei Züge lang. Opfere ein Echo auf ihr: Sie verkohlt und bleibt fest, und der Brocken füllt die Grube bis zum Rand. Das zweite Echo ist die Stufe zum Ausgang.
+# strafe w02_13_02: Für zwei Zellen Grube und die Stufe reichen zwei Echos nicht: Sackgasse. Wer in die tiefe Grube fällt, kommt nicht mehr heraus.
+# art w02_13_02: opfern
+w02_13_03 | Wieder soll der Brocken in die Grube, doch noch trägt ihr Boden: Lass die Glut erst brennen, dann stoß.
+# irrweg w02_13_03: Der Spieler macht es wie in Raum 1 und stößt den Brocken sofort an. Er rollt über die Glut hinweg und versinkt in der Pfütze dahinter. Wer wie in Raum 2 die Glut löscht, schickt ihn ebenso in die Pfütze.
+# gedanke w02_13_03: Nach deinem zweiten Zug frisst die Glut ein Loch in den Gang. Erst dann stößt du: Der Brocken fällt hinein, zerschlägt die rissige Wand darunter und öffnet dir den Schacht nach unten. Die zwei Züge davor sind ein Echo auf seinen Rücken und zurück. Unten füllt ein Echo die Pfütze, das andere ist die Stufe zum Ausgang.
+# strafe w02_13_03: Ohne Brocken bleibt die rissige Wand im Schacht ganz, und oben endet der Gang blind: Sackgasse. Wer in eine offene Pfütze tritt, stirbt.
+# art w02_13_03: zeit

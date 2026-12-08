@@ -1,17 +1,18 @@
-# name: Flugsand
+# name: Schwelbrand
 # type: normal
-w02_07_01 | Unter dem Sand liegt die Platte: Nur du fällst hindurch. Halte die Tür mit den Füßen auf und wirf dein Echo zur zweiten Platte.
-# irrweg w02_07_01: Der Spieler wirft sein Echo auf den Sand, weil die Platte darunter ein Gewicht verlangt. Es bleibt im Sand stecken und verschließt den Schacht. Oder er springt hinunter und läuft zur Tür: Sobald er die Platte verlässt, ist sie wieder zu.
-# gedanke w02_07_01: Durch Sand fällst nur du, also bist du selbst das Gewicht. Solange du auf der Platte stehst, ist die Tür offen. Von dort wirfst du über die Dornen in die Mulde mit der zweiten Platte: Sie hält die Tür für dich auf. Das zweite Echo füllt die Pfütze dahinter.
-# strafe w02_07_01: Gefüllter Sand ist für immer zu: Sackgasse. Ein zu kurzer Wurf fällt in die Dornen und ist verloren, für Mulde und Pfütze reicht eines nicht. Wer von der Platte nach rechts tritt oder in die offene Pfütze läuft, stirbt.
-# art w02_07_01: stuetze
-w02_07_02 | Gegenwind vor der Platte: Dein erstes Echo landet davor und wird dein Podest.
-# irrweg w02_07_02: Der Spieler wirft auf die Platte an der Wand, und der Wind trägt das Echo ein Feld zurück. Steht er selbst dort, fiele es ihm auf den Kopf: Der Wurf geht gar nicht.
-# gedanke w02_07_02: Das Echo vor der Platte ist kein Fehlwurf. Steig hinauf: Dort oben stehst du dem zweiten Wurf im Wind, und es fällt auf die Platte. Das Podest holst du zurück, es füllt die Pfütze hinter der Tür.
-# strafe w02_07_02: Keine Sackgasse, solange beide Echos zurückzuholen sind. Wer hinter der Tür in die offene Pfütze tritt, stirbt.
-# art w02_07_02: umdeutung
-w02_07_03 | Stell dich in den Sandhaufen: Dort hält dein Körper den Wind von der Stufe ab.
-# irrweg w02_07_03: Der Spieler wirft seine Stufe aus sicherem Abstand an den Fuß der Kante. Der Wind trägt sie ein Feld zurück in den Sandhaufen, und der behält sie.
-# gedanke w02_07_03: Der Haufen ist für dich nur Luft. Stell dich hinein, dann kann der Wind das Echo nicht an dir vorbeitragen, und es bleibt am Fuß der Kante stehen. Das andere Echo liegt auf der Platte; die Stufe holst du von oben zurück für die Pfütze.
-# strafe w02_07_03: Die Tinte im Sand ist gebunden, für Platte, Stufe und Pfütze reicht eine nicht: Sackgasse. Wer oben in die offene Pfütze tritt, stirbt.
-# art w02_07_03: sicherer_weg_falsch
+w02_07_01 | Unter dem Sand brennt die Glut. Lass sie ausbrennen: Dann ist der Sand deine Tür nach unten.
+# irrweg w02_07_01: Der Spieler will die Glut unter dem Sand löschen und wirft sein Echo hinein. Es bleibt im Sand stecken, die Glut brennt trotzdem aus, und der gefüllte Sand ist jetzt fest: Der Weg nach unten ist zu.
+# gedanke w02_07_01: Tinte fällt nicht durch Sand, du schon. Geh hin, die Glut ist weg, wenn du ankommst, und du fällst durch Sand und Brandloch nach unten. Dein Echo brauchst du dort für die Pfütze.
+# strafe w02_07_01: Gefüllter Sand bleibt für immer zu: Sackgasse. Wer unten in die Pfütze tritt, stirbt.
+# tipp w02_07_01: Tinte bleibt im Sand stecken. Die Glut darunter löscht sie nicht.
+# art w02_07_01: gefahr_als_werkzeug
+w02_07_02 | Zwei Gluten, dazwischen Sand. Lösch die linke, bevor sie dir den Boden unter den Füßen frisst. Durch den Sand fällst du nach unten, und das zweite Echo füllt die Pfütze.
+# irrweg w02_07_02: Der Spieler füllt zuerst den Sand zwischen den Gluten, damit er festen Boden hat. Die linke Glut brennt weiter und frisst sich unter ihn, und er verbrennt.
+# gedanke w02_07_02: Ein Echo auf die linke Glut, sofort. Dann über die verkohlte Zelle in den Sand und hinunter. Das zweite Echo gehört der Pfütze.
+# strafe w02_07_02: Wer zögert, steht auf brennendem Boden. Ein Echo im Sand ist weg, und für Glut und Pfütze bleibt nur noch eins.
+# art w02_07_02: opfern
+w02_07_03 | Zwei Gluten fressen sich unter dir aufeinander zu. Lösch die, auf die dich der Sand fallen lässt, und halte die zweite auf, bevor sie unter dich kommt. Wo sie schon gebrannt hat, ist dein Weg nach unten.
+# irrweg w02_07_03: Der Spieler wirft das Echo in den Sand, um die Glut darunter zu löschen. Tinte im Sand löscht nicht: Der Sand ist zu, und die Glut brennt weiter.
+# gedanke w02_07_03: Wirf durch den Sand direkt auf die Glut. Dann fällst du auf verkohlten Boden. Die rechte Front löschst du dort, wo sie auf dich zukommt; das Loch hinter ihr führt zum Ausgang.
+# strafe w02_07_03: Ohne Löschen fällst du auf die Glut und verbrennst. Lässt du beide Fronten brennen, frisst sie den Boden über den Pfützen weg.
+# art w02_07_03: umdeutung

@@ -1,17 +1,18 @@
-# name: Oase
+# name: Funkenflug
 # type: normal
-w02_09_01 | Die Platte jenseits der Dornen erreicht kein Wurf: Leg dein Echo oben auf die Falltür und tritt unten auf den Auslöser.
-# irrweg w02_09_01: Der Spieler springt gleich hinunter, weil dort Platte und Tür liegen, und wirft von unten nach der Platte jenseits der Dornen. Sie liegt zu weit, das Echo fällt in die Dornen. Zurück nach oben führt kein Weg.
-# gedanke w02_09_01: Die Falltür über der fernen Platte ist deine verlängerte Hand. Leg das Echo auf sie, solange du noch oben bist. Unten öffnet dein eigener Tritt auf die Platte die Falltür, und das Echo fällt dorthin, wo kein Wurf hinreicht. Das zweite ist die Stufe zur Tür.
-# strafe w02_09_01: Wer zuerst hinunterspringt, kommt nie mehr an die Falltür: Sackgasse. Ein Echo in den Dornen ist verloren; wer von der Platte nach links tritt, stirbt.
-# art w02_09_01: reihenfolge
-w02_09_02 | Vom Boden trägt der Wind dein Echo in die Dornen: Von der Leiter aus trägt er es bis auf die Platte.
-# irrweg w02_09_02: Der Spieler wirft vom Boden aus nach der Platte auf dem Pfeiler. Sie liegt zu hoch, und der Wind trägt das Echo über die Dornen, wo es hineinfällt.
-# gedanke w02_09_02: Der Wind verlängert deinen Arm um ein Feld, aber nur auf gleicher Höhe. Ein Echo ist die fehlende Sprosse; von oben auf der Leiter zielst du ein Feld vor die Platte. Die Sprosse holst du zurück, sie füllt die Pfütze hinter der Tür.
-# strafe w02_09_02: Das Echo in den Dornen ist verloren, für Sprosse und Platte reicht eines nicht: Sackgasse. Wer vom Start nach rechts geht, stirbt in den Dornen; hinter der Tür tötet die offene Pfütze.
-# art w02_09_02: richtung
-w02_09_03 | Der Brocken ist der Sockel: Mit einem Echo davor und einem auf seinem Rücken wird er zur Treppe.
-# irrweg w02_09_03: Der Spieler stößt den Brocken an die hohe Wand und stellt eine Stufe davor: Von ihr kommt er auf den Brocken, aber die Kante ist noch eine Stufe höher. Oder er baut seine Treppe ohne ihn, und zwei Echos reichen nicht für drei Stufen.
-# gedanke w02_09_03: Auf den Brocken selbst gehört das zweite Echo. Stufe davor, Echo auf seinen Rücken, hinauf; von oben holst du das obere zurück für die Pfütze.
-# strafe w02_09_03: Keine Sackgasse, solange beide Echos zurückzuholen sind. Wer oben in die offene Pfütze tritt, stirbt.
-# art w02_09_03: stuetze
+w02_09_01 | Unter der Glut liegt dein Weg nach unten, aber sie frisst sich auch zu dir. Der Wind weht dir entgegen: Ziel auf die Glut selbst.
+# irrweg w02_09_01: Der Spieler zielt hinter die Glut, damit der Wind das Echo auf sie trägt. Der Wind legt das Echo genau auf die Glut und löscht sie. Gelöschte Glut ist Boden: Es gibt kein Loch nach unten.
+# gedanke w02_09_01: Hier hilft dir der Wind. Ziel auf die Glut: Das Echo landet neben ihr auf deiner Seite und hält sie dort auf. Sie brennt aus, und durch ihr Loch fällst du nach unten.
+# strafe w02_09_01: Gelöschte Glut lässt den Weg nach unten zu: Sackgasse. Ohne Riegel frisst sie sich zu dir, und du verbrennst.
+# tipp w02_09_01: Ein Echo neben der Glut frisst sie mit. Dort kommt sie nicht weiter.
+# art w02_09_01: sicherer_weg_falsch
+w02_09_02 | Der Wind trägt jedes Echo eine Zelle nach rechts. Riegel die Glut auf deiner Seite ab und lass sie nach rechts brennen: Sie stürzt den Brocken in den Gang, und dein zweites Echo wird die Stufe über ihn.
+# irrweg w02_09_02: Der Spieler zielt genau auf die Glut, damit sie ihm nicht gefährlich wird. Der Wind legt das Echo auf sie und löscht sie. Gelöschte Glut ist Boden: Es gibt kein Loch nach unten.
+# gedanke w02_09_02: Ziel links neben die Glut. Der Wind legt das Echo direkt neben sie, dort verbrennt es und hält sie auf. Nach rechts frisst sie ein Loch, der Brocken stürzt hinein. Wirf dein zweites Echo durch das Loch vor ihn: Der Brocken hält den Wind auf, und du hast deine Stufe.
+# strafe w02_09_02: Gelöschte Glut lässt dich nicht hinunter. Ohne Riegel frisst sie sich unter dich, und du verbrennst. Ohne Stufe sperrt der Brocken den Gang.
+# art w02_09_02: stuetze
+w02_09_03 | Die Glut frisst die Decke über dir weg, und durch ihr Loch steigst du hinauf. Aber sie frisst auch auf den Ausgang zu. Der Wind weht nach links.
+# irrweg w02_09_03: Der Spieler legt die Stufe direkt vor seine Füße. Über ihm ist Decke, er kommt nicht hinauf, und bis er das Echo neu geworfen hat, frisst die Glut den Boden unter dem Ausgang.
+# gedanke w02_09_03: Die erste Stufe gehört dorthin, wo über dir Luft ist. Oben löschst du die Front vor dem Ausgang, dann holst du die Stufe zurück und wirfst sie neu unter das Loch.
+# strafe w02_09_03: Brennt der Boden unter dem Ausgang weg, kommst du nicht mehr hinein. Ohne zurückgeholte Stufe fehlt dir für den letzten Schritt ein Echo.
+# art w02_09_03: gefahr_als_werkzeug

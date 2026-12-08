@@ -1,27 +1,27 @@
-# name: Der Sandsturm
+# name: Zorn
 # type: boss
-w02_12_01 | Sturm über der Falltür: Leg dein Echo oben auf sie, und unten lässt die Platte es auf die ferne Schale fallen.
-# irrweg w02_12_01: Der Spieler springt gleich hinunter zu Platte und Waage. Von dort reicht kein Wurf über die Dornen auf die ferne Schale, und nach oben führt kein Weg zurück.
-# gedanke w02_12_01: Die Falltür hängt über der fernen Schale. Leg das Echo auf sie, solange du oben stehst. Unten öffnet die Platte sie: Das Echo fällt auf die Schale, und deine Schale hebt dich zur Tür. Dieselbe Platte hält auch die Tür auf und braucht das zweite Echo; ziele hinter sie, der Wind trägt es zurück.
-# strafe w02_12_01: Wer zuerst hinunterspringt, kommt nie mehr an die Falltür: Sackgasse. Ein Wurf über die Kante fällt in die Dornen und ist verloren; wer oben über die Kante tritt, stürzt hinein.
+w02_12_01 | Der Brocken liegt hinter dir, und am Ende des Gangs glüht der Rand. Lösch ihn, solange dein Wurf hinreicht, dann steig über den Brocken und stoß ihn in den Schacht.
+# irrweg w02_12_01: Der Spieler geht zuerst nach links zum Brocken. Von dort reicht kein Wurf mehr an die Glut am Rand: Sie brennt durch, und der Gang hat ein Loch.
+# gedanke w02_12_01: Die Glut am Ende des Gangs reißt nach dem zweiten Zug ein Loch, in das der Brocken stürzen würde. Lösch sie sofort von hier aus. Mit dem zweiten Echo als Stufe steigst du über den Brocken, holst es zurück und stößt ihn an: Er rollt in den Schacht und zerschlägt die rissige Wand über dem Ausgang.
+# strafe w02_12_01: Brennt der Rand durch, fällt der Brocken in die Dornen statt auf die rissige Wand: Sackgasse.
 # art w02_12_01: zeit
-w02_12_02 | Zwei Brocken im Sturm: Der eine gehört hinter dich auf die Schale, der andere in den Sand, und sie dürfen sich nie berühren.
-# irrweg w02_12_02: Der Spieler stößt den ersten Brocken nach vorn, zum Ausgang hin. Er rollt bis an den zweiten und klemmt dort für immer: Keiner von beiden erreicht mehr die Schale oder den Sand.
-# gedanke w02_12_02: Der vordere Brocken ist das Gewicht für die Schale hinter dir: Sie sinkt, und die Schale unter dem Ausgang steigt. Der hintere ist nur im Weg und soll im offenen Sand versinken. Steig mit einer Stufe über den ersten, hol sie zurück und schieb beide von der Mitte aus auseinander. Dann erst füllt dein Echo den Sand.
-# strafe w02_12_02: Klemmen die Brocken, braucht es ein Echo als Gewicht und eines für den Sand, und du hast nur eines: Sackgasse. Wer auf den offenen Sand tritt, fällt in die Dornen.
-# art w02_12_02: richtung
-w02_12_03 | Eine Treppe gegen den Wind: Jede Stufe hält nur, wenn hinter ihr schon etwas steht.
-# irrweg w02_12_03: Der Spieler wirft seine Stufen dorthin, wo er sie braucht, an die Wand. Der Gegenwind trägt jede ein Feld zurück, und die Treppe steht verkehrt herum: hoch vorn, niedrig an der Wand.
-# gedanke w02_12_03: Was der Wind zurückträgt, ist die erste Stufe. Steig auf sie: Dann stehst du selbst im Wind, und die nächsten zwei bleiben an der Wand übereinander stehen. Von oben holst du die oberste zurück für die Pfütze.
-# strafe w02_12_03: Keine Sackgasse, solange die Stufen zurückzuholen sind. Wer vom Plateau nach links tritt, fällt in die Dornen, und ein Echo dorthin ist verloren; oben tötet die offene Pfütze.
-# art w02_12_03: stuetze
-w02_12_04 | Die eine Schale hängt tief im Brunnen unter dem Sand: Ziele durch ihn hindurch.
-# irrweg w02_12_04: Der Spieler wirft sein Echo auf den Sand über dem Brunnen. Es bleibt darin stecken, der Brunnen ist zu, und die Schale an seinem Grund bekommt nie ein Gewicht.
-# gedanke w02_12_04: Dein Arm reicht durch den Sand. Ziele in den Brunnen darunter: Das Echo fällt bis auf die Schale, sie sinkt, und die andere hebt dich an die Kante. Das zweite füllt oben die Pfütze.
-# strafe w02_12_04: Gefüllter Sand ist für immer zu: Sackgasse. Wer selbst in den Brunnen fällt, kommt nicht mehr heraus; oben tötet die offene Pfütze.
-# art w02_12_04: umdeutung
-w02_12_05 | Sand, Brocken, Schale, Leiter: Der Wind trägt dein Echo über den Brocken in den Sand, und alles andere folgt.
-# irrweg w02_12_05: Der Spieler stößt den Brocken an, weil er das Gewicht für die hintere Schale ist. Er rollt auf den Sand und versinkt, und unter dem Sand warten die Dornen.
-# gedanke w02_12_05: Erst der Sand: Ziele auf das Feld über dem Brocken, der Wind trägt das Echo ein Feld weiter. Dann rollt der Brocken über den gefüllten Sand und beide Schalen bis an die Wand und bleibt als Gewicht liegen. Die vordere Schale hebt dich an die Leiter; das zweite Echo füllt oben die Pfütze.
-# strafe w02_12_05: Ohne Brocken bleibt die Schale unten, und zwei Echos reichen nicht für Sand, Gewicht und Pfütze: Sackgasse. Wer auf den offenen Sand tritt, fällt in die Dornen; oben tötet die offene Pfütze.
-# art w02_12_05: reihenfolge
+w02_12_02 | Die Glut unter dem Brocken lässt ihn auf die linke Schale fallen. Die rechte steigt, und du baust dir zwei Stufen hinauf.
+# irrweg w02_12_02: Der Spieler stellt sich auf die linke Schale, damit die rechte steigt. Aus der gesunkenen Schale reicht sein Wurf nicht mehr an die Glut vor der rechten Schale: Sie brennt durch.
+# gedanke w02_12_02: Das Gewicht kommt von selbst: Die Glut frisst den Boden unter dem Brocken, und er fällt auf die linke Schale. Lösch nur die Glut vor der rechten Schale, solange sie noch eine ist. Dann zwei Echos als Stufen, das zweite auf die gehobene Schale.
+# strafe w02_12_02: Der Boden vor der rechten Schale ist weggebrannt: Sackgasse.
+# art w02_12_02: umdeutung
+w02_12_03 | Der Wind trägt jedes Echo ein Feld nach rechts. Die Glut vor dem Schacht triffst du nur, wenn du links neben sie zielst.
+# irrweg w02_12_03: Der Spieler zielt genau über die Glut. Der Wind trägt das Echo ein Feld weiter auf den Boden, und für einen zweiten Wurf steht er zu weit weg: Die Glut brennt durch.
+# gedanke w02_12_03: Geh einen Schritt nach links und ziel über den Schacht, ein Feld neben die Glut: Der Wind setzt das Echo genau auf sie. Über die verkohlte Stelle läufst du in den Schacht. Unten hängt der Ausgang eine Stufe über dem Boden: Leg das zweite Echo darunter und steig hinauf.
+# strafe w02_12_03: Brennt die Glut durch, liegt vor dem Schacht ein Loch über den Dornen: Sackgasse.
+# art w02_12_03: richtung
+w02_12_04 | Der Sand ist deine Falltür, und darunter brennt der Boden, auf dem du landest. Lösch ihn, ohne den Sand zu treffen.
+# irrweg w02_12_04: Der Spieler wirft von oben in die Falltür, um die Glut darunter zu löschen. Das Echo versinkt im Sand und füllt ihn: Die Falltür ist zu.
+# gedanke w02_12_04: Ziel unter den Sand: Das Echo fliegt durch die offene Falltür und fällt auf die Glut. Dann springst du durch den Sand auf den verkohlten Boden. Die beiden Sandstellen unten füllst du mit den anderen Echos und gehst zum Ausgang.
+# strafe w02_12_04: Gefüllter Sand trägt, und Inky kommt nicht mehr hinunter: Sackgasse. Wer springt, ohne zu löschen, landet auf der Glut und verbrennt.
+# art w02_12_04: opfern
+w02_12_05 | Alles brennt, und unter dem Sims wartet der Ausgang. Die Glut neben dir muss durchbrennen, sonst kommst du nie hinunter.
+# irrweg w02_12_05: Der Spieler löscht zuerst die Glut direkt neben sich, weil sie gleich seinen Boden frisst. Damit ist der einzige Weg nach unten zu.
+# gedanke w02_12_05: Lass die Glut neben dir brennen: Sie reißt das Loch, durch das du fällst. Tritt einen Schritt zur Seite und lösch das Feuer, das auf deinen alten Platz springt. Das zweite Echo wirfst du durch das Loch auf den Boden unten, der schon brennt. Dann gehst du über das Verkohlte und lässt dich fallen.
+# strafe w02_12_05: Wer die Glut neben sich löscht, kommt nicht mehr vom Sims: Sackgasse, und das Feuer von rechts holt ihn.
+# art w02_12_05: gefahr_als_werkzeug

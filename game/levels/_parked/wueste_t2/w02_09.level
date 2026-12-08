@@ -1,0 +1,17 @@
+# name: Oase
+# type: normal
+w02_09_01 | Die Platte jenseits der Dornen erreicht kein Wurf: Leg dein Echo oben auf die Falltür und tritt unten auf den Auslöser.
+# irrweg w02_09_01: Der Spieler springt gleich hinunter, weil dort Platte und Tür liegen, und wirft von unten nach der Platte jenseits der Dornen. Sie liegt zu weit, das Echo fällt in die Dornen. Zurück nach oben führt kein Weg.
+# gedanke w02_09_01: Die Falltür über der fernen Platte ist deine verlängerte Hand. Leg das Echo auf sie, solange du noch oben bist. Unten öffnet dein eigener Tritt auf die Platte die Falltür, und das Echo fällt dorthin, wo kein Wurf hinreicht. Das zweite ist die Stufe zur Tür.
+# strafe w02_09_01: Wer zuerst hinunterspringt, kommt nie mehr an die Falltür: Sackgasse. Ein Echo in den Dornen ist verloren; wer von der Platte nach links tritt, stirbt.
+# art w02_09_01: reihenfolge
+w02_09_02 | Vom Boden trägt der Wind dein Echo in die Dornen: Von der Leiter aus trägt er es bis auf die Platte.
+# irrweg w02_09_02: Der Spieler wirft vom Boden aus nach der Platte auf dem Pfeiler. Sie liegt zu hoch, und der Wind trägt das Echo über die Dornen, wo es hineinfällt.
+# gedanke w02_09_02: Der Wind verlängert deinen Arm um ein Feld, aber nur auf gleicher Höhe. Ein Echo ist die fehlende Sprosse; von oben auf der Leiter zielst du ein Feld vor die Platte. Die Sprosse holst du zurück, sie füllt die Pfütze hinter der Tür.
+# strafe w02_09_02: Das Echo in den Dornen ist verloren, für Sprosse und Platte reicht eines nicht: Sackgasse. Wer vom Start nach rechts geht, stirbt in den Dornen; hinter der Tür tötet die offene Pfütze.
+# art w02_09_02: richtung
+w02_09_03 | Der Brocken ist der Sockel: Mit einem Echo davor und einem auf seinem Rücken wird er zur Treppe.
+# irrweg w02_09_03: Der Spieler stößt den Brocken an die hohe Wand und stellt eine Stufe davor: Von ihr kommt er auf den Brocken, aber die Kante ist noch eine Stufe höher. Oder er baut seine Treppe ohne ihn, und zwei Echos reichen nicht für drei Stufen.
+# gedanke w02_09_03: Auf den Brocken selbst gehört das zweite Echo. Stufe davor, Echo auf seinen Rücken, hinauf; von oben holst du das obere zurück für die Pfütze.
+# strafe w02_09_03: Keine Sackgasse, solange beide Echos zurückzuholen sind. Wer oben in die offene Pfütze tritt, stirbt.
+# art w02_09_03: stuetze
