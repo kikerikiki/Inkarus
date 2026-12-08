@@ -1795,3 +1795,238 @@ Papier“) und das Rift-Paar `R`, dessen Erklärkarte die Kennung `riss` trägt
   („lodert“).
 - **Nur waagerecht.** Eine Stufe hält die Glut auf.
 - **Der Wind bewegt die Glut nicht.**
+
+## Lauf T3, Räume
+
+### Teil A
+- **w04_03_01 neu, Karte `nass_schieben` davor.** Der Raum verlangt nur den einen
+  Schub: Stein in den Regen werfen, weitergehen, der nasse Stein rutscht in die Grube
+  und trägt dort. Lehrraum ohne Falle.
+- **Level 11 ohne Regen.** In 11_02 war der Regen Kulisse (230 gegen 231 Zustände mit
+  und ohne). Mehr als eine offene Spalte hätte den Raum umgebaut, der Auftrag lässt die
+  Wahl. 11_02 verliert nur die Kopfzeile `rain 3`, Lösung, par und Länge bleiben.
+- **w04_11_01 neu:** Lösung 9 Züge, kein Zug Luft. Das Dunkel nimmt (5,1) im 3. und
+  (4,1) im 6. Zug, beide hat Inky gerade verlassen.
+- **w04_11_03 neu, geheimer Ausgang mit eigener Grube.** Die erste Fassung erreichte
+  `X` ohne Echo (G6-Fehler). Eine zwei Felder tiefe Grube im Gang zu `X` verlangt jetzt
+  ein Echo, der Weg ist 9 statt 6 Züge lang.
+- **Level 12, Räume 1 bis 4 neu.** Gewicht 1658 (Median von 101, 330, 1658, 3395,
+  9433), schwerer als w04_07 (1071). In 12_04 regnete es in der ersten Fassung ohne
+  Wirkung (gleiche Lösung ohne Regen, 555 gegen 1268 Zustände). Er ist deshalb neu
+  gebaut: Es regnet nur auf den Haken, ein Stein dort ist nass und keine Stufe. Ohne
+  Regen hat der Raum par 1 und Länge 13, mit Regen par 2 und Länge 16.
+- **A5 für w04_13 bleibt stehen.** Das Bonuslevel ist nach dem Auftrag unverändert;
+  schwerer als w04_07 würde es nur mit einem Neubau.
+
+### Teil B
+- **Ersetzt:** w02_06 „Geröll“ (Gewicht 252), w02_07 „Flugsand“ (220), w02_09 „Oase“
+  (332), dazu w02_12 und w02_13. Neu: „Glut“ (Lehre), „Schwelbrand“ (Glut mit Sand),
+  „Funkenflug“ (Glut mit Wind), „Zorn“, „Alte Seite“. Die alten Level liegen
+  vollständig in `game/levels/_parked/wueste_t2/`, ebenso die alten Fassungen von
+  w02_02 und w02_10.
+- **Rissige Wand:** eigener Lehrraum w02_02_02 (nur Brocken und Wand). Der Raum von
+  Builder R rückt auf 02_03, der alte Raum 02_03 ist geparkt. Dazu w02_10_02. G2 kennt
+  jetzt „risswand braucht boulder“: ohne Brocken bricht sie nie.
+- **Lösungszählung:** `count_min_solutions` unterscheidet in Glut- und Rissräumen jetzt
+  auch, welche Glut gelöscht oder ausgebrannt und welche Wand zerschlagen ist. Vorher
+  galten zwei Lösungen, die verschiedene Gluten löschen, als eine. Andere Räume zählen
+  wie bisher.
+- **w02_06_03 hat zwei kürzeste Lösungen (min 2).** Beide bauen dieselbe Brandschneise,
+  eine Zelle versetzt. Der Builder schlug `radius 2` vor; abgelehnt, weil kein anderer
+  Raum eine eigene Wurfweite hat und der Spieler sie nicht sieht. R3 erlaubt bis 3.
+- **Bonus „Alte Seite“:** w01_08_03 zeichengleich mit `look: 1` (check_rooms L1 prüft die
+  Gleichheit), dann zwei Räume, in denen derselbe Gang mit Glut weitergeht. Das Gewicht
+  (212) liegt unter allen normalen Leveln: A5 bleibt als Warnung stehen. Mehr Zustände
+  gäbe es nur über leere Flächen.
+
+## Lauf T3, Teil A: Darstellung Welt 4 nachgebessert (Builder P)
+
+### Neue Streifen 1:1 kopiert, Einträge aus meta.json
+`haken`, `echo_nass_form`, `echo_nass_auflage`, `dunkel_stufe`, `regenschleier` liegen
+bytegleich in `game/textures/objects/`, Bildzahl/fps/loop in `object_strips.json` wie in
+`meta.json`. `echo_nass.png` samt `.import` und Eintrag sind weg; nichts anderes benutzte sie
+(nur noch das alte Bildskript `t2_shot.gd` nennt den Namen als Dateinamen eines Bildes).
+
+### Nasses Echo: eigene Gestalt statt Skin-Bild mit Auflage
+Steht ein Echo nass in einem Regenraum (`phase == "wet"` und `rain > 0`), ist `fig`
+unsichtbar; an seiner Stelle läuft `echo_nass_form` (Schleife), darüber
+`echo_nass_auflage` (nicht eingefärbt). Solange es wächst, trocknet oder zerfließt, gilt das
+alte Bild. **Grund:** Auftrag „ersetzt den Echo-Sprite, solange das Echo nass ist“; Wachsen
+und Trocknen sind eigene Animationen des Skins.
+
+### Die nasse Form wird über `modulate` eingefärbt, nicht mit dem Tinten-Shader
+`EchoSprite.wet_tone()` = Skin-Farbe, Alpha 1. **Grund:** Der Tinten-Shader der Skins
+färbt Dunkles und lässt Weiß weiß; die Form ist weiß gezeichnet, Multiplizieren ergibt
+genau die Skin-Farbe, die Durchsichtigkeit des Bildes bleibt.
+
+### `wet: on` in Welt 5 bleibt, wie es war
+Dort ist `rain` 0, also keine nasse Form, keine Auflage, kein Zähler: das Skin-Bild im
+Zustand „nass“ wie bisher (Bild `nass_welt5_unveraendert_nah`, Prüfung im
+`rain_view_test`). Nur der Pfeil (unten) gilt auch dort.
+
+### Dunkel-Stufen: `stage_for(left) = 4 - left`, sonst nichts
+`DarkLayer.stage_for`: `dark_steps_left` 1 → Bild 3, 2 → Bild 2, 3 → Bild 1, 4 → Bild 0,
+mehr → keine Stufe. Bei `dark: k` kommen so genau die letzten k Bilder vor. Die Stufe liegt
+auf denselben Zellen wie die Ansage (Wachstumsregel aus `_dark_step`), auch auf Zellen mit
+Echo; in der letzten Stufe pulsiert `dunkel_ansage` zusätzlich darüber. Bei „Bewegung
+reduzieren“ ändert sich nichts (die Stufe ist ein Standbild).
+
+### Tod im Regen: Skin-Material wie Inky
+`tod_regen` bekommt `Skins.material()`. Im Streifen ist nur Inky und seine Lache; das färbt
+sauber (Bilder `tod_regen_rot`, `tod_regen_nachtblau`).
+
+### Tod im Dunkel: eigener Shader `dark_death_tint`
+Im Streifen `tod_dunkel` stehen Inky, das Dunkel und die goldene Träne in einem Bild. Der
+Shader färbt wie der Tinten-Shader, lässt aber dunkle bläuliche Pixel (Dunkel) und warme
+(Träne) aus und das letzte Bild ganz. Ergebnis sauber (Bilder `tod_dunkel_rot`,
+`tod_dunkel_nachtblau`, `tod_dunkel_schwarz` unverändert). **Grund:** Das Skin-Material
+hätte das Dunkel mitgefärbt. Die Regie muss nichts nachliefern; schöner wäre aber ein
+Streifen mit Inky und Dunkel auf getrennten Ebenen, dann bräuchte es keine Farbtrennung.
+
+### Pfeil am nassen Echo: die Regel entscheidet
+`RainArt.push_dir` spielt den Schritt auf einer Kopie des Zustands
+(`PuzzleRules.apply_move`) und sucht ein `push`-Ereignis von genau dieser Zelle. Der Pfeil
+(`PushHint`) sitzt an der Seite, zu der das Echo rutscht, blau mit hellem Rand wie die
+Pfeile der Pinselpunkte, wippt leicht (bei „Bewegung reduzieren“ still), ist weg, solange
+eine Aktion läuft. Abgeglichen in `sync_board`, also auch nach Undo und Neustart. Gilt in
+jeder Welt mit nassen Echos.
+
+### Tipp: Felder `tip` und `tip_done` in notes.json
+Die Karte `nass_schieben` (vor `haken`) trägt `tip` („Lauf gegen das nasse Echo. Es rutscht
+weiter.“, acht Wörter) und `tip_done: "push_wet"`. Beim ersten Betreten eines Raums mit
+dieser Karte merkt sich der Spielstand `_tipp_<id>` (über `GameState.mark_note`, zählt nicht
+als Erklärkarte) und der Tipp steht als Zettel oben in der Mitte unter der Kopfzeile
+(`LevelHud.tip_slip`, innerhalb `SafeArea`). Er geht beim Schieben eines nassen Echos
+(`push` mit `kind "w"`) oder beim Verlassen des Raums; Undo holt ihn nicht zurück; ein
+Neustart im selben Raum nimmt ihn nicht weg. Solange eine Erklärkarte liegt, weicht er ihr
+(sie steht an derselben Stelle). **Grund:** `hud.message` schreibt unten und wird von jeder
+Meldung überschrieben; der Tipp muss stehen bleiben. Ohne `tip_done` bleibt ein Tipp bis
+zum Verlassen des Raums. `check_rooms.py` prüft `tip` noch nicht (macht die Regie).
+
+### Kartenbilder aus dem Spiel
+`nass_schieben` (Inky direkt neben dem nassen Echo, Pfeil sichtbar), `haken` (Echo am
+Haken und Haken ganz im Bild) und `wolke` (ganze Wolke, Regen, Inky und Echo) neu
+aufgenommen mit `tools/dev/t3_shot.gd karten`, 480 × 300.
+
+### Alte Spielstände: geschaffte Welt bleibt offen
+`LevelCatalog.world_started(w)` (irgendein Level der Welt geschafft) und
+`world_unlocked(w) = hat Level und (world_started oder keine Welt davor sperrt)`. Innerhalb
+der Welt öffnen die Level wie vorher der Reihe nach. `worlds_test` und `migrate_test`
+prüfen: alter Stand mit Tusche-Fortschritt → Welt 5 offen, Welt 4 offen wie bisher nach
+Welt 3; ohne Abschluss von Welt 3 bleibt Welt 5 trotzdem offen, Welt 4 zu; frischer Stand
+→ Kette 3 → 4 → 5 wie bisher.
+
+### Urteil zu den Bildern
+Das nasse Echo ist jetzt klar zu unterscheiden: Inky ist deckend mit Gesicht und Glanz, das
+trockene Echo hat den hellen Umriss und die Risse, das nasse ist eine blasse, durchscheinende
+Form mit Tropfen und Lache (Bild `nass_echo_nah_vier_skins`, vier Skins). Schwächster Fall:
+schwarzer Skin unter dichtem Schleier, dort wird die nasse Form recht grau, bleibt aber von
+Inky (dunkel, deckend) gut zu trennen. Der neue Regenschleier deckt deutlich mehr als der
+alte (Test misst über 18 % in der Mitte, alt rund 11 %).
+
+## Lauf T3, Teil B: Welt 2 „Wüste“ als Wut (Builder P)
+
+Branch `worktree-agent-aa326989cecd9cc02` (von `redo/rooms`, 730b4db; redo/rooms 0279571
+hineingemergt). Nichts unter
+`game/levels/`, an den Regeln, am Solver, an Audio oder an vorhandenen Story-Texten geändert.
+
+### Glut: eigene Ebene `EmberArt.EmberLayer` statt Wand-/Objektlogik in RoomView
+Neue Datei `game/scripts/puzzle/ember_art.gd` bündelt alles Neue (Glut, Riss, Gefühl,
+Neustart-Brand). RoomView, Animator, MechCell usw. rufen nur einzelne Funktionen.
+**Grund:** Welt 2 bleibt an einer Stelle, die anderen Welten laufen durch dieselben Wege
+wie vorher (`theme_res.wut == false` → früher Ausstieg).
+
+### Zustände der Glut aus dem Spielstand, nicht aus eigenen Zählern
+`EmberLayer.state_of(data, state, cell)` liest nur `PuzzleRules` (`burning_cells`,
+`charred_at`, `burnt_at`, `cracked_open`). Ruhig/lodert = `ember_eats_next(s)`: lodert
+genau in dem Zug, nach dem sie frisst. **Grund:** Undo und Neustart stimmen ohne Buchhaltung.
+Unterscheidung am Telefon: lodert = andere Streifen (`glut_lodert`, große Flammen) **plus**
+ein pulsierender orange Warnbalken auf der Oberkante jeder Zelle, die im nächsten Zug Feuer
+fängt. Orange, nicht Rot: Rot heißt tödlich, und Betreten ist erst tödlich, wenn sie brennt.
+
+### Verkohlte (gelöschte) Zelle = dunkle Wandkachel
+Ausschnitt aus dem letzten Bild von `glut_geloescht` (unteres Dreiviertel), dazu wird die
+Zelle im WallPainter über `set_override` als Wand gezeichnet. Ausgebrannter Boden
+(`verbrannt`) wird als Neuner-Teilung nur zu festen Nachbarn gezogen. `WallPainter._is_wall`
+liest zuerst `override`; ohne Glut-/Riss-Raum ist `override` leer → keine Änderung.
+
+### Ereignisse halten (wie RainArt)
+`EmberArt.prepare()` hält die Zellen eines `ember`-, `quench`- oder `crack`-Ereignisses im
+alten Bild, bis das Ereignis in der Animation dran ist. Ein Refresh bei Undo/Neustart
+räumt alles auf.
+
+### „Dieses Echo geht verloren“
+`EmberArt.throw_outcome()` macht aus „rest“ ein „lost“, wenn das Ziel eine Glut ist oder
+die Probe ein `quench` ergibt. Board-Vorschau und Hinweistext (`level_input.gd`) nutzen das.
+Beim Wurf auf eine Glut übernimmt das Geschoss die Löschung (`ShotFx.quench_at`), das
+`quench`-Ereignis gilt als erledigt; Ton = vorhandener `echo_lost`.
+
+### Rissige Wand
+Heil = Wandkachel mit gezacktem Tintenriss plus Ast. `crack` → Trümmer (`Rubble`, vier
+Kachelstücke plus Krümel, 0,42 s), Staub, Bildruck 5 × jolt. Die Animation wartet bis zu
+0,6 s, bis das Bild des Brockens angekommen ist, damit die Wand nicht vor dem Aufprall bricht.
+
+### Tod `ember`; in Welt 2 zerplatzt Inky immer
+`ember` in `DEATH_OWN`. In Welt 2 (außer `rain`/`dark`, die eigene Bilder haben) läuft bei
+jedem Tod die Darstellung `burst` (Zerplatzen in Skin-Farbe, bei Glut zusätzlich Funken,
+Bildruck 6). In anderen Welten hat `ember` eine eigene, ruhigere Animation.
+
+### Gefühl nur in Welt 2 (Schalter `WorldTheme.wut`, nur `world_2.tres` = true)
+- Wurf 20 % schneller: Ausholen `* 1.2`, Flug `/ 1.2` (`WUT_THROW`). Gemessen mit
+  `--fixed-fps 60`: 16 → 14 Frames Flug (0,265 → 0,221 s). Andere Welten unverändert,
+  `echo_anim_test` grün.
+- Größerer Spritzer (`spritzer_landung` 0,62) und Spritzfleck hinter dem Echo, Tintenfleck
+  unter Inky nach einem Fall. Flecken = Bild 3 von `spritzer_tod` (das letzte Bild ist fast
+  leer), in Skin-Farbe, höchstens 14 je Ebene, weg beim Neustart des Raums.
+- Wackeln nach einem Fall (stärker bei tieferem Fall, 3–7 px).
+- **Auslegung „Presse und Brocken wackeln doppelt so stark“:** Das Zittern der hängenden
+  Presse ×2; dazu ein Bildruck beim Schlag der Presse und beim Aufsetzen/Liegenbleiben
+  eines Brockens (nur Welt 2). Bitte prüfen, ob das gemeint war.
+- **Neustart brennt das Bild vom Rand her weg:** nur der Neustart-Knopf, nicht der Tod
+  (der hat schon das Zerplatzen). Aufnahme des letzten Frames auf CanvasLayer 1 (über dem
+  Feld, unter der Kopfzeile), Shader mit Rauschen (Domain-Warp, drei Oktaven, Hash ohne
+  `sin`, sonst entstehen auf der GPU Treppenkanten), 0,5 s. Darunter steht schon der frische
+  Raum, die Eingabe wartet nicht.
+- „Bewegung reduzieren“: kein Wackeln, keine Flecken, kein Spritzer; der Brand wird zu einem
+  0,15-s-Ausblenden.
+
+### Grafik Welt 2
+Alte Dateien mit `git mv` nach `game/textures/_archive/welt2_alt/` (hat `.gdignore`), neue
+bytegleich an die alten Pfade kopiert (Ebenen, `w2_sandstein_voll`, `map/welt_2.png`).
+`w2_sandstein_linien.png` liegt dabei, wird aber (wie `w4_regen_linien`) nicht benutzt.
+Die neuen Ebenen sind 1290 × 2796 statt 1288 × 2792; die Darstellung skaliert, kein Problem
+gesehen.
+
+### `look: 1`
+Raum mit `look: 1` holt sein Thema über `theme_for_look(1)` (= Thema von w01) und eine
+eigene, schlichte Hintergrund-Ebene (`plain`: ohne Boss-Ebene, ohne Dunkel-Rahmen). Die
+Gefühl-Effekte hängen am Raum-Thema, sind dort also aus. Die Musik bleibt die von Welt 2
+(wird pro Level, nicht pro Raum gewählt). TornSheet nur bei `look <= 0`.
+
+### Karten, Töne, Geschichte
+- Karten `glut`, `glut_loeschen`, `risswand` in `notes.json` direkt nach `waage`, Texte
+  wörtlich von Kiki. Platzhalterbilder (480 × 300) aus dem Spiel aufgenommen
+  (`t3b_shot.gd karten`). Zuordnung zu Räumen hat Kiki im Raumbau gemacht.
+- Stumme Slots `ember`, `crack` in `sound_bank.gd` und `docs/SOUND_SLOTS.md`.
+- `story.json`: neue leere Plätze `scraps["2_wut"]` (sechs leere Texte), `order["2_wut"]`
+  (Fetzen auf Level 1, 3, 5, 7, 9, 12) und Bildfolge `sequences["welt2_wut"]` mit leeren
+  Frames. Die vorhandenen Texte und `welt2` sind unverändert; das Spiel liest die neuen
+  Plätze noch nicht – Kiki schaltet sie um, wenn die Texte da sind.
+
+### Nach dem Merge von redo/rooms (0279571)
+- `check_rooms.py`: 65 Level, 205 Räume, **0 Fehler** (die drei T1-Fehler zu glut,
+  glut_loeschen, risswand sind weg), 23 Warnungen (A5 Bonusgewicht, unverändert).
+- Tipps aus dem Raumbau übernommen, das Tipp-System trägt sie ohne Umbau (`tip`, ohne
+  `tip_done` = bis der Raum verlassen ist): glut „Tinte im Sand löscht nicht. Wirf durch
+  den Sand auf die Glut.“, risswand „Ein Echo bricht sie nicht. Lass einen Brocken auf sie
+  fallen.“
+- Kartenbilder neu aus den Lehrräumen: glut aus w02_06_01 (lodernd, Warnbalken),
+  glut_loeschen aus w02_06_02 (Echo landet auf der Glut), risswand aus w02_02_02 (Inky am
+  Brocken, darunter die rissige Wand).
+- Aufnahmen `echt_*` aus den echten Räumen: w02_06_01, w02_06_02, w02_12_05, w02_02_02,
+  w02_02_03 und w02_10_02 (mit den Lösungen aus `tools/dev/solutions.json` bis zum Bruch
+  gespielt), w02_13_01 (`look: 1`).
+
+### Bekannt, nicht geändert
+Windwellen und Spur (`level_fx.on_step`) prüfen weiter statisch auf `#`; eine verkohlte
+Zelle gilt für sie also nicht als Wand. In den aktuellen Räumen ohne Wirkung.

@@ -115,9 +115,17 @@ func play_action(room_id: String, action: Array) -> void:
 			var dy := int(action[1])
 			rules.apply_climb(scene.data, expected, dy)
 			var cpath: Array = TapPath.find(scene.data, scene.state, expected.player)
-			check(cpath.size() == 1 and cpath[0][0] == "c" and int(cpath[0][1]) == dy,
-				"%s: Kletterschritt %s ist kein eindeutiger Tap" % [room_id, action])
-			await tap(expected.player)
+			if cpath.size() == 1 and cpath[0][0] == "c" and int(cpath[0][1]) == dy:
+				await tap(expected.player)
+			else:
+				# Lauf T3: Kletterschritt über das Leiterende hinaus, nach dem Inky
+				# zurückfällt (ein Zug Warten). Im Spiel: Tipp auf die Zelle darüber.
+				var up := from + Vector2i(0, dy)
+				var way: Dictionary = TapPath.search(scene.data, scene.state, up)
+				var moves: Array = way.get("moves", [])
+				check(moves.size() == 1 and moves[0][0] == "c" and int(moves[0][1]) == dy,
+					"%s: Kletterschritt %s ist kein eindeutiger Tap" % [room_id, action])
+				await tap(up)
 	actions_played += 1
 	# Während der Animation steht der Regelzustand schon fest.
 	check(scene.state.key() == expected.key() or scene._transitioning or scene.level_done,
