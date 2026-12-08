@@ -2,7 +2,7 @@ extends SceneTree
 
 ## Bilder zu Lauf T3, Teil B: Welt 2 „Wüste“ als Wut (nur mit Fenster).
 ##   export APPDATA="C:\dev\Inkarus\build\t1\appdata"   (immer davor)
-##   godot --path game --script res://../tools/dev/t3b_shot.gd [-- doc] [glut|loeschen|riss|tod|neustart|fleck|welt|karte|look|karten]
+##   godot --path game --script res://../tools/dev/t3b_shot.gd [-- doc] [glut|loeschen|riss|tod|neustart|fleck|welt|karte|look|karten|echt]
 ## Ohne Auswahl alle Abschnitte. Räume: tools/dev/fixtures_t3/, gezeigt im
 ## Thema von Welt 2. Ergebnis: build/t3b_shot/<name>.png; mit `doc` nach
 ## docs/screenshots/t3/welt2/<name>.png. Abschnitt `karten` schreibt die
@@ -13,7 +13,8 @@ const OUT := "res://../build/t3b_shot/"
 const DOC := "res://../docs/screenshots/t3/welt2/"
 const FIX3 := "res://../tools/dev/fixtures_t3/"
 const NOTES := "res://textures/notes/"
-const SECTIONS := ["glut", "loeschen", "riss", "tod", "neustart", "fleck", "welt", "karte", "look", "karten"]
+const SECTIONS := ["glut", "loeschen", "riss", "tod", "neustart", "fleck", "welt", "karte", "look", "karten", "echt"]
+const ROOMS := "res://levels/rooms/"
 
 var gs: Node
 var cls: GDScript
@@ -89,6 +90,10 @@ func room_file(path: String, world: int) -> void:
 func fixture(name: String, world := 2) -> void:
 	await room_file(FIX3 + name + ".txt", world)
 
+## Ein echter Raum aus game/levels/rooms/ (Welt 2).
+func real(id: String) -> void:
+	await room_file(ROOMS + id + ".txt", 2)
+
 func settle() -> void:
 	for i in 600:
 		await process_frame
@@ -109,6 +114,36 @@ func play(actions: Array) -> void:
 	for a: Array in actions:
 		act(a)
 		await settle()
+
+## Spielt die Züge; bricht dabei eine rissige Wand, gibt es ein Bild im
+## Moment des Bruchs und eins nach dem Zug.
+func has_rubble() -> bool:
+	if layer() != null and layer().get_node_or_null("Rubble") != null:
+		return true
+	for c in s.effects.get_children():
+		if str(c.name).begins_with("Rubble") and not c.is_queued_for_deletion():
+			return true
+	return false
+
+func play_to_crack(actions: Array, name: String) -> void:
+	var done := false
+	var after := false
+	for a: Array in actions:
+		act(a)
+		for i in 600:
+			await process_frame
+			if not done and has_rubble():
+				await wait(0.08)
+				await snap(name + "_bricht", field())
+				done = true
+			if not s._busy and not s.anim.visuals_busy():
+				break
+		await wait(0.3)
+		if done and not after:
+			await snap(name + "_nach_dem_bruch", field())
+			after = true
+	if not done:
+		print("KEIN BRUCH: ", name)
 
 func v(x: int, y: int) -> Vector2i:
 	return Vector2i(x, y)
@@ -308,21 +343,64 @@ func _run() -> void:
 
 	if all or args.has("karten"):
 		wear("schwarz")
-		# Glut: lodernd, die Warnung an den Nachbarzellen, Inky auf seinem Sims
-		await fixture("glut_block")
-		await play([["t", [2, 2]], ["s", [2, 2]], ["t", [2, 2]]])
-		await wait(0.2)
-		await card("glut", Vector2(4.0, 3.4), 6.0)
-		# Löschen: das Echo trifft die Glut, es zischt
-		await fixture("glut_loeschen")
-		act(["t", [3, 3]])
-		if await until_node("Geloescht_3_4", 1):
-			await card("glut_loeschen", Vector2(2.6, 3.0), 4.6)
-		await settle()
-		# Rissige Wand: Inky am Brocken, dahinter die rissige Wand
-		await fixture("riss_rollen")
+		# Die Karten zeigen die Lehrräume selbst (w02_06_01, w02_06_02, w02_02_02).
+		# Glut: lodernd, mit der Warnung an der Nachbarzelle
+		await real("w02_06_01")
 		await play([["m", 1]])
-		await card("risswand", Vector2(4.5, 2.1), 6.0)
+		await wait(0.2)
+		await card("glut", Vector2(5.6, 4.6), 6.0)
+		# Löschen: das Echo landet auf der Glut, es zischt
+		await real("w02_06_02")
+		act(["t", [3, 2]])
+		if await until_node("Geloescht_3_3", 1):
+			await card("glut_loeschen", Vector2(3.0, 2.9), 5.0)
+		await settle()
+		# Rissige Wand: Inky am Brocken, darunter die rissige Wand
+		await real("w02_02_02")
+		await card("risswand", Vector2(3.6, 2.4), 5.4)
+	if all or args.has("echt"):
+		# Die echten Räume von Welt 2 (redo/rooms 0279571)
+		wear("schwarz")
+		await real("w02_06_01")
+		await snap("echt_w02_06_01_glut_ruhig", field())
+		await play([["m", 1]])
+		await snap("echt_w02_06_01_glut_lodert", field())
+		await play([["m", 1]])
+		await snap("echt_w02_06_01_glut_hat_gefressen", field())
+		await real("w02_06_02")
+		await snap("echt_w02_06_02_vorher", field())
+		act(["t", [3, 2]])
+		if await until_node("Geloescht_3_3", 2):
+			await snap("echt_w02_06_02_loeschen_mitten", field())
+		await settle()
+		await snap("echt_w02_06_02_verkohlt", field())
+		await play([["m", 1], ["m", 1], ["m", 1]])
+		await snap("echt_w02_06_02_ueber_die_verkohlte_zelle", field())
+		await real("w02_12_05")
+		await snap("echt_w02_12_05_zorn", Rect2i(), true)
+		await play([["m", 1]])
+		await snap("echt_w02_12_05_nach_einem_zug", field())
+		await real("w02_02_02")
+		await snap("echt_w02_02_02_vorher", field())
+		act(["m", 1])
+		if await until_node("Rubble"):
+			await wait(0.08)
+			await snap("echt_w02_02_02_bricht", field())
+		await settle()
+		await snap("echt_w02_02_02_nachher", field())
+		# Brocken zerschlägt die Wand im Fall: Lösung aus tools/dev/solutions.json
+		await real("w02_02_03")
+		await snap("echt_w02_02_03_vorher", field())
+		await play_to_crack([["t", [4, 1]], ["m", 1], ["m", 1], ["m", 1], ["m", 1], ["m", 1],
+			["m", 1], ["t", [7, 6]], ["m", -1], ["m", -1]], "echt_w02_02_03")
+		await real("w02_10_02")
+		await snap("echt_w02_10_02_vorher", field())
+		await play_to_crack([["t", [1, 1]], ["m", -1], ["t", [2, 1]], ["m", 1], ["s", [1, 4]],
+			["m", 1], ["s", [2, 3]], ["m", 1], ["m", -1], ["m", 1], ["m", 1], ["m", 1], ["m", 1],
+			["t", [8, 3]], ["m", 1], ["m", 1]], "echt_w02_10_02")
+		await real("w02_13_01")
+		await snap("echt_w02_13_01_alte_seite_look1", Rect2i(), true)
+
 	gs.settings["skin"] = "schwarz"
 	cls.theme_override_world = 0
 	quit(0)
