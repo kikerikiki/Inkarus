@@ -2278,7 +2278,8 @@ def bfs(d: Level, budget, max_states=400_000, collect=True, goal=goal_main):
 
 def count_min_solutions(d: Level, budget, length, dist, cap=4,
                         max_visits=200_000, goal=goal_main):
-    """Zahl der verschiedenen Endlagen (Statuen, Nasses, Gefuelltes) unter allen
+    """Zahl der verschiedenen Endlagen (Statuen, Nasses, Gefuelltes; mit Glut
+    oder rissiger Wand auch Geloeschtes, Ausgebranntes, Zerschlagenes) unter allen
     Loesungen der Laenge `length`, hoechstens `cap`. Die Endlage haengt nur vom
     Zustand ab, nicht vom Weg dorthin: Jeder Zustand wird einmal besucht."""
     start = start_state(d)
@@ -2294,7 +2295,13 @@ def count_min_solutions(d: Level, budget, length, dist, cap=4,
         for _action, nxt in successors(d, state, budget):
             if nxt[11]:
                 if depth + 1 == length and goal(d, nxt):
-                    signatures.add((nxt[1], nxt[2], nxt[3]))
+                    sig = (nxt[1], nxt[2], nxt[3])
+                    if d.has_ember or d.has_crack:
+                        # Lauf T3: welche Glut geloescht oder ausgebrannt und
+                        # welche rissige Wand zerschlagen ist, gehoert zur Endlage.
+                        sig += (frozenset(m for m in nxt[6]
+                                          if m[1] in ("gc", "gb", "cr")),)
+                    signatures.add(sig)
                     if len(signatures) >= cap:
                         return
                 continue
