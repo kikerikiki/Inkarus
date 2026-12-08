@@ -1736,3 +1736,62 @@ im Repository. Erlaubt war streng genommen nur diese Notizdatei: gemeldet.
 ### Nachträge zu Abschnitt 2 (beim Raumbau gefunden)
 - **Abschlussraum: Inky wirft sein letztes Stück nicht.** In `end: dark` ist ein Wurf ohne verfügbare Tinte kein gültiger Zug (sonst überall: gültig und tödlich, R2). **Grund:** E3 verlangt, dass in diesem Raum kein Zustand tot ist. Über den Raumbau ist das nicht lösbar: Mit `ink 0` wäre schon der erste Wurf tödlich. `end_dark_problems` zählt jetzt alle Züge (`all_actions`), nicht nur die im Budget.
 - **Gerissenes Weichpapier: was in der Zelle liegt, ist fest.** `is_solid` gab für eine `u`-Zelle nur zurück, ob sie gerissen ist, und sah Objekte darin nicht. Ein Echo im Loch war kein Dach und kein Boden, ein Block konnte in dieselbe Zelle rutschen. Behoben in beiden Regeldateien, zwei Regelfälle. Fehler aus T1, gefunden von Builder B.
+
+## Lauf T3, Regeln
+
+### A1.3: Der rollende Brocken reißt Weichpapier und rollt unten weiter
+In `_roll_boulder` (beide Regeldateien): Liegt unter der Zelle, auf der der
+Brocken gerade ruht, heiles Weichpapier, reißt es sofort, er fällt hinein und
+rollt auf der neuen Höhe in seiner Richtung weiter. Von zwei Weichpapieren
+nebeneinander reißt deshalb nur das erste. Ein Block reißt es wie bisher erst,
+wo er liegen bleibt. **Grund:** Auftrag A1 Punkt 3 („reißt jedes Weichpapier,
+über das er rollt, und fällt hinein“). Das Weiterrollen folgt der bestehenden
+Regel des Brockens (er rollt Kanten hinab, bis ihn etwas aufhält).
+
+### B1: Rissige Wand `%`
+Was „Riss“ bisher hieß: In `LEGEND.md` gibt es keine rissige Wand. „Riss“
+meint dort zweierlei: den geheimen Ausgang `X` („ein kleiner, ruhiger Riss im
+Papier“) und das Rift-Paar `R`, dessen Erklärkarte die Kennung `riss` trägt
+(„Riss versetzt“). Die neue Karte heißt deshalb `risswand`.
+- **Bewegung ist Bedingung.** Rollend: Der Brocken trifft seitlich auf sie.
+  Ein Brocken direkt vor ihr rollt nicht, der Schub ist kein Zug (wie gegen
+  jede Wand). Fallend: mindestens eine Zelle tief. Wer über sie rollt oder auf
+  ihr ruht, zerschlägt sie nicht.
+- **„Der Brocken bleibt stehen“:** Rollend bleibt er vor der Lücke liegen.
+  Fallend kann er nicht über Luft stehen bleiben: Er sackt in die Lücke.
+  Damit „zwei hintereinander“ in beiden Richtungen dasselbe heißt, gilt: je
+  Stoß und je Sturz zerschlägt ein Brocken höchstens eine (`smashed`, gilt nur
+  innerhalb der Aktion und gehört nicht zum Zustand).
+- Sie brennt nicht, ist kein Wurfziel und sperrt die Sicht.
+
+### B1: Glut `g`
+- **Zustand ohne neues Feld.** Vier Marken in `used`: `gi` (Wand hat Feuer
+  gefangen), `gb` (ausgebrannt, für immer Luft), `gc` (gelöscht, verkohlt und
+  fest), dazu `cr` für die zerschlagene Wand. Der Takt ist der Takt des Raums
+  (`tick`), den es für Presse und Schere schon gibt: Der Schlüssel des
+  Solvers bleibt, wie er ist.
+- **Reihenfolge je Aktion:** Zug, Takt+1, Pipeline mit Schwerkraft, Sieg, dann
+  Löschen, Tod, bei geradem Takt Fressen, Schwerkraft, wieder Löschen und Tod,
+  Sieg. **Grund:** (1) Sieg zuerst, wie beim Regen: Wer die Aktion im Ausgang
+  beendet, hat sie geschafft. (2) Löschen vor Fressen: Ein Echo, das in dem
+  Zug landet, in dem die Glut „lodert“, löscht sie noch. Sonst wäre die
+  Ansage gelogen, denn sie verspricht diesen einen Zug. (3) Tod vor Fressen:
+  Wer auf der Glut steht, stirbt auf ihr und nicht im Loch darunter. (4) Nach
+  dem Fressen noch einmal: Was durch das Loch fällt, landet in derselben
+  Aktion, und was dabei auf einer Glut landet, zählt sofort.
+- **Alle Gluten fressen zugleich**, beim geraden Takt des Raums, auch die neu
+  entzündeten. **Grund:** Eine Uhr im Raum, nicht eine je Zelle. Der Spieler
+  liest einen Zustand („ruhig“ oder „lodert“) für alle.
+- **Bodenzelle ist nur Wand `#`**, über der kein fester Grund liegt. Türen,
+  Platten, Sand, Wasser, rissige Wand brennen nicht. Dinge auf der Zelle
+  (Echo, Block, Brocken) und Inky schützen sie nicht. **Grund:** „Bodenzelle:
+  fest, darüber nicht fest“ wörtlich genommen hieße, dass ein Echo auf der
+  Nachbarzelle das Feuer aufhält, ohne verloren zu gehen. Dann müsste niemand
+  mehr löschen. So ist die Regel eine: Echo und Glut heben sich auf, egal wer
+  zuerst da war.
+- **Echo auf der Nachbarzelle:** Fängt die Zelle unter einem Echo Feuer,
+  löscht das Echo sie sofort und ist verloren. Die Zelle verkohlt.
+- **Inky auf der Nachbarzelle, wenn sie frisst:** Er stirbt. Das ist angesagt
+  („lodert“).
+- **Nur waagerecht.** Eine Stufe hält die Glut auf.
+- **Der Wind bewegt die Glut nicht.**
