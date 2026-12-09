@@ -320,6 +320,16 @@
       "id": "bambus",
       "title": "Bambus",
       "text": "Wach wächst er jede zweite Aktion. Ein Deckel hält ihn klein."
+    },
+    {
+      "id": "altes_echo",
+      "title": "Altes Echo",
+      "text": "Manche Echos bleiben. Du kannst darauf bauen, aber nicht mehr zurückholen."
+    },
+    {
+      "id": "offenes_blatt",
+      "title": "Das offene Blatt",
+      "text": "Hier kann dir nichts geschehen. Jeder Strich führt hinaus."
     }
   ]
 }
