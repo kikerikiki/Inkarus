@@ -220,7 +220,7 @@ E........#
 ! gedanke: Wirf dein Echo auf den Frosch und bleib hier. Es fliegt weiter, als du werfen kannst, hält drüben die Tür auf, und der Weg hinaus liegt hinter dir.
 ! strafe: Aus dem Schacht führt kein Weg zurück: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
 ! art: umdeutung
-@ par 2 ink 2 note frosch_wurf trap m5,2
+@ par 2 ink 2 note frosch_wurf trap m5,2 frog_mood 0
 ##########
 ####*...##
 E..DS....#
@@ -233,7 +233,7 @@ E..DS....#
 ! gedanke: Den Weitwurf erledigt der Block. Wirf dein Echo unter den Faltboden, steig über es auf das Sims und hol es zurück, solange der Faltboden noch offen ist. Dann schieb den Block vom Sims: Er fällt auf den Frosch und fliegt auf die Platte. Auf dem festen Faltboden ist dein Echo die letzte Stufe zum Ausgang.
 ! strafe: Ohne Echo kommst du nicht auf das Sims: Sackgasse. Wer den Block schiebt, bevor er seine Stufe zurückgeholt hat, sperrt sie unter dem Faltboden ein. Wer selbst auf den Frosch tritt, fliegt in die Nische zur Platte und kommt nicht mehr heraus; in den Dornen endet jeder Sturz tödlich.
 ! art: knappheit
-@ par 1 ink 1 trap 4,5
+@ par 1 ink 1 trap 4,5 frog_mood 0
 ##########
 ##......E#
 ##......##
@@ -247,7 +247,7 @@ E..DS....#
 ! gedanke: Was gefüllt ist, steht dem Frosch im Weg. Schick zuerst ein Echo über ihn ins Wasser, erst dann den Block: Er prallt an der gefüllten Zelle ab und fällt davor in die Kerbe, auf die Platte der Tür. Du fliegst hinterher und landest auf ihm. Der Block hält die Tür, dein zweites Echo füllt die zweite Wasserzelle.
 ! strafe: Im Wasser ertrinkst du. Wer den Block zuerst schiebt, versenkt ihn im offenen Wasser. Dann muss ein Echo in der Kerbe die Tür halten, und für die zweite Wasserzelle fehlt dir die Tinte; holst du es zurück, fällt die Tür zu: Sackgasse.
 ! art: gefahr_als_werkzeug
-@ par 2 ink 2 trap m3,3
+@ par 2 ink 2 trap m3,3 frog_mood 0
 ##########
 ##########
 #.S.....DE
@@ -273,7 +273,7 @@ E..DS....#
 ! gedanke: Nur ein Schritt von der Seite setzt das Schiff in Fahrt. Wer von oben darauf fällt, bleibt liegen: Der Frosch in deinem Rücken wirft dich genau unter die Leiter. Vorher gehört das Echo in die Mulde hinter ihm, denn von oben erreichst du die Platte nicht mehr.
 ! strafe: Am Ende des Wassers sitzt du fest: Sackgasse. Ohne Echo auf der Platte ist der Faltboden oben Luft: Du fällst hindurch, harmlos, aber wieder unten. Ein Echo auf dem Schiff hält es nicht an: Wer darauf steigt, fährt mit beiden davon.
 ! art: umdeutung
-@ par 1 ink 1 trap m5,4
+@ par 1 ink 1 trap m5,4 frog_mood 2
 ##########
 E.....####
 ##UU#H####
@@ -329,7 +329,7 @@ E.....####
 ! gedanke: Das Papier muss reißen, bevor du ankommst. Wirf dein Echo auf den Frosch: Es fliegt auf das Papier, reißt es und fällt bis in die Pfütze darunter. Dann fliegst du hinterher, fällst durch das Loch und landest auf der gefüllten Pfütze.
 ! strafe: Auf dem Papier sitzt du fest: Neben dir liegt nur die Pfütze unter der Flugbahn, und das Papier unter deinen Füßen kann dein Echo nicht mehr zerreißen: Sackgasse. Wer in die Pfütze tritt, stirbt.
 ! art: reihenfolge
-@ par 1 ink 1 trap m3,2
+@ par 1 ink 1 trap m3,2 frog_mood 1
 ##########
 #*....####
 #.S.#..###
@@ -383,7 +383,7 @@ E.....####
 ! gedanke: Der Frosch ist windfest, und die geschlossene Tür steht in seiner Bahn. Tritt von ihm herunter und lass dein Echo auf ihn fallen: Es prallt an der Tür ab und fällt in den Schacht auf die Platte. Dann trägt dich der Frosch durch die offene Tür. Bleib in ihr stehen, dann kann sie nicht zufallen, und hol dein Echo zurück: Die Grube vor dem Ausgang braucht beide.
 ! strafe: Ein Echo in den Dornen ist verloren, eines reicht nicht für Platte und Grube: Sackgasse. Wer selbst zuerst fliegt, prallt an der Tür ab und sitzt im Schacht fest. Wer vom Frosch nach rechts geht, fällt in die Dornen.
 ! art: stoeren
-@ par 2 ink 2 wind -1 trap 5,3
+@ par 2 ink 2 wind -1 trap 5,3 frog_mood 1
 ##########
 ###...####
 #.....####
@@ -426,7 +426,7 @@ E.....####
 ! gedanke: Reiß das Papier unter dir mit einem Echo auf und schick das zweite durch den Spalt hinter den Dornen auf den Frosch: Er trägt es auf die andere Seite. Steig auf dein erstes Echo und hol es zurück, dann stehst du unten. Wirf es durch das zweite Papier in die Schere, solange sie offen ist, und hol es sofort zurück: Der Sog dreht den Takt, und du fällst in die offene Schere statt in die zuschnappende. Dann wirft dich der Frosch hinüber.
 ! strafe: Ein zerschnittenes Echo ist verloren: Sackgasse. Wer im falschen Takt in die Schere fällt, stirbt.
 ! art: zeit
-@ par 2 ink 2 trap 2,1
+@ par 2 ink 2 trap 2,1 frog_mood 2
 #########
 #S.^....#
 #pp.##.##
@@ -455,7 +455,7 @@ E.....####
 ! gedanke: Der Frosch wirft dich hinunter in den Gang. Dort legst du ein Echo auf die Platte, damit der Boden unter dem Ausgang hält, und ein zweites als Stufe, über die du zurück nach oben steigst; die holst du wieder. Oben wirfst du sie auf den Frosch, während du selbst in seiner Bahn stehst: Dann hüpft das Echo nur und bleibt liegen, und du steigst darüber zum Ausgang.
 ! strafe: Wer in die Grube steigt, sitzt fest: Sackgasse.
 ! art: stoeren
-@ par 2 ink 3 trap m1,3
+@ par 2 ink 3 trap m1,3 frog_mood 2
 ##########
 #E.#..X###
 #U....####
@@ -577,7 +577,7 @@ E.....####
 ! gedanke: Wirf beide Echos auf den Frosch: Er trägt sie hinüber, sie stapeln sich zur Landung, und das untere drückt die Platte. Verkehrt gefaltet öffnet sie damit den Boden vor dem Ausgang. Flieg hinterher, steig hinauf und hol das obere Echo zurück; der Sog bringt dich im offenen Takt durch die Schere, und du fällst durch den offenen Boden zum Ausgang.
 ! strafe: Mit einem Echo zu wenig fehlt dir drüben die Landung: Sackgasse. Wer im Schnapp-Takt in die Schere geht, stirbt.
 ! art: stuetze
-@ par 2 ink 2 fold inverse trap 3,2
+@ par 2 ink 2 fold inverse trap 3,2 frog_mood 2
 ##########
 ##..#.#^.#
 #..L..L..#

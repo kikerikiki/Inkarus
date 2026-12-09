@@ -3,6 +3,7 @@
 # ink: 2
 # note: frosch_wurf
 # trap: m5,2
+# frog_mood: 0
 ##########
 ####*...##
 E..DS....#
