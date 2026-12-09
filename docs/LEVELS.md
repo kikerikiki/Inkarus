@@ -568,7 +568,7 @@ Tropfen: Raum 3 (kostet 6 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Ein Echo auf dem Pinselpunkt, eine Leiter bis unter die Decke. | 1 | 10 | pinsel_hoch |
-| 2 | Ein Echo für zwei Striche: erst die Leiter hinunter, dann die Stufe drüben. | 1 | 11 | pfuetze, pinsel, pinsel_hoch, saugen |
+| 2 | Das alte Echo auf dem Block kommt nicht zurück: Steig darauf, und wenn der Block weicht, fällt es dir als Stufe hin. | 1 | 12 | altes_echo, block, pfuetze, saugen |
 | 3 | Die Leiter hält dich auf Höhe des Blocks. Danach wird sie zur Stufe im Schacht. | 1 | 9 | block, pinsel_hoch, platte, saugen, tuer |
 
 Tropfen: Raum 3 (kostet 4 Aktionen mehr).
@@ -589,7 +589,7 @@ Tropfen: Raum 2 (kostet 4 Aktionen mehr).
 |---|---|---|---|---|
 | 1 | Frische Tusche trägt nicht: Wirf, warte zwei Aktionen, dann steig. | 1 | 13 | nass, saugen |
 | 2 | Nasse Tusche drückt die Platte noch nicht: Solange sie trocknet, trägt dich die Klappe über dem Wasser. | 2 | 10 | mehrfach, nass, pfuetze, platte, tuer |
-| 3 | Der Strich kommt erst beim Trocknen: zwei Aktionen ohne Brücke. | 2 | 12 | mehrfach, nass, pfuetze, pinsel |
+| 3 | Der Strich kommt erst beim Trocknen: Lass das alte Echo erst fallen, wenn die Brücke liegt. Dann ist es deine Stufe. | 1 | 11 | altes_echo, nass, pinsel, platte, tuer |
 
 Tropfen: Raum 1 (kostet 6 Aktionen mehr).
 
@@ -617,7 +617,7 @@ Tropfen: Raum 2 (kostet 4 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Ein Echo füllt keinen Teich, und vom Ufer reicht kein Wurf bis zum Pinselpunkt: Lauf auf dem Koi mit und wirf von seinem Rücken. | 1 | 11 | koi, pfuetze, pinsel_hoch |
+| 1 | Der Koi bringt das alte Echo an den Pinselpunkt. Dort zieht es keinen Strich mehr, aber es bleibt: Reite hin und steig darauf. | 1 | 16 | altes_echo, koi, pfuetze, pinsel, saugen |
 | 2 | Hol den Pinselpunkt zurück, während dein Echo auf dem Strich liegt und du obendrauf: Ihr fallt zusammen auf den Koi. | 2 | 9 | koi, mehrfach, pfuetze, pinsel, saugen, spikes |
 | 3 | Diesmal fährt nur dein Echo: Der Koi trägt es durch den Tunnel zum Pinselpunkt, und sein Strich ist deine Brücke. | 2 | 9 | koi, mehrfach, pfuetze, pinsel |
 
@@ -667,11 +667,11 @@ Tropfen: Raum 1 (kostet 4 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Am Fuß der Leiter kannst du nicht warten: Wirf das Echo auf den Pinselpunkt, bevor du auf den Koi steigst. Die Überfahrt ist die Zeit, in der es trocknet. | 2 | 15 | koi, mehrfach, nass, pfuetze, pinsel_hoch |
-| 2 | Die Presse ist die Decke für den Bambus: Er wächst bis knapp unter sie und keine Zelle höher. Die zweite Stufe baust du dir, indem du den Block unter deinem Echo wegschiebst. Die Nische hinter dem Spross schluckt den Block, wenn du ihn zu weit schiebst. | 2 | 16 | bambus, block, mehrfach, nass, presse, saugen |
-| 3 | Unter der Lampe trocknet der Pinselpunkt sofort, und seine Brücke ist zugleich ein Deckel über dem Graben: Wirf erst, wenn du oben bist. | 2 | 16 | lampe, mehrfach, nass, pinsel, saugen |
+| 1 | Die Presse ist die Decke für den Bambus: Er wächst bis knapp unter sie und keine Zelle höher. Die zweite Stufe baust du dir, indem du den Block unter deinem Echo wegschiebst. Die Nische hinter dem Spross schluckt den Block, wenn du ihn zu weit schiebst. | 2 | 16 | bambus, block, mehrfach, nass, presse, saugen |
+| 2 | Schirm und Brücke: Dein Echo ist zuerst der Schirm unter der Lampe und am Ende die Brücke vor dem Ausgang. Zwei Echos liegen in der Mulde, und nur das untere darf das Licht sehen. | 3 | 16 | lampe, leiter, mehrfach, nass, pinsel_hoch, platte, saugen, spikes, tuer |
+| 3 | Unten liegt das alte Echo direkt neben dir, aber zurückholen kannst du es nicht: Die Tinte, die dir dort fehlt, holst du von deinem eigenen Echo am Start, quer über die Pfütze. | 2 | 16 | altes_echo, mehrfach, pfuetze, pinsel_hoch, platte, saugen, tuer |
 | 4 | Die Lampe hängt über dem Pinselpunkt hinter dem Teich, nicht über deinem Weg: Nur dort wird eine Stufe trocken, und nur der Koi bringt dich hin. | 3 | 11 | koi, lampe, mehrfach, nass, pfuetze, pinsel |
-| 5 | Das letzte Stück: Dein Echo ist zuerst der Schirm unter der Lampe und am Ende die Brücke vor dem Ausgang. Zwei Echos liegen in der Mulde, und nur das untere darf das Licht sehen. | 3 | 16 | lampe, leiter, mehrfach, nass, pinsel_hoch, platte, saugen, spikes, tuer |
+| 5 | Das offene Blatt: Keine Wand, nur Pinselpunkte und mehr Tinte, als du brauchst. Mal, was du willst, jedes Bild führt hinaus. | 1 | 13 | pinsel, pinsel_hoch |
 
 Tropfen: Raum 4 (kostet 1 Echo mehr).
 
@@ -681,6 +681,6 @@ Tropfen: Raum 4 (kostet 1 Echo mehr).
 |---|---|---|---|---|
 | 1 | Hier ist die Falte umgekehrt: Was auf der Platte liegt, öffnet den Boden. Deine Stufe an der Wand liegt auf der Platte, also geh vorher vom Faltboden herunter. | 1 | 6 | falt_verkehrt, faltboden, platte |
 | 2 | Die Platte öffnet ein Loch im Boden, und durch das Loch wächst der Bambus zu dir herauf. Wecken musst du ihn von oben. | 2 | 12 | bambus, falt_verkehrt, faltboden, mehrfach, platte, saugen |
-| 3 | Auf der Platte klappt der Boden vor dir weg: Füll das Loch mit zwei Echos und geh drüber. Die zweite Platte hält es offen, und aus denselben Echos baust du die Stufe zum Ausgang. | 2 | 15 | falt_verkehrt, faltboden, mehrfach, nass, platte, saugen |
+| 3 | Es regnet wieder. Im Regen wiegt ein Echo nichts, erst ein zweites darüber gibt ihm ein Dach. Und das hält nur drei Züge. | 2 | 7 | falt_verkehrt, faltboden, mehrfach, platte, regen |
 
 Tropfen: Raum 1 (kostet 6 Aktionen mehr).
