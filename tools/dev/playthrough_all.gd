@@ -150,7 +150,12 @@ func run_level(id: String, variant: String) -> void:
 		check(scene.room_index == i, "%s: Kamera steht nicht auf Raum %d" % [id, i + 1])
 		check(scene.world.position.is_equal_approx(scene.camera_pos(i)),
 			"%s: Kamera nicht eingerastet" % room_id)
-		check(scene.state.spent == 0 and scene.state.statues.is_empty(),
+		# Lauf T5: alte Echos (Zeichen `A`) sind vom Start an Statuen im Zustand.
+		var own_statues := 0
+		for cell in scene.state.statues:
+			if not PuzzleRules.is_old_echo(scene.data, scene.state, cell):
+				own_statues += 1
+		check(scene.state.spent == 0 and own_statues == 0,
 			"%s: Raum beginnt nicht frisch" % room_id)
 		var entry: Dictionary = solutions.get(room_id, {})
 		if entry.is_empty():
