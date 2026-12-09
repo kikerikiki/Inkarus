@@ -151,6 +151,7 @@ func _wait(seconds: float) -> void:
 func play(events: Array) -> Dictionary:
 	var my_run := run_id
 	var won: Dictionary = {}
+	PinselArt.finish_reform(scene)
 	action_seq += 1
 	SoundBank.begin_action(action_seq)
 	stop_slip()
@@ -391,6 +392,25 @@ func _climb(to: Vector2i) -> void:
 	if my_run != run_id:
 		return
 	node.position = end
+
+## Lauf T5, 1.1: Kopfschütteln vor einem alten Echo: Inky schaut hin, dann
+## dreimal weg und hin, danach wieder wie vorher. Reine Geste, keine Aktion;
+## nicht bei „Bewegung reduzieren“ (dann bleiben nur Meldung und Ton).
+const SHAKE_STEP := 0.09
+
+func shake_head(toward: int) -> void:
+	if ObjectArt.reduced() or scene.state == null or scene.player_sprite == null:
+		return
+	stop_slip()
+	var before := scene.facing()
+	var dir := toward if toward != 0 else before
+	var tw := tween()
+	tw.tween_callback(scene.set_facing.bind(dir))
+	for i in 3:
+		tw.tween_interval(SHAKE_STEP)
+		tw.tween_callback(scene.set_facing.bind(-dir if i % 2 == 0 else dir))
+	tw.tween_interval(SHAKE_STEP)
+	tw.tween_callback(scene.set_facing.bind(before))
 
 ## Zu hoch: Inky streckt sich an der Wand und gibt auf. Reine Geste, keine
 ## Aktion.
@@ -729,6 +749,16 @@ func _land_squash(cells: int) -> void:
 	var base := absf(scene.player_scale.y)
 	var amount := clampf(0.10 + 0.04 * float(cells), 0.10, 0.26)
 	var tw := tween()
+	if PinselArt.soft_landing(scene):
+		# Welt 5: weich. Nur ein leises, langsames Einsinken, kein Zurückfedern
+		# über die Ruhelage hinaus (kein Wackeln); nicht bei „Bewegung reduzieren“.
+		if ObjectArt.reduced():
+			return
+		tw.tween_property(spr, "scale:y", base * (1.0 - amount * 0.5), 0.09) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tw.tween_property(spr, "scale:y", base, 0.2) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		return
 	tw.tween_property(spr, "scale:y", base * (1.0 - amount), 0.045)
 	tw.tween_property(spr, "scale:y", base, 0.11) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -810,8 +840,9 @@ func _throw(events: Array, index: int, owned: Dictionary) -> void:
 				owned[j] = true
 				break
 	fx.wut = EmberArt.wut(scene)
+	fx.pace = WUT_THROW if fx.wut else PinselArt.throw_pace(scene)   # Welt 5: 15 % langsamer
 	scene.effects.add_child(fx)
-	fx.windup(scene.play_once("throw", 0, _speed * (WUT_THROW if fx.wut else 1.0)))
+	fx.windup(scene.play_once("throw", 0, _speed * fx.pace))
 	scene.fx.watch_shot(fx)
 	await _wait(0.2)
 
@@ -892,6 +923,8 @@ class ShotFx:
 	var quench_at := Vector2i(-1, -1)
 	## Welt 2: härterer Wurf (WUT_THROW), größerer Spritzer, Fleck an der Wand.
 	var wut := false
+	## Tempo des Wurfs (Faktor): Welt 2 schneller (WUT_THROW), Welt 5 langsamer.
+	var pace := 1.0
 	## Flugdauer des ersten Bogens in Sekunden (Tests).
 	var flight_time := 0.0
 	## Seidenpapier (4.1): Nach dem Aufschlag reißt das Papier `tear_cell`, und
@@ -1092,8 +1125,8 @@ class ShotFx:
 			_b = _floor_point(entry)
 		_lift = PuzzleGrid.CELL_SIZE * (0.3 + 0.12 * dist)
 		_dur = 0.16 + 0.035 * dist
-		if wut:
-			_dur /= LevelAnimator.WUT_THROW
+		if pace != 1.0:
+			_dur /= pace
 		flight_time = _dur
 		_begin_flight()
 
@@ -1233,6 +1266,8 @@ func _death(cause: String = "") -> void:
 		look = "spikes"
 	if EmberArt.wut(scene) and look != "rain" and look != "dark":
 		look = "burst"
+	if PinselArt.active(scene) and look != "rain" and look != "dark":
+		look = "tusche"   # Welt 5: Inky zerfließt zu einem Strich
 	match look:
 		"burst":
 			# Welt 2: Inky zerplatzt. Kurz prall, dann fliegt die Tinte weit in
@@ -1317,6 +1352,12 @@ func _death(cause: String = "") -> void:
 				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			tw.parallel().tween_property(node, "position:y", node.position.y + cs * 0.36, 0.22)
 			tw.parallel().tween_property(spr, "modulate:a", 0.0, 0.22)
+		"tusche":
+			# Welt 5: Inky zerfließt zu einem Strich (`tod_tusche`). Das Bild steht
+			# an seiner Stelle, er selbst ist weg; kein Spritzer.
+			spr.modulate.a = 0.0
+			tw.tween_interval(PinselArt.death(scene.current_room(),
+				node.position + sunk - scene.current_room().position, int(sx)) + PinselArt.DEATH_HOLD)
 		"rain":
 			# Im Regen zerflossen (`tod_regen`): Inky sackt zusammen und
 			# läuft aus. Das Bild steht an seiner Stelle, er selbst ist weg.
@@ -1333,7 +1374,7 @@ func _death(cause: String = "") -> void:
 			scene.play_anim("death")
 			tw.tween_property(spr, "modulate", Color(1, 0.3, 0.3, 0.6), 0.25)
 	last_death = cause
-	if look != "rain" and look != "dark":   # zerfließen spritzt nicht
+	if look != "rain" and look != "dark" and look != "tusche":   # zerfließen spritzt nicht
 		scene.fx.death(look, node.position + sunk)
 	await tw.finished
 	if my_run != run_id:

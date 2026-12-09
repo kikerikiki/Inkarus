@@ -99,6 +99,14 @@
       "[Fetzen 3.4]",
       "[Fetzen 3.5]",
       "[Fetzen 3.6]"
+    ],
+    "5_pinsel": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
     ]
   },
   "order": {
@@ -208,6 +216,21 @@
       0
     ],
     "3_verhandeln": [
+      1,
+      0,
+      2,
+      0,
+      3,
+      0,
+      4,
+      0,
+      5,
+      0,
+      0,
+      6,
+      0
+    ],
+    "5_pinsel": [
       1,
       0,
       2,
@@ -332,6 +355,10 @@
           "text": ""
         }
       ]
+    },
+    "finale_pinsel": {
+      "when": "Ende des Spiels, nach dem letzten Raum von Welt 5 (Lauf T5, noch nicht aktiv: das Spiel zeigt stattdessen das fertige Bild, den Abspann und den ersten Strich)",
+      "frames": []
     },
     "welt4": {
       "when": "nach dem Abschlusslevel von Welt 4",

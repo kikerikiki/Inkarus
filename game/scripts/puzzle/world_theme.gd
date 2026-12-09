@@ -50,6 +50,11 @@ extends Resource
 ## als Brand. Reine Darstellung. Ein Raum mit `look: 1` zeichnet mit dem Thema
 ## von Welt 1 und hat das deshalb nicht.
 @export var wut: bool = false
+## Welt 5 „Pinsel“ (Lauf T5, Teil 4): Wandfüllung wird mit der Levelnummer heller,
+## der Wurf ist etwas langsamer, die Landung weich, Tod und Neustart sind
+## `tod_tusche`, der Tropfen ist die Träne. Reine Darstellung. Ein Raum mit
+## `skin: n` zeichnet mit dem Thema von Welt n und hat das nur, wenn dieses es hat.
+@export var pinsel: bool = false
 
 @export_group("Wandstil")
 @export var wall_ink: Color = Color(0.10, 0.09, 0.08)

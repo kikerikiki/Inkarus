@@ -576,6 +576,7 @@ func _place_player() -> void:
 ## Raumdaten, dynamische Nodes weg, fertig. Der Undo-Stapel bleibt, damit
 ## auch ein Reset (oder ein Tod) nur einen Tipp kostet.
 func _reset_room() -> void:
+	PinselArt.finish_reform(self)
 	input.clear()
 	hud.clear_message()
 	anim.cancel()
@@ -588,6 +589,7 @@ func _reset_room() -> void:
 	set_facing(1)
 	sync_board()
 	_update_hud()
+	PinselArt.reform(self)   # Welt 5: Inky formt sich neu (`tod_tusche` rückwärts)
 
 ## Restart-Button: der aktuelle Raum beginnt neu. Nach dem Level-Ende
 ## beginnt das ganze Level neu.
@@ -659,6 +661,7 @@ func undo() -> void:
 	if _undo.is_empty():
 		hud.message("Raumanfang")
 		return
+	PinselArt.finish_reform(self)
 	input.clear()
 	hud.clear_message()
 	anim.cancel()
@@ -704,6 +707,22 @@ func _update_hud() -> void:
 ## Tap auf eine Bildschirmposition (Tests und Dev-Werkzeuge).
 func _on_tap(screen_pos: Vector2) -> void:
 	input.tap(screen_pos)
+
+## Lauf T5, 1.1: Ein Tipp (oder eine Sauggeste) auf ein altes Echo. Inky
+## schüttelt den Kopf, Ton `reject`; kein Zug, kein Takt, kein Undo-Schritt,
+## der Zustand bleibt (PuzzleRules.old_echo_reject). Kein roter Fleck: Rot heißt
+## tödlich. Rückgabe: Es war ein altes Echo.
+func old_echo_no(cell: Vector2i) -> bool:
+	if state == null:
+		return false
+	var events := PuzzleRules.old_echo_reject(data, state, cell)
+	for e: Dictionary in events:
+		if str(e["t"]) == "reject":
+			SoundBank.play("reject")
+			hud.message("Dieses Echo bleibt")
+			if not _busy:
+				anim.shake_head(signi(int(e["at"].x) - state.player.x))
+	return not events.is_empty()
 
 func reject(cell: Vector2i, reason: String = "Hier geht es nicht weiter") -> void:
 	current_room().board.flash_reject(cell)
@@ -828,6 +847,7 @@ func _finish_action(won: Dictionary) -> void:
 ## zum nächsten Raum fahren — ein kurzer Moment, kein Overlay (E3).
 func _room_won(event: Dictionary) -> void:
 	var room := current_room()
+	_save_picture()
 	run_thrifty = run_thrifty and state.peak <= data.par
 	run_drop = run_drop or state.drop
 	if event.get("secret", false):
@@ -856,6 +876,15 @@ func _room_won(event: Dictionary) -> void:
 	anim.relax()
 	input.on_idle()
 
+## Lauf T5, 4.1: Die Striche, die jetzt im Raum liegen, kommen ins Bild (nur
+## Welt 5, Räume `w05_LL_RR`); sie ersetzen die Striche, die dieser Raum vorher
+## im Spielstand hatte, auch wenn es jetzt weniger sind. Der Tropfen: einmal
+## eingesammelt, bleibt er im Bild.
+func _save_picture() -> void:
+	if data == null or not data.id.begins_with("w%02d_" % PictureSheet.WORLD):
+		return
+	GameState.save_picture(data.id, PuzzleRules.strokes(data, state), state.drop)
+
 func _finish_level() -> void:
 	level_done = true
 	_busy = false
@@ -864,14 +893,33 @@ func _finish_level() -> void:
 	var room := current_room()
 	if room.exit_node != null:
 		room.exit_node.pulse()
-	SoundBank.play("level_clear")
+	var ending := is_final_room()
+	if not ending:
+		SoundBank.play("level_clear")
 	var kept := GameState.star_flags(manifest.id)
 	_stars_before = kept
 	var flags := GameState.complete_level(manifest.id, run_thrifty, run_drop)
 	level_finished.emit(flags)
 	_update_hud()
+	if ending:
+		_play_end()   # Lauf T5, 4.3: kein Ende-Bildschirm
+		return
 	hud.show_level_end(level_name(), flags, kept, _has_drop, run_secret,
 		Story.scrap_text(manifest.id), manifest.type == "bonus")
+
+## Das Ende des Spiels (EndScroll): das fertige Bild, der Abspann, das leere
+## Blatt mit dem ersten Strich; danach die Weltkarte. Die Musik läuft weiter.
+var end_scroll: EndScroll
+
+func _play_end() -> void:
+	end_scroll = EndScroll.new()
+	add_child(end_scroll)
+	end_scroll.start(get_viewport_rect().size)
+	end_scroll.finished.connect(_end_done)
+
+func _end_done() -> void:
+	WorldMap.open_overview = true
+	SceneFade.change_scene(WorldMap.SCENE)
 
 func _leave_to_map() -> void:
 	SceneFade.change_scene(WorldMap.SCENE)
@@ -934,6 +982,8 @@ func bound_ink() -> int:
 	var n := 0
 	for group: Dictionary in [state.statues, state.wet]:
 		for cell: Vector2i in group:
+			if PuzzleRules.is_old_echo(data, state, cell):
+				continue   # Lauf T5: ein altes Echo ist keine Tinte und kommt nie zurück
 			if data.at(cell) != "t" and data.at(cell) != "v":   # 'v': Löschblatt bindet
 				n += 1
 	return mini(n, Ink.spent)
@@ -957,7 +1007,7 @@ func blot_ink() -> int:
 	var n := 0
 	for group: Dictionary in [state.statues, state.wet]:
 		for cell: Vector2i in group:
-			if data.at(cell) == "v":
+			if data.at(cell) == "v" and not PuzzleRules.is_old_echo(data, state, cell):
 				n += 1
 	return mini(n, Ink.spent - bound_ink())
 
@@ -1050,6 +1100,8 @@ const BLOCK_DROP := PuzzleGrid.CELL_SIZE * 12.0 / 144.0
 func support_drop(cell: Vector2i) -> float:
 	if state == null:
 		return 0.0
+	if PuzzleRules.is_old_echo(data, state, cell):
+		return PinselArt.OLD_TOP * PuzzleGrid.CELL_SIZE + 2.0 + cargo_drop(cell)
 	if state.statues.has(cell) or state.wet.has(cell):
 		return EchoSprite.head_drop() + cargo_drop(cell)
 	if state.boulders.has(cell):
