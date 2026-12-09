@@ -1,0 +1,10 @@
+# name: Paritaet altes Echo
+# par: 0
+# ink: 2
+# radius: 4
+#..A......
+#S.A..A..E
+##e~~~C~~#
+###P#.####
+###D#.####
+##########

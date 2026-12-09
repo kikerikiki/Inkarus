@@ -8,6 +8,8 @@ Bauplan (Text):
                                         jedes "schluessel wert"-Paar wird zum Raum-Header)
                                        (Lauf T4 B: "frog_mood 1", "frog_uses 3",
                                         "fold_of w01_02_01", "skin 2")
+                                       (Lauf T5: "free true" oder "free" allein fuer
+                                        den letzten Raum, "rain 3 skin 4" im Bonus)
     @ par 2 ink 3
     #########
     #S.....E#
@@ -53,6 +55,10 @@ def flush_level(level, rooms):
                 k += 1
             elif key == "wetlock":
                 out.append("# wet: forever")
+                k += 1
+            elif key == "free" and (k + 1 >= len(tokens) or tokens[k + 1] not in ("true", "false")):
+                # Lauf T5, 1.2: der letzte Raum; "free" allein heisst "free true"
+                out.append("# free: true")
                 k += 1
             elif key == "hint":
                 out.append(f"# hint: {tokens[k + 1]} {tokens[k + 2]}")

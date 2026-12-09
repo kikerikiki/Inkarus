@@ -61,6 +61,7 @@ in `tools/solver/solver.py`. **Bei Regeländerungen beide anpassen und
 | `end` | nein | `dark`: der Abschlussraum von Welt 4 (Lauf T2, 2.5). Kein Ausgang, kein Regen, keine tödliche Zelle. Jede Berührung mit dem Dunkel beendet den Raum als geschafft. Sein letztes Stück wirft Inky hier nicht (der Wurf ist kein Zug): In diesem Raum stirbt niemand. Im Bauplan `end dark` |
 | `look` | nein | `n`: Der Raum sieht aus wie ein Raum von Welt n (Lauf T3: der Rückfall im Bonuslevel von Welt 2). Sein Raster ist das eines Raums von Welt n, unverändert (`check_rooms` L1). Reine Darstellung. Im Bauplan `look 1` |
 | `skin` | nein | `n`: Der Raum trägt die Optik von Welt n (Lauf T4 B: das Bonuslevel von Welt 3 in der Optik von Welt 2). Anders als `look` ohne Grundriss-Pflicht. Nicht zusammen mit `look`, nicht die eigene Welt (`check_rooms` L6). Reine Darstellung: Das Spiel fragt `PuzzleLevelData.appearance()` (skin, sonst look, sonst 0 = eigene Welt). Im Bauplan `skin 2` |
+| `free` | nein | `true`: der letzte Raum des Spiels, das offene Blatt (Lauf T5, 1.2). Er darf viele Lösungen haben. Einzige Regel: Inky wirft dort sein letztes Stück nicht (wie bei `end: dark`), also kann dort nichts töten. Nur im letzten Raum des Abschlusses von Welt 5 (`check_rooms` F6); statt der Eindeutigkeit prüft `check_rooms` F1 bis F5 (siehe „Der letzte Raum“). Im Bauplan `free true` oder `free` allein |
 | `fold_of` | nein | `w01_LL_RR`: Der Raum ist der nachgefaltete Raum dieses Welt-1-Raums (Lauf T4 B, nur Welt 3). Reine Prüfangabe ohne Darstellung und ohne Regel: `check_rooms` L3 prüft den gleichen Grundriss (gleiche Größe; jede Wand `#` bleibt Wand oder wird Faltboden `U`/`W`; keine neue Wand; außer Faltboden, Platte, Tür, Start, Ausgang, Tropfen ändern sich höchstens 4 Zellen; Faltboden auf altem Boden und eine Platte seiner Gruppe sind Pflicht). Im Bauplan `fold_of w01_02_01` |
 | `frog_mood` | nein | `0`, `1` oder `2`: der Frosch ist wach, müde, sehr müde (Lauf T4 B). Reine Darstellung, ändert nichts an der Rechnung. Andere Werte sind ein Parse-Fehler. In Welt 3 hat jeder Raum mit Frosch ihn, und er fällt über die Welt nie (`check_rooms` L4). Das Spiel liest `PuzzleLevelData.frog_mood` (-1 = fehlt). Im Bauplan `frog_mood 1` |
 | `frog_uses` | nein | `n`: Jeder Frosch des Raums wirft n-mal, dann taucht er ab, und seine Zelle ist Wasser (Lauf T4 B, Regel siehe „Der Frosch als Figur“). Nur im Abschlusslevel von Welt 3 (`check_rooms` L5), braucht einen Frosch. Ohne den Kopf wirft der Frosch unbegrenzt. Im Bauplan `frog_uses 3` |
@@ -231,16 +232,92 @@ Aus den anderen Welten nutzt Welt 4: Pfütze, Schiff, Block, Brocken, Platte,
 Tür, Faltboden, Seidenpapier. Nicht in Welt 4: Schere, Presse, Frosch, Bambus,
 Pinselpunkt.
 
+**Regen außerhalb von Welt 4 (Lauf T5, 2.3):** Im Bonuslevel von Welt 5 regnet es
+in einem Raum (`rain: 3`, mit `skin: 4` und `fold: inverse`). Die Regeln sind
+dieselben, nichts daran ist an Welt 4 gebunden; sie gelten auch für die Zellen
+von Welt 5 (ein Pinsel-Echo im Regen ist nass und zieht erst unter einem Dach
+seinen Strich, ein altes Echo bleibt trocken).
+
 ## Zellzeichen — Welt 5: Tuschebild (Lauf A)
 
 | Zeichen | Mechanik | Regel |
 |---|---|---|
-| `e` `w` `n` | Pinselpunkt, Strich nach rechts / links / oben | Leere, begehbare Zelle; immer ein gültiges Wurfziel (auch wenn Ringe `o` im Raum sind). Tinte, die in der Zelle landet (Wurf, Fall, Schieben, Koi), bleibt kleben wie am Kaffeefleck: das Pinsel-Echo (fest, eine Stufe, saugbar, zählt im Budget; nass noch schiebbar). **Sobald es trocken ist, zieht es einen Strich:** ab der Nachbarzelle in seiner Richtung bis vor das erste Hindernis, höchstens sechs Zellen. Hindernis: Raumrand, jede feste Zelle (Wand, geschlossene Tür, fester Faltboden, Bambus, Schiff, Koi, gefülltes Wasser), jedes Objekt, Inky, ein anderer Pinselpunkt, eine Leiter `H`, `x` `^` `z` `L` `E` `X` `*`, jede Zelle eines anderen Strichs. Über Wasser, Sand, Luft, Platten, Risse, offene Türen geht er hinweg. Waagerecht: die Zellen sind fest wie Wand (Brücke, Deckel), drücken aber keine Platte. Senkrecht (`n`): Leiterzellen wie `H`, nicht fest. Der Strich wird einmal festgelegt (Zustand) und wächst nicht nach. Ist das Pinsel-Echo weg (zurückgesaugt, zerstört, weggezogen), verschwindet der Strich sofort, und was darauf stand, fällt. |
+| `e` `w` `n` | Pinselpunkt, Strich nach rechts / links / oben | Leere, begehbare Zelle; immer ein gültiges Wurfziel (auch wenn Ringe `o` im Raum sind). Tinte, die in der Zelle landet (Wurf, Fall, Schieben, Koi), bleibt kleben wie am Kaffeefleck: das Pinsel-Echo (fest, eine Stufe, saugbar, zählt im Budget; nass noch schiebbar). **Sobald es trocken ist, zieht es einen Strich** (ein altes Echo `A` nie, Lauf T5): ab der Nachbarzelle in seiner Richtung bis vor das erste Hindernis, höchstens sechs Zellen. Hindernis: Raumrand, jede feste Zelle (Wand, geschlossene Tür, fester Faltboden, Bambus, Schiff, Koi, gefülltes Wasser), jedes Objekt, Inky, ein anderer Pinselpunkt, eine Leiter `H`, `x` `^` `z` `L` `E` `X` `*`, jede Zelle eines anderen Strichs. Über Wasser, Sand, Luft, Platten, Risse, offene Türen geht er hinweg. Waagerecht: die Zellen sind fest wie Wand (Brücke, Deckel), drücken aber keine Platte. Senkrecht (`n`): Leiterzellen wie `H`, nicht fest. Der Strich wird einmal festgelegt (Zustand) und wächst nicht nach. Ist das Pinsel-Echo weg (zurückgesaugt, zerstört, weggezogen), verschwindet der Strich sofort, und was darauf stand, fällt. |
 | `C` | Koi | Wasserzelle mit Koi (Position und Richtung im Zustand, Start nach rechts). Fester Boden wie das Schiff. Nach jeder Aktion schwimmt er eine Zelle in seiner Richtung, wenn dort offenes Wasser ist; sonst dreht er um und schwimmt, wenn möglich, sofort eine Zelle zurück (geht beides nicht, dreht er nur um). **Fall** (Lauf B, 0.3): Bevor er schwimmt, landet, was in dieser Aktion in seiner Spalte auf ihn fällt, und wird mitgetragen; schwimmt er erst unter einen Fallenden, fängt er ihn auch. **Säule** (0.4): Er trägt alles, was über ihm steht, bis zur ersten Lücke. Ist die Zielzelle eines Stücks nicht frei, wird die Säule ab dort abgestreift: dieses Stück und alle darüber fallen (Inky ins Wasser: tot, ein Echo füllt das Wasser), die darunter fahren mit. Getragene Fracht geht in `x`, `^` verloren. Festgeklebte Tinte trägt er nicht. Mehrere Koi ziehen nach Zeile, dann Spalte
 | `Y` | Bambus | Der Spross ist fest und **schläft** (Lauf B, 0.6), auch wenn Inky beim Start neben ihm steht. Am Ende einer Aktion wacht er auf, wenn Inky in der Zelle direkt links oder rechts neben seinem obersten Stück (Spross oder Spitze, gleiche Höhe) steht oder etwas, das auf ihm stand, ihn in dieser Aktion verlassen hat (Inky, zurückgeholtes oder zerstörtes Echo, Block, Weggetragenes). Einmal wach, immer wach (Zustand); er wächst frühestens in der nächsten Aktion. Wach wächst er bei ungeradem Takt um eine Zelle nach oben, wenn die Zelle über seiner Spitze leer ist (im Raum, nicht fest, kein Objekt, nicht Inky, kein Strich, kein `E` `X` `*` `L`), höchstens `bamboo` Zellen (Default 3). Gewachsenes ist fest und bleibt. Steht etwas auf der Spitze, wächst er nicht. Ab- und wieder aufsteigen hebt Inky (Aufzug, gewollt). Ein bodengleicher Spross hat keine Nachbarzelle: ihn weckt nur, wer ihn verlässt
 
+| `A` | Altes Echo (Lauf T5) | Ein vorgesetztes, trockenes Echo. Die Zelle selbst ist Luft; das alte Echo steht darin wie eine Statue und fällt beim Start, bis es liegt. Es verhält sich wie ein trockenes Echo (siehe unten) mit vier Ausnahmen: Es lässt sich **nicht zurückholen**, es **zählt nicht zur Tinte** (es kostet nichts, und wenn es vergeht, kommt nichts zurück), es wird **nie nass** (weder durch `wet` noch im Regen, es verläuft also nie), und auf einem Pinselpunkt zieht es **keinen Strich** |
+
 Frische Tusche ist `wet: on`, die Papierlaterne die Lampe `l`, das Siegel die
 Presse `z`.
+
+### Das alte Echo `A` (Lauf T5, 1.1)
+
+Ein altes Echo ist lange getrocknet. Seine Zeit ist vorbei: Es bleibt, man kann
+darauf bauen, aber nicht mehr zurückholen.
+
+- **Wie ein trockenes Echo:** fest, eine Stufe, Dach im Regen, trägt, was darauf
+  steht. Hindernis für die Sichtlinie (Wurf, Zurückholen), für den Froschflug und
+  für den Strich (ein Strich endet vor ihm). Kein Wurfziel (die Zelle ist besetzt),
+  auch kein Ring `o` und kein Pinselpunkt, auf dem es liegt. Drückt eine Platte,
+  verklemmt eine Tür, hält den Faltboden unter seiner eigenen Platte, wiegt auf der
+  Waage, belastet Weichpapier, bricht dünnes Papier, hängt am Haken `J`, liegt auf
+  dem Löschblatt.
+- **Bewegt bleibt es alt:** Was ein Echo bewegt, bewegt auch das alte Echo, und es
+  bleibt dabei alt: fallen (der Boden darunter verschwindet: Faltboden, Strich,
+  Tür, verbrannte Glut, Weichpapier), vom Koi oder Schiff getragen, vom Förderband
+  geschoben, vom Magnet gezogen, vom Frosch geworfen. Inky schiebt es nicht (ein
+  trockenes Echo ist nicht schiebbar); er steigt hinauf.
+- **Vergehen wie ein trockenes Echo:** im Radierer `x`, in den Dornen `^`, in der
+  Sperrzone `f`, in der Schere `L` und der Presse `z` (Siegel) bei ungeradem
+  Takt, vom Fresser `k`, vom Magnet zerrissen, vom Dunkel gefressen (es hält das
+  Dunkel einen Schritt auf), auf der Glut (es löscht sie und ist weg). Fällt es in
+  Wasser oder Sand, füllt es die Zelle zu festem Boden wie jedes Echo und ist
+  weg. In allen Fällen ändert sich die Tinte nicht.
+- **Nicht zurückholen:** `can_suck` ist falsch, `apply_suck` tut nichts.
+- **Tipp darauf:** kein Zug, kein Takt, kein Undo-Schritt. Das Spiel fragt
+  `PuzzleRules.old_echo_reject(data, state, zelle)` und bekommt
+  `[{"t": "reject", "at": zelle}]` (Inky schüttelt den Kopf, Ton `reject`) oder `[]`.
+  Abfrage: `PuzzleRules.is_old_echo(data, state, zelle)`.
+- **Nie nass:** In `wet: on` liegt es trocken da (Inky schiebt es nicht, er steigt
+  hinauf), die Laterne ändert nichts. Im Regen bleibt es trocken und fest, ohne
+  Zähler, und verläuft nie. Dach ist es trotzdem.
+- **Pinselpunkt:** Fällt es auf einen Pinselpunkt, klebt es dort wie jede Tinte,
+  zieht aber keinen Strich, nie. Der Punkt ist damit besetzt.
+- **Zustand:** Im Zustand ist es eine Statue (`statues`) mit der Marke
+  `(Zelle, "A")` in `used` (im Spiel `"x,y|A"`); die Marke wandert mit. Als
+  Objektart heißt es `"A"` (`PuzzleRules.obj_at`, Ereignisse `obj_fall`, `frog`,
+  Säulen von Koi und Schiff tragen `kind: "A"`).
+
+**Reihenfolge je Aktion:** wie bei einem trockenen Echo, keine eigene Stufe. Der
+Regen-Abgleich (`_rain_sync`) übergeht alte Echos, der Strich-Abgleich
+(`_strokes_update`) ebenso.
+
+### Der letzte Raum: `free: true` (Lauf T5, 1.2)
+
+Das offene Blatt am Ende des Spiels. Für Solver und Spiel gilt nur eine Regel:
+Inky wirft hier sein letztes Stück nicht (der Wurf ist kein Zug). Sonst wie jeder
+Raum. `check_rooms` prüft statt R3 (höchstens 3 Minimallösungen):
+
+- F1 lösbar, mindestens 5 verschiedene **Strichbilder** beim Sieg. Ein Strichbild
+  ist die Menge der Striche, die im Moment des Siegs liegen, je Strich
+  (Startzelle, Richtung, Länge, Art). Startzelle ist die erste Strichzelle (neben
+  dem Pinselpunkt), Richtung (1,0)/(-1,0)/(0,-1), Art `waagerecht` oder `leiter`.
+  Ein Strich der Länge 0 ist kein Strich. Gezählt über alle Siege bei der Tinte
+  des Raums (`solver.stroke_images`), nicht nur über die kürzesten.
+- F2 keine Lösung ohne Strich (die Suche muss vollständig sein, sonst Befund).
+- F3 keine tödliche Zelle (`~ x ^ z f L V k b C d g`), kein Regen, kein Dunkel,
+  kein erreichbarer tödlicher Zug.
+- F4 kein Tropfen, kein geheimer Ausgang.
+- F5 `ink` größer als `par` (statt `ink` in {par, par+1}).
+- F6 nur im letzten Raum des Abschlusses der letzten Welt.
+
+Er zählt nicht ins Gewicht seines Levels (W6, W6d, A1, A2, `challenge.json`),
+nicht in A3 (Median, schwerster Raum, slack 0), A4 gilt für ihn nicht.
+
+**Striche eines Zustands** (für das Bild aus den Strichen): Solver
+`strokes_of(d, W(state))`, Spiel `PuzzleRules.strokes(data, state)` (Liste von
+`{"start", "dir", "len", "kind", "owner"}`, nach der Startzelle sortiert).
 
 ## Regeln in Kurzform
 
@@ -263,6 +340,6 @@ Presse `z`.
   wächst) → Schwerkraft → **Schere** (ungerader Takt) → Lampe → Sticky-Note →
   **Bambus wacht auf** → Sieg. Nach jedem Schritt werden die Pinselstriche nachgezogen
   (ein Strich ohne trockenes Pinsel-Echo verschwindet, ein trockenes Echo auf
-  einem Pinselpunkt zieht seinen Strich). Faltboden wird wie Türen bei jeder
+  einem Pinselpunkt zieht seinen Strich, ein altes Echo nie). Faltboden wird wie Türen bei jeder
   Abfrage aus dem Plattenstand bestimmt. Schiffsfahrt und Froschsprung laufen
   innerhalb der auslösenden Aktion, vor der Pipeline.

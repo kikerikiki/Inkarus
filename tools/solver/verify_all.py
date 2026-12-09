@@ -45,12 +45,18 @@ def check_room(path: str, tutorial: bool) -> tuple[list[str], dict]:
     problems = []
     if r["par_solver"] != r["par_header"]:
         problems.append(f"par: Header {r['par_header']} != Solver {r['par_solver']}")
-    if r["ink_max"] not in (r["par_solver"], r["par_solver"] + 1):
+    # Lauf T5, 1.2: Der letzte Raum (`free: true`) hat mehr Tinte als noetig und
+    # darf viele Loesungen haben (check_rooms prueft F1 bis F6).
+    free = r.get("free", False)
+    if free:
+        if r["ink_max"] <= r["par_solver"]:
+            problems.append(f"free: ink {r['ink_max']} nicht ueber par {r['par_solver']}")
+    elif r["ink_max"] not in (r["par_solver"], r["par_solver"] + 1):
         problems.append(f"ink {r['ink_max']} (mit Faessern) nicht in {{par, par+1}}")
     # Lauf T2, 2.5: Der Abschlussraum `end: dark` ist von der Eindeutigkeit
     # und von "ohne Echos loesbar" befreit (check_rooms prueft E1 bis E4).
     end_dark = r.get("end_dark", False)
-    if r["min_solutions"] > 3 and not end_dark:
+    if r["min_solutions"] > 3 and not end_dark and not free:
         problems.append(f"{r['min_solutions']}+ Minimalloesungen (> 3)")
     if r["no_echo_solvable"] and not tutorial and not end_dark:
         problems.append("ohne Echos loesbar")

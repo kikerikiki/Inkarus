@@ -108,7 +108,7 @@ MAX_FIRST_MOVE_DEATHS = 2  # pro Welt: erster Zug, der sofort toetet
 MAX_STATES = 400_000
 OUT = os.path.join(HERE, "challenge.json")
 CACHE = os.path.join(HERE, ".challenge_cache.json")
-MEASURE_VERSION = 2  # bei jeder Aenderung an measure() erhoehen
+MEASURE_VERSION = 3  # bei jeder Aenderung an measure() erhoehen
 
 
 def actions_of(d, state):
@@ -172,6 +172,10 @@ def measure(text: str, rid: str) -> dict:
     }
     if d.error:
         return r
+    if d.free:
+        # Lauf T5, 1.2: der letzte Raum (das offene Blatt). Er zaehlt nicht ins
+        # Gewicht (summary, targets, check_rooms) und darf viele Loesungen haben.
+        r["free"] = True
     ink_max = d.ink + sum(row.count("i") for row in d.lines)
     par = length = minsol = None
     for budget in range(0, ink_max + 1):
@@ -196,6 +200,11 @@ def measure(text: str, rid: str) -> dict:
     i = 0
     while i < len(order):
         if len(order) > MAX_STATES:
+            if d.free:
+                # Lauf T5: Das offene Blatt wird nicht gewogen; zu gross ist kein Fehler.
+                r["states"] = None
+                r["measure"] = f"free: Zustandsraum ueber {MAX_STATES}, nicht gemessen"
+                return r
             r["error"] = "Zustandsraum zu gross"
             return r
         state = order[i]
@@ -366,7 +375,8 @@ def measure_all(rooms) -> list:
 def summary(rows: list) -> list:
     out = []
     for w in sorted({r["world"] for r in rows}):
-        rs = [r for r in rows if r["world"] == w and not r.get("error")]
+        rs = [r for r in rows if r["world"] == w and not r.get("error")
+              and not r.get("free")]   # Lauf T5: das offene Blatt zaehlt nicht
         med = lambda k: statistics.median(r[k] for r in rs)  # noqa: E731
         traps = [r for r in rs if r["first_move_trap"] is not None]
         out.append({
@@ -407,6 +417,8 @@ def targets(rows: list) -> list:
     out = []
     by_level: dict = {}
     for r in rows:
+        if r.get("free"):
+            continue  # Lauf T5, 1.2: das offene Blatt zaehlt nicht zu den Zielwerten
         by_level.setdefault(r["id"][:6], []).append(r)
     for lid in sorted(by_level):
         rs = by_level[lid]
@@ -492,6 +504,10 @@ def main() -> int:
         for r in rows:
             if r.get("error"):
                 print(f"{r['id']:<10} FEHLER {r['error']}")
+                continue
+            if r.get("measure"):
+                print(f"{r['id']:<10} {r['size']:>7} {r['par']:>3} {r['ink']:>3} {r['length']:>3} "
+                      f"{r['min_solutions']:>3} {r['measure']}")
                 continue
             trap = r["trap_kind"] or "-"
             print(f"{r['id']:<10} {r['size']:>7} {r['par']:>3} {r['ink']:>3} {r['length']:>3} "

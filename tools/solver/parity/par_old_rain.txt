@@ -1,0 +1,9 @@
+# name: Paritaet altes Echo im Regen
+# par: 0
+# ink: 2
+# rain: 3
+#...A.....
+#...J..A..
+#.........
+#S.....n.E
+##########

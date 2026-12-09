@@ -111,6 +111,12 @@ const LEVELS := [
 	# Lauf T4, B: frog_uses (der Frosch taucht ab), leere Stelle
 	"res://../tools/solver/parity/par_frog_uses.txt",
 	"res://../tools/solver/parity/par_frog_dive.txt",
+	# Lauf T5: altes Echo, das offene Blatt (free), Regen im Bonus von Welt 5
+	"res://../tools/solver/parity/par_old_echo.txt",
+	"res://../tools/solver/parity/par_old_move.txt",
+	"res://../tools/solver/parity/par_old_rain.txt",
+	"res://../tools/solver/parity/par_free.txt",
+	"res://../tools/solver/parity/par_bonus_rain.txt",
 ]
 const STEPS := 80
 ## Räume mit vollständigem Zustandsraum-Vergleich (Spur "<raum>#voll").
@@ -186,6 +192,12 @@ const FULL := [
 	# Lauf T4, B: frog_uses (der Frosch taucht ab), leere Stelle
 	"par_frog_uses",
 	"par_frog_dive",
+	# Lauf T5: altes Echo, das offene Blatt (free), Regen im Bonus von Welt 5
+	"par_old_echo",
+	"par_old_move",
+	"par_old_rain",
+	"par_free",
+	"par_bonus_rain",
 ]
 ## Höchstzahl ausgewerteter Zustände je Raum (Breitensuche, feste Reihenfolge).
 const FULL_CAP := 6000

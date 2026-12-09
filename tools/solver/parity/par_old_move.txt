@@ -1,0 +1,10 @@
+# name: Paritaet altes Echo bewegt
+# par: 0
+# ink: 2
+# fold: inverse
+##########
+#.A....A.#
+#S.P.A.).E
+#####U####
+#####.####
+##########

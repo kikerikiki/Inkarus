@@ -95,6 +95,12 @@ var skin: int = 0
 ## blassen Umriss des Froschs. Die Zelle ist Luft wie '.'; der Fleck liegt auf
 ## der Zelle darunter.
 var empty_spots: Array[Vector2i] = []
+## Lauf T5, 1.1: alte Echos 'A' beim Start (vorgesetzte trockene Echos; die
+## Zelle ist Luft, im Zustand sind sie Statuen mit der Marke "A").
+var start_old: Array[Vector2i] = []
+## Lauf T5, 1.2: Header `free: true`, der letzte Raum (das offene Blatt). Er darf
+## mehrere Lösungen haben; Inky wirft dort sein letztes Stück nicht.
+var free: bool = false
 var error: String = ""
 
 # Grid als Array von Strings (eine Zeile pro Reihe); 'S' ist bereits zu '.'
@@ -141,6 +147,7 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 				"frog_mood": d.frog_mood = int(value)
 				"fold_of": d.fold_of = value
 				"skin": d.skin = int(value)
+				"free": d.free = value == "true" or value == ""
 				"note":
 					for n in value.split(","):
 						if n.strip_edges() != "":
@@ -255,6 +262,9 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 					d.has_crack = true
 				"_":
 					d.empty_spots.append(cell)  # leere Stelle: Deko, die Zelle ist Luft
+					line[c] = "."
+				"A":
+					d.start_old.append(cell)  # altes Echo (Lauf T5): eine Statue, die Zelle ist Luft
 					line[c] = "."
 				".", "#", "x", "P", "Q", "D", "F", "~", "i", "V", "H", \
 				"N", "a", "^", "c", "z", "p", "f", "G", "j", "h", "t", "[", "]", \

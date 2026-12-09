@@ -21,7 +21,8 @@ extends RefCounted
 ## Schiffsfahrten laufen innerhalb der auslösenden Aktion.
 ##
 ## Objektarten: "s" Statue (trocken), "w" nasses Echo, "b" Schiebeblock,
-## "o" Boulder. Nasse Echos sind fest wie Statuen, mit zwei Ausnahmen:
+## "o" Boulder, "A" altes Echo (Lauf T5: eine Statue mit der Marke "A" in
+## `used`, siehe is_old_echo). Nasse Echos sind fest wie Statuen, mit zwei Ausnahmen:
 ## der Player kann nicht auf sie steigen, und seitliches Dagegenlaufen
 ## schiebt sie. Mechanik-Definitionen: game/levels/LEGEND.md.
 
@@ -30,6 +31,8 @@ const DOWN := Vector2i(0, 1)
 ## Höchste Strichlänge eines Pinselpunkts und Abbruch einer Froschkette.
 const STROKE_MAX := 6
 const FROG_JUMPS := 8
+## Lauf T5, 1.1: das alte Echo 'A' (Zellzeichen, Objektart und Marke in `used`).
+const OLD := "A"
 
 # ---------------------------------------------------------------- Grundlagen
 
@@ -46,6 +49,9 @@ static func initial_state(data: PuzzleLevelData) -> PuzzleState:
 		s.ships[cell] = true
 	for cell in data.start_koi:
 		s.koi.append([cell, 1])
+	for cell in data.start_old:
+		s.statues[cell] = true
+		s.used[PuzzleState.used_key(cell, OLD)] = true
 	if data.has_w4:
 		s.rn = true
 		s.rain_inky = data.rain if data.rain > 0 else -1
@@ -105,7 +111,7 @@ static func plate_pressed(data: PuzzleLevelData, s: PuzzleState, group: int) -> 
 ## Objektart in Zelle: "s"/"w"/"b"/"o" oder "".
 static func obj_at(s: PuzzleState, cell: Vector2i) -> String:
 	if s.statues.has(cell):
-		return "s"
+		return OLD if s.used.has(PuzzleState.used_key(cell, OLD)) else "s"
 	if s.wet.has(cell):
 		return "w"
 	if s.blocks.has(cell):
@@ -115,7 +121,9 @@ static func obj_at(s: PuzzleState, cell: Vector2i) -> String:
 	return ""
 
 static func _remove_obj(s: PuzzleState, cell: Vector2i) -> void:
-	s.statues.erase(cell)
+	if s.statues.has(cell):
+		s.statues.erase(cell)
+		s.used.erase(PuzzleState.used_key(cell, OLD))  # ein altes Echo nimmt seine Marke mit
 	s.wet.erase(cell)
 	s.blocks.erase(cell)
 	if s.boulders.has(cell):
@@ -130,9 +138,34 @@ static func lodged(s: PuzzleState, cell: Vector2i) -> bool:
 static func _place_obj(s: PuzzleState, cell: Vector2i, kind: String, wet_timer: int = 0) -> void:
 	match kind:
 		"s": s.statues[cell] = true
+		OLD:
+			s.statues[cell] = true
+			s.used[PuzzleState.used_key(cell, OLD)] = true
 		"w": s.wet[cell] = wet_timer
 		"b": s.blocks[cell] = true
 		"o": s.boulders[cell] = true
+
+## Tinte als Objektart: trocken "s", nass "w", alt "A".
+static func _is_ink(kind: String) -> bool:
+	return kind == "s" or kind == "w" or kind == OLD
+
+## Trockene Tinte: "s" oder alt "A".
+static func _is_dry(kind: String) -> bool:
+	return kind == "s" or kind == OLD
+
+## Lauf T5, 1.1: Steht in der Zelle ein altes Echo? Für die Darstellung (eigenes
+## Bild, Kopfschütteln beim Tipp) und für die Eingabe.
+static func is_old_echo(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> bool:
+	return s.statues.has(cell) and s.used.has(PuzzleState.used_key(cell, OLD))
+
+## Lauf T5, 1.1: Ein Tipp auf ein altes Echo. Kein Zug, der Zustand bleibt
+## unverändert (kein Takt, kein Undo-Schritt): Rückgabe [{"t": "reject", "at":
+## Zelle}] für das Kopfschütteln mit Ton `reject`, sonst [] (dort ist kein altes
+## Echo).
+static func old_echo_reject(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> Array:
+	if s.dead or s.won or not is_old_echo(data, s, cell):
+		return []
+	return [{"t": "reject", "at": cell}]
 
 ## Aktuelle Waagschalen-Zellen (abgeleitet): die schwerere Seite hängt eine
 ## Zelle tiefer. Gewicht = Player/Objekt in der Schalen-Spalte auf Höhe
@@ -655,12 +688,34 @@ static func _strokes_update(data: PuzzleLevelData, s: PuzzleState, events: Array
 	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
 		return _cell_less(a, b))
 	for cell: Vector2i in cells:
-		if is_brush(data.at(cell)) and not s.strokes.has(cell):
+		# Lauf T5: ein altes Echo auf einem Pinselpunkt zieht keinen Strich
+		if is_brush(data.at(cell)) and not s.strokes.has(cell) 				and not s.used.has(PuzzleState.used_key(cell, OLD)):
 			var drawn := stroke_cells(data, s, cell)
 			s.strokes[cell] = drawn
 			events.append({"t": "stroke", "owner": cell, "cells": drawn,
 				"dir": stroke_dir(data, cell), "ladder": data.at(cell) == "n"})
 	return gone
+
+## Lauf T5 (1.2, 4.1): die Striche, die JETZT liegen, für das Bild aus den
+## Strichen und den letzten Raum. Je Strich ein Dictionary:
+##   "start": erste Strichzelle (Nachbar des Pinselpunkts in Strichrichtung)
+##   "dir":   Richtung, Vector2i (1,0) rechts, (-1,0) links, (0,-1) oben
+##   "len":   Länge in Zellen (1 bis STROKE_MAX)
+##   "kind":  "waagerecht" (e, w) oder "leiter" (n)
+##   "owner": der Pinselpunkt, auf dem das Pinsel-Echo steht
+## Ein Strich der Länge 0 (kein Platz) ist kein Strich und fehlt. Sortiert nach
+## der Startzelle (Zeile, dann Spalte). Gespiegelt in solver.strokes_of.
+static func strokes(data: PuzzleLevelData, s: PuzzleState) -> Array:
+	var out: Array = []
+	for owner: Vector2i in s.strokes:
+		var cells: Array = s.strokes[owner]
+		if cells.is_empty():
+			continue
+		out.append({"start": cells[0], "dir": stroke_dir(data, owner), "len": cells.size(),
+			"kind": "leiter" if data.at(owner) == "n" else "waagerecht", "owner": owner})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return _cell_less(a["start"], b["start"]))
+	return out
 
 ## Bambus: Kann der Spross jetzt wachsen? Er muss wach sein (Lauf B, 0.6), die
 ## Zelle über seiner Spitze ganz leer (im Raum, nicht fest, kein Objekt, nicht
@@ -716,7 +771,7 @@ static func own_plate_holds(data: PuzzleLevelData, pos: Vector2i, below: Vector2
 static func drop_object(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 		kind: String, wet_timer: int = 0, throw_probe: bool = false,
 		events: Array = [], fell: int = 0) -> Dictionary:
-	var ink := kind == "s" or kind == "w"
+	var ink := _is_ink(kind)
 	var pos := cell
 	var guard := 0
 	var jumps := 0
@@ -744,7 +799,7 @@ static func drop_object(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 				s.filled[pos] = true
 				return {"status": "fill", "cell": pos}
 			return {"status": "gone", "cell": pos}
-		if ch == "f" and kind == "s":
+		if ch == "f" and _is_dry(kind):
 			return {"status": "gone", "cell": pos}
 		if ink and _is_sticky(ch):
 			break  # Kaffeefleck/Pinselpunkt: Tinte bleibt kleben
@@ -795,7 +850,7 @@ static func drop_object(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 				var ach := data.at(flight[k])
 				if throw_probe and is_exit_char(ach):
 					return {"status": "invalid"}
-				if ach == "^" or ach == "x" or (ach == "f" and kind == "s"):
+				if ach == "^" or ach == "x" or (ach == "f" and _is_dry(kind)):
 					return {"status": "gone", "cell": flight[k]}
 			pos = end
 			continue
@@ -913,7 +968,9 @@ static func _rain_sync(data: PuzzleLevelData, s: PuzzleState, events: Array) -> 
 	var to_wet: Array = []
 	var to_dry: Array = []
 	for c: Vector2i in s.statues:
-		if data.at(c) != "v" and in_rain(data, s, c):
+		# Lauf T5: Ein altes Echo ist schon lange trocken, der Regen macht es
+		# nicht nass (es verläuft also auch nie).
+		if data.at(c) != "v" and not s.used.has(PuzzleState.used_key(c, OLD)) 				and in_rain(data, s, c):
 			to_wet.append(c)
 	for c: Vector2i in s.wet:
 		if data.at(c) == "v" or not in_rain(data, s, c):
@@ -1033,7 +1090,7 @@ static func _dark_step(data: PuzzleLevelData, s: PuzzleState, events: Array) -> 
 	var touched := false
 	for n: Vector2i in order:
 		var kind := obj_at(s, n)
-		if kind == "s" or kind == "w":
+		if _is_ink(kind):
 			_remove_obj(s, n)   # das Echo hält sie einen Schritt auf
 			events.append({"t": "obj_gone", "at": n, "dark": true})
 			continue
@@ -1121,7 +1178,7 @@ static func _eater_step(data: PuzzleLevelData, s: PuzzleState, events: Array) ->
 			var target := pos + Vector2i(dir_try, 0)
 			var below := target + DOWN
 			var obj := obj_at(s, target)
-			if obj == "s" or obj == "w":
+			if _is_ink(obj):
 				_remove_obj(s, target)
 				events.append({"t": "eaten", "at": target})
 				new_eaters.append([target, dir_try])
@@ -1169,7 +1226,7 @@ static func column_on(data: PuzzleLevelData, s: PuzzleState, base: Vector2i) -> 
 			out.append([cur, "player"])
 		else:
 			var kind := obj_at(s, cur)
-			if kind == "" or ((kind == "s" or kind == "w") and _is_sticky(data.at(cur))):
+			if kind == "" or (_is_ink(kind) and _is_sticky(data.at(cur))):
 				return out
 			out.append([cur, kind])
 		cur += UP
@@ -1219,12 +1276,12 @@ static func _carry(data: PuzzleLevelData, s: PuzzleState, pieces: Array, dx: int
 static func _cargo_enter(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 		kind: String, events: Array) -> void:
 	var ch := cell_at(data, s, cell)
-	if ch == "x" or ch == "^" or (ch == "f" and kind == "s"):
+	if ch == "x" or ch == "^" or (ch == "f" and _is_dry(kind)):
 		_remove_obj(s, cell)
 		events.append({"t": "obj_gone", "at": cell})
 	elif (ch == "~" or ch == "a") and not s.filled.has(cell):
 		_remove_obj(s, cell)
-		if kind == "s" or kind == "w":
+		if _is_ink(kind):
 			s.filled[cell] = true
 			events.append({"t": "fill", "from": cell, "at": cell})
 		else:
@@ -1250,7 +1307,7 @@ static func _koi_land(data: PuzzleLevelData, s: PuzzleState, events: Array) -> v
 				if kind == "":
 					if is_solid(data, s, cur):
 						break
-				elif (kind == "s" or kind == "w") and _is_sticky(data.at(cur)):
+				elif _is_ink(kind) and _is_sticky(data.at(cur)):
 					break
 				elif kind == "o" and lodged(s, cur):
 					break
@@ -1346,7 +1403,7 @@ static func _bamboo_top(s: PuzzleState, sprout: Vector2i) -> String:
 	if cell == s.player:
 		return "p"
 	var kind := obj_at(s, cell)
-	return "i" if kind == "s" or kind == "w" else kind
+	return "i" if _is_ink(kind) else kind
 
 ## Zu Beginn einer Aktion: Was steht auf den schlafenden Bambussen?
 static func _bamboo_tops(data: PuzzleLevelData, s: PuzzleState) -> Dictionary:
@@ -1421,7 +1478,7 @@ static func _magnet_step(data: PuzzleLevelData, s: PuzzleState, events: Array) -
 			var cur := magnet + dirv
 			while data.in_bounds(cur):
 				var kind := obj_at(s, cur)
-				if kind == "s" or kind == "w":
+				if _is_ink(kind):
 					if manhattan(cur, magnet) <= 1:
 						_remove_obj(s, cur)
 						events.append({"t": "obj_gone", "at": cur})
@@ -1447,7 +1504,7 @@ static func _press_step(data: PuzzleLevelData, s: PuzzleState, events: Array) ->
 				continue
 			var cell := Vector2i(c, r)
 			var obj := obj_at(s, cell)
-			if obj == "s" or obj == "w":
+			if _is_ink(obj):
 				_remove_obj(s, cell)
 				events.append({"t": "obj_gone", "at": cell})
 			if s.player == cell:
@@ -1466,7 +1523,7 @@ static func _scissor_step(data: PuzzleLevelData, s: PuzzleState, events: Array) 
 		var hit := false
 		for cell in data.scissors:
 			var obj := obj_at(s, cell)
-			if obj == "s" or obj == "w":
+			if _is_ink(obj):
 				_remove_obj(s, cell)
 				events.append({"t": "obj_gone", "at": cell})
 				hit = true
@@ -1522,7 +1579,7 @@ static func settle(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void
 			changed = true
 		var objs: Array = []
 		for cell: Vector2i in s.statues:
-			objs.append([cell, "s"])
+			objs.append([cell, OLD if s.used.has(PuzzleState.used_key(cell, OLD)) else "s"])
 		for cell: Vector2i in s.wet:
 			objs.append([cell, "w"])
 		for cell: Vector2i in s.blocks:
@@ -1551,9 +1608,9 @@ static func settle(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void
 			var kind: String = o[1]
 			if obj_at(s, cell) != kind:
 				continue
-			if (kind == "s" or kind == "w") and data.at(cell) == "J":
+			if _is_ink(kind) and data.at(cell) == "J":
 				continue  # am Haken hängt das Echo
-			if (kind == "s" or kind == "w") and _is_sticky(data.at(cell)):
+			if _is_ink(kind) and _is_sticky(data.at(cell)):
 				continue  # Kaffeefleck/Pinselpunkt: Tinte klebt, Schwerkraft greift nicht
 			var below := cell + DOWN
 			if data.in_bounds(below) and (below == s.player or is_solid(data, s, below)):
@@ -1977,7 +2034,8 @@ static func throw_outcome(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) ->
 		out["dissolve"] = s.spent >= budget_of(data, s)
 		# Lauf T2, 2.5: Im Abschlussraum (end: dark) wirft Inky sein letztes Stück
 		# nicht. Der Raum kennt keinen Tod (E3).
-		if data.end_dark and out["dissolve"]:
+		# Lauf T5, 1.2: im offenen Blatt (`free`) auch nicht: Dort kann nichts töten.
+		if (data.end_dark or data.free) and out["dissolve"]:
 			return {}
 	return out
 
@@ -2119,6 +2177,8 @@ static func can_suck(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> bool
 		return false
 	if not s.statues.has(t) and not s.wet.has(t):
 		return false
+	if s.used.has(PuzzleState.used_key(t, OLD)):
+		return false  # Lauf T5: ein altes Echo lässt sich nicht zurückholen (old_echo_reject)
 	if data.at(t) == "t" or data.at(t) == "v":
 		return false  # Klebestreifen: festgeklebt; Löschblatt: gebunden
 	if manhattan(s.player, t) > data.radius:

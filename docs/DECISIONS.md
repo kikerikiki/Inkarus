@@ -2165,3 +2165,83 @@ Lauf D, 1.2). Neu gefasst nach dem Code: Flug bis vor das erste Hindernis, Hüpf
   kommen jetzt auch von Regelkarten (`rule_notes`), nicht nur von `# note`. Die Karte
   `frosch_muede` hängt ebenso an `frog_uses`.
 
+
+## Lauf T5, Regeln (regel-agent)
+
+### T5.1 Altes Echo: Zeichen und Zustand
+Zeichen `A` (Altes Echo; frei, kein Konflikt mit Bauplan-Syntax). Die Zelle selbst
+ist Luft. Im Zustand ist das alte Echo eine Statue (`statues`) mit der Marke
+`(Zelle, "A")` in `used`, als Objektart `"A"`. So bleibt das Zustandstupel gleich
+lang, und Räume ohne altes Echo haben denselben Schlüssel wie vorher (Welt 1 bis 4
+rechnen unverändert). Die Marke wandert mit, wo immer ein Objekt bewegt wird
+(`_remove_obj` nimmt sie mit, `_place_obj("A")` setzt sie neu). Alte Echos fallen beim
+Start wie alles andere, bis sie liegen.
+
+### T5.2 Altes Echo: was „wie ein trockenes Echo“ heißt
+Überall, wo die Regeln „Tinte“ oder „trockene Tinte“ sagen, zählt das alte Echo mit:
+fest, Stufe, Dach, trägt, Sichtlinie, Strich-Hindernis, Froschflug, Platte, Tür,
+Faltboden unter eigener Platte, Waage, Weichpapier, dünnes Papier, Haken, Kaffeefleck
+und Pinselpunkt (es klebt), Koi- und Schiffsfracht, Förderband, Magnet (zieht und
+zerreißt), Fresser, Presse/Siegel, Schere, Radierer, Dornen, Sperrzone (löst trockene
+Tinte auf), Dunkel (frisst es und wird einen Schritt aufgehalten), Glut (es löscht sie
+und ist weg), Wasser und Sand (es füllt sie wie jedes Echo und ist weg). Begründung:
+Der Auftrag sagt „verhält sich wie ein trockenes Echo“; jede Ausnahme wäre eine neue
+Regel, die der Spieler nicht sieht.
+
+Vier Ausnahmen, alle aus dem Auftrag oder seiner Begründung („schon lange trocken,
+seine Zeit ist vorbei“):
+1. **Nicht zurückholen:** `can_suck` falsch, `apply_suck` tut nichts.
+2. **Keine Tinte:** `spent` ändert sich nie durch ein altes Echo, auch nicht, wenn es
+   vergeht (es gibt nichts zurück, es kostet nichts).
+3. **Nie nass:** In `wet: on` liegt es trocken da (geworfene Echos sind nass, das alte
+   nicht), die Laterne ändert nichts. Im Regen wird es nicht nass, hat keinen Zähler und
+   verläuft nie. Sonst hätte ein altes Echo im Regen beim Verlaufen Tinte „zurückgegeben“,
+   die nie ausgegeben war, oder wäre spurlos verschwunden: beides widerspricht „bleibt“.
+   Dach ist es trotzdem (fest).
+4. **Kein Strich:** Auf einem Pinselpunkt klebt es, zieht aber nie einen Strich (Auftrag).
+   Der Punkt ist damit besetzt (kein Wurf darauf).
+
+Inky schiebt ein altes Echo nie (trockene Echos sind nicht schiebbar). „Geschoben bleibt
+es altes Echo“ gilt deshalb für Förderband und Magnet; Koi, Schiff, Frosch und Fallen
+ebenso.
+
+### T5.3 Altes Echo: der Tipp
+Ein Tipp darauf ist kein Zug: kein Takt, kein Undo-Schritt, der Zustand bleibt gleich.
+Schnittstelle für Darstellung und Eingabe: `PuzzleRules.is_old_echo(data, state, zelle)`
+und `PuzzleRules.old_echo_reject(data, state, zelle)` (gibt `[{"t": "reject", "at": zelle}]`
+oder `[]`, ändert nichts). Die Regelschicht selbst ruft das nicht auf; wann die Eingabe es
+fragt (Tipp, Sauggeste), entscheidet die Darstellung. Hinweis: Heute heißt ein Tipp auf
+eine Statue „hinaufsteigen“. Wird der Tipp auf ein altes Echo zum Kopfschütteln, steigt
+man per Tipp nicht mehr hinauf (nur per Schritt oder Tipp auf die Zelle darüber).
+
+### T5.4 `free: true`
+Kopfzeile `free: true` (`free` allein im Bauplan heißt dasselbe, `free: false` heißt
+nein). Einzige Regel: Inky wirft im offenen Blatt sein letztes Stück nicht (wie im
+Abschlussraum `end: dark`): „Nichts kann töten“ (Auftrag 2.2) gilt damit auch für das
+letzte Stück. `check_rooms` prüft F1 bis F6 (LEGEND, „Der letzte Raum“). Auslegungen:
+- **Strichbild:** Menge der Striche beim Sieg, je Strich (Startzelle, Richtung, Länge,
+  Art). Startzelle ist die erste Strichzelle neben dem Pinselpunkt; ein Strich der Länge 0
+  ist kein Strich. Zwei Striche verschiedener Länge vom selben Punkt sind verschiedene
+  Bilder.
+- **Lösungen:** alle Siege über `E` bei der Tinte des Raums, nicht nur die kürzesten
+  (der Spieler „malt, was er will“). `solver.stroke_images` sucht den ganzen
+  Zustandsraum ab (Vorgabe höchstens 200 000 Zustände, in `check_rooms` 300 000) und
+  meldet einen Abbruch klar; bei Abbruch ist F2 nicht bewiesen und ein Befund.
+- **Tödlich:** keine tödliche Zelle und zusätzlich kein erreichbarer tödlicher Zug (auch
+  kein Sturz aus einem offenen Rand).
+- **ink:** mehr Tinte als nötig heißt `ink > par`; die Regel `ink` in {par, par+1} gilt
+  für diesen Raum nicht (auch nicht in `verify_all`).
+- **Gewicht:** Der Raum fehlt in `challenge.json`-Auswertungen (Zusammenfassung,
+  Zielwerte), im Gewicht des Levels (W6, W6d, A1, A2) und in A3 (Median, schwerster
+  Raum, slack 0). A4 (Lampe im Finale) gilt nicht für ihn. „Tropfen in Raum 4“ und
+  „jede Mechanik der Welt im Finale“ zählen weiter alle fünf Räume. Zu groß zum Messen
+  ist in `check_challenge` für ihn kein Fehler.
+- **F6** verlangt nicht, dass w05_12_05 schon `free` trägt (sonst wäre der Stand vor den
+  Raum-Bauern rot); es verbietet `free` überall sonst.
+
+### T5.5 Regen im Bonus von Welt 5
+Nichts an Regen, Wolke oder Dunkel ist an Welt 4 gebunden, weder im Solver noch im Spiel
+noch in `check_rooms` (D1: Regen hat seine Todes-Animation; L6: `skin 4` ist in Welt 5
+erlaubt; G5: `regen` ist aus Welt 4 bekannt). Keine Lockerung nötig. Geprüft mit einem
+Raum aus `rain: 3`, `skin: 4`, `fold: inverse`, Pinselpunkt, Koi und altem Echo
+(Regelfälle, Paritätsraum `par_bonus_rain`, Szene in `new_rules_test.gd`).

@@ -3487,6 +3487,473 @@ check("leere Stelle: Inky faellt durch sie hindurch wie durch Luft", at(run(spot
 s = run(spot2, [T(5, 2)])
 check("leere Stelle: ein Echo faellt durch sie wie durch Luft", s is not None and (5, 4) in s[STATUES])
 
+# ====================================================================== Lauf T5
+head("Lauf T5, 1.1: altes Echo A")
+OLDS = 6   # Index von `used` im Zustand
+
+
+def old(s, cell):
+    return s is not None and cell in s[STATUES] and (cell, "A") in s[OLDS]
+
+
+def marks(s):
+    return sorted(c for (c, tag) in s[OLDS] if tag == "A")
+
+
+step = lvl("""
+#########
+#.......#
+#S..A..E#
+#########
+""")
+s = solver.start_state(step)
+check("parst: 'A' ist ein altes Echo, die Zelle ist Luft", step.start_old == frozenset({(4, 2)})
+      and step.at((4, 2)) == "." and old(s, (4, 2)) and s[SPENT] == 0)
+check("Stufe: Inky steigt auf das alte Echo", at(run(step, [R, R, R]), (4, 1)))
+s = run(step, [R, R, R, R, R, R])
+check("traegt und laesst gehen: Sieg ohne Tinte, spent bleibt 0", won(s) and s[SPENT] == 0)
+s = run(step, [R, R])
+check("nicht zurueckholbar: can_suck nein, apply_suck ungueltig, kein Saug-Zug",
+      not solver.can_suck(step, s, (4, 2)) and solver.apply_suck(step, s, (4, 2)) is None
+      and all(a[0] != "s" for a, _n in solver.all_actions(step, s)))
+check("is_old_echo", solver.is_old_echo(solver.W(s), (4, 2))
+      and not solver.is_old_echo(solver.W(s), (3, 2)))
+check("fest (is_solid) wie ein trockenes Echo", solid(step, s, (4, 2)))
+check("Wurf auf das alte Echo ist ungueltig (besetzt)", solver.apply_throw(step, s, (4, 2)) is None)
+budget = lvl("""
+#########
+#.......#
+#S..A..E#
+#########
+""", ink=1)
+s = run(budget, [T(2, 2)])
+check("zaehlt nicht zur Tinte: mit ink 1 geht ein Wurf, spent 1", alive(s) and s[SPENT] == 1)
+check("... der zweite Wurf ist das letzte Stueck (Inky loest sich auf)", dead(run(budget, [T(2, 2), T(3, 1)])))
+sight = lvl("""
+#########
+#.......#
+#S.A...E#
+#########
+""", extra="# radius: 5\n")
+sight_free = lvl("""
+#########
+#.......#
+#S.....E#
+#########
+""", extra="# radius: 5\n")
+check("Hindernis fuer die Sichtlinie: hinter dem alten Echo kein Wurf",
+      solver.apply_throw(sight, solver.start_state(sight), (5, 2)) is None
+      and solver.apply_throw(sight_free, solver.start_state(sight_free), (5, 2)) is not None)
+ow = lvl("""
+#########
+#.......#
+#S..A..E#
+#########
+""", extra="# wet: on\n")
+s = run(ow, [R, R, R])
+check("frische Tusche (wet on): das alte Echo ist trocken, Inky steigt hinauf statt zu schieben",
+      at(s, (4, 1)) and old(s, (4, 2)) and not s[WET])
+s = run(ow, [T(2, 1)])
+check("frische Tusche: ein geworfenes Echo ist nass, das alte bleibt trocken",
+      s is not None and (2, 2) in dict(s[WET]) and old(s, (4, 2)))
+# Strich
+brush = lvl("""
+#########
+#.......#
+#S.....E#
+##e..A..#
+#########
+""")
+s = run(brush, [T(2, 3)])
+check("Hindernis fuer den Strich: der Strich endet vor dem alten Echo",
+      s is not None and strokes(s).get((2, 3)) == ((3, 3), (4, 3)))
+onb = lvl("""
+#########
+#.A.....#
+#S.....E#
+##e~~~###
+#########
+""")
+s = solver.start_state(onb)
+check("altes Echo faellt auf den Pinselpunkt und klebt dort", old(s, (2, 3)))
+check("ein altes Echo auf einem Pinselpunkt zieht keinen Strich", s[STROKES] == frozenset())
+s2 = run(onb, [T(3, 1)])
+check("... auch nicht, wenn danach Striche nachgezogen werden (Wurf ins Wasser)",
+      s2 is not None and s2[STROKES] == frozenset() and (3, 3) in s2[FILLED])
+check("... und der Weg ueber das Wasser bleibt zu: Inky faellt hinein", dead(run(onb, [R, R])))
+check("Pinselpunkt mit altem Echo ist besetzt: kein Wurf darauf", solver.apply_throw(onb, s, (2, 3)) is None)
+check("strokes_of: kein Strich", solver.strokes_of(onb, solver.W(s)) == [])
+# Bewegung: das alte Echo bleibt alt
+fold_old = lvl("""
+#########
+#.......#
+#S.P.A.E#
+#####U###
+#####.###
+#########
+""", extra="# fold: inverse\n")
+s = solver.start_state(fold_old)
+check("faellt (Faltboden klappt weg): vorher auf dem Boden", old(s, (5, 2)))
+s = run(fold_old, [R, R])
+check("... danach unten, und immer noch alt (Marke wandert mit)", old(s, (5, 4)) and marks(s) == [(5, 4)])
+koi = lvl("""
+##########
+#.......E#
+#S.A.....#
+###C~~~###
+##########
+""")
+s = run(koi, [R])
+check("vom Koi mitgenommen bleibt es alt", old(s, (4, 2)) and marks(s) == [(4, 2)]
+      and not solver.can_suck(koi, s, (4, 2)))
+belt = lvl("""
+#########
+#..A....#
+#S.A...E#
+###]#####
+#########
+""")
+s = run(belt, [R])
+check("vom Foerderband geschoben bleibt es alt (das obere zweier alter Echos)",
+      old(s, (4, 2)) and old(s, (3, 3)) and marks(s) == [(3, 3), (4, 2)])
+frog = lvl("""
+##########
+#.A.....E#
+#.......S#
+##)#######
+##########
+""")
+s = solver.start_state(frog)
+check("vom Frosch geworfen bleibt es alt", old(s, (5, 2)) and marks(s) == [(5, 2)])
+mag = lvl("""
+#########
+#.......#
+#S.A..mE#
+#########
+""")
+s = run(mag, [R])
+check("vom Magnet gezogen bleibt es alt", s is not None and old(s, (4, 2)) and marks(s) == [(4, 2)])
+# Faellen, Wasser, Sand
+pud = lvl("""
+#########
+#...A...#
+#S.....E#
+####~####
+#########
+""")
+s = solver.start_state(pud)
+check("Pfuetze: ein hineinfallendes altes Echo fuellt sie (fester Boden)",
+      (4, 3) in s[FILLED] and not s[STATUES] and marks(s) == [])
+check("... Inky geht darueber und gewinnt ohne Tinte", won(run(pud, [R, R, R, R, R, R])))
+sand = lvl("""
+#########
+#...A...#
+#S.....E#
+####a####
+#########
+""")
+s = solver.start_state(sand)
+check("Sand: ein altes Echo versinkt und macht die Zelle fest", (4, 3) in s[FILLED] and not s[STATUES])
+ers = lvl("""
+#########
+#...A...#
+#S.....E#
+####x####
+#########
+""")
+s = solver.start_state(ers)
+check("Radierer x: das alte Echo ist verloren, keine Marke bleibt", not s[STATUES] and marks(s) == [] and s[SPENT] == 0)
+spk = lvl("""
+#########
+#...A...#
+#S.....E#
+####^####
+#########
+""")
+check("Dornen ^: das alte Echo ist verloren", not solver.start_state(spk)[STATUES])
+seal = lvl("""
+#########
+#...A...#
+#S..z..E#
+#########
+""")
+s = solver.start_state(seal)
+check("Siegel z: bei geradem Takt liegt das alte Echo in der offenen Presse", old(s, (4, 2)))
+s = run(seal, [R])
+check("... bei ungeradem Takt zerstoert die Presse es (spent bleibt 0)", s is not None and not s[STATUES]
+      and marks(s) == [] and s[SPENT] == 0)
+sci = lvl("""
+#########
+#...A...#
+#S..L..E#
+#########
+""")
+s = run(sci, [R])
+check("Schere L: schnappt bei ungeradem Takt und zerstoert das alte Echo", s is not None and not s[STATUES])
+emb = lvl("""
+#########
+#.......#
+#S..A..E#
+####g####
+#########
+""")
+s = run(emb, [R])
+check("Glut: ein altes Echo loescht sie und ist verloren (spent bleibt 0)",
+      s is not None and not s[STATUES] and ((4, 3), "gc") in s[OLDS] and s[SPENT] == 0)
+plate = lvl("""
+##########
+#...A....#
+#S..P.D.E#
+##########
+""")
+s = solver.start_state(plate)
+check("Platte: ein altes Echo darauf drueckt sie, die Tuer ist offen",
+      old(s, (4, 2)) and solver.door_open(plate, solver.W(s), (6, 2)))
+check("... Inky steigt darueber und geht durch die Tuer", won(run(plate, [R, R, R, R, R, R, R])))
+hook = lvl("""
+#...A...#
+#...J...#
+#.......#
+#S.....E#
+#########
+""", extra="# rain: 3\n")
+s = solver.start_state(hook)
+check("Haken J: das alte Echo bleibt haengen", old(s, (4, 1)))
+w0 = solver.W(s)
+check("Dach im Regen: unter dem alten Echo regnet es nicht",
+      not solver.in_rain(hook, w0, (4, 3)) and solver.in_rain(hook, w0, (3, 3)))
+s = run(hook, [R, R, R])
+check("Inky unter dem alten Echo: sein Regenzaehler steht wieder voll", at(s, (4, 3)) and s[18][0] == 3)
+s = run(hook, [R, R])
+check("... ohne Dach zaehlt er herunter", at(s, (3, 3)) and s[18][0] == 1)
+rain = lvl("""
+###.....#
+#.......#
+#S...A.E#
+#########
+""", extra="# rain: 3\n")
+s = run(rain, [R, L, R, L, R, L, R])
+check("Regen: das alte Echo wird nicht nass und verlaeuft nie (Inky unter dem Dach)",
+      alive(s) and old(s, (5, 2)) and not s[WET] and s[SPENT] == 0
+      and solver.in_rain(rain, solver.W(s), (5, 2)))
+s = run(rain, [T(4, 2), R, L, R])
+check("... ein geworfenes Echo daneben verlaeuft nach drei Zuegen", alive(s) and old(s, (5, 2))
+      and not s[WET] and (4, 2) not in s[STATUES] and s[SPENT] == 0)
+dark = lvl("""
+#########
+#.......#
+#S..Ad.E#
+#########
+""", extra="# dark: 1\n")
+s = run(dark, [R])
+check("Dunkel: frisst das alte Echo und nimmt die Zelle in diesem Schritt nicht",
+      s is not None and not s[STATUES] and (4, 2) not in s[18][2] and s[SPENT] == 0)
+ring = lvl("""
+#########
+#....A..#
+#S.o.o.E#
+#########
+""")
+s = solver.start_state(ring)
+check("Ring o: ein altes Echo im Ring belegt ihn, Wurf nur noch auf den freien Ring",
+      old(s, (5, 2)) and solver.apply_throw(ring, s, (5, 2)) is None
+      and solver.apply_throw(ring, s, (3, 2)) is not None
+      and solver.apply_throw(ring, s, (2, 2)) is None)
+lamp = lvl("""
+#########
+#...l...#
+#.......#
+#S..A..E#
+#########
+""", extra="# wet: on\n")
+s = run(lamp, [R])
+check("Laterne: aendert am alten Echo nichts", old(s, (4, 3)) and not s[WET])
+blot = lvl("""
+#########
+#.......#
+#S..A..E#
+#########
+""")
+check("Zustand: alte Echos stehen in statues und als Marke (Zelle, 'A') in used",
+      solver.start_state(blot)[STATUES] == frozenset({(4, 2)})
+      and solver.start_state(blot)[OLDS] == frozenset({((4, 2), "A")}))
+nob = lvl("""
+#########
+#.......#
+#S.....E#
+#########
+""")
+check("ohne altes Echo: Zustand wie vorher (keine Marke)", solver.start_state(nob)[OLDS] == frozenset())
+
+head("Lauf T5, 1.2: free und Strichbilder")
+fr = solver.parse("# par: 1\n# ink: 2\n# free: true\n######\n#S..E#\n######\n", "t")
+check("free: true wird gelesen", fr.free and not fr.error)
+check("free fehlt: False", not solver.parse("# par: 1\n# ink: 2\n######\n#S..E#\n######\n", "t").free)
+check("free: false: False", not solver.parse("# par: 1\n# ink: 2\n# free: false\n######\n#S..E#\n######\n", "t").free)
+last = lvl("""
+#########
+#.......#
+#S.....E#
+#########
+""", ink=1, extra="# free: true\n")
+plain = lvl("""
+#########
+#.......#
+#S.....E#
+#########
+""", ink=1)
+check("free: das letzte Stueck wirft Inky nicht (nichts kann toeten)",
+      run(last, [T(2, 2), T(2, 1)]) is None and dead(run(plain, [T(2, 2), T(2, 1)])))
+sb = lvl("""
+##########
+#.......E#
+#S.......#
+##e~~~~~##
+##.......#
+###n#....#
+#........#
+##########
+""")
+s = run(sb, [T(2, 3)])
+imgs = solver.strokes_of(sb, solver.W(s))
+check("strokes_of: waagerechter Strich als (Startzelle, Richtung, Laenge, Art)",
+      imgs == [((3, 3), (1, 0), 5, "waagerecht")])
+check("stroke_image ist die Menge davon", solver.stroke_image(sb, s) == frozenset(imgs))
+lad = lvl("""
+#######
+#....E#
+#.....#
+#.....#
+#S.n..#
+#######
+""")
+s = run(lad, [T(3, 4)])
+check("strokes_of: Leiter nach oben, Art 'leiter', Richtung (0, -1)",
+      solver.strokes_of(lad, solver.W(s)) == [((3, 3), (0, -1), 3, "leiter")])
+zero = lvl("""
+#########
+#.......#
+#S.....E#
+##e#....#
+#########
+""")
+s = run(zero, [T(2, 3)])
+check("ein Strich der Laenge 0 ist kein Strich", s is not None and strokes(s).get((2, 3)) == ()
+      and solver.strokes_of(zero, solver.W(s)) == [])
+OPEN = """
+##########
+#........#
+#S.......#
+##e......#
+####.....#
+#e.......#
+##.......#
+#e......E#
+##########
+"""
+op = lvl(OPEN, ink=3, extra="# free: true\n")
+res = solver.stroke_images(op, deadly=True)
+check("stroke_images: vollstaendig, mehrere Bilder, Meldung", res["complete"] and len(res["images"]) >= 2
+      and "Strichbilder" in res["message"])
+ok_paths = all(won(run(op, p)) and solver.stroke_image(op, run(op, p)) == img
+               for img, p in res["images"].items())
+check("stroke_images: jede Zugfolge fuehrt zu ihrem Bild", ok_paths)
+small = solver.stroke_images(op, max_states=50)
+check("stroke_images: Abbruch mit klarer Meldung", not small["complete"] and "ABBRUCH" in small["message"])
+
+import check_rooms  # noqa: E402  (Lauf T5: F1 bis F4)
+LADDERS = """# par: 1
+# ink: INK
+# free: true
+##########
+#...E....#
+#........#
+#........#
+#........#
+#S.n.n.n.#
+##########
+"""
+good = LADDERS.replace("INK", "2")
+check("check_rooms F: das offene Blatt mit drei Leitern (ink 2) hat 5 Strichbilder und keinen Befund",
+      check_rooms.free_room_problems(good, "t") == [])
+few = LADDERS.replace("INK", "1")
+check("F1: mit ink 1 nur 2 Strichbilder",
+      any(m.startswith("F1 nur 2") for m in check_rooms.free_room_problems(few, "t")))
+nostroke = "# par: 0\n# ink: 3\n# free: true\n" + OPEN.strip() + "\n"
+check("F2: eine Loesung ohne Strich (Echo-Stufen) wird gefunden",
+      any(m.startswith("F2 Loesung ohne Strich") for m in check_rooms.free_room_problems(nostroke, "t")))
+deadly = good.replace("#........#\n#S.n", "#........#\n#Sxn", 1)
+check("F3: eine toedliche Zelle im Raum",
+      any(m.startswith("F3 toedliche Zellen") for m in check_rooms.free_room_problems(deadly, "t")))
+drop = good.replace("#...E....#", "#...E...*#")
+check("F4: ein Tropfen im letzten Raum", any(m.startswith("F4") for m in check_rooms.free_room_problems(drop, "t")))
+check("F2: Abbruch der Suche ist ein Befund mit Meldung",
+      any("ABBRUCH" in m for m in check_rooms.free_room_problems(good, "t", max_states=100)))
+fall = good.replace("##########\n#...E", "##########\n#...E", 1).replace("#S.n.n.n.#\n##########",
+                                                                          "#S.n.n.n.#\n####.#####")
+check("F3: ein Sturz aus dem Raum ist ein toedlicher Zug",
+      any(m.startswith("F3") and "toedliche Zuege" in m for m in check_rooms.free_room_problems(fall, "t")))
+
+head("Lauf T5, 2.3: Regen im Bonus von Welt 5")
+BONUS = """
+#.........
+#.........
+#S.P......
+###U~~~~E#
+###x#e####
+##########
+"""
+rb = lvl(BONUS, ink=2, extra="# rain: 3\n# skin: 4\n# fold: inverse\n")
+rb0 = lvl(BONUS, ink=2, extra="# rain: 3\n# fold: inverse\n")
+check("rain 3 + skin 4 + fold inverse + Pinselpunkt parst", rb.rain == 3 and rb.skin == 4
+      and rb.fold_inverse and rb.has_brush)
+check("skin ist reine Darstellung: gleicher Zustandsraum wie ohne", sol(rb) == sol(rb0))
+check("Regen wie in Welt 4: Inky zerfliesst nach drei Zuegen im Regen",
+      alive(run(rb, [R, L])) and dead(run(rb, [R, L, R])))
+s = run(rb, [T(2, 1)])
+check("ein Echo im Regen ist nass mit Zaehler 3 (der Wurf zaehlt nicht)",
+      s is not None and dict(s[WET]).get((2, 2)) == 3)
+check("fold inverse wie in Welt 3: Inky auf der Platte oeffnet den Boden darunter und faellt",
+      fold(rb, solver.start_state(rb), (3, 3)) and dead(run(rb, [R, R])))
+rbr = lvl("""
+#.........
+#.........
+#S.......E
+##e~~~~~##
+##########
+""", ink=1, extra="# rain: 3\n# skin: 4\n")
+s = run(rbr, [T(2, 3)])
+check("Pinsel-Echo im Regen: nass, kein Strich", s is not None and (2, 3) in dict(s[WET])
+      and s[STROKES] == frozenset())
+roof = lvl("""
+#.##......
+#.........
+#S.......E
+##e~~~~~##
+##########
+""", ink=1, extra="# rain: 3\n# skin: 4\n")
+s = run(roof, [T(2, 3)])
+check("Pinsel-Echo unter einem Dach: trocken, der Strich liegt", s is not None
+      and strokes(s).get((2, 3)) == ((3, 3), (4, 3), (5, 3), (6, 3), (7, 3)))
+ok_mech = set(check_rooms.rooms_lib.mechanics_of("# rain: 3\n# skin: 4\n# fold: inverse\n" + BONUS.strip()))
+check("Mechaniken des Bonusraums: regen und falt_verkehrt aus den Kopfzeilen",
+      {"regen", "falt_verkehrt", "pinsel", "faltboden", "platte"} <= ok_mech)
+found = []
+
+
+class _M:
+    world, type, number, id = 5, "bonus", 13, "w05_13"
+
+
+check_rooms.frog_head_checks([(_M(), 0, "w05_13_01", "# skin: 4\n" + BONUS.strip(), {})],
+                             found.append, found.append)
+check("L6: skin 4 in Welt 5 ist erlaubt", found == [])
+found = []
+check_rooms.frog_head_checks([(_M(), 0, "w05_13_01", "# skin: 5\n" + BONUS.strip(), {})],
+                             found.append, found.append)
+check("L6: skin 5 in Welt 5 (die eigene) bleibt ein Fehler", len(found) == 1)
+check("D1: Regen hat eine eigene Todes-Animation", "rain" in check_rooms.OWN)
+
 if "--export" in sys.argv:
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "parity", "new_rule_cases.txt")
     with open(out, "w", encoding="utf-8", newline="\n") as fh:

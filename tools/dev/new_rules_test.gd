@@ -305,6 +305,84 @@ func _rules() -> void:
 		"leere Stelle: Luft, in empty_spots; skin: appearance() 2")
 	d = room(FROG, 3, "# look: 1\n")
 	check(d.appearance() == 1 and room(FROG).appearance() == 0, "appearance(): look, sonst 0")
+	_t5_rules()
+
+# ---------------------------------------------------------------- Lauf T5
+
+const OLD_ROOM := "#########\n#.......#\n#S..A..E#\n#########"
+const OLD_BRUSH := "#########\n#.A.....#\n#S.....E#\n##e~~~###\n#########"
+const OLD_FOLD := "#########\n#.......#\n#S.P.A.E#\n#####U###\n#####.###\n#########"
+const LADDERS := "##########\n#...E....#\n#........#\n#........#\n#........#\n#S.n.n.n.#\n##########"
+const BONUS := "#.........\n#.....A...\n#S.P......\n###U~~C~E#\n###.#e####\n##########"
+
+func _t5_rules() -> void:
+	print("Lauf T5: altes Echo, free, strokes(), Regen im Bonus")
+	var d := room(OLD_ROOM)
+	var s := Rules.initial_state(d)
+	var cell := Vector2i(4, 2)
+	check(d.start_old == [cell] and d.at(cell) == "." and s.statues.has(cell)
+		and Rules.is_old_echo(d, s, cell) and Rules.obj_at(s, cell) == "A" and s.spent == 0,
+		"altes Echo: geparst, im Zustand eine Statue mit Marke, obj_at A, keine Tinte")
+	check(not Rules.can_suck(d, s, cell), "altes Echo: can_suck nein")
+	var key := s.key()
+	var ev := Rules.apply_suck(d, s, cell)
+	check(ev.is_empty() and s.key() == key and s.tick == 0, "altes Echo: apply_suck tut nichts (kein Zug)")
+	ev = Rules.old_echo_reject(d, s, cell)
+	check(ev.size() == 1 and ev[0]["t"] == "reject" and ev[0]["at"] == cell and s.key() == key
+		and s.tick == 0, "Tipp auf ein altes Echo: Ereignis reject, Zustand unverändert")
+	check(Rules.old_echo_reject(d, s, Vector2i(3, 2)).is_empty() and not Rules.is_old_echo(d, s, Vector2i(3, 2)),
+		"woanders: kein reject")
+	Rules.apply_move(d, s, 1)
+	Rules.apply_move(d, s, 1)
+	Rules.apply_move(d, s, 1)
+	check(s.player == Vector2i(4, 1) and s.spent == 0, "altes Echo: Inky steigt hinauf")
+	d = room(OLD_BRUSH)
+	s = Rules.initial_state(d)
+	check(Rules.is_old_echo(d, s, Vector2i(2, 3)) and s.strokes.is_empty() and Rules.strokes(d, s).is_empty(),
+		"altes Echo auf dem Pinselpunkt: kein Strich, strokes() leer")
+	d = room(OLD_FOLD, 3, "# fold: inverse\n")
+	s = Rules.initial_state(d)
+	Rules.apply_move(d, s, 1)
+	ev = Rules.apply_move(d, s, 1)
+	var fall := first(ev, "obj_fall")
+	check(Rules.is_old_echo(d, s, Vector2i(5, 4)) and fall.get("kind") == "A"
+		and fall.get("to") == Vector2i(5, 4), "altes Echo fällt (Ereignis obj_fall, kind A) und bleibt alt")
+	# strokes()
+	d = room(BRIDGE)
+	s = Rules.initial_state(d)
+	Rules.apply_throw(d, s, Vector2i(2, 3))
+	var st := Rules.strokes(d, s)
+	check(st.size() == 1 and st[0]["start"] == Vector2i(3, 3) and st[0]["dir"] == Vector2i(1, 0)
+		and st[0]["len"] == 4 and st[0]["kind"] == "waagerecht" and st[0]["owner"] == Vector2i(2, 3),
+		"strokes(): waagerechter Strich mit Start, Richtung, Länge, Art, Pinselpunkt")
+	d = room(LADDER)
+	s = Rules.initial_state(d)
+	Rules.apply_throw(d, s, Vector2i(3, 4))
+	st = Rules.strokes(d, s)
+	check(st.size() == 1 and st[0]["start"] == Vector2i(3, 3) and st[0]["dir"] == Vector2i(0, -1)
+		and st[0]["kind"] == "leiter", "strokes(): Leiter nach oben")
+	# free
+	d = room(LADDERS, 2, "# free: true\n# radius: 6\n")
+	s = Rules.initial_state(d)
+	check(d.free and not room(LADDERS).free, "free: true wird gelesen")
+	Rules.apply_throw(d, s, Vector2i(5, 5))
+	Rules.apply_throw(d, s, Vector2i(3, 5))
+	check(s.spent == 2 and Rules.strokes(d, s).size() == 2, "free: zwei Leitern")
+	var plain := room(LADDERS, 2, "# radius: 6\n")
+	var ps := s.clone()
+	check(Rules.throw_outcome(d, s, Vector2i(2, 5)).is_empty() and Rules.apply_throw(d, s, Vector2i(2, 5)).is_empty()
+		and not s.dead and bool(Rules.throw_outcome(plain, ps, Vector2i(2, 5)).get("dissolve", false)),
+		"free: das letzte Stück wirft Inky nicht (ohne free wäre es der Tod)")
+	# Bonus Welt 5 mit Regen
+	d = room(BONUS, 2, "# rain: 3\n# skin: 4\n# fold: inverse\n")
+	check(d.error == "" and d.rain == 3 and d.appearance() == 4 and d.fold_inverse and d.has_brush,
+		"Bonus Welt 5: rain 3, skin 4, fold inverse parsen zusammen")
+	s = Rules.initial_state(d)
+	Rules.apply_move(d, s, 1)
+	Rules.apply_move(d, s, -1)
+	var alive := not s.dead
+	Rules.apply_move(d, s, 1)
+	check(alive and s.dead, "Bonus Welt 5: nach drei Zügen im Regen zerfließt Inky")
 
 # ---------------------------------------------------------------- Teil 2
 
@@ -420,6 +498,33 @@ func _scene() -> void:
 	await tap(Vector2i(2, 1))
 	await idle()
 	check(scene.state.player == Vector2i(6, 1), "Schere über dem Wasser: die Fahrt geht hindurch")
+	# Lauf T5: altes Echo, das offene Blatt, Regen im Bonus von Welt 5 in der Szene
+	await load_room("altes_echo", OLD_ROOM, 1)
+	var before: String = scene.state.key()
+	var from: Vector2 = scene.cell_screen(Vector2i(4, 2))
+	var to: Vector2 = scene.cell_screen(scene.state.player)
+	await touch(from, true)
+	var e := InputEventScreenDrag.new()
+	e.position = root.get_final_transform() * to
+	e.index = 0
+	Input.parse_input_event(e)
+	await process_frame
+	await touch(to, false)
+	await idle()
+	check(scene.state.key() == before and scene.state.tick == 0,
+		"altes Echo: die Sauggeste holt es nicht zurück, kein Zug")
+	await tap(Vector2i(7, 2))
+	await idle()
+	check(scene.state.won or scene.level_done, "altes Echo: Inky geht darüber zum Ausgang")
+	await load_room("offenes_blatt", LADDERS, 2, "# free: true\n")
+	await drag_to(Vector2i(3, 5))
+	await idle()
+	check(Rules.strokes(scene.data, scene.state).size() == 1, "offenes Blatt: Wurf auf den Pinselpunkt zieht die Leiter")
+	await load_room("bonus_regen", BONUS, 2, "# rain: 3\n# skin: 4\n# fold: inverse\n")
+	await tap(Vector2i(2, 2))
+	await idle()
+	check(scene.state.player == Vector2i(2, 2) and scene.state.rain_inky == 2 and not scene.state.dead,
+		"Bonus Welt 5 mit Regen und skin 4: die Szene läuft, der Regen zählt")
 
 func _run() -> void:
 	await process_frame

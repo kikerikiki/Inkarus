@@ -1,0 +1,12 @@
+# name: Paritaet Bonus Welt 5 mit Regen
+# par: 0
+# ink: 2
+# rain: 3
+# skin: 4
+# fold: inverse
+#.........
+#.....A...
+#S.P......
+###U~~C~E#
+###.#e####
+##########

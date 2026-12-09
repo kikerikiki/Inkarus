@@ -21,7 +21,8 @@ Zustand (Tupel, alles hashbar):
   - boulders:frozenset Boulder 'O'
   - used:    frozenset (Zelle, Tag) — Einmal-Bits: 'i' Fass geleert,
              'V' Sauger bezahlt, 'N' Note scharf/weg, 'p' Papier gebrochen,
-             'j' Zahnluecke gefuellt
+             'j' Zahnluecke gefuellt; 'A' altes Echo in dieser Zelle (Lauf T5:
+             es steht zugleich in statues, die Marke wandert mit)
   - eaters:  Tupel ((Zelle, Richtung), ...) sortiert
   - tick:    Aktionszahl (im Key nur tick % 2 — der globale Takt)
 
@@ -54,6 +55,11 @@ STICKY = "cewn"        # Tinte bleibt kleben: Kaffeefleck und Pinselpunkte
 STROKE_MAX = 6         # hoechste Strichlaenge in Zellen
 FROG_JUMPS = 8         # Abbruch einer Froschkette
 STROKE_STOP = "ewnx^zLHEX*"  # Zellzeichen, vor denen ein Strich endet
+# Lauf T5, 1.1: das alte Echo 'A'. Im Zustand ist es eine Statue (statues) mit
+# der Marke (Zelle, "A") in `used`; als Objektart heisst es "A".
+OLD = "A"
+INK_KINDS = ("s", "w", OLD)   # Tinte: trocken, nass, alt
+DRY_KINDS = ("s", OLD)        # trockene Tinte
 
 
 @dataclass
@@ -118,6 +124,9 @@ class Level:
     skin: int = 0                   # Header "skin: n", reine Darstellung
     look: int = 0                   # Header "look: n", reine Darstellung
     empty_spots: tuple = ()         # leere Stelle '_' (Deko, die Zelle ist Luft)
+    # Lauf T5: altes Echo 'A' und der letzte Raum (`free: true`)
+    start_old: frozenset = frozenset()
+    free: bool = False              # Header "free: true": das offene Blatt
     _plates: dict = field(default_factory=dict)
     _alive: dict = field(default_factory=dict)   # siehe _alive_map
     error: str = ""
@@ -191,6 +200,8 @@ def parse(text: str, level_id: str) -> Level:
                 d.skin = int(value)
             elif key == "look":
                 d.look = int(value)
+            elif key == "free":
+                d.free = value in ("true", "")
             elif key == "trap":
                 # "x,y": Wurf auf die Zelle (sonst Schritt dorthin);
                 # "mx,y": ausdruecklich der Schritt dorthin (Runde 6).
@@ -216,6 +227,7 @@ def parse(text: str, level_id: str) -> Level:
     soft, dark = [], set()
     embers = []
     empty = []
+    old = set()
     for r, line in enumerate(grid_lines):
         if len(line) != d.cols:
             d.error = f"Zeile {r} hat Laenge {len(line)}, erwartet {d.cols}"
@@ -299,6 +311,9 @@ def parse(text: str, level_id: str) -> Level:
             elif ch == "_":
                 empty.append(cell)  # leere Stelle (Lauf T4 B): Deko, die Zelle ist Luft
                 chars[c] = "."
+            elif ch == OLD:
+                old.add(cell)       # altes Echo (Lauf T5): eine Statue, die Zelle ist Luft
+                chars[c] = "."
             elif ch not in ".#xPQDF~iVHRNa^clzpfGjmht[]<>IvJ":  # '*', 'X' oben
                 d.error = f"unbekanntes Zeichen '{ch}' bei {c},{r}"
                 return d
@@ -314,6 +329,7 @@ def parse(text: str, level_id: str) -> Level:
     d.start_dark = frozenset(dark)
     d.embers = tuple(embers)
     d.empty_spots = tuple(empty)
+    d.start_old = frozenset(old)
     d.has_ember = bool(embers)
     d.has_w4 = bool(d.rain or d.dark_k)
     d.has_new = bool(ships or koi or sprouts or d.has_frog or d.has_brush
@@ -357,8 +373,9 @@ def parse(text: str, level_id: str) -> Level:
 # ---------------------------------------------------------------- Zustand
 
 def initial_state(d: Level):
-    return (d.spawn, frozenset(), frozenset(), frozenset(), d.start_blocks,
-            d.start_boulders, frozenset(), d.start_eaters, 0, 0, False, False,
+    return (d.spawn, d.start_old, frozenset(), frozenset(), d.start_blocks,
+            d.start_boulders, frozenset((c, OLD) for c in d.start_old),
+            d.start_eaters, 0, 0, False, False,
             False, d.start_ships, d.start_koi, frozenset(), frozenset(),
             frozenset(), _rn_start(d))
 
@@ -899,6 +916,116 @@ def stroke_cells(d: Level, w: W, owner):
     return out
 
 
+STROKE_KIND = {"e": "waagerecht", "w": "waagerecht", "n": "leiter"}
+
+
+def strokes_of(d: Level, w: W):
+    """Lauf T5, 1.2 und 4.1: die Striche, die JETZT liegen, als Liste
+    (Startzelle, Richtung, Laenge, Art), nach der Startzelle (Zeile, Spalte)
+    sortiert. Startzelle ist die erste Strichzelle (die Nachbarzelle des
+    Pinselpunkts in Strichrichtung), Richtung (dx, dy), Art "waagerecht" oder
+    "leiter". Ein Strich der Laenge 0 (kein Platz) ist kein Strich und fehlt.
+    Gespiegelt in PuzzleRules.strokes(data, state)."""
+    out = []
+    for owner, cells in w.strokes.items():
+        if not cells:
+            continue
+        out.append((cells[0], stroke_dir(d, owner), len(cells),
+                    STROKE_KIND[d.at(owner)]))
+    out.sort(key=lambda t: (t[0][1], t[0][0]))
+    return out
+
+
+def stroke_image(d: Level, state):
+    """Das Strichbild eines Zustands: die Menge seiner Striche (strokes_of)."""
+    return frozenset(strokes_of(d, W(state)))
+
+
+def stroke_images(d: Level, budget=None, max_states=200_000, goal=None,
+                  deadly=False):
+    """Lauf T5, 1.2: zaehlt die verschiedenen Strichbilder beim Sieg (fuer den
+    letzten Raum, `free: true`). Durchsucht ALLE vom Start erreichbaren
+    Zustaende (Breitensuche, Tinte hoechstens `budget`, Vorgabe: ink des Raums
+    mit Faessern), nicht nur die kuerzesten Wege. Jeder Sieg ueber den Ausgang
+    'E' (goal_main) ist eine Loesung; ihr Strichbild ist stroke_image.
+    Rueckgabe dict:
+      images    {Strichbild: kuerzeste Zugfolge dorthin}, ein Bild ohne Strich
+                ist frozenset()
+      states    Zahl der besuchten Zustaende
+      complete  True, wenn der Zustandsraum ganz durchsucht ist. Sonst ist die
+                Suche bei max_states abgebrochen: Die Bilder sind dann nur ein
+                Teil, und "keine Loesung ohne Strich" ist NICHT bewiesen.
+      message   klare Meldung fuer Menschen.
+    Mit deadly=True zusaetzlich (alle Aktionen, auch die toedlichen):
+      deadly          Zahl der toedlichen Zuege (Zustand, Aktion) im Raum
+      deadly_example  Zugfolge bis zum ersten toedlichen Zug"""
+    if goal is None:
+        goal = goal_main
+    if budget is None:
+        budget = d.ink + sum(row.count("i") for row in d.lines)
+    start = start_state(d)
+    images = {}
+    if start[10]:
+        return {"images": images, "states": 1, "complete": True,
+                "message": "Inky ist beim Start tot"}
+    if start[11]:
+        if goal(d, start):
+            images[stroke_image(d, start)] = []
+        return {"images": images, "states": 1, "complete": True,
+                "message": "beim Start schon gewonnen"}
+    prev = {key_of(start): None}
+    q = deque([start])
+    complete = True
+    deaths, death_path = 0, None
+
+    def path_to(k, last):
+        out = [last]
+        while prev[k] is not None:
+            k, a = prev[k]
+            out.append(a)
+        return list(reversed(out))
+
+    while q:
+        if len(prev) > max_states:
+            complete = False
+            break
+        state = q.popleft()
+        k = key_of(state)
+        if deadly:
+            succ = [(a, n) for (a, n) in all_actions(d, state)
+                    if n[10] or n[9] <= budget]
+        else:
+            succ = successors(d, state, budget)
+        for action, nxt in succ:
+            if nxt[10]:
+                deaths += 1
+                if death_path is None:
+                    death_path = path_to(k, action)
+                continue
+            if nxt[11]:
+                if goal(d, nxt):
+                    img = stroke_image(d, nxt)
+                    if img not in images:
+                        images[img] = path_to(k, action)
+                continue
+            nk = key_of(nxt)
+            if nk not in prev:
+                prev[nk] = (k, action)
+                q.append(nxt)
+    n = len(images)
+    if complete:
+        msg = f"{n} Strichbilder beim Sieg, {len(prev)} Zustaende (vollstaendig)"
+    else:
+        msg = (f"ABBRUCH nach {max_states} Zustaenden: mindestens {n} Strichbilder, "
+               "die Suche ist unvollstaendig (keine Aussage ueber Loesungen ohne Strich)")
+    out = {"images": images, "states": len(prev), "complete": complete,
+           "message": msg}
+    if deadly:
+        out["deadly"] = deaths
+        out["deadly_example"] = death_path
+    return out
+
+
 def _strokes_update(d: Level, w: W):
     """Zieht die Striche nach. Ein Strich, dessen Pinsel-Echo nicht mehr
     trocken auf seinem Punkt steht (zurueckgesaugt, zerstoert, weggezogen),
@@ -913,7 +1040,8 @@ def _strokes_update(d: Level, w: W):
             del w.strokes[owner]
             gone = True
     for cell in sorted(w.statues, key=lambda p: (p[1], p[0])):
-        if d.at(cell) in BRUSH and cell not in w.strokes:
+        if d.at(cell) in BRUSH and cell not in w.strokes                 and (cell, OLD) not in w.used:
+            # Lauf T5: ein altes Echo auf einem Pinselpunkt zieht keinen Strich
             w.strokes[cell] = tuple(stroke_cells(d, w, cell))
     return gone
 
@@ -921,7 +1049,9 @@ def _strokes_update(d: Level, w: W):
 # ---------------------------------------------------------------- Objekte
 
 def _remove_obj(w: W, cell):
-    w.statues.discard(cell)
+    if cell in w.statues:
+        w.statues.discard(cell)
+        w.used.discard((cell, OLD))  # ein altes Echo nimmt seine Marke mit
     w.wet.pop(cell, None)
     w.blocks.discard(cell)
     if cell in w.boulders:
@@ -937,7 +1067,7 @@ def lodged(w: W, cell):
 
 def _obj_at(w: W, cell):
     if cell in w.statues:
-        return "s"
+        return OLD if (cell, OLD) in w.used else "s"
     if cell in w.wet:
         return "w"
     if cell in w.blocks:
@@ -947,9 +1077,17 @@ def _obj_at(w: W, cell):
     return None
 
 
+def is_old_echo(w: W, cell):
+    """Lauf T5, 1.1: Steht in der Zelle ein altes Echo?"""
+    return cell in w.statues and (cell, OLD) in w.used
+
+
 def _place_obj(w: W, cell, kind, wet_timer=0):
     if kind == "s":
         w.statues.add(cell)
+    elif kind == OLD:
+        w.statues.add(cell)
+        w.used.add((cell, OLD))
     elif kind == "w":
         w.wet[cell] = wet_timer
     elif kind == "b":
@@ -986,7 +1124,7 @@ def drop_object(d: Level, w: W, cell, kind, wet_timer=0, throw_probe=False,
     weiter (Ketten bis FROG_JUMPS). Ist schon die erste Bahnzelle belegt,
     huepft es nur und bleibt liegen. `flings` sammelt die Wuerfe als
     (von, nach) fuer die Wurfvorschau (beim Huepfer von == nach)."""
-    ink = kind in ("s", "w")
+    ink = kind in INK_KINDS
     pos = cell
     guard = 0
     jumps = 0
@@ -1014,7 +1152,7 @@ def drop_object(d: Level, w: W, cell, kind, wet_timer=0, throw_probe=False,
                 w.filled.add(pos)
                 return ("fill", pos)
             return ("gone", pos)
-        if ch == "f" and kind == "s":
+        if ch == "f" and kind in DRY_KINDS:
             # Sperrzone loescht trockene Tinte; Nasses passiert/ruht
             return ("gone", pos)
         if ink and ch in STICKY:
@@ -1060,7 +1198,7 @@ def drop_object(d: Level, w: W, cell, kind, wet_timer=0, throw_probe=False,
                 ach = d.at(arc)
                 if throw_probe and is_exit_char(ach):
                     return ("invalid", None)
-                if ach == "^" or ach == "x" or (ach == "f" and kind == "s"):
+                if ach == "^" or ach == "x" or (ach == "f" and kind in DRY_KINDS):
                     return ("gone", arc)
             pos = end
             continue
@@ -1178,7 +1316,10 @@ def _rain_sync(d: Level, w: W):
     Echos werden am selben Stand gemessen. True, wenn sich etwas aendert."""
     if not d.rain:
         return False
-    to_wet = [c for c in w.statues if d.at(c) != "v" and in_rain(d, w, c)]
+    # Lauf T5: Ein altes Echo ist schon lange trocken, der Regen macht es
+    # nicht nass (es verlaeuft also auch nie).
+    to_wet = [c for c in w.statues if d.at(c) != "v" and (c, OLD) not in w.used
+              and in_rain(d, w, c)]
     to_dry = [c for c in w.wet if d.at(c) == "v" or not in_rain(d, w, c)]
     # Lauf T2, 2.2: Ein Echo, das in einer Wurf-Aktion nass wird, hat nach
     # dem Zaehlen am Ende der Aktion n (drei volle Zuege nach dem Wurf).
@@ -1280,7 +1421,7 @@ def _dark_step(d: Level, w: W):
         return
     for n in sorted(targets, key=lambda p: (p[1], p[0])):
         kind = _obj_at(w, n)
-        if kind in ("s", "w"):
+        if kind in INK_KINDS:
             _remove_obj(w, n)   # das Echo haelt sie einen Schritt auf
             continue
         if kind is not None:
@@ -1403,7 +1544,7 @@ def _eater_step(d: Level, w: W):
             below = (target[0], target[1] + 1)
             obj = _obj_at(w, target)
             # Eater laeuft auf festem Boden; Statuen/Nasses frisst er
-            if obj in ("s", "w"):
+            if obj in INK_KINDS:
                 _remove_obj(w, target)
                 new_eaters.append((target, dir_try))
                 moved = True
@@ -1451,7 +1592,7 @@ def column_on(d: Level, w: W, base):
             out.append((cur, "p"))
         else:
             kind = _obj_at(w, cur)
-            if kind is None or (kind in ("s", "w") and d.at(cur) in STICKY):
+            if kind is None or (kind in INK_KINDS and d.at(cur) in STICKY):
                 return out
             out.append((cur, kind))
         cur = (cur[0], cur[1] - 1)
@@ -1493,11 +1634,11 @@ def _cargo_enter(d: Level, w: W, cell, kind):
     Wasser und Sand verschlucken sie (Tinte fuellt), die Sperrzone loescht
     trockene Tinte. Wie in drop_object."""
     ch = cell_at(d, w, cell)
-    if ch in "x^" or (ch == "f" and kind == "s"):
+    if ch in "x^" or (ch == "f" and kind in DRY_KINDS):
         _remove_obj(w, cell)
     elif ch in "~a" and cell not in w.filled:
         _remove_obj(w, cell)
-        if kind in ("s", "w"):
+        if kind in INK_KINDS:
             w.filled.add(cell)
 
 
@@ -1521,7 +1662,7 @@ def _koi_land(d: Level, w: W):
                 if kind is None:
                     if is_solid(d, w, cur):
                         break
-                elif kind in ("s", "w") and d.at(cur) in STICKY:
+                elif kind in INK_KINDS and d.at(cur) in STICKY:
                     break
                 elif kind == "o" and lodged(w, cur):
                     break
@@ -1605,7 +1746,7 @@ def _bamboo_top(d: Level, w: W, sprout):
     if cell == w.player:
         return "p"
     kind = _obj_at(w, cell)
-    return "i" if kind in ("s", "w") else kind
+    return "i" if kind in INK_KINDS else kind
 
 
 def _bamboo_tops(d: Level, w: W):
@@ -1676,7 +1817,7 @@ def _magnet_step(d: Level, w: W):
             cur = (magnet[0] + dx, magnet[1] + dy)
             while d.in_bounds(cur):
                 kind = _obj_at(w, cur)
-                if kind in ("s", "w"):
+                if kind in INK_KINDS:
                     if manhattan(cur, magnet) <= 1:
                         _remove_obj(w, cur)  # zerrissen, Budget bleibt weg
                     else:
@@ -1701,7 +1842,7 @@ def _press_step(d: Level, w: W):
             if ch != "z":
                 continue
             cell = (c, r)
-            if _obj_at(w, cell) in ("s", "w"):
+            if _obj_at(w, cell) in INK_KINDS:
                 _remove_obj(w, cell)
             if w.player == cell:
                 w.dead = True
@@ -1718,7 +1859,7 @@ def _scissor_step(d: Level, w: W):
     while True:
         hit = False
         for cell in d.scissors:
-            if _obj_at(w, cell) in ("s", "w"):
+            if _obj_at(w, cell) in INK_KINDS:
                 _remove_obj(w, cell)
                 hit = True
             if w.player == cell:
@@ -1775,7 +1916,7 @@ def settle(d: Level, w: W):
             changed = True
         objs = []
         for cell in w.statues:
-            objs.append((cell, "s"))
+            objs.append((cell, OLD if (cell, OLD) in w.used else "s"))
         for cell in w.wet:
             objs.append((cell, "w"))
         for cell in w.blocks:
@@ -1793,9 +1934,9 @@ def settle(d: Level, w: W):
         for (cell, kind) in objs:
             if _obj_at(w, cell) != kind:
                 continue
-            if kind in ("s", "w") and d.at(cell) == "J":
+            if kind in INK_KINDS and d.at(cell) == "J":
                 continue  # am Haken haengt das Echo
-            if kind in ("s", "w") and d.at(cell) in STICKY:
+            if kind in INK_KINDS and d.at(cell) in STICKY:
                 continue  # Kaffeefleck/Pinselpunkt: Tinte klebt, Schwerkraft greift nicht
             below = (cell[0], cell[1] + 1)
             if d.in_bounds(below) and (below == w.player or is_solid(d, w, below)):
@@ -2211,8 +2352,10 @@ def apply_throw(d: Level, state, t):
     if out is None:
         return None
     out = out[:3]
-    if d.end_dark and state[9] >= budget_of(d, state[6]):
-        return None  # Lauf T2, 2.5: im Abschlussraum wirft Inky sein letztes Stueck nicht
+    if (d.end_dark or d.free) and state[9] >= budget_of(d, state[6]):
+        # Lauf T2, 2.5: im Abschlussraum wirft Inky sein letztes Stueck nicht.
+        # Lauf T5, 1.2: im offenen Blatt (`free`) auch nicht: Dort kann nichts toeten.
+        return None
     w = W(state)
     if d.sprouts:
         w.tops = _bamboo_tops(d, w)
@@ -2251,6 +2394,8 @@ def can_suck(d: Level, state, t):
         return False
     if t not in w.statues and t not in w.wet:
         return False
+    if (t, OLD) in w.used:
+        return False  # Lauf T5: ein altes Echo laesst sich nicht zurueckholen
     if d.at(t) in "tv":
         return False  # Klebestreifen: festgeklebt; Loeschblatt: gebunden
     if manhattan(w.player, t) > d.radius:
@@ -2642,7 +2787,7 @@ def solve(path: str, with_metrics=False) -> dict:
     d = parse(text, level_id)
     result = {
         "id": d.id, "name": d.name, "par_header": d.par, "ink": d.ink,
-        "end_dark": d.end_dark,
+        "end_dark": d.end_dark, "free": d.free,
         "radius": d.radius, "error": d.error, "solvable": False,
         "par_solver": None, "shortest": None, "min_solutions": None,
         "no_echo_solvable": None, "trap_ok": None,

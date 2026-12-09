@@ -1,0 +1,11 @@
+# name: Paritaet offenes Blatt
+# par: 1
+# ink: 2
+# free: true
+##########
+#...E....#
+#........#
+#........#
+#........#
+#S.n.n.n.#
+##########

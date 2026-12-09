@@ -94,6 +94,23 @@ Tutorial und Form (Nachtrag Runde 4)
       mit `look`.
   L7  (Lauf T4 B) Leere Stelle `_`: darunter liegt fester Boden (der Fleck
       liegt auf ihm).
+  F1-F6 (Lauf T5, 1.2) Der letzte Raum, Raumkopf `free: true` (das offene Blatt):
+      Statt R3 (Eindeutigkeit) gilt fuer ihn:
+      F1  loesbar und mindestens FREE_MIN_IMAGES verschiedene Strichbilder beim
+          Sieg (solver.stroke_images: Strichbild = Menge der Striche (Startzelle,
+          Richtung, Laenge, Art); gesucht wird im ganzen Zustandsraum bei der
+          Tinte des Raums, nicht nur unter den kuerzesten Loesungen)
+      F2  keine Loesung ohne Strich (verlangt die vollstaendige Suche; bricht sie
+          bei FREE_MAX_STATES ab, ist das ein Fehler)
+      F3  keine toedliche Zelle (FREE_LETHAL), kein Regen, kein Dunkel, und kein
+          erreichbarer toedlicher Zug
+      F4  kein Tropfen, kein geheimer Ausgang
+      F5  ink > par (mehr Tinte als noetig) statt ink in {par, par+1}
+      F6  `free` nur im letzten Raum des Abschlusslevels der letzten Welt
+          (w05_12, Raum 5); jeder andere Raum damit ist ein Fehler
+      Er zaehlt nicht ins Gewicht seines Levels (W6, W6d, A1, A2) und nicht in
+      die Finalregeln A3 (Median, schwerster Raum, slack 0); A4 (Lampe) gilt
+      nicht fuer ihn.
   S1  zwei Raeume hintereinander haben nicht dieselbe Silhouette
   S2  keine zwei Raeume einer Welt haben dieselbe Form
 
@@ -133,6 +150,10 @@ FOLD_OF_KIT = set("UWPQDFSEX*")
 # mit `frog_mood` versehen haben, ist ein fehlender Kopf nur eine Warnung.
 MOOD_MISSING_IS_ERROR = True
 MAX_SLACK0 = 0.20
+# Lauf T5, 1.2: der letzte Raum (`free: true`)
+FREE_MIN_IMAGES = 5
+FREE_MAX_STATES = 300_000
+FREE_LETHAL = "~x^zfLVkbCdg"
 MAX_SET_USES = 4
 DUP_THRESHOLD = 0.15
 WORLD_STEP = 4.0
@@ -234,6 +255,49 @@ def end_dark_problems(text: str, rid: str) -> list:
     if dead:
         out.append(f"E3 {dead} toedliche Zuege")
     return out
+
+
+def free_room_problems(text: str, rid: str, max_states: int = FREE_MAX_STATES) -> list:
+    """Lauf T5, 1.2: Pruefungen F1 bis F4 fuer den letzten Raum (`free: true`).
+    Rueckgabe: Liste der Befunde (leer = gut)."""
+    d = solver.parse(text, rid)
+    if d.error:
+        return [f"F parst nicht: {d.error}"]
+    out = []
+    grid = rooms_lib.grid_of(text)
+    bad = sorted({ch for row in grid for ch in row if ch in FREE_LETHAL})
+    if bad:
+        out.append(f"F3 toedliche Zellen im Raum: {bad}")
+    if d.rain or d.dark_k or d.end_dark:
+        out.append("F3 Regen oder Dunkel im Raum")
+    if d.drop_cell[0] >= 0 or d.secret_cell[0] >= 0:
+        out.append("F4 Tropfen oder geheimer Ausgang im letzten Raum")
+    res = solver.stroke_images(d, max_states=max_states, deadly=True)
+    imgs = res["images"]
+    if not res["complete"]:
+        out.append(f"F2 {res['message']}")
+    if not imgs and res["complete"]:
+        out.append("F1 unloesbar")
+    if frozenset() in imgs:
+        out.append(f"F2 Loesung ohne Strich: {imgs[frozenset()]}")
+    n = sum(1 for img in imgs if img)
+    if n < FREE_MIN_IMAGES and (res["complete"] or n == 0):
+        out.append(f"F1 nur {n} Strichbilder beim Sieg (mindestens {FREE_MIN_IMAGES})")
+    if res.get("deadly"):
+        out.append(f"F3 {res['deadly']} toedliche Zuege erreichbar, etwa {res['deadly_example']}")
+    return out
+
+
+def free_room_cached(text: str, rid: str) -> list:
+    """free_room_problems mit dem Zwischenspeicher von rooms_lib (Schluessel:
+    Raumtext). Die vollstaendige Suche kostet bei grossen Blaettern Minuten."""
+    import hashlib
+    cache = rooms_lib._load_cache()
+    key = "free:" + hashlib.sha1(text.encode("utf-8")).hexdigest()
+    if key not in cache:
+        # als dict mit "id" wie die Raum-Eintraege (rule_diff liest alle Werte)
+        cache[key] = {"id": "free:" + rid, "problems": free_room_problems(text, rid)}
+    return list(cache[key]["problems"])
 
 
 def can_die(text: str, rid: str) -> bool:
@@ -485,7 +549,8 @@ def main() -> int:
     def weight(rids, key: str = "states") -> float | None:
         """Gewicht eines Levels: Median der Zustaende, Lehrraeume ausgenommen.
         key "states_par": bei par-Tinte (Lauf C, fuer A2, A3)."""
-        rows = [challenge[r] for r in rids if r in challenge and not challenge[r].get("error")]
+        rows = [challenge[r] for r in rids if r in challenge and not challenge[r].get("error")
+                and not challenge[r].get("free")]   # Lauf T5: das offene Blatt wiegt nichts
         vals = [r.get(key, r["states"]) for r in rows if not r.get("teaching")]             or [r.get(key, r["states"]) for r in rows]
         return statistics.median(vals) if vals else None
 
@@ -505,6 +570,7 @@ def main() -> int:
         return 1
     rooms = []  # (manifest, index, id, text, metrics)
     end_dark_rooms = []
+    free_rooms = []   # Lauf T5, 1.2
     for m in manifests:
         if m.error:
             fail(f"{m.id}: Manifest: {m.error}")
@@ -530,9 +596,14 @@ def main() -> int:
                 continue
             if r["par_solver"] != r["par_header"]:
                 fail(f"{rid}: R1 par Header {r['par_header']} != Solver {r['par_solver']}")
-            if r["ink_max"] not in (r["par_solver"], r["par_solver"] + 1):
-                fail(f"{rid}: R1 ink {r['ink_max']} (mit Faessern) nicht in {{par, par+1}}")
             head = rooms_lib.header_of(text)
+            free = bool(r.get("free"))
+            if free:
+                if r["ink_max"] <= r["par_solver"]:
+                    fail(f"{rid}: F5 ink {r['ink_max']} nicht ueber par {r['par_solver']} "
+                         "(das offene Blatt hat mehr Tinte als noetig)")
+            elif r["ink_max"] not in (r["par_solver"], r["par_solver"] + 1):
+                fail(f"{rid}: R1 ink {r['ink_max']} (mit Faessern) nicht in {{par, par+1}}")
             note_ids = [n.strip() for n in head.get("note", "").split(",") if n.strip()]
             for n in note_ids:
                 if n not in NOTE_IDS:
@@ -565,7 +636,12 @@ def main() -> int:
             longest = 16  # Runde 6: Zielwerte bis 16 Aktionen (vorher 12, Abschluss 16)
             if not 4 <= r["shortest"] <= longest:
                 fail(f"{rid}: R2 Minimalloesung {r['shortest']} Aktionen (erlaubt 4 bis {longest})")
-            if r["min_solutions"] > 3:
+            if free:
+                # Lauf T5, 1.2: statt der Eindeutigkeit F1 bis F4
+                free_rooms.append(rid)
+                for msg in free_room_cached(text, rid):
+                    fail(f"{rid}: {msg}")
+            elif r["min_solutions"] > 3:
                 fail(f"{rid}: R3 {r['min_solutions']}+ Minimalloesungen")
             tutorial = m.world == 1 and m.number <= 2
             if r["no_echo_solvable"] and not tutorial:
@@ -594,6 +670,14 @@ def main() -> int:
         last = [m.room_ids[-1] for m in manifests if m.id == "w04_12" and m.room_ids]
         if end_dark_rooms != last:
             fail(f"E4 `end: dark` in {end_dark_rooms}, verlangt genau im letzten Raum von w04_12 {last}")
+
+    # F6 (Lauf T5, 1.2): `free` nur im letzten Raum des Abschlusses der letzten Welt
+    last_boss = [m.room_ids[-1] for m in manifests if not m.error and m.room_ids
+                 and m.world == levels.WORLD_COUNT and m.type == "boss"]
+    for rid in free_rooms:
+        if rid not in last_boss:
+            fail(f"{rid}: F6 `free` nur im letzten Raum des Abschlusses von Welt "
+                 f"{levels.WORLD_COUNT} {last_boss}")
 
     solved = [x for x in rooms if not x[4]["error"] and x[4]["solvable"]]
     worlds = sorted({m.world for m in manifests if not m.error}
@@ -667,7 +751,7 @@ def main() -> int:
             g = weight([x[2] for x in wr if x[0].id == m.id])
             if g is not None:
                 level_score[m.number] = g
-        st_all = [states_of(x[2]) for x in wr]
+        st_all = [states_of(x[2]) for x in wr if not x[4].get("free")]
         if any(v is None for v in st_all):
             fail(f"Welt {w}: W6 challenge.json fehlt oder ist unvollstaendig "
                  "(erst tools/solver/check_challenge.py laufen lassen)")
@@ -833,7 +917,12 @@ def main() -> int:
             world_scores = [states_par(x[2]) or 0 for x in rooms
                             if x[0].world == last and not x[4]["error"] and x[4]["solvable"]]
             median = statistics.median(world_scores)
-            frs = sorted(by_level[f])
+            frs_all = sorted(by_level[f])
+            # Lauf T5, 1.2: Das offene Blatt (`free`) zaehlt nicht fuer A3 (Median,
+            # schwerster Raum, slack 0) und nicht fuer A4. Tropfen und Mechaniken
+            # pruefen weiter alle Raeume.
+            frs = [x for x in frs_all if not x[3].get("free")]
+            last_free = bool(frs_all) and bool(frs_all[-1][3].get("free"))
             for (i, rid, text, r) in frs:
                 if challenge.get(rid, {}).get("teaching"):
                     continue
@@ -841,15 +930,15 @@ def main() -> int:
                     warn(f"A3 {rid} ({states_par(rid)} Zustaende bei par) ist leichter als der "
                          f"mittlere Raum von Welt {last} ({median:.0f})")
             top = max(states_par(x[1]) or 0 for x in frs)
-            if (states_par(frs[-1][1]) or 0) < top:
+            if not last_free and (states_par(frs[-1][1]) or 0) < top:
                 warn(f"A3 {frs[-1][1]} ist nicht der schwerste Raum des Finales "
                      f"({states_par(frs[-1][1])} gegen {top} Zustaende bei par)")
             if sum(1 for x in frs if x[3]["slack"] == 0) > 2:
                 fail(f"A3 {f}: mehr als 2 Raeume mit slack 0")
-            if len(frs) >= 4 and not frs[3][3]["has_drop"]:
+            if len(frs_all) >= 4 and not frs_all[3][3]["has_drop"]:
                 fail(f"A3 {f}: der Tropfen liegt nicht in Raum 4")
             seen_mechs = set()
-            for (i, rid, text, r) in frs:
+            for (i, rid, text, r) in frs_all:
                 seen_mechs |= set(rooms_lib.mechanics_of(text))
             world_mechs = set()
             for x in rooms:
@@ -859,7 +948,7 @@ def main() -> int:
             if missing:
                 fail(f"A3 {f}: Mechaniken der Welt fehlen im Finale: {missing}")
             import solver
-            path5 = os.path.join(levels.ROOT, "game", "levels", "rooms", frs[-1][1] + ".txt")
+            path5 = os.path.join(levels.ROOT, "game", "levels", "rooms", frs_all[-1][1] + ".txt")
             d5 = solver.parse(open(path5, encoding="utf-8").read(), frs[-1][1])
 
             def lit_cells(state):
@@ -877,7 +966,9 @@ def main() -> int:
             def goal_without(dd, state):
                 return solver.goal_main(dd, state) and not (set(state[1]) & lit_cells(state))
 
-            for budget in range(0, frs[-1][3]["ink_max"] + 1):
+            for budget in range(0, frs_all[-1][3]["ink_max"] + 1):
+                if last_free:
+                    break   # A4 gilt nicht fuer das offene Blatt (Lauf T5)
                 length, _d, _n = solver.bfs(d5, budget, collect=False, goal=goal_without)
                 if length is not None:
                     fail(f"A4 {frs[-1][1]}: loesbar, ohne dass ein Echo im Licht trocknet und bleibt "
