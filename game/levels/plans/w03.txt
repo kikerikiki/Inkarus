@@ -175,44 +175,39 @@ E........#
 ! gedanke: Das Echo ist nur die Stufe auf die Kante. Über die Grube trägt dich der Frosch: Wer auf ihm landet, fliegt drei Felder weit.
 ! strafe: Keine Gefahr. Wer von drüben in die Grube zurücksteigt, braucht ein Echo als Stufe heraus.
 ! art: knappheit
-@ par 1 ink 2 note frosch
+@ par 1 ink 2 note frosch frog_mood 0
 ##########
 #####..###
 #.....*.E#
 #..#)..###
 #S.##..###
 ##########
--- Der Frosch wirft dich über den Schacht hinaus: Komm von drüben zurück. Die Pfütze neben ihm geht dich nichts an.
-! irrweg: Der Spieler füllt die Pfütze hinter dem Frosch, wie er es immer tut, um zu Fuß zum Schacht zu kommen. Der Frosch schleudert ihn trotzdem darüber hinweg, und unten fehlt das Echo.
-! gedanke: Über die Pfütze trägt dich der Frosch von selbst, sogar zu weit. Vom anderen Ufer aus liegt der Schacht nur einen Schritt zurück. Beide Echos gehören nach unten: eines in die Pfütze, eines als Stufe zum Ausgang.
-! strafe: Die Tinte in der oberen Pfütze ist für immer gebunden; unten reicht ein Echo nicht für Pfütze und Stufe: Sackgasse. Wer unten in die offene Pfütze tritt, stirbt.
-! art: sicherer_weg_falsch
-@ par 2 ink 2 trap 4,2
+-- Der Frosch wirft dich nur hinüber, nie zurück: Was drüben die Tür öffnen soll, legst du vorher hin.
+! irrweg: Der Spieler sieht den Frosch und dahinter die Tür und tritt sofort auf ihn. Er fliegt über die Grube und landet vor der Tür, und sie ist zu: Die Platte liegt hinter ihm, und zurück wirft ihn kein Frosch.
+! gedanke: Der Wurf geht nur in eine Richtung, also kommt das Gewicht vorher auf die Platte. Wirf dein Echo hinauf, es fällt auf die Platte und hält die Tür offen. Erst dann lass dich werfen. Das zweite Echo ist drüben die Stufe zum Ausgang.
+! strafe: Vor der geschlossenen Tür liegt die Platte außer Wurfweite, und links wartet die Grube: Sackgasse. Kein Tod.
+! art: zeit
+@ par 2 ink 2 trap m3,2 frog_mood 0
 ##########
-#......###
-#S.....###
-###)~.####
-#####.####
-#E.##.####
-##..#.####
-##....####
-###~######
+#.##..####
+#PS....D.#
+###)..##.E
+####..##.#
+#######..#
 ##########
--- Die Platte faltet auch den Boden am Ziel des Froschs: Flieg zuerst, drück sie danach.
-! irrweg: Der Spieler lässt sein Echo gleich durch den Schacht auf die Platte fallen, damit die Brücke vor dem Ausgang steht. Damit faltet sich auch der Boden am Ziel des Froschs auf: Der Flug prallt an ihm ab, und der Spieler fällt davor in die Dornen.
-! gedanke: Platte und Frosch stören sich. Ein fester Faltboden in der Bahn ist kein Landeplatz, sondern ein Hindernis: Der Flug endet davor. Flieg deshalb zuerst durch den offenen Boden hinunter, wirf dann das Echo von unten auf die Platte, und das zweite wird auf der Brücke deine Stufe zum Ausgang.
-! strafe: Das Echo auf der Platte ist von oben außer Reichweite: Wer jetzt fliegt, prallt ab und stirbt in den Dornen, wer bleibt, sitzt fest. Ein Echo auf der offenen Brücke fällt in die Dornen: Sackgasse.
+-- Die Platte faltet auch den Boden, auf dem der Frosch dich landen lässt: Flieg zuerst, drück sie danach.
+! irrweg: Der Spieler wirft sein Echo gleich von oben in den Schacht auf die Platte, damit die Brücke vor dem Ausgang steht. Damit faltet sich auch der Boden am Ziel des Froschs auf: Der Flug prallt an ihm ab, und der Spieler fällt davor in die Dornen.
+! gedanke: Ein fester Faltboden in der Bahn ist kein Landeplatz, sondern ein Hindernis: Der Flug endet davor. Flieg deshalb zuerst durch den offenen Boden hinunter, wirf dann das Echo von unten auf die Platte, und das zweite wird hinter der Brücke deine Stufe zum Ausgang.
+! strafe: Wer mit gedrückter Platte fliegt, prallt ab und stirbt in den Dornen; wer oben bleibt, sitzt fest, denn das Echo auf der Platte ist außer Reichweite. Wer ohne gedrückte Platte auf die Brücke tritt, fällt in die Dornen.
 ! art: stoeren
-@ par 2 ink 2 note frosch_aufprall trap 4,2
+@ par 2 ink 2 note frosch_aufprall trap 4,2 frog_mood 0
 ##########
 #.....####
-#.S...U###
-###)...###
-#E.#.^.###
-##...#..##
-##..P...##
-##U#######
-##^#######
+#.S..^U#.E
+###).#...#
+####P....#
+#######U##
+#######^##
 ##########
 == w03_06 | Weitwurf | normal
 -- Auch dein Echo fliegt: Schick es über den Frosch auf die Platte, die du nicht erreichst.
