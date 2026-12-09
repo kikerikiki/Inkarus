@@ -1,0 +1,14 @@
+== w05_13 | Die leere Seite | bonus
+-- Auf der Platte klappt der Boden vor dir weg: Füll das Loch mit zwei Echos und geh drüber. Die zweite Platte hält es offen, und aus denselben Echos baust du die Stufe zum Ausgang.
+! irrweg: Der Spieler geht vom Start nach links und fällt in den Schacht, ohne etwas darin. Unten kommt er nicht mehr hinauf.
+! gedanke: Wirf zuerst einen Hocker in den Schacht, dann steigst du von unten auf die rechte Platte. Der Faltboden ist weg: Wirf ein Echo ins Loch, hol den Hocker zurück und wirf ihn hinterher. Über den Stapel gehst du auf die linke Platte, die das Loch offen hält: Von dort siehst du hinunter, holst die Echos wieder und baust dir die Stufe unter dem Ausgang. Gib dem letzten Echo Zeit zum Trocknen, nass trägt es dich nicht.
+! strafe: Sackgasse im Schacht.
+! art: knappheit
+@ par 2 ink 2 wet fold inverse trap m7,2
+##########
+#...######
+#E#..##.S#
+###.PUP.##
+#####.#.##
+###......#
+##########

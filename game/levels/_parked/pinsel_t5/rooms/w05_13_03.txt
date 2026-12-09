@@ -1,0 +1,13 @@
+# name: Die leere Seite 3
+# par: 2
+# ink: 2
+# wet: on
+# fold: inverse
+# trap: m7,2
+##########
+#...######
+#E#..##.S#
+###.PUP.##
+#####.#.##
+###......#
+##########

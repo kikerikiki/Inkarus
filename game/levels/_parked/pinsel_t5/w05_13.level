@@ -1,0 +1,7 @@
+# name: Die leere Seite
+# type: bonus
+w05_13_03 | Auf der Platte klappt der Boden vor dir weg: Füll das Loch mit zwei Echos und geh drüber. Die zweite Platte hält es offen, und aus denselben Echos baust du die Stufe zum Ausgang.
+# irrweg w05_13_03: Der Spieler geht vom Start nach links und fällt in den Schacht, ohne etwas darin. Unten kommt er nicht mehr hinauf.
+# gedanke w05_13_03: Wirf zuerst einen Hocker in den Schacht, dann steigst du von unten auf die rechte Platte. Der Faltboden ist weg: Wirf ein Echo ins Loch, hol den Hocker zurück und wirf ihn hinterher. Über den Stapel gehst du auf die linke Platte, die das Loch offen hält: Von dort siehst du hinunter, holst die Echos wieder und baust dir die Stufe unter dem Ausgang. Gib dem letzten Echo Zeit zum Trocknen, nass trägt es dich nicht.
+# strafe w05_13_03: Sackgasse im Schacht.
+# art w05_13_03: knappheit
