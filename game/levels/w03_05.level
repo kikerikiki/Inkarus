@@ -5,11 +5,11 @@ w03_05_01 | Was auf dem Frosch landet, fliegt: drei Felder weit, über die Grube
 # gedanke w03_05_01: Das Echo ist nur die Stufe auf die Kante. Über die Grube trägt dich der Frosch: Wer auf ihm landet, fliegt drei Felder weit.
 # strafe w03_05_01: Keine Gefahr. Wer von drüben in die Grube zurücksteigt, braucht ein Echo als Stufe heraus.
 # art w03_05_01: knappheit
-w03_05_02 | Der Frosch wirft dich über die Pfütze und am Schacht vorbei: Tritt einen Schritt zurück. Die Tinte brauchst du unten.
-# irrweg w03_05_02: Der Spieler füllt die Pfütze hinter dem Frosch, wie er es immer tut, um zu Fuß zum Schacht zu kommen. Der Frosch wirft ihn trotzdem darüber hinweg, und unten fehlt ihm das Echo.
-# gedanke w03_05_02: Über die Pfütze trägt dich der Frosch von selbst, sogar einen Schritt zu weit. Vom Landeplatz aus liegt der Schacht einen Schritt zurück. Beide Echos gehören nach unten: eines in die Pfütze, eines als Stufe zum Ausgang.
-# strafe w03_05_02: Die Tinte in der oberen Pfütze ist für immer gebunden; unten reicht ein Echo nicht für Pfütze und Stufe: Sackgasse. Wer unten in die offene Pfütze tritt, stirbt.
-# art w03_05_02: sicherer_weg_falsch
+w03_05_02 | Der Frosch wirft dich nur hinüber, nie zurück: Was drüben die Tür öffnen soll, legst du vorher hin.
+# irrweg w03_05_02: Der Spieler sieht den Frosch und dahinter die Tür und tritt sofort auf ihn. Er fliegt über die Grube und landet vor der Tür, und sie ist zu: Die Platte liegt hinter ihm, und zurück wirft ihn kein Frosch.
+# gedanke w03_05_02: Der Wurf geht nur in eine Richtung, also kommt das Gewicht vorher auf die Platte. Wirf dein Echo hinauf, es fällt auf die Platte und hält die Tür offen. Erst dann lass dich werfen. Das zweite Echo ist drüben die Stufe zum Ausgang.
+# strafe w03_05_02: Vor der geschlossenen Tür liegt die Platte außer Wurfweite, und links wartet die Grube: Sackgasse. Kein Tod.
+# art w03_05_02: zeit
 w03_05_03 | Die Platte faltet auch den Boden, auf dem der Frosch dich landen lässt: Flieg zuerst, drück sie danach.
 # irrweg w03_05_03: Der Spieler wirft sein Echo gleich von oben in den Schacht auf die Platte, damit die Brücke vor dem Ausgang steht. Damit faltet sich auch der Boden am Ziel des Froschs auf: Der Flug prallt an ihm ab, und der Spieler fällt davor in die Dornen.
 # gedanke w03_05_03: Ein fester Faltboden in der Bahn ist kein Landeplatz, sondern ein Hindernis: Der Flug endet davor. Flieg deshalb zuerst durch den offenen Boden hinunter, wirf dann das Echo von unten auf die Platte, und das zweite wird hinter der Brücke deine Stufe zum Ausgang.

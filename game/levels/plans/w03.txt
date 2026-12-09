@@ -182,21 +182,18 @@ E........#
 #..#)..###
 #S.##..###
 ##########
--- Der Frosch wirft dich über die Pfütze und am Schacht vorbei: Tritt einen Schritt zurück. Die Tinte brauchst du unten.
-! irrweg: Der Spieler füllt die Pfütze hinter dem Frosch, wie er es immer tut, um zu Fuß zum Schacht zu kommen. Der Frosch wirft ihn trotzdem darüber hinweg, und unten fehlt ihm das Echo.
-! gedanke: Über die Pfütze trägt dich der Frosch von selbst, sogar einen Schritt zu weit. Vom Landeplatz aus liegt der Schacht einen Schritt zurück. Beide Echos gehören nach unten: eines in die Pfütze, eines als Stufe zum Ausgang.
-! strafe: Die Tinte in der oberen Pfütze ist für immer gebunden; unten reicht ein Echo nicht für Pfütze und Stufe: Sackgasse. Wer unten in die offene Pfütze tritt, stirbt.
-! art: sicherer_weg_falsch
-@ par 2 ink 2 trap 4,2 frog_mood 0
+-- Der Frosch wirft dich nur hinüber, nie zurück: Was drüben die Tür öffnen soll, legst du vorher hin.
+! irrweg: Der Spieler sieht den Frosch und dahinter die Tür und tritt sofort auf ihn. Er fliegt über die Grube und landet vor der Tür, und sie ist zu: Die Platte liegt hinter ihm, und zurück wirft ihn kein Frosch.
+! gedanke: Der Wurf geht nur in eine Richtung, also kommt das Gewicht vorher auf die Platte. Wirf dein Echo hinauf, es fällt auf die Platte und hält die Tür offen. Erst dann lass dich werfen. Das zweite Echo ist drüben die Stufe zum Ausgang.
+! strafe: Vor der geschlossenen Tür liegt die Platte außer Wurfweite, und links wartet die Grube: Sackgasse. Kein Tod.
+! art: zeit
+@ par 2 ink 2 trap m3,2 frog_mood 0
 ##########
-#......###
-#S.....###
-###)~.####
-#####.####
-#####.#.E#
-#####...##
-#####...##
-######~###
+#.##..####
+#PS....D.#
+###)..##.E
+####..##.#
+#######..#
 ##########
 -- Die Platte faltet auch den Boden, auf dem der Frosch dich landen lässt: Flieg zuerst, drück sie danach.
 ! irrweg: Der Spieler wirft sein Echo gleich von oben in den Schacht auf die Platte, damit die Brücke vor dem Ausgang steht. Damit faltet sich auch der Boden am Ziel des Froschs auf: Der Flug prallt an ihm ab, und der Spieler fällt davor in die Dornen.
