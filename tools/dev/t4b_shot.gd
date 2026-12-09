@@ -149,12 +149,11 @@ func _run() -> void:
 		var map: GDScript = load("res://scripts/ui/world_map.gd")
 		gs.map_pos = {"world": 3}
 		for n in [10, 41]:
-			CL.places_override = 41
 			CL.done_override = n
 			# Levels der Reihe nach geschafft, damit die Karte offen ist
 			gs.progress = {}
 			var sum := 0
-			for id: String in (load("res://scripts/puzzle/level_catalog.gd") as GDScript).path_ids(3):
+			for id: String in (load("res://scripts/puzzle/level_catalog.gd") as GDScript).ids_for_world(3):
 				if sum + CL.rooms_of(id) > n:
 					gs.save_run(id, 1, true, false)
 					break
@@ -165,7 +164,6 @@ func _run() -> void:
 			if current_scene.canvas.crane_line != null:
 				current_scene.canvas.crane_line.refresh()
 			await snap("kraniche_%02d_geschafft" % n)
-		CL.places_override = 0
 		CL.done_override = -1
 		gs.map_pos = {}
 		map.set("open_overview", false)

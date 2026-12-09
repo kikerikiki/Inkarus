@@ -156,25 +156,29 @@ func _unfold() -> void:
 
 func _cranes() -> void:
 	print("Kraniche")
-	CL.places_override = 41
-	var ids = LC.path_ids(3)
+	var ids = LC.ids_for_world(3)
 	var pts := {}
 	for i in ids.size():
-		pts[ids[i]] = Vector2(180 + (i % 2) * 360, 1800 - 150 * i)
+		pts[ids[i]] = Vector2(360 + 200 * sin(float(i) * 0.9), 1900 - 150 * i)
+	check(CL.places() == 41, "ohne Override: 41 Plätze = alle Räume der 13 Level inklusive Bonus (%d)" % CL.places())
 	for n in [0, 10, 41]:
 		CL.done_override = n
 		var line = CL.new()
 		root.add_child(line)
 		line.setup(ids, pts, 720.0)
-		check(line.place_count() == 41 and line.hanging == n, "%d geschaffte Räume: %d Kraniche, 41 Plätze" % [n, line.hanging])
+		check(line.place_count() == 41 and line.hanging == n, "%d geschaffte Räume: %d Kraniche, %d Plätze" % [n, line.hanging, line.place_count()])
+		var clash := 0
+		for k in line.place_count():
+			var r := Rect2(line.place(k) + Vector2(-CL.SIZE * 0.5, -4.0), Vector2(CL.SIZE, CL.SIZE))
+			for id in ids:
+				var q: Vector2 = pts[id]
+				if Rect2(q + Vector2(-60, -70), Vector2(120, 140)).intersects(r):
+					clash += 1
+		check(clash == 0, "kein Kranich berührt einen Knoten (%d Treffer)" % clash)
 		line.free()
-	CL.places_override = 0
 	CL.done_override = -1
 	gs.wipe()
-	var rooms := 0
-	for id in ids:
-		rooms += CL.rooms_of(id)
-	check(CL.places() == rooms and CL.done() == 0, "echte Zahl der Plätze (%d), anfangs 0 geschafft" % rooms)
+	check(CL.done() == 0, "anfangs 0 geschafft")
 	var first: String = ids[0]
 	gs.save_run(first, 2, true, false)
 	check(CL.done() == 2, "zwei verlassene Räume = zwei Kraniche")

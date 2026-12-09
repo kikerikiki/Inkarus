@@ -12,9 +12,13 @@ extends Node2D
 const WORLD := 3
 const STRIP := "kranich_haengend"
 ## Gezeichnete Größe eines Kranichs (das Bild ist eine Zelle von 144 px).
-const SIZE := 112.0
+const SIZE := 88.0
 ## Plätze einer Leine, quer über die Karte; ein Level nimmt davon, so viele es Räume hat.
-const SLOTS := 7
+const COLS := 8
+## Frei bleibende Fläche um einen Knoten (Knoten, Sterne, Tippfläche, Inky).
+const NODE_RX := 90.0
+const NODE_UP := 100.0
+const NODE_DOWN := 80.0
 const MARGIN := 52.0
 ## Wie weit über dem Knoten des Levels die Leine hängt.
 const RISE := 108.0
@@ -43,68 +47,98 @@ static func rooms_of(id: String) -> int:
 		_rooms[id] = LevelManifest.load_from_file(LevelCatalog.path_for(id)).room_count()
 	return int(_rooms[id])
 
-## Alle Plätze der Welt: die Räume ihres Hauptpfads (ohne Bonuslevel).
+## Alle Plätze der Welt: jeder Raum jedes Levels, auch des Bonuslevels (41).
 static func places() -> int:
 	if places_override > 0:
 		return places_override
 	var n := 0
-	for id in LevelCatalog.path_ids(WORLD):
+	for id in LevelCatalog.ids_for_world(WORLD):
 		n += rooms_of(id)
 	return n
 
 ## Geschaffte Räume: ein geschafftes Level zählt alle, sonst die schon
-## verlassenen Räume des laufenden Durchgangs (der Checkpoint). Ein Raum, den
-## man einmal geschafft hat, bleibt gezählt.
+## verlassenen Räume des laufenden Durchgangs (der Checkpoint).
 static func done() -> int:
 	if done_override >= 0:
 		return mini(done_override, places())
 	var n := 0
-	for id in LevelCatalog.path_ids(WORLD):
+	for id in LevelCatalog.ids_for_world(WORLD):
 		if GameState.is_solved(id):
 			n += rooms_of(id)
 		else:
 			n += mini(int(GameState.get_run(id)["room"]), rooms_of(id))
 	return mini(n, places())
 
-## `ids`/`points`: Level des Hauptpfads und ihre Knoten (MapCanvas).
+## `ids`/`points`: alle Level der Welt (auch Bonus) und ihre Knoten (MapCanvas).
+## Die Kraniche hängen so, dass sie keinen Knoten (und seine Tippfläche) berühren.
 func setup(ids: PackedStringArray, points: Dictionary, width: float) -> void:
 	name = "Cranes"
 	show_behind_parent = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_width = width
 	_slots.clear()
-	# Plätze auf die Level verteilen; mit places_override zählt der Rest zum letzten Level
 	var counts: Array[int] = []
+	var sum := 0
 	for id in ids:
 		counts.append(rooms_of(id))
-	var sum := 0
-	for c in counts:
-		sum += c
+		sum += counts[counts.size() - 1]
 	var extra: int = places() - sum
 	if extra != 0 and not counts.is_empty():
 		counts[counts.size() - 1] = maxi(0, counts[counts.size() - 1] + extra)
+	var nodes: Array[Vector2] = []
+	for id in ids:
+		if points.has(id):
+			nodes.append(points[id])
+	var taken: Array[Rect2] = []
 	for i in ids.size():
+		if not points.has(ids[i]):
+			continue
 		var node: Vector2 = points[ids[i]]
-		var next: Vector2 = points[ids[i + 1]] if i + 1 < ids.size() else node + Vector2(0, -176.0)
-		var picks := _free_slots(node.x, next.x, counts[i])
-		var y := node.y - RISE
+		var picks := _free_slots(node, counts[i], nodes, taken)
 		for k in picks.size():
-			_slots.append({"p": Vector2(picks[k], y), "level": i, "k": k})
+			_slots.append({"p": picks[k], "level": i, "k": k})
 	refresh()
 
-## Die Plätze einer Leine, die am weitesten von den beiden Knoten liegen.
-func _free_slots(x0: float, x1: float, n: int) -> Array[float]:
-	var xs: Array = []
-	for s in maxi(SLOTS, n):
-		xs.append(MARGIN + (_width - 2.0 * MARGIN) * float(s) / float(maxi(SLOTS, n) - 1))
-	xs.sort_custom(func(a: float, b: float) -> bool:
-		var da := minf(absf(a - x0), absf(a - x1))
-		var db := minf(absf(b - x0), absf(b - x1))
-		return da > db or (is_equal_approx(da, db) and a < b))
-	var out: Array[float] = []
-	for s in n:
-		out.append(xs[s])
-	out.sort()
+## Freie Plätze für ein Level: Reihen über dem Knoten, nur wo kein Knoten
+## und kein anderer Kranich im Weg ist; zuerst die am weitesten vom Knoten.
+func _free_slots(node: Vector2, n: int, nodes: Array[Vector2], taken: Array[Rect2]) -> Array[Vector2]:
+	var cands: Array = []
+	for r in range(-4, 24):
+		var y := node.y - RISE - float(r) * 50.0
+		for c in COLS:
+			var x := MARGIN + (_width - 2.0 * MARGIN) * float(c) / float(COLS - 1)
+			var rect := Rect2(Vector2(x - SIZE * 0.5, y - 4.0), Vector2(SIZE, SIZE))
+			var ok := true
+			for q in nodes:
+				if Rect2(q + Vector2(-NODE_RX, -NODE_UP), Vector2(NODE_RX * 2.0, NODE_UP + NODE_DOWN)).intersects(rect):
+					ok = false
+					break
+			if ok:
+				for t in taken:
+					if t.grow(4.0).intersects(rect):
+						ok = false
+						break
+			if ok:
+				cands.append({"p": Vector2(x, y), "r": absi(r), "d": absf(x - node.x), "rect": rect})
+	cands.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if a["r"] != b["r"]:
+			return a["r"] < b["r"]
+		return a["d"] > b["d"])
+	var out: Array[Vector2] = []
+	for cd: Dictionary in cands:
+		if out.size() >= n:
+			break
+		var rect: Rect2 = cd["rect"]
+		var clash := false
+		for t in taken:
+			if t.grow(4.0).intersects(rect):
+				clash = true
+				break
+		if clash:
+			continue
+		taken.append(rect)
+		out.append(cd["p"])
+	out.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.y > b.y or (a.y == b.y and a.x < b.x))
 	return out
 
 ## Spielstand neu lesen.
@@ -133,12 +167,13 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 func _draw() -> void:
-	# Leinen: eine je Level, durchhängend
-	var levels: Dictionary = {}
-	for s: Dictionary in _slots:
-		levels[s["level"]] = (s["p"] as Vector2).y
-	for lv: int in levels:
-		var y: float = levels[lv]
+	# Leinen: eine je Reihe, durchhängend
+	var rows: Dictionary = {}
+	for sl: Dictionary in _slots:
+		rows[(sl["p"] as Vector2).y] = true
+	var lv := 0
+	for y: float in rows:
+		lv += 1
 		var pts := PackedVector2Array()
 		for i in 25:
 			var t := float(i) / 24.0

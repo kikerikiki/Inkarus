@@ -781,7 +781,7 @@ class MapCanvas:
 			if crane_line == null:
 				crane_line = CraneLine.new()
 				add_child(crane_line)
-			crane_line.setup(ids, points, view.x)
+			crane_line.setup(LevelCatalog.ids_for_world(world), points, view.x)
 
 	func _secret_level() -> String:
 		for id in ids:
