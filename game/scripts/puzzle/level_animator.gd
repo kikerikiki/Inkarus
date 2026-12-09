@@ -489,6 +489,7 @@ func _prepare(events: Array) -> void:
 		RainArt.prepare(room, events)
 	if scene.data.has_ember or scene.data.has_crack:
 		EmberArt.prepare(room, events)   # Welt 2: Glut und rissige Wand warten auf ihr Ereignis
+	_hold_frog_counts(room, events)
 	_ride_ship = null
 	_ride_cargo = []
 	_last_koi = -1
@@ -555,6 +556,19 @@ func _prepare(events: Array) -> void:
 	room.koi_hold(_last_koi >= 0)
 	room.set_flings(chains)
 
+## Lauf T4 B (`frog_uses`): Die Zahl über jedem Frosch bleibt auf dem Stand vor
+## der Aktion, bis er springt (der Zustand steht schon am Ende der Aktion).
+## Vorher = übrige Würfe jetzt plus die Würfe dieser Aktion.
+func _hold_frog_counts(room: RoomView, events: Array) -> void:
+	if scene.data.frog_uses <= 0:
+		return
+	var thrown: Dictionary = {}
+	for e: Dictionary in events:
+		if str(e["t"]) == "frog" and not (e["path"] as Array).is_empty():
+			thrown[e["frog"]] = int(thrown.get(e["frog"], 0)) + 1
+	for c: Vector2i in thrown:
+		room.frog_hold(c, PuzzleRules.frog_left(scene.data, scene.state, c) + int(thrown[c]))
+
 ## Lauf D, 4.4: Fällt, was in `cell` zuletzt war, ins offene Wasser? Gesucht
 ## wird im Endzustand nach unten bis zur ersten festen Zelle; steht das Ding
 ## noch (es ist selbst fest), ist es nicht versunken. (-1, -1) = nein.
@@ -616,7 +630,7 @@ func _fling_player(events: Array, i: int) -> void:
 			break
 		if t == "frog" and later["who"] == "player":
 			break
-	scene.current_room().frog_spring(e["frog"])
+	scene.current_room().frog_spring(e["frog"], int(e.get("left", -1)))
 	scene.play_anim("jump")
 	var node := scene.player_node
 	var hit: Vector2i = e.get("hit", Vector2i(-1, -1))
@@ -1017,10 +1031,12 @@ class ShotFx:
 						cut = float(k + 1) / float(path.size())
 			if path.is_empty():
 				_legs.append({"b": pts[0], "lift": 0.0, "cut": 1.0, "frog": f["frog"],
-					"hit": _floor_point(f["hit"]), "dur": PaperArt.IMPACT_TIME * 1.5})
+					"hit": _floor_point(f["hit"]), "dur": PaperArt.IMPACT_TIME * 1.5,
+					"left": int(f.get("left", -1))})
 			else:
 				_legs.append({"b": pts[pts.size() - 1], "pts": pts, "lift": 0.0, "cut": cut,
-					"dur": PaperArt.FLING_TIME * cut, "frog": f["frog"]})
+					"dur": PaperArt.FLING_TIME * cut, "frog": f["frog"],
+					"left": int(f.get("left", -1))})
 			if cut < 1.0:
 				return
 			var hit: Vector2i = f.get("hit", Vector2i(-1, -1))
@@ -1048,7 +1064,7 @@ class ShotFx:
 		_b = _leg["b"]
 		_dur = _leg["dur"]
 		if _leg.has("frog"):
-			room.frog_spring(_leg["frog"])
+			room.frog_spring(_leg["frog"], int(_leg.get("left", -1)))
 		if _leg.has("hit"):
 			room.cue("frog_bonk")
 			scene.fx.dust(_b.lerp(_leg["hit"], 0.5))

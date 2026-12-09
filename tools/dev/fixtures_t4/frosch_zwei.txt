@@ -1,0 +1,11 @@
+# name: T4 Frosch zwei Wuerfe
+# par: 0
+# ink: 2
+# frog_uses: 2
+# frog_mood: 1
+##########
+#........#
+#..S.....#
+#........#
+#..)..._E#
+##########

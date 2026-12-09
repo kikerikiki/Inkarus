@@ -1,0 +1,154 @@
+class_name CraneLine
+extends Node2D
+
+## Welt 3 „Origami“ (Lauf T4 B3, Masterplan 7.5): die Leine mit Kranichen. Jeder
+## geschaffte Raum der Welt hängt einen Kranich in die Levelkarte; jeder Raum
+## hat seinen Platz (41 bei vollem Bau), ein leerer Platz ist ein kleiner Haken.
+## Die Kraniche eines Levels hängen an einer Leine zwischen seinem Knoten und
+## dem nächsten, dort, wo die Knoten Platz lassen, und liegen hinter Pfad und
+## Knoten. Sie pendeln leicht (`kranich_haengend`, 4 Bilder, Schleife); bei
+## „Bewegung reduzieren“ hängen sie still. Reine Darstellung.
+
+const WORLD := 3
+const STRIP := "kranich_haengend"
+## Gezeichnete Größe eines Kranichs (das Bild ist eine Zelle von 144 px).
+const SIZE := 112.0
+## Plätze einer Leine, quer über die Karte; ein Level nimmt davon, so viele es Räume hat.
+const SLOTS := 7
+const MARGIN := 52.0
+## Wie weit über dem Knoten des Levels die Leine hängt.
+const RISE := 108.0
+const TINT := Color(0.60, 0.80, 0.88, 0.96)
+const STRING := Color(0.09, 0.2, 0.23, 0.55)
+const HOOK := Color(0.09, 0.2, 0.23, 0.32)
+
+## Für Bilder und Tests: so viele Räume hat die Welt (0 = nach den Leveln) und
+## so viele sind geschafft (-1 = nach dem Spielstand).
+static var places_override := 0
+static var done_override := -1
+
+static var _rooms: Dictionary = {}   # Level-ID -> Zahl der Räume
+
+var _slots: Array = []      # [{"p": Vector2, "level": int, "k": int}] in Spielreihenfolge
+var _width := 720.0
+var _done := 0
+var _clock := 0.0
+var _beat := 0
+## Wie viele Kraniche gezeichnet werden (Tests).
+var hanging := 0
+
+## Räume eines Levels.
+static func rooms_of(id: String) -> int:
+	if not _rooms.has(id):
+		_rooms[id] = LevelManifest.load_from_file(LevelCatalog.path_for(id)).room_count()
+	return int(_rooms[id])
+
+## Alle Plätze der Welt: die Räume ihres Hauptpfads (ohne Bonuslevel).
+static func places() -> int:
+	if places_override > 0:
+		return places_override
+	var n := 0
+	for id in LevelCatalog.path_ids(WORLD):
+		n += rooms_of(id)
+	return n
+
+## Geschaffte Räume: ein geschafftes Level zählt alle, sonst die schon
+## verlassenen Räume des laufenden Durchgangs (der Checkpoint). Ein Raum, den
+## man einmal geschafft hat, bleibt gezählt.
+static func done() -> int:
+	if done_override >= 0:
+		return mini(done_override, places())
+	var n := 0
+	for id in LevelCatalog.path_ids(WORLD):
+		if GameState.is_solved(id):
+			n += rooms_of(id)
+		else:
+			n += mini(int(GameState.get_run(id)["room"]), rooms_of(id))
+	return mini(n, places())
+
+## `ids`/`points`: Level des Hauptpfads und ihre Knoten (MapCanvas).
+func setup(ids: PackedStringArray, points: Dictionary, width: float) -> void:
+	name = "Cranes"
+	show_behind_parent = true
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_width = width
+	_slots.clear()
+	# Plätze auf die Level verteilen; mit places_override zählt der Rest zum letzten Level
+	var counts: Array[int] = []
+	for id in ids:
+		counts.append(rooms_of(id))
+	var sum := 0
+	for c in counts:
+		sum += c
+	var extra: int = places() - sum
+	if extra != 0 and not counts.is_empty():
+		counts[counts.size() - 1] = maxi(0, counts[counts.size() - 1] + extra)
+	for i in ids.size():
+		var node: Vector2 = points[ids[i]]
+		var next: Vector2 = points[ids[i + 1]] if i + 1 < ids.size() else node + Vector2(0, -176.0)
+		var picks := _free_slots(node.x, next.x, counts[i])
+		var y := node.y - RISE
+		for k in picks.size():
+			_slots.append({"p": Vector2(picks[k], y), "level": i, "k": k})
+	refresh()
+
+## Die Plätze einer Leine, die am weitesten von den beiden Knoten liegen.
+func _free_slots(x0: float, x1: float, n: int) -> Array[float]:
+	var xs: Array = []
+	for s in maxi(SLOTS, n):
+		xs.append(MARGIN + (_width - 2.0 * MARGIN) * float(s) / float(maxi(SLOTS, n) - 1))
+	xs.sort_custom(func(a: float, b: float) -> bool:
+		var da := minf(absf(a - x0), absf(a - x1))
+		var db := minf(absf(b - x0), absf(b - x1))
+		return da > db or (is_equal_approx(da, db) and a < b))
+	var out: Array[float] = []
+	for s in n:
+		out.append(xs[s])
+	out.sort()
+	return out
+
+## Spielstand neu lesen.
+func refresh() -> void:
+	_done = done()
+	hanging = mini(_done, _slots.size())
+	queue_redraw()
+
+## Platz des k-ten Raums der Welt (0-basiert), in Zeichnungskoordinaten.
+func place(k: int) -> Vector2:
+	return _slots[k]["p"] if k >= 0 and k < _slots.size() else Vector2.ZERO
+
+func place_count() -> int:
+	return _slots.size()
+
+func _process(delta: float) -> void:
+	if ObjectArt.reduced():
+		if _beat != 0:
+			_beat = 0
+			queue_redraw()
+		return
+	_clock += delta
+	var b := int(_clock * ObjectArt.fps(STRIP))
+	if b != _beat:
+		_beat = b
+		queue_redraw()
+
+func _draw() -> void:
+	# Leinen: eine je Level, durchhängend
+	var levels: Dictionary = {}
+	for s: Dictionary in _slots:
+		levels[s["level"]] = (s["p"] as Vector2).y
+	for lv: int in levels:
+		var y: float = levels[lv]
+		var pts := PackedVector2Array()
+		for i in 25:
+			var t := float(i) / 24.0
+			pts.append(Vector2(t * _width, y - 4.0 + 7.0 * sin(PI * t) + 2.0 * sin(t * 9.0 + float(lv))))
+		draw_polyline(pts, STRING, 2.0, true)
+	for i in _slots.size():
+		var p: Vector2 = _slots[i]["p"]
+		if i >= _done:
+			draw_circle(p + Vector2(0, -3.0), 3.4, HOOK)   # leerer Platz
+			continue
+		var f := posmod(i * 3 + _beat, ObjectArt.frames(STRIP))
+		ObjectArt.draw(self, STRIP, f, Rect2(p + Vector2(-SIZE * 0.5, -4.0), Vector2(SIZE, SIZE)),
+			ObjectArt.FULL, TINT)

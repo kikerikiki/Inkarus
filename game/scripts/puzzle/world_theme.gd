@@ -21,6 +21,9 @@ extends Resource
 @export var front_still: bool = false
 ## Raumwechsel als Schriftrolle (ScrollWipe) statt Tintenwisch.
 @export var scroll_wipe: bool = false
+## Raumwechsel als Entfalten (FoldWipe, Welt 3): das Blatt klappt zerknittert
+## auf und wieder zusammen.
+@export var fold_wipe: bool = false
 ## Raumwechsel als Regenvorhang von oben (RainWipe, Welt 4) statt Tintenwisch.
 @export var rain_wipe: bool = false
 ## Welt 4 (Lauf T2, 5.3): das Dunkel am Bildrand, als Ebene über allen

@@ -398,6 +398,46 @@
    "frames": 6,
    "fps": 14,
    "loop": false
+  },
+  "faltfrosch_m1": {
+   "frames": 4,
+   "fps": 14,
+   "loop": false
+  },
+  "faltfrosch_m1_blinzeln": {
+   "frames": 4,
+   "fps": 14,
+   "loop": false
+  },
+  "faltfrosch_m2": {
+   "frames": 4,
+   "fps": 14,
+   "loop": false
+  },
+  "faltfrosch_m2_blinzeln": {
+   "frames": 4,
+   "fps": 9,
+   "loop": false
+  },
+  "frosch_abtauchen": {
+   "frames": 9,
+   "fps": 12,
+   "loop": false
+  },
+  "leere_stelle": {
+   "frames": 1,
+   "fps": 1,
+   "loop": false
+  },
+  "klebestreifen": {
+   "frames": 2,
+   "fps": 1,
+   "loop": false
+  },
+  "kranich_haengend": {
+   "frames": 4,
+   "fps": 3,
+   "loop": true
   }
  }
 }

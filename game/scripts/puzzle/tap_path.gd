@@ -145,7 +145,7 @@ static func tap_cell(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> V
 	if s.statues.has(cell):
 		return cell + Vector2i.UP
 	if data.has_new:
-		if PuzzleRules.frog_dir(data.at(cell)) != 0 or s.ships.has(cell) \
+		if PuzzleRules.frog_dir(PuzzleRules.cell_at(data, s, cell)) != 0 or s.ships.has(cell) \
 				or (not s.koi.is_empty() and PuzzleRules.koi_at(s, cell)):
 			return cell + Vector2i.UP
 	return cell

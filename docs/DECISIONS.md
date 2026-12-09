@@ -2139,3 +2139,29 @@ Eine feste Zelle wäre eine Stufe, also eine Regel; die leere Stelle soll keine 
 ### B.7 Nebenbei: LEGEND-Zeile des Froschs
 Die Zeile sagte noch „sonst passiert nichts und der Frosch ist eine normale Stufe“ (vor
 Lauf D, 1.2). Neu gefasst nach dem Code: Flug bis vor das erste Hindernis, Hüpfer.
+
+## Lauf T4, Teil B3: Darstellung von Welt 3 „Origami“
+
+- **skin und Optik:** `PuzzleLevelData.appearance()` (skin, sonst look, sonst 0) bestimmt
+  Thema, Hintergrund, Wände und das Wut-Gefühl (schneller Wurf, Wackeln, Spritzer). Welche
+  Objekte erscheinen (Schere, Seidenpapier, Fächer), bestimmt weiter der Look der Welt
+  (`own_look`). So bleibt w03_13 „verkehrt gefaltet“ und sieht aus wie Welt 2 (`skin 2`).
+  Klebestreifen und Knitterebenen gibt es in einem Raum mit fremder Optik nicht.
+- **Frosch:** Stimmung 0/1/2 wählt Streifen und Blinzelpause (3 bis 5 s, doppelt, dreifach).
+  Das Wasser nach dem Abtauchen ist eine versteckte Pfützenzelle unter dem Frosch, die
+  beim Abtauchen erscheint. Der Streifen `frosch_abtauchen` hat die Wasserlinie bei 78/144,
+  unsere Zelle bei etwa 94: ab Bild 2 um 16 px nach unten geschoben. Die Zahl bleibt auf
+  dem Stand vor der Aktion, bis der Frosch springt (`left` im Ereignis `frog`).
+- **Knitterebenen:** höchstens 12, je Neustart nach einem Zug oder Tod eine; Zurücksetzen
+  beim Verlassen des Raums. Bilder auf 540 x 1171 verkleinert (rund 30 MB für zwölf),
+  erst bei Bedarf geladen und beim Verlassen freigegeben.
+- **Entfalten:** `FoldWipe` (sechs Streifen, Ziehharmonika, 0,3 + 0,1 + 0,3 s wie die Rolle
+  in Welt 2). Mit „Bewegung reduzieren“ nur das kurze Ausblenden der InkWipe.
+- **Kraniche:** `CraneLine` in der Levelkarte von Welt 3, ein Kranich je geschaffter Raum
+  (geschafftes Level: alle Räume, sonst die verlassenen Räume des Durchgangs), Plätze
+  = Räume aller zwölf Pfadlevel (jetzt 38, nach T4 41).
+- **Tipp „Ausgang ohne Boden“:** `exit_floorless` (Ausgang `E` mit nichts Festem darunter
+  oder nur Faltboden/Seidenpapier) hängt die Karte `ausgang_luft` an den Raum; Tipps
+  kommen jetzt auch von Regelkarten (`rule_notes`), nicht nur von `# note`. Die Karte
+  `frosch_muede` hängt ebenso an `frog_uses`.
+

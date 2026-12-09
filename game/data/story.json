@@ -91,6 +91,14 @@
       "",
       "",
       ""
+    ],
+    "3_verhandeln": [
+      "[Fetzen 3.1]",
+      "[Fetzen 3.2]",
+      "[Fetzen 3.3]",
+      "[Fetzen 3.4]",
+      "[Fetzen 3.5]",
+      "[Fetzen 3.6]"
     ]
   },
   "order": {
@@ -198,6 +206,21 @@
       0,
       6,
       0
+    ],
+    "3_verhandeln": [
+      1,
+      0,
+      2,
+      0,
+      3,
+      0,
+      4,
+      0,
+      5,
+      0,
+      0,
+      6,
+      0
     ]
   },
   "sequences": {
@@ -287,6 +310,26 @@
           "image": "res://textures/story/welt3/03.png",
           "describe": "Inky landet am unteren Rand eines großen Tuschebilds, oben das goldene Leuchten",
           "text": "Vor ihm lag ein Bild, das niemand fertig gemalt hatte."
+        }
+      ]
+    },
+    "welt3_verhandeln": {
+      "when": "nach dem Abschlusslevel von Welt 3, wenn sie Verhandeln ist (Lauf T4 B3, noch nicht aktiv: ersetzt dann welt3)",
+      "frames": [
+        {
+          "image": "res://textures/story/welt3_verhandeln/01.png",
+          "describe": "[Bild 3.1]",
+          "text": ""
+        },
+        {
+          "image": "res://textures/story/welt3_verhandeln/02.png",
+          "describe": "[Bild 3.2]",
+          "text": ""
+        },
+        {
+          "image": "res://textures/story/welt3_verhandeln/03.png",
+          "describe": "[Bild 3.3]",
+          "text": ""
         }
       ]
     },

@@ -44,12 +44,12 @@ static func runs_of(kind_ch: String, all: Array[Vector2i]) -> Array:
 	return out
 
 func setup(p_kind: String, p_cells: Array[Vector2i], p_grid: PuzzleGrid,
-		p_theme: WorldTheme, p_data: PuzzleLevelData) -> void:
+		p_theme: WorldTheme, p_data: PuzzleLevelData, own_look: int = -1) -> void:
 	kind = p_kind
 	cells = p_cells
 	data = p_data
 	ink = p_theme.wall_ink
-	silk = kind == "p" and p_theme.look == 3
+	silk = kind == "p" and (p_theme.look if own_look < 0 else own_look) == 3
 	cs = PuzzleGrid.CELL_SIZE
 	position = p_grid.cell_center(cells[0])
 	for c in cells:
