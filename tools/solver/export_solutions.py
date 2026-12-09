@@ -31,7 +31,7 @@ OUT = os.path.join(ROOT, "tools", "dev", "solutions.json")
 OUT_PARKED = os.path.join(ROOT, "tools", "dev", "solutions_parked.json")
 
 
-def export(manifests: list, extra_paths: list, out_path: str) -> int:
+def export(manifests: list, extra_paths: list, out_path: str, by_folder: bool = False) -> int:
     paths = []
     for m in manifests:
         if m.error:
@@ -59,7 +59,12 @@ def export(manifests: list, extra_paths: list, out_path: str) -> int:
         if r["secret_actions"] is not None:
             entry["secret_par"] = r["secret_par"]
             entry["secret_actions"] = r["secret_actions"]
-        out[r["id"]] = entry
+        # Lauf T4: Geparkte Welten koennen dieselbe Raum-ID tragen (origami_t3 und
+        # schreibtisch, beide Welt 3). Dort gilt der Schluessel "<Parkordner>/<id>".
+        key = r["id"]
+        if by_folder:
+            key = os.path.basename(os.path.dirname(os.path.dirname(os.path.abspath(path)))) + "/" + key
+        out[key] = entry
     rooms_lib.save_cache()
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(out, f)
@@ -70,7 +75,7 @@ def export(manifests: list, extra_paths: list, out_path: str) -> int:
 def main() -> int:
     tests = sorted(glob.glob(os.path.join(levels.ROOMS, "test_rooms_*.txt")))
     return (export(levels.all_manifests(), tests, OUT)
-            or export(levels.parked_manifests(), [], OUT_PARKED))
+            or export(levels.parked_manifests(), [], OUT_PARKED, by_folder=True))
 
 
 if __name__ == "__main__":

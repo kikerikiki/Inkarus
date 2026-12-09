@@ -30,8 +30,23 @@ func _rooms() -> Dictionary:
 		files.sort()
 		for file in files:
 			if file.begins_with("w") and file.ends_with(".level"):
-				_add_level(rooms, world_dir + "/" + file)
+				_add_parked_level(rooms, world_dir, world_dir + "/" + file)
 	return rooms
+
+## Lauf T4: Zwei geparkte Welten können dieselbe Raum-ID tragen (origami_t3 und
+## schreibtisch, beide Welt 3). Schlüssel ist deshalb "<Parkordner>/<Raum-ID>",
+## wie in solutions_parked.json (export_solutions.py, by_folder).
+func _add_parked_level(rooms: Dictionary, world_dir: String, path: String) -> void:
+	var manifest_script: GDScript = load("res://scripts/puzzle/level_manifest.gd")
+	var m = manifest_script.load_from_file(path)
+	if m.error != "":
+		_fail("%s: %s" % [m.id, m.error])
+		return
+	for i in m.room_ids.size():
+		var key: String = world_dir.get_file() + "/" + m.room_ids[i]
+		if rooms.has(key):
+			_fail("%s: Raum-ID doppelt im selben Parkordner" % key)
+		rooms[key] = m.room_paths[i]
 
 func _extra() -> void:
 	for world_dir in _worlds():
