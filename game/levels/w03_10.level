@@ -1,10 +1,10 @@
 # name: Fähre
 # type: normal
-w03_10_01 | Die Platte liegt am anderen Ufer unter Seidenpapier: Das Papier trägt dich, drücken kann sie nur ein Echo, das hindurchfällt.
-# irrweg w03_10_01: Der Spieler stellt seine Stufe gleich unter den Ausgang. Dort ist der Faltboden noch Luft: Das Echo fällt hindurch in die Dornen.
-# gedanke w03_10_01: Der Faltboden braucht zuerst die Platte, und die liegt drüben unter dem Papier, außer Wurfweite. Fahr mit dem Schiff hinüber; auf dem Papier stehend drückst du nichts. Vom Schiff aus wirfst du das Echo durch das Papier auf die Platte, dann fährst du zurück und stellst die Stufe auf den festen Faltboden.
-# strafe w03_10_01: Das Echo in den Dornen ist verloren, für Platte und Stufe reicht eines nicht: Sackgasse. Wer auf den offenen Faltboden tritt, stürzt in die Dornen. Gefülltes Wasser hält das Schiff für immer an.
-# art w03_10_01: stuetze
+w03_10_01 | Die Platte liegt jetzt unten im Schacht: Ein Echo dort macht den Boden in der Ecke fest und fängt dich am Ende auf.
+# irrweg w03_10_01: Der Spieler wirft sein Echo in den Schacht gleich vor sich, auf die Platte zu. Die linke Spalte des Schachts hat unten ein Loch: Das Echo fällt aus dem Raum.
+# gedanke w03_10_01: Die Platte liegt in der rechten Spalte. Wirf das Echo dort hinunter: Es drückt die Platte, und der Faltboden in der Ecke wird fest. Erst auf ihm hält deine Stufe nach oben. Oben gehst du über den Sims und springst in den Schacht, wo dich das erste Echo auffängt.
+# strafe w03_10_01: Das Echo ist verloren, für Platte und Stufe reicht eines nicht: Sackgasse. Wer in den Schacht vor sich tritt, fällt durch das Loch aus dem Raum. Eine Stufe auf dem offenen Faltboden fällt in die Mulde darunter und ist zu niedrig.
+# art w03_10_01: richtung
 w03_10_02 | Das Schiff soll liegen bleiben: Der Frosch setzt dich von oben darauf, dann fährt es nicht.
 # irrweg w03_10_02: Der Spieler steigt aufs Schiff, wie er es gelernt hat. Es fährt mit ihm an der Leiter vorbei bis ans Ende des Wassers, und von dort führt kein Schritt zurück.
 # gedanke w03_10_02: Nur ein Schritt von der Seite setzt das Schiff in Fahrt. Wer von oben darauf fällt, bleibt liegen: Der Frosch in deinem Rücken wirft dich genau unter die Leiter. Vorher gehört das Echo in die Mulde hinter ihm, denn von oben erreichst du die Platte nicht mehr.
