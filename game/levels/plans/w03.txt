@@ -124,6 +124,20 @@ E........#
 ##b~~~~~##
 ##########
 == w03_04 | Halbe Fahrt | normal
+-- Was im Faltboden liegt, hält ihn offen: Erst wenn du dein Echo aus der Nische holst, faltet sie sich zu und trägt die letzte Stufe.
+! irrweg: Der Spieler will die Dornen unter dem Ausgang zudecken und wirft ein Echo hinein. Dornen fressen Tinte: Das Echo ist weg, und der Raum braucht alle drei. Oder er tritt gleich nach rechts aus der Nische, auf die Dornen.
+! gedanke: Die Nische ist Faltboden, und Faltboden faltet sich nie in etwas hinein. Stell ein Echo hinein als Stufe, drück die Platte unten in der Grube und steig über die Falte nach oben. Dann hol das Echo aus der Nische: Erst jetzt schließt sie sich, und dasselbe Echo liegt oben auf ihr als Stufe zum Ausgang.
+! strafe: Das Echo in den Dornen ist verloren, mit zweien reicht es nicht: Sackgasse. Wer aus der Nische nach rechts tritt, stirbt in den Dornen.
+! art: stoeren
+@ par 3 ink 3 trap 8,3 fold_of w01_03_03
+##########
+#....#####
+##.#....E#
+##.#..US^#
+####...U##
+####...###
+####P#.###
+##########
 -- Mitten im Wasser aussteigen: Ein Echo im Wasser hält das Schiff unter der Leiter an.
 ! irrweg: Der Spieler steigt aufs Schiff. Es fährt unter der Leiter hindurch bis ans Ende des Wassers, und dort ist kein Ufer.
 ! gedanke: Gefülltes Wasser ist keine Brücke, sondern eine Bremse. Ein Echo gleich hinter der Leiter, und das Schiff hält genau unter ihr; das andere bleibt für die Pfütze oben.
@@ -151,20 +165,6 @@ E........#
 #.......##
 #.......##
 #~b~~#~###
-##########
--- Nimm die Stufe mit: Ein Echo auf dem Schiff fährt mit dir und hebt dich drüben auf die Kante.
-! irrweg: Der Spieler öffnet das Tor oder steigt gleich aufs Schiff, um drüben weiterzusehen. Drüben ist aber kein Ufer, nur eine Wand, und nichts, worauf eine Stufe stehen könnte.
-! gedanke: Die Stufe muss vorher aufs Schiff. Steig vom Ufer auf das Echo an Deck: Schiff, Echo und du fahren zusammen, und oben holst du es wieder zu dir. Eines hält das Tor, zwei reichen für Pfütze und Wand.
-! strafe: Wer ohne Fracht fährt, sitzt im Wasser fest, vor dem geschlossenen Tor oder vor der Wand: Sackgasse. Ein Echo im Wasser hält das Schiff zu früh an. Wer daneben tritt, stirbt.
-! art: reihenfolge
-@ par 3 ink 3 trap m3,5
-##########
-######..E#
-######..##
-#....D..##
-#....D#~##
-#PS..D####
-###b~~####
 ##########
 == w03_05 | Faltfrosch | normal
 -- Was auf dem Frosch landet, fliegt: drei Felder weit, über die Grube hinweg.
