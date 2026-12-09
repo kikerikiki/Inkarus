@@ -1,0 +1,7 @@
+# name: Fähre
+# type: normal
+w03_10_01 | Die Platte liegt am anderen Ufer unter Seidenpapier: Das Papier trägt dich, drücken kann sie nur ein Echo, das hindurchfällt.
+# irrweg w03_10_01: Der Spieler stellt seine Stufe gleich unter den Ausgang. Dort ist der Faltboden noch Luft: Das Echo fällt hindurch in die Dornen.
+# gedanke w03_10_01: Der Faltboden braucht zuerst die Platte, und die liegt drüben unter dem Papier, außer Wurfweite. Fahr mit dem Schiff hinüber; auf dem Papier stehend drückst du nichts. Vom Schiff aus wirfst du das Echo durch das Papier auf die Platte, dann fährst du zurück und stellst die Stufe auf den festen Faltboden.
+# strafe w03_10_01: Das Echo in den Dornen ist verloren, für Platte und Stufe reicht eines nicht: Sackgasse. Wer auf den offenen Faltboden tritt, stürzt in die Dornen. Gefülltes Wasser hält das Schiff für immer an.
+# art w03_10_01: stuetze

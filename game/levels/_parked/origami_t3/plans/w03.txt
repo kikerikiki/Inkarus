@@ -1,8 +1,3 @@
-# Geparkte Räume von Welt 3 (Origami), Lauf T4 B. Format wie game/levels/plans/w03.txt.
-# Die Raumdateien liegen unter rooms/ (Stand vor dem Parken).
-#
-# w03_10_01 (Level 10 „Fähre“, Raum 1): Lauf T4 B, ersetzt durch den nachgefalteten
-# Raum aus w01_04_02 (fold_of). Gewicht 261 Zustände, par 2, Länge 9.
 == w03_10 | Fähre | normal
 -- Die Platte liegt am anderen Ufer unter Seidenpapier: Das Papier trägt dich, drücken kann sie nur ein Echo, das hindurchfällt.
 ! irrweg: Der Spieler stellt seine Stufe gleich unter den Ausgang. Dort ist der Faltboden noch Luft: Das Echo fällt hindurch in die Dornen.
