@@ -1,0 +1,15 @@
+== w05_02 | Nach oben | normal
+-- Ein Echo für zwei Striche: erst die Leiter hinunter, dann die Stufe drüben.
+! irrweg: Der Spieler springt in den Schacht, unten liegt ja der Pinselpunkt. Aus der Grube kommt er nicht mehr heraus: Ein Echo auf dem Punkt über seinem Kopf versperrt den Schacht, statt ihn zu tragen.
+! gedanke: Wirf von oben auf den Punkt: Die Leiter trägt dich sicher hinunter. Unten holst du das Echo zurück und ziehst mit ihm den Strich nach rechts. Der Strich hebt den Boden, und die letzte Stufe zum Ausgang reicht.
+! strafe: Wer in den Schacht springt, sitzt in der Grube fest: Sackgasse.
+! art: knappheit
+@ par 1 ink 1 trap m3,1
+#########
+##S...###
+###.#####
+##..##.E#
+###....##
+###n#e..#
+#...#~###
+#########

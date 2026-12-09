@@ -5,11 +5,11 @@ w05_02_01 | Ein Echo auf dem Pinselpunkt, eine Leiter bis unter die Decke.
 # gedanke w05_02_01: Wirf auf den Punkt: Das Echo zieht einen Strich nach oben, und der ist eine Leiter. Steig aufs Echo und kletter hinauf.
 # strafe w05_02_01: Keine: Das Echo kommt zurück, und der Punkt liegt offen da. Der erste Strich nach oben soll nichts kosten.
 # art w05_02_01: umdeutung
-w05_02_02 | Ein Echo für zwei Striche: erst die Leiter hinunter, dann die Stufe drüben.
-# irrweg w05_02_02: Der Spieler springt in den Schacht, unten liegt ja der Pinselpunkt. Aus der Grube kommt er nicht mehr heraus: Ein Echo auf dem Punkt über seinem Kopf versperrt den Schacht, statt ihn zu tragen.
-# gedanke w05_02_02: Wirf von oben auf den Punkt: Die Leiter trägt dich sicher hinunter. Unten holst du das Echo zurück und ziehst mit ihm den Strich nach rechts. Der Strich hebt den Boden, und die letzte Stufe zum Ausgang reicht.
-# strafe w05_02_02: Wer in den Schacht springt, sitzt in der Grube fest: Sackgasse.
-# art w05_02_02: knappheit
+w05_02_02 | Das alte Echo hängt am Leiterpunkt und kommt nicht zurück: Bau darauf.
+# irrweg w05_02_02: Der Spieler will das alte Echo zurückholen und neu auf den Punkt werfen, damit es endlich seine Leiter zieht. Inky schüttelt den Kopf. Wer dann unter dem Punkt nach einem Weg sucht, läuft in den Schacht.
+# gedanke w05_02_02: Das alte Echo bleibt, wo es ist, aber es trägt. Stell dein Echo als Stufe davor und steig hinauf. Dann hol dein eigenes Echo zurück, das kommt, und wirf es als Stufe unter den Ausgang.
+# strafe w05_02_02: Der Tipp aufs alte Echo kostet nichts, er tut nur nichts. Wer in den Schacht unter ihm läuft, sitzt fest: Sackgasse.
+# art w05_02_02: nicht_zurueckholen
 w05_02_03 | Die Leiter hält dich auf Höhe des Blocks. Danach wird sie zur Stufe im Schacht.
 # irrweg w05_02_03: Der Spieler läuft zum Schacht und springt hinunter, um die Tür von unten zu erreichen. Unten ist die Tür zu, und den Block oben erreicht er nicht mehr.
 # gedanke w05_02_03: Erst die Leiter: Wirf auf den Punkt, steig hinunter bis zum Block und schieb ihn auf die Platte. Dann hol das Echo zurück und wirf es in den Schacht: Unten ist es die Stufe zur offenen Tür.
