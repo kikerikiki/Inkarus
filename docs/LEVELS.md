@@ -295,8 +295,8 @@ Tropfen: Raum 1 (kostet 1 Echo mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Dieselbe Platte faltet den Boden auf und öffnet die Klappe, auf der du stehst: Geh erst von ihr herunter. | 2 | 9 | faltboden, mehrfach, pfuetze, platte, spikes, tuer |
-| 2 | Die Klappe soll zu bleiben: Falte die Brücke über die zweite Platte, statt das Loch zu füllen. | 2 | 9 | boulder, faltboden, mehrfach, pfuetze, platte, tuer |
+| 1 | Auf, zu, auf: Drück die Platte erst, wenn du in der Falte stehst, und lass sie los, damit der Block unter die Tür fällt. | 2 | 10 | block, faltboden, mehrfach, platte, saugen, tuer |
+| 2 | Dieselbe Platte faltet den Boden auf und öffnet die Klappe, auf der du stehst: Geh erst von ihr herunter. | 2 | 9 | faltboden, mehrfach, pfuetze, platte, spikes, tuer |
 | 3 | Nimm dir den Boden selbst weg: Stell dich über die trockene Stelle und hol dein Echo zurück. | 2 | 9 | faltboden, mehrfach, pfuetze, platte, saugen |
 
 Tropfen: Raum 3 (kostet 2 Aktionen mehr).
@@ -315,19 +315,19 @@ Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Mitten im Wasser aussteigen: Ein Echo im Wasser hält das Schiff unter der Leiter an. | 2 | 11 | leiter, mehrfach, pfuetze, schiff |
-| 2 | Von oben gelandet fährt das Schiff nicht: Füll das Wasser hinter dir, das ist dein Anlauf. | 3 | 10 | mehrfach, pfuetze, schiff |
-| 3 | Nimm die Stufe mit: Ein Echo auf dem Schiff fährt mit dir und hebt dich drüben auf die Kante. | 3 | 9 | mehrfach, pfuetze, platte, saugen, schiff, tuer |
+| 1 | Was im Faltboden liegt, hält ihn offen: Erst wenn du dein Echo aus der Nische holst, faltet sie sich zu und trägt die letzte Stufe. | 3 | 12 | faltboden, mehrfach, platte, saugen, spikes |
+| 2 | Mitten im Wasser aussteigen: Ein Echo im Wasser hält das Schiff unter der Leiter an. | 2 | 11 | leiter, mehrfach, pfuetze, schiff |
+| 3 | Von oben gelandet fährt das Schiff nicht: Füll das Wasser hinter dir, das ist dein Anlauf. | 3 | 10 | mehrfach, pfuetze, schiff |
 
-Tropfen: Raum 1 (kostet 1 Aktionen mehr).
+Tropfen: Raum 2 (kostet 1 Aktionen mehr).
 
 ### w03_05 — Faltfrosch
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Was auf dem Frosch landet, fliegt: drei Felder weit, über die Grube hinweg. | 1 | 5 | frosch |
-| 2 | Der Frosch wirft dich über den Schacht hinaus: Komm von drüben zurück. Die Pfütze neben ihm geht dich nichts an. | 2 | 9 | frosch, mehrfach, pfuetze |
-| 3 | Die Platte faltet auch den Boden am Ziel des Froschs: Flieg zuerst, drück sie danach. | 2 | 8 | faltboden, frosch, mehrfach, platte, spikes |
+| 2 | Der Frosch wirft dich nur hinüber, nie zurück: Was drüben die Tür öffnen soll, legst du vorher hin. | 2 | 6 | frosch, mehrfach, platte, tuer |
+| 3 | Die Platte faltet auch den Boden, auf dem der Frosch dich landen lässt: Flieg zuerst, drück sie danach. | 2 | 8 | faltboden, frosch, mehrfach, platte, spikes |
 
 Tropfen: Raum 1 (kostet 4 Aktionen mehr).
 
@@ -375,7 +375,7 @@ Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Die Platte liegt am anderen Ufer unter Seidenpapier: Das Papier trägt dich, drücken kann sie nur ein Echo, das hindurchfällt. | 2 | 9 | faltboden, mehrfach, papier, pfuetze, platte, schiff, spikes |
+| 1 | Der Ausgang liegt jetzt oben links, und die Platte sitzt auf ihrem eigenen Faltboden: Nur wer auf ihr steht, hält den Boden unter sich. | 2 | 9 | faltboden, mehrfach, platte, saugen |
 | 2 | Das Schiff soll liegen bleiben: Der Frosch setzt dich von oben darauf, dann fährt es nicht. | 1 | 10 | faltboden, frosch, leiter, pfuetze, platte, schiff |
 | 3 | Füll das Wasser nicht: Der Faltboden hält das Schiff an, und dasselbe Echo trägt dich oben. | 2 | 9 | faltboden, leiter, mehrfach, pfuetze, platte, schiff |
 
@@ -395,13 +395,13 @@ Tropfen: Raum 2 (kostet 4 Aktionen mehr). Geheimer Ausgang: Raum 3.
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Die Platte unter deinen Füßen öffnet die Tür: Dein Echo fällt hindurch auf die zweite Platte und hält den Boden unter dem Ausgang. | 2 | 6 | faltboden, mehrfach, platte, tuer |
-| 2 | Die Fähre kostet dich einen Schritt: Ein Wurf, und du kommst im offenen Takt durch die Schere. | 2 | 13 | faltboden, lichtfalle, mehrfach, pfuetze, platte, saugen, schiff |
-| 3 | Erst fliegt dein Echo, dann du: Es steht am Ziel des Froschs, dein Flug endet davor, und unten wartet die Schere auf deinen Takt. | 2 | 8 | frosch, lichtfalle, mehrfach |
-| 4 | Drei Echos sind deine Treppe, doch nach unten führt nur das Papier: Eines holst du zurück und reißt es damit auf. | 3 | 11 | mehrfach, papier, saugen |
-| 5 | Alle vier Falten auf einmal: Ein Wurf dreht den Takt der Schere, die Fähre trägt dich, ein Echo hält den Boden, und der Frosch wirft dich über die Wand. | 2 | 14 | faltboden, frosch, lichtfalle, mehrfach, pfuetze, platte, saugen, schiff |
+| 1 | Der Frosch bringt dich hinüber und wieder zu sich zurück: Erst beim zweiten Flug liegt dein Echo auf der Platte, auf der du angefangen hast. | 2 | 9 | frosch, mehrfach, pfuetze, platte, tuer |
+| 2 | Rückblick auf w03_11_03 (stell dich in seine Bahn), jetzt mit Platte und Stufe: Stell dich in seinen Flug: Der Frosch legt dein Echo neben sich ab, und dann ruht er, wenn du auf ihn trittst. | 2 | 10 | frosch, mehrfach, platte, saugen, tuer |
+| 3 | Der Frosch wirft auch dein Echo: Es landet in der Kuhle hinter dem Schacht, und du landest darauf. Hinüber kommt keins ohne ihn. | 3 | 12 | frosch, mehrfach, papier, pfuetze, saugen |
+| 4 | Drei Würfe hat der Frosch noch, und alle drei gehen in dieselbe Grube: zwei Echos füllen sie, dann trägt er dich hinüber und taucht ab. Erst dann fährt das Schiff durch seine Stelle. | 2 | 4 | frosch, mehrfach, pfuetze, schiff |
+| 5 | Rückblick auf w03_08_03 (Takt drehen, Echo als Fracht), jetzt mit der leeren Stelle: Allein weiter: Dein erstes Echo reißt das Papier und hält die Platte, das zweite fährt als Fracht mit dir zurück bis zu der Stelle, wo der Frosch saß. | 2 | 15 | lichtfalle, mehrfach, papier, pfuetze, platte, saugen, schiff, tuer |
 
-Tropfen: Raum 4 (kostet 2 Aktionen mehr).
+Tropfen: Raum 2 (kostet 15 Aktionen mehr).
 
 ### w03_13 — Verkehrt gefaltet (Bonuslevel)
 

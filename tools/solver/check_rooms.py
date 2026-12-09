@@ -131,7 +131,7 @@ FOLD_OF_FREE = 4
 FOLD_OF_KIT = set("UWPQDFSEX*")
 # Lauf T4 B, L4: Solange die Raum-Bauer die Welt-3-Raeume mit Frosch noch nicht
 # mit `frog_mood` versehen haben, ist ein fehlender Kopf nur eine Warnung.
-MOOD_MISSING_IS_ERROR = False
+MOOD_MISSING_IS_ERROR = True
 MAX_SLACK0 = 0.20
 MAX_SET_USES = 4
 DUP_THRESHOLD = 0.15

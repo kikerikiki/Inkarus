@@ -5,7 +5,7 @@ Solver-Kennzahlen. Nicht von Hand ändern. Pro Raum: Ideenzeile, `par`
 (Echos der Minimallösung), Länge der Minimallösung in Aktionen, Mechaniken.
 Stand: 7 Level, 23 Räume.
 
-## Welt 2 — 
+## Welt 2 — Wüste
 
 7 Level, 23 Räume.
 
