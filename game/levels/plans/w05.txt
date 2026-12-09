@@ -575,12 +575,12 @@ E...#####
 #...Y...##
 ##########
 -- Es regnet wieder. Im Regen wiegt ein Echo nichts, erst ein zweites darüber gibt ihm ein Dach. Und das hält nur drei Züge.
-! irrweg: Der Spieler steigt gleich selbst hinunter auf die Platte, wie in den Räumen davor. Der Boden über dem Ausgang klappt zwar weg, aber die Platte liegt in einer Grube im Regen: Hinauf kommt er nicht mehr, und nach drei Zügen verläuft er.
-! gedanke: Ein Echo allein bleibt im Regen nass und drückt nicht. Wirf es vom Trockenen in die Grube, tritt in den Regen und wirf das zweite obendrauf: Unter ihm trocknet das erste, und der Boden über dem Ausgang klappt weg. Das obere verläuft nach drei Zügen, also geh sofort, über das trockene Feld, zum Ausgang. Beide vom Trockenen aus geworfen, kommst du zu spät; beide aus dem Regen, verläufst du selbst.
-! strafe: Wer in die Grube steigt, sitzt fest und verläuft im Regen.
+! irrweg: Der Spieler steigt gleich selbst hinunter auf die Platte, wie in den Räumen davor. Der Boden über dem Ausgang klappt zwar weg, aber die Platte liegt unten in einer Grube: Hinauf kommt er nicht mehr, und zum Ausgang auch nicht.
+! gedanke: Ein Echo allein bleibt im Regen nass und drückt nicht. Wirf es vom Trockenen in die Grube, tritt in den Regen und wirf das zweite obendrauf: Unter ihm trocknet das erste, und der Boden über dem Ausgang klappt weg. Das obere verläuft nach drei Zügen, also geh sofort zum Ausgang, mit dem nächsten Schritt wieder ins Trockene. Beide vom Trockenen aus geworfen, kommst du zu spät; beide aus dem Regen, verläufst du selbst.
+! strafe: Wer in die Grube steigt, sitzt dort ohne Zug fest; nur Neustart hilft.
 ! art: stoeren
 @ par 2 ink 2 rain 3 skin 4 fold inverse trap m2,3
-##.##.#.##
+##.##.####
 ##.##.#..#
 ##.......#
 ##.S.....#

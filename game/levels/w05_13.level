@@ -11,7 +11,7 @@ w05_13_02 | Die Platte öffnet ein Loch im Boden, und durch das Loch wächst der
 # strafe w05_13_02: Ohne Hocker sitzt du im Schacht fest.
 # art w05_13_02: stuetze
 w05_13_03 | Es regnet wieder. Im Regen wiegt ein Echo nichts, erst ein zweites darüber gibt ihm ein Dach. Und das hält nur drei Züge.
-# irrweg w05_13_03: Der Spieler steigt gleich selbst hinunter auf die Platte, wie in den Räumen davor. Der Boden über dem Ausgang klappt zwar weg, aber die Platte liegt in einer Grube im Regen: Hinauf kommt er nicht mehr, und nach drei Zügen verläuft er.
-# gedanke w05_13_03: Ein Echo allein bleibt im Regen nass und drückt nicht. Wirf es vom Trockenen in die Grube, tritt in den Regen und wirf das zweite obendrauf: Unter ihm trocknet das erste, und der Boden über dem Ausgang klappt weg. Das obere verläuft nach drei Zügen, also geh sofort, über das trockene Feld, zum Ausgang. Beide vom Trockenen aus geworfen, kommst du zu spät; beide aus dem Regen, verläufst du selbst.
-# strafe w05_13_03: Wer in die Grube steigt, sitzt fest und verläuft im Regen.
+# irrweg w05_13_03: Der Spieler steigt gleich selbst hinunter auf die Platte, wie in den Räumen davor. Der Boden über dem Ausgang klappt zwar weg, aber die Platte liegt unten in einer Grube: Hinauf kommt er nicht mehr, und zum Ausgang auch nicht.
+# gedanke w05_13_03: Ein Echo allein bleibt im Regen nass und drückt nicht. Wirf es vom Trockenen in die Grube, tritt in den Regen und wirf das zweite obendrauf: Unter ihm trocknet das erste, und der Boden über dem Ausgang klappt weg. Das obere verläuft nach drei Zügen, also geh sofort zum Ausgang, mit dem nächsten Schritt wieder ins Trockene. Beide vom Trockenen aus geworfen, kommst du zu spät; beide aus dem Regen, verläufst du selbst.
+# strafe w05_13_03: Wer in die Grube steigt, sitzt dort ohne Zug fest; nur Neustart hilft.
 # art w05_13_03: stoeren
