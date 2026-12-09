@@ -103,7 +103,10 @@ FULL = ["par_fold_basic",
         # Lauf T4, A2: Brocken in der Wand, Rollen durch die Luecke, Ausgang ohne Boden
         "par_crack_lodge",
         "par_crack_roll",
-        "par_exit_air"]
+        "par_exit_air",
+        # Lauf T4, B: frog_uses (der Frosch taucht ab), leere Stelle
+        "par_frog_uses",
+        "par_frog_dive"]
 for par in FULL:
     LEVEL_DIRS[par] = os.path.join(ROOT, "tools", "solver", "parity", par + ".txt")
 FULL_CAP = 6000

@@ -111,6 +111,13 @@ class Level:
     embers: tuple = ()              # Glut 'g' beim Start, zeilenweise
     has_ember: bool = False
     has_crack: bool = False         # rissige Wand '%'
+    # Welt 3, Lauf T4 B: der Frosch als Figur
+    frog_uses: int = 0              # Header "frog_uses: n": Wuerfe je Frosch (0 = unbegrenzt)
+    frog_mood: int = -1             # Header "frog_mood: 0|1|2", reine Darstellung (-1 = fehlt)
+    fold_of: str = ""               # Header "fold_of: w01_LL_RR", reine Pruefangabe
+    skin: int = 0                   # Header "skin: n", reine Darstellung
+    look: int = 0                   # Header "look: n", reine Darstellung
+    empty_spots: tuple = ()         # leere Stelle '_' (Deko, die Zelle ist Luft)
     _plates: dict = field(default_factory=dict)
     _alive: dict = field(default_factory=dict)   # siehe _alive_map
     error: str = ""
@@ -174,6 +181,16 @@ def parse(text: str, level_id: str) -> Level:
                 d.dark_k = int(value) if value else 3
             elif key == "end":
                 d.end_dark = value == "dark"
+            elif key == "frog_uses":
+                d.frog_uses = int(value)
+            elif key == "frog_mood":
+                d.frog_mood = int(value)
+            elif key == "fold_of":
+                d.fold_of = value
+            elif key == "skin":
+                d.skin = int(value)
+            elif key == "look":
+                d.look = int(value)
             elif key == "trap":
                 # "x,y": Wurf auf die Zelle (sonst Schritt dorthin);
                 # "mx,y": ausdruecklich der Schritt dorthin (Runde 6).
@@ -198,6 +215,7 @@ def parse(text: str, level_id: str) -> Level:
     ships, koi, sprouts, scissors = set(), [], [], []
     soft, dark = [], set()
     embers = []
+    empty = []
     for r, line in enumerate(grid_lines):
         if len(line) != d.cols:
             d.error = f"Zeile {r} hat Laenge {len(line)}, erwartet {d.cols}"
@@ -278,6 +296,9 @@ def parse(text: str, level_id: str) -> Level:
                 embers.append(cell)  # Glut: brennt von Anfang an
             elif ch == "%":
                 d.has_crack = True
+            elif ch == "_":
+                empty.append(cell)  # leere Stelle (Lauf T4 B): Deko, die Zelle ist Luft
+                chars[c] = "."
             elif ch not in ".#xPQDF~iVHRNa^clzpfGjmht[]<>IvJ":  # '*', 'X' oben
                 d.error = f"unbekanntes Zeichen '{ch}' bei {c},{r}"
                 return d
@@ -292,6 +313,7 @@ def parse(text: str, level_id: str) -> Level:
     d.soft = tuple(soft)
     d.start_dark = frozenset(dark)
     d.embers = tuple(embers)
+    d.empty_spots = tuple(empty)
     d.has_ember = bool(embers)
     d.has_w4 = bool(d.rain or d.dark_k)
     d.has_new = bool(ships or koi or sprouts or d.has_frog or d.has_brush
@@ -312,6 +334,10 @@ def parse(text: str, level_id: str) -> Level:
         d.error = "Waage braucht beide Schalen (< und >)"
     elif d.spawn[0] < 0:
         d.error = "kein Spawn (S)"
+    elif d.frog_mood != -1 and not 0 <= d.frog_mood <= 2:
+        d.error = "frog_mood gilt nur 0, 1 oder 2"
+    elif d.frog_uses < 0 or (d.frog_uses and not d.has_frog):
+        d.error = "frog_uses braucht einen Frosch und einen Wert ab 1"
     elif d.end_dark:
         # Lauf T2, 2.5: der Abschlussraum. Kein Ausgang, kein Regen, nichts
         # Toedliches ausser dem Dunkel, das hier nicht toetet.
@@ -495,6 +521,61 @@ def frog_dir(ch):
     return 0
 
 
+def frog_gone(d: Level, w: W, cell):
+    """Lauf T4 B: Ist der Frosch in dieser Zelle abgetaucht (Header
+    `frog_uses`)? Dann ist die Zelle Wasser `~`."""
+    return bool(d.frog_uses) and (cell, "fg") in w.used
+
+
+def cell_at(d: Level, w: W, cell):
+    """Das Zeichen der Zelle JETZT: wie d.at, nur ist ein abgetauchter Frosch
+    Wasser `~` (Lauf T4 B). Ohne `frog_uses` immer d.at."""
+    ch = d.at(cell)
+    if d.frog_uses and (ch == "(" or ch == ")") and (cell, "fg") in w.used:
+        return "~"
+    return ch
+
+
+def frog_thrown(d: Level, w: W, frog):
+    """Wie oft der Frosch in `frog` schon geworfen hat (nur mit `frog_uses`
+    gezaehlt; im Zustand als Marke (frog, "f<k>") in `used`, nach dem letzten
+    Wurf (frog, "fg"))."""
+    if not d.frog_uses:
+        return 0
+    if (frog, "fg") in w.used:
+        return d.frog_uses
+    for k in range(d.frog_uses - 1, 0, -1):
+        if (frog, f"f{k}") in w.used:
+            return k
+    return 0
+
+
+def frog_left(d: Level, w: W, frog):
+    """Verbleibende Wuerfe des Froschs: -1 ohne `frog_uses` (unbegrenzt, keine
+    Zahl), 0 nach dem Abtauchen."""
+    if not d.frog_uses:
+        return -1
+    return d.frog_uses - frog_thrown(d, w, frog)
+
+
+def _frog_count(d: Level, w: W, frog):
+    """Lauf T4 B: Ein Wurf hat stattgefunden (der Flieger hat die Zelle ueber
+    dem Frosch verlassen; ein Huepfer zaehlt nicht). Mit `frog_uses` zaehlt der
+    Frosch ihn; war es sein letzter, taucht er sofort ab: Seine Zelle ist ab
+    jetzt Wasser. Rueckgabe: True, wenn er abgetaucht ist."""
+    if not d.frog_uses:
+        return False
+    k = frog_thrown(d, w, frog)
+    if k:
+        w.used.discard((frog, f"f{k}"))
+    k += 1
+    if k >= d.frog_uses:
+        w.used.add((frog, "fg"))
+        return True
+    w.used.add((frog, f"f{k}"))
+    return False
+
+
 def fold_group(ch):
     return {"U": 0, "W": 1}.get(ch, -1)
 
@@ -564,7 +645,7 @@ def _ember_ground(d: Level, w: W, cell):
     """Fester Grund im Sinn der Glut: Wand, Glut, Verkohltes, rissige Wand,
     gefuelltes Wasser, gefuellter Sand. Dinge (Echo, Block, Brocken), Tueren
     und Inky zaehlen nicht."""
-    ch = d.at(cell)
+    ch = cell_at(d, w, cell)
     if ch == "#" or ch == "g":
         return (cell, "gb") not in w.used
     if ch == "h":
@@ -599,6 +680,8 @@ def burning_cells(d: Level, w: W):
 
 def is_solid(d: Level, w: W, cell):
     ch = d.at(cell)
+    if d.frog_uses and (ch == "(" or ch == ")") and (cell, "fg") in w.used:
+        ch = "~"  # Lauf T4 B: der Frosch ist abgetaucht, die Zelle ist Wasser
     if ch == "#":
         # Lauf T3: Boden, den die Glut gefressen hat, ist fuer immer Luft.
         return not (d.has_ember and (cell, "gb") in w.used)
@@ -682,7 +765,7 @@ def plate_pressed(d: Level, w: W, group):
 
 def is_lethal_for_player(d: Level, w: W, cell):
     """Beim ENDEN eines Falls in dieser Zelle stirbt der Player."""
-    ch = d.at(cell)
+    ch = cell_at(d, w, cell)
     if ch == "x" or ch == "f":
         return True
     if ch == "~" and cell not in w.filled:
@@ -756,7 +839,7 @@ def is_ladder(d: Level, w: W, cell):
 def open_water(d: Level, w: W, cell):
     """Offenes Wasser fuer Schiff und Koi: ungefuellte Pfuetze ohne Schiff,
     Koi, Strich oder Bambus."""
-    return d.in_bounds(cell) and d.at(cell) == "~" and not is_solid(d, w, cell)
+    return d.in_bounds(cell) and cell_at(d, w, cell) == "~" and not is_solid(d, w, cell)
 
 
 def frog_path(d: Level, w: W, pos, fd):
@@ -909,7 +992,7 @@ def drop_object(d: Level, w: W, cell, kind, wet_timer=0, throw_probe=False,
     jumps = 0
     while guard < 200:
         guard += 1
-        ch = d.at(pos)
+        ch = cell_at(d, w, pos)
         # Rift: Objekt faellt hinein -> erscheint am Partner
         if ch == "R":
             partner = d.rift_partner(pos)
@@ -961,7 +1044,7 @@ def drop_object(d: Level, w: W, cell, kind, wet_timer=0, throw_probe=False,
             break
         if is_solid(d, w, below) or (d.has_fold
                                      and own_plate_holds(d, pos, below, kind)):
-            fd = frog_dir(d.at(below)) if d.has_frog and kind != "o" else 0
+            fd = frog_dir(cell_at(d, w, below)) if d.has_frog and kind != "o" else 0
             if fd == 0 or jumps >= FROG_JUMPS:
                 break
             # Froschwurf: die Bahn entlang bis vor das erste Hindernis
@@ -972,6 +1055,7 @@ def drop_object(d: Level, w: W, cell, kind, wet_timer=0, throw_probe=False,
                 flings.append((pos, end))
             if not flight:
                 break  # nur ein Huepfer: es bleibt auf dem Frosch liegen
+            _frog_count(d, w, below)  # Lauf T4 B: frog_uses
             for arc in flight[:-1]:
                 ach = d.at(arc)
                 if throw_probe and is_exit_char(ach):
@@ -1408,7 +1492,7 @@ def _cargo_enter(d: Level, w: W, cell, kind):
     """Fracht wird in eine Zelle getragen: 'x' und '^' zerstoeren sie, offenes
     Wasser und Sand verschlucken sie (Tinte fuellt), die Sperrzone loescht
     trockene Tinte. Wie in drop_object."""
-    ch = d.at(cell)
+    ch = cell_at(d, w, cell)
     if ch in "x^" or (ch == "f" and kind == "s"):
         _remove_obj(w, cell)
     elif ch in "~a" and cell not in w.filled:
@@ -1797,13 +1881,15 @@ def _frog_player(d: Level, w: W):
     jumps = 0
     while jumps < FROG_JUMPS:
         pos = w.player
-        fd = frog_dir(d.at((pos[0], pos[1] + 1)))
+        frog = (pos[0], pos[1] + 1)
+        fd = frog_dir(cell_at(d, w, frog))
         if fd == 0:
             return
         jumps += 1
         flight = frog_path(d, w, pos, fd)
         if not flight:
             return  # nur ein Huepfer
+        _frog_count(d, w, frog)  # Lauf T4 B: frog_uses
         for arc in flight[:-1]:
             w.player = arc
             w.collect_drop(d)
@@ -2074,7 +2160,7 @@ def _throw_outcome(d: Level, state, t, flings):
         return None
     if not d.in_bounds(t) or t == w.player:
         return None
-    ch = d.at(t)
+    ch = cell_at(d, w, t)
     if ch == "j" and (t, "j") not in w.used:
         # Zahnluecke: gueltiges Ziel, obwohl fest
         if manhattan(w.player, t) > d.radius:
@@ -2102,7 +2188,7 @@ def _throw_outcome(d: Level, state, t, flings):
                 and _obj_at(w, drift) is None and not is_exit_char(d.at(drift)) \
                 and drift != w.player:
             entry = drift
-    ech = d.at(entry)
+    ech = cell_at(d, w, entry)
     if ech == "~" and entry not in w.filled:
         return ("fill", entry, entry, w)
     kind = "w" if d.wet_on else "s"
@@ -2120,9 +2206,11 @@ def _throw_outcome(d: Level, state, t, flings):
 
 
 def apply_throw(d: Level, state, t):
-    out = throw_outcome(d, state, t)
+    flings = [] if d.frog_uses else None
+    out = _throw_outcome(d, state, t, flings)
     if out is None:
         return None
+    out = out[:3]
     if d.end_dark and state[9] >= budget_of(d, state[6]):
         return None  # Lauf T2, 2.5: im Abschlussraum wirft Inky sein letztes Stueck nicht
     w = W(state)
@@ -2141,6 +2229,13 @@ def apply_throw(d: Level, state, t):
         timer = d.wet_actions + 1 if d.wet_on else 0
         drop_object(d, w, entry, okind, timer)
     # kind == "lost": nichts bleibt, die Tinte ist fuer immer verbraucht
+    if flings and kind in ("fill", "lost"):
+        # Lauf T4 B: Ein Wurf, der in Wasser/Sand endet oder verloren geht, wird
+        # nicht noch einmal fallen gelassen; seine Froschwuerfe aus der Probe
+        # zaehlen hier fuer ihren Frosch (ein Huepfer hat von == nach).
+        for (a, b) in flings:
+            if a != b:
+                _frog_count(d, w, (a[0], a[1] + 1))
     if d.has_brush:
         _strokes_update(d, w)   # trockenes Echo auf einem Pinselpunkt: Strich sofort
     if dissolve:

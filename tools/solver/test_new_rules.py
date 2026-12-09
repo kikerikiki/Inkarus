@@ -3276,6 +3276,217 @@ em11 = lvl("""
 s = run(em11, [R, R])
 check("T3 Glut: ein Brocken rollt ueber die Glut hinweg", s is not None and (5, 2) not in s[BOULDERS] and burn(em11, s) == [(4, 3), (6, 3)])
 
+# ====================================================================== T4 B
+head("Lauf T4, B: frog_uses (der Frosch taucht ab), frog_mood, leere Stelle")
+
+
+def fl(d, s, cell):
+    return solver.frog_left(d, solver.W(s), cell)
+
+
+def sol(d):
+    best, dist, n = solver.bfs(d, 3)
+    return best, sorted(dist.values()), n
+
+
+def ftags(s):
+    return sorted(tag for (_c, tag) in s[6] if tag[0] == "f")
+
+
+U3 = "# frog_uses: 3\n"
+fu = lvl("""
+##########
+#........#
+#S.......#
+##)~~~~#E#
+##########
+""", ink=4, extra=U3)
+s0 = solver.start_state(fu)
+check("frog_uses: beim Start hat der Frosch 3 Wuerfe", fl(fu, s0, (2, 3)) == 3 and ftags(s0) == [])
+s1 = run(fu, [T(2, 2)])
+check("frog_uses: ein Echo auf dem Frosch ist ein Wurf (2 bleiben), das Echo fuellt das Wasser drueben",
+      fl(fu, s1, (2, 3)) == 2 and (5, 3) in s1[FILLED] and solid(fu, s1, (2, 3)))
+s2 = run(fu, [T(2, 2), T(2, 2)])
+check("frog_uses: zweiter Wurf, 1 bleibt", fl(fu, s2, (2, 3)) == 1 and ftags(s2) == ["f2"])
+s3 = run(fu, [T(2, 2), T(2, 2), T(2, 2)])
+check("frog_uses: nach dem dritten Wurf taucht er ab, seine Zelle ist Wasser",
+      fl(fu, s3, (2, 3)) == 0 and ftags(s3) == ["fg"] and not solid(fu, s3, (2, 3))
+      and solver.cell_at(fu, solver.W(s3), (2, 3)) == "~")
+check("frog_uses: der dritte Wurf fliegt noch (kurzer Flug ueber die Statue, fuellt (4,3))",
+      (4, 3) in s3[FILLED])
+check("frog_uses: wer nach dem Abtauchen auf die Stelle tritt, faellt ins Wasser und stirbt",
+      dead(run(fu, [T(2, 2), T(2, 2), T(2, 2), R])))
+s4 = run(fu, [T(2, 2), T(2, 2), T(2, 2), T(2, 2)])
+check("frog_uses: ein Echo in die Froschzelle fuellt das Wasser zu festem Boden",
+      s4 is not None and (2, 3) in s4[FILLED] and solid(fu, s4, (2, 3)))
+check("frog_uses: danach geht Inky darueber", alive(run(fu, [T(2, 2), T(2, 2), T(2, 2), T(2, 2), R]))
+      and at(run(fu, [T(2, 2), T(2, 2), T(2, 2), T(2, 2), R]), (2, 2)))
+check("frog_uses: die Froschzelle selbst ist nach dem Abtauchen ein Wurfziel (Wasser)",
+      solver.throw_outcome(fu, s3, (2, 3)) == ("fill", (2, 3), (2, 3))
+      and solver.throw_outcome(fu, s2, (2, 3)) is None)
+fnone = lvl("""
+##########
+#........#
+#S.......#
+##)~~~~#E#
+##########
+""")
+s = run(fnone, [T(2, 2), T(2, 2), T(2, 2)])
+check("ohne frog_uses: unbegrenzt, keine Zahl (-1), keine Marke im Zustand, der Frosch bleibt",
+      fl(fnone, s, (2, 3)) == -1 and ftags(s) == [] and solid(fnone, s, (2, 3)))
+
+walk = lvl("""
+##########
+#........#
+#S.......E
+##)#######
+""", extra=U3)
+s = run(walk, [R])
+check("Inkys Flug ist ein Wurf", at(s, (5, 2)) and fl(walk, s, (2, 3)) == 2)
+s = run(walk, [R, L, L, L])
+check("zweiter Flug: 1 bleibt", at(s, (5, 2)) and fl(walk, s, (2, 3)) == 1)
+s = run(walk, [R, L, L, L, L, L, L])
+check("dritter Flug: Inky kommt an, der Frosch taucht hinter ihm ab", at(s, (5, 2)) and fl(walk, s, (2, 3)) == 0)
+check("zurueck an die Stelle: Inky faellt ins Wasser und stirbt", dead(run(walk, [R, L, L, L, L, L, L, L, L, L])))
+check("bis vor die Stelle ist der Boden heil", alive(run(walk, [R, L, L, L, L, L, L, L, L])))
+mixw = lvl("""
+##########
+#........#
+#S.......E
+##)#######
+""", extra=U3 + "# radius: 4\n")
+s = run(mixw, [T(2, 2), R])
+check("Echo und Inky zaehlen beim selben Frosch zusammen", fl(mixw, s, (2, 3)) == 1 and alive(s))
+
+hop = lvl("""
+##########
+#..#.....#
+#S.......E
+##)#######
+""", extra=U3)
+s = run(hop, [R])
+check("ein Huepfer (erste Bahnzelle fest) ist kein Wurf", at(s, (2, 2)) and fl(hop, s, (2, 3)) == 3 and ftags(s) == [])
+short = lvl("""
+##########
+#........#
+#S...#...E
+##)#######
+""", extra=U3)
+s = run(short, [R])
+check("ein kurzer Flug (endet am Hindernis) ist ein Wurf", at(s, (4, 2)) and fl(short, s, (2, 3)) == 2)
+lost = lvl("""
+##########
+#........#
+#S.......E
+##)##x####
+""", extra=U3)
+s = run(lost, [T(2, 2)])
+check("ein Wurf, dessen Echo danach verloren geht, zaehlt", s is not None and s[STATUES] == frozenset()
+      and fl(lost, s, (2, 3)) == 2)
+chain = lvl("""
+##########
+#........#
+#S.......E
+##)##)####
+""", extra=U3)
+s = run(chain, [R])
+check("Kette: jeder Frosch zaehlt seine eigenen Wuerfe", at(s, (8, 2))
+      and fl(chain, s, (2, 3)) == 2 and fl(chain, s, (5, 3)) == 2)
+s = run(chain, [T(2, 2)])
+check("Kette mit Echo: beide Froesche zaehlen", s is not None and (8, 2) in s[STATUES]
+      and fl(chain, s, (2, 3)) == 2 and fl(chain, s, (5, 3)) == 2)
+PING = """
+##########
+#........#
+#S......E#
+##)##(####
+##########
+"""
+for n, ok_tags in ((1, ["fg", "fg"]), (2, ["fg", "fg"]), (3, ["fg", "fg"])):
+    pd = lvl(PING, extra=f"# frog_uses: {n}\n")
+    s = run(pd, [R])
+    check(f"Rueckflug in derselben Aktion (frog_uses {n}): der Frosch ist schon Wasser, Inky faellt hinein und stirbt",
+          dead(s) and ftags(s) == ok_tags)
+pd = lvl(PING)
+s = run(pd, [R])
+check("Rueckflug ohne frog_uses: nach acht Spruengen bleibt Inky auf dem Frosch stehen",
+      alive(s) and s[PLAYER] in ((2, 2), (5, 2)))
+blk = lvl("""
+##########
+#........#
+#SB......E
+###)######
+""", extra="# frog_uses: 1\n")
+s = run(blk, [R])
+check("ein geschobener Block ist ein Wurf; mit frog_uses 1 taucht der Frosch sofort ab",
+      s is not None and (6, 2) in s[BLOCKS] and fl(blk, s, (3, 3)) == 0)
+check("der Block-Wurf: wer danach auf die Stelle tritt, stirbt", dead(run(blk, [R, R])))
+wetf = lvl("""
+##########
+#........#
+#S.......#
+##)~~~~#E#
+##########
+""", extra=U3 + "# wet: on\n")
+s = run(wetf, [T(2, 2)])
+check("ein nasses Echo auf dem Frosch ist ein Wurf", fl(wetf, s, (2, 3)) == 2)
+shipf = lvl("""
+##########
+#...E....#
+#.......S#
+##(~~~b###
+##########
+""", extra="# frog_uses: 1\n# radius: 8\n")
+s = run(shipf, [L, L])
+check("Schiff: vor dem Abtauchen faehrt es bis an den Frosch", s is not None and s[SHIPS] == frozenset({(3, 3)}))
+s = run(shipf, [T(2, 2), L, L])
+check("Schiff: das Froschwasser ist offenes Wasser, das Schiff faehrt hinein",
+      s is not None and s[SHIPS] == frozenset({(2, 3)}) and at(s, (2, 2)))
+check("Schiff: open_water nach dem Abtauchen", solver.open_water(shipf, solver.W(run(shipf, [T(2, 2)])), (2, 3)))
+mood = lvl("""
+##########
+#........#
+#S.......E
+##)#######
+""", extra="# frog_mood: 2\n")
+check("frog_mood ist reine Darstellung: gleicher Zustandsraum wie ohne",
+      mood.frog_mood == 2 and sol(mood) == sol(lvl("""
+##########
+#........#
+#S.......E
+##)#######
+""")))
+bad = solver.parse("# par: 0\n# ink: 1\n# frog_mood: 3\n######\n#S..E#\n#(####\n", "t")
+check("frog_mood gilt nur 0 bis 2", bool(bad.error))
+bad = solver.parse("# par: 0\n# ink: 1\n# frog_uses: 3\n######\n#S..E#\n######\n", "t")
+check("frog_uses ohne Frosch ist ein Fehler", bool(bad.error))
+spot = lvl("""
+##########
+#........#
+#S.._...E#
+##########
+""")
+plain = lvl("""
+##########
+#........#
+#S......E#
+##########
+""")
+check("leere Stelle '_': Luft wie '.', liegt in empty_spots",
+      spot.empty_spots == ((4, 2),) and spot.at((4, 2)) == "."
+      and sol(spot) == sol(plain))
+spot2 = lvl("""
+##########
+#........#
+#S..._..E#
+#####.####
+#####.####
+##########
+""", extra="# radius: 4\n")
+check("leere Stelle: Inky faellt durch sie hindurch wie durch Luft", at(run(spot2, [R, R, R, R]), (5, 4)))
+s = run(spot2, [T(5, 2)])
+check("leere Stelle: ein Echo faellt durch sie wie durch Luft", s is not None and (5, 4) in s[STATUES])
+
 if "--export" in sys.argv:
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "parity", "new_rule_cases.txt")
     with open(out, "w", encoding="utf-8", newline="\n") as fh:

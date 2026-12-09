@@ -1,0 +1,10 @@
+# name: Frosch taucht ab: Schiff, Echo ins Froschwasser
+# par: 0
+# ink: 2
+# frog_uses: 2
+# radius: 4
+##########
+#...E....#
+#.....S..#
+##(~~b####
+##########

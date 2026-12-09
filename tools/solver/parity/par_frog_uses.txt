@@ -1,0 +1,11 @@
+# name: Frosch taucht ab: Inky, Block, Gegenfrosch, leere Stelle
+# par: 0
+# ink: 1
+# frog_uses: 3
+# frog_mood: 1
+##########
+#........#
+#SB..._.E#
+###)#~(###
+#........#
+##########

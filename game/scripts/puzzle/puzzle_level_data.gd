@@ -78,6 +78,23 @@ var look: int = 0
 var embers: Array[Vector2i] = []
 var has_ember: bool = false
 var has_crack: bool = false
+## Lauf T4 B, Welt 3: der Frosch als Figur.
+## Header `frog_uses: n`: Jeder Frosch des Raums wirft n-mal, dann taucht er ab
+## und seine Zelle ist Wasser (Regel, PuzzleRules.frog_left). 0 = unbegrenzt.
+var frog_uses: int = 0
+## Header `frog_mood: 0|1|2` (wach, müde, sehr müde). Reine Darstellung,
+## -1 = fehlt.
+var frog_mood: int = -1
+## Header `fold_of: w01_LL_RR`: der Raum ist der nachgefaltete Raum aus Welt 1
+## (check_rooms L3). Reine Prüfangabe, keine Darstellung, keine Regel.
+var fold_of: String = ""
+## Header `skin: n`: Der Raum trägt die Optik von Welt n, ohne Grundriss-
+## Pflicht (anders als `look`). Reine Darstellung, siehe appearance().
+var skin: int = 0
+## Leere Stelle '_' (Lauf T4 B): Deko ohne Regel, der nasse Fleck mit dem
+## blassen Umriss des Froschs. Die Zelle ist Luft wie '.'; der Fleck liegt auf
+## der Zelle darunter.
+var empty_spots: Array[Vector2i] = []
 var error: String = ""
 
 # Grid als Array von Strings (eine Zeile pro Reihe); 'S' ist bereits zu '.'
@@ -120,6 +137,10 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 				"dark": d.dark_k = int(value) if value != "" else 3
 				"end": d.end_dark = value == "dark"
 				"look": d.look = int(value)
+				"frog_uses": d.frog_uses = int(value)
+				"frog_mood": d.frog_mood = int(value)
+				"fold_of": d.fold_of = value
+				"skin": d.skin = int(value)
 				"note":
 					for n in value.split(","):
 						if n.strip_edges() != "":
@@ -232,6 +253,9 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 					d.embers.append(cell)
 				"%":
 					d.has_crack = true
+				"_":
+					d.empty_spots.append(cell)  # leere Stelle: Deko, die Zelle ist Luft
+					line[c] = "."
 				".", "#", "x", "P", "Q", "D", "F", "~", "i", "V", "H", \
 				"N", "a", "^", "c", "z", "p", "f", "G", "j", "h", "t", "[", "]", \
 				"I", "v", "J":
@@ -260,6 +284,10 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 		d.error = "Waage braucht beide Schalen (< und >)"
 	elif d.spawn.x < 0:
 		d.error = "Kein Spawnpunkt (S)"
+	elif d.frog_mood != -1 and (d.frog_mood < 0 or d.frog_mood > 2):
+		d.error = "frog_mood gilt nur 0, 1 oder 2"
+	elif d.frog_uses < 0 or (d.frog_uses > 0 and not d.has_frog):
+		d.error = "frog_uses braucht einen Frosch und einen Wert ab 1"
 	elif d.end_dark:
 		# Lauf T2, 2.5: kein Ausgang, kein Regen, nichts Tödliches außer dem
 		# Dunkel, das hier nicht tötet.
@@ -276,6 +304,13 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 	elif d.ink <= 0 and d.par > 0:
 		d.error = "ink-Budget fehlt"
 	return d
+
+## Welche Welt der Raum zeigt (Lauf T4 B): `skin`, sonst `look`, sonst 0 =
+## die eigene Welt des Levels. Für die Darstellung (Theme, Hintergrund).
+func appearance() -> int:
+	if skin > 0:
+		return skin
+	return look if look > 0 else 0
 
 func rift_partner(cell: Vector2i) -> Vector2i:
 	if rifts.size() != 2:

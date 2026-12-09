@@ -2076,3 +2076,66 @@ bisher im Ausgang), Ende eines Froschflugs und Tragen durch Koi/Bambus.
 ### A2.4: A5 entfällt
 `check_rooms` warnt nicht mehr, wenn ein Bonuslevel leichter ist als ein normales Level.
 G6 bleibt.
+
+## Lauf T4, Teil B: Regeln und Raumkopf-Werkzeug (regel-agent)
+
+### B.1 `frog_uses`: Was ein Wurf ist
+Wortlaut: „Nach dem dritten Wurf taucht der Frosch ab.“ Ausgelegt als: **Ein Wurf ist
+jeder Sprung, bei dem der Flieger (Inky, Echo nass oder trocken, Block) die Zelle über
+dem Frosch verlässt**, also jede nicht leere Bahn (`frog_path`), auch ein kurzer Flug, der
+am Hindernis endet, und auch einer, dessen Flieger danach verloren geht (`x`, `^`, ins
+Wasser). Ein Hüpfer (erste Bahnzelle belegt) ist kein Wurf. Jeder Frosch zählt seine
+eigenen Würfe, auch in Ketten. **Grund:** Seit Lauf D, 1.2 „wirft der Frosch immer“; der
+Hüpfer ist der einzige Fall, in dem nichts fliegt (der Vorschlag der Regie: „blockierter
+Versuch zählt nicht“). Der Zustand trägt je Frosch eine Marke in `used`: `f1`, `f2`, …,
+nach dem letzten Wurf `fg` (abgetaucht). Ohne `frog_uses` entsteht keine Marke, der
+Zustandsraum aller bestehenden Räume bleibt gleich.
+
+### B.2 `frog_uses`: Wann die Zelle Wasser wird
+**Sofort im Moment des n-ten Wurfs**, in derselben Aktion: Die Bahn ist schon bestimmt,
+der Flieger hat die Zelle verlassen, dann ist die Froschzelle Wasser, dann fliegt und fällt
+der Flieger weiter. **Grund:** „Nach dem dritten Wurf“ ist der Wurf selbst, nicht das Ende
+der Aktion; der Sprung läuft seit Lauf A vor der Pipeline. Folge: Trägt eine Kette den
+Flieger in derselben Aktion zurück in die Zelle über dem Frosch (Gegenfrosch), fällt er ins
+Wasser: Inky stirbt, ein Echo füllt es, ein Block versinkt. Was beim Abtauchen über dem
+Frosch steht (nach dem Wurf ist die Zelle leer; später Ankommendes), fällt in der
+Schwerkraft hinein wie über jeder Zelle, die Wasser wird.
+
+### B.3 Welches Wasser
+**Die Pfütze `~`.** In den Regeln gibt es nur ein Wasser: Das Schiff `b` und der Koi `C`
+stehen auf `~` (der Parser macht ihre Zellen zu `~`). Folgen: Inky stirbt darin, ein Echo
+füllt es zu Boden, Block und Brocken versinken, Schiff und Koi fahren hinein, wenn es in
+ihrer Wasserreihe liegt, die Zelle ist ein Wurfziel wie jede Pfütze. Umgesetzt über
+`cell_at` (Solver und Spiel), das für einen abgetauchten Frosch `~` liefert, an allen
+Stellen, die bisher `~` aus dem Raster lasen (is_solid, tödlich, offenes Wasser, Fallen,
+Fracht, Wurfziel, Glut-Boden).
+Würfe, die in Wasser enden oder verloren gehen, werden in `apply_throw` nicht noch einmal
+fallen gelassen; ihre Froschwürfe aus der Probe zählen dort nachträglich in derselben
+Reihenfolge (`_replay_flings` im Spiel).
+
+### B.4 Die Zahl ohne `frog_uses`
+`frog_left` gibt `-1`: unbegrenzt, keine Zahl. `0` heißt abgetaucht.
+
+### B.5 Leere Stelle `_`
+Zeichen `_` (liegt flach unten in der Zelle, wie ein Fleck; `:` ging nicht, eine Rasterzeile
+mit `#` und `:` gilt als Kopfzeile). Für Solver und Spiel ist die Zelle **Luft** wie `.`, der
+Fleck liegt auf der Zelle darunter (`check_rooms` L7 verlangt dort festen Boden).
+**Grund:** Der Frosch saß in seiner Zelle, sein Körper füllte sie; ist er weg, ist sie leer.
+Eine feste Zelle wäre eine Stufe, also eine Regel; die leere Stelle soll keine haben.
+
+### B.6 `skin`, `fold_of`, `frog_mood`
+- `skin: n` als **Raumkopf** (wie `look`, im Bauplan in der `@`-Zeile), ohne L1. Das Spiel
+  fragt `PuzzleLevelData.appearance()`: skin, sonst look, sonst 0.
+- `fold_of: w01_LL_RR`, reine Prüfangabe, `check_rooms` L3. „Gleicher Grundriss“: gleiche
+  Größe; jede Wand bleibt Wand oder wird Faltboden (Teile des Bodens sind Faltboden);
+  keine neue Wand; außer Faltboden, Platte, Tür, Start, Ausgang, Tropfen ändern sich
+  höchstens 4 Zellen (Echo-Ausstattung, kleine Umbauten); Faltboden auf altem Boden und eine
+  Platte seiner Gruppe sind Pflicht. G1 gilt gegen das Vorbild nicht.
+- `frog_mood` außerhalb 0–2 ist ein Parse-Fehler. `check_rooms` L4: fällt in Welt 3 nie
+  (Fehler); fehlt er in einem Welt-3-Raum mit Frosch, ist das bis zum Ende der Raum-Bauer
+  eine **Warnung** (`MOOD_MISSING_IS_ERROR = False` in `check_rooms.py`).
+- `frog_uses` nur im Abschluss von Welt 3 (L5), braucht einen Frosch (Parse-Fehler sonst).
+
+### B.7 Nebenbei: LEGEND-Zeile des Froschs
+Die Zeile sagte noch „sonst passiert nichts und der Frosch ist eine normale Stufe“ (vor
+Lauf D, 1.2). Neu gefasst nach dem Code: Flug bis vor das erste Hindernis, Hüpfer.

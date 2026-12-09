@@ -6,6 +6,8 @@ Bauplan (Text):
     -- Ideenzeile des Raums            (optional: "par 2 ink 3 radius 2 wet wind -1 hint throw 4,4")
                                        (Welt 3/4: "fold inverse", "bamboo 2";
                                         jedes "schluessel wert"-Paar wird zum Raum-Header)
+                                       (Lauf T4 B: "frog_mood 1", "frog_uses 3",
+                                        "fold_of w01_02_01", "skin 2")
     @ par 2 ink 3
     #########
     #S.....E#
@@ -56,6 +58,8 @@ def flush_level(level, rooms):
                 out.append(f"# hint: {tokens[k + 1]} {tokens[k + 2]}")
                 k += 3
             else:
+                if k + 1 >= len(tokens):
+                    raise SystemExit(f"{rid}: '@'-Zeile: '{key}' ohne Wert")
                 out.append(f"# {key}: {tokens[k + 1]}")
                 k += 2
         with open(os.path.join(LEVELS, "rooms", rid + ".txt"), "w",

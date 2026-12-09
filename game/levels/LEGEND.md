@@ -60,6 +60,10 @@ in `tools/solver/solver.py`. **Bei Regeländerungen beide anpassen und
 | `dark` | nein | `k` (ohne Wert 3): Die Dunkelheit `d` breitet sich alle k Aktionen aus (Welt 4). Im Bauplan `dark 3` |
 | `end` | nein | `dark`: der Abschlussraum von Welt 4 (Lauf T2, 2.5). Kein Ausgang, kein Regen, keine tödliche Zelle. Jede Berührung mit dem Dunkel beendet den Raum als geschafft. Sein letztes Stück wirft Inky hier nicht (der Wurf ist kein Zug): In diesem Raum stirbt niemand. Im Bauplan `end dark` |
 | `look` | nein | `n`: Der Raum sieht aus wie ein Raum von Welt n (Lauf T3: der Rückfall im Bonuslevel von Welt 2). Sein Raster ist das eines Raums von Welt n, unverändert (`check_rooms` L1). Reine Darstellung. Im Bauplan `look 1` |
+| `skin` | nein | `n`: Der Raum trägt die Optik von Welt n (Lauf T4 B: das Bonuslevel von Welt 3 in der Optik von Welt 2). Anders als `look` ohne Grundriss-Pflicht. Nicht zusammen mit `look`, nicht die eigene Welt (`check_rooms` L6). Reine Darstellung: Das Spiel fragt `PuzzleLevelData.appearance()` (skin, sonst look, sonst 0 = eigene Welt). Im Bauplan `skin 2` |
+| `fold_of` | nein | `w01_LL_RR`: Der Raum ist der nachgefaltete Raum dieses Welt-1-Raums (Lauf T4 B, nur Welt 3). Reine Prüfangabe ohne Darstellung und ohne Regel: `check_rooms` L3 prüft den gleichen Grundriss (gleiche Größe; jede Wand `#` bleibt Wand oder wird Faltboden `U`/`W`; keine neue Wand; außer Faltboden, Platte, Tür, Start, Ausgang, Tropfen ändern sich höchstens 4 Zellen; Faltboden auf altem Boden und eine Platte seiner Gruppe sind Pflicht). Im Bauplan `fold_of w01_02_01` |
+| `frog_mood` | nein | `0`, `1` oder `2`: der Frosch ist wach, müde, sehr müde (Lauf T4 B). Reine Darstellung, ändert nichts an der Rechnung. Andere Werte sind ein Parse-Fehler. In Welt 3 hat jeder Raum mit Frosch ihn, und er fällt über die Welt nie (`check_rooms` L4). Das Spiel liest `PuzzleLevelData.frog_mood` (-1 = fehlt). Im Bauplan `frog_mood 1` |
+| `frog_uses` | nein | `n`: Jeder Frosch des Raums wirft n-mal, dann taucht er ab, und seine Zelle ist Wasser (Lauf T4 B, Regel siehe „Der Frosch als Figur“). Nur im Abschlusslevel von Welt 3 (`check_rooms` L5), braucht einen Frosch. Ohne den Kopf wirft der Frosch unbegrenzt. Im Bauplan `frog_uses 3` |
 | `trap` | nein | `x,y`: der naheliegende erste Zug als Wurf auf die Zelle; `mx,y`: als Schritt in Richtung der Zelle. Im Pilot von Hand der erste Zug des Irrwegs; als Falle zählt nur „tot“ oder „unlösbar“ (`check_challenge.py`, `trap_kind`) |
 | `mechanics` | nein | Komma-Liste, rein dokumentarisch |
 | `note` | nein | Erklärkarte(n) dieses Raums, IDs aus `game/data/notes.json`, mit Komma getrennt. Im Einführungsraum einer Gefahr muss man an ihr sterben können (`check_rooms`, T2) |
@@ -140,10 +144,55 @@ Nachbarzelle herunter sein.
 |---|---|---|
 | `U`/`W` | Faltboden Gruppe 1/2 | Fest, solange eine Platte `P`/`Q` seiner Gruppe gedrückt ist, sonst Luft (begehbar, Dinge fallen hindurch, Würfe gehen hindurch). Das Gegenstück zur Tür. Er faltet sich nie in etwas hinein: Steht Inky oder ein Objekt in der Zelle, bleibt sie offen, bis sie frei ist (`fold_solid`). Fest ist er kein Wurfziel und sperrt die Sichtlinie. Nasse Echos drücken keine Platte und falten nichts auf. **Platte direkt über einem Faltboden ihrer Gruppe** (Lauf B, 0.8): Was auf der Platte landet (Echo, Block, Brocken, Inky), hält den Boden darunter, nichts fällt durch die eigene Platte; Nasses schon. Bei fremder Gruppe fällt es hindurch, bei `fold: inverse` öffnet das Gewicht den Boden. Header `fold: inverse` dreht ihn um |
 | `b` | Papierschiff | Wasserzelle mit Schiff (Position im Zustand). Die Schiffszelle ist fester Boden; Tinte bleibt obenauf und füllt das Wasser nicht. **Fahrt:** Tritt Inky von der Seite (auch über eine Stufe oder nachdem er etwas Schiebbares vom Schiff geschoben hat) auf das Schiff oder auf etwas, das in beliebiger Höhe auf ihm steht, gleitet es mit der ganzen Säule (Echos, Blöcke, Brocken, Inky, bis zur ersten Lücke) in Schrittrichtung, solange die nächste Zelle der Wasserreihe offenes Wasser ist (ungefüllt, ohne Schiff, Koi, Strich) und die Zielzelle JEDES Stücks der Säule frei (nicht fest, kein Objekt). Eine Aktion. Überfahrene Zellen gelten für Inky als betreten (Tropfen, Tod nach R1, Ausgang beendet die Fahrt mit Sieg, Riss beendet sie). Fracht geht in `x`, `^` verloren (trockene auch in `f`), Tinte klebt an Pinselpunkt und Kaffeefleck; fehlt sie dann unter Inky, endet die Fahrt und er fällt. Kein Start bei Fall von oben. Festgeklebte Tinte über dem Schiff ist keine Fracht. Nicht schiebbar, nicht saugbar. Brocken rollen darüber
-| `(` `)` | Faltfrosch, schleudert nach links / rechts | Feste Zelle. LANDET Inky, ein Echo (auch nass) oder ein Block in der Zelle direkt über dem Frosch (Schritt, Stufe, Leiter, Fall, Wurf, Schieben, anderer Frosch), fliegt es zur Zelle drei weiter auf gleicher Höhe und fällt dort sofort normal weiter. Bogen: die zwei Zellen dazwischen eine Reihe höher und die Zielzelle müssen frei sein (nicht fest, kein Objekt, nicht Inky), sonst passiert nichts und der Frosch ist eine normale Stufe. Bogenzellen und Ziel gelten als durchflogen wie Zellen eines Sturzes (Tropfen, `x`, `^`). Ketten bis acht Sprünge. Kein Wind, keine Reichweite, keine Sichtlinie. Brocken und festgeklebte Tinte werden nicht geschleudert |
+| `(` `)` | Faltfrosch, schleudert nach links / rechts | Feste Zelle. LANDET Inky, ein Echo (auch nass) oder ein Block in der Zelle direkt über dem Frosch (Schritt, Stufe, Leiter, Fall, Wurf, Schieben, anderer Frosch), fliegt es zur Zelle drei weiter auf gleicher Höhe und fällt dort sofort normal weiter. Bahn: die zwei Zellen dazwischen eine Reihe höher, dann die Zielzelle. **Der Frosch wirft immer** (Lauf D, 1.2): Der Flug endet in der letzten freien Bahnzelle vor der ersten belegten (fest, Objekt, Inky, Raumrand; die zwei schrägen Schritte gehen nicht zwischen zwei festen Eckzellen hindurch). Ist schon die erste Bahnzelle belegt, hüpft der Flieger nur und bleibt auf dem Frosch liegen wie auf einer Stufe. Bahnzellen gelten als durchflogen wie Zellen eines Sturzes (Tropfen, `x`, `^`), die Endzelle wie eine Landezelle. Ketten bis acht Sprünge. Kein Wind, keine Reichweite, keine Sichtlinie. Brocken und festgeklebte Tinte werden nicht geschleudert. Mit `frog_uses` taucht er nach dem letzten Wurf ab (siehe unten) |
+| `_` | Leere Stelle (Lauf T4 B) | Deko ohne Regel: der nasse Fleck mit dem blassen Umriss des Froschs, im letzten Raum des Abschlusses von Welt 3 dort, wo er saß. Für Solver und Spiel ist die Zelle **Luft** wie `.` (Inky geht und fällt hindurch, Echos auch); der Fleck liegt auf der Zelle darunter, die fest sein muss (`check_rooms` L7). Die Darstellung findet die Zellen in `PuzzleLevelData.empty_spots` |
 | `L` | Schere | die Lichtfalle, siehe oben |
 
 Seidenpapier ist das dünne Papier `p`, der Fächer der Wind aus dem Header.
+Die leere Stelle `_` steht in der Tabelle oben.
+
+### Der Frosch als Figur (Lauf T4 B)
+
+Es ist immer derselbe Frosch, die Wurfregel oben gilt unverändert. Zwei Köpfe
+kommen dazu: `frog_mood` (reine Darstellung) und `frog_uses` (Regel).
+
+**`frog_uses: n`** (nur im Abschlusslevel von Welt 3):
+
+- **Ein Wurf** ist jeder Sprung, der wirklich stattfindet: Der Flieger (Inky,
+  ein Echo, nass oder trocken, ein Block) verlässt die Zelle über dem Frosch,
+  auch wenn der Flug kurz ist, am Hindernis endet oder der Flieger danach
+  verloren geht. Ein Hüpfer (erste Bahnzelle belegt, der Frosch ist eine
+  Stufe) ist kein Wurf. Jeder Frosch zählt nur seine eigenen Würfe, auch in
+  einer Kette.
+- **Abtauchen:** Nach seinem n-ten Wurf taucht der Frosch sofort ab, in
+  derselben Aktion, im Moment des Wurfs: Der Flieger ist schon weg, seine
+  Flugbahn ist schon festgelegt, und **ab dann** ist die Froschzelle Wasser.
+  Erst danach fliegt und fällt der Flieger weiter.
+- **Das Wasser ist die Pfütze `~`** (dasselbe Wasser, auf dem das Schiff
+  fährt): ungefüllt. Inky, der hineinläuft oder hineinfällt, stirbt. Ein Echo,
+  das hineinfällt oder hineingeworfen wird, füllt es zu festem Boden (die
+  Tinte bleibt verbraucht). Block und Brocken versinken. Schiff und Koi
+  fahren hinein, wenn es in ihrer Wasserreihe liegt. Die Zelle ist ein
+  gültiges Wurfziel wie jede Pfütze.
+- **Was über ihm steht, fällt hinein**, wie über jeder Zelle, die Wasser wird:
+  in der Schwerkraft am Ende der Aktion.
+- **Rückflug in derselben Aktion:** Trägt eine Kette den Flieger in derselben
+  Aktion zurück in die Zelle über dem abgetauchten Frosch, fällt er ins
+  Wasser (Inky stirbt, ein Echo füllt es). Der Frosch fängt niemanden mehr.
+- **Zustand:** je Frosch die Zahl seiner Würfe (Marke in `used`, im Spiel
+  `PuzzleRules.frog_left(data, state, zelle)`: verbleibende Würfe, `-1` ohne
+  `frog_uses` = unbegrenzt, keine Zahl; `0` = abgetaucht).
+  `PuzzleRules.frog_gone(data, state, zelle)` sagt, ob er weg ist,
+  `PuzzleRules.cell_at(data, state, zelle)` gibt dann `~`.
+- **Ereignisse:** jedes Ereignis `frog` trägt `left` (verbleibende Würfe nach
+  diesem Sprung, `-1` ohne `frog_uses`); im Moment des Abtauchens folgt das
+  Ereignis `{"t": "frog_dive", "at": Froschzelle}`.
+
+**Reihenfolge je Aktion mit `frog_uses`:** Zug → (Flieger landet über dem
+Frosch) → Bahn bestimmen → Wurf zählen, beim n-ten **abtauchen** (Zelle wird
+Wasser) → Flug durch die Bahnzellen → Endzelle → Weiterfallen (über der
+Froschzelle jetzt ins Wasser) → weitere Frösche der Kette → Pipeline wie
+unten (Schwerkraft: was über der Froschzelle steht, fällt ins Wasser) → Sieg.
 
 ## Zellzeichen — Welt 4: Regen (Lauf T1, geändert in Lauf T2)
 

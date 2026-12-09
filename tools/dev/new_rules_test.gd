@@ -280,6 +280,31 @@ func _rules() -> void:
 		and c.bamboo == s.bamboo and c.awake == s.awake, "clone() kopiert Schiffe, Koi, Bambus und Striche; gleicher Schlüssel")
 	Rules.apply_move(d, c, 1)
 	check(c.key() != s.key() and s.koi[0][0] != c.koi[0][0], "die Kopie ist unabhängig (Undo)")
+	# Lauf T4 B: frog_uses, frog_mood, leere Stelle, skin
+	d = room("##########\n#........#\n#S.......#\n##)~~~~#E#\n##########", 4,
+		"# frog_uses: 3\n# frog_mood: 2\n")
+	s = Rules.initial_state(d)
+	check(d.frog_mood == 2 and Rules.frog_left(d, s, Vector2i(2, 3)) == 3,
+		"frog_uses: frog_mood gelesen, 3 Würfe beim Start")
+	ev = Rules.apply_throw(d, s, Vector2i(2, 2))
+	check(first(ev, "frog").get("left") == 2 and count_of(ev, "frog_dive") == 0
+		and Rules.frog_left(d, s, Vector2i(2, 3)) == 2,
+		"frog_uses: ein Wurf ins Wasser zählt (Ereignis frog mit left 2)")
+	Rules.apply_throw(d, s, Vector2i(2, 2))
+	ev = Rules.apply_throw(d, s, Vector2i(2, 2))
+	check(first(ev, "frog_dive").get("at") == Vector2i(2, 3) and first(ev, "frog").get("left") == 0
+		and Rules.frog_gone(d, s, Vector2i(2, 3)) and Rules.cell_at(d, s, Vector2i(2, 3)) == "~"
+		and not Rules.is_solid(d, s, Vector2i(2, 3)),
+		"frog_uses: nach dem dritten Wurf Ereignis frog_dive an der Froschzelle, die Zelle ist Wasser")
+	d = room(FROG)
+	s = Rules.initial_state(d)
+	check(Rules.frog_left(d, s, Vector2i(2, 3)) == -1 and d.frog_mood == -1,
+		"ohne frog_uses: -1 (keine Zahl), frog_mood fehlt")
+	d = room("##########\n#........#\n#S.._...E#\n##########", 3, "# skin: 2\n")
+	check(d.empty_spots == [Vector2i(4, 2)] and d.at(Vector2i(4, 2)) == "." and d.appearance() == 2,
+		"leere Stelle: Luft, in empty_spots; skin: appearance() 2")
+	d = room(FROG, 3, "# look: 1\n")
+	check(d.appearance() == 1 and room(FROG).appearance() == 0, "appearance(): look, sonst 0")
 
 # ---------------------------------------------------------------- Teil 2
 

@@ -188,6 +188,59 @@ static func frog_dir(ch: String) -> int:
 	if ch == ")": return 1
 	return 0
 
+## Lauf T4 B: Ist der Frosch in dieser Zelle abgetaucht (Header `frog_uses`)?
+## Dann ist die Zelle Wasser '~'. Für die Darstellung: Frosch nicht mehr zeichnen.
+static func frog_gone(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> bool:
+	return data.frog_uses > 0 and s.used.has(PuzzleState.used_key(cell, "fg"))
+
+## Das Zeichen der Zelle JETZT: wie data.at, nur ist ein abgetauchter Frosch
+## Wasser '~' (Lauf T4 B). Ohne `frog_uses` immer data.at.
+static func cell_at(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> String:
+	var ch := data.at(cell)
+	if data.frog_uses > 0 and (ch == "(" or ch == ")") \
+			and s.used.has(PuzzleState.used_key(cell, "fg")):
+		return "~"
+	return ch
+
+## Wie oft der Frosch in `frog` schon geworfen hat (nur mit `frog_uses`; im
+## Zustand als Marke "x,y|f<k>" in `used`, nach dem letzten Wurf "x,y|fg").
+static func frog_thrown(data: PuzzleLevelData, s: PuzzleState, frog: Vector2i) -> int:
+	if data.frog_uses <= 0:
+		return 0
+	if s.used.has(PuzzleState.used_key(frog, "fg")):
+		return data.frog_uses
+	for k in range(data.frog_uses - 1, 0, -1):
+		if s.used.has(PuzzleState.used_key(frog, "f%d" % k)):
+			return k
+	return 0
+
+## Verbleibende Würfe des Froschs in `frog` (für die kleine Zahl über ihm):
+## -1 ohne `frog_uses` (unbegrenzt, keine Zahl), 0 nach dem Abtauchen.
+static func frog_left(data: PuzzleLevelData, s: PuzzleState, frog: Vector2i) -> int:
+	if data.frog_uses <= 0:
+		return -1
+	return data.frog_uses - frog_thrown(data, s, frog)
+
+## Lauf T4 B: Ein Wurf hat stattgefunden (der Flieger hat die Zelle über dem
+## Frosch verlassen; ein Hüpfer zählt nicht). Mit `frog_uses` zählt der Frosch
+## ihn; war es sein letzter, taucht er sofort ab: Seine Zelle ist ab jetzt
+## Wasser. Ereignis "frog_dive" an der Froschzelle. Rückgabe: true, wenn er
+## abgetaucht ist.
+static func _frog_count(data: PuzzleLevelData, s: PuzzleState, frog: Vector2i,
+		events: Array) -> bool:
+	if data.frog_uses <= 0:
+		return false
+	var k := frog_thrown(data, s, frog)
+	if k > 0:
+		s.used.erase(PuzzleState.used_key(frog, "f%d" % k))
+	k += 1
+	if k >= data.frog_uses:
+		s.used[PuzzleState.used_key(frog, "fg")] = true
+		events.append({"t": "frog_dive", "at": frog})
+		return true
+	s.used[PuzzleState.used_key(frog, "f%d" % k)] = true
+	return false
+
 static func _fold_group(ch: String) -> int:
 	if ch == "U": return 0
 	if ch == "W": return 1
@@ -276,7 +329,7 @@ static func ember_eats_next(s: PuzzleState) -> bool:
 ## gefülltes Wasser, gefüllter Sand. Dinge (Echo, Block, Brocken), Türen und
 ## Inky zählen nicht.
 static func _ember_ground(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> bool:
-	var ch := data.at(cell)
+	var ch := cell_at(data, s, cell)
 	if ch == "#" or ch == "g":
 		return not s.used.has(PuzzleState.used_key(cell, "gb"))
 	if ch == "h":
@@ -376,7 +429,7 @@ static func _ember_step(data: PuzzleLevelData, s: PuzzleState, events: Array) ->
 	_ember_quench(data, s, events)
 
 static func is_solid(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> bool:
-	var ch := data.at(cell)
+	var ch := cell_at(data, s, cell)  # Lauf T4 B: ein abgetauchter Frosch ist Wasser
 	if ch == "#":
 		# Lauf T3: Boden, den die Glut gefressen hat, ist für immer Luft.
 		return not (data.has_ember and s.used.has(PuzzleState.used_key(cell, "gb")))
@@ -427,7 +480,7 @@ static func is_solid(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> b
 
 ## Beim ENDEN eines Falls in dieser Zelle stirbt der Player.
 static func is_lethal_for_player(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> bool:
-	var ch := data.at(cell)
+	var ch := cell_at(data, s, cell)
 	if ch == "x" or ch == "f":
 		return true
 	return ch == "~" and not s.filled.has(cell)
@@ -449,7 +502,7 @@ static func cause_at(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> S
 	for e: Array in s.eaters:
 		if e[0] == cell:
 			return "eater"
-	match data.at(cell):
+	match cell_at(data, s, cell):
 		"~": return "puddle"
 		"x": return "eraser"
 		"^": return "spikes"
@@ -516,7 +569,7 @@ static func is_ladder(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> 
 ## Offenes Wasser für Schiff und Koi: ungefüllte Pfütze ohne Schiff, Koi,
 ## Strich oder Bambus.
 static func open_water(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> bool:
-	return data.in_bounds(cell) and data.at(cell) == "~" and not is_solid(data, s, cell)
+	return data.in_bounds(cell) and cell_at(data, s, cell) == "~" and not is_solid(data, s, cell)
 
 ## Bahn eines Froschwurfs ab `pos` (Zelle über dem Frosch) in Richtung fd:
 ## die zwei Zellen eine Reihe höher, dann die Zielzelle drei weiter. Lauf D,
@@ -669,7 +722,7 @@ static func drop_object(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 	var jumps := 0
 	while guard < 200:
 		guard += 1
-		var ch := data.at(pos)
+		var ch := cell_at(data, s, pos)
 		if ch == "R":
 			var partner := data.rift_partner(pos)
 			if partner.x >= 0 and obj_at(s, partner) == "" \
@@ -722,18 +775,22 @@ static func drop_object(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 			break
 		if is_solid(data, s, below) \
 				or (data.has_fold and own_plate_holds(data, pos, below, kind)):
-			var fd := frog_dir(data.at(below)) if data.has_frog and kind != "o" else 0
+			var fd := frog_dir(cell_at(data, s, below)) if data.has_frog and kind != "o" else 0
 			if fd == 0 or jumps >= FROG_JUMPS:
 				break
 			# Froschwurf: die Bahn entlang bis vor das erste Hindernis
 			jumps += 1
 			var flight := frog_path(data, s, pos, fd)
 			var end: Vector2i = pos if flight.is_empty() else flight[flight.size() - 1]
-			events.append({"t": "frog", "who": "obj", "kind": kind, "from": pos,
+			var fev := {"t": "frog", "who": "obj", "kind": kind, "from": pos,
 				"to": end, "path": flight, "hit": frog_hit(pos, fd, flight.size()),
-				"frog": below, "n": jumps})
+				"frog": below, "n": jumps}
+			events.append(fev)
 			if flight.is_empty():
+				fev["left"] = frog_left(data, s, below)
 				break  # nur ein Hüpfer: es bleibt auf dem Frosch liegen
+			_frog_count(data, s, below, events)  # Lauf T4 B: frog_uses
+			fev["left"] = frog_left(data, s, below)
 			for k in flight.size() - 1:
 				var ach := data.at(flight[k])
 				if throw_probe and is_exit_char(ach):
@@ -1161,7 +1218,7 @@ static func _carry(data: PuzzleLevelData, s: PuzzleState, pieces: Array, dx: int
 ## Wie in drop_object.
 static func _cargo_enter(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 		kind: String, events: Array) -> void:
-	var ch := data.at(cell)
+	var ch := cell_at(data, s, cell)
 	if ch == "x" or ch == "^" or (ch == "f" and kind == "s"):
 		_remove_obj(s, cell)
 		events.append({"t": "obj_gone", "at": cell})
@@ -1590,17 +1647,21 @@ static func _frog_player(data: PuzzleLevelData, s: PuzzleState, events: Array) -
 	while jumps < FROG_JUMPS:
 		var pos := s.player
 		var frog := pos + DOWN
-		var fd := frog_dir(data.at(frog))
+		var fd := frog_dir(cell_at(data, s, frog))
 		if fd == 0:
 			return
 		jumps += 1
 		var flight := frog_path(data, s, pos, fd)
 		var end: Vector2i = pos if flight.is_empty() else flight[flight.size() - 1]
-		events.append({"t": "frog", "who": "player", "kind": "", "from": pos,
+		var fev := {"t": "frog", "who": "player", "kind": "", "from": pos,
 			"to": end, "path": flight, "hit": frog_hit(pos, fd, flight.size()),
-			"frog": frog, "n": jumps})
+			"frog": frog, "n": jumps}
+		events.append(fev)
 		if flight.is_empty():
+			fev["left"] = frog_left(data, s, frog)
 			return  # nur ein Hüpfer
+		_frog_count(data, s, frog, events)  # Lauf T4 B: frog_uses
+		fev["left"] = frog_left(data, s, frog)
 		for k in flight.size() - 1:
 			var arc: Vector2i = flight[k]
 			s.player = arc
@@ -1925,7 +1986,7 @@ static func _throw_outcome(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -
 		return {}
 	if not data.in_bounds(t) or t == s.player:
 		return {}
-	var ch := data.at(t)
+	var ch := cell_at(data, s, t)
 	if ch == "j" and not s.used.has(PuzzleState.used_key(t, "j")):
 		if manhattan(s.player, t) > data.radius:
 			return {}
@@ -1952,7 +2013,7 @@ static func _throw_outcome(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -
 				and obj_at(s, drift) == "" and not is_exit_char(data.at(drift)) \
 				and drift != s.player:
 			entry = drift
-	var ech := data.at(entry)
+	var ech := cell_at(data, s, entry)
 	if ech == "~" and not s.filled.has(entry):
 		return {"kind": "fill", "cell": entry, "target": t, "entry": entry, "flings": []}
 	var okind := "w" if data.wet_on else "s"
@@ -1987,6 +2048,17 @@ static func apply_throw(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> A
 	_fold_events(data, s, before, events)
 	return events
 
+## Ein Wurf, der in Wasser oder Sand endet oder verloren geht, wird nicht noch
+## einmal fallen gelassen: Seine Froschsprünge stehen aus der Probe in
+## `flings`. Lauf T4 B: Mit `frog_uses` zählt jeder echte Wurf darin hier
+## für seinen Frosch (in derselben Reihenfolge wie in drop_object).
+static func _replay_flings(data: PuzzleLevelData, s: PuzzleState, flings: Array,
+		events: Array) -> void:
+	for e: Dictionary in flings:
+		events.append(e)
+		if data.frog_uses > 0 and not (e["path"] as Array).is_empty():
+			_frog_count(data, s, e["frog"], events)
+
 static func _throw(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> Array:
 	var outcome := throw_outcome(data, s, t)
 	if outcome.is_empty():
@@ -2004,7 +2076,7 @@ static func _throw(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> Array:
 			events.append({"t": "jam", "at": outcome["cell"]})
 		"fill":
 			var fcell: Vector2i = outcome["cell"]
-			events.append_array(outcome["flings"])
+			_replay_flings(data, s, outcome["flings"], events)
 			if fcell != entry:
 				events.append({"t": "echo_fall", "from": entry, "to": fcell})
 			s.filled[fcell] = true
@@ -2020,7 +2092,7 @@ static func _throw(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> Array:
 		"lost":
 			# R3: Das Echo geht verloren, die Tinte bleibt für immer verbraucht.
 			var lcell: Vector2i = outcome["cell"]
-			events.append_array(outcome["flings"])
+			_replay_flings(data, s, outcome["flings"], events)
 			if lcell != entry:
 				events.append({"t": "echo_fall", "from": entry, "to": lcell})
 			events.append({"t": "echo_lost", "at": lcell, "why": cause_at(data, s, lcell)})

@@ -77,6 +77,23 @@ Tutorial und Form (Nachtrag Runde 4)
   F2  (Lauf F, 3.2) In einem Raum mit `fold: inverse` liegt keine Platte auf
       einem Faltboden ihrer eigenen Gruppe (sonst faellt, wer die Platte
       betritt, in derselben Aktion durch den Boden, den sie oeffnet).
+  L3  (Lauf T4 B) Raumkopf `fold_of: w01_LL_RR`: der nachgefaltete Raum. Gleicher
+      Grundriss heisst: gleiche Groesse; jede Wand `#` des Welt-1-Raums ist Wand
+      oder Faltboden `U`/`W`; keine neue Wand; ausser Faltboden, Platte, Tuer,
+      Start, Ausgang und Tropfen aendern sich hoechstens FOLD_OF_FREE Zellen.
+      Der Raum braucht Faltboden auf altem Boden und eine Platte seiner Gruppe.
+      Nur in Welt 3. WARNUNG, wenn er nicht der erste Raum seines Levels ist
+      oder sein Vorbild nicht aus Level 1 bis 4 stammt. Gegen das Vorbild gilt
+      G1 nicht.
+  L4  (Lauf T4 B) `frog_mood` in Welt 3: steigt ueber die Welt (Level, dann
+      Raum) und faellt nie (FEHLER). Jeder Raum mit Frosch hat ihn (bis die
+      Raum-Bauer von T4 fertig sind WARNUNG, siehe MOOD_MISSING_IS_ERROR).
+      Ausserhalb von Welt 3 kein `frog_mood`.
+  L5  (Lauf T4 B) `frog_uses` nur im Abschlusslevel (type boss) von Welt 3.
+  L6  (Lauf T4 B) `skin: n`: n in 1..5, nicht die eigene Welt, nicht zusammen
+      mit `look`.
+  L7  (Lauf T4 B) Leere Stelle `_`: darunter liegt fester Boden (der Fleck
+      liegt auf ihm).
   S1  zwei Raeume hintereinander haben nicht dieselbe Silhouette
   S2  keine zwei Raeume einer Welt haben dieselbe Form
 
@@ -104,8 +121,17 @@ from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import levels  # noqa: E402
 import rooms_lib  # noqa: E402
+import solver  # noqa: E402
 
 ROOM_COUNT = {"normal": 3, "boss": 5, "bonus": 3}
+# Lauf T4 B, L3: Zellen eines nachgefalteten Raums, die sich ausser zu Faltboden,
+# Platte, Tuer, Start, Ausgang, Tropfen aendern duerfen (Echo-Ausstattung,
+# kleine Umbauten), und die Zeichen, die frei wechseln.
+FOLD_OF_FREE = 4
+FOLD_OF_KIT = set("UWPQDFSEX*")
+# Lauf T4 B, L4: Solange die Raum-Bauer die Welt-3-Raeume mit Frosch noch nicht
+# mit `frog_mood` versehen haben, ist ein fehlender Kopf nur eine Warnung.
+MOOD_MISSING_IS_ERROR = False
 MAX_SLACK0 = 0.20
 MAX_SET_USES = 4
 DUP_THRESHOLD = 0.15
@@ -335,6 +361,94 @@ ARTEN = {
 }
 MAX_ART_PER_WORLD = 8
 OWN = death_own()
+
+
+def fold_of_checks(rooms, grids, fail, warn) -> dict:
+    """L3 (Lauf T4 B): der nachgefaltete Raum (`fold_of: w01_LL_RR`). Rueckgabe:
+    Raum -> Vorbild (gegen das G1 nicht gilt)."""
+    twins = {}
+    by_id = dict(grids)
+    for (m, i, rid, text, r) in rooms:
+        src = rooms_lib.header_of(text).get("fold_of")
+        if src is None:
+            continue
+        if m.world != 3:
+            fail(f"{rid}: L3 fold_of nur in Welt 3")
+            continue
+        if not src.startswith("w01_") or src not in by_id:
+            fail(f"{rid}: L3 fold_of {src}: kein Raum von Welt 1")
+            continue
+        twins[rid] = src
+        if i != 0:
+            warn(f"{rid}: L3 der nachgefaltete Raum ist nicht der erste seines Levels")
+        if int(src[4:6]) > 4:
+            warn(f"{rid}: L3 Vorbild {src} stammt nicht aus Level 1 bis 4 von Welt 1")
+        old, new = by_id[src], rooms_lib.grid_of(text)
+        if len(old) != len(new) or any(len(a) != len(b) for a, b in zip(old, new)):
+            fail(f"{rid}: L3 fold_of {src}: andere Groesse")
+            continue
+        walls_gone, walls_new, other, folded = [], [], [], 0
+        for y, (ra, rb) in enumerate(zip(old, new)):
+            for x, (a, b) in enumerate(zip(ra, rb)):
+                if a == "#" and b in "UW":
+                    folded += 1
+                elif a == "#" and b != "#":
+                    walls_gone.append((x, y))
+                elif a != "#" and b == "#":
+                    walls_new.append((x, y))
+                elif a != b and not (a in FOLD_OF_KIT or b in FOLD_OF_KIT):
+                    other.append((x, y))
+        if walls_gone:
+            fail(f"{rid}: L3 fold_of {src}: Wand weg bei {walls_gone} (nur Faltboden darf sie ersetzen)")
+        if walls_new:
+            fail(f"{rid}: L3 fold_of {src}: neue Wand bei {walls_new}")
+        if len(other) > FOLD_OF_FREE:
+            fail(f"{rid}: L3 fold_of {src}: {len(other)} Zellen anders (hoechstens {FOLD_OF_FREE} "
+                 f"ausser Faltboden, Platte, Tuer, Start, Ausgang, Tropfen): {other}")
+        cells = "".join(new)
+        if not any(ch in "UW" for ch in cells) or not any(ch in "PQ" for ch in cells):
+            fail(f"{rid}: L3 fold_of {src}: kein Faltboden oder keine Platte")
+        elif not (("U" in cells and "P" in cells) or ("W" in cells and "Q" in cells)):
+            fail(f"{rid}: L3 fold_of {src}: der Faltboden hat keine Platte seiner Gruppe")
+        elif not folded:
+            fail(f"{rid}: L3 fold_of {src}: kein alter Boden ist Faltboden geworden")
+    return twins
+
+
+def frog_head_checks(rooms, fail, warn) -> None:
+    """L4 bis L7 (Lauf T4 B): frog_mood, frog_uses, skin, leere Stelle."""
+    last = None   # (Raum, mood) des letzten Welt-3-Raums mit frog_mood
+    for (m, i, rid, text, r) in rooms:
+        head = rooms_lib.header_of(text)
+        grid = rooms_lib.grid_of(text)
+        has_frog = any(ch in "()" for row in grid for ch in row)
+        mood = head.get("frog_mood")
+        if mood is not None and m.world != 3:
+            fail(f"{rid}: L4 frog_mood gibt es nur in Welt 3")
+        elif mood is not None:
+            if mood not in ("0", "1", "2"):
+                fail(f"{rid}: L4 frog_mood {mood}: gueltig sind 0, 1, 2")
+            else:
+                if last is not None and int(mood) < last[1]:
+                    fail(f"{rid}: L4 frog_mood {mood} faellt (vorher {last[0]}: {last[1]})")
+                last = (rid, int(mood))
+        elif m.world == 3 and has_frog:
+            (fail if MOOD_MISSING_IS_ERROR else warn)(f"{rid}: L4 Raum mit Frosch ohne frog_mood")
+        if "frog_uses" in head and not (m.world == 3 and m.type == "boss"):
+            fail(f"{rid}: L5 frog_uses nur im Abschlusslevel von Welt 3")
+        if "skin" in head:
+            sk = head["skin"]
+            if "look" in head:
+                fail(f"{rid}: L6 skin und look zusammen")
+            elif not sk.isdigit() or not 1 <= int(sk) <= 5 or int(sk) == m.world:
+                fail(f"{rid}: L6 skin {sk}: eine andere Welt 1 bis 5")
+        if any("_" in row for row in grid):
+            d = solver.parse(text, rid)
+            if not d.error:
+                w0 = solver.W(solver.start_state(d))
+                for (x, y) in d.empty_spots:
+                    if not solver.is_solid(d, w0, (x, y + 1)):
+                        fail(f"{rid}: L7 leere Stelle bei {x},{y} liegt auf nichts Festem")
 
 
 def main() -> int:
@@ -594,13 +708,17 @@ def main() -> int:
             fail(f"{x[2]}: L1 look {look}: der Grundriss ist nicht der eines Raums von Welt {look}")
         else:
             look_twin[x[2]] = twins[0]
+    fold_twin = fold_of_checks(rooms, grids, fail, warn)
     for i, (ida, ga) in enumerate(grids):
         for idb, gb in grids[:i]:
             if look_twin.get(ida) == idb or look_twin.get(idb) == ida:
                 continue
+            if fold_twin.get(ida) == idb or fold_twin.get(idb) == ida:
+                continue
             diff = rooms_lib.difference(ga, gb)
             if diff < DUP_THRESHOLD:
                 fail(f"G1 Duplikat: {ida} und {idb} unterscheiden sich in {diff:.0%} der Zellen")
+    frog_head_checks(rooms, fail, warn)
     # S1/S2: Silhouetten
     masks = [(x[2], x[0].world, rooms_lib.grid_of(x[3])) for x in rooms]
     for i, (ida, wa, ga) in enumerate(masks):

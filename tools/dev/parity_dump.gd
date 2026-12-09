@@ -108,6 +108,9 @@ const LEVELS := [
 	"res://../tools/solver/parity/par_crack_lodge.txt",
 	"res://../tools/solver/parity/par_crack_roll.txt",
 	"res://../tools/solver/parity/par_exit_air.txt",
+	# Lauf T4, B: frog_uses (der Frosch taucht ab), leere Stelle
+	"res://../tools/solver/parity/par_frog_uses.txt",
+	"res://../tools/solver/parity/par_frog_dive.txt",
 ]
 const STEPS := 80
 ## Räume mit vollständigem Zustandsraum-Vergleich (Spur "<raum>#voll").
@@ -180,6 +183,9 @@ const FULL := [
 	"par_crack_lodge",
 	"par_crack_roll",
 	"par_exit_air",
+	# Lauf T4, B: frog_uses (der Frosch taucht ab), leere Stelle
+	"par_frog_uses",
+	"par_frog_dive",
 ]
 ## Höchstzahl ausgewerteter Zustände je Raum (Breitensuche, feste Reihenfolge).
 const FULL_CAP := 6000
