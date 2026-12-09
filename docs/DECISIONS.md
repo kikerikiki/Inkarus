@@ -2159,7 +2159,7 @@ Lauf D, 1.2). Neu gefasst nach dem Code: Flug bis vor das erste Hindernis, Hüpf
   in Welt 2). Mit „Bewegung reduzieren“ nur das kurze Ausblenden der InkWipe.
 - **Kraniche:** `CraneLine` in der Levelkarte von Welt 3, ein Kranich je geschaffter Raum
   (geschafftes Level: alle Räume, sonst die verlassenen Räume des Durchgangs), Plätze
-  = Räume aller zwölf Pfadlevel (jetzt 38, nach T4 41).
+  = alle Räume der Welt 3 einschließlich Bonuslevel (41).
 - **Tipp „Ausgang ohne Boden“:** `exit_floorless` (Ausgang `E` mit nichts Festem darunter
   oder nur Faltboden/Seidenpapier) hängt die Karte `ausgang_luft` an den Raum; Tipps
   kommen jetzt auch von Regelkarten (`rule_notes`), nicht nur von `# note`. Die Karte
