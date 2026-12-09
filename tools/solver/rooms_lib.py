@@ -27,6 +27,8 @@ MECHANIC_OF = {
     "d": "dunkel", "J": "haken",
     # Welt 2 als Wut (Lauf T3): Glut und rissige Wand.
     "g": "glut", "%": "risswand",
+    # Lauf T5: das alte Echo (vorgesetztes trockenes Echo, nicht zurueckholbar).
+    "A": "altes_echo",
 }
 # Fuer den Vergleich sind diese Zeichen gleichwertig mit "leer".
 _NEUTRAL = {"S": ".", "*": "."}
@@ -175,7 +177,7 @@ import os  # noqa: E402
 _HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE_PATH = os.path.join(_HERE, ".rooms_cache.json")
 # Bei jeder Aenderung an Regeln oder Kennzahlen erhoehen: verwirft den Cache.
-CACHE_VERSION = 25  # Lauf T5: altes Echo, free
+CACHE_VERSION = 26  # Lauf T5: altes Echo, free; altes Echo als Mechanik
 _cache = None
 
 

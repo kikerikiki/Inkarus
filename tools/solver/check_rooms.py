@@ -186,6 +186,8 @@ NOTE_OF_MECHANIC = {
     "haken": "haken",
     # Lauf T3: Welt 2 als Wut
     "glut": "glut", "risswand": "risswand",
+    # Lauf T5
+    "altes_echo": "altes_echo",
 }
 NOTES_JSON = os.path.join(levels.ROOT, "game", "data", "notes.json")
 MAX_NOTE_WORDS = 12
@@ -395,6 +397,11 @@ def frog_wall_throws(text: str, rid: str, r: dict) -> list:
 
 # Mechaniken, die nur zusammen mit einer anderen etwas tun.
 G2_REQUIRES = {"lampe": {"nass"}, "faltboden": {"platte"},
+               # Lauf T5: ein altes Echo, das nichts traegt oder bewegt, rechnet
+               # wie eine Wand (Kulisse, drei Pruefer-Befunde). Es darf darum
+               # mit schon bekannten Traegern eingefuehrt werden.
+               "altes_echo": {"block", "pfuetze", "tuer", "platte",
+                              "faltboden", "koi", "pinsel", "pinsel_hoch"},
                "schiff": {"pfuetze"}, "koi": {"pfuetze"},
                # Lauf B: die Umkehrung gibt es nur mit Faltboden und Platte
                "falt_verkehrt": {"faltboden", "platte"},

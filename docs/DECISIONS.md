@@ -2245,3 +2245,8 @@ noch in `check_rooms` (D1: Regen hat seine Todes-Animation; L6: `skin 4` ist in 
 erlaubt; G5: `regen` ist aus Welt 4 bekannt). Keine Lockerung nötig. Geprüft mit einem
 Raum aus `rain: 3`, `skin: 4`, `fold: inverse`, Pinselpunkt, Koi und altem Echo
 (Regelfälle, Paritätsraum `par_bonus_rain`, Szene in `new_rules_test.gd`).
+
+## Lauf T5, Werkzeug: das alte Echo als Mechanik
+
+- **T5.6** `rooms_lib.MECHANIC_OF` kennt `A` jetzt als Mechanik `altes_echo` (Karte `altes_echo`), damit G2, T3 und W5 es sehen. `CACHE_VERSION` 26.
+- **T5.7** G2-Ausnahme `G2_REQUIRES["altes_echo"]` = schon bekannte Träger (Block, Pfütze, Tür, Platte, Faltboden, Koi, Pinselpunkte). Grund: Drei Prüfer-Befunde in T5 (L2 erster Lehrraum, L10 zweiter Anlauf, L12 Raum 3) zeigen, dass ein altes Echo, das nichts trägt oder bewegt, genau wie eine Wand rechnet (A und sein Halt → `#` ergibt Zug für Zug dieselbe Lösung). Ein isolierter Lehrraum könnte das alte Echo also nur als Kulisse zeigen. Dieselbe Begründung wie bei der Lampe (`nass`).
