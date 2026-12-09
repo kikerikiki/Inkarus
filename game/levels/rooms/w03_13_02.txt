@@ -3,6 +3,7 @@
 # ink: 2
 # fold: inverse
 # trap: 5,1
+# skin: 2
 ##########
 #...S...E#
 #pU##..###
