@@ -1,27 +1,27 @@
 # name: Unter der Lampe
 # type: boss
-w05_12_01 | Am Fuß der Leiter kannst du nicht warten: Wirf das Echo auf den Pinselpunkt, bevor du auf den Koi steigst. Die Überfahrt ist die Zeit, in der es trocknet.
-# irrweg w05_12_01: Der Spieler reitet erst auf dem Koi hinüber und will dann werfen. Auf dem Koi kann er nicht stehen bleiben, und auf ein nasses Echo steigt man nicht: Er muss zurück und die ganze Überfahrt noch einmal machen. Wer am Fuß der Leiter sein zweites Echo als Stütze neben den Pinselpunkt wirft, hat oben keins mehr für die letzte Stufe: Fehler mitten im Raum, nach L R R L T3,7 L L L ist T2,7 unlösbar.
-# gedanke w05_12_01: Wirf vom Ufer aus auf den Pinselpunkt, solange du noch auf festem Boden stehst, und steig dann im Takt auf den Koi. Wenn er dich hinübergetragen hat, ist das Echo trocken und die Leiter steht. Oben wirfst du das zweite Echo als Hocker vor den Ausgang.
-# strafe w05_12_01: Tod im Teich, wenn der Koi nicht unter dir ist. Ohne zweites Echo oben: Sackgasse.
-# art w05_12_01: zeit
-w05_12_02 | Die Presse ist die Decke für den Bambus: Er wächst bis knapp unter sie und keine Zelle höher. Die zweite Stufe baust du dir, indem du den Block unter deinem Echo wegschiebst. Die Nische hinter dem Spross schluckt den Block, wenn du ihn zu weit schiebst.
-# irrweg w05_12_02: Der Spieler wirft sein erstes Echo vor die Mauer, als Stufe zum Bambus. Dort liegt es genau da, wo der Block hin muss.
-# gedanke w05_12_02: Leg ein Echo auf den Block und schieb den Block darunter weg: Jetzt hast du zwei Stufen, das Echo am Boden und den Block davor. Vom Block aus weckst du den Bambus mit einem Echo, das du auf seinen Spross wirfst und zurückholst. Er wächst, bis die Presse ihn aufhält. Stapel dir auf dem Block noch eine Stufe, lass sie trocknen und tritt in die Presse, wenn sie oben ist.
-# strafe w05_12_02: Sackgasse: Das Echo versperrt dem Block den Weg.
-# art w05_12_02: stuetze
-w05_12_03 | Unter der Lampe trocknet der Pinselpunkt sofort, und seine Brücke ist zugleich ein Deckel über dem Graben: Wirf erst, wenn du oben bist.
-# irrweg w05_12_03: Der Spieler steht auf seinem Hocker im Graben, sieht den Pinselpunkt und wirft. Im Licht ist das Echo sofort trocken, die Brücke schließt sich über seinem Kopf, und von unten sieht er das Echo nicht mehr: Fehler mitten im Raum, nach R R R T4,3 T4,3 S4,4 L ist T2,3 unlösbar.
-# gedanke w05_12_03: Bau dir im Graben einen Hocker, lass ihn trocknen und steig hinaus bis auf den Absatz links. Erst von dort wirfst du auf den Pinselpunkt: Die Brücke liegt jetzt unter dir, und du gehst über sie zum Ausgang.
-# strafe w05_12_03: Sackgasse unter der eigenen Brücke.
-# art w05_12_03: umdeutung
+w05_12_01 | Die Presse ist die Decke für den Bambus: Er wächst bis knapp unter sie und keine Zelle höher. Die zweite Stufe baust du dir, indem du den Block unter deinem Echo wegschiebst. Die Nische hinter dem Spross schluckt den Block, wenn du ihn zu weit schiebst.
+# irrweg w05_12_01: Der Spieler wirft sein erstes Echo vor die Mauer, als Stufe zum Bambus. Dort liegt es genau da, wo der Block hin muss.
+# gedanke w05_12_01: Leg ein Echo auf den Block und schieb den Block darunter weg: Jetzt hast du zwei Stufen, das Echo am Boden und den Block davor. Vom Block aus weckst du den Bambus mit einem Echo, das du auf seinen Spross wirfst und zurückholst. Er wächst, bis die Presse ihn aufhält. Stapel dir auf dem Block noch eine Stufe, lass sie trocknen und tritt in die Presse, wenn sie oben ist.
+# strafe w05_12_01: Sackgasse: Das Echo versperrt dem Block den Weg.
+# art w05_12_01: stuetze
+w05_12_02 | Schirm und Brücke: Dein Echo ist zuerst der Schirm unter der Lampe und am Ende die Brücke vor dem Ausgang. Zwei Echos liegen in der Mulde, und nur das untere darf das Licht sehen.
+# irrweg w05_12_02: Der Spieler wirft sein Echo zuerst in die Mulde, damit er hinüberkommt. Im Licht trocknet es sofort am Grund der Mulde, und zurückholen kann er es von nirgends: Sackgasse.
+# gedanke w05_12_02: Erst schließt du das Fenster: Ein Echo auf dem Pinselpunkt unter der Lampe trocknet und wirft Schatten. Darunter bleiben zwei Echos in der Mulde nass. Steig hinüber und hol das obere zurück, sonst trocknet später das falsche. Über die Leiter gehst du nach oben, holst den Schirm zurück: Das Licht fällt bis auf das untere Echo, es trocknet, drückt die Platte, und die Tür vor dem Ausgang geht auf. Dein letzter Wurf geht wieder auf den Pinselpunkt, und über ihn gehst du hinaus.
+# strafe w05_12_02: Wer ohne Schirm in die Mulde wirft oder läuft, sitzt fest. Wer das obere Echo liegen lässt, trocknet es mit dem Licht statt des unteren.
+# art w05_12_02: reihenfolge
+w05_12_03 | Das alte Echo liegt auf dem Pinselpunkt und zieht keine Leiter mehr. Holen kannst du es nicht: Steig darauf und bau darauf, bis du hoch genug für die Leiter am Ausgang stehst.
+# irrweg w05_12_03: Der Spieler sieht das Echo auf dem Pinselpunkt und will es zurückholen, damit der Punkt frei wird und seine Leiter zieht: Inky schüttelt den Kopf. Dann klettert er auf die Mauer, wirft sein Echo auf den Pinselpunkt neben dem Ausgang und geht los. Die Leiter beginnt eine Zelle über seinem Kopf, und er fällt in den Schacht darunter: Fehler mitten im Raum, nach L T5,5 L L S5,7 L ist L unlösbar.
+# gedanke w05_12_03: Das alte Echo bleibt, also ist es deine Stufe. Eine Hilfsstufe in der Grube bringt dich hinauf, dann holst du sie zurück. Ein Echo auf das alte macht es doppelt hoch, und von dort setzt du dir eine Stufe auf die Mauer. Erst von dieser Stufe aus trägt dich das Echo auf dem Pinselpunkt in die Leiter. Die Stufen unter dir holst du jedes Mal zurück: Zwei Echos reichen, weil das alte nichts kostet.
+# strafe w05_12_03: Sackgasse im Schacht unter der Leiter.
+# art w05_12_03: nicht_zurueckholen
 w05_12_04 | Die Lampe hängt über dem Pinselpunkt hinter dem Teich, nicht über deinem Weg: Nur dort wird eine Stufe trocken, und nur der Koi bringt dich hin.
 # irrweg w05_12_04: Der Spieler wirft sich gleich vom Sims aus eine Stufe vor die Wand unter dem Ausgang. Im Dunkeln bleibt sie nass, und auf ein nasses Echo steigt man nicht. Wer schon vom Koi aus auf den Pinselpunkt wirft, sperrt sich mit dem sofort trockenen Strich selbst vom Ufer aus: Fehler mitten im Raum, nach L L T2,4 ist T3,4 unlösbar.
 # gedanke w05_12_04: Trocken wird nur, was unter der Lampe liegt. Reite den Koi hinüber, füll vom Koi aus die Pfütze und geh ans andere Ufer. Dein zweites Echo fällt unter der Lampe auf den Pinselpunkt, trocknet und ist die Stufe. Das dritte bleibt nass und liegt bündig vor der Wand: Darüber gehst du zum Ausgang.
 # strafe w05_12_04: Tod im Teich, wenn der Koi nicht unter dir ist.
 # art w05_12_04: gefahr_als_werkzeug
-w05_12_05 | Das letzte Stück: Dein Echo ist zuerst der Schirm unter der Lampe und am Ende die Brücke vor dem Ausgang. Zwei Echos liegen in der Mulde, und nur das untere darf das Licht sehen.
-# irrweg w05_12_05: Der Spieler wirft sein Echo zuerst in die Mulde, damit er hinüberkommt. Im Licht trocknet es sofort am Grund der Mulde, und zurückholen kann er es von nirgends: Sackgasse.
-# gedanke w05_12_05: Erst schließt du das Fenster: Ein Echo auf dem Pinselpunkt unter der Lampe trocknet und wirft Schatten. Darunter bleiben zwei Echos in der Mulde nass. Steig hinüber und hol das obere zurück, sonst trocknet später das falsche. Über die Leiter gehst du nach oben, holst den Schirm zurück: Das Licht fällt bis auf das untere Echo, es trocknet, drückt die Platte, und die Tür vor dem Ausgang geht auf. Dein letzter Wurf geht wieder auf den Pinselpunkt, und über ihn gehst du hinaus.
-# strafe w05_12_05: Wer ohne Schirm in die Mulde wirft oder läuft, sitzt fest. Wer das obere Echo liegen lässt, trocknet es mit dem Licht statt des unteren.
-# art w05_12_05: reihenfolge
+w05_12_05 | Das offene Blatt: Keine Wand, nur Pinselpunkte und mehr Tinte, als du brauchst. Mal, was du willst, jedes Bild führt hinaus.
+# irrweg w05_12_05: Keiner, der bestraft. Der Spieler sucht das eine richtige Muster wie in jedem Raum davor und findet viele: Leitern links und rechts, Brücken in der Mitte, Linien im Himmel. Wer nur die Leiter rechts zieht, ist nach dreizehn Zügen draußen.
+# gedanke w05_12_05: Hier gibt es kein Rätsel mehr. Der Ausgang liegt hoch in der Wand, nur eigene Striche führen hin, und welche es sind, entscheidest du. Was beim Hinausgehen liegt, bleibt im Bild der Welt.
+# strafe w05_12_05: Keine: Nichts kann töten, ein Sturz landet auf dem Boden, und das letzte Stück wirft Inky hier nicht.
+# art w05_12_05: umdeutung

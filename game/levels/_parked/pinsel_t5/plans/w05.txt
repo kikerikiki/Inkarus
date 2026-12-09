@@ -1,0 +1,30 @@
+== w05_12 | Unter der Lampe | boss
+-- Am Fuß der Leiter kannst du nicht warten: Wirf das Echo auf den Pinselpunkt, bevor du auf den Koi steigst. Die Überfahrt ist die Zeit, in der es trocknet.
+! irrweg: Der Spieler reitet erst auf dem Koi hinüber und will dann werfen. Auf dem Koi kann er nicht stehen bleiben, und auf ein nasses Echo steigt man nicht: Er muss zurück und die ganze Überfahrt noch einmal machen. Wer am Fuß der Leiter sein zweites Echo als Stütze neben den Pinselpunkt wirft, hat oben keins mehr für die letzte Stufe: Fehler mitten im Raum, nach L R R L T3,7 L L L ist T2,7 unlösbar.
+! gedanke: Wirf vom Ufer aus auf den Pinselpunkt, solange du noch auf festem Boden stehst, und steig dann im Takt auf den Koi. Wenn er dich hinübergetragen hat, ist das Echo trocken und die Leiter steht. Oben wirfst du das zweite Echo als Hocker vor den Ausgang.
+! strafe: Tod im Teich, wenn der Koi nicht unter dir ist. Ohne zweites Echo oben: Sackgasse.
+! art: zeit
+@ par 2 ink 2 wet trap m5,5
+#########
+#E.######
+##..#####
+##..#####
+###.#####
+###.#.S.#
+###..##.#
+##.n....#
+##~~~C###
+#########
+-- Unter der Lampe trocknet der Pinselpunkt sofort, und seine Brücke ist zugleich ein Deckel über dem Graben: Wirf erst, wenn du oben bist.
+! irrweg: Der Spieler steht auf seinem Hocker im Graben, sieht den Pinselpunkt und wirft. Im Licht ist das Echo sofort trocken, die Brücke schließt sich über seinem Kopf, und von unten sieht er das Echo nicht mehr: Fehler mitten im Raum, nach R R R T4,3 T4,3 S4,4 L ist T2,3 unlösbar.
+! gedanke: Bau dir im Graben einen Hocker, lass ihn trocknen und steig hinaus bis auf den Absatz links. Erst von dort wirfst du auf den Pinselpunkt: Die Brücke liegt jetzt unter dir, und du gehst über sie zum Ausgang.
+! strafe: Sackgasse unter der eigenen Brücke.
+! art: umdeutung
+@ par 2 ink 2 wet trap m3,5
+########
+##l#####
+#.....E#
+##e...##
+####..##
+##S...##
+########
