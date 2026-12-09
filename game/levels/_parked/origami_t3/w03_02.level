@@ -1,0 +1,7 @@
+# name: Auf und zu
+# type: normal
+w03_02_02 | Die Klappe soll zu bleiben: Falte die Brücke über die zweite Platte, statt das Loch zu füllen.
+# irrweg w03_02_02: Der Spieler füllt die Mulde vor sich mit einem Echo, um darüberzugehen. Das Echo landet auf der Platte am Grund der Mulde, und die gehört zur Klappe unter dem Brocken.
+# gedanke w03_02_02: Zwei Gruppen, und nur eine davon willst du. Ein Echo auf die Platte hinter dir faltet die Brücke über der Mulde auf, die Platte darunter bleibt frei, und der Brocken bleibt oben liegen.
+# strafe w03_02_02: Der Brocken fällt in den Schacht und versperrt den Gang zum Ausgang: Sackgasse. Wer selbst in die Mulde steigt, löst ihn genauso aus. Wer unten in die offene Pfütze tritt, stirbt.
+# art w03_02_02: stoeren

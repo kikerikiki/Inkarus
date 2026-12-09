@@ -41,32 +41,30 @@
 ##~~#####
 #########
 == w03_02 | Auf und zu | normal
--- Dieselbe Platte öffnet die Tür und faltet die Mulde zu, durch die du musst: Geh erst hindurch, dann wirf zurück.
-! irrweg: Der Spieler erkennt die Treppe aus dem allerersten Raum, sieht Platte und Tür und wirft sein Echo sofort durch die Lücke auf die Platte. Die Tür oben geht auf, aber die Mulde vor ihm faltet sich zu, und die Lücke über dem Echo schließt sich.
-! gedanke: Die Platte hält die Tür auf und den Faltboden zu. Solange du durch die Mulde musst, bleibt sie frei: Geh hindurch auf die erste Stufe und wirf von dort zurück auf die Platte.
-! strafe: Die zugefaltete Mulde und das Echo darauf sind eine Stufe zu hoch, und das Echo liegt eingeschlossen unter dem Faltboden: Sackgasse.
+-- Auf, zu, auf: Drück die Platte erst, wenn du in der Falte stehst, und lass sie los, damit der Block unter die Tür fällt.
+! irrweg: Der Spieler erkennt den Gang mit dem Loch aus Welt 1 und wirft sein Echo dorthin, wo er es damals hingeworfen hat. Es landet auf der Platte, und der Faltboden im Gang vor ihm klappt zu einer Mauer zusammen.
+! gedanke: Was die Platte faltet, bleibt offen, solange etwas darin steht. Stell dich mit dem ersten Echo als Stufe in die Falte im Gang und drück erst dann. Hinter der Tür ist kein Platz für den Block: Lass die Platte los, damit er in die Falte unter der Tür fällt, und drück sie wieder.
+! strafe: Der zugefaltete Gang ist eine Mauer, und das Echo auf der Platte liegt hinter ihr außer Reichweite: Sackgasse.
+! art: umdeutung
+@ par 2 ink 2 trap 4,1 fold_of w01_02_01
+#########
+#S.U.BDE#
+###.P#U##
+####U####
+#########
+-- Dieselbe Platte faltet den Boden auf und öffnet die Klappe, auf der du stehst: Geh erst von ihr herunter.
+! irrweg: Der Spieler sieht die Brücke im Plan und die Platte neben sich, und wirft sofort sein Echo auf sie. Die Brücke faltet sich auf, aber die Klappe unter seinen Füßen gehört zur selben Platte.
+! gedanke: Was auf derselben Platte liegt, geht zugleich auf und zu. Solange du die Klappe als Boden brauchst, muss die Platte frei bleiben: Geh erst auf die Säule hinter ihr und wirf von dort zurück.
+! strafe: Du fällst in den Schacht, und das Echo auf der Platte ist von unten nicht zu erreichen: Sackgasse. Wer ohne Gewicht auf die Brücke tritt, stürzt in die Dornen, wer in die offene Pfütze tritt, stirbt.
 ! art: reihenfolge
-@ par 1 ink 1 trap 2,3 fold_of w01_01_01
-########
-#####.E#
-####..##
-##U.D###
-##P.####
-#SU#####
-########
--- Die Klappe soll zu bleiben: Falte die Brücke über die zweite Platte, statt das Loch zu füllen.
-! irrweg: Der Spieler füllt die Mulde vor sich mit einem Echo, um darüberzugehen. Das Echo landet auf der Platte am Grund der Mulde, und die gehört zur Klappe unter dem Brocken.
-! gedanke: Zwei Gruppen, und nur eine davon willst du. Ein Echo auf die Platte hinter dir faltet die Brücke über der Mulde auf, die Platte darunter bleibt frei, und der Brocken bleibt oben liegen.
-! strafe: Der Brocken fällt in den Schacht und versperrt den Gang zum Ausgang: Sackgasse. Wer selbst in die Mulde steigt, löst ihn genauso aus. Wer unten in die offene Pfütze tritt, stirbt.
-! art: stoeren
-@ par 2 ink 2 trap 4,3
+@ par 2 ink 2 trap 1,2
 ##########
-#######O##
-#.....#F##
-#PS.....##
-####U##.##
-####Q##..E
-########~#
+#........#
+#.......##
+#PS......E
+##D#U##~##
+##.#^#####
+##.#######
 ##########
 -- Nimm dir den Boden selbst weg: Stell dich über die trockene Stelle und hol dein Echo zurück.
 ! irrweg: Der Spieler füllt das Wasser unter dem offenen Faltboden und springt hinterher, wie er es kennt. Unten braucht er dann zwei Echos, für die Pfütze und für die Stufe, und hat noch eines.
