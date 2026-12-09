@@ -127,6 +127,20 @@ E........#
 ##b~~~~~##
 ##########
 == w03_04 | Halbe Fahrt | normal
+-- Der Schacht hat keinen Boden mehr: Erst ein Echo auf der Platte unten in der Grube faltet ihn auf, am Ende holst du es als Turmspitze zurück.
+! irrweg: Der Spieler beginnt wie in Welt 1 und wirft sein Echo in den Schacht. Es fällt durch den offenen Faltboden eine Zelle tiefer, außer Reichweite, und hält den Boden für immer offen: Der Schacht ist mit einem Echo nicht mehr zu füllen.
+! gedanke: Erst die Grube, dann der Schacht. Ein Echo hinunter auf die Platte faltet dem Schacht den Boden auf, dann füllt das zweite ihn wie gewohnt. Unten holst du beide zurück: Jedes Echo arbeitet zweimal, erst als Boden, dann als Turm.
+! strafe: Das Echo im offenen Faltboden ist außer Reichweite und gebunden: Sackgasse. Wer selbst in den Schacht steigt, kommt nicht mehr heraus.
+! art: reihenfolge
+@ par 2 ink 2 trap 2,1 fold_of w01_03_03
+##########
+#S...#####
+##.#.....#
+##.#....E#
+##U#...###
+####...###
+####P#.###
+##########
 -- Mitten im Wasser aussteigen: Ein Echo im Wasser hält das Schiff unter der Leiter an.
 ! irrweg: Der Spieler steigt aufs Schiff. Es fährt unter der Leiter hindurch bis ans Ende des Wassers, und dort ist kein Ufer.
 ! gedanke: Gefülltes Wasser ist keine Brücke, sondern eine Bremse. Ein Echo gleich hinter der Leiter, und das Schiff hält genau unter ihr; das andere bleibt für die Pfütze oben.
@@ -154,20 +168,6 @@ E........#
 #.......##
 #.......##
 #~b~~#~###
-##########
--- Nimm die Stufe mit: Ein Echo auf dem Schiff fährt mit dir und hebt dich drüben auf die Kante.
-! irrweg: Der Spieler öffnet das Tor oder steigt gleich aufs Schiff, um drüben weiterzusehen. Drüben ist aber kein Ufer, nur eine Wand, und nichts, worauf eine Stufe stehen könnte.
-! gedanke: Die Stufe muss vorher aufs Schiff. Steig vom Ufer auf das Echo an Deck: Schiff, Echo und du fahren zusammen, und oben holst du es wieder zu dir. Eines hält das Tor, zwei reichen für Pfütze und Wand.
-! strafe: Wer ohne Fracht fährt, sitzt im Wasser fest, vor dem geschlossenen Tor oder vor der Wand: Sackgasse. Ein Echo im Wasser hält das Schiff zu früh an. Wer daneben tritt, stirbt.
-! art: reihenfolge
-@ par 3 ink 3 trap m3,5
-##########
-######..E#
-######..##
-#....D..##
-#....D#~##
-#PS..D####
-###b~~####
 ##########
 == w03_05 | Faltfrosch | normal
 -- Was auf dem Frosch landet, fliegt: drei Felder weit, über die Grube hinweg.

@@ -1,0 +1,15 @@
+== w03_04 | Halbe Fahrt | normal
+-- Nimm die Stufe mit: Ein Echo auf dem Schiff fährt mit dir und hebt dich drüben auf die Kante.
+! irrweg: Der Spieler öffnet das Tor oder steigt gleich aufs Schiff, um drüben weiterzusehen. Drüben ist aber kein Ufer, nur eine Wand, und nichts, worauf eine Stufe stehen könnte.
+! gedanke: Die Stufe muss vorher aufs Schiff. Steig vom Ufer auf das Echo an Deck: Schiff, Echo und du fahren zusammen, und oben holst du es wieder zu dir. Eines hält das Tor, zwei reichen für Pfütze und Wand.
+! strafe: Wer ohne Fracht fährt, sitzt im Wasser fest, vor dem geschlossenen Tor oder vor der Wand: Sackgasse. Ein Echo im Wasser hält das Schiff zu früh an. Wer daneben tritt, stirbt.
+! art: reihenfolge
+@ par 3 ink 3 trap m3,5
+##########
+######..E#
+######..##
+#....D..##
+#....D#~##
+#PS..D####
+###b~~####
+##########

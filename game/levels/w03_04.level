@@ -1,17 +1,17 @@
 # name: Halbe Fahrt
 # type: normal
-w03_04_01 | Mitten im Wasser aussteigen: Ein Echo im Wasser hält das Schiff unter der Leiter an.
-# irrweg w03_04_01: Der Spieler steigt aufs Schiff. Es fährt unter der Leiter hindurch bis ans Ende des Wassers, und dort ist kein Ufer.
-# gedanke w03_04_01: Gefülltes Wasser ist keine Brücke, sondern eine Bremse. Ein Echo gleich hinter der Leiter, und das Schiff hält genau unter ihr; das andere bleibt für die Pfütze oben.
-# strafe w03_04_01: Am Ende des Wassers sitzt du fest: Sackgasse. Wer vom Schiff ins Wasser oder oben in die offene Pfütze tritt, stirbt.
-# art w03_04_01: umdeutung
-w03_04_02 | Von oben gelandet fährt das Schiff nicht: Füll das Wasser hinter dir, das ist dein Anlauf.
-# irrweg w03_04_02: Der Spieler füllt das Wasser vor dem Schiff, weil dort das Ziel liegt. Das Echo hilft ihm ein Feld weiter und sperrt dem Schiff für immer den Weg.
-# gedanke w03_04_02: Das Schiff fährt nur, wenn du es von der Seite betrittst. Füll die Stelle auf der falschen Seite, tritt zurück und wieder auf: Dort, wo du nicht hinwillst, entsteht das Ufer, das dir fehlt.
-# strafe w03_04_02: Das gefüllte Wasser bleibt für immer zu: Sackgasse. Jeder Schritt vom Schiff ins Wasser tötet, der in die Pfütze am anderen Ufer auch.
-# art w03_04_02: opfern
-w03_04_03 | Nimm die Stufe mit: Ein Echo auf dem Schiff fährt mit dir und hebt dich drüben auf die Kante.
-# irrweg w03_04_03: Der Spieler öffnet das Tor oder steigt gleich aufs Schiff, um drüben weiterzusehen. Drüben ist aber kein Ufer, nur eine Wand, und nichts, worauf eine Stufe stehen könnte.
-# gedanke w03_04_03: Die Stufe muss vorher aufs Schiff. Steig vom Ufer auf das Echo an Deck: Schiff, Echo und du fahren zusammen, und oben holst du es wieder zu dir. Eines hält das Tor, zwei reichen für Pfütze und Wand.
-# strafe w03_04_03: Wer ohne Fracht fährt, sitzt im Wasser fest, vor dem geschlossenen Tor oder vor der Wand: Sackgasse. Ein Echo im Wasser hält das Schiff zu früh an. Wer daneben tritt, stirbt.
-# art w03_04_03: reihenfolge
+w03_04_01 | Der Schacht hat keinen Boden mehr: Erst ein Echo auf der Platte unten in der Grube faltet ihn auf, am Ende holst du es als Turmspitze zurück.
+# irrweg w03_04_01: Der Spieler beginnt wie in Welt 1 und wirft sein Echo in den Schacht. Es fällt durch den offenen Faltboden eine Zelle tiefer, außer Reichweite, und hält den Boden für immer offen: Der Schacht ist mit einem Echo nicht mehr zu füllen.
+# gedanke w03_04_01: Erst die Grube, dann der Schacht. Ein Echo hinunter auf die Platte faltet dem Schacht den Boden auf, dann füllt das zweite ihn wie gewohnt. Unten holst du beide zurück: Jedes Echo arbeitet zweimal, erst als Boden, dann als Turm.
+# strafe w03_04_01: Das Echo im offenen Faltboden ist außer Reichweite und gebunden: Sackgasse. Wer selbst in den Schacht steigt, kommt nicht mehr heraus.
+# art w03_04_01: reihenfolge
+w03_04_02 | Mitten im Wasser aussteigen: Ein Echo im Wasser hält das Schiff unter der Leiter an.
+# irrweg w03_04_02: Der Spieler steigt aufs Schiff. Es fährt unter der Leiter hindurch bis ans Ende des Wassers, und dort ist kein Ufer.
+# gedanke w03_04_02: Gefülltes Wasser ist keine Brücke, sondern eine Bremse. Ein Echo gleich hinter der Leiter, und das Schiff hält genau unter ihr; das andere bleibt für die Pfütze oben.
+# strafe w03_04_02: Am Ende des Wassers sitzt du fest: Sackgasse. Wer vom Schiff ins Wasser oder oben in die offene Pfütze tritt, stirbt.
+# art w03_04_02: umdeutung
+w03_04_03 | Von oben gelandet fährt das Schiff nicht: Füll das Wasser hinter dir, das ist dein Anlauf.
+# irrweg w03_04_03: Der Spieler füllt das Wasser vor dem Schiff, weil dort das Ziel liegt. Das Echo hilft ihm ein Feld weiter und sperrt dem Schiff für immer den Weg.
+# gedanke w03_04_03: Das Schiff fährt nur, wenn du es von der Seite betrittst. Füll die Stelle auf der falschen Seite, tritt zurück und wieder auf: Dort, wo du nicht hinwillst, entsteht das Ufer, das dir fehlt.
+# strafe w03_04_03: Das gefüllte Wasser bleibt für immer zu: Sackgasse. Jeder Schritt vom Schiff ins Wasser tötet, der in die Pfütze am anderen Ufer auch.
+# art w03_04_03: opfern
