@@ -738,6 +738,8 @@ class MapCanvas:
 	var ink_progress := 1.0
 	var bonus_progress := 1.0           # Abzweig zum Bonuslevel zeichnet sich nach
 	var ground: MapGround
+	## Welt 3 (Lauf T4 B3): die Leine mit einem Kranich je geschafftem Raum.
+	var crane_line: CraneLine
 	var _made_for := []
 
 	func matches(view: Vector2, by: Vector4) -> bool:
@@ -775,6 +777,11 @@ class MapCanvas:
 				var side := -1.0 if base.x > view.x * 0.5 else 1.0
 				points[bonus_id] = Vector2(clampf(base.x + side * 230.0, 90.0, view.x - 90.0),
 					base.y - 70.0)
+		if world == CraneLine.WORLD:
+			if crane_line == null:
+				crane_line = CraneLine.new()
+				add_child(crane_line)
+			crane_line.setup(LevelCatalog.ids_for_world(world), points, view.x)
 
 	func _secret_level() -> String:
 		for id in ids:

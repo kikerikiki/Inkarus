@@ -11,6 +11,27 @@ extends Node2D
 ## sind. Nur darstellend: keine Regel, kein Zustand außer Node-Buchführung.
 
 var scene: PuzzleLevelScene
+## Die Einkleidung der Welt des Levels (WorldTheme.look), unabhängig von der
+## Optik des Raums (`skin`, `look`): bestimmt Schere, Siegel, Seidenpapier, Fächer.
+var own_look := 0
+## Klebestreifen auf Faltboden und Schiff (Lauf T4 B): -1 keiner, 0 oder 1.
+var tape_stage := -1
+## Für Tests und Bilder: diese Levelnummer statt der aus der Level-ID (0 = aus).
+static var tape_level_override := 0
+
+## Welt 3 „Origami“: Bild 0 ab Level 7, Bild 1 ab Level 10 und im Abschluss.
+## Nicht in einem Raum mit fremder Optik (`skin`, `look`).
+static func tape_stage_for(level_id: String, level_type: String, appearance: int,
+		world_look: int) -> int:
+	if world_look != 3 or appearance > 0:
+		return -1
+	var n := tape_level_override
+	if n <= 0 and level_id.begins_with("w") and level_id.contains("_"):
+		n = LevelCatalog.number_of(level_id)
+	if level_type == "boss" or n >= 10:
+		return 1
+	return 0 if n >= 7 else -1
+
 var index := 0
 var data: PuzzleLevelData
 var grid: PuzzleGrid
@@ -104,6 +125,12 @@ func setup(p_scene: PuzzleLevelScene, p_index: int, p_data: PuzzleLevelData,
 	index = p_index
 	data = p_data
 	theme_res = p_theme
+	# Optik (theme_res: Wände, Hintergrund, Gefühl) kann von `skin`/`look` kommen;
+	# was die Dinge sind (Schere, Seidenpapier, Fächer), bestimmt die Welt des Levels.
+	own_look = scene.theme_res.look if scene != null and scene.theme_res != null else p_theme.look
+	tape_stage = tape_stage_for(scene.manifest.id if scene != null and scene.manifest != null else "",
+		scene.manifest.type if scene != null and scene.manifest != null else "normal",
+		data.appearance(), own_look)
 	grid = PuzzleGrid.new(data.cols, data.rows, viewport_size)
 	zoom = fit_zoom(data.cols, data.rows, viewport_size)
 	strip_player.room = self
@@ -131,7 +158,7 @@ func setup(p_scene: PuzzleLevelScene, p_index: int, p_data: PuzzleLevelData,
 		wind_layer.name = "Wind"
 		add_child(wind_layer)
 		wind_layer.setup(self)
-		if theme_res.look == 3:
+		if own_look == 3:
 			_build_fan()
 	if data.rain > 0:
 		rain_layer = RainLayer.new()
@@ -191,7 +218,7 @@ static func cue_from(n: Node, slot: String) -> void:
 func _build_paper() -> void:
 	# Ein Rückfall-Raum (`look`) liegt auf dem Blatt seiner Welt, nicht auf
 	# der herausgerissenen Seite.
-	var is_bonus := scene != null and scene.manifest != null and scene.manifest.type == "bonus" 		and data.look <= 0
+	var is_bonus := scene != null and scene.manifest != null and scene.manifest.type == "bonus" 		and data.appearance() <= 0
 	if is_bonus:
 		# Bonuslevel spielen auf der herausgerissenen Seite selbst: ein
 		# vergilbtes Blatt mit Risskanten rundum statt des sauberen Feldes.
@@ -317,6 +344,15 @@ func _build_elements() -> void:
 						point_cells.append(cell)
 						_add_strip(holder, "wurfpunkt", cell)
 	_build_runs(holder, run_cells)
+	# Lauf T4 B: die leere Stelle (`_`), ein nasser Fleck, wo ein Frosch säße.
+	# Reine Deko, die Zelle ist Luft; der Fleck liegt unten in der Zelle auf
+	# dem Boden darunter und bleibt hinter Inky und den Echos.
+	for spot: Vector2i in data.empty_spots:
+		var mark := StripSprite.make("leere_stelle", grid.cell_center(spot))
+		mark.name = "EmptySpot"
+		mark.still(0)
+		holder.add_child(mark)
+		holder.move_child(mark, 0)
 
 ## Zellen der Welten 3 und 4 (PaperArt). Die Schere ist die Lichtfalle 'L' im
 ## Origami-Stil, das Siegel die Presse 'z' im Tuschebild-Stil; in den anderen
@@ -342,10 +378,10 @@ func _add_paper(holder: Node2D, ch: String, cell: Vector2i) -> bool:
 			node = RainArt.HookCell.new()
 			has_hook = true
 		"L":
-			if theme_res.look == 3:
+			if own_look == 3:
 				node = PaperArt.ScissorCell.new()
 		"z":
-			if theme_res.look == 4:
+			if own_look == 4:
 				node = PaperArt.SealCell.new()
 	if node == null:
 		return false
@@ -353,8 +389,18 @@ func _add_paper(holder: Node2D, ch: String, cell: Vector2i) -> bool:
 	node.setup(ch, cell, grid.cell_top_left(cell), theme_res, data)
 	if node is PaperArt.FoldCell:
 		_folds[cell] = node
+		(node as PaperArt.FoldCell).tape = tape_stage
 	else:
 		_papers[cell] = node
+	if node is PaperArt.FrogCell and data.frog_uses > 0:
+		# Lauf T4 B: Taucht der Frosch ab, ist seine Zelle Wasser. Die Pfütze
+		# liegt schon da, unsichtbar, und gehört dem Frosch (er zeigt sie).
+		var puddle := PuddleCell.new()
+		holder.add_child(puddle)
+		puddle.setup(cell, grid.cell_top_left(cell), theme_res, cell, data)
+		puddle.visible = false
+		_puddles[cell] = puddle
+		(node as PaperArt.FrogCell).water = puddle
 	return true
 
 ## Der Fächer (Welt 3): am Raumrand auf der Seite, von der der Wind kommt, in
@@ -480,7 +526,7 @@ func _build_runs(holder: Node2D, run_cells: Dictionary) -> void:
 		for run: Array[Vector2i] in ElementRun.runs_of(ch, run_cells[ch]):
 			var node := ElementRun.new()
 			holder.add_child(node)
-			node.setup(ch, run, grid, theme_res, data)
+			node.setup(ch, run, grid, theme_res, data, own_look)
 			_runs.append(node)
 
 ## Offener Boden: Wer hier hinausfällt, stirbt. In jeder offenen Zelle der
@@ -618,11 +664,28 @@ func paper_at(cell: Vector2i) -> PaperArt.Cell:
 	return _papers.get(cell)
 
 ## Der Frosch auf `cell` duckt sich und federt (er schleudert gerade etwas).
-func frog_spring(cell: Vector2i) -> void:
+## `left`: seine übrigen Würfe nach diesem Sprung (Ereignis `frog`, -1 = nicht
+## bekannt); die Zahl über ihm springt mit.
+func frog_spring(cell: Vector2i, left: int = -1) -> void:
 	var frog := _papers.get(cell) as PaperArt.FrogCell
 	if frog != null:
-		frog.spring()
+		frog.spring(left)
 	cue("frog")
+
+## Ereignis `frog_dive`: der Frosch auf `cell` taucht ab, die Zelle wird Wasser.
+func frog_dive(cell: Vector2i) -> void:
+	var frog := _papers.get(cell) as PaperArt.FrogCell
+	if frog != null:
+		frog.dive()   # der Ton kommt mit dem Ereignis (SoundBank.EVENT_SLOTS)
+
+## Vor einer Aktion: Die Zahl über dem Frosch bleibt bei `n`, bis er springt.
+func frog_hold(cell: Vector2i, n: int) -> void:
+	var frog := _papers.get(cell) as PaperArt.FrogCell
+	if frog != null:
+		frog.hold_left(n)
+
+func frog_at(cell: Vector2i) -> PaperArt.FrogCell:
+	return _papers.get(cell) as PaperArt.FrogCell
 
 ## Wo die Schiffe gezeichnet sind: Zelle -> Node.
 func ship_node(cell: Vector2i) -> PaperArt.ShipNode:
@@ -753,6 +816,9 @@ func release_holds() -> void:
 	_gone_holds.clear()
 	for n: PaperArt.ShipNode in _ship_nodes.values():
 		n.driven = false
+	for c: Vector2i in _papers:
+		if _papers[c] is PaperArt.FrogCell:
+			(_papers[c] as PaperArt.FrogCell).release()
 
 ## Zustand für Platten und Türen: Solange ein Wurf DIESER Aktion noch fliegt,
 ## drückt sein Echo noch keine Platte — die Tür geht auf, wenn das Echo
@@ -1032,6 +1098,7 @@ func _sync_floaters(state: PuzzleState, animate: bool) -> void:
 				clampf(0.05 * float(absi(best.x - cell.x)), 0.05, 0.25))
 	for cell in missing:
 		var ship := PaperArt.ShipNode.new()
+		ship.tape = tape_stage
 		ship.cell = cell
 		ship.position = grid.cell_center(cell)
 		_floaters.add_child(ship)
@@ -1173,7 +1240,7 @@ func _fling_path(n: Node2D, tw: Tween, from: Vector2i, jumps: Array, dest: Vecto
 			tw.tween_property(n, "position:y", grid.cell_center(start).y,
 				clampf(0.05 * float(absi(start.y - cur.y)), 0.05, 0.25)) \
 				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tw.tween_callback(frog_spring.bind(j["frog"]))
+		tw.tween_callback(frog_spring.bind(j["frog"], int(j.get("left", -1))))
 		# Lauf D, 1.2: den Bahnzellen entlang, am Hindernis anstoßen.
 		var way: Array = [grid.cell_center(start)]
 		for c: Vector2i in j["path"]:

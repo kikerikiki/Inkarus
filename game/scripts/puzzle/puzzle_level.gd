@@ -44,6 +44,10 @@ var backdrop: LevelBackdrop
 ## Lauf T3, B2: Räume mit `look: n` zeichnen mit dem Thema von Welt n, auch
 ## ihr Hintergrund (Welt n -> LevelBackdrop, beim Betreten sichtbar).
 var look_backdrops: Dictionary = {}
+## Welt 3: die Knitterfalten dieses Raums (null in den anderen Welten) und wie
+## viele Versuche der Spieler im Raum schon verbraucht hat.
+var crumple: Crumple.CrumpleLayer
+var attempts := 0
 
 # Aktueller Raum — `data`/`grid`/`state` zeigen immer auf ihn.
 var data: PuzzleLevelData
@@ -208,12 +212,20 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 		room.name = "Room%d" % i
 		room.position = Vector2(pitch * float(i), 0.0)
 		world.add_child(room)
-		room.setup(self, i, room_data[i], theme_for_look(room_data[i].look), view)
+		room.setup(self, i, room_data[i], theme_for_look(room_data[i].appearance()), view)
 		rooms.append(room)
-		var lk := room_data[i].look
+		var lk := room_data[i].appearance()
 		if lk > 0 and not look_backdrops.has(lk):
 			look_backdrops[lk] = _add_backdrop(theme_for_look(lk), true)
 			(look_backdrops[lk] as LevelBackdrop).visible = false
+	# Welt 3 (Lauf T4 B3): Knitterfalten je Versuch, über allen Hintergründen,
+	# unter den Räumen.
+	if theme_res.look == Crumple.LOOK:
+		crumple = Crumple.CrumpleLayer.new()
+		crumple.scene = self
+		add_child(crumple)
+		if room_data.size() > 1:
+			Crumple.warm()
 
 	fx = LevelFx.new()
 	fx.setup(self, world)
@@ -234,6 +246,9 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 		(wipe as ScrollWipe).scene = self
 	elif theme_res.rain_wipe:
 		wipe = RainWipe.new()   # Welt 4: Regenvorhang von oben
+	elif theme_res.fold_wipe:
+		wipe = FoldWipe.new()   # Welt 3: das Blatt klappt zerknittert auf und zu
+		(wipe as FoldWipe).scene = self
 	else:
 		wipe = InkWipe.new()
 	wipe.name = "Wipe"
@@ -274,7 +289,9 @@ func _add_backdrop(t: WorldTheme, plain: bool) -> LevelBackdrop:
 	add_child(b)
 	return b
 
-## Thema eines Raums: `look: n` (Lauf T3, B2) zeichnet ihn wie Welt n.
+## Thema eines Raums: `look: n` (Lauf T3, B2) und `skin: n` (Lauf T4 B, das
+## Bonuslevel von Welt 3 in der Optik von Welt 2) zeichnen ihn wie Welt n. Das
+## Gefühl von Welt 2 (`WorldTheme.wut`) hängt am Thema des Raums: Es kommt mit.
 func theme_for_look(look: int) -> WorldTheme:
 	if look <= 0:
 		return theme_res
@@ -284,7 +301,7 @@ func theme_for_look(look: int) -> WorldTheme:
 func _show_backdrop() -> void:
 	if look_backdrops.is_empty():
 		return
-	var lk := data.look if data != null else 0
+	var lk := data.appearance() if data != null else 0
 	backdrop.visible = not look_backdrops.has(lk)
 	for k: int in look_backdrops:
 		var b: LevelBackdrop = look_backdrops[k]
@@ -391,6 +408,11 @@ func _enter_room(index: int) -> void:
 	_initial_key = state.key()
 	room.clear_objects()
 	_show_backdrop()
+	# Ein anderer Raum: Die Knitterfalten sind weg.
+	attempts = 0
+	if crumple != null:
+		crumple.set_count(0)
+		crumple.set_shown(data.appearance() == 0)
 	# Lauf T2: Im Abschlussraum der Trauer (`end: dark`) ist es still.
 	SoundBank.hush = data.end_dark
 	Ink.set_budget(data.ink)
@@ -436,7 +458,11 @@ func _offer_tip() -> void:
 	if _tip_id == "" or _tip_room != room_index:
 		_tip_id = ""
 		_tip_room = room_index
-		for id in data.notes:
+		var ids := PackedStringArray(data.notes)
+		for id in rule_notes(data):
+			if not ids.has(id):
+				ids.append(id)
+		for id in ids:
 			if Notes.tip(id) != "" and not GameState.note_seen(TIP_FLAG % id):
 				GameState.mark_note(TIP_FLAG % id)
 				_tip_id = id
@@ -472,7 +498,30 @@ static func rule_notes(d: PuzzleLevelData) -> PackedStringArray:
 		out.append("wind_links")
 	if d.wet_forever:
 		out.append("dauernass")
+	# Lauf T4 B3: Der Ausgang hängt in der Luft (A2.3), er trägt trotzdem.
+	if exit_floorless(d):
+		out.append("ausgang_luft")
+	# Lauf T4 B3: Der Frosch taucht nach seinen Würfen ab (`frog_uses`).
+	if d.frog_uses > 0:
+		out.append("frosch_muede")
 	return out
+
+## Lauf T4 B3 (Regel A2.3): Hängt der Ausgang in der Luft, steht also darunter
+## nichts Festes und nichts, was von selbst fest wird (Faltboden, Tür, Leiter)?
+## Dann zählt er, wenn Inkys eigene Bewegung darin endet; das sieht der
+## Spieler nicht von selbst. Gilt für den normalen Ausgang `E`.
+static func exit_floorless(d: PuzzleLevelData) -> bool:
+	if d.exit_cell.x < 0:
+		return false
+	var below := d.exit_cell + Vector2i.DOWN
+	if not d.in_bounds(below):
+		return false
+	var ch := d.at(below)
+	# Faltboden und Seidenpapier tragen vielleicht jetzt, aber nicht sicher am Ende
+	# (die Platte lässt los, das Papier reißt): Dort hilft der Tipp auch.
+	if "UWpu".contains(ch):
+		return true
+	return not "DFH".contains(ch) and not PuzzleRules.is_solid(d, PuzzleRules.initial_state(d), below)
 
 static func rule_labels(d: PuzzleLevelData) -> PackedStringArray:
 	var out := PackedStringArray()
@@ -555,6 +604,8 @@ func restart_level() -> void:
 	SoundBank.play("restart")
 	if EmberArt.wut(self):
 		_burn_restart()
+	if state.dead or state.key() != _initial_key:
+		_new_attempt()
 	_reset_room()
 
 ## Welt 2 (Lauf T3, B3): Das alte Bild brennt vom Rand her weg, darunter
@@ -576,6 +627,14 @@ func _burn_restart() -> void:
 	add_child(w)
 	w.start(img, get_viewport_rect().size)
 	burn_wipes += 1
+
+## Ein Versuch ist zu Ende (Neustart nach einem Zug, Tod): In Welt 3 legt sich
+## die nächste Knitterebene über den Hintergrund, höchstens zwölf.
+func _new_attempt() -> void:
+	attempts = mini(attempts + 1, Crumple.COUNT)
+	if crumple != null and attempts > crumple.count():
+		crumple.set_count(attempts, true)
+		SoundBank.play("crumple")
 
 ## Level von vorn (nach dem Level-Ende): Raum 1, frische Sterne-Zählung.
 func replay_level() -> void:
@@ -616,6 +675,7 @@ func undo() -> void:
 
 ## Vom Animator nach der Todesanimation: nur der aktuelle Raum beginnt neu.
 func on_death() -> void:
+	_new_attempt()
 	fx.keep_death = true
 	_reset_room()
 	fx.keep_death = false
@@ -1034,7 +1094,7 @@ func _carrier_drop(cell: Vector2i) -> float:
 			return PaperArt.SHIP_DROP
 		if not state.koi.is_empty() and PuzzleRules.koi_at(state, cell):
 			return PaperArt.KOI_DROP
-		if PuzzleRules.frog_dir(data.at(cell)) != 0:
+		if PuzzleRules.frog_dir(PuzzleRules.cell_at(data, state, cell)) != 0:
 			return PaperArt.FROG_DROP
 	return 0.0
 

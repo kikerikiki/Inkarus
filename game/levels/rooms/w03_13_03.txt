@@ -4,6 +4,7 @@
 # fold: inverse
 # trap: 3,2
 # frog_mood: 2
+# skin: 2
 ##########
 ##..#.#^.#
 #..L..L..#

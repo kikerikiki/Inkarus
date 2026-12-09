@@ -4,6 +4,7 @@
 # fold: inverse
 # trap: m6,3
 # note: falt_verkehrt
+# skin: 2
 #########
 #...E..##
 ###U...U#

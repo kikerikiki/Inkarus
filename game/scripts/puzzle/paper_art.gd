@@ -236,6 +236,8 @@ class Cell:
 class FoldCell:
 	extends Cell
 	var group := 0
+	## Klebestreifen darüber (Lauf T4 B): -1 keiner, 0 oder 1 (Bild des Streifens).
+	var tape := -1
 	var _amount := 0.0
 	var _solid := false
 	var _tween: Tween
@@ -294,62 +296,128 @@ class FoldCell:
 		if f == 3:
 			draw_rect(r.grow(-1.2), ink, false, 2.6)
 			GroupStyle.draw_badge(self, mid, 10.5, group, ink)
+		if tape >= 0 and f >= 2:
+			ObjectArt.draw(self, "klebestreifen", tape, r, ObjectArt.FULL,
+				Color(1, 1, 1, 1.0 if f == 3 else 0.6))
 
 ## Faltfrosch '(' ')'. Er duckt sich und schnellt (Bild 2 bis 4), wenn er etwas
-## schleudert; ist sein Bogen blockiert, duckt er sich nur. In Ruhe blinzelt er
-## alle 3 bis 5 Sekunden, jeder Frosch mit eigenem Zufall, nie im Schleudern.
+## schleudert; ist sein Bogen blockiert, duckt er sich nur. In Ruhe blinzelt er,
+## jeder Frosch mit eigenem Zufall, nie im Schleudern.
+##
+## Lauf T4 B: `frog_mood` (0 wach, 1 müde, 2 sehr müde) wählt die Bilder
+## (`faltfrosch`, `_m1`, `_m2`, mit Klebestreifen schon im Bild) und den Takt
+## des Blinzelns (alle 3 bis 5 s, bei 1 halb so oft, bei 2 ein Drittel so oft;
+## langsamer über die fps der meta.json). Mit `frog_uses` steht eine kleine Zahl
+## mit den übrigen Würfen über ihm, und nach dem letzten Wurf taucht er ab
+## (`frosch_abtauchen`): Danach ist die Zelle Wasser (PuddleCell, `water`).
 class FrogCell:
 	extends Cell
+	## Bilder je Stimmung: Ruhe/Wurf, Blinzeln.
+	const MOOD_STRIPS := [["faltfrosch", "faltfrosch_blinzeln"],
+		["faltfrosch_m1", "faltfrosch_m1_blinzeln"],
+		["faltfrosch_m2", "faltfrosch_m2_blinzeln"]]
+	## Wie viel länger er bis zum nächsten Blinzeln wartet: 1 = wie bisher.
+	const MOOD_PAUSE := [1.0, 2.0, 3.0]
+	## Die Wasserlinie im Tauchbild liegt auf Zeile 78 von 144, die unserer
+	## Pfütze auf etwa 94: So viel tiefer (in Bildzeilen) wird das Tauchbild
+	## gezeichnet, ab dem Sprung (Bild 2); der Anlauf bleibt, wo der Frosch sitzt.
+	const DIVE_SHIFT := 16.0
+	## Das Wasser erscheint, wenn der Frosch eintaucht (Bild 3 des Tauchbilds).
+	const DIVE_SPLASH_FRAME := 2
 	var dir := 1
+	var mood := 0
 	var _rng := RandomNumberGenerator.new()
 	var _wait := 4.0
 	var _spring_mark := 0
 	var _had := ""
+	## Die Pfütze dieser Zelle (nur mit `frog_uses`), vom Raum gesetzt.
+	var water: PuddleCell
+	var _tag: Tag
+	## Er ist abgetaucht (Regelstand, den die Darstellung zeigt).
+	var _gone := false
+	var _diving := false
+	## Zahl über ihm: gezeigt, laut Zustand, und festgehalten bis zum Sprung.
+	var shown_left := -1
+	var _final_left := -1
+	var _hold := -1
 	## Wie oft er geschleudert, sich nur geduckt und geblinzelt hat (Tests).
 	var springs := 0
 	var ducks := 0
 	var blinks := 0
+	var dives := 0
 
 	func _built() -> void:
 		dir = PuzzleRules.frog_dir(ch)
+		mood = clampi(data.frog_mood, 0, 2)
 		_rng.randomize()
-		_wait = _rng.randf_range(3.0, 5.0)
-		art = _strip("faltfrosch")
+		_wait = _pause()
+		art = _strip(_rest_strip())
 		art.set_parts([[PaperArt.FROG_RECT, ObjectArt.FULL]])
 		art.scale.x = float(dir)
+		if data.frog_uses > 0:
+			_tag = Tag.new()
+			_tag.frog = self
+			# auf der Seite, von der er nicht wirft, über seiner Zelle
+			_tag.position = Vector2(PaperArt.CS * (0.80 if dir < 0 else 0.20), PaperArt.CS * 0.26)
+			add_child(_tag)
+
+	func _rest_strip() -> String:
+		return MOOD_STRIPS[mood][0]
+
+	func _blink_strip() -> String:
+		return MOOD_STRIPS[mood][1]
+
+	func _pause() -> float:
+		return _rng.randf_range(3.0, 5.0) * float(MOOD_PAUSE[mood])
 
 	func resting() -> bool:
 		return not art.is_playing_once()
 
-	func spring() -> void:
+	func gone() -> bool:
+		return _gone
+
+	func diving() -> bool:
+		return _diving
+
+	func spring(left: int = -1) -> void:
+		if _gone:
+			return
 		springs += 1
+		if left >= 0:
+			set_left(left)
+			if left == _final_left:
+				_hold = -1
+			if _tag != null:
+				_tag.pop()
 		_play(PackedInt32Array([1, 2, 2, 3, 3, 0]), 1.6)
 
 	func duck() -> void:
+		if _gone:
+			return
 		ducks += 1
 		_play(PackedInt32Array([1, 1, 1, 0]), 1.0)
 
 	func _play(seq: PackedInt32Array, speed: float) -> void:
-		art.swap("faltfrosch")
+		art.swap(_rest_strip())
 		art.once(seq, _rest, speed)
-		_wait = _rng.randf_range(3.0, 5.0)
+		_wait = _pause()
 
 	func _rest() -> void:
-		art.swap("faltfrosch")
+		art.swap(_rest_strip())
 		art.still(0)
 
 	func blink() -> void:
-		if not resting():
+		if not resting() or _gone:
 			return
 		blinks += 1
-		art.swap("faltfrosch_blinzeln")
+		art.swap(_blink_strip())
 		art.once(PackedInt32Array([0, 1, 2, 3]), _rest)
 
 	func _process(delta: float) -> void:
 		_wait -= delta
 		if _wait > 0.0:
 			return
-		_wait = _rng.randf_range(3.0, 5.0)
+		_wait = _pause()
 		if not ObjectArt.reduced():
 			blink()
 
@@ -357,20 +425,132 @@ class FrogCell:
 		var up := cell + Vector2i.UP
 		return "p" if s.player == up else PuzzleRules.obj_at(s, up)
 
+	# ---- Zahl und Abtauchen
+
+	func set_left(n: int) -> void:
+		if n != shown_left:
+			shown_left = n
+			if _tag != null:
+				_tag.queue_redraw()
+
+	## Die Zahl bleibt auf dem Stand vor der Aktion, bis er springt.
+	func hold_left(n: int) -> void:
+		_hold = n
+		set_left(n)
+
+	func release() -> void:
+		_hold = -1
+
+	## Zeigt sofort Frosch oder Wasser.
+	func _set_gone(g: bool) -> void:
+		_stop_dive()
+		_gone = g
+		art.visible = not g
+		if _tag != null:
+			_tag.visible = not g and shown_left >= 0
+		if water != null:
+			water.visible = g
+		if not g:
+			_rest()
+
+	func _stop_dive() -> void:
+		_diving = false
+		art.position = Vector2(PaperArt.CS, PaperArt.CS) * 0.5
+
+	## Das Ereignis `frog_dive`: Anlauf, Sprung, kopfüber ins Wasser, Ringe. Mit
+	## „Bewegung reduzieren“ ist er einfach weg und das Wasser da.
+	func dive() -> void:
+		if _gone:
+			return
+		dives += 1
+		if ObjectArt.reduced():
+			_set_gone(true)
+			return
+		_gone = true
+		_diving = true
+		if _tag != null:
+			_tag.visible = false
+		art.swap("frosch_abtauchen")
+		art.once(PackedInt32Array([0, 1, 2, 3, 4, 5, 6, 7, 8]), _dive_done)
+		var tw := create_tween()
+		tw.tween_interval(float(DIVE_SPLASH_FRAME) / ObjectArt.fps("frosch_abtauchen"))
+		tw.tween_callback(_splash)
+
+	func _splash() -> void:
+		if not _diving:
+			return
+		art.position.y += DIVE_SHIFT * PaperArt.FROG_RECT.size.y / 144.0
+		if water != null:
+			water.visible = true
+
+	func _dive_done() -> void:
+		if not _diving:
+			return
+		_diving = false
+		art.visible = false
+		if water != null:
+			water.visible = true
+
 	func refresh(s: PuzzleState, snap: bool = false) -> void:
+		_final_left = PuzzleRules.frog_left(data, s, cell)
+		var is_gone := PuzzleRules.frog_gone(data, s, cell)
 		if snap or not _known:
+			_hold = -1
 			_had = _above(s)
 			_spring_mark = springs
-			_rest()
+			shown_left = _final_left
+			_set_gone(is_gone)
+			if not is_gone:
+				_rest()
+		elif _hold < 0:
+			set_left(_final_left)
+		if _tag != null:
+			_tag.visible = not _gone and shown_left >= 0
 		_known = true
 
 	## Etwas ist auf ihm gelandet und liegen geblieben: Der Bogen war blockiert.
 	func action_end(s: PuzzleState, pending: bool = false) -> void:
+		# Der Frosch ist laut Zustand abgetaucht, sein Ereignis kam nicht an.
+		if PuzzleRules.frog_gone(data, s, cell) and not _gone:
+			_set_gone(true)
+		if _gone:
+			return
 		var now := _above(s)
 		if now != "" and _had == "" and springs == _spring_mark and not pending:
 			duck()
 		_had = now
 		_spring_mark = springs
+
+	## Die kleine Zahl über dem Frosch: wie viele Würfe er noch hat.
+	class Tag:
+		extends Node2D
+		var frog: FrogCell
+		var _pop := 0.0
+		var _tw: Tween
+
+		func pop() -> void:
+			if ObjectArt.reduced():
+				return
+			if _tw != null:
+				_tw.kill()
+			_tw = create_tween()
+			_tw.tween_method(func(v: float) -> void:
+				_pop = v
+				scale = Vector2.ONE * (1.0 + 0.35 * v)
+				queue_redraw(), 1.0, 0.0, 0.25)
+
+		func _draw() -> void:
+			if frog == null or frog.shown_left < 0:
+				return
+			var r := PaperArt.CS * 0.17
+			draw_circle(Vector2.ZERO, r, Color(0.985, 0.97, 0.925, 0.95))
+			draw_arc(Vector2.ZERO, r, 0.0, TAU, 20, frog.ink, 2.4, true)
+			var font := ThemeDB.fallback_font
+			var fs := int(r * 1.5)
+			var label := str(frog.shown_left)
+			var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			draw_string(font, Vector2(-w * 0.5, (font.get_ascent(fs) - font.get_descent(fs)) * 0.5),
+				label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, frog.ink)
 
 ## Schere: die Lichtfalle 'L' in Welt 3 (Regel Lauf B, 0.1). Nie fest. Bild 1:
 ## Die nächste Aktion ist harmlos. Bild 2, zitternd und rot schraffiert: Die
@@ -634,11 +814,17 @@ class ShipNode:
 	var cell: Vector2i
 	var driven := false
 	var move: Tween
+	## Klebestreifen auf dem Schiff (Lauf T4 B): -1 keiner, 0 oder 1.
+	var tape := -1
 
 	func _ready() -> void:
 		var art := StripSprite.make("papierschiff")
 		art.loop(ObjectArt.start_of("papierschiff", cell))
 		add_child(art)
+		if tape >= 0:
+			var strip := StripSprite.make("klebestreifen", Vector2.ZERO, tape)
+			strip.name = "Tape"
+			add_child(strip)
 
 	func stop() -> void:
 		if move != null and move.is_valid():

@@ -239,6 +239,17 @@
       "text": "Sie schnappt am Ende jeder zweiten Aktion. Dann nicht darin stehen."
     },
     {
+      "id": "frosch_muede",
+      "title": "Der Frosch ist müde",
+      "text": "Die Zahl zeigt seine Würfe. Danach wird seine Zelle Wasser."
+    },
+    {
+      "id": "ausgang_luft",
+      "title": "Ausgang ohne Boden",
+      "text": "Wer im Ausgang ankommt, hat gewonnen. Auch ohne Boden darunter.",
+      "tip": "Der Ausgang trägt dich, auch wenn darunter nichts ist."
+    },
+    {
       "id": "regen",
       "title": "Regen",
       "text": "Im Regen verläufst du nach drei Zügen, dein Echo auch. Dächer schützen."

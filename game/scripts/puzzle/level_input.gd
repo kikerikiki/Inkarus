@@ -214,7 +214,7 @@ func gesture_reason(kind: String, source: Vector2i, target: Vector2i) -> String:
 				return "Diese Stelle ist belegt"
 			if data.at(target) == "E":
 				return "Der Ausgang muss frei bleiben"
-			if data.has_placement_points and data.at(target) != "o" and data.at(target) != "~":
+			if data.has_placement_points and data.at(target) != "o" and PuzzleRules.cell_at(data, state, target) != "~":
 				return "Hier trägt nur eine markierte Stelle Tinte"
 			return "Hier findet die Tinte keinen Halt"
 	else:

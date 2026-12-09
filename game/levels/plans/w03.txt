@@ -540,7 +540,7 @@ E.....####
 ! gedanke: Verkehrt gefaltet sind die Böden fest, solange die Platte frei ist. Ein Echo auf der Platte öffnet sie. Steig über ein zweites Echo in das offene Feld links vor dem Ausgang und hol von dort das Echo von der Platte zurück: Solange du im Feld stehst, bleibt es offen. Dann steig schräg nach links oben auf den Absatz. Hinter dir faltet sich der Boden zu, und du gehst über ihn zwei Schritte nach rechts in den Ausgang.
 ! strafe: Im Gang am Grund sitzt du fest: Sackgasse.
 ! art: umdeutung
-@ par 2 ink 3 fold inverse trap m6,3 note falt_verkehrt
+@ par 2 ink 3 fold inverse trap m6,3 note falt_verkehrt skin 2
 #########
 #...E..##
 ###U...U#
@@ -556,7 +556,7 @@ E.....####
 ! gedanke: Wirf dein Echo durch das Seidenpapier auf die Platte darunter: Verkehrt gefaltet klappt der Boden unter dir weg, und du fällst hinunter. Hol es zurück, sobald du unten stehst; erst dann sind drüben die Böden wieder fest. Die Fähre bringt dich hinüber, und zwei Echos werden deine Treppe.
 ! strafe: Mit dem Echo im Wasser fährt die Fähre nicht mehr: Sackgasse.
 ! art: reihenfolge
-@ par 2 ink 2 fold inverse trap 5,1
+@ par 2 ink 2 fold inverse trap 5,1 skin 2
 ##########
 #...S...E#
 #pU##..###
@@ -569,7 +569,7 @@ E.....####
 ! gedanke: Wirf beide Echos auf den Frosch: Er trägt sie hinüber, sie stapeln sich zur Landung, und das untere drückt die Platte. Verkehrt gefaltet öffnet sie damit den Boden vor dem Ausgang. Flieg hinterher, steig hinauf und hol das obere Echo zurück; der Sog bringt dich im offenen Takt durch die Schere, und du fällst durch den offenen Boden zum Ausgang.
 ! strafe: Mit einem Echo zu wenig fehlt dir drüben die Landung: Sackgasse. Wer im Schnapp-Takt in die Schere geht, stirbt.
 ! art: stuetze
-@ par 2 ink 2 fold inverse trap 3,2 frog_mood 2
+@ par 2 ink 2 fold inverse trap 3,2 frog_mood 2 skin 2
 ##########
 ##..#.#^.#
 #..L..L..#

@@ -78,6 +78,9 @@ const SLOTS := {
 	# Welt 2 „Wüste“ als Wut (Lauf T3). Noch ohne Datei, also stumm.
 	"ember": "Welt 2: Die Glut frisst sich weiter (alle zwei Aktionen)",
 	"crack": "Welt 2: Eine rissige Wand bricht unter einem Brocken",
+	# Welt 3 „Origami“ als Verhandeln (Lauf T4 B). Noch ohne Datei, also stumm.
+	"frog_dive": "Welt 3: Der Frosch taucht ab (sein letzter Wurf)",
+	"crumple": "Welt 3: Papier knittert (neue Falte nach einem Neustart, Raumwechsel)",
 }
 
 ## Regel-Ereignis -> Slot. Alles andere bleibt stumm. `obj_gone` eines Blocks
@@ -90,6 +93,7 @@ const EVENT_SLOTS := {
 	"bamboo_grow": "bamboo",
 	"washed": "wash_out", "soft_tear": "soft_tear", "dark": "dark_step",
 	"ember": "ember", "crack": "crack", "quench": "echo_lost",
+	"frog_dive": "frog_dive",
 }
 
 ## Vorrang-Stufen (höher gewinnt). Slots ohne Eintrag haben keine Stufe.
@@ -99,6 +103,7 @@ const TIER := {
 	"scissors": 1, "fold": 1, "ship": 1, "paper_rip": 1, "brush": 1,
 	"koi": 1, "bamboo": 1, "dissolve": 1, "push": 1, "fill": 1, "dried": 1,
 	"wash_out": 1, "soft_tear": 1, "blot": 1, "dark_step": 1, "ember": 1, "crack": 1,
+	"frog_dive": 1, "crumple": 1,
 	"step": 0, "step_up": 0, "land": 0,
 }
 

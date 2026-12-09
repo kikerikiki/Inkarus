@@ -13,6 +13,7 @@ background_modulate = Color(1, 1, 1, 1)
 layer_middle = ExtResource("3_mid")
 layer_front = ExtResource("4_front")
 look = 3
+fold_wipe = true
 boss_layer = "res://textures/worlds/boss_w3_kraniche.png"
 field_sheet = Color(0.985, 0.97, 0.925, 1)
 wall_ink = Color(0.09, 0.2, 0.23, 1)

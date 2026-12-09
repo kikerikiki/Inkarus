@@ -90,6 +90,8 @@ zeichnen ohne Animation und bleiben stumm.
 | `dark_step` | Welt 4: Die Dunkelheit nimmt Zellen (ihr Schritt). **Noch ohne Datei, stumm** | Regelereignis `dark` |
 | `ember` | Welt 2: Die Glut frisst sich weiter (alle zwei Aktionen). **Noch ohne Datei, stumm** | Regelereignis `ember` |
 | `crack` | Welt 2: Eine rissige Wand bricht unter einem Brocken. **Noch ohne Datei, stumm** | Regelereignis `crack` |
+| `frog_dive` | Welt 3: Der Frosch taucht nach seinem letzten Wurf ab (`frog_uses`). **Noch ohne Datei, stumm** | Regelereignis `frog_dive` |
+| `crumple` | Welt 3: Eine Knitterebene legt sich über den Hintergrund; das Blatt klappt beim Raumwechsel auf. **Noch ohne Datei, stumm** | Neuer Versuch, Entfalten |
 
 Dazu: `step` und `step_up` mit zufälliger Tonhöhe ±6 % je Schritt.
 
