@@ -160,8 +160,8 @@ Tropfen: Raum 2 (kostet 6 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Ein Stoß genügt: Der Brocken rollt und fällt, bis ihn etwas aufhält. | 1 | 8 | boulder |
-| 2 | Nur ein fallender Brocken zerschlägt die rissige Wand: Stoß ihn in den Schacht, dann ist der Weg nach unten frei. | 1 | 6 | boulder, risswand |
-| 3 | Im Wasser versinkt der Brocken: Füll die Pfütze über ihn hinweg, dann rollt er bis auf die Platte und zerschlägt im Fall die rissige Wand darüber. | 2 | 10 | boulder, mehrfach, pfuetze, platte, risswand, tuer |
+| 2 | Nur ein fallender Brocken zerschlägt die rissige Wand, und er bleibt in der Lücke liegen: Stoß ihn ein zweites Mal, dann ist der Weg nach unten frei. | 1 | 8 | boulder, risswand |
+| 3 | Im Wasser versinkt der Brocken: Füll die Pfütze über ihn hinweg, dann rollt er durch die rissige Wand und bleibt in der Mulde dahinter liegen. | 2 | 10 | boulder, mehrfach, pfuetze, risswand |
 
 Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 
@@ -201,7 +201,7 @@ Tropfen: Raum 2 (kostet 4 Aktionen mehr).
 |---|---|---|---|---|
 | 1 | Die Glut frisst den Boden auf dich zu, eine Zelle alle zwei Züge. Steh auf dem Sims, bevor sie unter deiner Stufe ankommt. | 1 | 7 | glut |
 | 2 | Die Glut liegt mitten im Weg. Wirf dein Echo auf sie: Es löscht sie und ist weg, aber die Zelle bleibt Boden. | 1 | 7 | glut |
-| 3 | Die Glut frisst sich zum Ausgang, und dein Weg dorthin führt unten herum. Lösch sie, bevor du springst. | 1 | 10 | glut, leiter |
+| 3 | Die Glut frisst sich zum Ausgang, und dein Weg dorthin führt unten herum. Lösch sie, bevor du springst. | 1 | 11 | glut, leiter |
 
 Tropfen: Raum 1 (kostet 1 Echo mehr).
 
@@ -240,7 +240,7 @@ Tropfen: Raum 1 (kostet 1 Echo mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Der Brocken darf nicht in die Mulde: Dort drückt er die Platte, und die reißt dir die Brücke ein. Steig über ihn. | 1 | 12 | boulder, platte, saugen, spikes, tuer |
-| 2 | Zwei Brocken, die sich berühren, bewegt niemand mehr: Steig über den ersten und schieb beide von der Mitte aus auseinander; der erste zerschlägt im Fall die rissige Wand über der Platte. | 2 | 16 | boulder, mehrfach, pfuetze, platte, risswand, saugen, tuer |
+| 2 | Zwei Brocken, die sich berühren, bewegt niemand mehr: Steig über den ersten und schieb beide von der Mitte aus auseinander; der erste fällt in die Mulde, zerschlägt rollend die rissige Wand und rollt durch sie auf die Platte. | 2 | 15 | boulder, mehrfach, pfuetze, platte, risswand, saugen, tuer |
 | 3 | Was die eine Schale senkt, hebt die andere in den Dorn: Hol dein Gewicht zurück, bevor du weitergehst. | 2 | 12 | mehrfach, pfuetze, saugen, spikes, waage |
 
 Tropfen: Raum 3 (kostet 4 Aktionen mehr).
@@ -395,19 +395,19 @@ Tropfen: Raum 2 (kostet 4 Aktionen mehr). Geheimer Ausgang: Raum 3.
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Die Platte unter deinen Füßen öffnet die Tür: Dein Echo fällt hindurch auf die zweite Platte und hält den Boden unter dem Ausgang. | 2 | 8 | faltboden, mehrfach, platte, tuer |
+| 1 | Die Platte unter deinen Füßen öffnet die Tür: Dein Echo fällt hindurch auf die zweite Platte und hält den Boden unter dem Ausgang. | 2 | 6 | faltboden, mehrfach, platte, tuer |
 | 2 | Die Fähre kostet dich einen Schritt: Ein Wurf, und du kommst im offenen Takt durch die Schere. | 2 | 13 | faltboden, lichtfalle, mehrfach, pfuetze, platte, saugen, schiff |
 | 3 | Erst fliegt dein Echo, dann du: Es steht am Ziel des Froschs, dein Flug endet davor, und unten wartet die Schere auf deinen Takt. | 2 | 8 | frosch, lichtfalle, mehrfach |
-| 4 | Drei Echos sind deine Treppe, doch nach unten führt nur das Papier: Eines holst du zurück und reißt es damit auf. | 3 | 12 | mehrfach, papier, saugen |
+| 4 | Drei Echos sind deine Treppe, doch nach unten führt nur das Papier: Eines holst du zurück und reißt es damit auf. | 3 | 11 | mehrfach, papier, saugen |
 | 5 | Alle vier Falten auf einmal: Ein Wurf dreht den Takt der Schere, die Fähre trägt dich, ein Echo hält den Boden, und der Frosch wirft dich über die Wand. | 2 | 14 | faltboden, frosch, lichtfalle, mehrfach, pfuetze, platte, saugen, schiff |
 
-Tropfen: Raum 4 (kostet 1 Aktionen mehr).
+Tropfen: Raum 4 (kostet 2 Aktionen mehr).
 
 ### w03_13 — Verkehrt gefaltet (Bonuslevel)
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Hier ist die Platte der Schlüssel zum Loch: Steig in den offenen Boden und hol dein Echo zurück, dann schließt er sich unter dir. | 2 | 13 | falt_verkehrt, faltboden, mehrfach, platte, saugen |
+| 1 | Hier ist die Platte der Schlüssel zum Loch: Steig in den offenen Boden und hol dein Echo zurück, dann schließt er sich unter dir. | 2 | 14 | falt_verkehrt, faltboden, mehrfach, platte, saugen |
 | 2 | Ein Echo auf der Platte öffnet dir das Loch nach unten; hol es zurück, bevor du zur Fähre gehst, sonst fehlt drüben der Boden. | 2 | 14 | falt_verkehrt, faltboden, mehrfach, papier, pfuetze, platte, saugen, schiff |
 | 3 | Zwei Echos fliegen voraus und bauen dir drüben die Landung; das untere hält die Platte, die dir den Boden öffnet. Dann fliegst du hinterher und gehst im offenen Takt durch die Schere. | 2 | 8 | falt_verkehrt, faltboden, frosch, lichtfalle, mehrfach, platte, saugen, spikes |
 

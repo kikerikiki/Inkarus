@@ -12,7 +12,7 @@ Mechaniken, Zahl der Räume und was der Auftrag sonst dazu sagt.
 1. Lies die Raumregeln (`tools/solver/check_rooms.py`, `docs/DECISIONS.md`, Lauf A in
    `docs/reports/`) und `game/levels/LEGEND.md`.
 2. Bau die Räume des Levels im Bauplan `game/levels/plans/wNN.txt`, erzeug daraus mit
-   `python tools/solver/mkrooms.py` die Räume in `game/levels/rooms/` und die Level-Datei
+   `python tools/solver/mkrooms.py game/levels/plans/wNN.txt` die Räume in `game/levels/rooms/` und die Level-Datei
    `game/levels/wNN_LL.level`.
 3. Jeder Raum hat eine klare Idee. Prüf mit dem Solver:
    - lösbar, Länge 4 bis 16, höchstens 3 Minimallösungen (Ziel: genau eine)

@@ -9,7 +9,7 @@ stehen auf Deutsch in `docs/reports/lauf_<lauf>.md`. Nach jedem Lauf: Halt.
 - Regeln stehen doppelt und müssen gleich rechnen: `tools/solver/solver.py` und
   `game/scripts/puzzle/puzzle_rules.gd`. Wortlaut in `game/levels/LEGEND.md`.
 - Räume entstehen aus den Bauplänen `game/levels/plans/wNN.txt` über
-  `python tools/solver/mkrooms.py`. Danach `export_solutions.py`,
+  `python tools/solver/mkrooms.py game/levels/plans/wNN.txt`. Danach `export_solutions.py`,
   `check_challenge.py --summary`, `check_rooms.py`, `verify_all.py`, `make_levels_md.py`.
 - Ändert sich die Rechenweise des Solvers, `CACHE_VERSION` in `tools/solver/rooms_lib.py`
   hochzählen.

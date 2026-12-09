@@ -6,8 +6,9 @@ Schritte, Abbruch beim ersten roten:
   1. Paritaet Solver <-> Spiel        (tools/dev/hooks/paritaet.py)
   2. Regelfaelle                      (tools/solver/test_new_rules.py)
   3. verify_all, dazu --parked
-  4. check_rooms                      (Fehler = rot, Warnungen werden gezaehlt)
-  5. solutions.json / challenge.json neu erzeugen, replay_all und parked_replay in Godot
+  4. solutions.json / challenge.json neu erzeugen
+  5. check_rooms                      (Fehler = rot, Warnungen werden gezaehlt)
+  6. replay_all und parked_replay in Godot
 Danach: Welten, die nicht unter --geaendert stehen, mit dem Stand REF vergleichen
 (Loesungen in solutions.json, par/Laenge/Zustaende/Loesung/min/Falle in challenge.json).
 Abweichung = rot. Ohne --geaendert werden alle Welten verglichen.
@@ -78,14 +79,14 @@ def main():
     if ok:
         ok = step("verify_all --parked", *run([sys.executable, "tools/solver/verify_all.py", "--parked"]))
     if ok:
-        code, out = run([sys.executable, "tools/solver/check_rooms.py"])
-        ok = step("check_rooms", code, out)
-    if ok:
         code, out = run([sys.executable, "tools/solver/export_solutions.py"])
         ok = step("export_solutions", code, out)
     if ok:
         code, out = run([sys.executable, "tools/solver/check_challenge.py", "--summary"])
         ok = step("check_challenge", code, out)
+    if ok:
+        code, out = run([sys.executable, "tools/solver/check_rooms.py"])
+        ok = step("check_rooms", code, out)
     if ok:
         code, out = godot("replay_all")
         ok = step("replay_all", code, out, pat="R.ume gespielt", ok=code == 0 and "SCRIPT ERROR" not in out)

@@ -12,6 +12,6 @@ w02_02_02 | Nur ein fallender Brocken zerschlägt die rissige Wand, und er bleib
 # art w02_02_02: umdeutung
 w02_02_03 | Im Wasser versinkt der Brocken: Füll die Pfütze über ihn hinweg, dann rollt er durch die rissige Wand und bleibt in der Mulde dahinter liegen.
 # irrweg w02_02_03: Der Spieler stößt den Brocken sofort an, wie eben gelernt, und er versinkt in der Pfütze vor der rissigen Wand.
-# gedanke w02_02_03: Den Weg öffnet nur der Brocken, und er muss heil über die Pfütze kommen. Wirf über ihn hinweg in die Pfütze, dann stoß ihn: Er rollt über sie, zerschlägt die rissige Wand, rollt durch die Lücke weiter und fällt in die Mulde dahinter. Über seinen Rücken gehst du zum Schacht. Das zweite Echo bleibt für die Stufe unten.
+# gedanke w02_02_03: Den Weg öffnet nur der Brocken, und er muss heil über die Pfütze kommen. Wirf über ihn hinweg in die Pfütze, dann stoß ihn: Er rollt über sie, zerschlägt die rissige Wand, rollt durch die Lücke weiter und fällt in die Mulde dahinter. Dann ist der Weg zum Schacht frei. Das zweite Echo bleibt für die Stufe unten.
 # strafe w02_02_03: Der Brocken ist weg, und kein Echo zerschlägt die rissige Wand: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
 # art w02_02_03: reihenfolge
