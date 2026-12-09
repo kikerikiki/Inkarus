@@ -1,0 +1,79 @@
+== w03_12 | Tausend Kraniche | boss
+-- Die Platte unter deinen Füßen öffnet die Tür: Dein Echo fällt hindurch auf die zweite Platte und hält den Boden unter dem Ausgang.
+! irrweg: Der Spieler wirft sein Echo links neben sich hinunter in den Schacht, um damit die untere Platte zu erreichen. Es fällt bis auf den Grund, und von dort kommt es nie auf die Platte.
+! gedanke: Faltboden und Tür hängen an derselben Platte. Wirf dein Echo rechts neben dir in die offene Nische auf die Tür, und ein zweites unter den Faltboden als Stufe. Steig hinüber zur Platte vor dem Ausgang: Sobald du darauf trittst, springt die Tür auf, das Echo fällt hindurch auf die zweite Platte und hält den Boden fest, wenn du weitergehst.
+! strafe: Ein Echo auf dem Grund ist verloren: Sackgasse. Wer selbst in den Schacht steigt, sitzt unten fest.
+! art: nicht_zurueckholen
+@ par 2 ink 2 trap 5,4
+#########
+#.....#.#
+#.....UU#
+###..#..#
+#.EP..S.#
+#.U#..#.#
+##.##.#D#
+#......P#
+####..###
+#########
+-- Die Fähre kostet dich einen Schritt: Ein Wurf, und du kommst im offenen Takt durch die Schere.
+! irrweg: Der Spieler geht nach rechts auf das Wasser zu, als läge die Fähre schon bereit.
+! gedanke: Tritt von der Seite auf das Schiff, dann fährt es dich hinüber, aber die Fahrt bringt dich im Schnapp-Takt vor die Schere. Wirf dein Echo davor in den Schacht, das dreht den Takt. Drüben hol es wieder; der Sog dreht den Takt ein zweites Mal, und du gehst offen zurück durch die Schere. Das letzte Echo gehört auf die Platte.
+! strafe: Wer ins Wasser tritt, stirbt, ebenso wer im Schnapp-Takt in die Schere geht.
+! art: zeit
+@ par 2 ink 2 trap m5,3
+##########
+#.....E.##
+##.##.U###
+#.P.S.L..#
+#.##b~##.#
+######...#
+#####..###
+##########
+-- Erst fliegt dein Echo, dann du: Es steht am Ziel des Froschs, dein Flug endet davor, und unten wartet die Schere auf deinen Takt.
+! irrweg: Der Spieler wirft sein Echo in die Schere neben sich, um sie zu blockieren. Sie schnappt zu, und das Echo ist zerschnitten.
+! gedanke: Wirf dein Echo auf den Frosch: Er trägt es ans Ende seines Flugs, und der Wurf bringt dich im offenen Takt durch die Schere neben dir. Steig dann selbst auf den Frosch. Weil dein Echo an seinem Ziel steht, endet dein Flug eine Spalte früher, und du fällst im offenen Takt durch den Schacht in die untere Schere. Das zweite Echo füllt unten die Lücke zum Ausgang.
+! strafe: Ein zerschnittenes Echo ist verloren: Sackgasse. Wer den ganzen Flug fliegt, kommt im Schnapp-Takt in die untere Schere und stirbt.
+! art: reihenfolge
+@ par 2 ink 2 trap 2,4
+##########
+#####....#
+####.....#
+#........#
+#SL).##..#
+####...###
+#......E.#
+#...L#.###
+#..###.###
+#....#####
+##########
+-- Drei Echos sind deine Treppe, doch nach unten führt nur das Papier: Eines holst du zurück und reißt es damit auf.
+! irrweg: Der Spieler steigt gleich in die Grube vor sich. Ohne Treppe kommt er nicht mehr heraus.
+! gedanke: Füll die Grube mit allen drei Echos und steig darüber hinaus. Das oberste holst du zurück und wirfst es auf das Seidenpapier: Es reißt und bleibt darunter liegen. Stell dich darauf, hol es zurück, und du fällst durch zum Ausgang.
+! strafe: In der Grube sitzt du fest: Sackgasse.
+! art: knappheit
+@ par 3 ink 3 trap m2,1
+#########
+#S...#..#
+##.#....#
+#..##ppp#
+#..##..*#
+#..##.#.#
+#####.###
+#....E.##
+####pp###
+####....#
+#########
+-- Alle vier Falten auf einmal: Ein Wurf dreht den Takt der Schere, die Fähre trägt dich, ein Echo hält den Boden, und der Frosch wirft dich über die Wand.
+! irrweg: Der Spieler wirft sein Echo vor sich in die Senke, um eine Stufe zu haben. Es fällt ins Wasser, und die Fähre fährt nicht mehr.
+! gedanke: Wirf zuerst ein Echo hinüber unter den Faltboden: Das dreht den Takt, und du trittst offen in die Schere. Von dort steigst du seitlich aufs Schiff, und es fährt dich hinüber. Das zweite Echo legst du aufs Schiff, es ist deine Stufe nach oben; das erste holst du zurück und wirfst es weit nach links auf die Platte. Jetzt ist der Boden fest, und der Frosch wirft dich über die Wand zurück auf deine Stufe.
+! strafe: Mit einem Echo im Wasser sitzt du fest: Sackgasse. Wer im Schnapp-Takt in die Schere geht, stirbt.
+! art: richtung
+@ par 2 ink 2 trap 5,3
+##########
+#....##..#
+##...L...#
+#..#...#E#
+#P)##.U###
+##.LS...##
+####b~####
+##########
