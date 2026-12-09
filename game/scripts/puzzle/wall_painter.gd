@@ -45,6 +45,10 @@ func setup(p_data: PuzzleLevelData, p_grid: PuzzleGrid, p_theme: WorldTheme) -> 
 ## EmberArt.EmberLayer über `set_override`; ohne Glut und Riss bleibt es leer.
 var override: Dictionary = {}
 
+## Welt 5 (Lauf T5, 4.2): Modulation der Wandfüllung statt der des Themas
+## (PinselArt.fill_tint); Alpha 0 = die des Themas. Nur die Füllung, nie der Umriss.
+var fill_tint := Color(0, 0, 0, 0)
+
 func _is_wall(cell: Vector2i) -> bool:
 	if not data.in_bounds(cell):
 		return false
@@ -180,7 +184,8 @@ func _draw_texture_fill() -> void:
 			var cell := Vector2i(c, r)
 			if _is_wall(cell):
 				var rect := grid.cell_rect(cell)
-				draw_texture_rect_region(tex, rect, rect, theme_res.wall_fill_modulate)
+				draw_texture_rect_region(tex, rect, rect,
+					fill_tint if fill_tint.a > 0.0 else theme_res.wall_fill_modulate)
 
 func _fill_cell(cell: Vector2i) -> void:
 	var rect := grid.cell_rect(cell)

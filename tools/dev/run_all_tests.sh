@@ -22,7 +22,7 @@ rot=0
 for t in $TESTS; do
   FPS=""
   # Wurfzeiten in Frames: feste Bildrate
-  case "$t" in wut_view_test|origami_view_test) FPS="--fixed-fps 60";; esac
+  case "$t" in wut_view_test|origami_view_test|pinsel_view_test) FPS="--fixed-fps 60";; esac
   "$G" --headless $FPS --path game --script res://../tools/dev/$t.gd > "$OUT/t_$t.txt" 2>&1
   code=$?
   e=$(grep -c "SCRIPT ERROR" "$OUT/t_$t.txt")

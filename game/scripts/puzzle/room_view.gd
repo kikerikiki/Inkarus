@@ -141,6 +141,10 @@ func setup(p_scene: PuzzleLevelScene, p_index: int, p_data: PuzzleLevelData,
 	add_child(wall_stains)
 	wall_painter = WallPainter.new()
 	add_child(wall_painter)
+	if theme_res.pinsel:
+		# Welt 5: die Wandfüllung wird mit der Levelnummer heller.
+		wall_painter.fill_tint = PinselArt.fill_tint(PinselArt.step_of(
+			scene.manifest.id if scene != null and scene.manifest != null else "", data.free))
 	wall_painter.setup(data, grid, theme_res)
 	if data.has_ember or data.has_crack:
 		ember_layer = EmberArt.EmberLayer.new()
@@ -331,7 +335,8 @@ func _build_elements() -> void:
 				"*":
 					drop_node = DropCell.new()
 					holder.add_child(drop_node)
-					drop_node.setup(grid.cell_center(cell))
+					drop_node.setup(grid.cell_center(cell),
+						"traene" if scene != null and scene.theme_res != null and scene.theme_res.pinsel else "fetzen")
 				"X":
 					# Geheimer Ausgang: ein Riss im Papier, klein und ruhig.
 					_add_strip(holder, "ausgang_geheim", cell)
@@ -965,6 +970,7 @@ func sync_objects(state: PuzzleState, animate: bool = true) -> void:
 		var cell: Vector2i = en.get_meta("cell")
 		var at: Vector2i = shown_at.get(cell, cell)
 		var is_wet := state.wet.has(at)
+		en.set_old(PuzzleRules.is_old_echo(data, state, at))
 		en.set_wet(is_wet, animate)
 		if is_wet:
 			en.set_drops(_drops_left(state, at))
@@ -1401,11 +1407,14 @@ class DropCell:
 	extends Node2D
 	var _collected := false
 	var _home := Vector2.ZERO
+	## Streifen des Tropfens: der Fetzen, in Welt 5 (Lauf T5) die Träne.
+	var strip := "fetzen"
 
-	func setup(center: Vector2) -> void:
+	func setup(center: Vector2, p_strip: String = "fetzen") -> void:
 		_home = center
 		position = center
-		var spr := StripSprite.make("fetzen")
+		strip = p_strip
+		var spr := StripSprite.make(strip)
 		spr.loop()
 		add_child(spr)
 		var bob := create_tween().set_loops()
@@ -1422,6 +1431,7 @@ class DropCell:
 			tw.tween_property(self, "modulate:a", 0.0, 0.18)
 			if target != Vector2.INF and get_parent() != null:
 				var scrap := ScrapFlutter.new()
+				scrap.strip = strip
 				scrap.position = _home
 				scrap.z_index = 30
 				get_parent().add_child(scrap)
@@ -1434,6 +1444,7 @@ class DropCell:
 ## Das Papierstück, das beim Einsammeln eines Fetzens zu Inky flattert.
 class ScrapFlutter:
 	extends Node2D
+	var strip := "fetzen"
 	func fly_to(target: Vector2) -> void:
 		var tw := create_tween().set_parallel(true)
 		tw.tween_property(self, "position", target, 0.5) 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -1443,7 +1454,7 @@ class ScrapFlutter:
 		tw.chain().tween_callback(queue_free)
 	func _draw() -> void:
 		var cs := PuzzleGrid.CELL_SIZE
-		ObjectArt.draw(self, "fetzen", 0, Rect2(-cs * 0.5, -cs * 0.5, cs, cs))
+		ObjectArt.draw(self, strip, 0, Rect2(-cs * 0.5, -cs * 0.5, cs, cs))
 
 ## Textloser Gesten-Hinweis für die Lehrräume von Welt 1 (F3: ohne jeden
 ## Text verständlich). Ein gezeichneter Fingerring wandert in einer Schleife

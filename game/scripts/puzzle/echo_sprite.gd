@@ -56,6 +56,10 @@ var drops: Drops
 ## unterscheiden. Die alte Auflage `echo_nass` gibt es nicht mehr.
 var wet_form: StripSprite
 var gloss: StripSprite
+## Lauf T5: das alte Echo (Streifen `altes_echo`, blass, rissig, matt). Es folgt
+## dem Skin nicht und ersetzt `fig`, solange `old` gilt (PuzzleRules.is_old_echo).
+var old_art: StripSprite
+var old := false
 ## Sollzustand laut Regeln.
 var wet := false
 var facing := 1
@@ -177,6 +181,12 @@ func _build() -> void:
 	gloss.visible = false
 	gloss.loop(0)
 	add_child(gloss)
+	old_art = StripSprite.make("altes_echo")
+	old_art.name = "Alt"
+	old_art.visible = false
+	old_art.still(0)
+	add_child(old_art)
+	move_child(old_art, drops.get_index())
 	fig.animation_finished.connect(_on_finished)
 	fig.frame_changed.connect(_apply_tint)
 	_stand(false)
@@ -214,9 +224,19 @@ func rain_wet() -> bool:
 func _sync_gloss() -> void:
 	var on := rain_wet()
 	gloss.visible = on
-	wet_form.visible = on
+	wet_form.visible = on and not old
 	wet_form.modulate = wet_tone()
-	fig.visible = not on
+	fig.visible = not on and not old
+
+## Altes Echo oder nicht (nach dem Zustand): zeigt `altes_echo` statt der
+## Skin-Figur. Ein altes Echo ist nie nass.
+func set_old(p_old: bool) -> void:
+	if old == p_old:
+		return
+	old = p_old
+	old_art.visible = old
+	old_art.modulate.a = 1.0
+	_sync_gloss()
 
 ## Steht ohne Animation im Zustand (Aufbau, Undo, Neustart).
 func settle(p_wet: bool) -> void:
@@ -261,6 +281,9 @@ func dissolve(p_boost: float = 1.0) -> void:
 		return
 	var was_dry := phase == "dry"
 	phase = "dissolve"
+	if old:
+		# das alte Echo blendet aus (es ist matt, kein nasses Bild)
+		create_tween().tween_property(old_art, "modulate:a", 0.0, 0.22)
 	boost = p_boost
 	drops.visible = false
 	_sync_gloss()

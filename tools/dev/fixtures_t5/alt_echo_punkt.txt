@@ -1,0 +1,9 @@
+# name: T5 Altes Echo auf Pinselpunkt
+# par: 0
+# ink: 2
+##########
+#........#
+#......E.#
+#.....A..#
+#S....e..#
+##########

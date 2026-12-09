@@ -438,6 +438,26 @@
    "frames": 4,
    "fps": 3,
    "loop": true
+  },
+  "altes_echo": {
+   "frames": 1,
+   "fps": 1,
+   "loop": false
+  },
+  "traene": {
+   "frames": 4,
+   "fps": 5,
+   "loop": true
+  },
+  "bild_licht": {
+   "frames": 1,
+   "fps": 1,
+   "loop": false
+  },
+  "tod_tusche": {
+   "frames": 8,
+   "fps": 10,
+   "loop": false
   }
  }
 }

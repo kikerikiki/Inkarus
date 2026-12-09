@@ -117,6 +117,9 @@ func _execute(raw: Dictionary) -> void:
 	var source: Vector2i = action["source"]
 	var reason := gesture_reason(action["kind"], source, cell)
 	if reason != "":
+		if action["kind"] == "suck" and PuzzleRules.is_old_echo(scene.data, scene.state, source) \
+				and scene.old_echo_no(source):
+			return
 		scene.reject(cell, reason)
 		return
 	scene.hud.clear_message()
@@ -133,6 +136,11 @@ func _walk(cell: Vector2i) -> void:
 	# Tap auf etwas Schiebbares (Block, Boulder, nasses Echo) heißt: hingehen
 	# und einmal dagegen laufen.
 	var kind := PuzzleRules.obj_at(state, cell)
+	# Lauf T5: Ein Tipp auf ein altes Echo ist kein Zug: Inky schüttelt den Kopf.
+	# (Auf eine trockene Statue hieße er „hinaufsteigen“; auf das alte Echo
+	# nicht: Man steigt per Schritt hinauf oder per Tipp auf die Zelle darüber.)
+	if kind == PuzzleRules.OLD and scene.old_echo_no(cell):
+		return
 	if kind == "b" or kind == "o" or kind == "w":
 		_push(cell)
 		return
@@ -220,6 +228,8 @@ func gesture_reason(kind: String, source: Vector2i, target: Vector2i) -> String:
 	else:
 		if target != state.player:
 			return "Zum Ritter zurückziehen"
+		if PuzzleRules.is_old_echo(data, state, source):
+			return "Dieses Echo bleibt"
 		if data.at(source) == "t":
 			return "Dieses Echo klebt fest"
 		if PuzzleRules.manhattan(state.player, source) > data.radius:

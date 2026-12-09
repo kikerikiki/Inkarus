@@ -92,6 +92,9 @@ zeichnen ohne Animation und bleiben stumm.
 | `crack` | Welt 2: Eine rissige Wand bricht unter einem Brocken. **Noch ohne Datei, stumm** | Regelereignis `crack` |
 | `frog_dive` | Welt 3: Der Frosch taucht nach seinem letzten Wurf ab (`frog_uses`). **Noch ohne Datei, stumm** | Regelereignis `frog_dive` |
 | `crumple` | Welt 3: Eine Knitterebene legt sich über den Hintergrund; das Blatt klappt beim Raumwechsel auf. **Noch ohne Datei, stumm** | Neuer Versuch, Entfalten |
+| `reject` (schon vorhanden) | Auch: Tipp oder Sauggeste auf ein **altes Echo** (Welt 5): Inky schüttelt den Kopf, kein Zug. Die Datei `reject.ogg` gilt dafür mit | `PuzzleLevelScene.old_echo_no` |
+| `brush_end` | Ende des Spiels: Der erste Strich auf dem leeren Blatt ist fertig gezogen (letztes Bild von `erster_strich`). **Noch ohne Datei, stumm** | `EndScroll.FirstStroke` |
+| `credits` | Ende des Spiels: Der Abspann beginnt, das fertige Bild fährt von unten nach oben. Die Musik läuft weiter, kein Bruch. **Noch ohne Datei, stumm** | `EndScroll.start` |
 
 Dazu: `step` und `step_up` mit zufälliger Tonhöhe ±6 % je Schritt.
 

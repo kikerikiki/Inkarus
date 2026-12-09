@@ -81,6 +81,10 @@ const SLOTS := {
 	# Welt 3 „Origami“ als Verhandeln (Lauf T4 B). Noch ohne Datei, also stumm.
 	"frog_dive": "Welt 3: Der Frosch taucht ab (sein letzter Wurf)",
 	"crumple": "Welt 3: Papier knittert (neue Falte nach einem Neustart, Raumwechsel)",
+	# Welt 5 „Pinsel“ und das Ende (Lauf T5). Noch ohne Datei, also stumm.
+	# `reject` gibt es schon; es spielt auch beim Kopfschütteln vor einem alten Echo.
+	"brush_end": "Ende: Der erste Strich auf dem leeren Blatt ist fertig (letztes Bild von erster_strich)",
+	"credits": "Ende: Der Abspann beginnt (das fertige Bild fährt von unten nach oben)",
 }
 
 ## Regel-Ereignis -> Slot. Alles andere bleibt stumm. `obj_gone` eines Blocks

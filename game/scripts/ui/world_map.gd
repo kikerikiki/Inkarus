@@ -628,6 +628,7 @@ func _show_credits() -> void:
 func _fly_star(id: String, slot: int) -> void:
 	var star := MapCanvas.Star.new()
 	star.slot = slot
+	star.px = MapCanvas.PIC_STAR if canvas.is_picture() else 42.0
 	star.z_index = 8
 	canvas.add_child(star)
 	var target := canvas.star_point(id, slot)
@@ -740,7 +741,21 @@ class MapCanvas:
 	var ground: MapGround
 	## Welt 3 (Lauf T4 B3): die Leine mit einem Kranich je geschafftem Raum.
 	var crane_line: CraneLine
+	## Welt 5 (Lauf T5, 4.1): das Blatt mit dem Bild aus den Strichen statt des
+	## Pfads. Die Knoten sind klein und sitzen am Rand der Felder.
+	var sheet: PictureSheet
 	var _made_for := []
+
+	## Welt 5: Das Blatt ist die Karte (kein Pfad, kein Weltbild dahinter).
+	func is_picture() -> bool:
+		return world == PictureSheet.WORLD
+
+	## Maße der kleinen Knoten in Welt 5 (Schirmpixel).
+	const PIC_NODE := 60.0
+	const PIC_NODE_BOSS := 76.0
+	const PIC_NODE_BONUS := 62.0
+	const PIC_STAR := 24.0
+	const PIC_STAR_GAP := 22.0
 
 	func matches(view: Vector2, by: Vector4) -> bool:
 		return _made_for == [view, by]
@@ -752,6 +767,12 @@ class MapCanvas:
 		_made_for = [view, by]
 		points.clear()
 		ids = LevelCatalog.path_ids(world)
+		if is_picture():
+			_setup_picture(view, by)
+			return
+		if sheet != null:
+			sheet.queue_free()
+			sheet = null
 		var below := MARGIN_BOTTOM + by.y
 		var height := maxf(view.y, MARGIN_TOP + by.x + below + NODE_GAP * float(ids.size() - 1))
 		custom_minimum_size = Vector2(view.x, height)
@@ -783,6 +804,46 @@ class MapCanvas:
 				add_child(crane_line)
 			crane_line.setup(LevelCatalog.ids_for_world(world), points, view.x)
 
+	## Welt 5: Das Blatt (1290 x 3700) in der Breite des Schirms, Start unten;
+	## Platz darüber für die Kopfzeile und darunter für Startleiste und Knöpfe.
+	func _setup_picture(view: Vector2, by: Vector4) -> void:
+		var top := MARGIN_TOP + by.x
+		var below := MARGIN_BOTTOM + by.y
+		var k := view.x / PictureSheet.SHEET.x
+		if sheet == null:
+			sheet = PictureSheet.new()
+			sheet.name = "Sheet"
+			sheet.show_behind_parent = true
+			add_child(sheet)
+		sheet.setup(view.x)
+		sheet.margin_top = top / k
+		sheet.margin_bottom = below / k
+		sheet.position = Vector2(0.0, top)
+		var height := top + sheet.height() + below
+		custom_minimum_size = Vector2(view.x, height)
+		size = custom_minimum_size
+		if ground != null:
+			ground.queue_free()
+			ground = null
+		var all := LevelCatalog.ids_for_world(world)
+		bonus_id = LevelCatalog.bonus_of(world)
+		var hw := {}
+		var up := {}
+		var down := {}
+		for id in all:
+			var px := PIC_NODE
+			match LevelCatalog.type_of(id):
+				"boss": px = PIC_NODE_BOSS
+				"bonus": px = PIC_NODE_BONUS
+			hw[id] = maxf(px * 0.5, PIC_STAR_GAP + PIC_STAR * 0.5) + 2.0
+			up[id] = px * 0.5 + 2.0
+			down[id] = px * 0.5 + 8.0 + PIC_STAR
+		var at := PictureSheet.node_points(all, k, hw, up, down)
+		for id: String in at:
+			points[id] = Vector2(at[id].x * k, top + at[id].y * k)
+		if bonus_id != "":
+			bonus_from = _secret_level()
+
 	func _secret_level() -> String:
 		for id in ids:
 			var m := LevelManifest.load_from_file(LevelCatalog.path_for(id))
@@ -799,10 +860,15 @@ class MapCanvas:
 		return points[id] + Vector2(0, 30)
 
 	func star_point(id: String, slot: int) -> Vector2:
+		if is_picture():
+			var r := PIC_NODE_BOSS * 0.5 if LevelCatalog.type_of(id) == "boss" else PIC_NODE * 0.5
+			return points[id] + Vector2((float(slot) - 1.0) * PIC_STAR_GAP, r + 8.0 + PIC_STAR * 0.5)
 		var drop: float = {"boss": 112.0, "bonus": 88.0}.get(LevelCatalog.type_of(id), 70.0)   # unter den Tropfen
 		return points[id] + Vector2((float(slot) - 1.0) * 32.0, drop)
 
 	func _radius(id: String) -> float:
+		if is_picture():
+			return (PIC_NODE_BOSS if LevelCatalog.type_of(id) == "boss" else PIC_NODE) * 0.5
 		return 50.0 if LevelCatalog.type_of(id) == "boss" else 36.0
 
 	## Standpunkte entlang des Pfads von `from_id` nach `to_id`.
@@ -831,15 +897,25 @@ class MapCanvas:
 		node_tapped.emit(node_at(at))
 
 	func node_at(pos: Vector2) -> String:
+		var best := ""
+		var best_d := INF
 		for id: String in points:
 			if id == bonus_id and not bonus_visible():
 				continue
-			if pos.distance_to(points[id]) <= _radius(id) + 26.0:
-				return id
-		return ""
+			var d := pos.distance_to(points[id])
+			if d <= _radius(id) + (14.0 if is_picture() else 26.0) and d < best_d:
+				best = id
+				best_d = d
+		return best
 
 	func _draw() -> void:
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		if is_picture():
+			for id: String in points:
+				if id == bonus_id and not bonus_visible():
+					continue
+				_draw_node(id)
+			return
 		_draw_light()
 		# Pfad: offene Strecke in Tintenpunkten, der Rest blass
 		for i in range(1, ids.size()):
@@ -936,18 +1012,18 @@ class MapCanvas:
 		# Schloss, Haken und Gesicht sind im Bild: dort nur halb so weit drehen.
 		var turn := WorldMap.node_turn(world, number) * 0.5
 		var file := "knoten_gesperrt"
-		var px := NODE_PX
+		var px := NODE_PX if not is_picture() else PIC_NODE
 		var tint := Color.WHITE
 		match kind:
 			"boss":
 				file = "knoten_boss"
 				form = WorldMap.special_form(world)
-				px = NODE_PX_BOSS
+				px = NODE_PX_BOSS if not is_picture() else PIC_NODE_BOSS
 				tint.a = 1.0 if open else 0.4
 			"bonus":
 				file = "knoten_bonus"
 				form = WorldMap.special_form(world)
-				px = NODE_PX_BONUS
+				px = NODE_PX_BONUS if not is_picture() else PIC_NODE_BONUS
 			_:
 				if open:
 					file = "knoten_geschafft" if done else "knoten_offen"
@@ -959,7 +1035,7 @@ class MapCanvas:
 		draw_set_transform(Vector2.ZERO)
 		if kind == "normal" and open:
 			var font := load(UiKit.BUTTON_FONT) as Font
-			var fs := 34
+			var fs := 34 if not is_picture() else 22
 			var label := str(number)
 			var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			draw_string(font, p + Vector2(-w * 0.5, (font.get_ascent(fs) - font.get_descent(fs)) * 0.5), label,
@@ -969,7 +1045,7 @@ class MapCanvas:
 		if not open:
 			return
 		for s in 3:
-			WorldMap.draw_star(self, star_point(id, s), 42.0, s, bool(flags[s]))
+			WorldMap.draw_star(self, star_point(id, s), 42.0 if not is_picture() else PIC_STAR, s, bool(flags[s]))
 
 	## Das goldene Leuchten am Ende des Weges (Runde 5, E2): von Anfang an
 	## da, mit jedem geschafften Level der Welt größer und kräftiger.
@@ -987,10 +1063,11 @@ class MapCanvas:
 	class Star:
 		extends Node2D
 		var slot := 0
+		var px := 42.0
 		func _ready() -> void:
 			texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		func _draw() -> void:
-			WorldMap.draw_star(self, Vector2.ZERO, 42.0, slot, true)
+			WorldMap.draw_star(self, Vector2.ZERO, px, slot, true)
 
 # ================================================================ Weltkarte
 

@@ -2250,3 +2250,57 @@ Raum aus `rain: 3`, `skin: 4`, `fold: inverse`, Pinselpunkt, Koi und altem Echo
 
 - **T5.6** `rooms_lib.MECHANIC_OF` kennt `A` jetzt als Mechanik `altes_echo` (Karte `altes_echo`), damit G2, T3 und W5 es sehen. `CACHE_VERSION` 26.
 - **T5.7** G2-Ausnahme `G2_REQUIRES["altes_echo"]` = schon bekannte Träger (Block, Pfütze, Tür, Platte, Faltboden, Koi, Pinselpunkte). Grund: Drei Prüfer-Befunde in T5 (L2 erster Lehrraum, L10 zweiter Anlauf, L12 Raum 3) zeigen, dass ein altes Echo, das nichts trägt oder bewegt, genau wie eine Wand rechnet (A und sein Halt → `#` ergibt Zug für Zug dieselbe Lösung). Ein isolierter Lehrraum könnte das alte Echo also nur als Kulisse zeigen. Dieselbe Begründung wie bei der Lampe (`nass`).
+
+## Lauf T5, Teil 4: Darstellung von Welt 5 „Pinsel“ und das Ende
+Keine Regel und kein Raum geändert; Welt 1 bis 4 unberührt. Auslegungen:
+
+### Altes Echo
+- **Tipp und Sauggeste:** Beides ist ein Nein: Kopfschütteln (drei Blickwechsel, nicht bei
+  „Bewegung reduzieren“), Ton `reject` (die Datei gab es schon), Meldung „Dieses Echo
+  bleibt“. Kein Zug, kein Takt, kein Undo-Schritt. Auf eine trockene Statue heißt ein Tipp
+  „hinaufsteigen“; beim alten Echo nicht: Man steigt per Schritt oder per Tipp auf die
+  Zelle darüber.
+- **Kein roter Fleck:** Das vorhandene `flash_reject` im Board ist rot. Rot heißt nur
+  tödlich, darum wird es für das alte Echo nicht benutzt (und sollte generell weichen).
+- **Standhöhe:** Inky steht auf der Oberkante der Kapuze (Zeile 41 von 144).
+- **Skin:** Das alte Echo folgt dem Skin nicht (Streifen `altes_echo`, ohne Material).
+
+### Bild aus den Strichen
+- Gespeichert werden die Striche beim Sieg nur für Räume `w05_*`, mit `PuzzleRules.strokes`.
+  Nochmal spielen ersetzt die Striche des Raums (auch durch weniger). Der Tropfen bleibt,
+  wenn er einmal eingesammelt wurde.
+- Spielstand-Version 5; Version 4 bekommt ein leeres Bild (`migrate_v4`, Test in
+  `migrate_test`).
+- Levelauswahl: Blatt 1290 x 3700, Start unten. Die Striche stehen maßstäblich und mittig
+  im Feld, mit dem Seitenverhältnis des Raums, ohne Rahmen und Wände. Knotenplätze werden
+  aus den Raumrechtecken gesucht (Gitter, Schritt 24), nicht aus den Strichen; so ist der
+  Platz von Anfang an fest und verdeckt keinen Strich.
+- Das Bild am Ende zeigt dieselben Striche aus dem Spielstand.
+
+### Helligkeit und Gefühl
+- Elf Stufen als `modulate` der Wandtextur (1,4 bis 7,0), Level 1 bis 12 = Stufe 0 bis 11.
+  Die Faktoren gleichen den Violettstich der Textur aus, damit die hellen Stufen grau sind.
+  Bonuslevel = dunkelste Stufe, offenes Blatt (`free`) = hellste.
+- Wurf 15 % langsamer, Landung weich (halbes Einsinken, kein Zurückfedern).
+- Tod: `tod_tusche`, Neustart: `tod_tusche` rückwärts (Speed 2), eingefärbt über das
+  Skin-Material wie die Tode aus Welt 4. Bei „Bewegung reduzieren“ nur das letzte Bild.
+- Tropfen in Welt 5: `traene` (Schleife), im Flug zu Inky ebenfalls.
+
+### Ende
+- Nach dem letzten Raum von Welt 5 kein `level_clear`, sondern `EndScroll`: das fertige
+  Bild fährt in 32 s von unten nach oben (die Landschaft steigt von 25 % auf 100 %), der
+  Abspann aus `credits.txt` rollt darüber, danach blendet das Bild zum leeren Blatt über
+  („darunter“ gelesen als zeitlich danach) mit `erster_strich` einmal gespielt, dann die
+  Weltübersicht. Tipp schaltet nach 1,2 s weiter. Die Musik läuft weiter.
+- Bei „Bewegung reduzieren“ stehen drei feste Ausschnitte, der Strich ist sofort fertig.
+- Der alte Weg (Bildfolge `finale` und `_show_credits` in der Karte) bleibt im Code, weil
+  vier Tests ihn prüfen, ist im Spiel aber nicht mehr erreichbar.
+- `credits.txt` kommt als `data/credits.txt` in den Export-Filter beider Vorlagen.
+
+### Plätze und Slots
+- `brush_end` und `credits` sind stumm angelegt (`SOUND_SLOTS.md`).
+- `story.json`: `scraps.5_pinsel` (6 leere Plätze), `order.5_pinsel`, `sequences.finale_pinsel`
+  (leer). Kikis Texte unangetastet.
+- Kartenbilder `altes_echo.png` und `offenes_blatt.png` sind aus Testräumen
+  (`tools/dev/fixtures_t5/`) aufgenommen. Das offene Blatt hat noch keinen echten Raum:
+  nach dem Zusammenführen der Räume mit `t5_shot.gd karten` neu aufnehmen.

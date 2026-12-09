@@ -69,7 +69,7 @@ func _run() -> void:
 	var skins: GDScript = load("res://scripts/universally/skins.gd")
 
 	print("== Version 3 -> 4: reine Umstellung (migrate_v3) ==")
-	check(gs.SAVE_VERSION == 4, "Spielstand-Version ist 4")
+	check(gs.SAVE_VERSION == 5, "Spielstand-Version ist 5 (Bild aus den Strichen, Lauf T5)")
 	var v3 := old_save()
 	var copy := v3.duplicate(true)
 	var v4: Dictionary = cls.migrate_v3(v3)
@@ -182,9 +182,9 @@ func _run() -> void:
 		"Stempel und Leuchtstift waren nicht frei und sind es nicht")
 	check(skins.select("tippex") and gs.setting("skin") == "tippex", "Ein mitgebrachter Skin lässt sich wählen")
 	var disk := on_disk()
-	check(int(disk.get("version", 0)) == 4 and (disk["levels"] as Dictionary).has("w05_12")
+	check(int(disk.get("version", 0)) == 5 and (disk["levels"] as Dictionary).has("w05_12")
 		and not (disk["levels"] as Dictionary).has("w04_12") and (disk["owned_skins"] as Dictionary).has("tippex"),
-		"Die Datei ist als Version 4 gespeichert (w05, mitgebrachte Skins)")
+		"Die Datei ist als Version 5 gespeichert (w05, mitgebrachte Skins)")
 
 	print("== Zweites Laden: nichts wandert noch einmal ==")
 	var before := {"p": gs.progress.duplicate(true), "s": gs.secrets.duplicate(), "m": gs.map_pos.duplicate(),
@@ -214,7 +214,11 @@ func _run() -> void:
 		"Version 4: Fund und Kartenposition in Welt 4 bleiben in Welt 4")
 	check(gs.owns_skin("kuli") and skins.is_unlocked("kuli") and not skins.is_unlocked("aquarell"),
 		"Version 4: mitgebrachte Skins werden gelesen, andere folgen den neuen Schwellen")
-	check(FileAccess.get_file_as_string(gs.save_path) == raw, "Version 4 wird beim Laden nicht umgeschrieben")
+	var after: Dictionary = on_disk()
+	var orig := JSON.parse_string(raw) as Dictionary
+	check(int(after["version"]) == 5 and after["picture"] == {} and after["levels"] == orig["levels"]
+		and after["secrets"] == orig["secrets"] and after["map"] == orig["map"] and after["owned_skins"] == orig["owned_skins"],
+		"Version 4 wird beim Laden auf Version 5 gehoben (leeres Bild), Fortschritt, Fund, Karte und Skins bleiben")
 	gs._load()
 	check(gs.has_secret(4) and gs.get_stars("w04_01") == 3, "Version 4: auch beim zweiten Laden unverändert")
 
@@ -224,12 +228,36 @@ func _run() -> void:
 	write(v2)
 	gs._load()
 	check(gs.total_stars() == 6 and not gs.progress.has("w03_01") and gs.has_secret(1) and not gs.has_secret(3)
-		and gs.map_pos.is_empty() and int(on_disk()["version"]) == 4,
-		"Version 2: die alte Welt 3 verfällt wie bisher, gespeichert wird Version 4")
+		and gs.map_pos.is_empty() and int(on_disk()["version"]) == 5,
+		"Version 2: die alte Welt 3 verfällt wie bisher, gespeichert wird Version 5")
 	var none5 := true
 	for key: String in gs.progress:
 		none5 = none5 and not key.begins_with("w05_") and not key.begins_with("w04_")
 	check(none5 and not gs.has_secret(5), "Version 2: nichts landet in Welt 4 oder 5")
+
+	print("== Version 4 -> 5: leeres Bild (Lauf T5) ==")
+	var v4save := {"version": 4, "levels": {"w05_01": FULL.duplicate()}, "secrets": {"5": true},
+		"map": {"world": 5, "level": "w05_01"}, "notes": {}, "settings": {}}
+	var v4copy := v4save.duplicate(true)
+	var v5: Dictionary = cls.migrate_v4(v4save)
+	check(v4save == v4copy, "Das Original bleibt unberührt")
+	check(int(v5["version"]) == 5 and v5["picture"] == {}, "Ergebnis: Version 5 mit leerem Bild")
+	check(v5["levels"] == v4save["levels"] and v5["secrets"] == v4save["secrets"] and v5["map"] == v4save["map"],
+		"Fortschritt, Fund und Karte unverändert")
+	check(cls.migrate_v4(v5) == v5, "Zweimal umstellen ändert nichts")
+	write(v4save)
+	gs._load()
+	check(gs.picture.is_empty() and gs.picture_rooms().is_empty() and gs.picture_of("w05_01").is_empty(),
+		"Version 4 laden: leeres Bild, kein Absturz")
+	check(gs.progress.has("w05_01") and int(on_disk()["version"]) == 5, "Version 4 laden: Fortschritt bleibt, Datei wird Version 5")
+	gs.save_picture("w05_01_01", [{"start": Vector2i(2, 3), "dir": Vector2i(1, 0), "len": 2, "kind": "waagerecht"}], true)
+	gs._load()
+	var back: Dictionary = gs.picture_of("w05_01_01")
+	check(back.has("strokes") and (back["strokes"] as Array).size() == 1 and bool(back["drop"]),
+		"Bild überlebt Speichern und Laden")
+	write({"version": 5, "levels": {}, "picture": "kaputt"})
+	gs._load()
+	check(gs.picture.is_empty(), "Version 5 mit kaputtem Bild: leer starten, kein Absturz")
 
 	print("== Kaputt und zu alt ==")
 	write({"version": 1, "levels": {"w04_01": FULL.duplicate()}})
