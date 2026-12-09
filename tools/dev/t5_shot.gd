@@ -6,6 +6,10 @@ extends SceneTree
 ## Ohne Auswahl alle Abschnitte. Räume: tools/dev/fixtures_t5/ und echte Räume.
 ## Ergebnis: build/t5_shot/<name>.png; mit `doc` nach docs/screenshots/t5/welt5/.
 ## Abschnitt `karten` schreibt textures/notes/altes_echo.png und offenes_blatt.png.
+## Nachlauf (T5): `raeume` = je ein Raumbild im Level (richtige Helligkeit) nach
+## docs/screenshots/t5/raeume, `durchspielen` = alle Räume von Welt 5 mit den Lösungen
+## aus solutions.json über die echte Szene (act_*, echte Siegeslogik, save_picture),
+## danach die Levelauswahl als Ganzes (bild_fertig.png) und das Ende (Bild + Abspann).
 ## Abschnitt `fertig` spielt die Lösungen aller Räume von Welt 5 (nur Regeln), malt
 ## daraus das Bild und speichert es als bild_fertig.png (1290 x 3700).
 
@@ -115,6 +119,38 @@ func fill_picture(upto := 999, with_drops := true) -> int:
 		gs.save_picture(id, r["rules"].strokes(r["data"], r["state"]), bool(r["state"].drop))
 		n += 1
 	return n
+
+## Öffnet einen Raum im echten Level (Helligkeit nach Level), über den Checkpoint.
+func open_room(room_id: String) -> void:
+	var lid := room_id.substr(0, 6)
+	var catalog: GDScript = load("res://scripts/puzzle/level_catalog.gd")
+	var m = load("res://scripts/puzzle/level_manifest.gd").load_from_file(catalog.path_for(lid))
+	gs.save_run(lid, m.room_ids.find(room_id), true, false)
+	cls.theme_override_world = 0
+	cls.next_level_path = catalog.path_for(lid)
+	change_scene_to_file("res://scenes/puzzle/puzzle_level.tscn")
+	await wait(1.0)
+	s = current_scene
+	s.hud.hide_notes()
+	s.hud.set_tip("")
+	await wait(0.4)
+
+func idle_scene() -> void:
+	for i in 1800:
+		await process_frame
+		if not s._busy and not s._transitioning:
+			break
+	await wait(0.05)
+
+## Eine Solver-Aktion über die echten act_*-Funktionen.
+func do_action(a: Array) -> void:
+	match a[0]:
+		"m": s.act_step(int(a[1]))
+		"c": s.act_walk([["c", int(a[1])]])
+		"t": s.act_throw(Vector2i(int(a[1][0]), int(a[1][1])))
+		"s": s.act_suck(Vector2i(int(a[1][0]), int(a[1][1])))
+	await process_frame
+	await idle_scene()
 
 func _run() -> void:
 	await process_frame
@@ -277,6 +313,98 @@ func _run() -> void:
 		s.act_step(1)
 		await settle()
 		await card("offenes_blatt", v(5, 7), 11.0, Vector2(0, -1.4))
+
+	if args.has("raeume"):
+		for id in ["w05_02_02", "w05_04_03", "w05_07_01", "w05_12_01", "w05_12_02", "w05_12_03", "w05_12_04", "w05_12_05", "w05_13_03"]:
+			await open_room(id)
+			var img: Image = await grab()
+			img.save_png(ProjectSettings.globalize_path("res://../docs/screenshots/t5/raeume/" + id + ".png"))
+			print("Bild: ", id)
+
+	if args.has("karten_echt"):
+		await open_room("w05_12_05")
+		var sol: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SOLUTIONS))
+		var acts: Array = sol["w05_12_05"]["actions"]
+		for a: Array in acts.slice(0, acts.size() - 1):
+			await do_action(a)
+		await wait(1.0)
+		await snap("offenes_blatt_echt_voll")
+		await card("offenes_blatt", Vector2i(7, 7), 6.0, Vector2(0.0, 0.0))
+
+	if args.has("durchspielen"):
+		gs.wipe()
+		gs.settings["reduce_motion"] = false
+		var sol2: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SOLUTIONS))
+		var catalog2: GDScript = load("res://scripts/puzzle/level_catalog.gd")
+		var mscript: GDScript = load("res://scripts/puzzle/level_manifest.gd")
+		var lvl_ids: PackedStringArray = catalog2.path_ids(5)
+		# Der Bonus (w05_13) vor dem Abschluss: Der Abschluss löst das Ende aus.
+		var order2 := PackedStringArray()
+		for l in lvl_ids:
+			if l != "w05_13" and l != "w05_12":
+				order2.append(l)
+		order2.append("w05_13")
+		order2.append("w05_12")
+		var played := 0
+		for lid in order2:
+			var m2 = mscript.load_from_file(catalog2.path_for(lid))
+			cls.theme_override_world = 0
+			cls.next_level_path = catalog2.path_for(lid)
+			gs.clear_run(lid)
+			change_scene_to_file("res://scenes/puzzle/puzzle_level.tscn")
+			await wait(0.8)
+			s = current_scene
+			s.hud.hide_notes()
+			for rid: String in m2.room_ids:
+				var e: Dictionary = sol2[rid]
+				var acts2: Array = e.get("drop_actions", e["actions"])
+				for a: Array in acts2:
+					await do_action(a)
+				await wait(0.3)
+				await idle_scene()
+				played += 1
+			print("Level gespielt: ", lid, " (Räume bisher ", played, ")")
+			if lid == "w05_12":
+				break
+		print("Räume gespielt: ", played, " Bild-Räume: ", gs.picture_rooms().size())
+		# Das Ende läuft jetzt in der Szene (EndScroll im letzten Raum)
+		var es = s.end_scroll
+		print("EndScroll gestartet: ", es != null)
+		if es != null:
+			await wait(1.5)
+			await snap("ende_echt_1_bild_unten")
+			es.clock = 16.0
+			await wait(0.4)
+			await snap("ende_echt_2_bild_abspann")
+			es.clock = 31.0
+			await wait(0.4)
+			await snap("ende_echt_3_bild_oben")
+			es.advance()
+			await wait(8.0)
+			await snap("ende_echt_4_leeres_blatt_strich")
+		for lid2 in lvl_ids:
+			gs.complete_level(lid2, true, true)
+		gs.map_pos = {"world": 5, "level": "w05_12"}
+		change_scene_to_file("res://scenes/ui/world_map.tscn")
+		await wait(1.2)
+		var canvas = current_scene.canvas
+		var vp2 := SubViewport.new()
+		vp2.size = Vector2i(canvas.size)
+		vp2.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		root.add_child(vp2)
+		canvas.get_parent().remove_child(canvas)
+		vp2.add_child(canvas)
+		canvas.position = Vector2.ZERO
+		await wait(0.6)
+		await RenderingServer.frame_post_draw
+		var whole := vp2.get_texture().get_image()
+		print("Levelauswahl ganz: ", whole.get_size())
+		whole.save_png(OUT + "levelauswahl_ganz.png")
+		whole.save_png(ProjectSettings.globalize_path("res://../docs/screenshots/t5/bild_fertig.png"))
+		whole.save_png(ProjectSettings.globalize_path("res://../docs/screenshots/t5/welt5/bild_fertig.png"))
+		var sm := whole.duplicate()
+		sm.resize(maxi(1, whole.get_width() / 3), maxi(1, whole.get_height() / 3), Image.INTERPOLATE_LANCZOS)
+		sm.save_png(OUT + "levelauswahl_ganz_klein.png")
 
 	if all or args.has("fertig"):
 		gs.wipe()
