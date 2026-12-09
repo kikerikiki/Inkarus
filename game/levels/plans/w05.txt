@@ -503,9 +503,9 @@ E.#S.*.H#
 ##..#^###
 ###P#####
 #########
--- Das alte Echo liegt auf der Platte und hält die Klappe im Gang für immer offen. Zurückholen kannst du es nicht: Die Tinte, die dir unten fehlt, holst du von deinem eigenen Echo am Start.
+-- Unten liegt das alte Echo direkt neben dir, aber zurückholen kannst du es nicht: Die Tinte, die dir dort fehlt, holst du von deinem eigenen Echo am Start, quer über die Pfütze.
 ! irrweg: Der Spieler springt in die Grube am Start und füllt die Pfütze mit seinem Echo, der kurze Weg nach rechts. Unten steht er neben dem alten Echo, und ihm fehlt Tinte für die Platte und die Leiter: Das alte Echo gibt keine her. Fehler mitten im Raum, nach R ist T4,6 unlösbar.
-! gedanke: Dein erstes Echo fällt auf den Pinselpunkt in der Grube und zieht die Leiter hinauf. Oben gehst du über die Klappe, die das alte Echo offen hält, und fällst in den Raum dahinter. Geh einen Schritt zurück: Von dort holst du dein Echo vom Pinselpunkt, quer über die Pfütze. Steig auf das alte Echo, wirf ein Echo hinter dich auf die Platte, damit die Tür über dem Pinselpunkt aufgeht, und das letzte auf den Pinselpunkt am Ende. Seine Leiter führt durch die offene Tür zum Ausgang.
+! gedanke: Dein erstes Echo fällt auf den Pinselpunkt in der Grube und zieht die Leiter hinauf. Oben gehst du bis zum Ende des Gangs und fällst in den Raum dahinter. Geh einen Schritt zurück: Von dort holst du dein Echo vom Pinselpunkt, quer über die Pfütze. Steig auf das alte Echo, wirf ein Echo hinter dich auf die Platte, damit die Tür über dem Pinselpunkt aufgeht, und das letzte auf den Pinselpunkt am Ende. Seine Leiter führt durch die offene Tür zum Ausgang.
 ! strafe: Sackgasse: Die Tinte liegt in der Pfütze, und das alte Echo gibt keine zurück.
 ! art: nicht_zurueckholen
 @ par 2 ink 2
@@ -513,9 +513,9 @@ E.#S.*.H#
 ##.....###
 ##.....###
 ##.....#.E
-##.###D.F#
+##.###..F#
 #S..#..A.#
-##n..Q.Pn#
+##n..Q..n#
 ####~#####
 ##########
 -- Die Lampe hängt über dem Pinselpunkt hinter dem Teich, nicht über deinem Weg: Nur dort wird eine Stufe trocken, und nur der Koi bringt dich hin.
