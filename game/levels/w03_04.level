@@ -1,10 +1,10 @@
 # name: Halbe Fahrt
 # type: normal
-w03_04_01 | Der Schacht hat keinen Boden mehr: Erst ein Echo auf der Platte unten in der Grube faltet ihn auf, am Ende holst du es als Turmspitze zurück.
-# irrweg w03_04_01: Der Spieler beginnt wie in Welt 1 und wirft sein Echo in den Schacht. Es fällt durch den offenen Faltboden eine Zelle tiefer, außer Reichweite, und hält den Boden für immer offen: Der Schacht ist mit einem Echo nicht mehr zu füllen.
-# gedanke w03_04_01: Erst die Grube, dann der Schacht. Ein Echo hinunter auf die Platte faltet dem Schacht den Boden auf, dann füllt das zweite ihn wie gewohnt. Unten holst du beide zurück: Jedes Echo arbeitet zweimal, erst als Boden, dann als Turm.
-# strafe w03_04_01: Das Echo im offenen Faltboden ist außer Reichweite und gebunden: Sackgasse. Wer selbst in den Schacht steigt, kommt nicht mehr heraus.
-# art w03_04_01: reihenfolge
+w03_04_01 | Was im Faltboden liegt, hält ihn offen: Erst wenn du dein Echo aus der Nische holst, faltet sie sich zu und trägt die letzte Stufe.
+# irrweg w03_04_01: Der Spieler will die Dornen unter dem Ausgang zudecken und wirft ein Echo hinein. Dornen fressen Tinte: Das Echo ist weg, und der Raum braucht alle drei. Oder er tritt gleich nach rechts aus der Nische, auf die Dornen.
+# gedanke w03_04_01: Die Nische ist Faltboden, und Faltboden faltet sich nie in etwas hinein. Stell ein Echo hinein als Stufe, drück die Platte unten in der Grube und steig über die Falte nach oben. Dann hol das Echo aus der Nische: Erst jetzt schließt sie sich, und dasselbe Echo liegt oben auf ihr als Stufe zum Ausgang.
+# strafe w03_04_01: Das Echo in den Dornen ist verloren, mit zweien reicht es nicht: Sackgasse. Wer aus der Nische nach rechts tritt, stirbt in den Dornen.
+# art w03_04_01: stoeren
 w03_04_02 | Mitten im Wasser aussteigen: Ein Echo im Wasser hält das Schiff unter der Leiter an.
 # irrweg w03_04_02: Der Spieler steigt aufs Schiff. Es fährt unter der Leiter hindurch bis ans Ende des Wassers, und dort ist kein Ufer.
 # gedanke w03_04_02: Gefülltes Wasser ist keine Brücke, sondern eine Bremse. Ein Echo gleich hinter der Leiter, und das Schiff hält genau unter ihr; das andere bleibt für die Pfütze oben.
