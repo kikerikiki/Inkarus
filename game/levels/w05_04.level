@@ -10,8 +10,8 @@ w05_04_02 | Nasse Tusche drückt die Platte noch nicht: Solange sie trocknet, tr
 # gedanke w05_04_02: Die Platte öffnet beide Türen, das Tor und die Klappe, auf der du landen musst. Bau dir einen Hocker an der Wand, lass ihn trocknen, steig hinauf und wirf auf die Platte. Spring sofort hinunter: Das Echo ist noch nass, die Klappe trägt dich, und wenn es trocknet, stehst du schon vor dem offenen Tor.
 # strafe w05_04_02: Tod im Wasser unter der Klappe. Wer zu früh hinunterspringt, sitzt vor dem geschlossenen Tor fest.
 # art w05_04_02: reihenfolge
-w05_04_03 | Der Strich kommt erst beim Trocknen: zwei Aktionen ohne Brücke.
-# irrweg w05_04_03: Der Spieler wirft auf den Pinselpunkt und läuft sofort über die Lücke los. Frische Tusche zeichnet nicht: Er fällt ins Wasser. Fehler mitten im Raum: nach L T5,1 R L L T2,2 tötet L. Wer die Lücke gleich mit einem Echo füllen will, wirft es ins Wasser und hat keins mehr für die Stufe.
-# gedanke w05_04_03: Erst die Stufe aus dem Graben, dann der Strich. Wirf auf den Punkt, geh einen Schritt weg und wieder zurück. Wo du dann stehst, endet der Strich, und er reicht genau bis zu dir.
-# strafe w05_04_03: Tod im Wasser. Ein Echo im Wasser ist für immer gebunden: Sackgasse.
+w05_04_03 | Der Strich kommt erst beim Trocknen: Lass das alte Echo erst fallen, wenn die Brücke liegt. Dann ist es deine Stufe.
+# irrweg w05_04_03: Der Spieler tritt gleich auf die Platte, um das alte Echo zu sich herunterzuholen. Die Klappe geht auf, und das alte Echo fällt durch die Lücke in die Grube. Dort liegt es für immer: Zurückholen lässt es sich nicht. Wer erst auf den Pinselpunkt wirft und sofort auf die Platte tritt, ist ebenso zu früh: Frische Tusche zeichnet noch nicht.
+# gedanke w05_04_03: Dein Echo braucht der Pinselpunkt für die Brücke. Die Wand vor dem Ausgang ist zwei Zellen hoch, und die fehlende Stufe ist das alte Echo über dem Ende der Brücke. Wirf auf den Punkt, warte, bis der Strich liegt, und tritt erst dann auf die Platte: Das alte Echo landet auf der Brücke, und du steigst darauf zum Ausgang.
+# strafe w05_04_03: Das alte Echo liegt unten in der Grube, und die Wand bleibt zu hoch: Sackgasse. Wer selbst in die Grube fällt, kommt nicht mehr heraus.
 # art w05_04_03: zeit

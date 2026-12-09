@@ -1,0 +1,14 @@
+== w05_04 | Frische Tusche | normal
+-- Der Strich kommt erst beim Trocknen: zwei Aktionen ohne Brücke.
+! irrweg: Der Spieler wirft auf den Pinselpunkt und läuft sofort über die Lücke los. Frische Tusche zeichnet nicht: Er fällt ins Wasser. Fehler mitten im Raum: nach L T5,1 R L L T2,2 tötet L. Wer die Lücke gleich mit einem Echo füllen will, wirft es ins Wasser und hat keins mehr für die Stufe.
+! gedanke: Erst die Stufe aus dem Graben, dann der Strich. Wirf auf den Punkt, geh einen Schritt weg und wieder zurück. Wo du dann stehst, endet der Strich, und er reicht genau bis zu dir.
+! strafe: Tod im Wasser. Ein Echo im Wasser ist für immer gebunden: Sackgasse.
+! art: zeit
+@ par 2 ink 2 wet note pinsel_nass trap 4,2
+#########
+#.......#
+#.e....S#
+#.#....##
+#E#..####
+###~~####
+#########
