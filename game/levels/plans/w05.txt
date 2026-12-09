@@ -289,19 +289,19 @@
 ###..*.###
 ###^~C~~##
 ##########
--- Diesmal fährt nur dein Echo: Der Koi trägt es durch den Tunnel zum Pinselpunkt, und sein Strich ist deine Brücke.
-! irrweg: Der Spieler springt durch das Loch im Boden auf den Koi, um wie im ersten Raum zum Pinselpunkt zu reiten. Im Tunnel ertrinkt er oder fährt für immer hin und her: Hinauf kommt er nicht mehr.
-! gedanke: Bleib oben und wirf dein Echo durch das Loch, wenn der Koi gerade darunter schwimmt. Er trägt es zum Pinselpunkt, dort bleibt es kleben, und der Strich wächst hinaus über die Grube. Das zweite Echo ist die Stufe vor dem Ausgang.
-! strafe: Tod im Wasser oder Sackgasse im Tunnel. Ein Echo, das neben dem Koi ins Wasser fällt, ist für immer gebunden, und dann reicht die Tinte nicht mehr.
+-- Diesmal fährt dein Echo auf dem alten Echo: Nur eine Zelle höher bleibt es am Pinselpunkt hängen, und sein Strich ist deine Brücke.
+! irrweg: Der Spieler springt in die Grube, um wie im ersten Raum auf dem Koi zum Pinselpunkt zu reiten, oder er will das alte Echo erst zurückholen, um mehr Tinte zu haben. Holen lässt es sich nicht, und wer darauf reitet, kommt aus dem Tunnel nie mehr hinauf.
+! gedanke: Das alte Echo bleibt auf dem Koi, also bau darauf. Wirf dein Echo in die Grube, wenn das alte Echo gerade darunter schwimmt: Es landet obendrauf, fährt eine Zelle höher als der Koi und bleibt am Pinselpunkt unter dem Boden kleben, statt darunter durchzufahren. Sein Strich ist die Brücke über die Grube, das zweite Echo die Stufe vor dem Ausgang.
+! strafe: Tod im Wasser, wenn das alte Echo nicht unter dir ist. Wer auf ihm reitet, fährt für immer hin und her: Sackgasse. Ein Echo, das neben dem Koi ins Wasser fällt, ist für immer gebunden, und dann reicht die Tinte nicht mehr.
 ! art: umdeutung
-@ par 2 ink 2 trap m2,2
+@ par 2 ink 2 trap m6,2
 ##########
-#######.E#
-#..S....##
-##.###..##
-#....e..##
-##~~~C..##
-######~~##
+########.E
+####.S...#
+######...#
+###..e...#
+###....A.#
+###~~~~C~#
 ##########
 == w05_08 | Bambus | normal
 -- Neben dir wacht der Bambus auf, unter dir hält er still: Steig ab, damit er wächst, und im richtigen Moment wieder auf.
