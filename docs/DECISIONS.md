@@ -2133,7 +2133,7 @@ Eine feste Zelle wäre eine Stufe, also eine Regel; die leere Stelle soll keine 
   Platte seiner Gruppe sind Pflicht. G1 gilt gegen das Vorbild nicht.
 - `frog_mood` außerhalb 0–2 ist ein Parse-Fehler. `check_rooms` L4: fällt in Welt 3 nie
   (Fehler); fehlt er in einem Welt-3-Raum mit Frosch, ist das bis zum Ende der Raum-Bauer
-  eine **Warnung** (`MOOD_MISSING_IS_ERROR = False` in `check_rooms.py`).
+  eine **Warnung** (`MOOD_MISSING_IS_ERROR` in `check_rooms.py`); seit dem Zusammenführen aller Raum-Bauer steht der Schalter auf `True`, es ist ein Fehler.
 - `frog_uses` nur im Abschluss von Welt 3 (L5), braucht einen Frosch (Parse-Fehler sonst).
 
 ### B.7 Nebenbei: LEGEND-Zeile des Froschs
