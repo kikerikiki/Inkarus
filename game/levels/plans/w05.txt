@@ -262,18 +262,20 @@
 ##~C#####
 #########
 == w05_07 | Gezeiten | normal
--- Ein Echo füllt keinen Teich, und vom Ufer reicht kein Wurf bis zum Pinselpunkt: Lauf auf dem Koi mit und wirf von seinem Rücken.
-! irrweg: Der Spieler macht, was die Welt ihm bisher beigebracht hat, und wirft sein Echo in den Teich, um sich eine Brücke zu bauen. Ein gefülltes Feld reicht nicht hinüber, und die einzige Tinte liegt im Wasser.
-! gedanke: Der Koi ist die Brücke. Steig auf, wenn er am Ufer ist, und geh auf seinem Rücken mit. Am anderen Ende bist du nah genug am Pinselpunkt: Wirf von dort, das Echo zeichnet die Leiter nach oben, und vom Koi kletterst du hinauf.
-! strafe: Die Tinte im Teich ist verloren: Sackgasse am Ufer. Wer neben den Koi tritt, ertrinkt.
-! art: sicherer_weg_falsch
-@ par 1 ink 1 trap 4,4
+-- Der Koi bringt das alte Echo an den Pinselpunkt. Dort zieht es keinen Strich mehr, aber es bleibt: Reite hin und steig darauf.
+! irrweg: Der Spieler wartet auf den Strich, der vom Pinselpunkt über den Teich wachsen müsste, und will das alte Echo zurückholen, um es neu zu werfen. Es lässt sich nicht holen und zieht nie einen Strich. Wer ohne Stufe in die Grube springt, kommt nicht mehr auf den Koi.
+! gedanke: Das alte Echo klebt am Pinselpunkt: kein Strich, aber eine Stufe. Wirf dein Echo in die Grube, steig darauf und von dort auf den Koi. Er trägt dich zum alten Echo, und du kletterst hinauf. Für die letzte Stufe fehlt dir die Tinte: Fahr zurück, hol dein eigenes Echo aus der Grube und wirf es oben vor die Wand.
+! strafe: Wer ohne Echo in die Grube springt, sitzt dort fest: Sackgasse. Wer neben den Koi tritt, ertrinkt.
+! art: nicht_zurueckholen
+@ par 1 ink 1 trap m3,4
+##########
 ##########
 ########.E
-########.#
-#######..#
-#S......n#
-###~~~~C##
+######...#
+#.S.##...#
+###...Aw##
+###.~~C~##
+##..######
 ##########
 -- Hol den Pinselpunkt zurück, während dein Echo auf dem Strich liegt und du obendrauf: Ihr fallt zusammen auf den Koi.
 ! irrweg: Der Spieler springt gleich in den Schacht, um nachzusehen, was unten ist. Ohne Echo auf dem Pinselpunkt fällt er durch ihn hindurch in die Dornen.
