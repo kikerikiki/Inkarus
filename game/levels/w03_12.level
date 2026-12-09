@@ -10,15 +10,15 @@ w03_12_02 | Stell dich in seinen Flug: Der Frosch legt dein Echo neben sich ab, 
 # gedanke w03_12_02: Wirf ein Echo vor dich als Stufe, steig hinauf und wirf das zweite von oben auf die Platte. Hol die Stufe zurück, dann stehst du in der Bahn des Froschs. Wirf dein Echo auf ihn: Sein Flug endet vor dir, und es bleibt neben ihm liegen. Jetzt hüpfst du nur auf ihn, er trägt dich nicht mehr fort, und du gehst durch die offene Tür.
 # strafe w03_12_02: In der Grube sitzt du fest: Sackgasse.
 # art w03_12_02: umdeutung
-w03_12_03 | Das Echo, das dir das Papier aufreißt, wartet unten auf dich: Hol es zurück, du brauchst es noch einmal für das Wasser vor dem Ausgang.
+w03_12_03 | Drei Echos für vier Aufgaben: Das Echo, das dir das Papier aufreißt, fliegt mit dem Frosch voraus und wartet unten. Hol es zurück, du brauchst es für das zweite Wasser.
 # irrweg w03_12_03: Der Spieler läuft nach links zum Papier los und tritt in das Wasser gleich neben sich.
-# gedanke w03_12_03: Das erste Echo gehört ins Wasser vor deinen Füßen, es bleibt dort. Lauf hinüber und wirf das zweite aufs Papier: Nur ein Echo reißt es, es fällt auf den Frosch und fliegt in die Kuhle. Spring hinterher, der Frosch wirft dich bis vor die Kuhle. Hol dein Echo aus der Kuhle zurück und füll damit das zweite Wasser.
-# strafe w03_12_03: Wer ins Wasser tritt, stirbt.
+# gedanke w03_12_03: Das erste Echo gehört ins Wasser vor deinen Füßen, es bleibt dort. Wirf das zweite aufs Papier: Nur ein Echo reißt es, es fällt auf den Frosch und fliegt in die Kuhle. Spring hinterher, der Frosch wirft dich bis vor die Kuhle. Unten liegen zwei Wasser vor dem Ausgang, aber du hast nur noch ein Echo: Füll das erste, dann hol das Echo aus der Kuhle zurück und füll damit das zweite.
+# strafe w03_12_03: Wer ins Wasser tritt, stirbt. Wer unten ein Echo verschenkt, kommt nicht über das zweite Wasser.
 # art w03_12_03: knappheit
-w03_12_04 | Drei Würfe hat der Frosch noch, und keiner bringt dich zum Ausgang: zweimal der Block, zuletzt du selbst, weg vom Ufer. Dann taucht er ab, und das Schiff fährt durch seine Stelle hinüber.
-# irrweg w03_12_04: Der Spieler will zu Fuß über den Frosch zum Ausgang und tritt von der Platte nach links. Das Wasser vor dem Frosch ist noch offen, und er ertrinkt. Wer stattdessen sein Echo auf die Platte legt, hat es für das Wasser nicht mehr.
-# gedanke w03_12_04: Füll zuerst das Wasser vor dem Frosch mit deinem Echo. Tritt auf die Platte: Die Falltür springt auf, der Block fällt auf den Frosch, und weil du am Ziel stehst, landet er vor dir. Schieb ihn zweimal nach links, bis er wieder auf dem Frosch liegt: Jetzt fliegt er bis auf die Platte und hält sie. Der dritte Wurf gehört dir, er wirft dich weg vom Ufer. Danach taucht der Frosch ab, wo er saß ist Wasser, und das Schiff trägt dich durch seine Stelle bis in den Ausgang.
-# strafe w03_12_04: Wer ins offene Wasser tritt, ertrinkt.
+w03_12_04 | Drei Würfe hat der Frosch noch, und keiner bringt dich zum Ausgang: du auf die Platte, der Block vor deine Füße, der Block noch einmal bis auf die Platte. Dann taucht er ab, und das Schiff fährt durch seine Stelle hinüber.
+# irrweg w03_12_04: Der Spieler steigt gleich vom Schiff auf den Frosch. Der wirft ihn auf die Platte, die Falltür springt auf, und der Block fliegt vor ihm ins offene Wasser und ist verloren. Der Frosch hat dann nur noch einen Wurf, und es gibt nichts mehr, was die Platte halten könnte.
+# gedanke w03_12_04: Füll zuerst das Wasser hinter dem Schiff mit deinem Echo. Dann steig auf den Frosch: Er wirft dich auf die Platte, die Falltür springt auf, der Block fällt auf ihn, und weil du am Ziel stehst, landet er vor dir auf dem gefüllten Wasser. Schieb ihn zweimal nach links: Beim zweiten Mal liegt er auf dem Frosch und fliegt bis auf die Platte, und das war der letzte Wurf. Der Frosch taucht ab, wo er saß ist Wasser, und das Schiff trägt dich durch seine Stelle und die offene Tür in den Ausgang.
+# strafe w03_12_04: Ein Block im Wasser ist verloren: Sackgasse. Wer vom Schiff nach rechts ins offene Wasser tritt, ertrinkt.
 # art w03_12_04: nicht_zurueckholen
 w03_12_05 | Allein weiter: Dein erstes Echo reißt das Papier und hält die Platte, das zweite fährt als Fracht mit dir zurück bis zu der Stelle, wo der Frosch saß.
 # irrweg w03_12_05: Der Spieler läuft sofort nach rechts los und tritt im Schnapp-Takt in die Schere.

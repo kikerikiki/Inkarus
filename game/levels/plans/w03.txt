@@ -491,33 +491,33 @@ E.....####
 #ED.##.###
 ###)##.###
 ##########
--- Das Echo, das dir das Papier aufreißt, wartet unten auf dich: Hol es zurück, du brauchst es noch einmal für das Wasser vor dem Ausgang.
+-- Drei Echos für vier Aufgaben: Das Echo, das dir das Papier aufreißt, fliegt mit dem Frosch voraus und wartet unten. Hol es zurück, du brauchst es für das zweite Wasser.
 ! irrweg: Der Spieler läuft nach links zum Papier los und tritt in das Wasser gleich neben sich.
-! gedanke: Das erste Echo gehört ins Wasser vor deinen Füßen, es bleibt dort. Lauf hinüber und wirf das zweite aufs Papier: Nur ein Echo reißt es, es fällt auf den Frosch und fliegt in die Kuhle. Spring hinterher, der Frosch wirft dich bis vor die Kuhle. Hol dein Echo aus der Kuhle zurück und füll damit das zweite Wasser.
-! strafe: Wer ins Wasser tritt, stirbt.
+! gedanke: Das erste Echo gehört ins Wasser vor deinen Füßen, es bleibt dort. Wirf das zweite aufs Papier: Nur ein Echo reißt es, es fällt auf den Frosch und fliegt in die Kuhle. Spring hinterher, der Frosch wirft dich bis vor die Kuhle. Unten liegen zwei Wasser vor dem Ausgang, aber du hast nur noch ein Echo: Füll das erste, dann hol das Echo aus der Kuhle zurück und füll damit das zweite.
+! strafe: Wer ins Wasser tritt, stirbt. Wer unten ein Echo verschenkt, kommt nicht über das zweite Wasser.
 ! art: knappheit
-@ par 2 ink 2 frog_mood 2 trap m7,3
+@ par 3 ink 3 frog_mood 2 trap m5,3
 ##########
 #........#
 #.##..##.#
-#.......S#
-##p####~##
+#.....S..#
+##p##~####
 ##......E#
-##.#..~###
+##.#..~~##
 ##)#######
 ##########
--- Drei Würfe hat der Frosch noch, und keiner bringt dich zum Ausgang: zweimal der Block, zuletzt du selbst, weg vom Ufer. Dann taucht er ab, und das Schiff fährt durch seine Stelle hinüber.
-! irrweg: Der Spieler will zu Fuß über den Frosch zum Ausgang und tritt von der Platte nach links. Das Wasser vor dem Frosch ist noch offen, und er ertrinkt. Wer stattdessen sein Echo auf die Platte legt, hat es für das Wasser nicht mehr.
-! gedanke: Füll zuerst das Wasser vor dem Frosch mit deinem Echo. Tritt auf die Platte: Die Falltür springt auf, der Block fällt auf den Frosch, und weil du am Ziel stehst, landet er vor dir. Schieb ihn zweimal nach links, bis er wieder auf dem Frosch liegt: Jetzt fliegt er bis auf die Platte und hält sie. Der dritte Wurf gehört dir, er wirft dich weg vom Ufer. Danach taucht der Frosch ab, wo er saß ist Wasser, und das Schiff trägt dich durch seine Stelle bis in den Ausgang.
-! strafe: Wer ins offene Wasser tritt, ertrinkt.
+-- Drei Würfe hat der Frosch noch, und keiner bringt dich zum Ausgang: du auf die Platte, der Block vor deine Füße, der Block noch einmal bis auf die Platte. Dann taucht er ab, und das Schiff fährt durch seine Stelle hinüber.
+! irrweg: Der Spieler steigt gleich vom Schiff auf den Frosch. Der wirft ihn auf die Platte, die Falltür springt auf, und der Block fliegt vor ihm ins offene Wasser und ist verloren. Der Frosch hat dann nur noch einen Wurf, und es gibt nichts mehr, was die Platte halten könnte.
+! gedanke: Füll zuerst das Wasser hinter dem Schiff mit deinem Echo. Dann steig auf den Frosch: Er wirft dich auf die Platte, die Falltür springt auf, der Block fällt auf ihn, und weil du am Ziel stehst, landet er vor dir auf dem gefüllten Wasser. Schieb ihn zweimal nach links: Beim zweiten Mal liegt er auf dem Frosch und fliegt bis auf die Platte, und das war der letzte Wurf. Der Frosch taucht ab, wo er saß ist Wasser, und das Schiff trägt dich durch seine Stelle und die offene Tür in den Ausgang.
+! strafe: Ein Block im Wasser ist verloren: Sackgasse. Wer vom Schiff nach rechts ins offene Wasser tritt, ertrinkt.
 ! art: nicht_zurueckholen
-@ par 1 ink 1 frog_uses 3 frog_mood 2
+@ par 1 ink 1 frog_uses 3 frog_mood 2 trap m3,5
 ##########
 ##########
 ###B######
-###D######
-###.....S#
-#E....P###
+###D.....#
+###......#
+#ED.S.P..#
 #~~)b~####
 ##########
 -- Allein weiter: Dein erstes Echo reißt das Papier und hält die Platte, das zweite fährt als Fracht mit dir zurück bis zu der Stelle, wo der Frosch saß.
