@@ -163,7 +163,7 @@
 -- Der Strich kommt erst beim Trocknen: Lass das alte Echo erst fallen, wenn die Brücke liegt. Dann ist es deine Stufe.
 ! irrweg: Der Spieler tritt gleich auf die Platte, um das alte Echo zu sich herunterzuholen. Die Klappe geht auf, und das alte Echo fällt durch die Lücke in die Grube. Dort liegt es für immer: Zurückholen lässt es sich nicht. Wer erst auf den Pinselpunkt wirft und sofort auf die Platte tritt, ist ebenso zu früh: Frische Tusche zeichnet noch nicht.
 ! gedanke: Dein Echo braucht der Pinselpunkt für die Brücke. Die Wand vor dem Ausgang ist zwei Zellen hoch, und die fehlende Stufe ist das alte Echo über dem Ende der Brücke. Wirf auf den Punkt, warte, bis der Strich liegt, und tritt erst dann auf die Platte: Das alte Echo landet auf der Brücke, und du steigst darauf zum Ausgang.
-! strafe: Das alte Echo liegt unten in der Grube, und die Wand bleibt zu hoch: Sackgasse. Wer selbst in die Grube fällt, kommt nicht mehr heraus.
+! strafe: Das alte Echo liegt unten in der Grube, und die Wand bleibt zu hoch: Sackgasse. Wer selbst in die Grube fällt, steigt über den Pinselpunkt wieder hinauf, aber nur, solange dort noch kein Echo klebt.
 ! art: zeit
 @ par 1 ink 1 wet note pinsel_nass trap m1,5
 ##########
