@@ -1,0 +1,12 @@
+# name: Faltfrosch
+# type: normal
+w03_05_02 | Der Frosch wirft dich über den Schacht hinaus: Komm von drüben zurück. Die Pfütze neben ihm geht dich nichts an.
+# irrweg w03_05_02: Der Spieler füllt die Pfütze hinter dem Frosch, wie er es immer tut, um zu Fuß zum Schacht zu kommen. Der Frosch schleudert ihn trotzdem darüber hinweg, und unten fehlt das Echo.
+# gedanke w03_05_02: Über die Pfütze trägt dich der Frosch von selbst, sogar zu weit. Vom anderen Ufer aus liegt der Schacht nur einen Schritt zurück. Beide Echos gehören nach unten: eines in die Pfütze, eines als Stufe zum Ausgang.
+# strafe w03_05_02: Die Tinte in der oberen Pfütze ist für immer gebunden; unten reicht ein Echo nicht für Pfütze und Stufe: Sackgasse. Wer unten in die offene Pfütze tritt, stirbt.
+# art w03_05_02: sicherer_weg_falsch
+w03_05_03 | Die Platte faltet auch den Boden am Ziel des Froschs: Flieg zuerst, drück sie danach.
+# irrweg w03_05_03: Der Spieler lässt sein Echo gleich durch den Schacht auf die Platte fallen, damit die Brücke vor dem Ausgang steht. Damit faltet sich auch der Boden am Ziel des Froschs auf: Der Flug prallt an ihm ab, und der Spieler fällt davor in die Dornen.
+# gedanke w03_05_03: Platte und Frosch stören sich. Ein fester Faltboden in der Bahn ist kein Landeplatz, sondern ein Hindernis: Der Flug endet davor. Flieg deshalb zuerst durch den offenen Boden hinunter, wirf dann das Echo von unten auf die Platte, und das zweite wird auf der Brücke deine Stufe zum Ausgang.
+# strafe w03_05_03: Das Echo auf der Platte ist von oben außer Reichweite: Wer jetzt fliegt, prallt ab und stirbt in den Dornen, wer bleibt, sitzt fest. Ein Echo auf der offenen Brücke fällt in die Dornen: Sackgasse.
+# art w03_05_03: stoeren
