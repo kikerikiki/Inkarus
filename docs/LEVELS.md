@@ -127,7 +127,7 @@ Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 | 2 | Der Block bleibt auf der Platte liegen, dein Echo nicht: Schieb ihn durch die Tür in den Radiergummi. | 1 | 10 | block, platte, radierer, saugen, tuer |
 | 3 | Der Zettel trägt dein Echo, solange du ihn nicht selbst betrittst. | 2 | 11 | mehrfach, notiz, pfuetze, saugen |
 | 4 | Die Platte öffnet die Brücke unter dir: Wirf erst, wenn du an der Leiter hängst, und nimm deine Stufe vorher mit. | 2 | 13 | leiter, mehrfach, pfuetze, platte, saugen, tuer |
-| 5 | Von der Tür aus triffst du den Riss, aber sie geht unter dir auf: Wirf erst von der Kante. | 2 | 13 | mehrfach, pfuetze, platte, rift, saugen, tuer |
+| 5 | Eine fast leere Seite: Von der Leiter aus baust du den Turm, und oben lässt du dich auf ihn fallen. | 2 | 13 | leiter, mehrfach, pfuetze, saugen |
 
 Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 
