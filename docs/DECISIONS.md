@@ -2304,3 +2304,75 @@ Keine Regel und kein Raum geändert; Welt 1 bis 4 unberührt. Auslegungen:
 - Kartenbilder `altes_echo.png` und `offenes_blatt.png` sind aus Testräumen
   (`tools/dev/fixtures_t5/`) aufgenommen. Das offene Blatt hat noch keinen echten Raum:
   nach dem Zusammenführen der Räume mit `t5_shot.gd karten` neu aufnehmen.
+
+## Lauf T6, Teil C: das Bild von Welt 5, neu
+Keine Regel (`solver.py`, `puzzle_rules.gd`) und kein Raum geändert. Auslegungen:
+
+### Erfassung (C1)
+- `PictureTrace` (neu, `game/scripts/puzzle/picture_trace.gd`) liest nur Zustände und
+  Ereignisse der Regeln. `puzzle_level.gd` füttert es an den Stellen, an denen die
+  Aktionen angewendet werden (`act_walk`, `_run_events`), mehr nicht.
+- **Weg:** Position nach jeder Aktion plus Startzelle. Ein Tipp, der mehrere Schritte
+  geht, zählt Schritt für Schritt (wie die Lösungen). Gegen `striche_w05.json` ist der
+  Weg in allen 41 Räumen Punkt für Punkt gleich.
+- **Undo, Neustart, Tod:** Undo schneidet das Protokoll auf die Länge zurück, die beim
+  Anlegen des Undo-Schritts galt (Marke am Zustands-Snapshot). Neustart und Tod legen
+  einen „reset“-Eintrag an; beim Sieg zählt alles ab dem letzten. Ein verworfener
+  Versuch landet also nicht im Bild, auch wenn man ihn danach per Undo zurückholt.
+- **Echos:** Zelle jedes Echos (trocken und nass), das nach einer Aktion neu irgendwo
+  liegt (Differenz der Zustände vor/nach der Aktion), dazu die Zellen der Ereignisse
+  `statue` und `fill` (ein Echo, das eine Grube füllt, kam dort zur Ruhe und ist weg),
+  dazu die Echos, die beim Raumbeginn schon liegen (alte Echos). Einmal je Zelle,
+  `bleibt` = beim Sieg liegt dort ein Echo. Sortiert nach Spalte, dann Zeile.
+  Abweichung von den Testdaten der Regie: Sie führen auch die Zellen geschobener
+  Blöcke und lassen nasse Echos aus; wir lassen Blöcke weg (kein Echo) und zählen nasse
+  mit. Jedes bleibende Echo der Testdaten liegt auch bei uns (Test).
+- **Striche:** jedes Ereignis `stroke` (Pinselpunkt + Zellen), gleiche Striche einmal;
+  `bleibt` = der Strich liegt beim Sieg noch so. Gegen die Testdaten gleich.
+- **Träne:** Zelle des Tropfens, wenn `state.drop`. Sie bleibt, wenn sie einmal
+  eingesammelt war (wie in T5; wie der Stern): nochmal spielen ohne Tropfen löscht sie
+  nicht. Alles andere eines Raums wird beim Nochmalspielen ersetzt.
+- **Spielstand 6:** `picture[raum] = {weg, echos, striche, tropfen}`, Felder und
+  Form wie `striche_w05.json`. Umstellung v5 nach v6 (`migrate_v5`): Striche werden
+  bleibende Striche (Pinselpunkt = Zelle vor dem Start, dazu alle Zellen), der
+  eingesammelte Tropfen wird die Zelle des Tropfens im Raum, Weg und Echos leer.
+  Die Datei, die Strang 3 mit „gesehen“ ergänzt, hat keinen Versionssprung.
+
+### Lage (C2)
+- `data/picture_layout.json` ist `bild_v2_lage.json` unverändert (1290 x 7098); die
+  Vorlage (`vorlage.png`) wird auf diese Höhe gestreckt, mit 25 %. `picture_fields.json`
+  ist weg.
+- **Knoten:** je Level am linken oder rechten Rand eines seiner Bänder (Level 12 hat
+  drei). Bänder = Räume mit fast gleicher Unterkante. Gesucht wird in einem Streifen am
+  Bandrand (Mittelpunkt von ganz links bis 1,5 Knotenbreiten ins Band, entsprechend
+  rechts) die Stelle, die am wenigsten von dem verdeckt, was dort gemalt werden kann
+  (Zellen der Raumdateien ohne Wand, mit 0,2 Zellen Rand), ohne anderen Knoten und im
+  Blatt. Aus den Raumdaten, nicht aus dem Spielstand: Die Knoten bleiben, wo sie sind.
+  Der Mittelpunkt bleibt mindestens 62 Schirmpixel vom Rand (Safe-Area-Test verlangt
+  60). Ergebnis (Fläche des Knotens samt Sternen, die belegbar ist): 0 % bei zehn
+  Leveln, 0,6 % Level 2, 8,2 % Level 3, 14,6 % Level 4 (die Bänder dort lassen am
+  Rand keinen freieren Platz); Test mit Grenze 15 %. Mit dem durchgespielten Bild
+  verdeckt kein Knoten einen Strich (Bilder `bild_fertig_levelauswahl_*`).
+
+### Stil (C3)
+- `PictureBrush` baut `bild_v2.py` Funktion für Funktion nach: Chaikin 3x, Weg aus drei
+  Borsten (Breite 0,16 Zelle, in der Mitte am dicksten, Gruppe mit Deckkraft 0,5),
+  Echo-Tupfen mit Hof (Radius 0,34 / 0,26 Zellen, Deckkraft 0,9 / 0,28), Striche
+  aus fünf Borsten (Breite 0,42 / 0,38, Deckkraft 0,95 / 0,18), Tropfenlicht Radius
+  1,4 Zellen. Keine Wände, keine Rahmen.
+- cairos Gruppen (`push_group`) sind drei SubViewports je Ausschnitt (Weg, weggewischte
+  Striche, bleibende Striche), jede mit ihrer Deckkraft aufgelegt. Unterschied zu cairo: Zwei
+  verschiedene Striche derselben Ebene, die sich kreuzen, decken sich nicht, sondern
+  verschmelzen. Runde Enden sind gefüllte Formen (`Geometry2D.offset_polyline`), damit
+  Körper und Kappe sich nicht doppeln; AA über MSAA 4x im SubViewport.
+- **Zufall:** `hash(Raumkennung|Ebene)` als Startwert; Python-Zufall lässt sich in Godot
+  nicht nachbauen, die Tupfen (Umriss, Spritzer) sehen deshalb anders aus als im Beispiel,
+  die Form ist gleich.
+- **Einmal rechnen:** `PictureBake` rechnet das Blatt in 7 Streifen zu je 1024 Einheiten
+  (1290 x 1024, mit Mipmaps) und hält sie als Texturen; `PictureSheet` zeichnet nur noch
+  diese. Neu gerechnet wird, wenn sich die Prüfsumme der Einträge ändert (beim Öffnen
+  der Levelauswahl oder des Endes), sonst bleibt die Textur im Speicher. Die Rechnung
+  dauert einige Bilder; bis sie fertig ist, steht das Blatt mit der Vorlage da. Ohne
+  Fenster (headless) wird nicht gerechnet (kein Renderer).
+- Das Ende (`EndScroll`) nimmt dasselbe Blatt (7098 hoch statt 3700, Fahrtzeit
+  unverändert 32 s).

@@ -88,6 +88,8 @@ var _has_drop := false
 var _initial_key := ""
 # Undo (E3): Zustands-Schnappschüsse vor jeder Aktion, bis zum Raumanfang.
 var _undo: Array[PuzzleState] = []
+## Lauf T6, C1: Weg, Echos und Striche dieses Raums für das Bild von Welt 5.
+var trace := PictureTrace.new()
 var _stars_before: Array = [false, false, false]
 
 var _announced_rules: PackedStringArray = PackedStringArray()
@@ -405,6 +407,7 @@ func _enter_room(index: int) -> void:
 	grid = room.grid
 	_undo.clear()
 	state = PuzzleRules.initial_state(data)
+	trace.begin(state)
 	_initial_key = state.key()
 	room.clear_objects()
 	_show_backdrop()
@@ -583,6 +586,7 @@ func _reset_room() -> void:
 	_busy = false
 	current_room().clear_objects()
 	state = PuzzleRules.initial_state(data)
+	trace.reset(state)
 	_facing = 1
 	Ink.set_budget(data.ink)
 	_place_player()
@@ -602,7 +606,7 @@ func restart_level() -> void:
 	if state == null:
 		return
 	if not state.dead and not state.won and state.key() != _initial_key:
-		_undo.append(state.clone())
+		_push_undo(state.clone())
 	SoundBank.play("restart")
 	if EmberArt.wut(self):
 		_burn_restart()
@@ -667,6 +671,7 @@ func undo() -> void:
 	anim.cancel()
 	_busy = false
 	state = _undo.pop_back()
+	trace.truncate(int(state.get_meta("tr", -1)))
 	SoundBank.play("undo")
 	current_room().sync_objects(state, false)
 	Ink.budget = PuzzleRules.budget_of(data, state)
@@ -764,7 +769,7 @@ func _hint_done(kind: String) -> void:
 ## `slip_dir`: Nach dem Weg rutscht Inky an dem Brocken auf dieser Seite ab.
 func act_walk(moves: Array, slip_dir: int = 0) -> void:
 	_hint_done("tap")
-	_undo.append(state.clone())
+	_push_undo(state.clone())
 	_busy = true
 	_walk_async(moves, slip_dir)
 
@@ -774,6 +779,7 @@ func _walk_async(moves: Array, slip_dir: int = 0) -> void:
 	var acted := false
 	for action: Array in moves:
 		var ev: Array
+		var before := state.clone()
 		if action[0] == "m":
 			ev = PuzzleRules.apply_move(data, state, action[1])
 			if not ev.is_empty():
@@ -783,6 +789,7 @@ func _walk_async(moves: Array, slip_dir: int = 0) -> void:
 		if ev.is_empty():
 			break
 		acted = true
+		trace.record(before, ev, state)
 		_tip_events(ev)
 		var w: Dictionary = await anim.play(ev)
 		if my_run != anim.run_id:
@@ -817,7 +824,8 @@ func act_suck(cell: Vector2i) -> void:
 func _run_events(snapshot: PuzzleState, events: Array) -> void:
 	if events.is_empty():
 		return
-	_undo.append(snapshot)
+	_push_undo(snapshot)
+	trace.record(snapshot, events, state)
 	_busy = true
 	_tip_events(events)
 	_run_events_async(events)
@@ -876,14 +884,19 @@ func _room_won(event: Dictionary) -> void:
 	anim.relax()
 	input.on_idle()
 
-## Lauf T5, 4.1: Die Striche, die jetzt im Raum liegen, kommen ins Bild (nur
-## Welt 5, Räume `w05_LL_RR`); sie ersetzen die Striche, die dieser Raum vorher
-## im Spielstand hatte, auch wenn es jetzt weniger sind. Der Tropfen: einmal
-## eingesammelt, bleibt er im Bild.
+## Legt einen Undo-Schritt an und merkt die Länge des Bild-Protokolls dazu
+## (Undo schneidet es wieder darauf zurück).
+func _push_undo(snapshot: PuzzleState) -> void:
+	snapshot.set_meta("tr", trace.size())
+	_undo.append(snapshot)
+
+## Lauf T6, C1: Beim Sieg in Welt 5 (Räume `w05_LL_RR`) kommen Weg, Echos und
+## Striche dieses Raums ins Bild; sie ersetzen, was der Raum vorher im Spielstand
+## hatte. Der Tropfen: einmal eingesammelt, bleibt er im Bild.
 func _save_picture() -> void:
 	if data == null or not data.id.begins_with("w%02d_" % PictureSheet.WORLD):
 		return
-	GameState.save_picture(data.id, PuzzleRules.strokes(data, state), state.drop)
+	GameState.save_picture(data.id, trace.result(data, state))
 
 func _finish_level() -> void:
 	level_done = true

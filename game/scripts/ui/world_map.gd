@@ -804,7 +804,7 @@ class MapCanvas:
 				add_child(crane_line)
 			crane_line.setup(LevelCatalog.ids_for_world(world), points, view.x)
 
-	## Welt 5: Das Blatt (1290 x 3700) in der Breite des Schirms, Start unten;
+	## Welt 5: Das Blatt (1290 x 7098) in der Breite des Schirms, Start unten;
 	## Platz darüber für die Kopfzeile und darunter für Startleiste und Knöpfe.
 	func _setup_picture(view: Vector2, by: Vector4) -> void:
 		var top := MARGIN_TOP + by.x

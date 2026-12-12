@@ -11,7 +11,7 @@ extends SceneTree
 ## aus solutions.json über die echte Szene (act_*, echte Siegeslogik, save_picture),
 ## danach die Levelauswahl als Ganzes (bild_fertig.png) und das Ende (Bild + Abspann).
 ## Abschnitt `fertig` spielt die Lösungen aller Räume von Welt 5 (nur Regeln), malt
-## daraus das Bild und speichert es als bild_fertig.png (1290 x 3700).
+## daraus das Bild und speichert es als bild_fertig.png (1290 x 7098).
 
 const OUT := "res://../build/t5_shot/"
 const DOC := "res://../docs/screenshots/t5/welt5/"
@@ -89,8 +89,11 @@ func play_rules(room_id: String, solutions: Dictionary, key: String) -> Dictiona
 	if data.error != "" or not solutions.has(room_id) or not (solutions[room_id] as Dictionary).has(key):
 		return {}
 	var st = R.initial_state(data)
+	var tr := PictureTrace.new()
+	tr.begin(st)
 	for a: Array in solutions[room_id][key]:
 		var ev: Array = []
+		var before = st.clone()
 		match a[0]:
 			"m": ev = R.apply_move(data, st, int(a[1]))
 			"c": ev = R.apply_climb(data, st, int(a[1]))
@@ -98,7 +101,8 @@ func play_rules(room_id: String, solutions: Dictionary, key: String) -> Dictiona
 			"s": ev = R.apply_suck(data, st, Vector2i(int(a[1][0]), int(a[1][1])))
 		if ev.is_empty() or st.dead:
 			return {}
-	return {"state": st, "data": data, "rules": R}
+		tr.record(before, ev, st)
+	return {"state": st, "data": data, "rules": R, "trace": tr}
 
 ## Füllt `gs.picture` mit den Strichen der Lösungen. `upto`: höchstens so viele Räume.
 func fill_picture(upto := 999, with_drops := true) -> int:
@@ -116,7 +120,7 @@ func fill_picture(upto := 999, with_drops := true) -> int:
 		var r := play_rules(id, solutions, key)
 		if r.is_empty():
 			continue
-		gs.save_picture(id, r["rules"].strokes(r["data"], r["state"]), bool(r["state"].drop))
+		gs.save_picture(id, r["trace"].result(r["data"], r["state"]))
 		n += 1
 	return n
 
@@ -411,7 +415,7 @@ func _run() -> void:
 		var n := fill_picture()
 		print("Räume gemalt: ", n)
 		var vp := SubViewport.new()
-		vp.size = Vector2i(1290, 3700)
+		vp.size = Vector2i(1290, 7098)
 		vp.transparent_bg = false
 		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		root.add_child(vp)
