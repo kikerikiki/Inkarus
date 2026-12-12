@@ -20,8 +20,8 @@ w01_12_04 | Die Platte öffnet die Brücke unter dir: Wirf erst, wenn du an der 
 # gedanke w01_12_04: An der Leiter fällst du nicht. Stell die Stufe auf die Brücke, steig seitlich auf die Sprosse und hol die Stufe zurück, bevor die Platte den Boden öffnet. Oben füllt das zweite Echo die Pfütze.
 # strafe w01_12_04: Sturz in den Abgrund. Eine Stufe, die auf der Brücke stehen bleibt, fällt mit; ohne sie bleibt die Pfütze oben offen.
 # art w01_12_04: reihenfolge
-w01_12_05 | Von der Tür aus triffst du den Riss, aber sie geht unter dir auf: Wirf erst von der Kante.
-# irrweg w01_12_05: Der Spieler steht auf der Tür, sieht den Riss in Reichweite und wirft: Das Echo fällt drüben auf die Platte, die Tür klappt weg, und unter ihr ist nichts.
-# gedanke w01_12_05: Die geschlossene Tür ist deine Stufe nach oben. Leg von ihr aus das Echo auf den Absatz, steig hinauf und hol es zurück. Erst von der Kante füllst du die Pfütze und schickst das zweite Echo durch den Riss auf die Platte.
-# strafe w01_12_05: Sturz in den Abgrund. Wer von der Kante in den Riss tritt, sitzt drüben in der Nische fest; wer in die offene Pfütze tritt, stirbt.
-# art w01_12_05: stoeren
+w01_12_05 | Eine fast leere Seite: Über die Pfütze trägt dich der Zettel, und jedes Echo ist zweimal Stufe, bis beide unter der Leiter stehen.
+# irrweg w01_12_05: Der Spieler füllt die Pfütze vor seinen Füßen, wie er es in Level 5 gelernt hat, und geht hinüber. Drüben hat er nur noch ein Echo, und die Leiter hängt drei Zellen hoch.
+# gedanke w01_12_05: Die Pfütze musst du nicht füllen: Über sie führt der erste Zettel. Jedes Echo ist zweimal Stufe: Hol es zurück, sobald du darüber bist. Vom zweiten Zettel aus stellst du beide übereinander unter die Leiter.
+# strafe w01_12_05: Mit einem Echo in der Pfütze fehlt drüben eines für den Turm unter der Leiter: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
+# art w01_12_05: knappheit

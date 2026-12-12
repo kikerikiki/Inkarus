@@ -1,0 +1,13 @@
+== w01_12 | Die letzte Seite | boss
+-- Von der Tür aus triffst du den Riss, aber sie geht unter dir auf: Wirf erst von der Kante.
+! irrweg: Der Spieler steht auf der Tür, sieht den Riss in Reichweite und wirft: Das Echo fällt drüben auf die Platte, die Tür klappt weg, und unter ihr ist nichts.
+! gedanke: Die geschlossene Tür ist deine Stufe nach oben. Leg von ihr aus das Echo auf den Absatz, steig hinauf und hol es zurück. Erst von der Kante füllst du die Pfütze und schickst das zweite Echo durch den Riss auf die Platte.
+! strafe: Sturz in den Abgrund. Wer von der Kante in den Riss tritt, sitzt drüben in der Nische fest; wer in die offene Pfütze tritt, stirbt.
+! art: stoeren
+@ par 2 ink 2 trap 5,3
+##########
+#ED..R...#
+###~#...##
+####..D.R#
+#.S..#..P#
+######..##
