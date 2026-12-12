@@ -2304,3 +2304,45 @@ Keine Regel und kein Raum geändert; Welt 1 bis 4 unberührt. Auslegungen:
 - Kartenbilder `altes_echo.png` und `offenes_blatt.png` sind aus Testräumen
   (`tools/dev/fixtures_t5/`) aufgenommen. Das offene Blatt hat noch keinen echten Raum:
   nach dem Zusammenführen der Räume mit `t5_shot.gd karten` neu aufnehmen.
+
+## Lauf T6, Strang Bilder
+
+Teile A1, A3, B2, B3, B5 (Welten 1, 2, 4 der Levelauswahl). Test: `tools/dev/bilder_view_test.gd`,
+Bilder: `tools/dev/t6_bilder_shot.gd`, Ablage `docs/screenshots/t6/`.
+
+### A1 Halbe Zeichnungen
+- Eigene Ebene im `LevelBackdrop`, über den Papier-Ebenen, unter dem Spielfeld.
+  Stufe 1 für Level 1-3 und Bonus, 2 für 4-6, 3 für 7-9, 4 für 10-12.
+  Im letzten Raum von Level 12 ist sie aus (leere Seite).
+
+### A3 Blässe
+- Welt 1 blasst bis 0,4, alle anderen Welten bis 0,85 (`PuzzleLevel.pallor_floor`).
+
+### B2 Merkmale
+- Das Auge wurde aus den Pixeln jeder Animation gemessen (`tools/dev/make_inky_eye.py`
+  -> `data/inky_eye.json`), Fall, Aufschlag und verborgene Bilder von Hand.
+- **Lage der Träne (eigene Auslegung):** Die Träne folgt dem Auge. Ihre Spitze sitzt
+  unmittelbar unter dem unteren Augenrand, in jedem Bild jeder Animation und in beiden
+  Blickrichtungen. Wo das Auge nicht zu sehen ist (`land` Bild 1, `death` 5-8), ist
+  die Träne weg. Belegt mit Bildern jeder Animation.
+- Merkmale folgen der Skin-Farbe, nur Träne und Klebestreifen nicht.
+- Welt 2: angekohltes unteres Drittel (Shader) und `w2_spritzer` bei jedem Schritt.
+  Welt 3: Klebestreifen Bild 0 ab Level 1, Bild 1 ab Level 7. Welt 4: Träne, nasser
+  Umhang (Shader), `w4_tropfen` alle 1-2 s. Welt 5: Träne, weicher Rand 1,5 px.
+- Die Träne erscheint ab der Bildfolge am Ende von Welt 3 und dann in jedem Menü
+  (Weltkarte, Skin-Auswahl, Levelauswahl). Im Skin-Vorschaubild sitzt sie nach
+  `data/inky_eye_preview.json`.
+- Bei „Bewegung reduzieren“: kein Spritzer, kein Tropfen, Träne steht auf Bild 1.
+
+### B3 Tod
+- Welt 1: Verblassen im Code, 0,35 s, leicht größer. Welt 3: neues `tod_knitter`
+  (8 Bilder, eingefärbt wie die anderen Tode). Jeder Tod unter 0,4 s, danach sofort der
+  neue Raum. Zug zurück bleibt. Kein Todeszähler und kein Vorwurf (gesucht, nichts da).
+
+### B5 Levelauswahl-Bilder
+- Heft (W1), Rolle (W2), Blatt (W4) je 00 bis 13; die Zahl ist die Zahl der geschafften
+  Level der Welt samt Bonus. Welt 3 bleibt bei den Kranichen, Welt 5 gehört Strang C.
+- **Platz (eigene Auslegung):** Das Bild steht fest am Schirm unter der Kopfzeile
+  (Breite 540 px, mittig), hinter Pfad und Knoten, nimmt keine Tipps an. Die Knoten
+  laufen darüber, kein Knoten wird bedeckt. Beim Wechsel blendet es kurz über, mit
+  „Bewegung reduzieren“ sofort.

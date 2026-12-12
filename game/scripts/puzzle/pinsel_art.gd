@@ -31,7 +31,7 @@ const TEXTURE_B := 25.1 / 27.1
 const THROW_PACE := 1.0 / 1.15
 ## Neuformen beim Neustart: `tod_tusche` rückwärts in rund 0,4 s.
 const REFORM_SPEED := 2.0
-const DEATH_HOLD := 0.15
+const DEATH_HOLD := 0.0   # Lauf T6: kein Halten, der Tod bleibt unter 0,4 s
 ## Das alte Echo: Oberkante der Kapuze im Bild (Zeile 41 von 144), Inky steht
 ## darauf wie auf einem trockenen Echo.
 const OLD_TOP := 41.0 / 144.0
@@ -82,11 +82,13 @@ static func death(room: RoomView, field_pos: Vector2, facing: int) -> float:
 	if ObjectArt.reduced():
 		fx.still(n - 1)
 		return 0.25
+	# Lauf T6, B3: jeder Tod unter 0,4 s (DeathArt): der Streifen läuft schneller.
+	var sp := DeathArt.strip_speed("tod_tusche", n)
 	fx.once(PackedInt32Array(range(n)), func() -> void:
 		var tw := fx.create_tween()
-		tw.tween_property(fx, "modulate:a", 0.0, 0.25)
-		tw.tween_callback(fx.queue_free))
-	return float(n) / ObjectArt.fps("tod_tusche")
+		tw.tween_property(fx, "modulate:a", 0.0, 0.1)
+		tw.tween_callback(fx.queue_free), sp)
+	return float(n) / ObjectArt.fps("tod_tusche") / sp
 
 ## Neustart: Inky formt sich neu, `tod_tusche` rückwärts (nicht bei „Bewegung
 ## reduzieren“). Er selbst ist so lange unsichtbar; jede Aktion, die vorher

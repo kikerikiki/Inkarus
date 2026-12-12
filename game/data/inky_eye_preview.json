@@ -1,0 +1,81 @@
+{
+ "_hinweis": "Lauf T6, B2: Auge im Vorschaubild der Skin-Auswahl (320 x 320, das erste Idle-Bild, gleich aufgestellt). x, y, Radius in Vorschaupixeln, s = Vorschaupixel je Bildpixel (96 px). Ermittelt durch Abgleich der Umrisse mit idle.png (Übereinstimmung 0,94 bis 0,98, Stempel 0,71).",
+ "gruen": [
+  175.1,
+  99.7,
+  11.2,
+  3.5
+ ],
+ "nachtblau": [
+  175.1,
+  99.7,
+  11.2,
+  3.5
+ ],
+ "petrol": [
+  175.1,
+  99.7,
+  11.2,
+  3.5
+ ],
+ "rot": [
+  175.1,
+  99.7,
+  11.2,
+  3.5
+ ],
+ "schwarz": [
+  175.1,
+  99.7,
+  11.2,
+  3.5
+ ],
+ "violett": [
+  175.1,
+  99.7,
+  11.2,
+  3.5
+ ],
+ "aquarell": [
+  147.6,
+  127.9,
+  10.9,
+  3.4
+ ],
+ "bleistift": [
+  147.2,
+  127.1,
+  10.6,
+  3.3
+ ],
+ "kuli": [
+  147.2,
+  127.1,
+  10.6,
+  3.3
+ ],
+ "leuchtstift": [
+  147.2,
+  126.4,
+  10.6,
+  3.3
+ ],
+ "pixel": [
+  149.2,
+  128.8,
+  12.8,
+  4.0
+ ],
+ "stempel": [
+  147.2,
+  127.1,
+  10.6,
+  3.3
+ ],
+ "tippex": [
+  147.2,
+  127.1,
+  10.6,
+  3.3
+ ]
+}

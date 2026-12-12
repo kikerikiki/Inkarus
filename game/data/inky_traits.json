@@ -1,0 +1,34 @@
+{
+ "w2_spritzer": {
+  "frames": 5,
+  "fps": 20,
+  "loop": false,
+  "anker": "Fusspunkt, unten Mitte"
+ },
+ "w3_klebestreifen": {
+  "frames": 2,
+  "fps": 1,
+  "loop": false,
+  "anker": "Mitte des Umhangs, etwa 55 % der Sprite-Hoehe"
+ },
+ "traene_inky": {
+  "frames": 4,
+  "fps": 5,
+  "loop": true,
+  "groesse": [
+   48,
+   64
+  ],
+  "anker": "unter dem Auge, Spitze nach oben; Lage je Blickrichtung wie in den Story-Bildern (Auge bei 61 % Breite, 38 % Hoehe des Sprites)"
+ },
+ "w4_tropfen": {
+  "frames": 4,
+  "fps": 10,
+  "loop": false,
+  "groesse": [
+   24,
+   48
+  ],
+  "anker": "Saum des Umhangs, zufaellig alle 1 bis 2 s"
+ }
+}

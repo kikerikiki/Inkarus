@@ -39,6 +39,10 @@ static func build(height: float, skin_id: String = "", large_dir: String = "") -
 	spr.offset = Vector2(0, -frame_h * 0.5)
 	dress(spr, str(skin["id"]))
 	spr.play("idle")
+	# Lauf T6, B2: die Träne (ab der Bildfolge am Ende von Welt 3) in jedem Menü.
+	# Der große Inky des Titelbilds (large_dir) bleibt, wie er ist.
+	if large_dir == "":
+		InkyTraits.attach_menu(spr)
 	return spr
 
 static func read_meta(dir: String) -> Dictionary:

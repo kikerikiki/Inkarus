@@ -347,6 +347,9 @@ func _build_player_sprite() -> AnimatedSprite2D:
 			play_anim("idle"))
 	InkySprite.dress(spr, str(Skins.current()["id"]))
 	spr.play("idle")
+	# Lauf T6, B2: Inkys Merkmale dieser Welt (Ebene über dem Skin).
+	InkyTraits.attach(spr, _world_number(),
+		LevelCatalog.number_of(manifest.id) if manifest != null and manifest.id.begins_with("w") else 0)
 	return spr
 
 ## Kosmetik-Umschalter — existiert die Animation nicht, bleibt die aktuelle.
@@ -961,18 +964,24 @@ func update_budget_ui() -> void:
 func _ink_alpha() -> float:
 	return Skins.fade(_ink_alpha_base())
 
+## Lauf T6, A3: Blässe. Inky wird heller, je mehr Tinte er geworfen hat: in
+## Welt 1 bis zur Deckkraft 0,4, in allen anderen Welten nur bis 0,85 (Lauf F
+## hatte 0,7 überall, mit 0,26 beim letzten Stück und 0,24 im letzten Raum des
+## Finales; beides entfällt, damit Welt 2 bis 5 lesbar bleiben).
+const PALLOR_W1 := 0.4
+const PALLOR_OTHER := 0.85
+
+static func pallor_floor(world: int) -> float:
+	return PALLOR_W1 if world <= 1 else PALLOR_OTHER
+
+func _world_number() -> int:
+	if theme_override_world > 0:
+		return theme_override_world
+	return LevelCatalog.world_of(manifest.id) if manifest != null and manifest.id.begins_with("w") else 0
+
 func _ink_alpha_base() -> float:
 	var frac := 0.0 if Ink.budget <= 0 else float(Ink.spent) / float(Ink.budget)
-	# Im letzten Raum des Finales gibt Inky mehr von sich her als irgendwo
-	# sonst: Er geht blasser hinaus als in jedem anderen Raum (Runde 5, D).
-	if is_final_room():
-		return maxf(lerpf(1.0, 0.24, frac), 0.2)
-	# Runde 6, R2: Ist nur noch Inky selbst übrig, ist er fast durchsichtig.
-	if frac >= 1.0:
-		return 0.26
-	# Lauf F, 2.6: Bis dahin nur bis 0,7. Bei 0,6 lag Inky (halb durchsichtiges
-	# Schwarz auf hellem Papier) im selben Grau wie das trockene Echo.
-	return lerpf(1.0, 0.7, frac)
+	return lerpf(1.0, pallor_floor(_world_number()), clampf(frac, 0.0, 1.0))
 
 ## Von der hergegebenen Tinte der Teil, der als Echo noch dasteht und sich
 ## zurückholen lässt (festgeklebte Echos nicht: PuzzleRules.can_suck).
