@@ -95,6 +95,7 @@ zeichnen ohne Animation und bleiben stumm.
 | `reject` (schon vorhanden) | Auch: Tipp oder Sauggeste auf ein **altes Echo** (Welt 5): Inky schüttelt den Kopf, kein Zug. Die Datei `reject.ogg` gilt dafür mit | `PuzzleLevelScene.old_echo_no` |
 | `brush_end` | Ende des Spiels: Der erste Strich auf dem leeren Blatt ist fertig gezogen (letztes Bild von `erster_strich`). **Noch ohne Datei, stumm** | `EndScroll.FirstStroke` |
 | `credits` | Ende des Spiels: Der Abspann beginnt, das fertige Bild fährt von unten nach oben. Die Musik läuft weiter, kein Bruch. **Noch ohne Datei, stumm** | `EndScroll.start` |
+| `kick` | Stumme Szene Welt 2, Level 1, Raum 1: Inky tritt einen Kiesel weg (Lauf T6, B7). **Noch ohne Datei, stumm** | `SilentScene._pebble` |
 
 Dazu: `step` und `step_up` mit zufälliger Tonhöhe ±6 % je Schritt.
 

@@ -126,10 +126,12 @@ func _run() -> void:
 	check(catalog.is_unlocked("w05_13") and gs.has_secret(5),
 		"Das Bonuslevel des Tuschebilds: Zugang verdient und offen (w05_13)")
 	check(gs.map_pos == {"world": 5, "level": "w05_04"}, "Inky steht auf der Karte in Welt 5 auf w05_04: %s" % str(gs.map_pos))
-	check(story.scrap_found("w05_01") and story.scrap_found("w05_02") and not story.scrap_found("w05_03")
-		and story.scrap_found("w05_12") and story.has_scrap("w05_02"),
+	# Lauf T6, B6: Fetzen nur noch in Level 1, 3, 5, 7, 9, 12; gefunden heißt
+	# weiter: Tropfen-Stern des Levels. 18 aus Welt 1 bis 3, dazu w05_01 und w05_12.
+	check(story.scrap_found("w05_01") and not story.scrap_found("w05_03")
+		and story.scrap_found("w05_12") and story.has_scrap("w05_03") and not story.has_scrap("w05_02"),
 		"Gefundene Fetzen des Tuschebilds bleiben gefunden")
-	check(story.found_count() == 39 + 3, "Fetzen-Zähler wie vorher: %d (%d)" % [39 + 3, story.found_count()])
+	check(story.found_count() == 18 + 2, "Fetzen-Zähler: %d (%d)" % [18 + 2, story.found_count()])
 	check(story.seen("finale") and story.seen("welt3") and story.seen("intro") and not story.seen("welt4"),
 		"Gesehene Bildfolgen bleiben (finale, welt3, intro)")
 	check(gs.note_seen("nass") and gs.note_seen("pinsel") and gs.note_seen("koi") and gs.note_seen("laufen"),

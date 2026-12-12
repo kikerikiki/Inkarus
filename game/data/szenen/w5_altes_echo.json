@@ -1,0 +1,40 @@
+{
+ "id": "w5_altes_echo",
+ "welt": 5,
+ "wo": "Level 2, Raum 2",
+ "szene": "Inky tippt das alte Echo an und schüttelt den Kopf.",
+ "raum": "w05_02_02",
+ "ausloeser": "betreten",
+ "schritte": [
+  {
+   "art": "pause",
+   "dauer": 0.3
+  },
+  {
+   "art": "schaut",
+   "wohin": "ziel",
+   "ziel": "altes_echo",
+   "dauer": 0.3
+  },
+  {
+   "art": "bewegt",
+   "wie": "antippen",
+   "ziel": "altes_echo",
+   "dauer": 0.4
+  },
+  {
+   "art": "pause",
+   "dauer": 0.2
+  },
+  {
+   "art": "bewegt",
+   "wie": "kopfschuetteln",
+   "ziel": "altes_echo",
+   "dauer": 0.45
+  },
+  {
+   "art": "pause",
+   "dauer": 0.5
+  }
+ ]
+}

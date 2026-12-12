@@ -1,28 +1,24 @@
 extends SceneTree
 
-## Geschichte (Runde 5): Fetzen und Bildfolgen.
-##   - jedes Level, das es gibt, hat genau einen Tropfen; in den fertigen
-##     Welten (FULL_WORLDS) gehört zu jedem ein Fetzen mit Text
-##   - die Texte einer fertigen Welt sind eine Umordnung von 1..13, Texte
-##     9..13 an ihrem Platz, in Welt 3 und 5 (PLAN 5.2/5.3) schon 7..13
-##     (Ausnahme MOVED: Welt 3 Text 6 und 8)
-##   - eine Welt im Bau (seit T1.0: Welt 4 „Regen“) darf Lücken haben und noch
-##     keine Fetzen-Texte; hat sie welche, gelten dieselben Regeln je Level
+## Geschichte (Runde 5, seit Lauf T6 B6 nur die Plätze): Fetzen und Bildfolgen.
+##   - jedes Level, das es gibt, hat genau einen Tropfen
+##   - jede Welt hat 6 Fetzen, am Ende der Level 1, 3, 5, 7, 9 und 12, in
+##     dieser Reihenfolge (Kennung welt.nummer), zusammen 30; jeder hat Text,
+##     bis Kiki schreibt den Platzhalter „[Fetzen 2.3]“
+##   - die alten Texte stehen unverändert in story.json (`scraps`, `sequences`)
 ##   - ein gefundener Fetzen steht im Reiter „Geschichte“ an seiner Stelle,
 ##     ein fehlender ist eine Lücke
-##   - die fünf Bildfolgen starten zum richtigen Zeitpunkt, sind
-##     überspringbar und danach im Reiter wieder abspielbar
+##   - die sechs Bildfolgen haben die Bildzahl aus story.json (`bildfolgen`),
+##     zeigen ohne Bild ein leeres Blatt mit Nummer, starten zum richtigen
+##     Zeitpunkt, sind überspringbar und danach im Reiter wieder abspielbar
 ##   godot --headless --path game --script res://../tools/dev/story_test.gd
 
-## Welten, die fertig sein MÜSSEN: 13 Level, 13 Fetzen. Für sie wird nichts
-## abgeschwächt. Seit Lauf B, Teil 3 vier Welten: 52 Fetzen. Seit T1.0 ist
-## das Tuschebild Welt 5; Welt 4 (Regen) ist im Bau und hat keine Texte.
-const FULL_WORLDS := [1, 2, 3, 5]
-## Ab welchem Text die Texte einer Welt an ihrem Platz liegen (Standard 9).
-const FIXED_FROM := {3: 7, 5: 7}
-## Begründete Ausnahmen davon (DECISIONS.md, Lauf B, Teil 3): Level -> Text.
-## Die Schere kommt in Welt 3 erst in Level 8, Text 6 nennt sie.
-const MOVED := {"w03_06": 8, "w03_08": 6}
+## Stand der Regie (Auftrag T6, B6): Bilder je Folge.
+const FRAMES := {"intro": 4, "welt1": 3, "welt2": 2, "welt3": 2, "welt4": 4, "finale": 5}
+## Level mit Fetzen.
+const SCRAP_LEVELS := [1, 3, 5, 7, 9, 12]
+## Fertige Welten (alle fünf haben ihre Plätze).
+const FULL_WORLDS := [1, 2, 3, 4, 5]
 
 var failures := 0
 var gs: Node
@@ -81,22 +77,13 @@ func _run() -> void:
 	var total := 0          # Level mit Fetzen
 	var levels := 0         # alle Level
 	var scraps_of := {}     # Welt -> Zahl der Fetzen
+	check(story.scrap_levels() == SCRAP_LEVELS, "Fetzen liegen am Ende der Level %s" % [SCRAP_LEVELS])
 	for w in range(1, catalog.WORLD_COUNT + 1):
-		var numbers := {}
 		var ids_w: PackedStringArray = catalog.ids_for_world(w)
 		var with_text := 0
-		for id: String in ids_w:
-			if story.has_scrap(id):
-				with_text += 1
-		scraps_of[w] = with_text
-		if not FULL_WORLDS.has(w):
-			# Welt im Bau: entweder noch gar keine Fetzen oder für jedes Level einer
-			check(with_text == 0 or with_text == ids_w.size(),
-				"Welt %d (im Bau, %d Level): kein Fetzen oder einer je Level (%d)" % [w, ids_w.size(), with_text])
+		var bad := 0
 		for id: String in ids_w:
 			levels += 1
-			if with_text > 0:
-				total += 1
 			var m = manifest_cls.load_from_file(catalog.path_for(id))
 			var drops := 0
 			for rid: String in m.room_ids:
@@ -105,23 +92,31 @@ func _run() -> void:
 					drops += 1
 			if drops != 1:
 				check(false, "%s hat %d Tropfen statt genau einem" % [id, drops])
-			if with_text == 0:
-				continue
-			if story.scrap_text(id) == "":
-				check(false, "%s hat keinen Fetzentext" % id)
-			numbers[story.scrap_number(id)] = id
 			var n: int = catalog.number_of(id)
-			if MOVED.has(id):
-				if story.scrap_number(id) != int(MOVED[id]):
-					check(false, "%s: Text %d erwartet (Ausnahme), liegt %d" % [id, MOVED[id], story.scrap_number(id)])
-			elif n >= int(FIXED_FROM.get(w, 9)) and story.scrap_number(id) != n:
-				check(false, "%s: Text %d liegt nicht an seinem Platz" % [id, n])
-		if FULL_WORLDS.has(w):
-			check(ids_w.size() == 13 and numbers.size() == 13, "Welt %d: 13 verschiedene Texte für 13 Level" % w)
-		elif with_text > 0:
-			check(numbers.size() == ids_w.size(), "Welt %d: %d verschiedene Texte für %d Level" % [w, numbers.size(), ids_w.size()])
-	check(total >= 13 * FULL_WORLDS.size() and story.total_count() == total,
-		"%d Level, %d davon mit Fetzen; der Zähler nennt %d" % [levels, total, story.total_count()])
+			var k: int = SCRAP_LEVELS.find(n) + 1
+			if story.has_scrap(id):
+				with_text += 1
+				total += 1
+				var text: String = story.scrap_text(id)
+				if k == 0 or story.scrap_number(id) != k or story.scrap_id(id) != "%d.%d" % [w, k]:
+					bad += 1
+				elif story.is_placeholder(text) and text != "[Fetzen %d.%d]" % [w, k]:
+					bad += 1
+			elif k > 0:
+				bad += 1
+		scraps_of[w] = with_text
+		check(with_text == 6 and bad == 0, "Welt %d: 6 Fetzen an Level 1, 3, 5, 7, 9, 12, Kennung %d.1 bis %d.6 (%d, %d falsch)"
+			% [w, w, w, with_text, bad])
+	check(total == 30 and story.total_count() == 30, "%d Level, 30 Fetzen; der Zähler nennt %d" % [levels, story.total_count()])
+	check(story.scrap_text("w02_05") == "[Fetzen 2.3]", "Platzhalter erkennbar: Welt 2, Level 5 zeigt „[Fetzen 2.3]“")
+	# Die alte Geschichte steht unverändert in der Datei.
+	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/story.json"))
+	check((raw["scraps"]["1"] as Array).size() == 13 and (raw["sequences"]["intro"]["frames"] as Array).size() == 4,
+		"Die alten Fetzen und Folgen stehen noch in story.json")
+	for name: String in FRAMES:
+		check(story.frame_count(name) == int(FRAMES[name])
+			and int(raw["bildfolgen"][name]["bilder"]) == int(FRAMES[name]),
+			"%s: %d Bilder, die Zahl steht in story.json" % [name, FRAMES[name]])
 
 	print("== Reiter Geschichte ==")
 	change_scene_to_file("res://scenes/ui/world_map.tscn")
@@ -185,6 +180,8 @@ func _run() -> void:
 	check(seq.get_script().resource_path.ends_with("story_sequence.gd") and seq.sequence == "intro",
 		"intro startet vor dem ersten Level")
 	check(story.frames("intro").size() == 4, "intro hat 4 Bilder")
+	check(seq.is_placeholder() and seq._picture.get_child(0).number == 1 and seq._caption.text == "",
+		"Ohne Bild: ein leeres Blatt mit der Nummer, kein Text")
 	await tap(seq.find_child("Skip", true, false))
 	await wait(1.0)
 	check(current_scene.get_script().resource_path.ends_with("world_map.gd") and story.seen("intro"),
@@ -196,7 +193,7 @@ func _run() -> void:
 	check(current_scene.get_script().resource_path.ends_with("world_map.gd"), "intro kommt kein zweites Mal von selbst")
 	# Nach dem Abschlusslevel von Welt N kommt `weltN`, nach dem der LETZTEN
 	# Welt `finale`. Eine Welt im Bau ohne Abschlusslevel spielt nichts.
-	var expected := {1: "welt1", 2: "welt2", 3: "welt3", catalog.WORLD_COUNT: "finale"}
+	var expected := {1: "welt1", 2: "welt2", 3: "welt3", 4: "welt4", catalog.WORLD_COUNT: "finale"}
 	var played: Array = ["intro"]
 	check(story.sequence_after("w01_12") == "welt1" and story.sequence_after("w02_12") == "welt2"
 		and story.sequence_after("w03_12") == "welt3"
@@ -230,7 +227,7 @@ func _run() -> void:
 			"Nach dem Abschlusslevel von Welt %d startet %s" % [w, expected[w]])
 		if done == null:
 			continue
-		check(story.frames(expected[w]).size() == (4 if expected[w] == "finale" else 3), "%s hat die verlangte Bildzahl" % expected[w])
+		check(story.frames(expected[w]).size() == int(FRAMES[expected[w]]), "%s hat die verlangte Bildzahl" % expected[w])
 		# einmal weitertippen, dann überspringen
 		done.advance()
 		await wait(0.7)
@@ -255,7 +252,8 @@ func _run() -> void:
 		if p3.find_child("Seq_" + name, true, false) != null:
 			replay += 1
 			check(played.has(name), "%s steht nur im Reiter, wenn sie zu sehen war" % name)
-	check(played.has("welt1") and played.has("welt2") and played.has("welt3") and replay == played.size(),
+	check(played.has("welt1") and played.has("welt2") and played.has("welt3") and played.has("welt4")
+		and replay == played.size(),
 		"Alle %d gesehenen Folgen sind im Reiter wieder abspielbar" % played.size())
 	var again: Button = p3.find_child("Seq_welt2", true, false)
 	if again != null:

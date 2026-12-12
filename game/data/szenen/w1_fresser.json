@@ -1,0 +1,34 @@
+{
+ "id": "w1_fresser",
+ "welt": 1,
+ "wo": "erstes Level mit dem Tintenfresser",
+ "szene": "Der Tintenfresser frisst ein Echo. Inky weicht zurück.",
+ "raum": "w01_*",
+ "zeichen": "k",
+ "ausloeser": "betreten",
+ "schritte": [
+  {
+   "art": "schaut",
+   "wohin": "ziel",
+   "ziel": "fresser",
+   "dauer": 0.4
+  },
+  {
+   "art": "objekt",
+   "was": "fresser",
+   "animation": "frisst",
+   "dauer": 1.0
+  },
+  {
+   "art": "bewegt",
+   "wie": "schritt",
+   "vor": -0.3,
+   "dauer": 0.35
+  },
+  {
+   "art": "pause",
+   "dauer": 0.6
+  }
+ ],
+ "hinweis": "Heute hat kein Raum von Welt 1 einen Tintenfresser: Die Szene wartet auf den ersten Raum mit `k` und läuft dann von selbst."
+}

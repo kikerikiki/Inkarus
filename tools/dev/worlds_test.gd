@@ -127,10 +127,11 @@ func _run() -> void:
 		real_stars += int(info.stars_of(w).y)
 		print("       Welt %d: %d Level" % [w, catalog.ids_for_world(w).size()])
 	check(real_stars == real_levels * 3, "Mögliche Sterne zählen, was es gibt: %d Level, %d Sterne" % [real_levels, real_stars])
-	check(story.total_count() <= real_levels and story.total_count() == 52,
-		"Fetzen zählen nur Level mit Text (Welt 4 hat keine): %d" % story.total_count())
-	check(story.levels_in_text_order(4).is_empty() and story.levels_in_text_order(5).size() == 13,
-		"Welt 4 hat keine Seite im Reiter Geschichte, Welt 5 hat 13 Fetzen")
+	# Lauf T6, B6: sechs Fetzen je Welt (Level 1, 3, 5, 7, 9, 12), zusammen 30.
+	check(story.total_count() <= real_levels and story.total_count() == 30,
+		"Fetzen: sechs je Welt, zusammen %d" % story.total_count())
+	check(story.levels_in_text_order(4).size() == 6 and story.levels_in_text_order(5).size() == 6,
+		"Welt 4 und Welt 5 haben je 6 Fetzen im Reiter Geschichte")
 
 	print("== Freischaltung: Welt 4 im Bau ==")
 	set_catalog([4])
@@ -206,8 +207,8 @@ func _run() -> void:
 			gs.progress[id] = {"done": true}
 	check(not catalog.world_unlocked(5), "Alle Level von Welt 4 außer dem Abschlusslevel: Welt 5 bleibt zu")
 	gs.progress[boss4] = {"done": true}
-	check(catalog.world_unlocked(5) and catalog.is_unlocked(w5[0]) and story.sequence_after(boss4) == "",
-		"Nach dem Abschlusslevel von Welt 4 öffnet Welt 5; eine Bildfolge welt4 gibt es noch nicht")
+	check(catalog.world_unlocked(5) and catalog.is_unlocked(w5[0]) and story.sequence_after(boss4) == "welt4",
+		"Nach dem Abschlusslevel von Welt 4 öffnet Welt 5 und die Bildfolge welt4 spielt (T6)")
 	check(not catalog.is_finale(boss4), "Das Abschlusslevel von Welt 4 ist nicht das Finale")
 	# Welt 4 ganz ohne Level hält Welt 5 nicht auf und ist selbst zu
 	set_catalog([])

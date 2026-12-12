@@ -7,9 +7,11 @@ extends Control
 ## (`StorySequence.play`) oder als eigene Szene (`story_sequence.tscn` mit
 ## `pending` und `next_scene`).
 ##
-## Die Bilder liefert Kiki (`textures/story/<folge>/NN.png`). Fehlt eine
-## Datei, zeigt die Folge einen Platzhalter im Papier-und-Tusche-Stil mit der
-## Bildbeschreibung als kleiner Notiz. Hier wird kein Bild erfunden.
+## Seit Lauf T6 (B6): Folgen ohne Text, je ein Bild (900×1560) pro
+## Bildschirm, die Zahl der Bilder steht in story.json (`bildfolgen`). Die
+## Bilder kommen später (`textures/geschichte/<folge>/NN.png`). Fehlt eine
+## Datei, steht dort ein leeres Blatt mit der Nummer, im Seitenverhältnis des
+## Bildes. Hier wird kein Bild erfunden.
 
 signal finished
 
@@ -48,7 +50,7 @@ func _ready() -> void:
 	_picture.name = "Picture"
 	_picture.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_picture.offset_top = 120
-	_picture.offset_bottom = -370
+	_picture.offset_bottom = -190   # ohne Text (T6): das Bild reicht bis über „Überspringen“
 	_picture.offset_left = 40
 	_picture.offset_right = -40
 	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -141,8 +143,7 @@ func _show(frame: Dictionary) -> void:
 		_picture.add_child(rect)
 	else:
 		var ph := Placeholder.new()
-		ph.describe = str(frame.get("describe", ""))
-		ph.number = index + 1
+		ph.number = int(frame.get("number", index + 1))
 		ph.set_anchors_preset(Control.PRESET_FULL_RECT)
 		ph.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_picture.add_child(ph)
@@ -162,25 +163,27 @@ func _finish() -> void:
 		finished.emit()
 		queue_free())
 
-## Platzhalter für ein Bild, das noch fehlt: ein leeres Blatt mit Rahmen und
-## der Bildbeschreibung als Bleistiftnotiz. Kein Motiv.
+## Platzhalter für ein Bild, das noch fehlt (Lauf T6, B6): ein leeres Blatt
+## im Seitenverhältnis 900×1560, mittig, mit der Nummer des Bildes. Kein
+## Motiv, keine Beschreibung.
 class Placeholder:
 	extends Control
-	var describe := ""
 	var number := 0
+	func sheet_rect() -> Rect2:
+		var ratio := Story.IMAGE_SIZE.x / Story.IMAGE_SIZE.y
+		var h := size.y
+		var w := h * ratio
+		if w > size.x:
+			w = size.x
+			h = w / ratio
+		return Rect2((size - Vector2(w, h)) * 0.5, Vector2(w, h))
 	func _draw() -> void:
-		var r := Rect2(Vector2.ZERO, size)
-		draw_rect(r, UiKit.COLOR_PAPER)
-		var y := 60.0
-		while y < size.y - 20.0:
-			draw_line(Vector2(18, y), Vector2(size.x - 18, y), Color(0.55, 0.65, 0.8, 0.28), 1.5)
-			y += 44.0
-		draw_rect(r.grow(-8), UiKit.COLOR_INK, false, 3.0)
-		draw_dashed_line(Vector2(30, 30), Vector2(size.x - 30, size.y - 30), Color(UiKit.COLOR_INK, 0.18), 2.0, 14.0)
-		draw_dashed_line(Vector2(size.x - 30, 30), Vector2(30, size.y - 30), Color(UiKit.COLOR_INK, 0.18), 2.0, 14.0)
+		var r := sheet_rect()
+		draw_rect(r, Color(0.99, 0.985, 0.965))
+		draw_rect(r, Color(UiKit.COLOR_INK, 0.35), false, 2.0)
 		var font := ThemeDB.fallback_font
-		var head := "Bild %d fehlt noch" % number
-		draw_string(font, Vector2(34, size.y * 0.42), head, HORIZONTAL_ALIGNMENT_LEFT, -1, 30,
-			Color(UiKit.COLOR_INK, 0.75))
-		draw_multiline_string(font, Vector2(34, size.y * 0.42 + 44), describe,
-			HORIZONTAL_ALIGNMENT_LEFT, size.x - 68, 24, 6, Color(UiKit.COLOR_INK, 0.6))
+		var fs := int(clampf(r.size.x * 0.16, 28.0, 96.0))
+		var text := str(number)
+		var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		draw_string(font, Vector2(r.get_center().x - tw * 0.5, r.get_center().y + fs * 0.35), text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(UiKit.COLOR_INK, 0.45))

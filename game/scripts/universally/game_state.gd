@@ -69,6 +69,10 @@ var owned_skins: Dictionary = {}
 ## überschreibt dessen Striche (auch mit weniger); der Tropfen bleibt, einmal
 ## eingesammelt, wie sein Stern.
 var picture: Dictionary = {}
+## Lauf T6, B7: stumme Szenen, die dieser Spielstand schon gesehen hat
+## ("w1_anfang" -> true). Neuer Schlüssel ohne Versionssprung: Ein Stand ohne
+## ihn hat noch keine gesehen.
+var scenes: Dictionary = {}
 
 func _ready() -> void:
 	_load()
@@ -213,6 +217,17 @@ func picture_rooms() -> PackedStringArray:
 	out.sort()
 	return out
 
+# ---------------------------------------------------------------- Stumme Szenen
+
+func scene_seen(id: String) -> bool:
+	return scenes.has(id)
+
+func mark_scene(id: String) -> void:
+	if scenes.has(id):
+		return
+	scenes[id] = true
+	_save()
+
 ## Skin aus einem älteren Spielstand mitgebracht (frei ohne Sternprüfung)?
 func owns_skin(id: String) -> bool:
 	return owned_skins.has(id)
@@ -255,6 +270,7 @@ func wipe() -> void:
 	map_pos = {}
 	owned_skins = {}
 	picture = {}
+	scenes = {}
 	_save()
 	changed.emit()
 
@@ -267,6 +283,7 @@ func _save() -> void:
 		"version": SAVE_VERSION, "levels": progress, "secrets": secrets,
 		"settings": settings, "notes": notes, "map": map_pos,
 		"owned_skins": owned_skins, "picture": picture,
+		"scenes": scenes,
 	}))
 
 func _load() -> void:
@@ -276,6 +293,7 @@ func _load() -> void:
 	map_pos = {}
 	owned_skins = {}
 	picture = {}
+	scenes = {}
 	settings = DEFAULT_SETTINGS.duplicate()
 	if not FileAccess.file_exists(save_path):
 		return
@@ -327,6 +345,10 @@ func _load() -> void:
 		for key: Variant in (pic as Dictionary).keys():
 			if typeof((pic as Dictionary)[key]) == TYPE_DICTIONARY:
 				picture[str(key)] = (pic as Dictionary)[key]
+	var seen_scenes: Variant = root.get("scenes")
+	if typeof(seen_scenes) == TYPE_DICTIONARY:
+		for key: Variant in (seen_scenes as Dictionary).keys():
+			scenes[str(key)] = true
 	var owned: Variant = root.get("owned_skins")
 	if typeof(owned) == TYPE_DICTIONARY:
 		for key: Variant in (owned as Dictionary).keys():

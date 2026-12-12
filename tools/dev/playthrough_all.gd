@@ -178,8 +178,10 @@ func run_level(id: String, variant: String) -> void:
 			check(scene.room_index == i + 1, "%s: kein Übergang nach Raum %d" % [room_id, i + 2])
 			check(gs.get_run(id)["room"] == i + 1, "%s: Checkpoint fehlt" % room_id)
 	# Der letzte Raum von Welt 5 endet mit dem Ende des Spiels (EndScroll, Lauf T5)
-	# statt mit dem Siegesschirm.
-	var ended: bool = scene.win_overlay != null or (scene.is_final_room() and scene.end_scroll != null)
+	# statt mit dem Siegesschirm; beim ersten Mal kommt davor die Bildfolge
+	# `finale` (Lauf T6, B6).
+	var ended: bool = scene.win_overlay != null or (scene.is_final_room()
+		and (scene.end_scroll != null or scene.hud.get_node_or_null("Finale") != null))
 	check(scene.level_done and ended, "%s (%s): Level-Ende fehlt" % [id, variant])
 	check(scene.run_thrifty == expect_thrifty, "%s (%s): Stern Sparsam ist %s, erwartet %s"
 		% [id, variant, scene.run_thrifty, expect_thrifty])

@@ -1,0 +1,28 @@
+{
+ "id": "w4_wolke",
+ "welt": 4,
+ "wo": "Level 9, Raum 1",
+ "szene": "Die Wolke erscheint und rückt über ihn.",
+ "raum": "w04_09_01",
+ "ausloeser": "betreten",
+ "schritte": [
+  {
+   "art": "objekt",
+   "was": "wolke",
+   "animation": "erscheinen",
+   "dauer": 1.2,
+   "zugleich": true
+  },
+  {
+   "art": "schaut",
+   "wohin": "ziel",
+   "ziel": "wolke",
+   "dauer": 1.2
+  },
+  {
+   "art": "pause",
+   "dauer": 0.8
+  }
+ ],
+ "hinweis": "Die Wolke zieht von links oben herein bis an ihren Platz, zwei Spalten neben Inky; über ihn rückt sie erst, wenn er geht (Regel)."
+}

@@ -1,0 +1,21 @@
+{
+ "id": "w2_risswand",
+ "welt": 2,
+ "wo": "Level 2, erste rissige Wand",
+ "szene": "Der Brocken zerschlägt die Wand. Inky schaut auf die Trümmer.",
+ "raum": "w02_02_02",
+ "ausloeser": "ereignis:crack",
+ "schritte": [
+  {
+   "art": "schaut",
+   "wohin": "ziel",
+   "ziel": "ereignis",
+   "dauer": 0.4
+  },
+  {
+   "art": "pause",
+   "dauer": 1.2
+  }
+ ],
+ "hinweis": "Erste rissige Wand der Welt: Level 2, Raum 2. Den Bruch spielt die Aktion selbst; die Szene folgt darauf."
+}

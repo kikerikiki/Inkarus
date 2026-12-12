@@ -1,0 +1,27 @@
+{
+ "id": "w5_koi",
+ "welt": 5,
+ "wo": "Level 6, Raum 1",
+ "szene": "Der Koi kommt ans Ufer und wartet.",
+ "raum": "w05_06_01",
+ "ausloeser": "betreten",
+ "schritte": [
+  {
+   "art": "schaut",
+   "wohin": "ziel",
+   "ziel": "koi",
+   "dauer": 0.3,
+   "zugleich": true
+  },
+  {
+   "art": "objekt",
+   "was": "koi",
+   "animation": "ans_ufer",
+   "dauer": 1.8
+  },
+  {
+   "art": "pause",
+   "dauer": 0.4
+  }
+ ]
+}

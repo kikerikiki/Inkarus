@@ -11,6 +11,8 @@ extends Node
 ##   Bildfolgen, Abspann          -> hold_quiet(node)       (-6 dB, solange der
 ##                                   Node lebt)
 ##   level_clear, world_done      -> duck(Länge)            (SoundBank)
+##   Stille (Lauf T6, B8)         -> silence(true/false)     (SilenceSpots:
+##                                   0,5 s aus, nach dem Ereignis 0,5 s ein)
 ## Weltwechsel: 0,8 s überblenden. Dieselbe Welt: läuft durch, kein Neustart.
 ## Eine Welt ohne eigene Datei (T1.0: Welt 4 „Regen“, bis die Regie Musik
 ## liefert) ist still: In ihren Räumen und ihrer Levelkarte blendet die Musik
@@ -29,6 +31,8 @@ const DUCK_DB := -6.0
 const MIX_DB := -5.5
 const LEVEL_FADE := 0.4
 const SILENT_DB := -60.0
+## Lauf T6, B8: So schnell blendet die Stille die Musik aus und wieder ein.
+const SILENCE_FADE := 0.5
 
 var _players: Array[AudioStreamPlayer] = []
 var _active := -1                 # Index des Spielers, der die Welt trägt
@@ -40,6 +44,9 @@ var _quiet_holders: Array[Node] = []
 var _duck_db := 0.0
 var _duck_tween: Tween
 var _paused := false
+## Lauf T6, B8: Stille. Solange sie gilt, steht die Musik auf SILENT_DB; sie
+## läuft weiter und kommt an derselben Stelle zurück.
+var _silenced := false
 
 ## Welt, die gerade läuft (0 = keine), und die zuletzt im Spiel gespielte.
 var world := 0
@@ -123,7 +130,23 @@ func is_quiet() -> bool:
 	return _menu_quiet or not _quiet_holders.is_empty()
 
 func _level_db() -> float:
+	if _silenced:
+		return SILENT_DB
 	return QUIET_DB if is_quiet() else 0.0
+
+## Lauf T6, B8: die Stille. `on`: Die Musik blendet in 0,5 s aus und läuft
+## lautlos weiter; `false` (nach dem Ereignis, beim Verlassen der Szene): in
+## 0,5 s wieder ein, an der Stelle, an der sie gerade ist. Wer ruft:
+## SilenceSpots (fünf Stellen, je Welt eine).
+func silence(on: bool) -> void:
+	if on == _silenced:
+		return
+	_silenced = on
+	if _active >= 0:
+		_fade(_active, _level_db(), SILENCE_FADE)
+
+func is_silenced() -> bool:
+	return _silenced
 
 func _switch(w: int) -> void:
 	if not _streams.has(w):

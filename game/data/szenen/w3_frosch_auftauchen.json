@@ -1,0 +1,47 @@
+{
+ "id": "w3_frosch_auftauchen",
+ "welt": 3,
+ "wo": "Level 5, Raum 1",
+ "szene": "Der Frosch taucht auf, blinzelt, wirft Inky ein Stück nach vorn.",
+ "raum": "w03_05_01",
+ "ausloeser": "betreten",
+ "schritte": [
+  {
+   "art": "schaut",
+   "wohin": "ziel",
+   "ziel": "frosch",
+   "dauer": 0.25,
+   "zugleich": true
+  },
+  {
+   "art": "objekt",
+   "was": "frosch",
+   "animation": "auftauchen",
+   "dauer": 0.7
+  },
+  {
+   "art": "objekt",
+   "was": "frosch",
+   "animation": "blinzeln",
+   "dauer": 0.6
+  },
+  {
+   "art": "objekt",
+   "was": "frosch",
+   "animation": "wirft",
+   "dauer": 0.3,
+   "zugleich": true
+  },
+  {
+   "art": "bewegt",
+   "wie": "hops",
+   "vor": 0.35,
+   "dauer": 0.45
+  },
+  {
+   "art": "pause",
+   "dauer": 0.4
+  }
+ ],
+ "hinweis": "Inky fliegt nur im Bild ein Stück nach vorn und gleitet am Ende an seinen Platz zurück: Der Zustand des Rätsels bleibt."
+}
