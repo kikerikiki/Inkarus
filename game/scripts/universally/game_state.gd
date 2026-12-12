@@ -3,8 +3,10 @@ extends Node
 ## Autoload "GameState": Fortschritt pro Level, Einstellungen, Funde.
 ## Keine Zeiten, nirgends.
 ##
-## Savefile Version 5 (Lauf T5: das Bild aus den Strichen von Welt 5). Ältere
-## Stände werden beim Laden umgestellt, einer nach dem anderen:
+## Savefile Version 6 (Lauf T6: das Bild von Welt 5 aus Weg, Echos und Strichen).
+## Ältere Stände werden beim Laden umgestellt, einer nach dem anderen:
+##   Version 5 (Striche von Welt 5): Die Striche werden bleibende Striche des neuen
+##     Bildes, Weg und Echos bleiben leer (siehe migrate_v5).
 ##   Version 4 (fünf Welten): bekommt ein leeres Bild (`picture`), sonst bleibt
 ##     alles (siehe migrate_v4).
 ##   Version 2 (Runde 4 bis 6, drei Welten): Die alte Welt 3 (Schreibtisch)
@@ -19,7 +21,7 @@ extends Node
 ##   run_thrifty / run_drop — Zwischenstand dieses Durchgangs (für Wiedereinstieg)
 
 const SAVE_PATH := "user://progress.save"
-const SAVE_VERSION := 5
+const SAVE_VERSION := 6
 ## Version 3 -> 4: Diese Welt (Tuschebild) rückt um eins nach hinten.
 const V3_MOVED_WORLD := 4
 ## Die Skin-Schwellen der Version 3 (156 Sterne). Seit Version 4 liegen sie im
@@ -153,39 +155,55 @@ func has_secret(world: int) -> bool:
 
 # ---------------------------------------------------------------- Bild
 
-## Merkt sich die Striche, die beim Schaffen des Raums `room_id` liegen
-## (`PuzzleRules.strokes`: start, dir, len, kind), und ob der Tropfen des Raums
-## schon einmal eingesammelt wurde. Überschreibt die Striche dieses Raums.
-func save_picture(room_id: String, strokes: Array, drop: bool) -> void:
-	var list: Array = []
-	for s: Dictionary in strokes:
-		var st: Vector2i = s["start"]
-		var dr: Vector2i = s["dir"]
-		list.append({"start": [st.x, st.y], "dir": [dr.x, dr.y], "len": int(s["len"]),
-			"kind": str(s["kind"])})
-	var was := bool((picture.get(room_id, {}) as Dictionary).get("drop", false))
-	picture[room_id] = {"strokes": list, "drop": drop or was}
+## Lauf T6, C1: Merkt sich, was der Spieler beim Schaffen des Raums `room_id`
+## hergegeben hat (`PictureTrace.result`): "weg", "echos", "striche", "tropfen".
+## Überschreibt den Eintrag dieses Raums. Der Tropfen bleibt, wenn er einmal
+## eingesammelt wurde.
+func save_picture(room_id: String, rec: Dictionary) -> void:
+	var out := rec.duplicate(true)
+	if out.get("tropfen") == null:
+		var was: Variant = (picture.get(room_id, {}) as Dictionary).get("tropfen")
+		if typeof(was) == TYPE_ARRAY:
+			out["tropfen"] = was
+	picture[room_id] = out
 	_save()
 	changed.emit()
 
-## Gespeichertes Bild eines Raums, {} wenn er noch nie geschafft wurde.
-## Ganzzahlen und Vektoren sind schon zurückgewandelt:
-## {"strokes": [{"start": Vector2i, "dir": Vector2i, "len": int, "kind": String}], "drop": bool}.
+static func _cell_of(v: Variant) -> Vector2i:
+	if typeof(v) == TYPE_ARRAY and (v as Array).size() >= 2:
+		return Vector2i(int(v[0]), int(v[1]))
+	return Vector2i(-1, -1)
+
+## Gespeichertes Bild eines Raums, {} wenn er noch nie geschafft wurde. Zellen
+## sind schon Vector2i: {"weg": [Vector2i], "echos": [{"zelle", "bleibt"}],
+## "striche": [{"punkt": Vector2i, "zellen": [Vector2i], "bleibt": bool}],
+## "tropfen": Vector2i oder null}.
 func picture_of(room_id: String) -> Dictionary:
 	var e: Variant = picture.get(room_id)
 	if typeof(e) != TYPE_DICTIONARY:
 		return {}
-	var strokes: Array = []
-	for s: Variant in (e as Dictionary).get("strokes", []):
-		if typeof(s) != TYPE_DICTIONARY:
+	var d: Dictionary = e
+	var weg: Array = []
+	for c: Variant in d.get("weg", []):
+		weg.append(_cell_of(c))
+	var echos: Array = []
+	for x: Variant in d.get("echos", []):
+		if typeof(x) == TYPE_DICTIONARY:
+			echos.append({"zelle": _cell_of((x as Dictionary).get("zelle")),
+				"bleibt": bool((x as Dictionary).get("bleibt", false))})
+	var striche: Array = []
+	for x: Variant in d.get("striche", []):
+		if typeof(x) != TYPE_DICTIONARY:
 			continue
-		var st: Variant = (s as Dictionary).get("start")
-		var dr: Variant = (s as Dictionary).get("dir")
-		if typeof(st) != TYPE_ARRAY or typeof(dr) != TYPE_ARRAY or (st as Array).size() < 2 				or (dr as Array).size() < 2:
-			continue
-		strokes.append({"start": Vector2i(int(st[0]), int(st[1])), "dir": Vector2i(int(dr[0]), int(dr[1])),
-			"len": int((s as Dictionary).get("len", 0)), "kind": str((s as Dictionary).get("kind", "waagerecht"))})
-	return {"strokes": strokes, "drop": bool((e as Dictionary).get("drop", false))}
+		var cells: Array = []
+		for c: Variant in (x as Dictionary).get("zellen", []):
+			cells.append(_cell_of(c))
+		striche.append({"punkt": _cell_of((x as Dictionary).get("punkt")), "zellen": cells,
+			"bleibt": bool((x as Dictionary).get("bleibt", false))})
+	var t: Variant = null
+	if typeof(d.get("tropfen")) == TYPE_ARRAY:
+		t = _cell_of(d["tropfen"])
+	return {"weg": weg, "echos": echos, "striche": striche, "tropfen": t}
 
 ## Hat der Spieler schon irgendeinen Strich im Bild (oder einen Raum geschafft)?
 func picture_rooms() -> PackedStringArray:
@@ -272,12 +290,14 @@ func _load() -> void:
 		return  # kaputtes Savefile: leer starten statt crashen
 	var root: Dictionary = parsed
 	var version := int(root.get("version", 0))
-	if version != SAVE_VERSION and version != 4 and version != 3 and version != 2:
+	if version != SAVE_VERSION and version != 5 and version != 4 and version != 3 and version != 2:
 		return  # noch älterer Spielstand: verwerfen
 	if version == 3:
 		root = migrate_v3(root)
 	if version == 3 or version == 4:
 		root = migrate_v4(root)
+	if version >= 3 and version <= 5:
+		root = migrate_v5(root)
 	var levels: Variant = root.get("levels")
 	if typeof(levels) == TYPE_DICTIONARY:
 		for key: Variant in (levels as Dictionary).keys():
@@ -393,6 +413,48 @@ static func migrate_v4(root: Dictionary) -> Dictionary:
 	var out := root.duplicate(true)
 	out["version"] = 5
 	out["picture"] = {}
+	return out
+
+## Version 5 -> 6 (Lauf T6, C1): Das Bild von Welt 5 besteht jetzt aus Weg, Echos
+## und Strichen. Die gespeicherten Striche der Version 5 (start, dir, len) werden
+## bleibende Striche (Pinselpunkt = Zelle vor dem Start, dazu alle Zellen), der
+## eingesammelte Tropfen wird die Zelle des Tropfens im Raum; Weg und Echos
+## bleiben leer. Das Original bleibt unberührt, Version 6 kommt unverändert zurück.
+static func migrate_v5(root: Dictionary) -> Dictionary:
+	var v := int(root.get("version", 0))
+	if v != 5:
+		return root
+	var out := root.duplicate(true)
+	out["version"] = 6
+	var pic: Dictionary = {}
+	var old: Variant = root.get("picture")
+	if typeof(old) == TYPE_DICTIONARY:
+		for key: Variant in (old as Dictionary).keys():
+			var e: Variant = (old as Dictionary)[key]
+			if typeof(e) != TYPE_DICTIONARY:
+				continue
+			var striche: Array = []
+			for sd: Variant in (e as Dictionary).get("strokes", []):
+				if typeof(sd) != TYPE_DICTIONARY:
+					continue
+				var st := _cell_of((sd as Dictionary).get("start"))
+				var dr := _cell_of((sd as Dictionary).get("dir"))
+				var n := int((sd as Dictionary).get("len", 0))
+				if n <= 0 or st.x < 0:
+					continue
+				var cells: Array = []
+				for i in n:
+					var c := st + dr * i
+					cells.append([c.x, c.y])
+				var owner := st - dr
+				striche.append({"punkt": [owner.x, owner.y], "zellen": cells, "bleibt": true})
+			var tear: Variant = null
+			if bool((e as Dictionary).get("drop", false)):
+				var dc := PuzzleLevelData.load_from_file("res://levels/rooms/%s.txt" % str(key)).drop_cell
+				if dc.x >= 0:
+					tear = [dc.x, dc.y]
+			pic[str(key)] = {"weg": [], "echos": [], "striche": striche, "tropfen": tear}
+	out["picture"] = pic
 	return out
 
 ## Version 2 -> 3: Die alte Welt 3 verfällt mit allem, was an ihr hing.

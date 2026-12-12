@@ -156,22 +156,12 @@ func _run() -> void:
 	# ---- Wurf 15 % langsamer
 	check(absf(PA.THROW_PACE - 1.0 / 1.15) < 0.001, "Wurf: 15 % langsamer")
 
-	# ---- Striche im Spielstand
-	print("== Striche im Spielstand ==")
+	# ---- Bild im Spielstand (Lauf T6: Weg, Echos, Striche; Tests dazu in picture_view_test)
+	print("== Bild im Spielstand ==")
 	gs.wipe()
 	check(gs.picture_rooms().is_empty(), "neuer Stand: leeres Bild")
-	var strokes := [{"start": v(2, 5), "dir": v(1, 0), "len": 3, "kind": "waagerecht"}]
-	gs.save_picture("w05_02_01", strokes, false)
-	var e1: Dictionary = gs.picture_of("w05_02_01")
-	check(e1.has("strokes") and (e1["strokes"] as Array).size() == 1, "Strich gespeichert")
-	check((e1["strokes"] as Array)[0]["start"] == v(2, 5), "Zelle kommt als Vector2i zurück")
-	gs.save_picture("w05_02_01", [], false)
-	check((gs.picture_of("w05_02_01")["strokes"] as Array).is_empty(), "nochmal spielen überschreibt (auch mit weniger)")
-	gs.save_picture("w05_02_01", strokes, true)
-	gs.save_picture("w05_02_01", strokes, false)
-	check(bool(gs.picture_of("w05_02_01")["drop"]), "Tropfen bleibt einmal eingesammelt")
 	check(gs.picture_of("w05_09_09").is_empty(), "Raum ohne Eintrag: leer")
-	gs.save_picture("w05_03_01", strokes, false)
+	gs.save_picture("w05_03_01", {"weg": [[1, 1]], "echos": [], "striche": [{"punkt": [2, 5], "zellen": [[3, 5]], "bleibt": true}], "tropfen": null})
 	var gs2 := load("res://scripts/universally/game_state.gd")
 	var migrated: Dictionary = gs2.migrate_v4({"version": 4, "levels": {"w01_01": {"stars": 1}}})
 	check(int(migrated["version"]) == 5 and (migrated["picture"] as Dictionary).is_empty(), "Version 4 -> 5: leeres Bild")
@@ -180,18 +170,15 @@ func _run() -> void:
 
 	# ---- Bild und Knotenplätze
 	print("== Bild ==")
-	var fields: Dictionary = PS.fields()
-	check(fields.size() >= 41, "Felder: %d (mindestens 41)" % fields.size())
+	var layout: Dictionary = PS.layout()
+	check(layout.size() == 41, "Lage: %d Räume (41)" % layout.size())
 	var sheet = PS.new()
 	sheet.setup(430.0)
-	check(absf(sheet.height() - 3700.0 * 430.0 / 1290.0) < 0.5, "Blatt 1290 x 3700, maßstäblich")
+	check(absf(sheet.height() - 7098.0 * 430.0 / 1290.0) < 0.5, "Blatt 1290 x 7098, maßstäblich")
 	var rr: Rect2 = PS.room_rect("w05_01_01")
 	check(rr.size.x > 0.0 and rr.size.y > 0.0, "Raumrechteck vorhanden")
-	var f0: Rect2 = PS.fields_of("w05_01")[0]
-	check(f0.encloses(rr), "Raum liegt in seinem Feld")
-	var asp := rr.size.x / rr.size.y
 	var rd = load("res://scripts/puzzle/puzzle_level_data.gd").load_from_file("res://levels/rooms/w05_01_01.txt")
-	check(absf(asp - float(rd.cols) / float(rd.rows)) < 0.05, "Raum-Seitenverhältnis bleibt")
+	check(absf(rr.size.x / rr.size.y - float(rd.cols) / float(rd.rows)) < 0.05, "Raum-Seitenverhältnis bleibt")
 	var ids: PackedStringArray = (load("res://scripts/puzzle/level_catalog.gd") as GDScript).ids_for_world(5)
 	var half := {}
 	for id in ids:
@@ -262,7 +249,7 @@ func _run() -> void:
 	holder2.queue_free()
 	ES.speed = 1.0
 	gs.settings["reduce_motion"] = false
-	check(gs.picture_of("w05_03_01").has("strokes"), "Das Bild bleibt nach dem Ende im Spielstand")
+	check(gs.picture_of("w05_03_01").has("striche"), "Das Bild bleibt nach dem Ende im Spielstand")
 
 	# ---- Ton-Slots und Geschichte
 	print("== Slots, Geschichte ==")

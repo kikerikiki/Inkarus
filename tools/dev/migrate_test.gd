@@ -69,7 +69,7 @@ func _run() -> void:
 	var skins: GDScript = load("res://scripts/universally/skins.gd")
 
 	print("== Version 3 -> 4: reine Umstellung (migrate_v3) ==")
-	check(gs.SAVE_VERSION == 5, "Spielstand-Version ist 5 (Bild aus den Strichen, Lauf T5)")
+	check(gs.SAVE_VERSION == 6, "Spielstand-Version ist 6 (Bild aus Weg, Echos und Strichen, Lauf T6)")
 	var v3 := old_save()
 	var copy := v3.duplicate(true)
 	var v4: Dictionary = cls.migrate_v3(v3)
@@ -182,9 +182,9 @@ func _run() -> void:
 		"Stempel und Leuchtstift waren nicht frei und sind es nicht")
 	check(skins.select("tippex") and gs.setting("skin") == "tippex", "Ein mitgebrachter Skin lässt sich wählen")
 	var disk := on_disk()
-	check(int(disk.get("version", 0)) == 5 and (disk["levels"] as Dictionary).has("w05_12")
+	check(int(disk.get("version", 0)) == 6 and (disk["levels"] as Dictionary).has("w05_12")
 		and not (disk["levels"] as Dictionary).has("w04_12") and (disk["owned_skins"] as Dictionary).has("tippex"),
-		"Die Datei ist als Version 5 gespeichert (w05, mitgebrachte Skins)")
+		"Die Datei ist als Version 6 gespeichert (w05, mitgebrachte Skins)")
 
 	print("== Zweites Laden: nichts wandert noch einmal ==")
 	var before := {"p": gs.progress.duplicate(true), "s": gs.secrets.duplicate(), "m": gs.map_pos.duplicate(),
@@ -216,9 +216,9 @@ func _run() -> void:
 		"Version 4: mitgebrachte Skins werden gelesen, andere folgen den neuen Schwellen")
 	var after: Dictionary = on_disk()
 	var orig := JSON.parse_string(raw) as Dictionary
-	check(int(after["version"]) == 5 and after["picture"] == {} and after["levels"] == orig["levels"]
+	check(int(after["version"]) == 6 and after["picture"] == {} and after["levels"] == orig["levels"]
 		and after["secrets"] == orig["secrets"] and after["map"] == orig["map"] and after["owned_skins"] == orig["owned_skins"],
-		"Version 4 wird beim Laden auf Version 5 gehoben (leeres Bild), Fortschritt, Fund, Karte und Skins bleiben")
+		"Version 4 wird beim Laden auf Version 6 gehoben (leeres Bild), Fortschritt, Fund, Karte und Skins bleiben")
 	gs._load()
 	check(gs.has_secret(4) and gs.get_stars("w04_01") == 3, "Version 4: auch beim zweiten Laden unverändert")
 
@@ -228,8 +228,8 @@ func _run() -> void:
 	write(v2)
 	gs._load()
 	check(gs.total_stars() == 6 and not gs.progress.has("w03_01") and gs.has_secret(1) and not gs.has_secret(3)
-		and gs.map_pos.is_empty() and int(on_disk()["version"]) == 5,
-		"Version 2: die alte Welt 3 verfällt wie bisher, gespeichert wird Version 5")
+		and gs.map_pos.is_empty() and int(on_disk()["version"]) == 6,
+		"Version 2: die alte Welt 3 verfällt wie bisher, gespeichert wird Version 6")
 	var none5 := true
 	for key: String in gs.progress:
 		none5 = none5 and not key.begins_with("w05_") and not key.begins_with("w04_")
@@ -249,15 +249,53 @@ func _run() -> void:
 	gs._load()
 	check(gs.picture.is_empty() and gs.picture_rooms().is_empty() and gs.picture_of("w05_01").is_empty(),
 		"Version 4 laden: leeres Bild, kein Absturz")
-	check(gs.progress.has("w05_01") and int(on_disk()["version"]) == 5, "Version 4 laden: Fortschritt bleibt, Datei wird Version 5")
-	gs.save_picture("w05_01_01", [{"start": Vector2i(2, 3), "dir": Vector2i(1, 0), "len": 2, "kind": "waagerecht"}], true)
+	check(gs.progress.has("w05_01") and int(on_disk()["version"]) == 6, "Version 4 laden: Fortschritt bleibt, Datei wird Version 6")
+	gs.save_picture("w05_01_01", {"weg": [[1, 1], [2, 1]], "echos": [{"zelle": [3, 2], "bleibt": true}],
+		"striche": [{"punkt": [3, 2], "zellen": [[4, 2], [5, 2]], "bleibt": true}], "tropfen": [3, 1]})
 	gs._load()
 	var back: Dictionary = gs.picture_of("w05_01_01")
-	check(back.has("strokes") and (back["strokes"] as Array).size() == 1 and bool(back["drop"]),
-		"Bild überlebt Speichern und Laden")
-	write({"version": 5, "levels": {}, "picture": "kaputt"})
+	check((back["striche"] as Array).size() == 1 and back["tropfen"] == Vector2i(3, 1)
+		and (back["weg"] as Array).size() == 2 and back["weg"][1] == Vector2i(2, 1)
+		and back["echos"][0]["zelle"] == Vector2i(3, 2) and back["striche"][0]["zellen"][1] == Vector2i(5, 2),
+		"Bild überlebt Speichern und Laden (Vector2i zurück)")
+	gs.save_picture("w05_01_01", {"weg": [[1, 1]], "echos": [], "striche": [], "tropfen": null})
+	check(gs.picture_of("w05_01_01")["tropfen"] == Vector2i(3, 1) and (gs.picture_of("w05_01_01")["striche"] as Array).is_empty(),
+		"Nochmal spielen überschreibt; der Tropfen bleibt, wenn er einmal eingesammelt war")
+	write({"version": 6, "levels": {}, "picture": "kaputt"})
 	gs._load()
-	check(gs.picture.is_empty(), "Version 5 mit kaputtem Bild: leer starten, kein Absturz")
+	check(gs.picture.is_empty(), "Version 6 mit kaputtem Bild: leer starten, kein Absturz")
+
+	print("== Version 5 -> 6: Bild aus Weg, Echos, Strichen (Lauf T6) ==")
+	var d5: Dictionary = {"version": 5, "levels": {"w05_01": FULL.duplicate()}, "secrets": {"5": true},
+		"map": {"world": 5, "level": "w05_01"}, "notes": {}, "settings": {},
+		"picture": {
+			"w05_01_01": {"strokes": [{"start": [4, 2], "dir": [1, 0], "len": 3, "kind": "waagerecht"},
+				{"start": [5, 6], "dir": [0, -1], "len": 2, "kind": "leiter"}], "drop": false},
+			"w05_01_03": {"strokes": [], "drop": true}}}
+	var d5copy := d5.duplicate(true)
+	var d6: Dictionary = cls.migrate_v5(d5)
+	check(d5 == d5copy, "Das Original bleibt unberührt")
+	check(int(d6["version"]) == 6, "Ergebnis: Version 6")
+	var p1: Dictionary = d6["picture"]["w05_01_01"]
+	check((p1["striche"] as Array).size() == 2 and p1["weg"] == [] and p1["echos"] == [] and p1["tropfen"] == null,
+		"Striche übernommen, Weg und Echos leer")
+	var s1: Dictionary = p1["striche"][0]
+	check(s1["punkt"] == [3, 2] and s1["zellen"] == [[4, 2], [5, 2], [6, 2]] and s1["bleibt"] == true,
+		"Strich: Pinselpunkt vor dem Start, alle Zellen, bleibt")
+	var s2: Dictionary = p1["striche"][1]
+	check(s2["punkt"] == [5, 7] and s2["zellen"] == [[5, 6], [5, 5]], "Leiter nach oben richtig umgerechnet")
+	var t3: Variant = d6["picture"]["w05_01_03"]["tropfen"]
+	var dc: Vector2i = (load("res://scripts/ui/picture_sheet.gd") as GDScript).drop_cell("w05_01_03")
+	check(typeof(t3) == TYPE_ARRAY and dc.x >= 0 and t3 == [dc.x, dc.y], "eingesammelter Tropfen wird seine Zelle im Raum")
+	check(d6["levels"] == d5["levels"] and d6["map"] == d5["map"], "Fortschritt und Karte unverändert")
+	check(cls.migrate_v5(d6) == d6, "Zweimal umstellen ändert nichts")
+	write(d5)
+	gs._load()
+	var lb: Dictionary = gs.picture_of("w05_01_01")
+	check((lb["striche"] as Array).size() == 2 and lb["striche"][0]["bleibt"] == true and (lb["weg"] as Array).is_empty()
+		and (lb["echos"] as Array).is_empty(), "Version 5 laden: Striche bleibend, Weg und Echos leer")
+	check(gs.picture_of("w05_01_03")["tropfen"] == dc, "Version 5 laden: Tropfen auf seiner Zelle")
+	check(gs.progress.has("w05_01") and int(on_disk()["version"]) == 6, "Version 5 laden: Fortschritt bleibt, Datei wird Version 6")
 
 	print("== Kaputt und zu alt ==")
 	write({"version": 1, "levels": {"w04_01": FULL.duplicate()}})
