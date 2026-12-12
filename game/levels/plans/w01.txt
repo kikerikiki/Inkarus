@@ -446,20 +446,18 @@
 ###S...P#
 #####D.##
 #####..##
--- Eine fast leere Seite: Über die Pfütze trägt dich der Zettel, und jedes Echo ist zweimal Stufe, bis beide unter der Leiter stehen.
-! irrweg: Der Spieler füllt die Pfütze vor seinen Füßen, wie er es in Level 5 gelernt hat, und geht hinüber. Drüben hat er nur noch ein Echo, und die Leiter hängt drei Zellen hoch.
-! gedanke: Die Pfütze musst du nicht füllen: Über sie führt der erste Zettel. Jedes Echo ist zweimal Stufe: Hol es zurück, sobald du darüber bist. Vom zweiten Zettel aus stellst du beide übereinander unter die Leiter.
-! strafe: Mit einem Echo in der Pfütze fehlt drüben eines für den Turm unter der Leiter: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
-! art: knappheit
-@ par 2 ink 2 trap 4,8
+-- Eine fast leere Seite: Von der Leiter aus baust du den Turm, und oben lässt du dich auf ihn fallen.
+! irrweg: Der Spieler füllt die Pfütze unter der Leiter, um bequem einzusteigen, wie er es in Level 5 gelernt hat. Oben fehlt ihm dann ein Echo: Der Ausgang hängt zwei Zellen über leerem Boden.
+! gedanke: Steig seitlich auf die Leiter, über eine Stufe, die du von der Sprosse aus zurückholst. Von der Leiter wirfst du beide Echos übereinander neben den Ausgang, gehst oben über die Querstrebe und lässt dich auf den Turm fallen.
+! strafe: Mit einem Echo in der Pfütze reicht die Tinte nur noch für eine Stufe neben dem Ausgang: Sackgasse. Wer in die Pfütze tritt, stirbt.
+! art: sicherer_weg_falsch
+@ par 2 ink 2 trap 4,6
 ##########
-#........#
-#........#
-#.......E#
-#.......H#
-#.......H#
-#........#
-#...N..N.#
+#...HH...#
+#...H....#
+#...H....#
+#...H..E.#
+#...H....#
 #.S.~....#
 ##########
 == w01_13 | Randnotizen | bonus
