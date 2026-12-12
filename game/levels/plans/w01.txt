@@ -446,18 +446,20 @@
 ###S...P#
 #####D.##
 #####..##
--- Von der Tür aus triffst du den Riss, aber sie geht unter dir auf: Wirf erst von der Kante.
-! irrweg: Der Spieler steht auf der Tür, sieht den Riss in Reichweite und wirft: Das Echo fällt drüben auf die Platte, die Tür klappt weg, und unter ihr ist nichts.
-! gedanke: Die geschlossene Tür ist deine Stufe nach oben. Leg von ihr aus das Echo auf den Absatz, steig hinauf und hol es zurück. Erst von der Kante füllst du die Pfütze und schickst das zweite Echo durch den Riss auf die Platte.
-! strafe: Sturz in den Abgrund. Wer von der Kante in den Riss tritt, sitzt drüben in der Nische fest; wer in die offene Pfütze tritt, stirbt.
-! art: stoeren
-@ par 2 ink 2 trap 5,3
+-- Eine fast leere Seite: Von der Leiter aus baust du den Turm, und oben lässt du dich auf ihn fallen.
+! irrweg: Der Spieler füllt die Pfütze unter der Leiter, um bequem einzusteigen, wie er es in Level 5 gelernt hat. Oben fehlt ihm dann ein Echo: Der Ausgang hängt zwei Zellen über leerem Boden.
+! gedanke: Steig seitlich auf die Leiter, über eine Stufe, die du von der Sprosse aus zurückholst. Von der Leiter wirfst du beide Echos übereinander neben den Ausgang, gehst oben über die Querstrebe und lässt dich auf den Turm fallen.
+! strafe: Mit einem Echo in der Pfütze reicht die Tinte nur noch für eine Stufe neben dem Ausgang: Sackgasse. Wer in die Pfütze tritt, stirbt.
+! art: sicherer_weg_falsch
+@ par 2 ink 2 trap 4,6
 ##########
-#ED..R...#
-###~#...##
-####..D.R#
-#.S..#..P#
-######..##
+#...HH...#
+#...H....#
+#...H....#
+#...H..E.#
+#...H....#
+#.S.~....#
+##########
 == w01_13 | Randnotizen | bonus
 -- Die Leiter ist Brücke und Wurfplatz: Von ihren Sprossen triffst du die Platte, über sie kommst du hinüber.
 ! irrweg: Der Spieler wirft ein Echo in die Lücke unter der Leiter, um sie zu füllen, und es fällt in den Abgrund.

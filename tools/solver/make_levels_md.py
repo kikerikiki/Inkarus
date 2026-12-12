@@ -20,7 +20,8 @@ WORLDS = {1: "Notizbuch", 2: "Wüste", 3: "Origami", 4: "Regen", 5: "Tuschebild"
 # Namen der Welten in den geparkten Ordnern (game/levels/_parked/<name>).
 PARKED_WORLDS = {"schreibtisch": {3: "Schreibtisch"}, "wueste_t2": {2: "Wüste"},
                  "origami_t3": {3: "Origami (vor Lauf T4)"},
-                 "pinsel_t5": {5: "Pinsel (vor Lauf T5)"}}
+                 "pinsel_t5": {5: "Pinsel (vor Lauf T5)"},
+                 "notizblock_t6": {1: "Notizblock (vor Lauf T6)"}}
 TYPES = {"normal": "", "boss": " (Abschlusslevel)", "bonus": " (Bonuslevel)"}
 
 

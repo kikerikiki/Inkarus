@@ -1,0 +1,7 @@
+# name: Die letzte Seite
+# type: boss
+w01_12_05 | Von der Tür aus triffst du den Riss, aber sie geht unter dir auf: Wirf erst von der Kante.
+# irrweg w01_12_05: Der Spieler steht auf der Tür, sieht den Riss in Reichweite und wirft: Das Echo fällt drüben auf die Platte, die Tür klappt weg, und unter ihr ist nichts.
+# gedanke w01_12_05: Die geschlossene Tür ist deine Stufe nach oben. Leg von ihr aus das Echo auf den Absatz, steig hinauf und hol es zurück. Erst von der Kante füllst du die Pfütze und schickst das zweite Echo durch den Riss auf die Platte.
+# strafe w01_12_05: Sturz in den Abgrund. Wer von der Kante in den Riss tritt, sitzt drüben in der Nische fest; wer in die offene Pfütze tritt, stirbt.
+# art w01_12_05: stoeren
