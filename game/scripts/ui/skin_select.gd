@@ -101,6 +101,7 @@ class SkinCard:
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_PASS
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		set_process(InkyTraits.has_tear() and not ObjectArt.reduced())   # die Träne schimmert
 		if ResourceLoader.exists(_preview_path()):
 			_preview = load(_preview_path()) as Texture2D   # draw hält keine Referenz
 		else:
@@ -109,6 +110,10 @@ class SkinCard:
 			inky.position = Vector2(custom_minimum_size.x * 0.5, 190)
 			inky.show_behind_parent = true
 			add_child(inky)
+
+	func _process(_delta: float) -> void:
+		if Skins.is_unlocked(skin_id):
+			queue_redraw()
 
 	func _preview_path() -> String:
 		if Skins.is_style(skin_id):
@@ -135,6 +140,9 @@ class SkinCard:
 			draw_texture_rect(_preview, rect, false)
 		if not open:
 			draw_texture_rect(UiKit.menu_tex("skins/skin_gesperrt_auflage"), rect, false)
+		elif InkyTraits.has_tear():
+			# Lauf T6, B2: die Träne in jedem Menü (Vorschaubild: Lage des Auges aus der Tabelle)
+			InkyTraits.draw_on_preview(self, skin_id, rect)
 		var font := load(UiKit.BUTTON_FONT) as Font
 		var name := str(Skins.get_skin(skin_id)["name"])
 		_text(font, name, 26, 236.0, Color(ink, 1.0 if open else 0.7))

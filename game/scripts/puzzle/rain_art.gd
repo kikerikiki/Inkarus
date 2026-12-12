@@ -413,11 +413,13 @@ static func rain_death(room: RoomView, field_pos: Vector2, facing: int) -> float
 	fx.set_meta("dissolving", true)
 	room._objects.add_child(fx)
 	var n := ObjectArt.frames("tod_regen")
+	# Lauf T6, B3: jeder Tod unter 0,4 s (DeathArt): der Streifen läuft schneller.
+	var sp := DeathArt.strip_speed("tod_regen", n)
 	fx.once(PackedInt32Array(range(n)), func() -> void:
 		var tw := fx.create_tween()
-		tw.tween_property(fx, "modulate:a", 0.0, 0.25)
-		tw.tween_callback(fx.queue_free))
-	return float(n) / ObjectArt.fps("tod_regen")
+		tw.tween_property(fx, "modulate:a", 0.0, 0.1)
+		tw.tween_callback(fx.queue_free), sp)
+	return float(n) / ObjectArt.fps("tod_regen") / sp
 
 ## Material für `tod_dunkel` (Lauf T3): färbt nur Inky in der Farbe des Skins,
 ## Dunkel und Träne bleiben (shaders/dark_death_tint.gdshader). Eines je Farbe.
@@ -439,7 +441,7 @@ static func dark_death_material() -> ShaderMaterial:
 ## `tod_dunkel` auf seiner Zelle, über der Dunkelheit; die Zelle selbst bleibt
 ## darunter so lange hell. Das letzte Bild (dunkel, nur die Träne) bleibt
 ## stehen, bis der Raum neu beginnt. Rückgabe: Dauer in Sekunden.
-static func dark_death(room: RoomView, cell: Vector2i, facing: int) -> float:
+static func dark_death(room: RoomView, cell: Vector2i, facing: int, fast: bool = false) -> float:
 	# Stand die Zelle schon dunkel da (Inky ist hineingegangen), beginnt das
 	# Bild dort, wo das Dunkel ihn schon umschließt (Bild 3).
 	var first := 2 if room.dark_layer != null and room.dark_layer.shown(cell) else 0
@@ -461,8 +463,12 @@ static func dark_death(room: RoomView, cell: Vector2i, facing: int) -> float:
 	if ObjectArt.reduced():
 		fx.still(n - 1)
 		return 0.25
-	fx.once(PackedInt32Array(range(first, n)))
-	return float(n - first) / ObjectArt.fps("tod_dunkel")
+	# `fast` (Tod, Lauf T6 B3): unter 0,4 s. Das Schlussbild von `end: dark` bleibt langsam.
+	var sp := 1.0
+	if fast:
+		sp = maxf(1.0, float(n - first) / ObjectArt.fps("tod_dunkel") / DeathArt.STRIP_TIME)
+	fx.once(PackedInt32Array(range(first, n)), Callable(), sp)
+	return float(n - first) / ObjectArt.fps("tod_dunkel") / sp
 
 # ---------------------------------------------------------------- Zellen
 

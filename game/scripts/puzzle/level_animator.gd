@@ -1268,6 +1268,10 @@ func _death(cause: String = "") -> void:
 		look = "burst"
 	if PinselArt.active(scene) and look != "rain" and look != "dark":
 		look = "tusche"   # Welt 5: Inky zerfließt zu einem Strich
+	elif Crumple.applies(scene) and look != "rain" and look != "dark":
+		look = "knitter"  # Welt 3 (Lauf T6, B3): Inky zerknittert (`tod_knitter`)
+	elif look != "rain" and look != "dark" and look != "burst" and not _rain_world(scene):
+		look = "fade"     # Welt 1 (Lauf T6, B3): Inky verblasst
 	match look:
 		"burst":
 			# Welt 2: Inky zerplatzt. Kurz prall, dann fliegt die Tinte weit in
@@ -1281,7 +1285,7 @@ func _death(cause: String = "") -> void:
 				if cause == "ember":
 					_rise(node.position + sunk + Vector2(0, cs * 0.3), EmberArt.WARN, 10, cs)
 				EmberArt.shake(scene, 6.0, 0.22))
-			tw.tween_interval(0.3)
+			tw.tween_interval(0.24)   # Lauf T6, B3: zusammen unter 0,4 s
 		"ember":
 			# Auf der Glut verbrannt (außerhalb von Welt 2): Inky glüht auf,
 			# sackt ein, Funken steigen, er ist weg.
@@ -1294,10 +1298,10 @@ func _death(cause: String = "") -> void:
 			tw.parallel().tween_property(spr, "modulate", Color(0.1, 0.06, 0.04, 0.0), 0.24)
 		"puddle":
 			# In der Pfütze zerfließen: Inky sinkt ein, wird breit und blau.
-			tw.tween_property(spr, "scale", Vector2(absf(base.x) * 1.7 * sx, absf(base.y) * 0.12), 0.32) \
+			tw.tween_property(spr, "scale", Vector2(absf(base.x) * 1.7 * sx, absf(base.y) * 0.12), 0.3) \
 				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			tw.parallel().tween_property(node, "position:y", node.position.y + cs * 0.38, 0.32)
-			tw.parallel().tween_property(spr, "modulate", Color(0.45, 0.62, 0.9, 0.0), 0.36)
+			tw.parallel().tween_property(node, "position:y", node.position.y + cs * 0.38, 0.3)
+			tw.parallel().tween_property(spr, "modulate", Color(0.45, 0.62, 0.9, 0.0), 0.34)
 			_ring(node.position + sunk + Vector2(0, cs * 0.3), Color(0.45, 0.62, 0.78), 0.34)
 		"eraser":
 			# Ausradiert: Strich für Strich weg, es bleiben Krümel.
@@ -1342,39 +1346,48 @@ func _death(cause: String = "") -> void:
 			# Alles hergegeben: Inky hält einen Atemzug still, dann löst er
 			# sich von oben nach unten in Tropfen auf, die aufsteigen und
 			# verblassen. Zurück bleibt ein blasser Umriss, der nachgibt.
-			tw.tween_property(spr, "modulate:a", 0.5, 0.08)
-			tw.tween_interval(0.1)
+			tw.tween_property(spr, "modulate:a", 0.5, 0.05)
+			tw.tween_interval(0.04)
 			tw.tween_callback(func() -> void:
 				_rise(node.position + sunk, Skins.color(), 16, cs))
-			tw.tween_property(spr, "scale", Vector2(absf(base.x) * 0.82 * sx, absf(base.y) * 1.12), 0.2)
-			tw.parallel().tween_property(spr, "modulate:a", 0.12, 0.2)
-			tw.tween_property(spr, "scale", Vector2(absf(base.x) * 0.5 * sx, absf(base.y) * 0.2), 0.22) \
+			tw.tween_property(spr, "scale", Vector2(absf(base.x) * 0.82 * sx, absf(base.y) * 1.12), 0.12)
+			tw.parallel().tween_property(spr, "modulate:a", 0.12, 0.12)
+			tw.tween_property(spr, "scale", Vector2(absf(base.x) * 0.5 * sx, absf(base.y) * 0.2), 0.14) \
 				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			tw.parallel().tween_property(node, "position:y", node.position.y + cs * 0.36, 0.22)
-			tw.parallel().tween_property(spr, "modulate:a", 0.0, 0.22)
+			tw.parallel().tween_property(node, "position:y", node.position.y + cs * 0.36, 0.14)
+			tw.parallel().tween_property(spr, "modulate:a", 0.0, 0.14)
 		"tusche":
 			# Welt 5: Inky zerfließt zu einem Strich (`tod_tusche`). Das Bild steht
 			# an seiner Stelle, er selbst ist weg; kein Spritzer.
 			spr.modulate.a = 0.0
 			tw.tween_interval(PinselArt.death(scene.current_room(),
 				node.position + sunk - scene.current_room().position, int(sx)) + PinselArt.DEATH_HOLD)
+		"knitter":
+			# Welt 3: Inky zerknittert (`tod_knitter`); das Bild steht an seiner
+			# Stelle, er selbst ist weg; kein Spritzer.
+			spr.modulate.a = 0.0
+			tw.tween_interval(DeathArt.knitter(scene.current_room(),
+				node.position + sunk - scene.current_room().position, int(sx)))
+		"fade":
+			# Welt 1: Inky verblasst, in 0,35 s durchsichtig und leicht größer.
+			DeathArt.fade(tw, spr, base, sx)
 		"rain":
 			# Im Regen zerflossen (`tod_regen`): Inky sackt zusammen und
 			# läuft aus. Das Bild steht an seiner Stelle, er selbst ist weg.
 			spr.modulate.a = 0.0
 			tw.tween_interval(RainArt.rain_death(scene.current_room(),
-				node.position + sunk - scene.current_room().position, int(sx)) + 0.2)
+				node.position + sunk - scene.current_room().position, int(sx)))
 		"dark":
 			# Von der Dunkelheit genommen (`tod_dunkel`): Sie schließt sich
 			# um ihn, die Träne bleibt. Das Bild liegt auf seiner Zelle.
 			spr.modulate.a = 0.0
 			tw.tween_interval(RainArt.dark_death(scene.current_room(),
-				scene.state.player, int(sx)) + 0.35)
+				scene.state.player, int(sx), true))
 		_:
 			scene.play_anim("death")
 			tw.tween_property(spr, "modulate", Color(1, 0.3, 0.3, 0.6), 0.25)
 	last_death = cause
-	if look != "rain" and look != "dark" and look != "tusche":   # zerfließen spritzt nicht
+	if look != "rain" and look != "dark" and look != "tusche" and look != "knitter" and look != "fade":   # zerfließen, zerknittern, verblassen spritzen nicht
 		scene.fx.death(look, node.position + sunk)
 	await tw.finished
 	if my_run != run_id:
@@ -1414,6 +1427,12 @@ func _crack(e: Dictionary) -> void:
 			return
 	EmberArt.crack(scene, room, at)
 	await _wait(0.08)
+
+## Hat der Raum das Thema von Welt 4 (Regen)? Dort bleibt es bei den Toden
+## `rain` und `dark`; alles andere zeigt die allgemeine Animation.
+func _rain_world(sc: PuzzleLevelScene) -> bool:
+	var room := sc.current_room()
+	return room != null and room.theme_res != null and room.theme_res.rain_wipe
 
 ## Zuletzt gespielte Todesart (für den death_test).
 var last_death := ""

@@ -204,7 +204,7 @@ func _run() -> void:
 	await drag_to(Vector2i(2, 1))
 	await idle()
 	check(scene.last_piece(), "Budget erschöpft: nur noch Inky selbst")
-	check(scene.player_sprite.modulate.a < 0.3, "Inky ist fast durchsichtig")
+	check(scene.player_sprite.modulate.a < 0.9, "Inky ist blass (Lauf T6: Welt 3 bis 0,85)")
 	await drag_to(Vector2i(2, 0), false)
 	await touch(scene.cell_screen(Vector2i(2, 0)), false)
 	await load_room("letztes", "########\n#......#\n#S....E#\n########", 1)

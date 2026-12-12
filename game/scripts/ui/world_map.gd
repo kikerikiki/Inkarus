@@ -474,6 +474,8 @@ func _play_result() -> void:
 	_busy_intro = true
 	var before: Array = result.get("before", [false, false, false])
 	var now := GameState.star_flags(id)
+	if canvas.picture != null and not bool(before[0]) and now[0]:
+		canvas.picture.reveal_from(maxi(0, canvas.picture.count - 1))   # Lauf T6, B5: neue Kritzelei
 	canvas.star_override[id] = before
 	canvas.queue_redraw()
 	var nxt := LevelCatalog.next_id(id)
@@ -744,6 +746,8 @@ class MapCanvas:
 	## Welt 5 (Lauf T5, 4.1): das Blatt mit dem Bild aus den Strichen statt des
 	## Pfads. Die Knoten sind klein und sitzen am Rand der Felder.
 	var sheet: PictureSheet
+	## Welt 1, 2, 4 (Lauf T6, B5): das Bild vom Stand der Welt, fest hinter den Knoten.
+	var picture: SelectPicture
 	var _made_for := []
 
 	## Welt 5: Das Blatt ist die Karte (kein Pfad, kein Weltbild dahinter).
@@ -803,6 +807,13 @@ class MapCanvas:
 				crane_line = CraneLine.new()
 				add_child(crane_line)
 			crane_line.setup(LevelCatalog.ids_for_world(world), points, view.x)
+		# Lauf T6, B5: Welt 1, 2 und 4 zeigen ihren Stand als Bild (hinter den Knoten).
+		if SelectPicture.has_picture(world):
+			if picture == null:
+				picture = SelectPicture.new()
+				picture.name = "StandBild"
+				add_child(picture)
+			picture.setup(world)
 
 	## Welt 5: Das Blatt (1290 x 3700) in der Breite des Schirms, Start unten;
 	## Platz darüber für die Kopfzeile und darunter für Startleiste und Knöpfe.

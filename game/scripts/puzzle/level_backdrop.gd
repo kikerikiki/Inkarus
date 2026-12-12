@@ -71,6 +71,8 @@ var middle: Layer
 var boss: Layer
 var front: Layer
 var dark: Layer
+## Lauf T6, A1: halbe Zeichnung (Welt 1), über allen Ebenen des Papiers, unter dem Spielfeld.
+var pencil: Layer
 var _shift := Vector2.ZERO      # geglätteter Abstand Inkys zur Raummitte
 var _field := Vector2.ZERO      # geglättete halbe Feldgröße
 var _mid := Vector2.ZERO
@@ -96,6 +98,10 @@ func _ready() -> void:
 	front = _add(theme_res.layer_front, "split",
 		1.0 if theme_res.front_still else OVERSIZE,
 		0.0 if theme_res.front_still else FACTOR_FRONT, FIELD_FRONT)
+	if not plain and scene.manifest != null and HalfDrawing.stage_of(scene.manifest.id) > 0:
+		pencil = _add(HalfDrawing.texture(HalfDrawing.stage_of(scene.manifest.id)), "cover",
+			OVERSIZE, HalfDrawing.FACTOR)
+		pencil.name = "HalfDrawing"
 	if theme_res.dark_frame != null and not plain:
 		dark = _add(theme_res.dark_frame, "cover", 1.0, 0.0, FIELD_DARK, DARK_FEATHER)
 		dark.name = "DarkFrame"
@@ -129,7 +135,7 @@ func _resize() -> void:
 	# Das Signal kann beim Szenenwechsel nach dem Entfernen noch kommen.
 	if not is_inside_tree():
 		return
-	for l: Layer in [back, middle, boss, front, dark]:
+	for l: Layer in [back, middle, boss, front, pencil, dark]:
 		if l != null:
 			l.view = get_viewport().get_visible_rect().size
 			l.queue_redraw()
@@ -142,6 +148,8 @@ func jump() -> void:
 func _process(delta: float) -> void:
 	if scene.rooms.is_empty() or scene.player_node == null:
 		return
+	if pencil != null:
+		pencil.visible = HalfDrawing.shown(scene.manifest.id, scene.room_index, scene.rooms.size())
 	var calm := bool(GameState.setting("reduce_motion"))
 	if boss != null and theme_res.boss_breathes:
 		_t = 0.0 if calm else _t + delta
@@ -161,7 +169,7 @@ func _process(delta: float) -> void:
 	_mid = mid
 	_shift = _shift.lerp(want, k)
 	_field = _field.lerp(half, k)
-	for l: Layer in [back, middle, boss, front, dark]:
+	for l: Layer in [back, middle, boss, front, pencil, dark]:
 		if l == null:
 			continue
 		l.place(_shift)

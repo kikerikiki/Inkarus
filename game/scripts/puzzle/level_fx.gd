@@ -125,6 +125,9 @@ func death(cause: String, at: Vector2) -> void:
 ## Inky ist von `from` nach `to` gelaufen: alle zwei Zellen ein Klecks hinter
 ## ihm. Nur auf fester Wand, sonst schwebt er, sobald das Echo weg ist.
 func on_step(from: Vector2i, to: Vector2i) -> void:
+	# Lauf T6, B2, Welt 2: bei jedem Schritt ein Spritzer am Fußpunkt (unter Inky).
+	if scene._world_number() == 2 and not ObjectArt.reduced():
+		InkyTraits.splash(ground, scene.cell_pos(to) + Vector2(0, _half() - 1.0))
 	_cells += 1
 	if _cells % 2 != 0 or ObjectArt.reduced():
 		return
