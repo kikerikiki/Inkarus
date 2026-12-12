@@ -1,0 +1,24 @@
+{
+ "id": "w3_leere_stelle",
+ "welt": 3,
+ "wo": "Level 12, Raum 5",
+ "szene": "Inky schaut auf die leere Stelle.",
+ "raum": "w03_12_05",
+ "ausloeser": "betreten",
+ "schritte": [
+  {
+   "art": "pause",
+   "dauer": 0.3
+  },
+  {
+   "art": "schaut",
+   "wohin": "ziel",
+   "ziel": "leere_stelle",
+   "dauer": 0.4
+  },
+  {
+   "art": "pause",
+   "dauer": 1.3
+  }
+ ]
+}

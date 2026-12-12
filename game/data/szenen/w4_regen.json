@@ -1,0 +1,23 @@
+{
+ "id": "w4_regen",
+ "welt": 4,
+ "wo": "Level 1, Raum 1",
+ "szene": "Inky bleibt im Regen stehen, bevor man ihn steuern kann.",
+ "raum": "w04_01_01",
+ "ausloeser": "betreten",
+ "schritte": [
+  {
+   "art": "pause",
+   "dauer": 0.5
+  },
+  {
+   "art": "schaut",
+   "wohin": "oben",
+   "dauer": 1.2
+  },
+  {
+   "art": "pause",
+   "dauer": 0.6
+  }
+ ]
+}

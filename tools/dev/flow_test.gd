@@ -585,24 +585,24 @@ func _pass() -> void:
 	await wait(0.4)
 	check(current_scene.get_node_or_null("WorldDone") == null, "Der Abschlussmoment erscheint nur einmal")
 
-	# --- Runde 5: Fetzentext am Level-Ende
-	gs.complete_level("w01_02", false, true)
+	# --- Runde 5: Fetzentext am Level-Ende (seit T6: Fetzen in Level 1, 3, 5, 7, 9, 12)
+	gs.complete_level("w01_03", false, true)
 	var lvl_script: GDScript = load("res://scripts/puzzle/puzzle_level.gd")
 	var story_cls: GDScript = load("res://scripts/universally/story.gd")
-	lvl_script.next_level_path = catalog.path_for("w01_02")
+	lvl_script.next_level_path = catalog.path_for("w01_03")
 	change_scene_to_file("res://scenes/puzzle/puzzle_level.tscn")
 	await wait(0.8)
 	var lv: Node = current_scene
 	lv.hud.show_level_end("Fetzen", [true, false, true] as Array[bool], [true, false, true] as Array[bool],
-		true, false, story_cls.scrap_text("w01_02"), false)
+		true, false, story_cls.scrap_text("w01_03"), false)
 	await wait(0.9)
 	var scrap_label: Node = lv.hud.win_overlay.find_child("ScrapText", true, false)
-	check(scrap_label != null and scrap_label.text.contains(story_cls.scrap_text("w01_02")),
+	check(scrap_label != null and scrap_label.text.contains(story_cls.scrap_text("w01_03")),
 		"Das Level-Ende zeigt den Text des Fetzens in der Zeile des dritten Sterns")
 	await snap("level_end_scrap")
 
 	# --- Reiter „Geschichte“
-	gs.set_map_pos(1, "w01_02")
+	gs.set_map_pos(1, "w01_03")
 	change_scene_to_file("res://scenes/ui/world_map.tscn")
 	await wait(0.4)
 	await press(button("Notizen"), "Notizen (Geschichte)")
@@ -610,8 +610,8 @@ func _pass() -> void:
 	var tab_btn: Control = current_scene.find_child("Tab_geschichte", true, false)
 	await press(tab_btn, "Reiter Geschichte")
 	await wait(0.3)
-	check(current_scene.find_child("Scrap_w01_02", true, false) != null
-		and current_scene.find_child("Gap_w01_03", true, false) != null,
+	check(current_scene.find_child("Scrap_w01_03", true, false) != null
+		and current_scene.find_child("Gap_w01_05", true, false) != null,
 		"Der Reiter zeigt gefundene Fetzen und Lücken")
 	check(current_scene.find_child("Seq_intro", true, false) != null, "Gesehene Bildfolgen stehen im Reiter")
 	await snap("story_tab")

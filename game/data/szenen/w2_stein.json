@@ -1,0 +1,31 @@
+{
+ "id": "w2_stein",
+ "welt": 2,
+ "wo": "Level 1, Raum 1",
+ "szene": "Inky tritt gegen einen Stein.",
+ "raum": "w02_01_01",
+ "ausloeser": "betreten",
+ "schritte": [
+  {
+   "art": "pause",
+   "dauer": 0.3
+  },
+  {
+   "art": "objekt",
+   "was": "kiesel",
+   "animation": "rollt",
+   "dauer": 1.2,
+   "zugleich": true
+  },
+  {
+   "art": "bewegt",
+   "wie": "tritt",
+   "dauer": 0.35
+  },
+  {
+   "art": "pause",
+   "dauer": 1.15
+  }
+ ],
+ "hinweis": "Der Stein ist ein Kiesel nur für die Szene, kein Brocken: Er liegt in keinem Raster und ist danach weg."
+}

@@ -1023,11 +1023,13 @@ func _notes_story() -> void:
 		var id := "w04_%02d" % l
 		if story.scrap_number(id) > 0:
 			places.append(l)
-		empty = empty and story.scrap_text(id) == "" and not story.has_scrap(id)
+		# Lauf T6, B6: jeder Platz trägt bis Kiki schreibt „[Fetzen 4.n]“
+		var k: int = story.scrap_number(id)
+		empty = empty and (story.scrap_text(id) == "[Fetzen 4.%d]" % k if k > 0 else story.scrap_text(id) == "")
 	check(places == [1, 3, 5, 7, 9, 12], "Plätze für sechs Fetzen in Level %s" % str(places))
-	check(empty, "alle Plätze leer: kein Text, nichts wird gezeigt oder gezählt")
-	check(story.SEQUENCES.has("welt4") and story.frames("welt4").is_empty() and story.sequence_after("w04_12") == "",
-		"Bildfolge welt4: Platz da, leer, nach dem Abschlusslevel spielt nichts")
+	check(empty, "alle Plätze tragen den Platzhalter „[Fetzen 4.n]“")
+	check(story.SEQUENCES.has("welt4") and story.frames("welt4").size() == 4 and story.sequence_after("w04_12") == "welt4",
+		"Bildfolge welt4: 4 Bilder (Platzhalter), spielt nach dem Abschlusslevel")
 
 # ---------------------------------------------------------------- Lauf T3: nasse Gestalt
 

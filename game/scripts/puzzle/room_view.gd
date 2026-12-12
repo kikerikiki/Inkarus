@@ -1397,8 +1397,21 @@ func _make_object_node(kind: String) -> Node2D:
 			if ktex != null:
 				var ksc := PuzzleGrid.CELL_SIZE * 0.9 / float(ktex.get_height())
 				spr.scale = Vector2(ksc, ksc)
+			# Lauf T6, B9: Farbe und ausfransender Rand der Dunkelheit (Welt 4)
+			spr.material = eater_material()
 			n.add_child(spr)
 	return n
+
+## Lauf T6, B9: Der Tintenfresser (eine Welt-1-Mechanik) ist dasselbe Motiv
+## wie die Dunkelheit: Farbe #100e18, Rand wie `dunkel_rand`.
+const EATER_SHADER := "res://shaders/eater_dark.gdshader"
+
+static func eater_material() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load(EATER_SHADER)
+	m.set_shader_parameter("dark", Color("#100e18"))
+	m.set_shader_parameter("motion", 0.0 if ObjectArt.reduced() else 1.0)
+	return m
 
 ## Tintentropfen '*': der Fetzen der letzten Seite (Streifen `fetzen`), der
 ## ruhig schwebt. Eingesammelt: springt kurz auf und verschwindet, das Papier

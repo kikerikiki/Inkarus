@@ -1,0 +1,23 @@
+{
+ "id": "w5_leeres_blatt",
+ "welt": 5,
+ "wo": "Level 12, Raum 5",
+ "szene": "Vor dem leeren Blatt schaut Inky nach oben wie in Welt 1. Dann ist er steuerbar.",
+ "raum": "w05_12_05",
+ "ausloeser": "betreten",
+ "schritte": [
+  {
+   "art": "pause",
+   "dauer": 0.4
+  },
+  {
+   "art": "schaut",
+   "wohin": "oben",
+   "dauer": 1.3
+  },
+  {
+   "art": "pause",
+   "dauer": 0.4
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "id": "w4_dunkel",
+ "welt": 4,
+ "wo": "Level 12, Raum 5",
+ "szene": "Das Dunkel erreicht Inky und schließt sich. Die Träne leuchtet.",
+ "raum": "w04_12_05",
+ "ausloeser": "ereignis:dark_end",
+ "schritte": [
+  {
+   "art": "objekt",
+   "was": "traene",
+   "animation": "leuchtet",
+   "ziel": "ereignis",
+   "dauer": 1.6
+  },
+  {
+   "art": "pause",
+   "dauer": 0.3
+  }
+ ],
+ "hinweis": "Am Ende, als Teil des Siegs: Das Schließen des Dunkels spielt die Aktion (`tod_dunkel`, seit T2); danach leuchtet die Träne, dann kommt das Level-Ende."
+}

@@ -1,0 +1,23 @@
+{
+ "id": "w1_anfang",
+ "welt": 1,
+ "wo": "Level 1, Raum 1",
+ "szene": "Inky schaut nach oben aus dem Bild. Dann ist er steuerbar.",
+ "raum": "w01_01_01",
+ "ausloeser": "betreten",
+ "schritte": [
+  {
+   "art": "pause",
+   "dauer": 0.4
+  },
+  {
+   "art": "schaut",
+   "wohin": "oben",
+   "dauer": 1.3
+  },
+  {
+   "art": "pause",
+   "dauer": 0.4
+  }
+ ]
+}

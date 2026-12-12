@@ -1,22 +1,31 @@
 class_name Story
 extends RefCounted
 
-## Die Geschichte (Runde 5): Fetzen der herausgerissenen Seite und die
-## Bildfolgen. Welt 4 (Regen) hat seit Lauf T2 ihre Plätze, aber noch keinen
-## Inhalt: sechs leere Fetzen (Level 1, 3, 5, 7, 9, 12; in den anderen Leveln
-## liegt keiner, `order` nennt dort 0) und die leere Folge `welt4`. Ein leerer
-## Platz zählt nicht und zeigt nichts: Die Welt hat im Reiter keine Seite,
-## nach ihrem Abschlusslevel spielt nichts, bis Texte und Bilder da sind. Alle Texte liegen in `res://data/story.json`, nicht im Code.
-## Ein Fetzen gehört zu genau einem Level: Er ist gefunden, sobald der dritte
-## Stern (Tropfen) des Levels verdient ist. Gesehene Bildfolgen merkt sich
-## GameState unter den Notizen (Schlüssel `seq:<name>`).
+## Die Geschichte: Fetzen der herausgerissenen Seite und die Bildfolgen.
+## Seit Lauf T6 (B6, Masterplan 7.6) nur noch die Plätze der neuen Geschichte,
+## alles aus `res://data/story.json`, nichts im Code:
+##   `fetzen`     30 Fetzen, 6 je Welt, am Ende der Level in `fetzen.level`
+##                (1, 3, 5, 7, 9, 12). Kennung welt.nummer; bis Kiki schreibt,
+##                steht dort der Platzhalter „[Fetzen 2.3]“. Ein Fetzen gehört zu
+##                genau einem Level: Er ist gefunden, sobald der dritte Stern
+##                (Tropfen) des Levels verdient ist. Ein leerer Platz zählt nicht.
+##   `bildfolgen` sechs Folgen ohne Text; die Zahl der Bilder steht dort
+##                (`bilder`). Bilder unter textures/geschichte/<folge>/NN.png;
+##                fehlt eins, zeigt StorySequence ein leeres Blatt mit Nummer.
+## Die alte Geschichte (`scraps`, `order`, `sequences`) bleibt in der Datei
+## stehen, wie sie ist, und wird nicht mehr gelesen. Gesehene Bildfolgen merkt
+## sich GameState unter den Notizen (Schlüssel `seq:<name>`).
 
 const PATH := "res://data/story.json"
 const SEQUENCES := ["intro", "welt1", "welt2", "welt3", "welt4", "finale"]
+## Namen der Folgen im Reiter „Geschichte“: nur wo sie liegen, keine Erzählung.
 const SEQUENCE_TITLES := {
-	"intro": "Der Klecks", "welt1": "Über den Rand",
-	"welt2": "Der Erste", "welt3": "Der Kranich", "finale": "Die letzte Seite",
+	"intro": "Vor Welt 1", "welt1": "Ende von Welt 1", "welt2": "Ende von Welt 2",
+	"welt3": "Ende von Welt 3", "welt4": "Ende von Welt 4", "finale": "Ende von Welt 5",
 }
+const IMAGE_PATH := "res://textures/geschichte/%s/%02d.png"
+## Bildgröße der Folgen (Platzhalter in diesem Seitenverhältnis).
+const IMAGE_SIZE := Vector2(900, 1560)
 
 static var _data: Dictionary = {}
 
@@ -37,24 +46,40 @@ static func _load() -> void:
 static func has_scrap(level_id: String) -> bool:
 	return scrap_text(level_id) != ""
 
-## Nummer des Textes (1..13), der in diesem Level liegt.
-static func scrap_number(level_id: String) -> int:
+## Level, an deren Ende ein Fetzen liegt (1, 3, 5, 7, 9, 12).
+static func scrap_levels() -> Array:
 	_load()
-	var world := LevelCatalog.world_of(level_id)
+	var out := []
+	for n in (_data.get("fetzen", {}) as Dictionary).get("level", []):
+		out.append(int(n))
+	return out
+
+## Nummer des Fetzens (1..6) in diesem Level, 0 = hier liegt keiner.
+static func scrap_number(level_id: String) -> int:
 	var n := LevelCatalog.number_of(level_id)
-	var order: Array = (_data.get("order", {}) as Dictionary).get(str(world), [])
-	if n >= 1 and n <= order.size():
-		return int(order[n - 1])
-	return n
+	var at := scrap_levels()
+	for i in at.size():
+		if int(at[i]) == n:
+			return i + 1
+	return 0
+
+## Kennung des Fetzens („2.3“), "" ohne Fetzen.
+static func scrap_id(level_id: String) -> String:
+	var k := scrap_number(level_id)
+	return "%d.%d" % [LevelCatalog.world_of(level_id), k] if k > 0 else ""
 
 static func scrap_text(level_id: String) -> String:
 	_load()
 	var world := LevelCatalog.world_of(level_id)
-	var texts: Array = (_data.get("scraps", {}) as Dictionary).get(str(world), [])
+	var texts: Array = (_data.get("fetzen", {}) as Dictionary).get(str(world), [])
 	var k := scrap_number(level_id)
 	if k >= 1 and k <= texts.size():
 		return str(texts[k - 1])
 	return ""
+
+## Steht dort noch der Platzhalter?
+static func is_placeholder(text: String) -> bool:
+	return text.begins_with("[Fetzen ")
 
 static func scrap_found(level_id: String) -> bool:
 	return GameState.star_flags(level_id)[2]
@@ -89,9 +114,18 @@ static func total_count() -> int:
 				n += 1
 	return n
 
-static func frames(sequence: String) -> Array:
+## Zahl der Bilder einer Folge (aus `bildfolgen`).
+static func frame_count(sequence: String) -> int:
 	_load()
-	return ((_data.get("sequences", {}) as Dictionary).get(sequence, {}) as Dictionary).get("frames", [])
+	var entry: Variant = (_data.get("bildfolgen", {}) as Dictionary).get(sequence, {})
+	return int((entry as Dictionary).get("bilder", 0)) if typeof(entry) == TYPE_DICTIONARY else 0
+
+## Die Bilder einer Folge: je {"image": Pfad, "number": n}. Ohne Text.
+static func frames(sequence: String) -> Array:
+	var out: Array = []
+	for i in frame_count(sequence):
+		out.append({"image": IMAGE_PATH % [sequence, i + 1], "number": i + 1})
+	return out
 
 static func seen(sequence: String) -> bool:
 	return GameState.note_seen("seq:" + sequence)

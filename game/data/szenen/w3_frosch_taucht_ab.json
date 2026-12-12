@@ -1,0 +1,29 @@
+{
+ "id": "w3_frosch_taucht_ab",
+ "welt": 3,
+ "wo": "Level 12, Raum 4",
+ "szene": "Der Frosch taucht ab. Ringe im Wasser.",
+ "raum": "w03_12_04",
+ "ausloeser": "ereignis:frog_dive",
+ "schritte": [
+  {
+   "art": "schaut",
+   "wohin": "ziel",
+   "ziel": "frosch",
+   "dauer": 0.3
+  },
+  {
+   "art": "objekt",
+   "was": "ringe",
+   "animation": "ringe",
+   "ziel": "frosch",
+   "dauer": 1.6,
+   "zugleich": true
+  },
+  {
+   "art": "pause",
+   "dauer": 1.6
+  }
+ ],
+ "hinweis": "Nach dem dritten Wurf (Ereignis `frog_dive`), nicht am Anfang. Das Abtauchen spielt die Aktion; die Szene zeigt die Ringe."
+}

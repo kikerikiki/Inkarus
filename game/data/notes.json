@@ -9,12 +9,12 @@
     {
       "id": "fallen",
       "title": "Fallen",
-      "text": "Fallen tut nicht weh. Hohe Stufen brauchen Hilfe."
+      "text": "Fallen schadet nicht, doch auf hohe Stufen kommst du nur mit Hilfe."
     },
     {
       "id": "tropfen",
       "title": "Tintentropfen",
-      "text": "In jedem Level liegt einer. Meist abseits."
+      "text": "In jedem Level liegt einer, meist abseits."
     },
     {
       "id": "sterne",
@@ -29,7 +29,7 @@
     {
       "id": "steigen",
       "title": "Echo",
-      "text": "Ein Echo ist fest. Steig darauf."
+      "text": "Ein Echo ist fest: Steig darauf."
     },
     {
       "id": "saugen",
@@ -39,7 +39,7 @@
     {
       "id": "budget",
       "title": "Tinte",
-      "text": "Jedes Echo kostet Tinte. Inky wird blass."
+      "text": "Jedes Echo kostet Tinte, und Inky wird blasser."
     },
     {
       "id": "letztes",
@@ -59,7 +59,7 @@
     {
       "id": "pfuetze",
       "title": "Pfütze",
-      "text": "Hineinlaufen oder hineinfallen tötet. Ein Echo füllt sie."
+      "text": "Hineinlaufen oder hineinfallen tötet, ein Echo füllt sie."
     },
     {
       "id": "radierer",
@@ -89,7 +89,7 @@
     {
       "id": "notiz",
       "title": "Notizzettel",
-      "text": "Trägt dich genau einmal. Dann fällt er ab."
+      "text": "Trägt dich genau einmal, dann fällt er ab."
     },
     {
       "id": "fass",
@@ -99,12 +99,12 @@
     {
       "id": "fresser",
       "title": "Tintenfresser",
-      "text": "Frisst Echos auf seinem Weg. Berühre ihn nicht."
+      "text": "Frisst Echos auf seinem Weg und tötet bei Berührung."
     },
     {
       "id": "sand",
       "title": "Sand",
-      "text": "Trägt nichts. Ein Echo darin macht ihn fest."
+      "text": "Trägt nichts, doch ein Echo darin macht ihn fest."
     },
     {
       "id": "boulder",
@@ -114,7 +114,7 @@
     {
       "id": "spikes",
       "title": "Dornen",
-      "text": "Dornen töten, auch von der Seite. Echos halten dort nicht."
+      "text": "Dornen töten auch von der Seite, und Echos gehen dort verloren."
     },
     {
       "id": "wind",
@@ -196,12 +196,12 @@
     {
       "id": "nassplatte",
       "title": "Nass auf der Platte",
-      "text": "Nasse Tinte drückt keine Platte. Erst trocken wirkt sie."
+      "text": "Nasse Tinte drückt keine Platte, erst trockene wirkt."
     },
     {
       "id": "faltboden",
       "title": "Faltboden",
-      "text": "Gefaltet ist er Luft. Eine gedrückte Platte faltet ihn zu Boden."
+      "text": "Gefaltet ist er Luft, eine gedrückte Platte faltet ihn zu Boden."
     },
     {
       "id": "falt_verkehrt",
@@ -226,65 +226,65 @@
     {
       "id": "frosch_wurf",
       "title": "Weitwurf",
-      "text": "Auch dein Echo. So wirfst du weiter, als du kannst."
+      "text": "Auch dein Echo fliegt so weiter, als du werfen kannst."
     },
     {
       "id": "frosch_aufprall",
       "title": "Aufprall",
-      "text": "Steht etwas im Weg, endet der Flug davor. Dann fällst du."
+      "text": "Steht etwas im Weg, endet der Flug davor, und du fällst."
     },
     {
       "id": "schere",
       "title": "Schere",
-      "text": "Sie schnappt am Ende jeder zweiten Aktion. Dann nicht darin stehen."
+      "text": "Sie schnappt am Ende jeder zweiten Aktion, dann nicht darin stehen."
     },
     {
       "id": "frosch_muede",
       "title": "Der Frosch ist müde",
-      "text": "Die Zahl zeigt seine Würfe. Danach wird seine Zelle Wasser."
+      "text": "Die Zahl zeigt seine Würfe, danach wird seine Zelle Wasser."
     },
     {
       "id": "ausgang_luft",
       "title": "Ausgang ohne Boden",
-      "text": "Wer im Ausgang ankommt, hat gewonnen. Auch ohne Boden darunter.",
+      "text": "Wer im Ausgang ankommt, hat gewonnen, auch ohne Boden darunter.",
       "tip": "Der Ausgang trägt dich, auch wenn darunter nichts ist."
     },
     {
       "id": "regen",
       "title": "Regen",
-      "text": "Im Regen verläufst du nach drei Zügen, dein Echo auch. Dächer schützen."
+      "text": "Unter freiem Himmel verlaufen du und dein Echo nach drei Zügen."
     },
     {
       "id": "nass_schieben",
       "title": "Nass schieben",
-      "text": "Ein nasses Echo kannst du schieben. Lauf von der Seite dagegen.",
+      "text": "Ein nasses Echo schiebst du, wenn du von der Seite dagegenläufst.",
       "tip": "Lauf gegen das nasse Echo. Es rutscht weiter.",
       "tip_done": "push_wet"
     },
     {
       "id": "haken",
       "title": "Haken",
-      "text": "Ein Echo am Haken hängt. Darunter bleibt es trocken."
+      "text": "Ein Echo am Haken hängt in der Luft, darunter bleibt es trocken."
     },
     {
       "id": "weichpapier",
       "title": "Weichpapier",
-      "text": "Weichpapier trägt einmal. Gehst du herunter, reißt es."
+      "text": "Weichpapier trägt einmal und reißt, sobald du heruntergehst."
     },
     {
       "id": "loeschblatt",
       "title": "Löschblatt",
-      "text": "Ein Echo auf dem Löschblatt bleibt fest. Zurück kommt es nie."
+      "text": "Ein Echo auf dem Löschblatt bleibt fest und kommt nie zurück."
     },
     {
       "id": "wolke",
       "title": "Wolke",
-      "text": "Es regnet nur unter der Wolke. Sie folgt dir."
+      "text": "Es regnet nur unter der Wolke, und sie folgt dir."
     },
     {
       "id": "dunkel",
       "title": "Dunkelheit",
-      "text": "Das Dunkel wächst. Berühre es nie. Ein Echo hält es auf."
+      "text": "Das Dunkel wächst und tötet bei Berührung, ein Echo hält es auf."
     },
     {
       "id": "pinsel",
@@ -304,7 +304,7 @@
     {
       "id": "pinsel_nass",
       "title": "Nasser Pinselpunkt",
-      "text": "Frische Tusche zeichnet nicht. Der Strich kommt beim Trocknen."
+      "text": "Frische Tusche zeichnet nicht, der Strich kommt beim Trocknen."
     },
     {
       "id": "koi",
@@ -319,17 +319,17 @@
     {
       "id": "bambus",
       "title": "Bambus",
-      "text": "Wach wächst er jede zweite Aktion. Ein Deckel hält ihn klein."
+      "text": "Wach wächst er jede zweite Aktion, ein Deckel hält ihn klein."
     },
     {
       "id": "altes_echo",
       "title": "Altes Echo",
-      "text": "Manche Echos bleiben. Du kannst darauf bauen, aber nicht mehr zurückholen."
+      "text": "Ein altes Echo trägt dich, lässt sich aber nicht zurückholen."
     },
     {
       "id": "offenes_blatt",
       "title": "Das offene Blatt",
-      "text": "Hier kann dir nichts geschehen. Jeder Strich führt hinaus."
+      "text": "Hier gibt es keine Gefahr, und jeder Strich führt hinaus."
     }
   ]
 }

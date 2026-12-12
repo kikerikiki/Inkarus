@@ -85,6 +85,8 @@ const SLOTS := {
 	# `reject` gibt es schon; es spielt auch beim Kopfschütteln vor einem alten Echo.
 	"brush_end": "Ende: Der erste Strich auf dem leeren Blatt ist fertig (letztes Bild von erster_strich)",
 	"credits": "Ende: Der Abspann beginnt (das fertige Bild fährt von unten nach oben)",
+	# Stumme Szenen (Lauf T6, B7). Noch ohne Datei, also stumm.
+	"kick": "Stumme Szene Welt 2: Inky tritt einen Kiesel weg",
 }
 
 ## Regel-Ereignis -> Slot. Alles andere bleibt stumm. `obj_gone` eines Blocks

@@ -1,0 +1,27 @@
+{
+ "id": "w3_frosch_muede",
+ "welt": 3,
+ "wo": "Level 8, Raum 1",
+ "szene": "Der Frosch sitzt tiefer und blinzelt langsam.",
+ "raum": "w03_07_03",
+ "ausloeser": "betreten",
+ "schritte": [
+  {
+   "art": "schaut",
+   "wohin": "ziel",
+   "ziel": "frosch",
+   "dauer": 0.4
+  },
+  {
+   "art": "objekt",
+   "was": "frosch",
+   "animation": "blinzeln_langsam",
+   "dauer": 1.2
+  },
+  {
+   "art": "pause",
+   "dauer": 0.6
+  }
+ ],
+ "hinweis": "Level 8 hat keinen Frosch (dort kommt die Schere). Genommen: Level 7, Raum 3, der erste Raum mit dem müden Frosch (`frog_mood: 1`)."
+}

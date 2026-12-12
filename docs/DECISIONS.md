@@ -2304,3 +2304,57 @@ Keine Regel und kein Raum geändert; Welt 1 bis 4 unberührt. Auslegungen:
 - Kartenbilder `altes_echo.png` und `offenes_blatt.png` sind aus Testräumen
   (`tools/dev/fixtures_t5/`) aufgenommen. Das offene Blatt hat noch keinen echten Raum:
   nach dem Zusammenführen der Räume mit `t5_shot.gd karten` neu aufnehmen.
+
+## Lauf T6, Strang Szenen
+
+### Geschichte (B6)
+- Neue Blöcke in `story.json`: `fetzen` (6 je Welt, Platzhalter „[Fetzen w.n]“, Liste
+  `level` = 1, 3, 5, 7, 9, 12) und `bildfolgen` (nur Bildzahl: intro 4, welt1 3, welt2 2,
+  welt3 2, welt4 4, finale 5). Die alten Blöcke `scraps`, `order`, `sequences` (mit Kikis
+  Texten, dazu die Agenten-Plätze `4`, `2_wut`, `3_verhandeln`, `5_pinsel`, `welt2_wut`,
+  `welt3_verhandeln`, `finale_pinsel`) stehen unverändert in der Datei, werden aber nicht
+  mehr gelesen. Kiki entscheidet, was davon in die neuen Plätze wandert.
+- Ein Fetzen hängt weiter am Tropfen-Stern seines Levels („Ende Level n“ = mit dem Fund
+  des Tropfens im Level n).
+- Bildfolgen zeigen keinen Text. Bilder kommen aus `textures/geschichte/<folge>/NN.png`
+  (900×1560, eins pro Bildschirm, Tipp blättert). Fehlt eins: leeres Blatt im selben
+  Seitenverhältnis mit seiner Nummer.
+- `welt4` spielt nach dem Abschluss von Welt 4 auf der Karte wie die anderen. `finale`
+  spielt nach dem letzten Raum von Welt 5 vor `EndScroll` (einmal je Spielstand).
+
+### Stumme Szenen (B7)
+- Eine Datei je Szene in `game/data/szenen/<id>.json`, abgespielt von `SilentScene`
+  (`scripts/puzzle/silent_scene.gd`). Schritte: `schaut`, `bewegt`, `objekt`, `pause`;
+  Dauer = Summe (≤ 3 s, im Test geprüft). Tipp oder Taste überspringt.
+- Gesehen-Liste im Spielstand unter `scenes` (Standard leer), ohne Versionssprung:
+  ein alter Stand ohne Schlüssel lädt mit leerer Liste.
+- Die Szene ändert nie den Rätselzustand. Ereignis-Szenen kommen erst nach der Aktion
+  (vor dem Raumwechsel), nie wenn Inky in der Aktion stirbt. Gebunden an die Raumkennung,
+  nicht an den Inhalt (w01_12_05 wird parallel neu gebaut).
+- Im Headless-Lauf sind Szenen aus (`SilentScene.enabled`), damit Durchspiel-Tests nicht
+  warten; `szenen_view_test.gd` schaltet sie ein.
+- Verschoben: `w3_frosch_muede` von Level 8 (dort kein Frosch) nach w03_07_03 (erster
+  müder Frosch). `w1_fresser` hängt an „erster Raum von Welt 1 mit `k`“; heute hat kein
+  Raum einen Fresser, die Szene wartet.
+- Auslegungen: Frosch „hüpft“ in w03_05_01 nur sichtbar (kein Zug); der Kiesel in
+  w02_01_01 und die Wolke in w04_01_01 gehören nur der Szene und verschwinden danach.
+- Bei „Bewegung reduzieren“ entfallen Hüpfer und Schritte, Dinge erscheinen ohne Weg.
+
+### Stille (B8)
+- Eine Funktion `Music.silence(on)`: blendet in 0,5 s auf stumm, `false` blendet zurück.
+  Wo es still ist, bestimmt `SilenceSpots` aus dem Zustand (nach jedem Zug), daher nimmt
+  Zug zurück oder Neustart die Stille mit:
+  - Welt 1: letzter Raum des Abschlusses, bis er geschafft ist.
+  - Welt 2: letzter Raum, sobald Boden weggebrannt ist, bis zum Ausgang.
+  - Welt 3: sobald der Frosch abgetaucht ist, und in allen späteren Räumen des Abschlusses.
+  - Welt 4: der Raum mit dem Dunkel (wie bisher zusätzlich `SoundBank.hush`).
+  - Welt 5: letzter Raum, bis der erste Strich liegt.
+  Beim Verlassen des Levels kommt die Musik immer zurück.
+
+### Karten und Tintenfresser (B9)
+- 27 Erklärkarten auf einen sachlichen Satz mit höchstens 12 Wörtern gekürzt (Liste
+  alt→neu im Bericht). Tipps unverändert.
+- Der Tintenfresser trägt in allen Welten `eater_dark.gdshader`: Farbe #100e18, Rand
+  franst in Schwaden aus wie `dunkel_rand`, die Augen bleiben hell. Bei „Bewegung
+  reduzieren“ stehen die Schwaden still.
+- Neuer stummer Ton-Slot `kick` (Kiesel in w2_stein).

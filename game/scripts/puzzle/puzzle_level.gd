@@ -128,12 +128,14 @@ func _ready() -> void:
 	apply_camera(start)
 	_enter_room(start)
 	_place_player()
+	SilentScene.on_enter(self)   # Lauf T6, B7: stumme Szene beim Betreten
 	# iOS meldet den sicheren Bereich mitunter erst kurz nach dem Start.
 	SafeArea.watch(self, func() -> void: apply_camera(room_index))
 
 func _exit_tree() -> void:
 	Notes.world = 0
 	SoundBank.hush = false
+	Music.silence(false)   # Lauf T6, B8: Stille endet mit der Szene
 	if Ink.changed.is_connected(_on_ink_changed):
 		Ink.changed.disconnect(_on_ink_changed)
 	if GameState.changed.is_connected(_update_tremble):
@@ -477,6 +479,7 @@ func tip_id() -> String:
 ## ist er weg. `tip_done` der Karte: "push_wet" = ein nasses Echo geschoben.
 ## Ohne `tip_done` bleibt der Tipp, bis der Raum verlassen ist.
 func _tip_events(events: Array) -> void:
+	SilentScene.note_events(self, events)   # Lauf T6, B7: Auslöser „ereignis:…“
 	if _tip_id == "":
 		return
 	var want := Notes.tip_done(_tip_id)
@@ -830,6 +833,10 @@ func _run_events_async(events: Array) -> void:
 	_finish_action(won)
 
 func _finish_action(won: Dictionary) -> void:
+	# Lauf T6, B7: Hat die Aktion eine stumme Szene ausgelöst, kommt sie jetzt,
+	# vor dem Sieg (Welt 4: als Teil des Siegs).
+	if SilentScene.has_pending(self):
+		await SilentScene.play_pending(self)
 	if state != null and not state.dead:
 		play_anim("idle")
 	sync_board()
@@ -872,6 +879,7 @@ func _room_won(event: Dictionary) -> void:
 		return
 	_place_player()
 	set_facing(1)
+	SilentScene.on_enter(self)   # Lauf T6, B7
 	_busy = false
 	anim.relax()
 	input.on_idle()
@@ -912,6 +920,12 @@ func _finish_level() -> void:
 var end_scroll: EndScroll
 
 func _play_end() -> void:
+	# Lauf T6, B6: Beim ersten Mal kommt vorher die Bildfolge `finale` (Ende von
+	# Welt 5, noch Platzhalter).
+	if not Story.seen("finale") and not Story.frames("finale").is_empty():
+		var seq := StorySequence.play(hud, "finale")
+		seq.name = "Finale"
+		await seq.finished
 	end_scroll = EndScroll.new()
 	add_child(end_scroll)
 	end_scroll.start(get_viewport_rect().size)
@@ -943,6 +957,7 @@ func sync_board() -> void:
 	if state == null or rooms.is_empty():
 		return
 	current_room().sync(state, true)
+	SilenceSpots.update(self)   # Lauf T6, B8: die Stille hängt am Zustand
 	RainArt.sync_inky(self)   # Welt 4: Inkys Regenzähler
 	RainArt.sync_push(self)   # Lauf T3: Pfeil am nassen Echo neben Inky
 

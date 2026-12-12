@@ -1,0 +1,24 @@
+{
+ "id": "w1_leere_seite",
+ "welt": 1,
+ "wo": "Level 12, letzter Raum",
+ "szene": "Die leere Seite. Inky bleibt kurz stehen.",
+ "raum": "w01_12_05",
+ "ausloeser": "betreten",
+ "schritte": [
+  {
+   "art": "pause",
+   "dauer": 0.6
+  },
+  {
+   "art": "schaut",
+   "wohin": "rechts",
+   "dauer": 0.5
+  },
+  {
+   "art": "pause",
+   "dauer": 1.1
+  }
+ ],
+ "hinweis": "Hängt an der Raumkennung: Der neue Raum aus Teil A2 behält die Szene."
+}

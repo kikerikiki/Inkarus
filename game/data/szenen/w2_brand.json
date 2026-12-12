@@ -1,0 +1,25 @@
+{
+ "id": "w2_brand",
+ "welt": 2,
+ "wo": "Level 12, letzter Raum",
+ "szene": "Nach dem Brand dreht sich Inky zum Ausgang um.",
+ "raum": "w02_12_05",
+ "ausloeser": "ereignis:ember",
+ "schritte": [
+  {
+   "art": "pause",
+   "dauer": 0.3
+  },
+  {
+   "art": "schaut",
+   "wohin": "ziel",
+   "ziel": "ausgang",
+   "dauer": 0.4
+  },
+  {
+   "art": "pause",
+   "dauer": 1.0
+  }
+ ],
+ "hinweis": "Der Brand: das erste Mal, dass im Raum Boden wegbrennt (Ereignis `ember`)."
+}
