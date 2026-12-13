@@ -1,17 +1,17 @@
 # name: Gezeiten
 # type: normal
-w05_07_01 | Der Koi bringt das alte Echo an den Pinselpunkt. Dort zieht es keinen Strich mehr, aber es bleibt: Reite hin und steig darauf.
-# irrweg w05_07_01: Der Spieler wartet auf den Strich, der vom Pinselpunkt über den Teich wachsen müsste, und will das alte Echo zurückholen, um es neu zu werfen. Es lässt sich nicht holen und zieht nie einen Strich. Wer ohne Stufe in die Grube springt, kommt nicht mehr auf den Koi.
-# gedanke w05_07_01: Das alte Echo klebt am Pinselpunkt: kein Strich, aber eine Stufe. Wirf dein Echo in die Grube, steig darauf und von dort auf den Koi. Er trägt dich zum alten Echo, und du kletterst hinauf. Für die letzte Stufe fehlt dir die Tinte: Fahr zurück, hol dein eigenes Echo aus der Grube und wirf es oben vor die Wand.
-# strafe w05_07_01: Wer ohne Echo in die Grube springt, sitzt dort fest: Sackgasse. Wer neben den Koi tritt, ertrinkt.
-# art w05_07_01: nicht_zurueckholen
+w05_07_01 | Nur dein Echo fährt: Der Koi trägt es durch den Tunnel zum Pinselpunkt, und der Strich, der dort wächst, ist deine Brücke.
+# irrweg w05_07_01: Der Spieler springt durch das Loch im Boden auf den Koi, um sich wie im Level davor selbst tragen zu lassen. Im Tunnel ertrinkt er oder fährt für immer hin und her: Hinauf kommt er nicht mehr.
+# gedanke w05_07_01: Bleib oben und wirf dein Echo durch das Loch, wenn der Koi gerade darunter schwimmt. Er trägt es zum Pinselpunkt, dort bleibt es kleben, und der Strich wächst hinaus über die Grube. Das zweite Echo ist die Stufe vor dem Ausgang.
+# strafe w05_07_01: Tod im Wasser oder Sackgasse im Tunnel. Ein Echo, das neben dem Koi ins Wasser fällt, ist für immer gebunden, und dann reicht die Tinte nicht mehr.
+# art w05_07_01: umdeutung
 w05_07_02 | Hol den Pinselpunkt zurück, während dein Echo auf dem Strich liegt und du obendrauf: Ihr fallt zusammen auf den Koi.
 # irrweg w05_07_02: Der Spieler springt gleich in den Schacht, um nachzusehen, was unten ist. Ohne Echo auf dem Pinselpunkt fällt er durch ihn hindurch in die Dornen.
 # gedanke w05_07_02: Wirf zuerst auf den Pinselpunkt, dann ein Echo daneben auf den Strich, und stell dich darauf. Holst du den Pinselpunkt zurück, fallt ihr beide auf den Koi, und er trägt euch hinüber. Von seinem Rücken wirfst du die Stufe vor die Wand: Mit dem Echo unter den Füßen reicht sie.
 # strafe w05_07_02: Tod in den Dornen. Wer ohne Echo auf den Koi fällt, steht eine Stufe zu tief, und die Tinte reicht nicht mehr.
 # art w05_07_02: reihenfolge
-w05_07_03 | Diesmal fährt nur dein Echo: Der Koi trägt es durch den Tunnel zum Pinselpunkt, und sein Strich ist deine Brücke.
-# irrweg w05_07_03: Der Spieler springt durch das Loch im Boden auf den Koi, um wie im ersten Raum zum Pinselpunkt zu reiten. Im Tunnel ertrinkt er oder fährt für immer hin und her: Hinauf kommt er nicht mehr.
-# gedanke w05_07_03: Bleib oben und wirf dein Echo durch das Loch, wenn der Koi gerade darunter schwimmt. Er trägt es zum Pinselpunkt, dort bleibt es kleben, und der Strich wächst hinaus über die Grube. Das zweite Echo ist die Stufe vor dem Ausgang.
-# strafe w05_07_03: Tod im Wasser oder Sackgasse im Tunnel. Ein Echo, das neben dem Koi ins Wasser fällt, ist für immer gebunden, und dann reicht die Tinte nicht mehr.
-# art w05_07_03: umdeutung
+w05_07_03 | Wieder trägt der Koi ein Echo zum Pinselpunkt, aber ein altes: Es zieht keinen Strich, es bleibt nur. Reite hin und steig darauf.
+# irrweg w05_07_03: Der Spieler wartet auf den Strich, der wie im ersten Raum vom Pinselpunkt über den Teich wachsen müsste, und will das alte Echo zurückholen, um es neu zu werfen. Es lässt sich nicht holen und zieht nie einen Strich. Wer ohne Stufe in die Grube springt, kommt nicht mehr auf den Koi.
+# gedanke w05_07_03: Das alte Echo klebt am Pinselpunkt: kein Strich, aber eine Stufe. Diesmal musst du selbst fahren. Wirf dein Echo in die Grube, steig darauf und von dort auf den Koi. Er trägt dich zum alten Echo, und du kletterst hinauf. Für die letzte Stufe fehlt dir die Tinte: Fahr zurück, hol dein eigenes Echo aus der Grube und wirf es oben vor die Wand.
+# strafe w05_07_03: Wer ohne Echo in die Grube springt, sitzt dort fest: Sackgasse. Wer neben den Koi tritt, ertrinkt.
+# art w05_07_03: nicht_zurueckholen
