@@ -959,6 +959,7 @@ static func _drop(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 			continue
 		pos = below
 		fell += 1
+	s.fell = fell
 	_place_obj(s, pos, kind, wet_timer)
 	return {"status": "rest", "cell": pos}
 
@@ -1062,7 +1063,6 @@ static func in_rain(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> bo
 	return true
 
 ## Regen-Abgleich: Ein Echo im Regen ist nass (schiebbar, kein Tritt, drückt
-	s.fell = fell
 ## keine Platte) mit Zähler n; ein Echo unter einem Dach oder auf einem
 ## Löschblatt 'v' ist trocken und fest, der Zähler ist weg. Alle Echos werden
 ## am selben Stand gemessen. true, wenn sich etwas ändert.
@@ -1950,6 +1950,13 @@ static func _enter_cell_effects(data: PuzzleLevelData, s: PuzzleState, events: A
 		s.peak = maxi(s.peak, s.spent)
 		events.append({"t": "ink_drain", "at": cell})
 
+## Der Brocken rollt in Schubrichtung, bis ihn etwas aufhält. Lauf R1, A9: Er
+## rollt nur auf Boden. Hat eine Zelle, die er rollend erreicht, keinen Boden
+## unter sich (auch die Zelle einer eben zerschlagenen rissigen Wand, und die, in
+## die der Stoß ihn schiebt), fällt er dort senkrecht, bis er landet oder
+## verschwindet (x/^/~/a/Dunkel/Rand), und bleibt liegen. Boden ist, was einen
+## Brocken trägt (drop_object): alles Feste, Inkys Kopf, der Faltboden unter
+## seiner eigenen Platte.
 static func _roll_boulder(data: PuzzleLevelData, s: PuzzleState, start: Vector2i,
 		dx: int, events: Array) -> void:
 	var pos := start
@@ -2071,13 +2078,6 @@ static func _move(data: PuzzleLevelData, s: PuzzleState, dx: int) -> Array:
 			return events
 		if is_solid(data, s, above) or is_solid(data, s, t_up):
 			return []
-## Der Brocken rollt in Schubrichtung, bis ihn etwas aufhält. Lauf R1, A9: Er
-## rollt nur auf Boden. Hat eine Zelle, die er rollend erreicht, keinen Boden
-## unter sich (auch die Zelle einer eben zerschlagenen rissigen Wand, und die, in
-## die der Stoß ihn schiebt), fällt er dort senkrecht, bis er landet oder
-## verschwindet (x/^/~/a/Dunkel/Rand), und bleibt liegen. Boden ist, was einen
-## Brocken trägt (drop_object): alles Feste, Inkys Kopf, der Faltboden unter
-## seiner eigenen Platte.
 		var why_up := cause_at(data, s, t_up) if walk_kills(data, s, t_up) else ""
 		s.player = t_up
 		events.append({"t": "step_up", "from": from, "to": t_up})

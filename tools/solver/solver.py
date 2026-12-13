@@ -1315,6 +1315,7 @@ def _drop(d: Level, w: W, cell, kind, wet_timer, throw_probe, flings, fell):
             continue
         pos = below
         fell += 1
+    w.fell = fell
     _place_obj(w, pos, kind, wet_timer)
     return ("rest", pos)
 
@@ -1424,7 +1425,6 @@ def _rain_sync(d: Level, w: W):
     """Regen-Abgleich: Ein Echo im Regen ist nass (schiebbar, kein Tritt,
     drueckt keine Platte) mit Zaehler n; ein Echo unter einem Dach oder auf
     einem Loeschblatt 'v' ist trocken und fest, der Zaehler ist weg. Alle
-    w.fell = fell
     Echos werden am selben Stand gemessen. True, wenn sich etwas aendert."""
     if not d.rain:
         return False
