@@ -101,7 +101,7 @@ func replays(label: String) -> void:
 func _run() -> void:
 	await process_frame
 	var dir := ProjectSettings.globalize_path("user://")
-	if not dir.replace("\\", "/").contains("build/t1/appdata"):
+	if not (dir.replace("\\", "/").contains("/build/") and dir.replace("\\", "/").contains("/appdata/")):
 		print("FAIL Benutzerordner ist nicht der umgeleitete: ", dir)
 		quit(1)
 		return

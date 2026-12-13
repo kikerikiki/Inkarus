@@ -1,0 +1,10 @@
+{
+ "groesse": [
+  96,
+  112
+ ],
+ "tinte_voll": "Tinte da",
+ "tinte_leer": "Tinte verbraucht",
+ "tinte_verloren": "Tinte verloren (Echo vergangen)",
+ "tinte_loeschblatt": "Tinte auf dem Loeschblatt"
+}

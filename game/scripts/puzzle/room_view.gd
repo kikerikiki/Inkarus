@@ -1505,7 +1505,8 @@ class GestureHint:
 		var kind := room.data.hint_kind
 		var show := active and not done and state != null and not state.dead and not state.won
 		if show and kind == "throw":
-			show = state.spent == 0
+			# Lauf R1, B7: nur, wenn der Wurf auf die Hinweiszelle von hier aus jetzt gilt
+			show = state.spent == 0 and not PuzzleRules.throw_outcome(room.data, state, room.data.hint_cell).is_empty()
 			_from = room.grid.cell_center(state.player)
 			_to = room.grid.cell_center(room.data.hint_cell)
 		elif show and kind == "suck":
@@ -1629,7 +1630,7 @@ class Board:
 					queue_redraw(), 0.0, 1.0, 0.2)
 		queue_redraw()
 
-	## Roter Tintenklecks, der in ~0.28 s wegtrocknet.
+	## Grauer Tintenklecks (Lauf R1, B7), der in ~0.28 s wegtrocknet.
 	func flash_reject(cell: Vector2i) -> void:
 		_reject_cell = cell
 		if _tw_reject != null:
@@ -1756,7 +1757,7 @@ class Board:
 			for t in _targets:
 				draw_arc(g.cell_center(t), radius, 0.0, TAU, 22,
 					Color(PuzzleLevelScene.COLOR_ACCENT, alpha), 2.2, true)
-		# Ablehnung: unregelmäßiger roter Klecks + zwei Spritzer
+		# Ablehnung: unregelmäßiger grauer Klecks + zwei Spritzer (Lauf R1, B7: nicht rot)
 		if _reject_strength > 0.0 and _reject_cell.x >= 0:
 			var c := g.cell_center(_reject_cell)
 			var pts := PackedVector2Array()
@@ -1765,9 +1766,9 @@ class Board:
 				var ang := TAU * float(i) / float(n)
 				var rad := 13.0 + WallPainter._h01(_reject_cell.x, _reject_cell.y, i) * 9.0
 				pts.append(c + Vector2.from_angle(ang) * rad)
-			draw_colored_polygon(pts, Color(PuzzleLevelScene.COLOR_DANGER, 0.55 * _reject_strength))
+			draw_colored_polygon(pts, Color(PuzzleLevelScene.COLOR_REJECT, 0.55 * _reject_strength))
 			for i in 2:
 				var off := Vector2(WallPainter._hs(_reject_cell.x, _reject_cell.y, 20 + i),
 					WallPainter._hs(_reject_cell.x, _reject_cell.y, 30 + i)) * 24.0
 				draw_circle(c + off, 3.5 * _reject_strength,
-					Color(PuzzleLevelScene.COLOR_DANGER, 0.45 * _reject_strength))
+					Color(PuzzleLevelScene.COLOR_REJECT, 0.45 * _reject_strength))

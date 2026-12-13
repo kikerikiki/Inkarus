@@ -1,6 +1,7 @@
 # name: Leitern 3
 # par: 2
 # ink: 2
+# note: geheimriss
 # trap: 4,5
 ########
 #...H..#

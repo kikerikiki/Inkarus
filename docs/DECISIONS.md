@@ -2642,3 +2642,40 @@ Welten bei 19, 30, 35, 33 und 30 von 41. Es gilt:
   Zelle und an der, in der das alte Echo vor dem ersten Zug zur Ruhe kommt. Sonst Fehler in `check_rooms`.
 - `export_solutions.py` schreibt die geparkten Welten auch dann, wenn ein aktiver Raum
   unlösbar ist.
+
+## Lauf R1, Strang A (Darstellung)
+
+- **A1 Karte „tropfen“:** Text jetzt „In jedem Level liegt einer, aber nicht in jedem Raum.“ Der
+  Titel „Tintentropfen“ bleibt und sagt, was der Tropfen ist; der Satz ersetzt den alten.
+- **A3 „Das letzte Stück“:** Weg sind der rot gestrichelte, pulsierende Helm in der
+  Tintenreihe und der Hinweis „Das ist dein letztes Stück“ beim Ziehen (Inky steht nicht mehr
+  in der Reihe). Die Karte kam bisher zweimal: im Header `note: budget,letztes` von
+  w01_03_01 (beim Betreten, vor dem Ereignis) und beim ersten Auflösen. Jetzt nur noch beim
+  ersten Auflösen, einmal je Spielstand (Merker `_aufgeloest`): `PuzzleLevelData.EVENT_NOTES`
+  lädt `letztes` aus keinem Header. Der Plan w01.txt blieb unangetastet. Offen: Der gestrichelte
+  Rahmen um Inky in der Raum-Vorschau beim Ziehen bleibt (er ist keine Anzeige „oben“); soll er
+  auch weg, ist es ein Block in `RoomView` („das letzte Stück: Inkys Umriss“).
+- **A4 Tropfen:** `textures/hud/tinte_{voll,leer,verloren,loeschblatt}`. voll = Tinte da; leer =
+  steckt in einem Echo (nass: blau gefüllt, zwei Spritzer wie bisher); Löschblatt; verloren =
+  endgültig weg. Alte `menu/tinte_*` raus.
+- **A6 Karte „geheimriss“** („Ein Riss im Papier ist ein geheimer Ausgang zum Bonuslevel.“,
+  Titel „Geheimer Ausgang“), neben „riss“ (Riss-Paare). Kopfzeile `note: geheimriss` an
+  w01_07_03 im Bauplan, Bild neu (`tools/dev/make_r1_cards.py`).
+- **A7, A11, A13:** Heft, Rolle, Blatt samt 84 Dateien, `select_picture.gd`, den Zeilen in
+  `world_map.gd` und den Tests raus. Die Kraniche in Welt 3 bleiben.
+- **A8, A12, A14 Blässe:** in allen Welten bis 0,4 (`PALLOR`), Welt 4 eigene Konstante
+  `PALLOR_W4` (ändert der Prüfer auf 0,6, nur die). Vergleichsbilder: docs/screenshots/r1/blaesse.
+- **A12:** `w3_klebestreifen` und der Code weg; der Frosch behält `objects/klebestreifen`.
+- **A15 Träne:** `traene_inky` 36 x 48, Anker (17,5 | 17); `objects/traene` ersetzt.
+- **A10 Karten:** wind, wind_rechts, wind_links erklären die Drift (die Vorschau zeigt sie
+  nicht); boulder und waage neu; Kartenbild boulder neu (rollt, fällt in die Lücke, bleibt
+  liegen). Die Bilder wind und waage zeigen schon das Richtige (grau gestrichelt = Ziel, blau =
+  Landung; schwerere Schale sinkt) und blieben.
+- **B7 Kein Zug mehr:** `StuckCheck.has_move` (nur Lesen der Regeln, alles auf Kopien). Ein Zug
+  ist Schritt, Leiter, Wurf, Zurückholen, wenn die Regeln ein Ereignis geben und Inky danach
+  lebt. Warten (Takt) und Schritte gegen die Wand zählen nicht, das letzte Stück ohne Tinte und
+  jeder tödliche Zug auch nicht (sie führen nur zum Neustart). Geprüft erst, wenn 0,6 s alles
+  steht, je Zustand einmal; der Hinweis verschwindet bei jeder Zustandsänderung (Aktion, Zurück,
+  Neustart). Der Blitz beim Ablehnen ist grau (`COLOR_REJECT`).
+- **Fingerring `hint throw`:** erscheint nur, wenn der Wurf auf die Hinweiszelle von Inkys Platz
+  jetzt gilt (`PuzzleRules.throw_outcome`).

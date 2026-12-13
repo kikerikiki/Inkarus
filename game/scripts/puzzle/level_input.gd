@@ -302,9 +302,8 @@ func _preview() -> void:
 	if gesture.intent == "throw" and reason == "":
 		# Die Vorschau sagt ehrlich, was passiert. Sie verhindert nichts.
 		var outcome := EmberArt.throw_preview(scene.data, scene.state, target)
-		if bool(outcome.get("dissolve", false)):
-			hint = "Das ist dein letztes Stück"
-		elif outcome.get("kind", "") == "lost":
+		# Lauf R1, A3: kein Hinweis auf das letzte Stück (die Karte kommt erst, wenn es geschieht)
+		if not bool(outcome.get("dissolve", false)) and outcome.get("kind", "") == "lost":
 			hint = "Dieses Echo geht verloren"
 	scene.hud.message(reason if reason != "" else hint, false)
 	scene.redraw_board()

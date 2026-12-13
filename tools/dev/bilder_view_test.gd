@@ -15,7 +15,6 @@ var gs: Node
 var HD: GDScript
 var IT: GDScript
 var DA: GDScript
-var SP: GDScript
 var LC: GDScript
 var OA: GDScript
 var ink: Node
@@ -71,7 +70,6 @@ func _run() -> void:
 	HD = load("res://scripts/puzzle/half_drawing.gd")
 	IT = load("res://scripts/ui/inky_traits.gd")
 	DA = load("res://scripts/puzzle/death_art.gd")
-	SP = load("res://scripts/ui/select_picture.gd")
 	LC = load("res://scripts/puzzle/level_catalog.gd")
 	OA = load("res://scripts/puzzle/object_art.gd")
 	root.size = Vector2i(540, 960)
@@ -113,10 +111,12 @@ func _run() -> void:
 
 	# ------------------------------------------------------------ A3
 	print("== A3: Blässe ==")
-	check(absf(cls.pallor_floor(1) - 0.4) < 0.001, "Welt 1: bis 0,4")
-	for w in [2, 3, 4, 5]:
-		check(absf(cls.pallor_floor(w) - 0.85) < 0.001, "Welt %d: bis 0,85" % w)
-	for entry: Array in [["w01_03", 0.4], ["w02_03", 0.85], ["w03_03", 0.85], ["w04_03", 0.85], ["w05_03", 0.85]]:
+	# Lauf R1 (A8, A12, A14): in allen Welten wie in Welt 1 bis 0,4; Welt 4 hat eine eigene Konstante
+	for w in [1, 2, 3, 4, 5]:
+		check(absf(cls.pallor_floor(w) - 0.4) < 0.001, "Welt %d: bis 0,4" % w)
+	check(absf(cls.PALLOR_W4 - cls.pallor_floor(4)) < 0.0001 and absf(cls.PALLOR - cls.pallor_floor(5)) < 0.0001,
+		"Welt 4 hängt an PALLOR_W4, die übrigen an PALLOR")
+	for entry: Array in [["w01_03", 0.4], ["w02_03", 0.4], ["w03_03", 0.4], ["w04_03", cls.PALLOR_W4], ["w05_03", 0.4]]:
 		await open_level(entry[0])
 		ink.budget = 4
 		ink.report(0)
@@ -215,17 +215,13 @@ func _run() -> void:
 				splash_w1 = true
 	check(not splash_w1, "Welt 1: kein Spritzer")
 
-	# Welt 3: Klebestreifen
-	for entry: Array in [["w03_01", 0], ["w03_06", 0], ["w03_07", 1], ["w03_12", 1], ["w03_13", 1]]:
-		await open_level(entry[0])
-		var tape: Sprite2D = trait_node().get_node_or_null("Klebestreifen")
-		var fr := -1
-		if tape != null:
-			fr = int((tape.texture as AtlasTexture).region.position.x / (tape.texture as AtlasTexture).region.size.x)
-		check(tape != null and fr == entry[1] and tape.material == null,
-			"%s: Klebestreifen Bild %d, nicht in der Skin-Farbe" % [entry[0], entry[1]])
-		check(not has_tear_node(), "%s: noch keine Träne" % entry[0])
-	check(IT.tape_frame(1) == 0 and IT.tape_frame(6) == 0 and IT.tape_frame(7) == 1, "Klebestreifen: Bild 0 ab Level 1, Bild 1 ab Level 7")
+	# Welt 3 (Lauf R1, A12): kein Klebestreifen mehr auf Inky, auch keine Träne
+	for id in ["w03_01", "w03_06", "w03_07", "w03_12", "w03_13"]:
+		await open_level(id)
+		check(trait_node().get_node_or_null("Klebestreifen") == null, "%s: kein Klebestreifen auf Inky" % id)
+		check(not has_tear_node(), "%s: noch keine Träne" % id)
+	check(not ResourceLoader.exists("res://textures/player/traits/w3_klebestreifen.png"), "w3_klebestreifen ist aus dem Spiel")
+	check(ResourceLoader.exists("res://textures/objects/klebestreifen.png"), "der Frosch behält seinen Klebestreifen (objects/klebestreifen)")
 
 	# Welt 4: Träne, nass, Tropfen
 	await open_level("w04_02")
@@ -445,35 +441,17 @@ func _run() -> void:
 				found.append("%s: %s" % [f, b])
 	check(found.is_empty(), "kein Todeszähler, kein Vorwurf in Code und Texten %s" % str(found))
 
-	# ------------------------------------------------------------ B5
-	print("== B5: Levelauswahl ==")
-	var files_ok := true
+	# ------------------------------------------------------------ B5 (Lauf R1, A7/A11/A13)
+	print("== B5: Levelauswahl ohne Heft, Rolle und Blatt ==")
+	var gone := true
 	for name: String in ["w1_heft", "w2_rolle", "w4_blatt"]:
 		for n in 14:
-			var p: String = "res://textures/map/auswahl/%s_%02d.png" % [name, n]
-			var im := load(p) as Texture2D
-			if im == null or im.get_width() != 1000 or im.get_height() != 640:
-				files_ok = false
-	check(files_ok, "42 Bilder 1000 x 640 da (Heft, Rolle, Blatt je 00 bis 13)")
-	check(SP.has_picture(1) and SP.has_picture(2) and SP.has_picture(4) and not SP.has_picture(3) and not SP.has_picture(5),
-		"Bild in Welt 1, 2, 4; Welt 3 (Kraniche) und Welt 5 (anderer Strang) nicht")
-	gs.progress = {}
-	check(SP.count_for(1) == 0, "nichts geschafft: Bild 00")
-	var ids1: PackedStringArray = LC.ids_for_world(1)
-	for i in 5:
-		gs.progress[ids1[i]] = {"done": true, "thrifty": false, "drop": false}
-	check(SP.count_for(1) == 5 and SP.count_for(2) == 0, "fünf Level in Welt 1: Bild 05, Welt 2 bleibt 00")
-	for id in ids1:
-		gs.progress[id] = {"done": true, "thrifty": false, "drop": false}
-	check(ids1.size() == 13 and SP.count_for(1) == 13, "alle 13 Level (mit Bonus) = Bild 13")
-	gs.progress.erase(LC.bonus_of(1))
-	check(SP.count_for(1) == 12, "ohne Bonus: 12")
-	gs.progress[LC.bonus_of(1)] = {"done": true, "thrifty": false, "drop": false}
-	check(SP.count_for(1) == 13, "Bonus zählt mit")
-	# Die Karte
-	var map_cls: GDScript = load("res://scripts/ui/world_map.gd")
-	for entry: Array in [[1, true], [2, true], [4, true], [3, false], [5, false]]:
-		var w: int = entry[0]
+			if ResourceLoader.exists("res://textures/map/auswahl/%s_%02d.png" % [name, n]):
+				gone = false
+	check(gone, "Heft, Rolle und Blatt (42 Bilder) sind aus dem Spiel")
+	check(not DirAccess.dir_exists_absolute("res://textures/map/auswahl"), "der Ordner textures/map/auswahl ist weg")
+	check(not FileAccess.file_exists("res://scripts/ui/select_picture.gd"), "select_picture.gd ist weg")
+	for w in [1, 2, 3, 4]:
 		gs.progress = {}
 		for id in LC.ids_for_world(w - 1 if w > 1 else 1):
 			gs.progress[id] = {"done": true, "thrifty": true, "drop": true}
@@ -485,46 +463,15 @@ func _run() -> void:
 		await create_timer(0.6).timeout
 		var map: Node = current_scene
 		check(map.world == w, "Karte öffnet Welt %d" % w)
-		var has: bool = map.canvas.picture != null
-		check(has == entry[1], "Welt %d: Stand als Bild %s" % [w, "ja" if entry[1] else "nein (bleibt, wie sie ist)"])
-		if has:
-			var pic: Node = map.canvas.picture
-			check(pic.count == 3 or w == 1 and pic.count >= 3 or pic.count >= 3, "Welt %d: Bild zeigt die geschafften Level (%d)" % [w, pic.count])
-			check(pic.show_behind_parent, "Welt %d: Bild liegt hinter Pfad und Knoten" % w)
-			check(not (pic is Control), "Welt %d: Bild nimmt keine Tipps an" % w)
-			# Tippen auf jeden Knoten trifft weiter den Knoten
-			var tap_ok := true
-			for id: String in map.canvas.points:
-				if id == map.canvas.bonus_id and not map.canvas.bonus_visible():
-					continue
-				if map.canvas.node_at(map.canvas.points[id]) != id:
-					tap_ok = false
-			check(tap_ok, "Welt %d: jeder Knoten bleibt Tippfläche" % w)
-			# Das Bild steht auf dem Schirm fest, auch wenn der Inhalt scrollt
-			map.scroll.scroll_vertical = 0.0
-			await process_frame
-			await process_frame
-			var y0: float = pic.global_position.y
-			map.scroll.scroll_vertical = minf(300.0, map.scroll.limit())
-			await process_frame
-			await process_frame
-			check(absf(pic.global_position.y - y0) < 0.5 and absf(y0 - SP.TOP) < 0.5, "Welt %d: Bild steht fest unter der Kopfzeile" % w)
-			var rr: Rect2 = SP.rect()
-			check(rr.position.y >= 150.0 and rr.end.x <= 720.0 and rr.position.x >= 0.0, "Welt %d: Bild liegt auf dem Schirm, unter der Kopfzeile" % w)
-	# neues Level geschafft: das Bild wechselt
-	gs.progress = {}
-	gs.map_pos = {"world": 1, "level": "w01_01"}
-	change_scene_to_file("res://scenes/ui/world_map.tscn")
-	await create_timer(0.5).timeout
-	var pic1: Node = current_scene.canvas.picture
-	check(pic1.count == 0, "Welt 1, nichts geschafft: Bild 00")
-	gs.progress["w01_01"] = {"done": true, "thrifty": false, "drop": false}
-	await create_timer(0.3).timeout
-	check(pic1.count == 1, "ein Level geschafft: das Bild wechselt auf 01")
-	gs.settings["reduce_motion"] = true
-	pic1.reveal_from(0)
-	check(pic1._from == -1, "Bewegung reduzieren: kein Überblenden, sofort das neue Bild")
-	gs.settings["reduce_motion"] = false
+		check(map.canvas.get_node_or_null("StandBild") == null, "Welt %d: kein Stand-Bild hinter den Knoten" % w)
+		check((map.canvas.crane_line != null) == (w == 3), "Welt %d: Kraniche an der Leine %s" % [w, "ja (bleiben)" if w == 3 else "nein"])
+		var tap_ok := true
+		for id: String in map.canvas.points:
+			if id == map.canvas.bonus_id and not map.canvas.bonus_visible():
+				continue
+			if map.canvas.node_at(map.canvas.points[id]) != id:
+				tap_ok = false
+		check(tap_ok, "Welt %d: jeder Knoten bleibt Tippfläche" % w)
 
 	# ------------------------------------------------------------ Rest
 	print("== Rest ==")

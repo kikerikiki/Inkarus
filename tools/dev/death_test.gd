@@ -204,16 +204,40 @@ func _run() -> void:
 	await drag_to(Vector2i(2, 1))
 	await idle()
 	check(scene.last_piece(), "Budget erschöpft: nur noch Inky selbst")
-	check(scene.player_sprite.modulate.a < 0.9, "Inky ist blass (Lauf T6: Welt 3 bis 0,85)")
+	check(scene.player_sprite.modulate.a < 0.9, "Inky ist blass (Lauf R1: in allen Welten bis 0,4)")
 	await drag_to(Vector2i(2, 0), false)
 	await touch(scene.cell_screen(Vector2i(2, 0)), false)
+	# Lauf R1, A3: Keine Anzeige beim letzten Wurf; die Karte „Das letzte Stück“ kommt
+	# genau beim ersten Auflösen, einmal je Spielstand.
+	var gs := root.get_node("GameState")
+	gs.notes = {}
 	await load_room("letztes", "########\n#......#\n#S....E#\n########", 1)
+	check(not scene.hud.notes_visible() and not scene.data.notes.has("letztes"), "Raum ohne Ereigniskarte: nichts liegt da")
+	await drag_to(Vector2i(3, 2))
+	await idle()
+	check(not gs.note_seen("letztes") and not scene.hud.notes_visible(), "normaler Wurf: keine Karte „Das letzte Stück“")
+	await drag_to(Vector2i(2, 2), false)
+	check(scene.feedback.text == "Loslassen: werfen", "Vorschau vor dem letzten Wurf: kein Hinweis auf das letzte Stück (war '%s')" % scene.feedback.text)
+	await touch(scene.cell_screen(Vector2i(2, 2)), false)
+	await idle()
+	for i in 5:
+		await process_frame
+	check(scene.anim.last_death == "dissolve", "Inky löst sich auf")
+	check(scene.hud.notes_visible() and gs.note_seen("letztes"), "erstes Auflösen: Karte „Das letzte Stück“ liegt da")
+	check(load("res://scripts/universally/notes.gd").text("letztes").split(" ").size() <= 12, "Karte „Das letzte Stück“: höchstens zwölf Wörter")
+	scene.hud.hide_notes()
 	await drag_to(Vector2i(3, 2))
 	await idle()
 	await drag_to(Vector2i(2, 2), false)
-	check(scene.feedback.text == "Das ist dein letztes Stück", "Vorschau: 'Das ist dein letztes Stück' (war '%s')" % scene.feedback.text)
 	await touch(scene.cell_screen(Vector2i(2, 2)), false)
 	await idle()
+	for i in 5:
+		await process_frame
+	check(not scene.hud.notes_visible(), "zweites Auflösen: die Karte kommt nicht noch einmal")
+	# Header `note: letztes` lädt nicht
+	await load_room("letztes_kopf", "# note: budget,letztes\n########\n#S....E#\n########", 1)
+	check(scene.data.notes == PackedStringArray(["budget"]) or scene.data.notes == ["budget"],
+		"Kopfzeile `note: ...,letztes`: nur die übrigen Karten werden geladen (%s)" % str(scene.data.notes))
 
 	print("== %d Fehler ==" % failures)
 	quit(1 if failures else 0)
