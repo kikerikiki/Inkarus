@@ -1,0 +1,66 @@
+schwarz       1     11.6    3.2    ok   (d3d0c7)
+bleistift     1      6.2    3.2    ok   (d3d0c7)
+radiert       1     12.7    3.2    ok   (d3d0c7)
+asche         1     11.7    3.2    ok   (d3d0c7)
+origami       1      6.7    3.3    ok   (d3d0c7)
+brief         1      5.6    3.2    ok   (d3d0c7)
+regen         1      6.9    3.2    ok   (d3d0c7)
+frosch        1      7.6    3.2    ok   (d3d0c7)  Kopf nass  3.9 trocken  2.7
+tusche        1     12.6    3.2    ok   (d3d0c7)
+morgenlicht   1     12.2    3.2    ok   (d3d0c7)
+erste_skizze  1      9.2    3.2    ok   (d3d0c7)
+== 0 Kombinationen gehen unter ==
+welt 1 fertig
+schwarz       2     15.9    4.4    ok   (f8f1e0)
+bleistift     2      8.5    4.4    ok   (f8f1e0)
+radiert       2     17.3    4.4    ok   (f8f1e0)
+asche         2     16.0    4.4    ok   (f8f1e0)
+origami       2      9.2    4.5    ok   (f8f1e0)
+brief         2      7.7    4.4    ok   (f8f1e0)
+regen         2      9.4    4.4    ok   (f8f1e0)
+frosch        2     10.5    4.4    ok   (f8f1e0)  Kopf nass  5.4 trocken  3.7
+tusche        2     17.3    4.4    ok   (f8f1e0)
+morgenlicht   2     16.8    4.4    ok   (f8f1e0)
+erste_skizze  2     12.5    4.4    ok   (f8f1e0)
+== 0 Kombinationen gehen unter ==
+welt 2 fertig
+schwarz       3     16.7    4.7    ok   (fbf7ec)
+bleistift     3      9.0    4.7    ok   (fbf7ec)
+radiert       3     18.2    4.7    ok   (fbf7ec)
+asche         3     16.8    4.7    ok   (fbf7ec)
+origami       3      9.6    4.7    ok   (fbf7ec)
+brief         3      8.1    4.7    ok   (fbf7ec)
+regen         3      9.9    4.6    ok   (fbf7ec)
+frosch        3     11.0    4.6    ok   (fbf7ec)  Kopf nass  5.6 trocken  3.9
+tusche        3     18.2    4.7    ok   (fbf7ec)
+morgenlicht   3     17.6    4.7    ok   (fbf7ec)
+erste_skizze  3     13.2    4.7    ok   (fbf7ec)
+== 0 Kombinationen gehen unter ==
+welt 3 fertig
+schwarz       4     12.6    3.5    ok   (dad9d5)
+bleistift     4      6.8    3.5    ok   (dad9d5)
+radiert       4     13.8    3.5    ok   (dad9d5)
+asche         4     12.7    3.5    ok   (dad9d5)
+origami       4      7.3    3.6    ok   (dad9d5)
+brief         4      6.1    3.5    ok   (dad9d5)
+regen         4      7.5    3.5    ok   (dad9d5)
+frosch        4      8.3    3.5    ok   (dad9d5)  Kopf nass  4.3 trocken  2.9
+tusche        4     13.8    3.5    ok   (dad9d5)
+morgenlicht   4     13.4    3.5    ok   (dad9d5)
+erste_skizze  4     10.0    3.5    ok   (dad9d5)
+== 0 Kombinationen gehen unter ==
+welt 4 fertig
+schwarz       5     16.1    4.5    ok   (f6f3ec)
+bleistift     5      8.6    4.5    ok   (f6f3ec)
+radiert       5     17.6    4.5    ok   (f6f3ec)
+asche         5     16.2    4.5    ok   (f6f3ec)
+origami       5      9.3    4.5    ok   (f6f3ec)
+brief         5      7.8    4.5    ok   (f6f3ec)
+regen         5      9.6    4.5    ok   (f6f3ec)
+frosch        5     10.6    4.4    ok   (f6f3ec)  Kopf nass  5.4 trocken  3.7
+tusche        5     17.5    4.5    ok   (f6f3ec)
+morgenlicht   5     17.0    4.5    ok   (f6f3ec)
+erste_skizze  5     12.7    4.5    ok   (f6f3ec)
+== 0 Kombinationen gehen unter ==
+welt 5 fertig
+ENDE
