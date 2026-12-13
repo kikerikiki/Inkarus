@@ -445,7 +445,7 @@ class W:
                  "used", "eaters", "tick", "spent", "dead", "won", "drop",
                  "ships", "koi", "bamboo", "strokes", "awake", "tops",
                  "rn", "rain_inky", "cloud_x", "dark", "dark_t", "act",
-                 "smashed")
+                 "smashed", "fell", "pans")
 
     def __init__(self, state):
         (self.player, statues, wet, filled, blocks, boulders, used, eaters,
@@ -454,6 +454,8 @@ class W:
         self.rn = rn is not None
         self.act = ""       # Art der laufenden Aktion ("m", "t"), nicht im Zustand
         self.smashed = False  # rissige Wand: je Stoss und je Sturz eine (nicht im Zustand)
+        self.fell = 0         # so viele Zellen fiel das letzte Objekt (nicht im Zustand)
+        self.pans = None      # Waagschalen, waehrend etwas faellt (nicht im Zustand)
         if rn is None:
             self.rain_inky, self.cloud_x, self.dark, self.dark_t = -1, -99, _NONE, -1
         else:
@@ -1313,6 +1315,7 @@ def _rain_sync(d: Level, w: W):
     """Regen-Abgleich: Ein Echo im Regen ist nass (schiebbar, kein Tritt,
     drueckt keine Platte) mit Zaehler n; ein Echo unter einem Dach oder auf
     einem Loeschblatt 'v' ist trocken und fest, der Zaehler ist weg. Alle
+    w.fell = fell
     Echos werden am selben Stand gemessen. True, wenn sich etwas aendert."""
     if not d.rain:
         return False
@@ -2221,8 +2224,13 @@ def _enter_cell_effects(d: Level, w: W):
 
 
 def _roll_boulder(d: Level, w: W, start, dx):
-    """Boulder rollt in Schubrichtung weiter, faellt Kanten hinab, bis er
-    ansteht oder verschwindet (x/^/~/a/f/Rand)."""
+    """Der Brocken rollt in Schubrichtung, bis ihn etwas aufhaelt. Lauf R1, A9:
+    Er rollt nur auf Boden. Hat eine Zelle, die er rollend erreicht, keinen
+    Boden unter sich (auch die Zelle einer eben zerschlagenen rissigen Wand, und
+    die, in die der Stoss ihn schiebt), faellt er dort senkrecht, bis er landet
+    oder verschwindet (x/^/~/a/Dunkel/Rand), und bleibt liegen. Boden ist, was
+    einen Brocken traegt (drop_object): alles Feste, Inkys Kopf, der Faltboden
+    unter seiner eigenen Platte."""
     pos = start
     guard = 0
     w.smashed = False
@@ -2231,12 +2239,12 @@ def _roll_boulder(d: Level, w: W, start, dx):
         status, rest = drop_object(d, w, pos, "o")
         if status != "rest":
             return
-        if lodged(w, rest):
-            return  # im Sturz eine rissige Wand zerschlagen: er steckt in ihr
+        if w.fell:
+            return  # gefallen: Er bleibt liegen, wo er landet (Lauf R1, A9)
         under = (rest[0], rest[1] + 1)
         if d.soft and d.at(under) == "u" and (under, "ug") not in w.used:
-            # Lauf T3, A1.3: Der rollende Brocken reisst jedes Weichpapier,
-            # ueber das er rollt, und faellt hinein; unten rollt er weiter.
+            # Lauf T3, A1.3: Der rollende Brocken reisst das Weichpapier, auf das
+            # er rollt, und faellt hinein (Lauf R1, A9: und bleibt liegen).
             w.used.discard((under, "ua"))
             w.used.add((under, "ug"))
             _remove_obj(w, rest)

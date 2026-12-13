@@ -15,6 +15,12 @@ var used: Dictionary = {}      # "x,y|tag" -> true (Einmal-Bits i/V/N/p/j)
 ## Rissige Wand (Lauf T3): je Stoß und je Sturz zerschlägt ein Brocken nur
 ## eine. Gilt nur innerhalb einer Aktion, gehört nicht zum Zustand.
 var smashed: bool = false
+## So viele Zellen fiel das letzte Objekt (PuzzleRules.drop_object). Nur während
+## einer Aktion, nicht im Schlüssel (Lauf R1, A9).
+var fell: int = 0
+## Waagschalen, solange etwas fällt (PuzzleRules.drop_object); sonst leer. Nicht
+## im Schlüssel (Lauf R1, B5).
+var pans: Array[Vector2i] = []
 var eaters: Array = []         # [[Vector2i, dir], ...]
 var ships: Dictionary = {}     # Vector2i -> true (Papierschiff 'b', Wasserzelle)
 var koi: Array = []            # [[Vector2i, dir], ...] nach (y, x) sortiert

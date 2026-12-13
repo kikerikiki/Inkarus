@@ -959,6 +959,7 @@ static func in_rain(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> bo
 	return true
 
 ## Regen-Abgleich: Ein Echo im Regen ist nass (schiebbar, kein Tritt, drückt
+	s.fell = fell
 ## keine Platte) mit Zähler n; ein Echo unter einem Dach oder auf einem
 ## Löschblatt 'v' ist trocken und fest, der Zähler ist weg. Alle Echos werden
 ## am selben Stand gemessen. true, wenn sich etwas ändert.
@@ -1841,12 +1842,12 @@ static func _roll_boulder(data: PuzzleLevelData, s: PuzzleState, start: Vector2i
 				events.append({"t": "obj_gone", "at": pos})
 			return
 		var rest: Vector2i = res["cell"]
-		if lodged(s, rest):
-			return  # im Sturz eine rissige Wand zerschlagen: er steckt in ihr
+		if s.fell > 0:
+			return  # gefallen: Er bleibt liegen, wo er landet (Lauf R1, A9)
 		var under := rest + DOWN
 		if not data.soft.is_empty() and data.at(under) == "u" 				and not s.used.has(PuzzleState.used_key(under, "ug")):
-			# Lauf T3, A1.3: Der rollende Brocken reißt jedes Weichpapier,
-			# über das er rollt, und fällt hinein; unten rollt er weiter.
+			# Lauf T3, A1.3: Der rollende Brocken reißt das Weichpapier, auf das
+			# er rollt, und fällt hinein (Lauf R1, A9: und bleibt liegen).
 			s.used.erase(PuzzleState.used_key(under, "ua"))
 			s.used[PuzzleState.used_key(under, "ug")] = true
 			events.append({"t": "soft_tear", "at": under})
@@ -1949,6 +1950,13 @@ static func _move(data: PuzzleLevelData, s: PuzzleState, dx: int) -> Array:
 			return events
 		if is_solid(data, s, above) or is_solid(data, s, t_up):
 			return []
+## Der Brocken rollt in Schubrichtung, bis ihn etwas aufhält. Lauf R1, A9: Er
+## rollt nur auf Boden. Hat eine Zelle, die er rollend erreicht, keinen Boden
+## unter sich (auch die Zelle einer eben zerschlagenen rissigen Wand, und die, in
+## die der Stoß ihn schiebt), fällt er dort senkrecht, bis er landet oder
+## verschwindet (x/^/~/a/Dunkel/Rand), und bleibt liegen. Boden ist, was einen
+## Brocken trägt (drop_object): alles Feste, Inkys Kopf, der Faltboden unter
+## seiner eigenen Platte.
 		var why_up := cause_at(data, s, t_up) if walk_kills(data, s, t_up) else ""
 		s.player = t_up
 		events.append({"t": "step_up", "from": from, "to": t_up})

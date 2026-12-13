@@ -309,8 +309,18 @@ owno = lvl("""
 #########
 """)
 s = run(owno, [R])
-check("0.8: ein Brocken rollt ueber die Platte, ohne durch ihren Boden zu fallen",
-      s is not None and s[BOULDERS] == frozenset({(7, 3)}))
+check("0.8 mit R1 A9: ein Brocken faellt in der ersten Zelle ohne Boden und bleibt liegen, auch neben einer Platte",
+      s is not None and s[BOULDERS] == frozenset({(3, 3)}))
+ownr = lvl("""
+#########
+#SO.P...#
+####U#.##
+####x###E
+#########
+""")
+s = run(ownr, [R])
+check("R1 A9: er rollt ueber seine Platte, ihr Faltboden traegt ihn; hinter ihr faellt er in die Grube",
+      s is not None and s[BOULDERS] == frozenset({(6, 2)}))
 owng = lvl("""
 ##########
 #........#
@@ -2837,8 +2847,8 @@ bs2 = lvl("""
 #########
 """)
 s = run(bs2, [R])
-check("T3 Brocken: unten rollt er in seiner Richtung weiter",
-      s is not None and s[BOULDERS] == frozenset({(7, 3)}) and not solid(bs2, s, (3, 2)))
+check("R1 A9 Brocken: unten bleibt er liegen, er rollt nicht weiter",
+      s is not None and s[BOULDERS] == frozenset({(3, 3)}) and not solid(bs2, s, (3, 2)))
 bs3 = lvl("""
 #########
 #SO....E#
@@ -2847,8 +2857,8 @@ bs3 = lvl("""
 #########
 """)
 s = run(bs3, [R])
-check("T3 Brocken: zwei Weichpapiere nebeneinander, nur das erste reisst (er faellt hinein und rollt unten weiter)",
-      s is not None and s[BOULDERS] == frozenset({(4, 3)}) and solid(bs3, s, (4, 2)))
+check("T3 Brocken: zwei Weichpapiere nebeneinander, nur das erste reisst (er faellt hinein und bleibt liegen)",
+      s is not None and s[BOULDERS] == frozenset({(3, 3)}) and solid(bs3, s, (4, 2)))
 bs4 = lvl("""
 #########
 #S.O...E#
