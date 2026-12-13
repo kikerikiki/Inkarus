@@ -1236,7 +1236,7 @@ func support_drop(cell: Vector2i) -> float:
 	if state == null:
 		return 0.0
 	if PuzzleRules.is_old_echo(data, state, cell):
-		return PinselArt.OLD_TOP * PuzzleGrid.CELL_SIZE + 2.0 + cargo_drop(cell)
+		return PinselArt.OLD_TOP * PuzzleGrid.CELL_SIZE + 2.0 + FroschEcho.old_drop() + cargo_drop(cell)
 	if state.statues.has(cell) or state.wet.has(cell):
 		return EchoSprite.head_drop() + cargo_drop(cell)
 	if state.boulders.has(cell):
