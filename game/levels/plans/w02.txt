@@ -462,24 +462,22 @@ E..DSO.P.#
 #######..#
 #......E.#
 ##########
--- Die Glut unter dem Brocken lässt ihn auf die linke Schale fallen. Die rechte steigt, und du baust dir zwei Stufen hinauf.
-! irrweg: Der Spieler stellt sich auf die linke Schale, damit die rechte steigt. Aus der gesunkenen Schale reicht sein Wurf nicht mehr an die Glut vor der rechten Schale: Sie brennt durch.
-! gedanke: Das Gewicht kommt von selbst: Die Glut frisst den Boden unter dem Brocken, und er fällt auf die linke Schale. Lösch nur die Glut vor der rechten Schale, solange sie noch eine ist. Dann zwei Echos als Stufen, das zweite auf die gehobene Schale.
-! strafe: Der Boden vor der rechten Schale ist weggebrannt: Sackgasse.
+-- Der Brocken auf der linken Schale wiegt nur so viel wie du. Das Feuer, das ihn fallen lässt, brennt dir auch das Fenster frei, durch das du nachlegst.
+! irrweg: Der Spieler stellt zuerst die Stufe neben sich, weil er über die niedrige Decke muss. Jetzt verdeckt sie die Glut im Boden, und die brennt durch.
+! gedanke: Geh einen Schritt nach links und lösch die Glut im Boden: Von dort steigst du später auf die Stufe. Die Glut unter dem Brocken lässt du brennen. Sie wirft ihn auf die linke Schale und frisst dann das Stück Wand daneben weg. Der Brocken allein hält dir nur das Gleichgewicht, die Schale sinkt unter dir in die Ruhe. Bau die Stufe und wirf das dritte Echo durch das Fenster auf den Brocken: Zwei gegen einen, und die rechte Schale bleibt oben, wenn du auf sie trittst.
+! strafe: Wo der Boden weggebrannt ist, steigt niemand mehr auf die Stufe, und das Echo verlischt auf dem nächsten Feuer: Sackgasse.
 ! art: umdeutung
-@ par 3 ink 3 trap m2,5
-##########
-#..####..#
-#.......E#
-#.O.....##
-#.g#....##
-#..S....##
-##<##g#>##
-#^#^^^^#^#
-##########
+@ par 3 ink 3 trap 4,3
+#########
+#O.#...E#
+#g#..#.##
+#.#..S.##
+#<#g##>##
+##^^^^###
+#########
 -- Der Wind trägt jedes Echo ein Feld nach rechts. Die Glut vor dem Schacht triffst du nur, wenn du links neben sie zielst.
 ! irrweg: Der Spieler zielt genau über die Glut. Der Wind trägt das Echo ein Feld weiter auf den Boden, und für einen zweiten Wurf steht er zu weit weg: Die Glut brennt durch.
-! gedanke: Geh einen Schritt nach links und ziel über den Schacht, ein Feld neben die Glut: Der Wind setzt das Echo genau auf sie. Über die verkohlte Stelle läufst du in den Schacht. Unten hängt der Ausgang eine Stufe über dem Boden: Leg das zweite Echo darunter und steig hinauf.
+! gedanke: Geh einen Schritt nach links und ziel über den Schacht, ein Feld neben die Glut: Die Vorschau zeigt das Echo unten im Schacht, aber der Wind setzt es genau auf die Glut. Über die verkohlte Stelle läufst du in den Schacht. Unten hängt der Ausgang eine Stufe über dem Boden: Leg das zweite Echo darunter und steig hinauf.
 ! strafe: Brennt die Glut durch, liegt vor dem Schacht ein Loch über den Dornen: Sackgasse.
 ! art: richtung
 @ par 2 ink 2 wind 1 trap 2,4

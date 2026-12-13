@@ -5,14 +5,14 @@ w02_12_01 | Der Brocken liegt hinter dir, und am Ende des Gangs glüht der Rand.
 # gedanke w02_12_01: Die Glut am Ende des Gangs reißt nach dem zweiten Zug ein Loch, in das der Brocken stürzen würde. Lösch sie sofort von hier aus. Mit dem zweiten Echo als Stufe steigst du über den Brocken, holst es zurück und stößt ihn an: Er rollt über den Rand, zerschlägt die rissige Wand vor dem Schacht und stürzt hinunter. Durch die Lücke folgst du ihm zum Ausgang.
 # strafe w02_12_01: Brennt der Rand durch, fällt der Brocken in die Dornen, bevor er die rissige Wand erreicht: Sackgasse.
 # art w02_12_01: zeit
-w02_12_02 | Die Glut unter dem Brocken lässt ihn auf die linke Schale fallen. Die rechte steigt, und du baust dir zwei Stufen hinauf.
-# irrweg w02_12_02: Der Spieler stellt sich auf die linke Schale, damit die rechte steigt. Aus der gesunkenen Schale reicht sein Wurf nicht mehr an die Glut vor der rechten Schale: Sie brennt durch.
-# gedanke w02_12_02: Das Gewicht kommt von selbst: Die Glut frisst den Boden unter dem Brocken, und er fällt auf die linke Schale. Lösch nur die Glut vor der rechten Schale, solange sie noch eine ist. Dann zwei Echos als Stufen, das zweite auf die gehobene Schale.
-# strafe w02_12_02: Der Boden vor der rechten Schale ist weggebrannt: Sackgasse.
+w02_12_02 | Der Brocken auf der linken Schale wiegt nur so viel wie du. Das Feuer, das ihn fallen lässt, brennt dir auch das Fenster frei, durch das du nachlegst.
+# irrweg w02_12_02: Der Spieler stellt zuerst die Stufe neben sich, weil er über die niedrige Decke muss. Jetzt verdeckt sie die Glut im Boden, und die brennt durch.
+# gedanke w02_12_02: Geh einen Schritt nach links und lösch die Glut im Boden: Von dort steigst du später auf die Stufe. Die Glut unter dem Brocken lässt du brennen. Sie wirft ihn auf die linke Schale und frisst dann das Stück Wand daneben weg. Der Brocken allein hält dir nur das Gleichgewicht, die Schale sinkt unter dir in die Ruhe. Bau die Stufe und wirf das dritte Echo durch das Fenster auf den Brocken: Zwei gegen einen, und die rechte Schale bleibt oben, wenn du auf sie trittst.
+# strafe w02_12_02: Wo der Boden weggebrannt ist, steigt niemand mehr auf die Stufe, und das Echo verlischt auf dem nächsten Feuer: Sackgasse.
 # art w02_12_02: umdeutung
 w02_12_03 | Der Wind trägt jedes Echo ein Feld nach rechts. Die Glut vor dem Schacht triffst du nur, wenn du links neben sie zielst.
 # irrweg w02_12_03: Der Spieler zielt genau über die Glut. Der Wind trägt das Echo ein Feld weiter auf den Boden, und für einen zweiten Wurf steht er zu weit weg: Die Glut brennt durch.
-# gedanke w02_12_03: Geh einen Schritt nach links und ziel über den Schacht, ein Feld neben die Glut: Der Wind setzt das Echo genau auf sie. Über die verkohlte Stelle läufst du in den Schacht. Unten hängt der Ausgang eine Stufe über dem Boden: Leg das zweite Echo darunter und steig hinauf.
+# gedanke w02_12_03: Geh einen Schritt nach links und ziel über den Schacht, ein Feld neben die Glut: Die Vorschau zeigt das Echo unten im Schacht, aber der Wind setzt es genau auf die Glut. Über die verkohlte Stelle läufst du in den Schacht. Unten hängt der Ausgang eine Stufe über dem Boden: Leg das zweite Echo darunter und steig hinauf.
 # strafe w02_12_03: Brennt die Glut durch, liegt vor dem Schacht ein Loch über den Dornen: Sackgasse.
 # art w02_12_03: richtung
 w02_12_04 | Der Sand ist deine Falltür, und darunter brennt der Boden, auf dem du landest. Lösch ihn, ohne den Sand zu treffen.
