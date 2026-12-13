@@ -10,8 +10,8 @@ w02_08_02 | Die gehobene Schale ist eine Wand: Sie hält den Brocken genau auf d
 # gedanke w02_08_02: Wirf erst ein Echo schräg über den Brocken auf die vordere Schale: Sie sinkt, die hintere hebt sich und steht dem Brocken im Weg. Er bleibt auf der Platte liegen, die Tür ist offen, und das Echo holst du zurück für die Pfützen.
 # strafe w02_08_02: Der Brocken liegt für immer neben der Platte. Ein Echo auf der Platte hält die Tür auf, aber für zwei Pfützen reicht eines nicht: Sackgasse. Wer in eine offene Pfütze tritt, stirbt.
 # art w02_08_02: reihenfolge
-w02_08_03 | Unter der Leiter liegt eine Schale: Deine Sprosse versinkt mit ihr, das Gewicht gehört gegenüber.
-# irrweg w02_08_03: Der Spieler wirft sein Echo unter die Leiter, weil ein Echo die fehlende Sprosse ist. Die Schale sinkt unter ihm, und die Sprosse liegt so tief wie zuvor der Boden.
-# gedanke w02_08_03: Die Schale selbst ist die Sprosse, wenn die andere schwerer ist. Das Echo gehört auf die linke Schale; die rechte hebt dich an die Leiter. Das zweite Echo füllt oben die Pfütze.
-# strafe w02_08_03: Keine Sackgasse: Die versunkene Sprosse lässt sich zurückholen. Wer von der gehobenen Schale nach rechts tritt, fällt in die Dornen; ein Echo dorthin ist verloren, und oben tötet die offene Pfütze.
+w02_08_03 | Zwei Fenster, zwei Echos und eine Schale, die mit dir steigt.
+# irrweg w02_08_03: Der Spieler wirft das erste Echo auf die linke Schale, weil er aus der Mulde hinauf will. Er steigt bis unter die Leiter, aber seine eigene Schale steht jetzt vor beiden Fenstern, und die Tür bleibt zu.
+# gedanke w02_08_03: Nur solange du tief sitzt, reicht dein Wurf unter der Mauer hindurch bis zur Platte. Wirf zuerst dorthin und dann auf die linke Schale. Ein Echo wiegt so viel wie du: Deine Schale kommt in Ruhe, und das genügt für die Leiter.
+# strafe w02_08_03: Die Platte ist nicht mehr zu erreichen, und zum Ausgang führt kein Weg: Sackgasse. Wer links aus der Mulde tritt, fällt in die Dornen; wer rechts selbst zur Platte läuft, kommt nicht mehr auf seine Schale.
 # art w02_08_03: stoeren

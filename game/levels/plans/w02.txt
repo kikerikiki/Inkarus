@@ -308,21 +308,21 @@ E.D.OS..##
 E..DSO.P.#
 #~~###<#>#
 ##########
--- Unter der Leiter liegt eine Schale: Deine Sprosse versinkt mit ihr, das Gewicht gehört gegenüber.
-! irrweg: Der Spieler wirft sein Echo unter die Leiter, weil ein Echo die fehlende Sprosse ist. Die Schale sinkt unter ihm, und die Sprosse liegt so tief wie zuvor der Boden.
-! gedanke: Die Schale selbst ist die Sprosse, wenn die andere schwerer ist. Das Echo gehört auf die linke Schale; die rechte hebt dich an die Leiter. Das zweite Echo füllt oben die Pfütze.
-! strafe: Keine Sackgasse: Die versunkene Sprosse lässt sich zurückholen. Wer von der gehobenen Schale nach rechts tritt, fällt in die Dornen; ein Echo dorthin ist verloren, und oben tötet die offene Pfütze.
+-- Zwei Fenster, zwei Echos und eine Schale, die mit dir steigt.
+! irrweg: Der Spieler wirft das erste Echo auf die linke Schale, weil er aus der Mulde hinauf will. Er steigt bis unter die Leiter, aber seine eigene Schale steht jetzt vor beiden Fenstern, und die Tür bleibt zu.
+! gedanke: Nur solange du tief sitzt, reicht dein Wurf unter der Mauer hindurch bis zur Platte. Wirf zuerst dorthin und dann auf die linke Schale. Ein Echo wiegt so viel wie du: Deine Schale kommt in Ruhe, und das genügt für die Leiter.
+! strafe: Die Platte ist nicht mehr zu erreichen, und zum Ausgang führt kein Weg: Sackgasse. Wer links aus der Mulde tritt, fällt in die Dornen; wer rechts selbst zur Platte läuft, kommt nicht mehr auf seine Schale.
 ! art: stoeren
-@ par 2 ink 2 trap 4,6
-#########
-#...H..X#
-#...H..E#
-#...H#~##
-#...H####
-#.......#
-#..S....#
-##<#>^^^#
-#########
+@ par 2 ink 2 trap 4,5
+##########
+###....###
+#X..##H###
+##..##H###
+##..##S###
+#ED...>..#
+####.^##P#
+####<#####
+##########
 == w02_09 | Funkenflug | normal
 -- Unter der Glut liegt dein Weg nach unten, aber sie frisst sich auch zu dir. Der Wind weht dir entgegen: Ziel auf die Glut selbst.
 ! irrweg: Der Spieler zielt hinter die Glut, damit der Wind das Echo auf sie trägt. Der Wind legt das Echo genau auf die Glut und löscht sie. Gelöschte Glut ist Boden: Es gibt kein Loch nach unten.
