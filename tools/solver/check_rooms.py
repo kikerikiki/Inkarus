@@ -315,7 +315,7 @@ def wall_like_old_echo(text: str, rid: str, r: dict) -> bool:
     if not any("A" in row for row in grid):
         return False
     cache = rooms_lib._load_cache()
-    key = "altwand2:" + hashlib.sha1(text.encode("utf-8")).hexdigest()
+    key = "altwand3:" + hashlib.sha1(text.encode("utf-8")).hexdigest()
     if key not in cache:
         head = [ln for ln in text.splitlines() if ln.startswith("# ") and ":" in ln]
         rest = {cell for cell, ch in solver.start_state(solver.parse(text, rid))[6] if ch == "A"}
@@ -330,7 +330,7 @@ def wall_like_old_echo(text: str, rid: str, r: dict) -> bool:
                     f.write("\n".join(head + rows) + "\n")
                 res = rooms_lib.room_metrics(path)
             same = same or (not res["error"] and bool(res["solvable"])
-                            and res["actions"] == r["actions"])
+                            and json.dumps(res["actions"]) == json.dumps(r["actions"]))
         cache[key] = {"id": "altwand:" + rid, "same": same}
     return bool(cache[key]["same"])
 
