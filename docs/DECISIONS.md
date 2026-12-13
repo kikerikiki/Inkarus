@@ -2613,3 +2613,32 @@ Auftrag: `build/r1/auftrag/Inkarus_Lauf_R1/AUFTRAG_LAUF_R1.md`, Punkte A9, A10, 
 - Geparkte Welt `wueste_t2`: vier Räume sind unlösbar (w02_12_01, w02_12_05, w02_13_01,
   w02_13_02). Sie sind gemeldet, nicht geändert. In Lauf D bekam ein solcher Raum eine offene
   Zelle bei gleicher Lösung; ob das hier lohnt, entscheidet die Regie.
+
+## Lauf R1, Prüfungen und feste Bauregeln
+
+### Feste Bauregeln (B8, Entscheidung der Regie)
+- Nie zwei rissige Wände hintereinander.
+- Der müde Frosch (`frog_uses`) steht nie mit Ketten (Frosch wirft auf Frosch) in einem Raum.
+- Der Tipp zum Ausgang (`ausgang_luft`) steht nur dort, wo er gebraucht wird.
+
+### Räume ohne Spielraum (B7)
+„Spielraum 0“ heißt: Schon unter den ersten Zügen ist einer, nach dem der Raum nicht mehr
+lösbar ist. Genau das verlangt die Regie von jedem Rätselraum, eine echte Falle mit
+knapper Tinte. Die alte Grenze „höchstens 5 je Welt“ stammt aus der Zeit, als Räume auf
+die Schwierigkeitsformel gebaut wurden, und gilt nicht mehr: Vor diesem Lauf lagen die
+Welten bei 19, 30, 35, 33 und 30 von 41. Es gilt:
+- Je Welt keine Grenze.
+- Im letzten Level von Welt 5 höchstens zwei Räume (A3, Fehler). Das offene Blatt zählt nicht.
+- Lehrräume sollen Spielraum haben, wo die Idee es zulässt. Das prüft der raum-pruefer,
+  kein Skript.
+- Dafür sagt das Spiel, wenn kein Zug mehr geht (Hinweis auf Neustart).
+
+### Prüfungen
+- **R4 in Welt 1, Level 1 (A2):** Nur Raum 1 und 3 dürfen ohne Echo lösbar sein.
+- **A1 in Welt 3 (B8):** Gewicht ist das Mittel der zwei schwersten Räume des Levels, für
+  alle Level der Welt gleich. Lehrräume zählen wie sonst nicht.
+- **B6, altes Echo:** Ersetzt man alle `A` eines Raums durch `#`, muss sich die Zugfolge
+  der Lösung ändern oder der Raum unlösbar werden. Geprüft wird an der gezeichneten
+  Zelle und an der, in der das alte Echo vor dem ersten Zug zur Ruhe kommt. Sonst Fehler in `check_rooms`.
+- `export_solutions.py` schreibt die geparkten Welten auch dann, wenn ein aktiver Raum
+  unlösbar ist.

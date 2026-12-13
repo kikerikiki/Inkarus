@@ -1,4 +1,4 @@
-# name: Halbe Fahrt 2
+# name: Wie damals 2
 # par: 2
 # ink: 2
 # note: schiff_stopp

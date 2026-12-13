@@ -74,8 +74,10 @@ def export(manifests: list, extra_paths: list, out_path: str, by_folder: bool = 
 
 def main() -> int:
     tests = sorted(glob.glob(os.path.join(levels.ROOMS, "test_rooms_*.txt")))
-    return (export(levels.all_manifests(), tests, OUT)
-            or export(levels.parked_manifests(), [], OUT_PARKED, by_folder=True))
+    # Lauf R1: beide immer schreiben, auch wenn ein aktiver Raum unloesbar ist.
+    codes = [export(levels.all_manifests(), tests, OUT),
+             export(levels.parked_manifests(), [], OUT_PARKED, by_folder=True)]
+    return max(codes)
 
 
 if __name__ == "__main__":

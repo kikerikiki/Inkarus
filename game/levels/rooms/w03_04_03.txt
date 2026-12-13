@@ -1,4 +1,4 @@
-# name: Halbe Fahrt 3
+# name: Wie damals 3
 # par: 3
 # ink: 3
 # trap: 3,2

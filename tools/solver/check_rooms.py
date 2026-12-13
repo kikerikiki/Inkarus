@@ -8,7 +8,8 @@ Pro Raum
   R1  parst, loesbar, par im Header == Solver, ink in {par, par+1}
   R2  Minimalloesung 4 bis 16 Aktionen (seit Runde 6, Phase 3)
   R3  hoechstens 3 unterschiedliche Minimalloesungen
-  R4  ohne Echos nicht loesbar (ausser Welt 1, Level 1 und 2)
+  R4  ohne Echos nicht loesbar (ausser Welt 1, Level 1 Raum 1 und 3, und
+      Level 2). Lauf R1, A2: Level 1 Raum 2 braucht ein Echo
 Pro Level
   L1  Raumzahl: normal 3, boss 5, bonus 3; jede Ideenzeile ist gesetzt
   L2  genau ein Tintentropfen, erreichbar (drop_reachable) und nicht auf dem
@@ -302,6 +303,38 @@ def free_room_cached(text: str, rid: str) -> list:
     return list(cache[key]["problems"])
 
 
+def wall_like_old_echo(text: str, rid: str, r: dict) -> bool:
+    """Lauf R1, B6: Ersetzt man jedes alte Echo `A` durch Wand `#`, muss sich die
+    Loesung aendern (Zugfolge oder Loesbarkeit). Geprueft an der gezeichneten
+    Zelle und an der, in der es vor dem ersten Zug zur Ruhe kommt.
+    True = in einem der beiden Faelle aendert sich nichts."""
+    import hashlib
+    import tempfile
+    import solver
+    grid = rooms_lib.grid_of(text)
+    if not any("A" in row for row in grid):
+        return False
+    cache = rooms_lib._load_cache()
+    key = "altwand2:" + hashlib.sha1(text.encode("utf-8")).hexdigest()
+    if key not in cache:
+        head = [ln for ln in text.splitlines() if ln.startswith("# ") and ":" in ln]
+        rest = {cell for cell, ch in solver.start_state(solver.parse(text, rid))[6] if ch == "A"}
+        bare = [list(row.replace("A", ".")) for row in grid]
+        for (c, y) in rest:
+            bare[y][c] = "#"
+        same = False
+        for rows in ([row.replace("A", "#") for row in grid], ["".join(x) for x in bare]):
+            with tempfile.TemporaryDirectory() as tmp:
+                path = os.path.join(tmp, rid + ".txt")
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write("\n".join(head + rows) + "\n")
+                res = rooms_lib.room_metrics(path)
+            same = same or (not res["error"] and bool(res["solvable"])
+                            and res["actions"] == r["actions"])
+        cache[key] = {"id": "altwand:" + rid, "same": same}
+    return bool(cache[key]["same"])
+
+
 def can_die(text: str, rid: str) -> bool:
     """Gibt es im Raum einen erreichbaren toedlichen Zug? (alle Aktionen,
     auch Wuerfe ueber das Budget)"""
@@ -561,6 +594,14 @@ def main() -> int:
         vals = [r.get(key, r["states"]) for r in rows if not r.get("teaching")]             or [r.get(key, r["states"]) for r in rows]
         return statistics.median(vals) if vals else None
 
+    def top_two(rids) -> float:
+        """Lauf R1, B8: Mittel der zwei schwersten Raeume (Zustaende), Lehrraeume
+        ausgenommen, sofern das Level andere hat."""
+        rows = [challenge[r] for r in rids if r in challenge and not challenge[r].get("error")
+                and not challenge[r].get("free")]
+        vals = [r["states"] for r in rows if not r.get("teaching")] or [r["states"] for r in rows]
+        return statistics.mean(sorted(vals)[-2:]) if vals else 0.0
+
     def states_par(rid: str):
         row = challenge.get(rid)
         return row.get("states_par", row["states"]) if row and not row.get("error") else None
@@ -650,9 +691,12 @@ def main() -> int:
                     fail(f"{rid}: {msg}")
             elif r["min_solutions"] > 3:
                 fail(f"{rid}: R3 {r['min_solutions']}+ Minimalloesungen")
-            tutorial = m.world == 1 and m.number <= 2
+            # Lauf R1, A2: In Level 1 bleibt nur Raum 2 nicht ohne Echo loesbar.
+            tutorial = m.world == 1 and (m.number == 2 or (m.number == 1 and i != 1))
             if r["no_echo_solvable"] and not tutorial:
                 fail(f"{rid}: R4 ohne Echos loesbar")
+            if wall_like_old_echo(text, rid, r):
+                fail(f"{rid}: B6 das alte Echo rechnet wie eine Wand (gleiche Loesung mit '#')")
             if r["has_drop"]:
                 drops.append(rid)
                 if not r["drop_reachable"]:
@@ -899,10 +943,14 @@ def main() -> int:
             boss = [lid for lid in ids if kind[lid][1] == "boss"]
             if boss:
                 b = boss[0]
+                # Lauf R1, B8: In Welt 3 zaehlen die zwei schwersten Raeume des Levels
+                # (Mittel), weil der Median dort an den Frosch-Raeumen haengt.
+                a1 = means if w != 3 else {lid: top_two([x[1] for x in by_level[lid]])
+                                           for lid in ids}
                 for lid in ids:
-                    if lid != b and means[lid] >= means[b]:
-                        warn(f"A1 {b} (Gewicht {means[b]:.0f}) ist nicht das schwerste Level "
-                             f"von Welt {w}: {lid} hat {means[lid]:.0f}")
+                    if lid != b and a1[lid] >= a1[b]:
+                        warn(f"A1 {b} (Gewicht {a1[b]:.0f}) ist nicht das schwerste Level "
+                             f"von Welt {w}: {lid} hat {a1[lid]:.0f}")
             # A5 ist mit Lauf T4 (A2.4) entfallen: Ein Bonuslevel darf leichter
             # sein als die normalen Level. G6 fuer den geheimen Ausgang bleibt.
         # Das Finale ist das Abschlusslevel der LETZTEN Welt des Spiels, nicht

@@ -123,7 +123,7 @@ E........#
 #....D...#
 ##b~~~~~##
 ##########
-== w03_04 | Halbe Fahrt | normal
+== w03_04 | Wie damals | normal
 -- Was im Faltboden liegt, hält ihn offen: Erst wenn du dein Echo aus der Nische holst, faltet sie sich zu und trägt die letzte Stufe.
 ! irrweg: Der Spieler will die Dornen unter dem Ausgang zudecken und wirft ein Echo hinein. Dornen fressen Tinte: Das Echo ist weg, und der Raum braucht alle drei. Oder er tritt gleich nach rechts aus der Nische, auf die Dornen.
 ! gedanke: Die Nische ist Faltboden, und Faltboden faltet sich nie in etwas hinein. Stell ein Echo hinein als Stufe, drück die Platte unten in der Grube und steig über die Falte nach oben. Dann hol das Echo aus der Nische: Erst jetzt schließt sie sich, und dasselbe Echo liegt oben auf ihr als Stufe zum Ausgang.
