@@ -5,11 +5,11 @@ w01_11_01 | Zwei Echos zugleich, Tinte für eines: hol dir erst das Fass.
 # gedanke w01_11_01: Das Fass gibt dir ein Stück Tinte dazu. Hol es zuerst.
 # strafe w01_11_01: Wer ohne Tinte wirft, löst sich auf.
 # art w01_11_01: knappheit
-w01_11_02 | Das Fass steht hinter dir: Hol es, bevor du den Zettel betrittst.
-# irrweg w01_11_02: Der Spieler geht nach vorn über den Zettel zum Ausgang und steht mit einem Echo vor Pfütze und Kante. Zurück zum Fass führt kein Weg mehr.
-# gedanke w01_11_02: Erst zurück und hinauf zum Fass; die Stufe dafür holst du von drüben wieder. Dann trägt dich der Zettel einmal, und zwei Echos reichen für Pfütze und Stufe.
-# strafe w01_11_02: Sackgasse auf der Insel zwischen Abgrund und Pfütze; wer ohne Tinte wirft, löst sich auf.
-# art w01_11_02: reihenfolge
+w01_11_02 | Der Fresser ist der Einzige, der die Platte wieder freigibt: Lass ihn dein Echo holen, wenn du unten bist.
+# irrweg w01_11_02: Der Spieler wirft sein Echo auf die Platte im Schacht, weil der Fresser dort nicht hinkommt. Die Klappe geht auf und bleibt es, und unten fehlt ihm der Boden.
+# gedanke w01_11_02: Die Platte hält oben die Klappe offen und unten das Loch. Du brauchst erst das eine, dann das andere. Wirf auf die Platte, über die der Fresser gerade hinweg ist: Du fällst durch, er kehrt um und frisst das Echo, und unten schließt sich der Boden.
+# strafe w01_11_02: Sackgasse: Der Fresser holt das Echo im Schacht nicht, das Loch unten bleibt offen. Wirfst du dem Fresser vor das Maul, ist die Tinte weg, bevor du durch bist. Wer in den Schacht tritt, kommt nur hinauf, wenn er ein Echo auf der Platte dort lässt; wer den Fresser berührt, stirbt.
+# art w01_11_02: gefahr_als_werkzeug
 w01_11_03 | Das Fass in der Grube ist ein Köder: Zwei Echos reichen, wenn du die Stufe aus der ersten Grube zurückholst.
 # irrweg w01_11_03: Der Spieler zählt Grube, Pfütze und Kante, kommt auf drei Echos und holt zuerst das Fass: Aus dessen Grube kommt er nicht mehr heraus.
 # gedanke w01_11_03: Mehr Tinte brauchst du nicht. Das Echo in der ersten Grube ist nur eine Stufe: Von drüben holst du es zurück, dann reichen zwei für Pfütze und Kante.

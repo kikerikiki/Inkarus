@@ -1,0 +1,7 @@
+# name: Tintenfässer
+# type: normal
+w01_11_02 | Das Fass steht hinter dir: Hol es, bevor du den Zettel betrittst.
+# irrweg w01_11_02: Der Spieler geht nach vorn über den Zettel zum Ausgang und steht mit einem Echo vor Pfütze und Kante. Zurück zum Fass führt kein Weg mehr.
+# gedanke w01_11_02: Erst zurück und hinauf zum Fass; die Stufe dafür holst du von drüben wieder. Dann trägt dich der Zettel einmal, und zwei Echos reichen für Pfütze und Stufe.
+# strafe w01_11_02: Sackgasse auf der Insel zwischen Abgrund und Pfütze; wer ohne Tinte wirft, löst sich auf.
+# art w01_11_02: reihenfolge
