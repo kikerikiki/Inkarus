@@ -6,6 +6,8 @@ extends CanvasLayer
 ## Kennt keine Regeln — die Szene sagt, was anzuzeigen ist.
 
 signal menu_pressed
+## Ein Skin-Wechsel auf dem Siegbildschirm ist zu Ende: Inky im Raum zieht nach.
+signal skin_worn
 signal undo_pressed
 signal restart_pressed
 signal again_pressed
@@ -696,14 +698,18 @@ func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
 		secret.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		vbox.add_child(secret)
 
-	# Lauf S1, Strang 4: Ist ein Skin frei geworden, wechselt Inky danach (nach den
-	# Sternen) vom getragenen zum neuen. Hält nichts auf: die Knöpfe gelten sofort.
+	# Lauf S1, Strang 4 / S2, A2: Ist ein Skin frei geworden, trägt Inky ihn schon
+	# jetzt (gezeigt gemerkt, gespeichert, egal wie der Spieler den Bildschirm
+	# verlässt). Die Vorführung (nach den Sternen) wechselt vom bisherigen zum neuen
+	# Skin und hält nichts auf: die Knöpfe gelten sofort.
 	var fresh := SkinReveal.pending_for_win()
 	if not fresh.is_empty():
+		var from := SkinReveal.claim(fresh)
 		var reveal := SkinReveal.new()
 		reveal.name = "SkinReveal"
 		reveal.hero_height = 120.0
-		reveal.setup(fresh)
+		reveal.setup(fresh, from)
+		reveal.worn.connect(func(_id: String) -> void: skin_worn.emit())
 		vbox.add_child(reveal)
 		reveal.run(PLOPP_START + PLOPP_GAP * float(plopps) + 0.8)
 

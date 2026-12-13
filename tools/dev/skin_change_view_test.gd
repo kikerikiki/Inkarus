@@ -234,10 +234,79 @@ func _select() -> void:
 	scene._input(ev)
 	check(not scene.hero.is_running() and scene.hero.held == "origami", "ein Tipp irgendwo: Endzustand origami")
 	var hb: Control = scene.hero_box
-	check(not hb.clip_contents and hb.get_index() < scene.info.get_index() and hb.offset_top >= 200.0 and hb.offset_bottom <= scene.list.offset_top, "Hero: Wolke und Rauch nicht beschnitten, hinter der Überschrift, über der Liste")
+	check(not hb.clip_contents and hb.get_index() < scene.info.get_index() and hb.offset_top >= 200.0 and hb.offset_bottom <= scene.list.offset_top + scene.HEAD, "Hero: Wolke und Rauch nicht beschnitten, hinter der Überschrift, über der Liste")
+	scene.size = Vector2(720.0, 1280.0)
+	await _fade_checks(scene)
 	scene.queue_free()
 	await process_frame
 	skins.set("all_free", true)
+
+## Lauf S2, A6: keine halben Namen am Listenrand, in jeder Scroll-Stellung, auf kurzen
+## und langen Schirmen; in der Ruhelage nur ganze Karten.
+func _fade_checks(scene: Control) -> void:
+	print("== Skin-Auswahl: Listenrand ==")
+	scene.snap = false
+	for h: int in [1000, 1280, 1600, 2000]:
+		scene.size = Vector2(720.0, float(h))     # der Test hängt die Szene ohne Layout an
+		for i in 4:
+			await process_frame
+		var list: ScrollContainer = scene.list
+		var vbar := list.get_v_scroll_bar()
+		var maxv := roundi(vbar.max_value - vbar.page)      # die Listenhöhe hat Bruchteile: ±1 px
+		var fit: int = scene.rows_fit()
+		var cut := 0
+		var half_rest := 0
+		var bad_mode := 0
+		var origin_ok := true
+		var pos := 0
+		while pos <= maxv + 5:
+			list.scroll_vertical = mini(pos, maxv)
+			await process_frame
+			scene.update_fades()
+			var visible_cards := 0
+			for card: Control in scene.grid.get_children():
+				var top: float = card.global_position.y - (list.global_position.y + scene.HEAD)
+				var a: float = card.modulate.a
+				if a > 0.0:
+					visible_cards += 1
+					# alles, was zu lesen ist (Figur bis Name/Bedingung/Haken), liegt im Sichtbereich
+					if top + scene.CONTENT_TOP < -0.5 or top + scene.CONTENT_BOTTOM > scene.view_height() + 0.5:
+						cut += 1
+				if (a > 0.0) != (card.process_mode == Node.PROCESS_MODE_INHERIT):
+					bad_mode += 1
+			if list.scroll_vertical % int(scene.PITCH) == 0 and list.scroll_vertical <= maxv:
+				for card: Control in scene.grid.get_children():
+					var a: float = card.modulate.a
+					if a > 0.001 and a < 0.999:
+						half_rest += 1
+			pos += 5
+		check(cut == 0, "%d px hoch: in keiner Scroll-Stellung (0..%d) ragt ein sichtbarer Name oder eine Figur über den Rand" % [h, maxv])
+		check(half_rest == 0, "%d px hoch: in jeder Ruhelage (Vielfache einer Reihe) nur ganz sichtbare oder ganz ausgeblendete Karten" % h)
+		check(bad_mode == 0, "%d px hoch: ausgeblendete Karten laufen nicht (process_mode), sichtbare schon" % h)
+		check(maxv % int(scene.PITCH) == 0, "%d px hoch: größter Scrollwert %d ist eine ganze Reihenstellung (Ruhelage unten: ganze Karten)" % [h, maxv])
+		list.scroll_vertical = 0
+		await process_frame
+		scene.update_fades()
+		var full := 0
+		for card: Control in scene.grid.get_children():
+			if card.modulate.a > 0.999:
+				full += 1
+		check(full == mini(fit * 2, scene.grid.get_child_count()) and fit >= 1,
+			"%d px hoch: Ruhelage oben zeigt %d ganze Reihen (%d Karten)" % [h, fit, full])
+	scene.size = Vector2(720.0, 1280.0)
+	scene.snap = true
+	# Einrasten: nach dem Scrollen auf die nächste Reihe
+	await process_frame
+	await process_frame
+	scene.list.scroll_vertical = 100
+	var t := 0.0
+	while t < 1.5:
+		await process_frame
+		t += 1.0 / 60.0 if Engine.max_fps == 0 else 1.0 / float(Engine.max_fps)
+		if scene.list.scroll_vertical == 0:
+			break
+	await create_timer(0.8).timeout
+	check(scene.list.scroll_vertical % int(scene.PITCH) == 0, "die Liste rastet auf eine ganze Reihe ein (%d)" % scene.list.scroll_vertical)
 
 func _reveal() -> void:
 	print("== Siegbildschirm: neue Skins ==")
@@ -251,52 +320,85 @@ func _reveal() -> void:
 			gs.progress["x%02d" % i] = {"done": true, "thrifty": true, "drop": true}
 		var pend: Array = SR.pending_for_win()
 		check(pend.size() == counts[stars], "%d Sterne: %d neue Skins" % [stars, pend.size()])
-	# zwei nacheinander
+	# zwei nacheinander: schon beim Aufbau angezogen, gezeigt gemerkt und gespeichert
 	var typed: Array[String] = []
 	typed.assign(SR.pending_for_win())
+	var last: String = typed[typed.size() - 1]
+	gs.settings["skin"] = "schwarz"
+	var from: String = SR.claim(typed)
+	check(from == "schwarz" and str(gs.setting("skin")) == last and last == "radiert" and typed.size() == 2,
+		"zwei neue Skins: claim trägt den letzten (%s) sofort, gibt den bisherigen zurück" % last)
+	check(gs.skin_shown("bleistift") and gs.skin_shown("radiert") and SR.pending_for_win().is_empty(),
+		"beide gelten sofort als gezeigt (nichts bleibt zum Vorführen übrig)")
+	gs._load()
+	check(str(gs.setting("skin")) == last and gs.skin_shown("bleistift") and gs.skin_shown("radiert") and SR.pending_for_win().is_empty(),
+		"Speicherstand nach dem Neuladen: letzter Skin getragen, beide gezeigt")
 	var box: Control = SR.new()
 	box.hero_height = 100.0
-	box.setup(typed)
+	box.setup(typed, from)
 	root.add_child(box)
 	await process_frame
+	check(box.change.held == "schwarz" and box.find_child("Wear", true, false) == null,
+		"die Vorführung beginnt beim bisherigen Skin, es gibt keinen Knopf „Anziehen“")
 	var fin := [false]
+	var worn_seen: Array[String] = []
 	box.finished.connect(func() -> void: fin[0] = true)
+	box.worn.connect(func(id: String) -> void: worn_seen.append(id))
 	box.run(0.0)
-	await process_frame
-	for i in 6:
-		if box.wear_button.visible and not fin[0]:
-			box.change.skip()
-		await process_frame
 	var n := 0
 	while not fin[0] and n < 400:
 		await process_frame
 		if box._waiting:
 			box._tapped.emit()
 		n += 1
-	check(fin[0], "zwei Skins laufen nacheinander durch (Tipp blättert weiter)")
-	check(gs.skin_shown("bleistift") and gs.skin_shown("radiert"), "danach beide als gezeigt gemerkt")
-	check(SR.pending_for_win().is_empty(), "und kein zweites Mal")
-	check(str(gs.setting("skin")) == "schwarz", "der getragene Skin bleibt")
-	box._shown = "radiert"
-	box._wear()
-	check(str(gs.setting("skin")) == "radiert", "Anziehen legt den Skin an")
+	check(fin[0] and worn_seen == typed, "zwei Skins laufen nacheinander durch (Tipp blättert weiter): %s" % str(worn_seen))
+	check(str(gs.setting("skin")) == last and box.change.held == last, "am Ende trägt Inky den zuletzt gezeigten")
 	box.queue_free()
-	# Weiter blockiert nichts: HUD mit neuem Skin hat Knöpfe, die sofort gelten
-	gs.progress = {}
-	gs.skins_shown = {}
-	for i in 5:
-		gs.progress["x%02d" % i] = {"done": true, "thrifty": true, "drop": true}
-	var hud: Node = load("res://scripts/puzzle/level_hud.gd").new()
-	root.add_child(hud)
-	var pressed := [0]
-	hud.continue_pressed.connect(func() -> void: pressed[0] += 1)
-	hud.show_level_end("Test", [true, false, true] as Array[bool], [true, false, true] as Array[bool], false, false)
-	await process_frame
-	var rv: Node = hud.win_overlay.find_child("SkinReveal", true, false)
-	check(rv != null, "Siegbildschirm zeigt den Block „Neuer Skin“")
-	hud.win_overlay.find_child("Continue", true, false).emit_signal("pressed")
-	check(pressed[0] == 1 and not gs.skin_shown("bleistift"), "sofort Weiter: kommt weiter, noch nicht als gezeigt gemerkt")
-	hud.queue_free()
+	# Weiter, Nochmal, Karte, Zurück, App zu: Der Skin gilt, egal was der Spieler tut.
+	var fl: Array[bool] = [true, false, true]
+	for variant: String in ["Weiter", "sofort weg", "Tipp", "Tipp mit zwei"]:
+		gs.progress = {}
+		gs.skins_shown = {}
+		gs.settings["skin"] = "schwarz"
+		var want := "radiert" if variant == "Tipp mit zwei" else "bleistift"
+		for i in 10 if variant == "Tipp mit zwei" else 5:
+			gs.progress["x%02d" % i] = {"done": true, "thrifty": true, "drop": true}
+		var hud: Node = load("res://scripts/puzzle/level_hud.gd").new()
+		root.add_child(hud)
+		var pressed := [0]
+		hud.continue_pressed.connect(func() -> void: pressed[0] += 1)
+		hud.show_level_end("Test", fl, fl, false, false)
+		await process_frame
+		var rv: Node = hud.win_overlay.find_child("SkinReveal", true, false)
+		check(rv != null, "%s: Siegbildschirm zeigt den Block „Neuer Skin“" % variant)
+		check(str(gs.setting("skin")) == want and gs.skin_shown("bleistift") and (variant != "Tipp mit zwei" or gs.skin_shown("radiert")),
+			"%s: Skin sofort angezogen (%s) und als gezeigt gemerkt, noch vor jeder Eingabe" % [variant, want])
+		match variant:
+			"Weiter":
+				hud.win_overlay.find_child("Continue", true, false).emit_signal("pressed")
+				check(pressed[0] == 1, "Weiter gilt sofort")
+			"sofort weg":
+				hud.close_win_overlay()          # wie Nochmal (replay_level) oder Karte
+				await process_frame
+			_:
+				var ev := InputEventMouseButton.new()
+				ev.button_index = MOUSE_BUTTON_LEFT
+				ev.pressed = true
+				rv._input(ev)                    # ein Tipp überspringt den Wechsel
+				check(not rv.change.is_running(), "%s: ein Tipp überspringt den laufenden Wechsel" % variant)
+		hud.queue_free()
+		await process_frame
+		gs._load()
+		check(str(gs.setting("skin")) == want and SR.pending_for_win().is_empty(),
+			"%s: nach Neuladen (App war zu) trägt Inky %s, nichts wird noch einmal vorgeführt" % [variant, want])
+		# der nächste Sieg: kein Block mehr
+		var hud3: Node = load("res://scripts/puzzle/level_hud.gd").new()
+		root.add_child(hud3)
+		hud3.show_level_end("Test", fl, fl, false, false)
+		await process_frame
+		check(hud3.win_overlay.find_child("SkinReveal", true, false) == null, "%s: beim nächsten Sieg kein zweites Mal" % variant)
+		hud3.queue_free()
+	await _level_follows()
 	# ohne neuen Skin: kein Block
 	gs.progress = {}
 	var hud2: Node = load("res://scripts/puzzle/level_hud.gd").new()
@@ -323,9 +425,23 @@ func _reveal() -> void:
 	await process_frame
 	var card: Node = root.get_node_or_null("SkinReveal")
 	check(card != null and card.find_child("Hero", true, false) != null, "Karte nach der Bildfolge welt3 zeigt den Frosch")
+	check(card.find_child("Wear", true, false) == null, "Frosch-Karte: kein Knopf „Anziehen“")
+	check(str(gs.setting("skin")) == "frosch" and gs.skin_shown("frosch"),
+		"Frosch ist mit dem Öffnen der Karte angezogen und gezeigt (auch wenn die App jetzt schließt)")
+	gs._load()
+	check(str(gs.setting("skin")) == "frosch" and gs.skin_shown("frosch") and SR.pending_for_win().is_empty(),
+		"Frosch-Karte: nach Neuladen trägt Inky den Frosch")
 	card.find_child("Continue", true, false).emit_signal("pressed")
 	await process_frame
-	check(gs.skin_shown("frosch") and root.get_node_or_null("SkinReveal") == null, "Weiter schließt die Karte, Frosch gilt als gezeigt")
+	check(gs.skin_shown("frosch") and root.get_node_or_null("SkinReveal") == null and str(gs.setting("skin")) == "frosch",
+		"Weiter schließt die Karte, Inky trägt den Frosch")
+	# App zwischen Bildfolge und Frosch-Karte zu: Bildfolge gesehen, Frosch noch ungezeigt -> nichts verloren
+	gs.settings["skin"] = "schwarz"
+	gs.skins_shown = {}
+	gs._save()
+	gs._load()
+	check("frosch" in skins.newly_unlocked() and "frosch" in SR.pending_for_win(),
+		"App zwischen Bildfolge und Karte geschlossen: der Frosch wartet noch (beim nächsten Sieg oder an der Karte)")
 	gs.notes = {}
 	gs.skins_shown = {}
 	gs.progress = {}
@@ -366,3 +482,53 @@ func _tools() -> void:
 	var SoundBank: Node = root.get_node("SoundBank")
 	check(SoundBank.SLOTS.has("erase") and SoundBank.SLOTS.has("draw"), "Ton-Slots erase und draw angelegt")
 	check(SoundBank.stream_for("erase") == null and SoundBank.stream_for("draw") == null, "erase und draw: stumm (keine Datei)")
+
+## Inky im Raum folgt dem neuen Skin (Material, Merkmale, Effekt), und zwar beim Wechsel auf
+## dem Siegbildschirm und spätestens bei „Nochmal“.
+func _level_follows() -> void:
+	print("== Inky im Raum folgt dem Skin ==")
+	skins.set("all_free", false)
+	gs.settings["skin"] = "schwarz"
+	gs.skins_shown = {}
+	gs.progress = {}
+	var path := ProjectSettings.globalize_path("res://../build/s2/room_a.txt")
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string("# name: S2\n# par: 1\n# ink: 3\n#######\n#.....#\n#S...OE\n#######\n")
+	f.close()
+	var cls: GDScript = load("res://scripts/puzzle/puzzle_level.gd")
+	cls.set("theme_override_world", 1)
+	cls.set("next_level_path", path)
+	change_scene_to_file("res://scenes/puzzle/puzzle_level.tscn")
+	await process_frame
+	await process_frame
+	var scene: Node = current_scene
+	var spr: AnimatedSprite2D = scene.player_sprite
+	check(spr.get_node_or_null("Effekt") == null and str(spr.get_meta("skin_id")) == "schwarz", "Start im Standard-Inky")
+	for i in 10:
+		gs.progress["x%02d" % i] = {"done": true, "thrifty": true, "drop": true}
+	var fl: Array[bool] = [true, false, true]
+	scene.hud.show_level_end("Test", fl, fl, false, false)
+	await process_frame
+	var rv2: Node = scene.hud.win_overlay.find_child("SkinReveal", true, false)
+	check(str(spr.get_meta("skin_id")) == "schwarz", "solange die Vorführung noch nicht fertig ist, bleibt Inky im Raum wie er war")
+	var done2 := [false]
+	rv2.finished.connect(func() -> void: done2[0] = true)
+	var waited := 0
+	while not done2[0] and waited < 1200:
+		await process_frame
+		waited += 1
+	await process_frame
+	check(str(gs.setting("skin")) == "radiert" and str(spr.get_meta("skin_id")) == "radiert"
+		and (spr.material as ShaderMaterial).shader.resource_path.ends_with("radiert.gdshader"),
+		"Wechsel auf dem Siegbildschirm fertig: Inky im Raum hat Material von radiert")
+	check(spr.get_node_or_null("Effekt") != null and spr.has_meta("skin_fx"), "und den Effekt des Skins")
+	check(spr.get_child_count() == 2 or spr.get_child_count() == 3, "alte Merkmale und Effekte sind weg (%d Kinder)" % spr.get_child_count())
+	gs.settings["skin"] = "bleistift"
+	scene.replay_level()
+	await process_frame
+	check(str(spr.get_meta("skin_id")) == "bleistift", "Nochmal: Inky im Raum trägt den gewählten Skin (auch ohne fertige Vorführung)")
+	gs.settings["skin"] = "schwarz"
+	cls.set("theme_override_world", 0)
+	gs.skins_shown = {}
+	gs.progress = {}

@@ -11,9 +11,40 @@ extends Control
 ## Animation); wer schnell mehrere Karten antippt, bekommt den zuletzt gewählten
 ## (ein laufender Wechsel springt zu seinem Ende, dann beginnt der nächste). Ein
 ## Tipp irgendwo überspringt den Wechsel.
+##
+## Lauf S2, A6: Keine halben Namen am Listenrand. Jede Karte blendet sich ganz aus
+## (Figur, Name, Rahmen, Rauch), bevor ihr Inhalt den Rand erreicht; die Liste
+## rastet nach dem Scrollen auf ganze Reihen und lässt in der Ruhelage nur ganze
+## Karten stehen. Der Ausschnitt der Liste ist oben und unten etwas größer als der
+## Bereich, in dem Karten sichtbar sind, damit Rauch nicht hart abgeschnitten wird.
 
 ## Höhe des Inky oben (Figur) in Pixeln.
 const HERO_H := 155.0
+
+## Maße der Karten und der Liste (Pixel).
+const CARD_H := 290.0
+const GAP := 20.0
+const PITCH := CARD_H + GAP              # Abstand von Reihe zu Reihe
+const CONTENT_TOP := 60.0                # Oberkante der Figur in der Karte
+const CONTENT_BOTTOM := 284.0            # Unterkante von Namen, Bedingung, Haken
+## Breite des weichen Übergangs (Karte voll sichtbar bis ganz weg).
+const RAMP := 30.0
+## Der Ausschnitt der Liste ragt über den Sichtbereich hinaus (Rauch, Wolke).
+const HEAD := 110.0
+const TAIL := 24.0
+## Abstand des Sichtbereichs unten vom Bildrand (über dem Knopf „Zurück“).
+const LIST_BOTTOM := 156.0
+## Wartezeit nach dem letzten Scrollen, dann rastet die Liste ein.
+const SNAP_DELAY := 0.18
+
+## Rastet die Liste nach dem Scrollen auf ganze Reihen ein (Werkzeuge schalten es ab).
+var snap := true
+var _margin: MarginContainer
+var _sig := ""
+var _last_h := -1
+var _idle := 0.0
+var _drag := false
+var _snapping := false
 
 var grid: GridContainer
 var info: Label
@@ -70,26 +101,34 @@ func _ready() -> void:
 	list = ScrollContainer.new()
 	list.name = "List"
 	list.set_anchors_preset(Control.PRESET_FULL_RECT)
-	list.offset_top = hero_top + hero.box_height() + 6.0
-	list.offset_bottom = -250      # über der Tinte unten rechts und frei vom Knopf
+	list.offset_top = hero_top + hero.box_height() + 6.0 - HEAD
+	list.offset_bottom = -LIST_BOTTOM + TAIL   # Sichtbereich endet über dem Knopf
+	list.scroll_started.connect(func() -> void: _drag = true)
+	list.scroll_ended.connect(func() -> void: _drag = false)
 	list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	list.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	add_child(list)
+	_margin = MarginContainer.new()
+	_margin.name = "Rand"
+	_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_margin.mouse_filter = Control.MOUSE_FILTER_PASS
+	_margin.add_theme_constant_override("margin_top", int(HEAD))
+	list.add_child(_margin)
 	var wrap := CenterContainer.new()
 	wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	wrap.mouse_filter = Control.MOUSE_FILTER_PASS
-	list.add_child(wrap)
+	_margin.add_child(wrap)
 	grid = GridContainer.new()
 	grid.name = "Grid"
 	grid.columns = 2
 	grid.mouse_filter = Control.MOUSE_FILTER_PASS
 	grid.add_theme_constant_override("h_separation", 24)
-	grid.add_theme_constant_override("v_separation", 20)
+	grid.add_theme_constant_override("v_separation", int(GAP))
 	wrap.add_child(grid)
 	for skin: Dictionary in Skins.all():
 		var card := SkinCard.new()
 		card.skin_id = str(skin["id"])
-		card.custom_minimum_size = Vector2(280, 290)
+		card.custom_minimum_size = Vector2(280, CARD_H)
 		card.chosen.connect(_on_chosen)
 		grid.add_child(card)
 
@@ -106,6 +145,75 @@ func _ready() -> void:
 	add_child(back)
 	SafeArea.watch(self, func() -> void:
 		SafeArea.fit([title, info, hero_box, list, back], SafeArea.push(SafeArea.view_of(self), Vector4(130, 56, 40, 40))))
+
+## Sichtbarer Bereich der Karten (ohne den Überstand oben und unten).
+func view_height() -> float:
+	return list.size.y - HEAD - TAIL
+
+## Wie viele ganze Reihen in den Sichtbereich passen (mindestens eine).
+func rows_fit() -> int:
+	var rows := ceili(float(grid.get_child_count()) / float(grid.columns))
+	var fit := int(floor((view_height() - RAMP - CONTENT_BOTTOM) / PITCH)) + 1
+	return clampi(fit, 1, maxi(rows, 1))
+
+## Unten so viel Luft, dass der größte Scrollwert genau eine Reihenstellung ist:
+## die letzte Ruhelage zeigt die letzten ganzen Reihen.
+func _layout_list() -> void:
+	var pad := maxf(0.0, view_height() + TAIL + GAP - float(rows_fit()) * PITCH)
+	_margin.add_theme_constant_override("margin_bottom", int(pad))
+
+## Sichtbarkeit einer Karte (0..1) bei der Lage `top` ihrer Oberkante im Sichtbereich:
+## voll, solange Figur und Name ganz drin sind, weg, bevor der Inhalt den Rand berührt.
+func card_alpha(top: float) -> float:
+	var near_top := (top + CONTENT_TOP) / RAMP
+	var near_bottom := (view_height() - (top + CONTENT_BOTTOM)) / RAMP
+	return smoothstep(0.0, 1.0, clampf(minf(near_top, near_bottom), 0.0, 1.0))
+
+## Blendet jede Karte nach ihrer Lage aus. Was ganz weg ist, wird nicht gezeichnet
+## und nicht gerechnet (keine Bewegung) (elf bewegte Figuren: nur die sichtbaren laufen).
+func update_fades() -> void:
+	var origin := list.global_position.y + HEAD
+	for card: Control in grid.get_children():
+		var a := card_alpha(card.global_position.y - origin)
+		card.modulate.a = a
+		# Nicht `visible`: das Raster ließe die Karte aus und würde schrumpfen.
+		var mode := Node.PROCESS_MODE_INHERIT if a > 0.0 else Node.PROCESS_MODE_DISABLED
+		if card.process_mode != mode:
+			card.process_mode = mode
+
+func _process(delta: float) -> void:
+	if list == null or grid.get_child_count() == 0:
+		return
+	var first: Control = grid.get_child(0)
+	var sig := "%d|%d|%d" % [int(list.scroll_vertical), int(list.size.y), int(first.global_position.y)]
+	if sig == _sig:
+		if snap and not _drag and not _snapping and _idle >= 0.0:
+			_idle += delta
+			if _idle >= SNAP_DELAY:
+				_idle = -1.0
+				_snap_to_row()
+		return
+	if int(list.size.y) != _last_h:
+		_last_h = int(list.size.y)
+		_layout_list()
+	_sig = sig
+	_idle = 0.0
+	update_fades()
+
+## Rastet auf die nächste Reihenstellung ein.
+func _snap_to_row() -> void:
+	var vbar := list.get_v_scroll_bar()
+	var maxv := maxf(0.0, vbar.max_value - vbar.page)
+	var target := clampf(roundf(float(list.scroll_vertical) / PITCH) * PITCH, 0.0, maxv)
+	if absf(target - float(list.scroll_vertical)) < 1.0:
+		return
+	if ObjectArt.reduced():
+		list.scroll_vertical = int(target)
+		return
+	_snapping = true
+	var tw := create_tween()
+	tw.tween_property(list, "scroll_vertical", int(target), 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.finished.connect(func() -> void: _snapping = false)
 
 func _place_hero() -> void:
 	hero.position = Vector2(hero_box.size.x * 0.5, hero_box.size.y - SkinChange.RESERVE_DOWN * HERO_H)

@@ -9,10 +9,14 @@ extends SceneTree
 ##   select                        Skin-Auswahl vor, während, nach dem Wechsel
 ##   win                           Siegbildschirm mit neuem Skin (null, ein, zwei)
 ##   frog                          Wechsel in den Frosch (sobald es den Froschkopf gibt)
+##   wingif <n> <Ordner>           Siegbildschirm mit n neuen Skins als Bildreihe (12 B/s, Ausschnitt
+##                                 der Karte) -> <Ordner>/NNN.png; GIF daraus: tools/dev/frames_to_gif.py
+## `--out=res://../docs/screenshots/s2/a2/` setzt den Ordner der Bilder (Standard: s1/wechsel/).
 ## Der Skin gilt ohne Sterne als frei (Skins.all_free); Kikis Spielstand wird nicht angefasst
 ## (eigener save_path, eigenes APPDATA).
 
-const OUT := "res://../docs/screenshots/s1/wechsel/"
+const OUT_DEFAULT := "res://../docs/screenshots/s1/wechsel/"
+var OUT := OUT_DEFAULT      # `--out=<Ordner>` (res://-Pfad) ändert das Ziel (Lauf S2: s2/a2/)
 const BG := Color(0.965, 0.945, 0.898)
 const H := 260.0
 
@@ -31,7 +35,13 @@ func _run() -> void:
 	gs.settings["reduce_motion"] = false
 	root.size = Vector2i(720, 1280)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
-	var args := OS.get_cmdline_user_args()
+	var args: Array = []
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			OUT = a.substr(6)
+		else:
+			args.append(a)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	var mode: String = args[0] if args.size() > 0 else "steps"
 	var skins_cls: GDScript = load("res://scripts/universally/skins.gd")
 	skins_cls.set("all_free", true)
@@ -46,6 +56,9 @@ func _run() -> void:
 		"win":
 			skins_cls.set("all_free", false)
 			await shoot_win(int(args[1]) if args.size() > 1 else 1)
+		"wingif":
+			skins_cls.set("all_free", false)
+			await shoot_win_gif(int(args[1]), args[2])
 		"frog":
 			await shoot_steps("schwarz", "frosch", "frosch")
 	quit(0)
@@ -190,3 +203,42 @@ func shoot_win(count: int) -> void:
 		names.append(n)
 	print("Bilder: Siegbildschirm mit ", count, " neuem Skin")
 	combine(names, "sieg_%d" % count)
+
+## Siegbildschirm mit `count` neuen Skins als Bildreihe: der Ausschnitt um die Karte,
+## bis alle Wechsel durch sind. Die Uhr läuft echt (die Wechsel laufen von selbst).
+func shoot_win_gif(count: int, folder: String) -> void:
+	stars(15 * count)
+	gs.settings["skin"] = "schwarz"
+	var path := ProjectSettings.globalize_path("user://skinchange_room.txt")
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(ROOM)
+	f.close()
+	var cls: GDScript = load("res://scripts/puzzle/puzzle_level.gd")
+	cls.set("theme_override_world", 1)
+	cls.set("next_level_path", path)
+	change_scene_to_file("res://scenes/puzzle/puzzle_level.tscn")
+	await create_timer(1.0).timeout
+	var scene: Node = current_scene
+	scene.hud.show_level_end("Fetzen", [true, false, true] as Array[bool], [true, false, true] as Array[bool], true, false, "", false)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
+	var card: Control = scene.hud.win_overlay.find_child("EndCard", true, false)
+	var r := card.get_global_rect().grow(30.0)
+	var rect := Rect2i(Vector2i(maxi(0, int(r.position.x)), maxi(0, int(r.position.y))), Vector2i(mini(720, int(r.size.x)), mini(1280, int(r.size.y))))
+	var rv: Node = scene.hud.win_overlay.find_child("SkinReveal", true, false)
+	var done := [false]
+	if rv != null:
+		rv.finished.connect(func() -> void: done[0] = true)
+	var n := 0
+	var tail := 0
+	var t0 := Time.get_ticks_msec()
+	while tail < 10 and n < 400:
+		var img: Image = await grab(rect)
+		img.save_png(ProjectSettings.globalize_path(folder + "/%03d.png" % n))
+		n += 1
+		if done[0]:
+			tail += 1
+		# 12 Bilder je Sekunde der echten Uhr
+		var due := t0 + int(float(n) * 1000.0 / 12.0)
+		while Time.get_ticks_msec() < due:
+			await process_frame
+	print("Bilder: ", n, ", Skin getragen: ", gs.settings["skin"])

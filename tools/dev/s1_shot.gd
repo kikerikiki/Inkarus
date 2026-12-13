@@ -7,7 +7,9 @@ extends SceneTree
 ## Stand, Laufen (Bild 4 von run), Springen (Bild 4 von jump). Die Level-Szene wird
 ## vergrößert (world.scale), Inky steht in der Mitte; das HUD ist aus.
 ## `--zoom=N`: Vergrößerung (Standard 3). Weitere Aufrufe:
-##   -- --auswahl [--skin=asche]   die Skin-Auswahl (elf echte Inkys), oben und unten -> skin_auswahl_*.png
+##   -- --auswahl [--skin=asche] [--out=res://../docs/screenshots/s2/a6/]
+##                  die Skin-Auswahl (elf echte Inkys): oben, Zwischenstellung (eine halbe Reihe
+##                  tiefer), unten -> skin_auswahl_oben/_mitte/_unten.png
 ##   -- --still       InkyStill.render für jeden Skin nebeneinander -> stand.png
 ## Der Skin gilt ohne Sterne als frei (Skins.all_free); Kikis Spielstand wird nicht angefasst
 ## (eigener save_path, eigenes APPDATA beim Aufruf).
@@ -24,6 +26,7 @@ var skins_cls: GDScript
 var cls: GDScript
 var zoom := 3.0
 var worn := "regen"    # getragener Skin in der Auswahl
+var select_out := "res://../docs/screenshots/s1/"   # `--out=<Ordner>`: Ziel der Auswahlbilder (Lauf S2: s2/a6/)
 
 func _init() -> void:
 	_run()
@@ -44,6 +47,8 @@ func _run() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--zoom="):
 			zoom = float(a.substr(7))
+		elif a.begins_with("--out="):
+			select_out = a.substr(6)
 		elif a.begins_with("--skin="):
 			worn = a.substr(7)
 		elif a == "--auswahl" or a == "--still":
@@ -105,13 +110,24 @@ func shoot_select() -> void:
 	gs.settings["skin"] = worn
 	change_scene_to_file("res://scenes/ui/skin_select.tscn")
 	await create_timer(1.5).timeout
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(select_out))
+	var scene: Node = current_scene
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + "../skin_auswahl_oben.png"))
-	var list: ScrollContainer = current_scene.get_node("List")
+	root.get_texture().get_image().save_png(ProjectSettings.globalize_path(select_out + "skin_auswahl_oben.png"))
+	var list: ScrollContainer = scene.get_node("List")
+	# Zwischenstellungen ohne Einrasten: unten (Karten der dritten Reihe im Übergang) und
+	# oben (Karten der zweiten Reihe im Übergang).
+	scene.snap = false
+	for step: Array in [["mitte", 293.0], ["mitte_oben", 355.0]]:
+		list.scroll_vertical = int(step[1])
+		await create_timer(0.6).timeout
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(ProjectSettings.globalize_path(select_out + "skin_auswahl_%s.png" % step[0]))
+	scene.snap = true
 	list.scroll_vertical = 100000
 	await create_timer(1.0).timeout
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + "../skin_auswahl_unten.png"))
+	root.get_texture().get_image().save_png(ProjectSettings.globalize_path(select_out + "skin_auswahl_unten.png"))
 	print("Bild: Skin-Auswahl")
 
 ## Standbild je Skin über InkyStill (auch die Hilfsfunktion für Strang 4).
