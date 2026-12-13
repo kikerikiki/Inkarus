@@ -551,7 +551,7 @@ E..DSO.P.#
 ##########
 -- Wieder soll der Brocken in die Grube, aber noch trägt ihn die Glut: Lass sie ausbrennen, dann stoß ihn und spring ihm nach.
 ! irrweg: Der Spieler macht es wie in Raum 1 und stößt den Brocken sofort an. Er rollt über die Glut hinweg und versinkt in der Pfütze dahinter. Wer wie in Raum 2 die Glut löscht, schickt ihn ebenso in die Pfütze.
-! gedanke: Nach deinem zweiten Zug ist die Glut ein Loch. Erst dann stößt du: Der Brocken fällt hinein, zerschlägt die rissige Wand am Grund und bleibt in ihr liegen. Die zwei Züge davor sind ein Echo auf seinen Rücken und zurück. Spring ihm nach, steig links neben ihn und stoß ihn noch einmal: Er rollt davon, und der Gang ist offen. Dort füllt ein Echo die Pfütze, das andere ist die Stufe zum Ausgang.
+! gedanke: Nach deinem zweiten Zug ist die Glut ein Loch. Erst dann stößt du: Der Brocken fällt hinein, zerschlägt die rissige Wand am Grund und bleibt in ihr liegen. Die zwei Züge davor sind ein Echo auf seinen Rücken und zurück. Spring ihm nach, steig links neben ihn und stoß ihn noch einmal: Er versinkt in der Pfütze dahinter, und der Gang ist offen. Dort füllt ein Echo die Pfütze, das andere ist die Stufe zum Ausgang.
 ! strafe: Ohne Brocken bleibt die rissige Wand ganz, und die Kammer unter der Glut hat keinen Ausgang: Sackgasse. Wer auf die Glut oder in eine offene Pfütze tritt, stirbt.
 ! art: zeit
 @ par 2 ink 2 trap m2,2
