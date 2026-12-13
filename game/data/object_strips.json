@@ -299,6 +299,11 @@
    "fps": 12,
    "loop": false
   },
+  "echo_verlaeuft_frosch": {
+   "frames": 6,
+   "fps": 12,
+   "loop": false
+  },
   "regen_anzeige": {
    "frames": 3,
    "fps": 1,
@@ -345,6 +350,11 @@
    "loop": false
   },
   "echo_nass_form": {
+   "frames": 4,
+   "fps": 6,
+   "loop": true
+  },
+  "echo_nass_form_frosch": {
    "frames": 4,
    "fps": 6,
    "loop": true
@@ -440,6 +450,11 @@
    "loop": true
   },
   "altes_echo": {
+   "frames": 1,
+   "fps": 1,
+   "loop": false
+  },
+  "altes_echo_frosch": {
    "frames": 1,
    "fps": 1,
    "loop": false

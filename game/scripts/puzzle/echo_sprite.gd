@@ -74,8 +74,9 @@ var boost := 1.0
 ## Standardordner; die Farbe des Skins kommt über das Material).
 static func frames() -> SpriteFrames:
 	var dir := Skins.DEFAULT_ANIM_DIR
-	if _frames_cache.has(dir):
-		return _frames_cache[dir]
+	var key := dir + ("#" + FroschEcho.ID if FroschEcho.active() else "")
+	if _frames_cache.has(key):
+		return _frames_cache[key]
 	var sf := SpriteFrames.new()
 	sf.remove_animation(&"default")
 	var meta := _meta(Skins.DEFAULT_ANIM_DIR)
@@ -92,7 +93,7 @@ static func frames() -> SpriteFrames:
 			[A_DISSOLVE, "echo_dissolve", 0, -1, false],
 			[A_SHOT, "ink_shot", 0, -1, true]]:
 		var strip: String = spec[1]
-		var path := "%s/%s.png" % [dir, strip]
+		var path := "%s/%s.png" % [FroschEcho.anim_dir(strip, dir), strip]   # Frosch: mit Froschkopf (S2, A4)
 		var tex := load(path) as Texture2D
 		var info: Dictionary = anims.get(strip, {})
 		sf.add_animation(spec[0])
@@ -107,7 +108,7 @@ static func frames() -> SpriteFrames:
 			at.atlas = tex
 			at.region = Rect2(i * fw, 0, fw, fh)
 			sf.add_frame(spec[0], at)
-	_frames_cache[dir] = sf
+	_frames_cache[key] = sf
 	return sf
 
 static func _meta(dir: String) -> Dictionary:
@@ -127,7 +128,7 @@ static func head_drop() -> float:
 	var dir := Skins.DEFAULT_ANIM_DIR
 	if not _head_cache.has(dir):
 		_head_cache[dir] = float(_meta(dir).get("echo_head", 17.0))
-	return art_point(Vector2(0, _head_cache[dir]), 1).y + PuzzleGrid.CELL_SIZE * 0.5
+	return art_point(Vector2(0, float(_head_cache[dir]) + FroschEcho.head_rows()), 1).y + PuzzleGrid.CELL_SIZE * 0.5
 
 ## Lage des Sprite-Mittelpunkts in der Zelle: Füße auf dem Zellboden, wie Inky.
 static func art_offset() -> Vector2:
@@ -164,7 +165,7 @@ func _build() -> void:
 	drops.visible = false
 	_place_mark(drops)
 	add_child(drops)
-	wet_form = StripSprite.make("echo_nass_form")
+	wet_form = StripSprite.make(FroschEcho.strip("echo_nass_form"))
 	wet_form.name = "NassForm"
 	wet_form.scale.x = float(facing)
 	wet_form.visible = false
@@ -178,7 +179,7 @@ func _build() -> void:
 	gloss.visible = false
 	gloss.loop(0)
 	add_child(gloss)
-	old_art = StripSprite.make("altes_echo")
+	old_art = StripSprite.make(FroschEcho.strip("altes_echo"))
 	old_art.name = "Alt"
 	old_art.visible = false
 	old_art.still(0)

@@ -381,7 +381,7 @@ static func wash(room: RoomView, at: Vector2i) -> void:
 			facing = (n as EchoSprite).facing
 		sink = float((n as Node).get_meta("sink", 0.0))
 		(n as Node).queue_free()
-	var fx := StripSprite.make("echo_verlaeuft", room.grid.cell_center(at) + Vector2(0, sink))
+	var fx := StripSprite.make(FroschEcho.strip("echo_verlaeuft"), room.grid.cell_center(at) + Vector2(0, sink))
 	fx.name = "Verlaeuft"
 	fx.scale.x = float(facing)
 	fx.set_meta("dissolving", true)

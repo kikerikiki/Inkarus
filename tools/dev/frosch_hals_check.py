@@ -55,8 +55,28 @@ def cut_value(px, py, rec):
     return u * u * (3.0 - 2.0 * u) * on * an, d, t
 
 
+# Lauf S2, A4: Streifen der Echos (Quellbilder, Blick nach rechts): Name -> (Datei, Bildbreite).
+# Die 144er Streifen der Objekte werden fuer die Messung auf das 96er Mass gebracht (alle Eintraege
+# der Echos stehen in 96er Einheiten, wie die des Inky).
+ECHO_STRIPS = {
+    "echo_spawn": (M.ROOT + "echo_spawn.png", 96),
+    "echo_dry": (M.ROOT + "echo_dry.png", 96),
+    "echo_dissolve": (M.ROOT + "echo_dissolve.png", 96),
+    "echo_nass_form": ("game/textures/objects/echo_nass_form.png", 144),
+    "echo_verlaeuft": ("game/textures/objects/echo_verlaeuft.png", 144),
+    "altes_echo": ("game/textures/objects/altes_echo.png", 144),
+}
+
+
+def strip_image(name, i):
+    """Bild i des Streifens `name` als RGBA im 96er Mass."""
+    path, fw = ECHO_STRIPS.get(name, (M.ROOT + name + ".png", FW))
+    im = Image.open(path).convert("RGBA").crop((i * fw, 0, (i + 1) * fw, fw))
+    return im if fw == 96 else im.resize((96, 96), Image.LANCZOS)
+
+
 def frame_alpha(name, i, mirror):
-    im = Image.open(M.ROOT + name + ".png").convert("RGBA").crop((i * FW, 0, (i + 1) * FW, 96))
+    im = strip_image(name, i)
     if mirror:
         im = im.transpose(Image.FLIP_LEFT_RIGHT)
     a = im.getchannel("A").resize((96 * Z, 96 * Z), Image.BILINEAR)
@@ -73,14 +93,15 @@ def soft_alpha(a, soft):
     return s / 10.0
 
 
-def head_rgba(rec):
+def head_rgba(rec, kopf=None):
     """Froschkopf im 96er-Bild (Z-fach) als RGBA-Bild, gleiche Platzierung wie frosch_fx.gd."""
     x, y, rot, lo, hi, s, an = [float(v) for v in rec[:7]]
     ov = float(rec[9]) if len(rec) > 9 else 1.0
     out = Image.new("RGBA", (96 * Z, 96 * Z), (0, 0, 0, 0))
     if not an:
         return out
-    kopf = Image.open("game/textures/player/skins/frosch/frosch_kopf.png").convert("RGBA").crop((0, 0, 256, 200))
+    if kopf is None:
+        kopf = Image.open("game/textures/player/skins/frosch/frosch_kopf.png").convert("RGBA").crop((0, 0, 256, 200))
     k = M.KOPF_S * s * Z
     kk = kopf.resize((max(1, int(256 * k)), max(1, int(200 * k))), Image.LANCZOS)
     ax, ay = M.KOPF_ANKER[0] * k, M.KOPF_ANKER[1] * k
@@ -166,7 +187,9 @@ def check_frame(name, i, rec, mirror, soft):
     body = (a0 > 0.5) & (cut < 0.5)
     its = int(1.5 * Z) // 2 + 1
     edge = body & binary_dilation(hidden_body, iterations=its)
-    head = binary_dilation(head_alpha(rec if not mirror else [r[0], r[1], r[2], r[3], r[4], r[5], r[6], 0, 0, rec[9] if len(rec) > 9 else 1.0]) > 0.3, iterations=Z)
+    # gespiegelt: der Kopf des unveraenderten Eintrags, waagerecht gespiegelt (wie der Sprite es tut)
+    ha = head_alpha(rec)
+    head = binary_dilation((np.fliplr(ha) if mirror else ha) > 0.3, iterations=Z)
     exposed = edge & ~head
     if DEBUG is not None:
         img = np.full((96 * Z, 96 * Z, 3), 235, dtype=np.uint8)
@@ -177,6 +200,28 @@ def check_frame(name, i, rec, mirror, soft):
         img[rest] = (0, 0, 255)
         DEBUG.append(img)
     return rest.sum() / (Z * Z), streak.sum() / (Z * Z), exposed.sum() / (Z * its)
+
+
+def baked_path(name):
+    path, fw = ECHO_STRIPS[name]
+    if fw == 96:
+        return "game/textures/player/skins/frosch/echo/%s.png" % name
+    return "game/textures/objects/%s_frosch.png" % name
+
+
+def baked_rest(name, i, rec):
+    """Am fertigen Frosch-Streifen: Pixel oberhalb der Halslinie (mehr als 0,5 Einheiten), die nicht zum Kopf
+    gehoeren (Kopf 2 Pixel aufgeweitet) = Kapuzenrest. Einheiten: Pixel im 96er Mass."""
+    path, fw = ECHO_STRIPS[name]
+    im = Image.open(baked_path(name)).convert("RGBA").crop((i * fw, 0, (i + 1) * fw, fw))
+    a = np.array(im.getchannel("A").resize((96 * Z, 96 * Z), Image.BILINEAR), dtype=np.float32) / 255.0
+    yy, xx = np.mgrid[0:96 * Z, 0:96 * Z]
+    _, d, _ = cut_value((xx + 0.5) / Z, (yy + 0.5) / Z, rec)
+    # verlaeuft: Der Kopf zerlaeuft nach oben und unten (Spitzen), dafuer mehr Spielraum
+    head = binary_dilation(head_alpha(rec) > 0.05, iterations=(7 if name == "echo_verlaeuft" else 2) * Z)
+    rest = (a > 0.15) & (d > 0.5) & ~head
+    n = rest.sum() / (Z * Z)
+    return 0.0 if n < 1.0 else n   # unter 1 Einheit: Rauschen des Verkleinerns (Lanczos)
 
 
 def body_left(name, i, rec):
@@ -272,7 +317,10 @@ def main():
         only = sys.argv[sys.argv.index("--bild") + 1]
     bad = 0
     total = 0
-    for name in M.ANIMS:
+    names = [] if "--nur-echo" in sys.argv else list(M.ANIMS)
+    if "--nur-inky" not in sys.argv:
+        names += [n for n in ECHO_STRIPS if n in data]
+    for name in names:
         for i, rec in enumerate(data[name]):
             if rec is None:
                 continue
@@ -292,8 +340,14 @@ def main():
             flag = worst[0] > 0.0 or worst[1] > 0.0 or worst[2] > limit
             left = body_left(name, i, rec)
             flag = flag or left < 0.25
+            tail = ""
+            if name in ECHO_STRIPS:
+                # Frosch-Streifen (gebacken): Rest ueber der Linie, den der Kopf nicht deckt
+                baked = baked_rest(name, i, rec)
+                flag = flag or baked > 0.0
+                tail = "  gebacken %5.1f" % baked
             bad += flag
-            print("%-6s %2d  Rest %5.1f  Wand %5.1f  Kante %5.1f  Koerper %3.0f %% %s" % (name, i, worst[0], worst[1], worst[2], left * 100, "<--" if flag else ""))
+            print("%-14s %2d  Rest %5.1f  Wand %5.1f  Kante %5.1f  Koerper %3.0f %%%s %s" % (name, i, worst[0], worst[1], worst[2], left * 100, tail, "<--" if flag else ""))
     print("%d Bilder, %d ausserhalb der Grenzen" % (total, bad))
     return 1 if bad else 0
 

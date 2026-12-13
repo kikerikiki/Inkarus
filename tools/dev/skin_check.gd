@@ -15,6 +15,11 @@ const ROOM := "res://levels/rooms/test_rooms_01.txt"
 const MIN_WET := 3.0      # nasses Echo: die Farbe selbst
 const MIN_DRY := 2.4      # trockenes Echo: das getönte Grau
 const OUT := "res://../docs/screenshots/s1/echos/"
+# Lauf S2, A4: Beim Frosch tragen die Echos den Froschkopf; gemessen wird die Stirn des Kopfes im Bild (Mittelwert
+# der Bildpunkte im Kopf), nass und trocken, gegen das Papier. Facetten sind heller als die Tinte, deshalb weniger.
+const MIN_HEAD := 2.4
+## Rechteck der Stirn im 96er Bild des Echos (Facetten unter den Augen, Mitte 42)
+const HEAD_RECT := Rect2(32, 44, 24, 10)
 
 var failures := 0
 
@@ -42,6 +47,23 @@ func _dry_color(skins: GDScript, id: String) -> Color:
 func _luma(c: Color) -> float:
 	return c.r * 0.299 + c.g * 0.587 + c.b * 0.114
 
+## Kontrast der Stirn des Echo-Kopfes auf Zelle `cell` gegen das Papier (Mittelwert der Bildpunkte).
+func _head_contrast(img: Image, scene: Node, _px: float, cell: Vector2i, paper: Color, es: GDScript) -> float:
+	var room: Node = scene.current_room()
+	var e: Node2D = room.echo_node(cell)
+	if e == null:
+		return 0.0
+	var tf: Transform2D = root.get_final_transform() * e.get_global_transform_with_canvas()
+	var a: Vector2 = tf * es.art_point(HEAD_RECT.position, 1)
+	var b: Vector2 = tf * es.art_point(HEAD_RECT.end, 1)
+	var sum := Color(0, 0, 0, 0)
+	var n := 0
+	for y in range(int(a.y), int(b.y)):
+		for x in range(int(a.x), int(b.x)):
+			sum += img.get_pixel(x, y)
+			n += 1
+	return _contrast(sum / float(maxi(n, 1)), paper)
+
 func _run() -> void:
 	await process_frame
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
@@ -53,10 +75,22 @@ func _run() -> void:
 	var skins: GDScript = load("res://scripts/universally/skins.gd")
 	skins.set("all_free", true)    # alle Skins für die Prüfung frei
 	print("Skin          Welt  nass  trocken  Urteil   (Papier)")
+	# Lauf S2: --nur=<id> und --welt=<n> beschraenken den Lauf (Fehlersuche, nichts wird dann geschrieben)
+	var only_id := ""
+	var only_world := 0
+	for ua: String in OS.get_cmdline_user_args():
+		if ua.begins_with("--nur="):
+			only_id = ua.substr(6)
+		elif ua.begins_with("--welt="):
+			only_world = int(ua.substr(7))
 	for world in range(1, load("res://scripts/puzzle/level_catalog.gd").WORLD_COUNT + 1):
+		if only_world > 0 and world != only_world:
+			continue
 		var sheet: Image = null
 		var col := 0
 		for skin: Dictionary in skins.all():
+			if only_id != "" and skin["id"] != only_id:
+				continue
 			gs.settings["skin"] = skin["id"]
 			cls.next_level_path = ROOM
 			cls.theme_override_world = world
@@ -79,9 +113,16 @@ func _run() -> void:
 			var wet := _contrast(ink, paper)
 			var dry := _contrast(_dry_color(skins, str(skin["id"])), paper)
 			var ok := wet >= MIN_WET and dry >= MIN_DRY
+			var head_txt := ""
+			if skin["id"] == "frosch":
+				var es: GDScript = load("res://scripts/puzzle/echo_sprite.gd")
+				var hw := _head_contrast(img, scene, px, Vector2i(2, 4), paper, es)
+				var hd := _head_contrast(img, scene, px, Vector2i(3, 4), paper, es)
+				ok = ok and hw >= MIN_HEAD and hd >= MIN_HEAD
+				head_txt = "  Kopf nass %4.1f trocken %4.1f" % [hw, hd]
 			failures += 0 if ok else 1
 			print("%-12s  %d     %4.1f  %5.1f    %s   (%s)" % [skin["id"], world, wet, dry,
-				"ok" if ok else "GEHT UNTER", paper.to_html(false)])
+				"ok" if ok else "GEHT UNTER", paper.to_html(false)] + head_txt)
 			# Ausschnitt: Player und beide Echos
 			var a: Vector2 = scene.grid.cell_top_left(Vector2i(0, 2)) * px
 			var b: Vector2 = scene.grid.cell_top_left(Vector2i(6, 6)) * px
@@ -92,7 +133,10 @@ func _run() -> void:
 			sheet.blit_rect(crop, Rect2i(Vector2i.ZERO, crop.get_size()),
 				Vector2i(col * crop.get_width(), 0))
 			col += 1
-		sheet.save_png(OUT + "skins_welt%d.png" % world)
+		if only_id == "" and only_world == 0:
+			sheet.save_png(OUT + "skins_welt%d.png" % world)
+		else:
+			sheet.save_png(ProjectSettings.globalize_path("res://../build/s2/strang_b/skin_check_%s_w%d.png" % [only_id, world]))
 	cls.theme_override_world = 0
 	print("== %d Kombinationen gehen unter ==" % failures)
 	quit(1 if failures > 0 else 0)

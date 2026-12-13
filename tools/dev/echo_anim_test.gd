@@ -519,10 +519,15 @@ func style_look_ok(id: String, spr: AnimatedSprite2D) -> bool:
 	return spr.material is ShaderMaterial and (spr.material as ShaderMaterial).shader == want.shader \
 		and tex.atlas.resource_path.begins_with(skins.DEFAULT_ANIM_DIR + "/")
 
-## Echo-Bilder tragen die Farbe über das Echo-Material, die Strips sind dieselben.
+## Echo-Bilder tragen die Farbe über das Echo-Material, die Strips sind dieselben. Ausnahme (Lauf S2, A4):
+## Beim Frosch tragen die Echos den Froschkopf; ihre Streifen liegen in skins/frosch/echo (nur Bild, keine
+## Regel), Ankunftsbilder wie ink_shot bleiben die Standardstreifen.
 func echo_look_ok(spr: AnimatedSprite2D) -> bool:
 	var tex: AtlasTexture = spr.sprite_frames.get_frame_texture(spr.animation, spr.frame)
-	return tex.atlas.resource_path.begins_with(skins.DEFAULT_ANIM_DIR + "/")
+	var path := tex.atlas.resource_path
+	if str(skins.current()["id"]) == "frosch" and spr.animation != &"ink_shot":
+		return path.begins_with("res://textures/player/skins/frosch/echo/")
+	return path.begins_with(skins.DEFAULT_ANIM_DIR + "/")
 
 func _check_styles() -> void:
 	var gs := root.get_node("GameState")
