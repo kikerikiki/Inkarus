@@ -15,10 +15,10 @@ w04_12_03 | Vier Felder Regen bis zur hohen Stufe am Ausgang. Über dem Gang hä
 # gedanke w04_12_03: Mit Zeit reicht ein Stein: erst Dach, dann Stufe. Das Dunkel lässt keine Zeit. Häng einen Stein an den zweiten Haken und geh darunter durch. Den anderen wirfst du auf das Löschblatt vor der Stufe, solange das Dach noch hängt.
 # strafe w04_12_03: Jeder verschenkte Zug bringt das Dunkel in den Ausgang: Sackgasse.
 # art w04_12_03: zeit
-w04_12_04 | Inky steht oben neben einem Brocken. Links fällt ein Schacht ab, auf seinem Grund liegt Weichpapier und darunter die Platte. Über dem Haken ist die Decke offen, dort regnet es.
-# irrweg w04_12_04: Der Spieler schiebt den Brocken gleich an. Er rollt nach rechts, fällt durch den leeren Haken in den Gang darunter und bleibt dort liegen. Wer erst später an den Haken denkt, hängt den Stein von unten hinein und will hinaufsteigen: Im Regen ist der Stein nass und keine Stufe.
-# gedanke w04_12_04: Der Brocken muss nach links in den Schacht, also musst du hinter ihn. Spring zuerst selbst in den Schacht: Das Weichpapier trägt dich einmal und reißt hinter dir. Geh unten durch und rechts hinauf. Leg einen Stein neben den Haken, dort ist es trocken, und stell dich darauf. Erst jetzt hängst du den zweiten Stein an den Haken. Nass ist er keine Stufe, aber von oben kannst du über ihn gehen, hinter den Brocken. Der rollt durch das Loch im Papier bis auf die Platte.
-# strafe w04_12_04: Der Brocken im Gang ist verloren: Sackgasse.
+w04_12_04 | Inky steht oben neben einem Brocken. Links fällt ein Schacht ab: erst ein Bogen Weichpapier, darunter ein Haken, ganz unten die Platte für die Tür. Rechts ist über einem zweiten Haken die Decke offen, dort regnet es.
+# irrweg w04_12_04: Der Spieler schiebt den Brocken gleich an. Der leere Haken rechts hält ihn nicht: Er fällt in den Gang darunter und bleibt dort liegen.
+# gedanke w04_12_04: Ein Echo bleibt im Schacht am Haken hängen und erreicht die Platte nie. Nur der Brocken fällt hindurch, also muss er nach links, und du musst hinter ihn. Spring auf das Weichpapier: Es trägt dich einmal und reißt hinter dir. Geh unten durch und rechts hinauf. Leg einen Stein neben den rechten Haken, dort ist es trocken, und stell dich darauf. Erst jetzt hängst du den zweiten an den Haken: Nass ist er keine Stufe, aber von oben gehst du über ihn. Der Brocken fällt durch das Loch im Papier auf die Platte und bleibt liegen, als Gewicht für die Tür und als Boden für dich.
+# strafe w04_12_04: Der Brocken im Gang ist verloren: Sackgasse. Wer ohne ihn durch das Loch springt, steht unten vor der geschlossenen Tür und kommt nicht mehr hinauf.
 # art w04_12_04: richtung
 w04_12_05 | Kein Regen mehr. Inky steht am Grund einer Mulde, Stufen führen nach beiden Seiten hinauf. Oben in beiden Ecken sitzt das Dunkel.
 # irrweg w04_12_05: Der Spieler sucht einen Ausgang und steigt die Stufen hinauf, erst links, dann rechts. Es gibt keinen Ausgang, oben wartet nur das Dunkel.
