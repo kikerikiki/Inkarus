@@ -420,6 +420,9 @@ func _pass() -> void:
 	await level_idle(level)
 	check(level.room_index == 1, "Raum 1 geschafft")
 	check(level.hud.notes_visible(), "Raum 2 zeigt seine eigene Karte")
+	# Lauf R1, A2: Die Stufe ist zu hoch, erst ein Echo macht sie steigbar.
+	level.act_throw(Vector2i(3, 2))
+	await level_idle(level)
 	await tap_at(level.cell_screen(level.data.exit_cell))
 	await level_idle(level)
 	check(level.room_index == 2, "Raum 2 geschafft")

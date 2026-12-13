@@ -1253,7 +1253,9 @@ var dark_ends := 0
 ## Streifen `tod_regen` und `tod_dunkel`.
 ## Lauf T3, B1: "ember", Inky verbrennt auf der Glut. In Welt 2 zerplatzt
 ## Inky bei jedem Tod (B3, Darstellung "burst").
-const DEATH_OWN := ["puddle", "eraser", "spikes", "press", "abyss", "dissolve", "light", "rain", "dark", "ember"]
+## Lauf R1, B2: "eater", der Tintenfresser. Er steht nur in Welt 1, dort
+## verblasst Inky bei jedem Tod (Lauf T6, B3, Darstellung "fade").
+const DEATH_OWN := ["puddle", "eraser", "spikes", "press", "abyss", "dissolve", "light", "rain", "dark", "ember", "eater"]
 
 func _death(cause: String = "") -> void:
 	var my_run := run_id

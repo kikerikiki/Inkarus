@@ -111,8 +111,8 @@ Header `hint: throw|suck|tap x,y`. Ein gezeichneter Fingerring führt die
 Geste in einer Schleife vor und verschwindet, sobald sie einmal gelungen ist.
 **Grund:** Ziehen vom Ritter ist keine Geste, auf die man von allein kommt.
 Seit dem Nachtrag ergänzen die Erklärkarten den Ring, sie ersetzen ihn nicht. Reine Darstellung, der
-Solver ignoriert den Header. Verwendet in w01_01_01 (tippen), w01_02_01
-(werfen), w01_02_03 (zurückholen).
+Solver ignoriert den Header. Verwendet in w01_01_01 (tippen), w01_01_02
+(werfen, seit Lauf R1, vorher w01_02_01), w01_02_03 (zurückholen).
 
 ### Tap auf Block, Boulder oder nasses Echo schiebt
 Ein Tap auf etwas Schiebbares läuft hin und einmal dagegen. Vorher wurde er

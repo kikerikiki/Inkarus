@@ -1,10 +1,9 @@
 {
  "id": "w1_fresser",
  "welt": 1,
- "wo": "erstes Level mit dem Tintenfresser",
+ "wo": "Level 11, Raum 2: der erste Raum mit dem Tintenfresser",
  "szene": "Der Tintenfresser frisst ein Echo. Inky weicht zurück.",
- "raum": "w01_*",
- "zeichen": "k",
+ "raum": "w01_11_02",
  "ausloeser": "betreten",
  "schritte": [
   {
@@ -29,6 +28,5 @@
    "art": "pause",
    "dauer": 0.6
   }
- ],
- "hinweis": "Heute hat kein Raum von Welt 1 einen Tintenfresser: Die Szene wartet auf den ersten Raum mit `k` und läuft dann von selbst."
+ ]
 }

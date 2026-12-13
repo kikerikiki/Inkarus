@@ -21,7 +21,13 @@ WORLDS = {1: "Notizbuch", 2: "Wüste", 3: "Origami", 4: "Regen", 5: "Tuschebild"
 PARKED_WORLDS = {"schreibtisch": {3: "Schreibtisch"}, "wueste_t2": {2: "Wüste"},
                  "origami_t3": {3: "Origami (vor Lauf T4)"},
                  "pinsel_t5": {5: "Pinsel (vor Lauf T5)"},
-                 "notizblock_t6": {1: "Notizblock (vor Lauf T6)"}}
+                 "notizblock_t6": {1: "Notizblock (vor Lauf T6)"},
+                 # Lauf R1: einzelne Level, die Raumdateien liegen je in r1_wNN_LL
+                 "r1_w01_01": {1: "Notizbuch (vor Lauf R1)"},
+                 "r1_w01_06": {1: "Notizbuch (vor Lauf R1)"},
+                 "r1_w01_11": {1: "Notizbuch (vor Lauf R1)"},
+                 "r1_w02_08": {2: "Wüste (vor Lauf R1)"},
+                 "r1_w05_12": {5: "Tuschebild (vor Lauf R1)"}}
 TYPES = {"normal": "", "boss": " (Abschlusslevel)", "bonus": " (Bonuslevel)"}
 
 

@@ -60,8 +60,9 @@ Tutorial und Form (Nachtrag Runde 4)
   I4  jedes Level ausser Welt 1, Level 1 bis 3 ist vom Irrweg her gebaut
       (seit dem Ende von Phase 4 FEHLER)
   D1  jede toedliche Mechanik in einem Raum hat eine eigene Todes-Animation
-      (level_animator.gd, DEATH_OWN); Sperrzone, Tintenfresser und
-      Lichtfalle haben keine und duerfen deshalb in keinem Raum stehen.
+      (level_animator.gd, DEATH_OWN); die Sperrzone hat keine und darf deshalb
+      in keinem Raum stehen. Der Tintenfresser steht seit Lauf R1 in Welt 1,
+      dort verblasst Inky bei jedem Tod ("fade").
       Die Schere von Welt 3 IST die Lichtfalle 'L' (Todesart "light"): Sie
       bleibt gesperrt, bis A3 ihr die Animation gibt und "light" in DEATH_OWN
       eintraegt. Schiff 'b' und Koi 'C' stehen in Wasser (Todesart "puddle").
@@ -437,6 +438,9 @@ G2_REQUIRES = {"lampe": {"nass"}, "faltboden": {"platte"},
                "altes_echo": {"block", "pfuetze", "tuer", "platte",
                               "faltboden", "koi", "pinsel", "pinsel_hoch"},
                "schiff": {"pfuetze"}, "koi": {"pfuetze"},
+               # Lauf R1, B2: Allein kann der Tintenfresser nur schaden. Als Helfer
+               # nimmt er ein Echo von einer Platte, dazu braucht er Platte und Tuer.
+               "fresser": {"platte", "tuer"},
                # Lauf B: die Umkehrung gibt es nur mit Faltboden und Platte
                "falt_verkehrt": {"faltboden", "platte"},
                # Lauf C (Befund 8): die Tuer ist eine eigene Mechanik und
@@ -664,7 +668,9 @@ def main() -> int:
             if hazard and not can_die(text, rid):
                 fail(f"{rid}: T2 fuehrt {hazard} ein, aber man kann hier nicht sterben")
             # D1: keine toedliche Mechanik ohne eigene Todes-Animation
-            grid = "".join(ln for ln in text.splitlines() if not ln.startswith("#"))
+            # Kopfzeilen beginnen mit "# ", Rasterzeilen auch mit "#": Bis Lauf R1
+            # fiel hier das ganze Raster weg, die Pruefung lief leer.
+            grid = "".join(ln for ln in text.splitlines() if not ln.startswith("# "))
             for ch, cause in CAUSE_OF_CHAR.items():
                 if ch in grid and cause not in OWN:
                     fail(f"{rid}: D1 '{ch}' toetet mit '{cause}', dafuer gibt es keine eigene Todes-Animation")
