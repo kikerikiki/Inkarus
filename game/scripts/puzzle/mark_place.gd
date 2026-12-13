@@ -108,15 +108,19 @@ static func draw_nass(ci: CanvasItem, tip: Vector2, f: int, shift: Vector2) -> v
 	var cut := 47.0 / 144.0   # ohne den Zeiger des Bildes (ab Zeile 47)
 	ObjectArt.draw(ci, "nass_anzeige", f,
 		Rect2(tip.x - s * 0.5 + shift.x, top + shift.y, s, s * cut), Rect2(0, 0, 1, cut))
-	close_gap(ci, tip, shift)
+	close_gap(ci, "nass_anzeige", f, tip, shift)
 	var size := Vector2(46.0, BODY_H)
 	draw_tail(ci, tip, Rect2(tip + BODY_C + shift - size * 0.5, size))
 
 ## Schließt die Lücke im unteren Rand des Bildes, wo dort der Zeiger ansetzte
-## (Zeile 45 und 46, Spalte 63 bis 80 von 144), wenn der Zeiger an anderer Stelle sitzt.
-static func close_gap(ci: CanvasItem, tip: Vector2, shift: Vector2, alpha: float = 1.0) -> void:
-	var top := tip.y - EchoSprite.MARK_TIP * CS / 144.0
-	ci.draw_rect(Rect2(tip.x + shift.x - 4.5, top + shift.y + 22.4, 9.0, 1.2), Color(RainArt.INK, alpha))
+## (Zeile 43 bis 46, Spalte 61 bis 82 von 144), wenn der Zeiger an anderer Stelle
+## sitzt: mit einem Stück des Rands daneben (Spalte 36 bis 58) aus demselben Bild.
+## So liegt es immer in einer Linie mit dem Rand, auch zwischen zwei Pixeln.
+static func close_gap(ci: CanvasItem, strip: String, f: int, tip: Vector2, shift: Vector2, alpha: float = 1.0) -> void:
+	var px := CS / 144.0
+	var at := Vector2(tip.x - CS * 0.5, tip.y - EchoSprite.MARK_TIP * px) + shift
+	ObjectArt.draw(ci, strip, f, Rect2(at + Vector2(61.0, 43.0) * px, Vector2(22.0, 4.0) * px),
+		Rect2(36.0 / 144.0, 43.0 / 144.0, 22.0 / 144.0, 4.0 / 144.0), Color(1, 1, 1, alpha))
 
 # ---------------------------------------------------------------- Lauf je Bild
 

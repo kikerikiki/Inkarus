@@ -3076,3 +3076,62 @@ Skins Asche, Regen, Frosch fertig. Bilder: `docs/screenshots/s1/{asche,regen,fro
 - **Skin-Auswahl und Siegbildschirm beschneiden nicht mehr:** Wolke und Rauch wurden hart abgeschnitten.
   Der große Inky ist 155 statt 165 hoch, damit die Wolke unter die Sternzeile passt; der Rauch läuft
   hinter der Überschrift aus.
+
+## Lauf S2
+
+Nachzug zu S1. Keine Regel, kein Raum geändert.
+
+### A1, A3, A5: Antworten der Regie
+- Der schwarze Standard-Inky heißt „Inky“. Echos heller Skins behalten die dunkle Umrissfarbe.
+- Frosch: Der Origami-Kopf gilt, die Kapuzen-Variante in `uebersicht.jpg` ist veraltet.
+
+### A2: Skin wird beim Aufbau des Siegbildschirms angezogen
+- `SkinReveal.claim(ids)`: alle gelten sofort als gezeigt, der letzte der Reihe wird gewählt, gespeichert. Gibt den bisherigen Skin zurück; die Vorführung beginnt dort. Gilt so für jeden Ausgang (Weiter, Nochmal, Karte, Zurück, App zu), ohne einzelne Wege abzufangen.
+- Knopf „Anziehen“ und `_wear` entfallen. Signal `worn(id)` je Wechsel.
+- Frosch-Karte (`show_pending`) ruft `claim` beim Öffnen. Siegbildschirm führt den Frosch weiter nicht vor, solange die Bildfolge aussteht. Schließt die App zwischen Bildfolge und Karte, bleibt der Frosch ungezeigt und kommt beim nächsten Sieg.
+- Inky im Raum: `PuzzleLevel.sync_player_skin()` (Material, Merkmale, Effekt neu) nach jedem fertigen Wechsel (`LevelHud.skin_worn`) und bei „Nochmal“; der nächste Raum/Level baut mit dem getragenen Skin.
+### A6: Listenrand der Skin-Auswahl
+- Jede Karte blendet sich als Ganzes aus (modulate), bevor Figur/Name den Rand erreichen (Band 30 px); ausgeblendete Karten laufen nicht (process_mode, nicht `visible`, sonst schrumpft das Raster).
+- Ausschnitt der Liste 110 px über dem Sichtbereich (Rauch nicht hart abgeschnitten); Liste rastet nach 0,18 s auf ganze Reihen; unten Luft, so dass der größte Scrollwert eine Reihenstellung ist. Liste reicht bis kurz über „Zurück“ (vorher 94 px höher aufgehört), damit zwei Reihen ganz passen (1280 hoch).
+
+### A4: Echos beim Frosch
+- **Gebackene Streifen statt Shader.** Die Echos sind fertige Streifen in Inkys Kapuze; das Spiel faerbt sie je Skin. Fuer den Frosch gibt es eigene Streifen (Kapuze ueber der Halslinie weg, Origami-Kopf in der Tonlage des Echos aufgesetzt, grau: das Spiel faerbt nass in der Tinte des Skins, trocken im gedeckten Ton wie bei jedem Echo). Nichts rechnet zur Laufzeit; Zelle, Treffer, Regeln, Material und `_process` bleiben. Auswahl nur in `FroschEcho` (neue Datei `game/scripts/puzzle/frosch_echo.gd`), Anschluesse: `echo_sprite.gd` (frames(), zwei `StripSprite.make`, head_drop), `rain_art.gd` (eine Zeile, `echo_verlaeuft`), `puzzle_level.gd` (support_drop fuer das alte Echo). Andere Skins: dieselben Dateien, Bildvergleich vorher/nachher ohne ein Pixel Unterschied im Echobereich (schwarz, regen).
+- **Erzeugen:** `python tools/dev/make_frosch_echo.py [--sheet-dir docs/screenshots/s2/a4]` aus dem Repo-Wurzelordner. Liest die Quellstreifen (textures/player/anim/echo_*.png, textures/objects/echo_nass_form|echo_verlaeuft|altes_echo.png) und `frosch_hals.json`-Handwerte in `tools/dev/frosch_echo_hand.py`; schreibt die Eintraege `echo_*`/`altes_echo` in `frosch_hals.json` (die 67 Inky-Eintraege bleiben gleich) und die Streifen nach `game/textures/player/skins/frosch/echo/` und `game/textures/objects/*_frosch.png`. Zweimal laufen = gleiche Bytes. Danach `godot --headless --path game --import`. `make_frosch_hals.py` behaelt die Echo-Schluessel.
+- **Pruefung:** `python tools/dev/frosch_hals_check.py` misst jetzt Inky und die Echos (92 Bilder: Rest, Wand, Kante, mindestens 25 % Koerper; bei den Echos zusaetzlich am gebackenen Streifen: kein Kapuzenrest ueber der Linie ausser dem Kopf). `--nur-echo`, `--nur-inky`. Die Spiegelung im Check spiegelt jetzt auch den Kopf (vorher blieb er ungespiegelt; Inky besteht weiter).
+- **Kopf kommt aus dem Echo:** Lache ohne Kopf (spawn 0, dissolve 5-7, verlaeuft 3-5), spawn 1 winziger Kopf auf dem Klecks (s 0,45, ohne Schnitt), spawn 2 s 0,95, ab spawn 3 voll; Zerfliessen umgekehrt (dissolve 3 s 0,9, 4 s 0,45). Verlaufen: Kopf in Bild 0-2, ab Bild 1 mit Spitzen oben und nach unten verwischt.
+- **Anmutung:** nass dunkel (Facetten leicht heller als die Tinte, Augen hell), beim Trocknen wandert der Grundton mit dem Koerper nach grau, heller Rand wie am Koerper, Risse auf dem Kopf (aus Bild 9, `dryness`), altes Echo matt und durchscheinend wie sein Koerper, Nassform weiss/durchscheinend (wird vom Spiel mit der Tinte moduliert). Kein Blinzeln, keine Traene.
+- **Hoehe:** Froschkopf ist niedriger als die Kapuze: Scheitel Zeile 25 statt 13 (96er Bild) = 8,5 px tiefer in der Zelle (0,711 px je Zeile). Das Schildchen (HEAD_PX unveraendert) haengt dadurch 8,5 px hoeher ueber dem Kopf als bei Inky, kein Zusammenstoss. `head_drop` (Inky steht auf dem Echo) beim Frosch + 11 Zeilen = 7,8 px; altes Echo +10 px (Kopf Zeile 64 statt 44 von 144). Nassform: Kopf nur 3,5 px tiefer, nicht nachgefuehrt.
+- **Zustaende, ohne Kopf:** Lache, Spritzer, Tropfen, Fluggeschoss (`ink_shot`), Tintenfresser (Echo verschwindet ohne Bild), Wurfvorschau (zeichnet kein Echo), Erklaerkarten (feste Bilder: `notes/altes_echo.png`), `HalfEcho.png` (nirgends verwendet).
+- `skin_check.gd` misst beim Frosch zusaetzlich die Stirn des Echo-Kopfes im Bild (Mittelwert, nass und trocken) gegen das Papier (`MIN_HEAD` 1,6).
+
+### B1: Bild am Ende zeigt nur geschaffte Stücke
+- EndScroll nimmt keinen Override mehr: das Blatt liest `GameState.pieces` wie die Levelauswahl (`piece_set`), die Lichter über `PictureSheet.lights_for`. Räume eines begonnenen Levels zählen mit (`mark_piece` läuft beim Sieg im Raum, nicht erst am Levelende).
+- Ungeschaffte Räume: nur die Vorzeichnung (liegt immer da), keine Farbe, kein Licht. Die Vorzeichnung wird nicht verändert.
+- `mark_painted` am Ende: nur `sheet.piece_set()`. Weil das Blatt im Zustandsmodus nur Stücke aus `pieces` zeigt, ändert sich nichts an Stücken, die es nicht gibt.
+- „Ohne Tränenlicht“ bei halb geschafftem Level: Licht = Träne eingesammelt (nur mit geschafftem Level, `drop` wird erst in `complete_level` gesetzt) UND alle Räume des Levels da UND jedes Stück, das unter dem Kern des Lichts liegt (Alpha >= 128 im Umkreis 40 Einheiten, einmal vorberechnet nach `data/bild_licht_deckung.json` durch `tools/dev/bild_licht_deckung.py`). Begründung: Ein Licht über blanker Vorzeichnung wäre ein Licht ohne Bild. Das Spiel lädt für die Frage kein Stück.
+- Folge in der Levelauswahl: Ein Licht kann später erscheinen, wenn das Stück eines anderen Levels darunter erst geschafft wird (Licht 2 braucht w05_06_01, Licht 3 w05_04_02/03, Licht 5 w05_06_01, Licht 11 w05_12_05, Licht 4 w05_04_02, Licht 9 w05_09_02, Licht 6 und 7 eigene). `WorldMap` malt solche wartenden Lichter zusammen mit den neuen Stücken ein (`sheet.hold_lights = pending_lights()`).
+- Pflichträume: `LevelCatalog.path_ids` jeder Welt (Level 1 bis 12, alle Räume). `is_unlocked` ist linear, Welt N+1 öffnet erst mit dem Abschlusslevel von Welt N, Bonuslevel 13 braucht den geheimen Ausgang und ist nicht nötig. In Welt 5: 38 von 41 Stücken (w05_01 bis w05_12), nicht nötig: w05_13_01 bis _03.
+### B2: Stern „sparsam“ im Level w05_12
+- Quelle der Wahrheit: `LevelCatalog.has_thrifty(id)` (gecacht; liest nur die Kopfzeilen der Raumdateien, `# free: true` in irgendeinem Raum), dazu `max_stars`, `max_stars_world`, `max_stars_total` und `STARS_PER_LEVEL`. Kein `* 3` mehr im Spiel.
+- `GameState.star_flags` behält drei Plätze (Tropfen bleibt der dritte), der zweite ist in w05_12 immer false. `complete_level` schreibt ihn dort nicht. `run_thrifty` läuft weiter mit (stört nicht), `par` bleibt in der Raumdatei.
+- Spielstand 9 (`migrate_v8(root, origin)`): löscht `thrifty` in Level ohne den Stern; `skins_kept` bekommt jeden Skin, der mit der alten Zählung frei war und mit der neuen (und der Schwelle aus skins.json) nicht. `skin_free` beachtet `skins_kept`; `wipe` leert es. Gilt für jede ältere Version (Kette über migrate_v7; für Version 2 zählen die verfallenden Welten nicht). Sicherung `.v8.bak` wie bisher, Testspielstand ebenso (`_load` ist derselbe).
+- Skins: Erste Skizze 195 -> 194 (einzige Schwelle gleich der vollen Summe).
+- HUD: „Ziel: N“ entfällt in w05_12; der Titel rückt 16 px nach unten (kein Loch im Zettel). Level-Ende: zwei Plätze. Karte: zwei Sterne mittig (Plätze 0 und 2 behalten ihre Farbe, Tropfen bleibt blau).
+- Notizkarte „Sterne“: „bis zu drei Sterne pro Level“.
+- Umstellungen fragen mit der Schwelle von damals (`V8_STARS`: Erste Skizze 195), ob ein Skin frei war. Sonst bekäme ein Stand mit genau 194 alten Sternen die Erste Skizze geschenkt (Haupt-Agent).
+
+### B3: Schildchen über nassem Echo weicht Inky aus
+- Neue Dateien: `game/scripts/puzzle/mark_place.gd` (Lagewahl, Gleiten, Zeichnen von Zeiger und seitlichem Schildchen), `game/scripts/puzzle/figure_bounds.gd` (sichtbarer Teil eines Bildes aus den Alpha-Pixeln, Inky je Pose samt Skin-Effekten, Echo). In `echo_sprite.gd` nur die Anschlüsse in `Drops` (`place`, `_process`, `body_size`, `_draw`) und `_flash_dry`; in `rain_art.gd` `counter_size` und `draw_counter(..., shift)`.
+- Lagen in fester Reihenfolge: oben (wie vorher), seitlich (zuerst die Seite, die von Inky wegzeigt), schräg oben neben Inky, unter dem Echo. Seitlich bleibt das Schildchen aufrecht, nur der Zeiger wandert an die Seite (Spitze auf dem Echo). Gewählt wird nach Kosten: Inky und außerhalb 100, andere Echos, deren Schildchen, Inkys Zähler 30, Ausgang/Tropfen/Gefahren/Schalter 5.
+- Maß: sichtbare Pixel (Alpha >= 0,12) des gezeigten Bildes. Zu Inky zählen Körper und große Effekte (Wolke, Froschkopf); kleine flüchtige Teile (< 900 px², fallende Tropfen vom Umhang) nicht, sonst sprang die Lage. 3 px Rand und 0,22 s Vorausrechnung von Inkys Weg.
+- Ruhig: aktuelle Lage hält, solange sie nichts verdeckt; zurück zur besseren Lage erst, wenn sie 0,25 s frei war. Gleiten (Zeitkonstante 0,06 s); springt ans Ziel, wenn es unterwegs auf Inky läge; „Bewegung reduzieren“ sofort.
+- Raum: im Raster, oben bis 24 px darüber (Standardlage in der obersten Zeile), nie über dem Rand der Kopfzeile (`LevelHud.HEAD_BOTTOM` + Safe Area).
+- Wurfvorschau und Inkys eigener Zähler unverändert (rufen `draw_counter` ohne `shift`).
+- Nicht angefasst: Figur des Echos (Strang B).
+
+### B2, Auslegung des Haupt-Agenten: Stern je Level
+- Der Auftrag spricht vom Stern des Raums w05_12_05. Sterne gibt es im Spiel nur je Level. Die verlangten
+  Folgen (Summe sinkt, vorhandener Stern verfällt, Schwelle der vollen Summe sinkt) treten nur ein, wenn
+  das ganze Level w05_12 den Stern verliert. Verworfen: Raum 5 zählt nur nicht mit (Summe bliebe 195).
+- Quelle ist die vorhandene Kopfzeile `free: true` des Raums. Deshalb ändert sich keine Raumdatei; `par`
+  bleibt stehen, weil Solver und Prüfungen es brauchen.

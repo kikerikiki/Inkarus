@@ -1,6 +1,6 @@
 # Spieltest
 
-Alle offenen Fragen aus den Läufen T4, T5, T6, R1 und S1, sortiert nach Welt und Level.
+Alle offenen Fragen aus den Läufen T4, T5, T6, R1, S1 und S2, sortiert nach Welt und Level.
 Mit **neu** markierte Räume sind in Lauf R1 neu gebaut oder geändert.
 In Klammern steht die Raum-ID. Dieselbe ID schreibt der Knopf „Notiz“ in die Datei.
 
@@ -214,17 +214,29 @@ Jeder geschaffte Raum von Welt 5 malt ein Stück, egal wie du ihn gelöst hast.
 - [ ] **„Kein Zug mehr“:** Steckst du fest, kommt unten ein Hinweis auf den Neustart. Kommt er
   zur richtigen Zeit, oder vermisst du ihn irgendwo?
 
-## Skins, neu in Lauf S1
+## Skins, neu in Lauf S1 und S2
 
 - [ ] **Wiedererkennen:** Erkennst du jeden Skin in Spielgröße, auch Bleistift und Radiert in
   Welt 4?
 - [ ] **Effekte:** Stören Rauch (Asche) oder Wolke (Regen) beim Rätseln, etwa in engen Räumen?
 - [ ] **Echos:** Weißt du bei Morgenlicht und Brief sofort, welches Echo zu dir gehört? Die Echos
   sind dort dunkler als Inky.
-- [ ] **Frosch:** Passt der Kopf beim Springen, Fallen und Sterben? Fehlt er dir an den Echos?
+- [ ] **Frosch:** Passt der Kopf beim Springen, Fallen und Sterben? Die Echos haben jetzt auch
+  einen Froschkopf: Siehst du sofort, welcher Frosch du bist?
 - [ ] **Wechsel:** Sind 3 Sekunden zu lang, wenn du mehrere Skins ausprobierst?
-- [ ] **Nach einem Sieg:** Siehst du, dass du den neuen Skin noch anziehen musst?
-- [ ] **Auf dem Handy:** Ruckelt die Skin-Auswahl beim Scrollen?
+- [ ] **Nach einem Sieg:** Inky trägt den neuen Skin jetzt sofort. Fühlt sich das gut an, oder
+  hättest du lieber deinen alten behalten?
+- [ ] **Auf dem Handy:** Ruckelt die Skin-Auswahl beim Scrollen? Stört es, dass die Liste auf
+  ganze Reihen einrastet?
+
+## Anzeige und Schlussbild, neu in Lauf S2
+
+- [ ] **Regen-Anzeige (Welt 4, Level 8 Raum 2, Level 12 Raum 1 und 2):** Stell dich auf ein nasses
+  Echo. Siehst du, dass die Tropfen neben dem Echo zu ihm gehören? Stört das Wandern?
+- [ ] **Ende des Spiels:** Das Bild zeigt nur, was du geschafft hast. Macht dir der leere Teil Lust
+  auf die fehlenden Räume, oder wirkt das Ende unfertig?
+- [ ] **Welt 5, Level 12:** Dort gibt es keinen Stern „Sparsam“ und kein „Ziel“ mehr. Fällt dir auf,
+  dass etwas fehlt?
 
 ## Das ist noch Platzhalter
 
