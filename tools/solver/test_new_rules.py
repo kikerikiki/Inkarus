@@ -3964,6 +3964,420 @@ check_rooms.frog_head_checks([(_M(), 0, "w05_13_01", "# skin: 5\n" + BONUS.strip
 check("L6: skin 5 in Welt 5 (die eigene) bleibt ein Fehler", len(found) == 1)
 check("D1: Regen hat eine eigene Todes-Animation", "rain" in check_rooms.OWN)
 
+head("Lauf R1, A9: der Brocken rollt nur auf Boden")
+
+
+def pit(ch, extra="", under="#"):
+    """Schacht mit `ch` auf seiner zweiten Zelle: Der Stoss schiebt den Brocken
+    ueber den Schacht, er faellt hinein."""
+    return lvl(f"#########\n#SO.....#\n###.#####\n###{ch}#####\n###{under}####E\n", extra=extra)
+
+
+def lands(ch, cell, extra=""):
+    s = run(pit(ch, extra), [R])
+    return alive(s) and s[BOULDERS] == (frozenset({cell}) if cell else frozenset())
+
+
+edge = lvl("""
+#########
+#SO.....#
+####....#
+######..#
+########E
+""")
+s = run(edge, [R])
+check("R1 A9: die erste Zelle ohne Boden haelt ihn auf: eine Stufe tief, er rollt unten nicht weiter",
+      s is not None and s[BOULDERS] == frozenset({(4, 2)}))
+gap = lvl("""
+##########
+#SO......#
+#####.####
+#####.###E
+##########
+""")
+s = run(gap, [R])
+check("R1 A9: er rollt nicht ueber ein Loch von einer Zelle, er faellt hinein",
+      s is not None and s[BOULDERS] == frozenset({(5, 3)}))
+check("R1 A9: auch die Zelle, in die der Stoss ihn schiebt, braucht Boden", lands(".", (3, 3)))
+for ch, name in (("~", "Wasser"), ("a", "Sand"), ("x", "Radiergummi"), ("^", "Spikes")):
+    s = run(pit(ch), [R])
+    check(f"R1 A9: Landung in {name}: er ist weg, nichts wird gefuellt",
+          alive(s) and not s[BOULDERS] and not s[FILLED])
+s = run(lvl("#########\n#SO.....#\n###.#####\n###.####E\n"), [R])
+check("R1 A9: unten aus dem Raum: er ist weg", alive(s) and not s[BOULDERS])
+s = run(pit(".", "# dark: 9\n", "d"), [R])
+check("R1 A9: faellt er ins Dunkel, ist er weg", alive(s) and not s[BOULDERS])
+for ch, name in (("b", "Schiff"), ("C", "Koi"), ("(", "Frosch nach links"), (")", "Frosch nach rechts"),
+                 ("g", "Glut"), ("p", "duennes Papier"), ("N", "Sticky Note"), ("D", "geschlossene Tuer")):
+    check(f"R1 A9: Landung auf {name}: er bleibt darauf liegen", lands(ch, (3, 2)))
+for ch, name in (("P", "Platte"), ("L", "Schere"), ("c", "Kaffeefleck"), ("J", "Haken"), ("f", "Sperrzone"),
+                 ("U", "offener Faltboden"), ("u", "Weichpapier, es reisst")):
+    check(f"R1 A9: Landung in der Zelle {name}: er liegt auf dem Boden darunter", lands(ch, (3, 3)))
+check("R1 A9: auf dem Foerderband bleibt er liegen, das Band schiebt ihn erst am Ende der Aktion",
+      lands("]", (3, 3)) or lands("]", (3, 2)))
+for grid, name, extra in (("e", "nasses Echo", "# wet: on\n"), ("t", "trockenes Echo", ""), ("a", "altes Echo", "")):
+    text = "#########\n#SO.....#\n###%s#####\n########E\n" % ("A" if grid == "a" else ".")
+    d = lvl(text, extra=extra)
+    if grid != "a":
+        d = lvl("#########\n#S.O....#\n####.####\n########E\n", extra=extra)
+        s = run(d, [T(2, 1)])
+    fill = lvl("##########\n#SO......#\n####.#####\n#########E\n", extra=extra)
+    if grid == "a":
+        fill = lvl("##########\n#SO......#\n####A#####\n#########E\n")
+        s = run(fill, [R])
+        check("R1 A9: ein altes Echo im Loch ist Boden, er rollt darueber",
+              s is not None and s[BOULDERS] == frozenset({(8, 1)}))
+        continue
+    start = lvl("##########\n#........#\n#S.O.....#\n#####.####\n#########E\n", extra=extra + "# radius: 9\n")
+    s = run(start, [T(5, 1), R, R])
+    check(f"R1 A9: ein {name} im Loch ist Boden, er rollt darueber",
+          s is not None and s[BOULDERS] == frozenset({(8, 2)}))
+s = run(lvl("""
+#########
+#.O.....#
+#.#.....#
+#S#....E#
+#########
+"""), [R])
+check("R1 A9: gegen die Wand unter ihm geht kein Zug, der Brocken oben bleibt", s is None)
+head1 = lvl("""
+#########
+#.SO....#
+####.####
+####....#
+#######E#
+""")
+s = run(head1, [R, R])
+check("R1 A9: Inky faellt ihm nach und steht auf ihm", at(s, (4, 2)) and s[BOULDERS] == frozenset({(4, 3)}))
+ex = lvl("""
+#########
+#SO..E..#
+#####.###
+#####.###
+#########
+""")
+s = run(ex, [R])
+check("R1 A9: ein Ausgang ohne Boden haelt ihn nicht, er faellt hindurch",
+      s is not None and s[BOULDERS] == frozenset({(5, 3)}))
+ex2 = lvl("#########\n#SO..E..#\n#########\n")
+s = run(ex2, [R])
+check("R1 A9: ueber einen Ausgang mit Boden rollt er wie bisher hinweg",
+      s is not None and s[BOULDERS] == frozenset({(7, 1)}))
+cr1 = lvl("""
+##########
+#SO.%....#
+####.#####
+####....E#
+##########
+""")
+s = run(cr1, [R])
+check("R1 A9 Riss: die eben zerschlagene Zelle braucht auch Boden, sonst faellt er dort",
+      s is not None and s[BOULDERS] == frozenset({(4, 3)}) and not solid(cr1, s, (4, 1)))
+cr2 = lvl("""
+##########
+#SO.%....#
+######.###
+######..E#
+##########
+""")
+s = run(cr2, [R])
+check("R1 A9 Riss: mit Boden rollt er hindurch und faellt dahinter ins erste Loch",
+      s is not None and s[BOULDERS] == frozenset({(6, 3)}))
+cr3 = lvl("""
+##########
+#SO.%....#
+####.#####
+####%#####
+########E#
+##########
+""")
+s = run(cr3, [R])
+check("R1 A9 Riss: je Stoss nur eine: nach der rollend zerschlagenen haelt die zweite seinen Fall",
+      s is not None and s[BOULDERS] == frozenset({(4, 2)}) and solid(cr3, s, (4, 3)))
+doors = lvl("""
+##########
+#SO......#
+####D#####
+####.#####
+##P.....E#
+##########
+""")
+check("R1 A9: ueber eine geschlossene Tuer im Boden rollt er",
+      run(doors, [R])[BOULDERS] == frozenset({(8, 1)}))
+koir = lvl("#########\n#SO.....#\n###~C~###\n#######E#\n")
+s = run(koir, [R])
+check("R1 A9: neben dem Koi ist offenes Wasser kein Boden, er versinkt", alive(s) and not s[BOULDERS])
+rift = lvl("""
+#########
+#SO.R...#
+#########
+#..R...E#
+#########
+""")
+s = run(rift, [R])
+check("R1 A9: ein Riss versetzt ihn, auf Boden rollt er dort weiter",
+      s is not None and s[BOULDERS] == frozenset({(7, 3)}))
+panb = lvl("""
+##########
+#SO......#
+####<#.>##
+####.#..##
+####.#..E#
+##########
+""")
+s = run(panb, [R])
+check("R1 A9: die Waagschale in Ruhe ist Boden, er rollt ueber sie ins Loch dahinter",
+      s is not None and s[BOULDERS] == frozenset({(6, 4)}))
+
+head("Lauf R1, A16: Holen in Saeulen von Koi und Schiff")
+K_ = "##########\n#.......E#\n#........#\n#S.......#\n###~C~####\n##########\n"
+KA = K_.replace("#........#", "#...A....#")
+KJ = K_.replace("#........#", "#..JJJ...#")
+WET_ = "# wet: on\n"
+# Name, Raum, Kopf, Zugfolge, dann holbar und nicht holbar (Zellen)
+LAGEN = [
+    ("Koi: Inky darauf, Echo am linken Ufer", K_, "", [T(2, 1), R, R], [(2, 3)], []),
+    ("Koi: Inky darauf, Echo am rechten Ufer", K_, "", [R, T(6, 3), R], [(6, 3)], []),
+    ("Koi: Echo darauf, Inky am linken Ufer", K_, "", [R, T(1, 1), T(4, 1)], [(1, 3), (3, 3)], []),
+    ("Koi: Echo darauf, Inky am rechten Ufer", K_, "", [R, L, R, R, T(3, 1), R, T(4, 1)], [(5, 3)], []),
+    ("Koi: Inky auf dem Echo", K_, "", [R, T(1, 1), T(4, 1), R], [(1, 3), (4, 3)], []),
+    ("Koi: Inky auf zwei Echos, das untere ist verdeckt", K_, "", [T(2, 1), R, T(4, 1), T(3, 1), T(5, 1), R],
+     [(2, 3), (4, 2)], [(4, 3)]),
+    ("Koi: zwei Echos darauf, Inky daneben", K_, "", [R, T(5, 2), T(4, 1)], [(3, 2), (3, 3)], []),
+    ("Koi: nasses Echo darauf", K_, WET_, [R, T(5, 2)], [(4, 3)], []),
+    ("Koi: Inky darauf, nasses Echo am Ufer", K_, WET_, [R, T(6, 3), R], [(6, 3)], []),
+    ("Koi: Inky auf dem alten Echo", KA, "", [T(2, 1), R, R], [(2, 3)], [(3, 3)]),
+    ("Koi: Inky auf eigenem auf altem Echo", KA, "", [T(2, 1), R, T(4, 1), R], [(2, 3), (4, 2)], [(4, 3)]),
+    ("Koi: altes Echo darauf, Inky am Ufer", KA, "", [R, L, R], [], [(3, 3)]),
+    ("Koi: Echo am Haken ueber Inky", KJ, "", [R, T(3, 1), R], [(3, 2)], []),
+    ("Schiff: Inky darauf, Echo am linken Ufer", K_, "b", [R, T(3, 1), R, R, T(2, 2)], [(2, 3)], []),
+    ("Schiff: Inky darauf, Echo am rechten Ufer", K_, "b", [R, T(3, 1), R, R, T(6, 1)], [(6, 3)], []),
+    ("Schiff: Echo darauf, Inky am rechten Ufer", K_, "b", [R, T(3, 1), R, R, R, T(5, 1)], [(5, 3)], []),
+    ("Schiff: Inky auf dem Echo", K_, "b", [R, T(3, 1), R, T(4, 1), R], [(5, 3)], []),
+    ("Schiff: Inky auf zwei Echos, das untere ist verdeckt", K_, "b",
+     [R, T(3, 1), T(3, 1), R, T(4, 1), T(4, 1), R], [(3, 3), (5, 2)], [(5, 3)]),
+    ("Schiff: zwei Echos darauf, Inky daneben", K_, "b", [R, T(3, 1), R, T(4, 1), T(4, 1)], [(4, 2), (4, 3)], []),
+    ("Schiff: nasses Echo darauf, Inky am Ufer", K_, "b" + WET_, [R, T(4, 1)], [(4, 3)], []),
+    ("Schiff: Inky auf dem alten Echo", KA, "b", [R, T(3, 1), R, R], [], [(5, 3)]),
+    ("Schiff: Echo am Haken ueber Inky", KJ, "b", [R, T(4, 1), T(3, 3), R, R], [(5, 2)], []),
+]
+for name, text, extra, acts, yes, no in LAGEN:
+    if extra[:1] == "b":
+        text, extra = text.replace("C", "b"), extra[1:]
+    d = lvl(text, ink=4, extra="# radius: 4\n" + extra)
+    s = run(d, acts)
+    ok = alive(s) and set(s[STATUES]) | set(dict(s[WET])) == set(yes) | set(no)
+    for c in yes if ok else []:
+        n = solver.apply_suck(d, s, c)
+        ok = ok and solver.can_suck(d, s, c) and n is not None and n[SPENT] == s[SPENT] - 1
+    check(f"A16 {name}", ok and not any(solver.can_suck(d, s, c) for c in no))
+K62 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "game", "levels", "rooms",
+                        "w05_06_02.txt"), encoding="utf-8").read()
+k62 = solver.parse(K62, "w05_06_02")
+s = run(k62, [L, R, T(1, 3), R, R])
+check("A16 w05_06_02: Inky in der Tuer auf dem Koi holt das Echo von der Platte",
+      at(s, (4, 4)) and solver.can_suck(k62, s, (1, 4)))
+
+head("Lauf R1, B5: die Waage wiegt, was auf ihr steht")
+SC = "##########\n#........#\n#........#\n#S......E#\n##<##.>###\n##.##..###\n##########\n"
+FAR = "# radius: 9\n"
+
+
+def pans(d, s):
+    """Lage der Schalen gegen ihre Ruhelage: (links, rechts), + = tiefer."""
+    a, b = solver.scale_pans(d, solver.W(s))
+    return a[1] - d.scale_l[1], b[1] - d.scale_r[1]
+
+
+sc = lvl(SC, 4, FAR)
+check("B5: leer haengen beide in Ruhe", pans(sc, solver.start_state(sc)) == (0, 0))
+s = run(sc, [R])
+check("B5: Inky tritt auf die Schale in Ruhe: sie sinkt mit ihm, die andere steigt",
+      at(s, (2, 4)) and pans(sc, s) == (1, -1))
+s = run(sc, [R, R])
+check("B5: er geht, beide haengen wieder in Ruhe", at(s, (3, 3)) and pans(sc, s) == (0, 0))
+s = run(sc, [T(6, 3)])
+check("B5: ein Echo rechts: die rechte sinkt mit ihm, die linke ist gehoben",
+      (6, 4) in s[STATUES] and pans(sc, s) == (-1, 1))
+s = run(sc, [T(6, 3), R])
+check("B5: Inky auf der gehobenen Schale zaehlt: sie sinkt, Gleichstand, das Echo faehrt mit hinauf",
+      at(s, (2, 3)) and (6, 3) in s[STATUES] and pans(sc, s) == (0, 0))
+s = run(sc, [T(6, 3), T(2, 2), R])
+check("B5: gestapelte Last zaehlt ganz: Inky auf einem Echo (2) gegen ein Echo (1)",
+      at(s, (2, 3)) and s[STATUES] == frozenset({(2, 4), (6, 2)}) and pans(sc, s) == (1, -1))
+TWO = [R, R, T(6, 3), T(6, 1)]   # Inky steht zwischen den Schalen, rechts liegen zwei Echos
+s = run(sc, TWO)
+check("B5: zwei Echos uebereinander auf der gesenkten Schale",
+      s[STATUES] == frozenset({(6, 3), (6, 4)}) and pans(sc, s) == (-1, 1))
+s = run(sc, TWO + [L])
+check("B5: eins gegen zwei: Inky bleibt auf der gehobenen Schale oben",
+      at(s, (2, 2)) and pans(sc, s) == (-1, 1))
+s = run(sc, [R, T(6, 1)])
+check("B5: Inky unten, rechts faellt ein Echo auf die gehobene Schale: Gleichstand, sie hebt Inky",
+      at(s, (2, 3)) and (6, 3) in s[STATUES] and pans(sc, s) == (0, 0))
+s = run(sc, [R, T(6, 1), ("s", (6, 3))])
+check("B5: das Echo zurueckgeholt: Inky sinkt wieder", at(s, (2, 4)) and pans(sc, s) == (1, -1))
+s = run(sc, TWO + [L, ("s", (6, 3))])
+check("B5: das untere von zwei Echos geholt: das obere liegt danach auf der Schale",
+      alive(s) and at(s, (2, 3)) and s[STATUES] == frozenset({(6, 3)}) and pans(sc, s) == (0, 0))
+wets = lvl(SC, 4, FAR + WET_)
+s = run(wets, [T(6, 3)])
+check("B5: ein nasses Echo wiegt wie ein trockenes", dict(s[WET]).get((6, 4)) and pans(wets, s) == (-1, 1))
+s = run(wets, [T(6, 3), R])
+check("B5: ein nasses Echo faehrt mit hinauf und behaelt seinen Zaehler",
+      dict(s[WET]).get((6, 3)) == 1 and pans(wets, s) == (0, 0))
+alt = lvl(SC.replace("#S......E#", "#S....A.E#"), 4, FAR)
+s = run(alt, [R])
+check("B5: ein altes Echo wiegt wie jedes andere und bleibt alt",
+      at(s, (2, 3)) and (6, 3) in s[STATUES] and ((6, 3), solver.OLD) in s[6] and pans(alt, s) == (0, 0))
+blo = lvl(SC.replace("#S......E#", "#S....B.E#"), 4, FAR)
+s = run(blo, [R])
+check("B5: ein Block wiegt eins und faehrt mit", s[BLOCKS] == frozenset({(6, 3)}) and pans(blo, s) == (0, 0))
+bou = lvl(SC.replace("#S......E#", "#S....O.E#"), 4, FAR)
+s = run(bou, [R])
+check("B5: ein Brocken wiegt eins und faehrt mit", s[BOULDERS] == frozenset({(6, 3)}) and pans(bou, s) == (0, 0))
+lad = lvl(SC.replace("#S......E#", "#SH.....E#"), 4, FAR)
+check("B5: Inky an einer Leiter steht nicht auf der Schale",
+      at(run(lad, [R]), (2, 3)) and pans(lad, run(lad, [R])) == (0, 0))
+s = run(lad, [R, T(6, 1)])
+check("B5: in eine Zelle, in der sich Inky an der Leiter haelt, steigt die Schale nicht",
+      at(s, (2, 3)) and pans(lad, s) == (0, 0))
+cof = lvl(SC.replace("#S......E#", "#S....c.E#"), 4, FAR)
+s = run(cof, [T(6, 3)])
+check("B5: ein Echo, das am Kaffeefleck klebt, wiegt nicht", (6, 3) in s[STATUES] and pans(cof, s) == (0, 0))
+hook = lvl(SC.replace("#S......E#", "#S....J.E#"), 4, FAR)
+s = run(hook, [T(6, 3)])
+check("B5: ein Echo am Haken wiegt nicht", (6, 3) in s[STATUES] and pans(hook, s) == (0, 0))
+spk = lvl(SC.replace("#........#\n#S", "#.x......#\n#S"), 4, FAR)
+check("B5: hebt die Schale Inky in eine toedliche Zelle, stirbt er",
+      alive(run(spk, [R, T(6, 1)])) and dead(run(spk, [R, T(6, 1), T(6, 1)])))
+cei = lvl(SC.replace("#........#\n#S", "#.#......#\n#S"), 4, FAR)
+s = run(cei, [R, T(6, 1), T(6, 1)])
+check("B5: ist ueber der Last kein Platz, klemmt die Waage, niemand wird zerdrueckt",
+      at(s, (2, 3)) and s[STATUES] == frozenset({(6, 2), (6, 3)}) and pans(cei, s) == (0, 0))
+s = run(sc, [R, R, R, T(6, 5)])
+check("B5: ein Echo unter der Schale wiegt nicht", (6, 5) in s[STATUES] and pans(sc, s) == (0, 0))
+s = run(sc, [R, R, R, T(6, 5), T(6, 1)])
+check("B5: liegt etwas unter der Schale, sinkt sie nicht",
+      s[STATUES] == frozenset({(6, 5), (6, 3)}) and pans(sc, s) == (0, 0))
+
+
+low = lvl(SC.replace("##.##..###", "##.##.####"), 4, FAR)
+s = run(low, [R, R, T(2, 1), R, R])
+check("B5: Inky steht im Graben neben der gehobenen Schale", at(s, (5, 5)) and pans(low, s) == (1, -1))
+s = run(low, [R, R, T(2, 1), R, R, R])
+check("B5: wer in die Ruhezelle unter der gehobenen Schale tritt, gilt als auf ihr (wie bisher), sie hebt ihn",
+      at(s, (6, 3)) and pans(low, s) == (0, 0))
+
+
+def scale_rest(d, cap=4000):
+    """In keinem erreichbaren Zustand steckt etwas in einer Schale oder haengt
+    die Last in der Luft."""
+    todo = [solver.start_state(d)]
+    seen = {solver.key_of(todo[0])}
+    while todo and len(seen) < cap:
+        st = todo.pop()
+        w = solver.W(st)
+        if not st[DEAD]:
+            for home, pan in zip((d.scale_l, d.scale_r), solver.scale_pans(d, w)):
+                load = solver.scale_load(d, w, home)
+                if pan == st[PLAYER] or solver._obj_at(w, pan) or (load and load[0][0][1] != pan[1] - 1):
+                    return False
+        if st[DEAD] or st[WON]:
+            continue
+        for _a, n in solver.successors(d, st, d.ink):
+            if solver.key_of(n) not in seen:
+                seen.add(solver.key_of(n))
+                todo.append(n)
+    return True
+
+
+for d, name in ((sc, "Echos"), (wets, "nasse Echos"), (alt, "altes Echo"), (blo, "Block"), (bou, "Brocken"),
+                (lad, "Leiter"), (cei, "niedrige Decke")):
+    check(f"B5: die Last liegt immer auf ihrer Schale ({name})", scale_rest(d))
+
+head("Lauf R1, A10: der Wind verraet sich nicht")
+
+
+def calm(d):
+    """Derselbe Raum ohne Wind."""
+    import copy
+    c = copy.copy(d)
+    c.wind = 0
+    return c
+
+
+def same_preview(d, cap=400):
+    """Vorschau und Gueltigkeit aller Wuerfe sind in jedem Zustand dieselben wie
+    im selben Raum ohne Wind."""
+    c = calm(d)
+    todo = [solver.start_state(d)]
+    seen = {solver.key_of(todo[0])}
+    while todo and len(seen) < cap:
+        st = todo.pop(0)
+        for y in range(d.rows):
+            for x in range(d.cols):
+                a, b = solver.throw_preview(d, st, (x, y)), solver.throw_preview(c, st, (x, y))
+                if a != b or (a is None) != (solver.throw_outcome(d, st, (x, y)) is None):
+                    return False
+        if st[DEAD] or st[WON]:
+            continue
+        for _a, n in solver.successors(d, st, d.ink):
+            if solver.key_of(n) not in seen:
+                seen.add(solver.key_of(n))
+                todo.append(n)
+    return True
+
+
+wi = lvl("""
+##########
+#........#
+#........#
+#S......E#
+#####.####
+#####x####
+""", extra="# wind: 1\n")
+s0 = solver.start_state(wi)
+check("A10: die Vorschau zeigt die Zelle unter dem Finger", solver.throw_preview(wi, s0, (3, 2))["cell"] == (3, 3)
+      and solver.throw_preview(wi, s0, (3, 2))["entry"] == (3, 2))
+check("A10: das Echo landet, wo der Wind es hintraegt", solver.throw_outcome(wi, s0, (3, 2)) == ("rest", (4, 3), (4, 2)))
+check("A10: auch ein Verlust durch den Wind steht nicht in der Vorschau",
+      solver.throw_preview(wi, run(wi, [R]), (4, 2))["kind"] == "rest"
+      and solver.throw_outcome(wi, run(wi, [R]), (4, 2))[0] == "lost")
+check("A10: Vorschau und Gueltigkeit wie ohne Wind, in jedem Zustand", same_preview(wi))
+wl = lvl("""
+#########
+#.......#
+#.......#
+#.S..#.E#
+#########
+""", extra="# wind: 1\n")
+s0 = solver.start_state(wl)
+check("A10: eine Wand sperrt den Wind, das Echo faellt gerade",
+      solver.throw_outcome(wl, s0, (4, 3)) == ("rest", (4, 3), (4, 3)))
+check("A10: am Raumrand ebenso", solver.throw_outcome(lvl("....\n....\nS..E\n####\n", extra="# wind: -1\n"),
+      solver.start_state(lvl("....\n....\nS..E\n####\n", extra="# wind: -1\n")), (0, 0)) is None)
+check("A10: der Wind traegt nie auf Inky: Der Wurf gilt und faellt gerade",
+      solver.throw_outcome(wl, s0, (1, 1)) == ("rest", (1, 3), (1, 1)))
+check("A10: ueber Inky geworfen bleibt ungueltig, auch wenn der Wind vorbeitruege",
+      solver.throw_outcome(wl, s0, (2, 1)) is None)
+wx = lvl("""
+#########
+#.......#
+#.......#
+#S...E..#
+#########
+""", extra="# wind: 1\n# radius: 6\n")
+s0 = solver.start_state(wx)
+check("A10: der Wind traegt nie in den Ausgang: Das Echo faellt gerade",
+      solver.throw_outcome(wx, s0, (4, 2)) == ("rest", (4, 3), (4, 2)))
+check("A10: ueber den Ausgang geworfen bleibt ungueltig", solver.throw_outcome(wx, s0, (5, 1)) is None)
+check("A10: Waende, Ausgang, Inky: nichts verraet den Wind", same_preview(wl) and same_preview(wx) and same_preview(windy))
+check("A10: ohne Wind sind Vorschau und Ergebnis dasselbe",
+      all((solver.throw_outcome(far, solver.start_state(far), (x, y)) or (None, None))[1]
+          == (solver.throw_preview(far, solver.start_state(far), (x, y)) or {"cell": None})["cell"]
+          for y in range(far.rows) for x in range(far.cols)))
+
 if "--export" in sys.argv:
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "parity", "new_rule_cases.txt")
     with open(out, "w", encoding="utf-8", newline="\n") as fh:

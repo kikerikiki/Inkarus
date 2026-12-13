@@ -1,0 +1,10 @@
+# name: R1 Wind: Vorschau ohne Wind, Ausgang und Wand
+# par: 0
+# ink: 2
+# wind: 1
+##########
+#........#
+#...#....#
+#S....E..#
+###.####x#
+##########

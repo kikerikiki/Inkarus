@@ -1,0 +1,10 @@
+# name: R1 Brocken rollt nur auf Boden, faellt, bleibt liegen
+# par: 0
+# ink: 2
+##########
+#SO..%...#
+####.##.##
+####.##.##
+#O..u..~E#
+###..#####
+##########

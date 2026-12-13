@@ -112,7 +112,12 @@ FULL = ["par_fold_basic",
         "par_old_move",
         "par_old_rain",
         "par_free",
-        "par_bonus_rain"]
+        "par_bonus_rain",
+        # Lauf R1: Brocken nur auf Boden, Last der Waage, Wind ohne Vorschau
+        "par_boulder_ground",
+        "par_scale",
+        "par_scale_load",
+        "par_wind_calm"]
 for par in FULL:
     LEVEL_DIRS[par] = os.path.join(ROOT, "tools", "solver", "parity", par + ".txt")
 FULL_CAP = 6000

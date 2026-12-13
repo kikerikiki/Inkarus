@@ -1,0 +1,11 @@
+# name: R1 Waage: Last auf gehobener Schale, Block, altes Echo, Leiter
+# par: 0
+# ink: 2
+# radius: 6
+##########
+#.x....#.#
+#......H.#
+#S.B..AH.#
+##<##.>#E#
+##.##..###
+##########

@@ -630,6 +630,63 @@ func _takt() -> void:
 		"Schere: eigene Todes-Animation gespielt (war '%s')" % scene.anim.last_death)
 	check(scene.state.player == v(1, 1) and inky_at_state() and not scene.state.dead, "danach beginnt der Raum neu")
 
+## Lauf R1, B5: Die Last fährt mit ihrer Schale, Inky und die Dinge hinauf wie hinab.
+func _scale() -> void:
+	print("Waage: die Last fährt mit")
+	var text := "##########\n#........#\n#........#\n#S....B.E#\n##<##.>###\n##.##..###\n##########"
+	await load_room("waage", text, 2, "# radius: 9\n", 2)
+	await settle()
+	check(scene.state.blocks.has(v(6, 4)), "der Block hat seine Schale gesenkt")
+	var node: Node2D = obj_node("b", v(6, 4))
+	var low: Vector2 = scene.cell_pos(v(6, 4))
+	scene.act_step(1)
+	var highest := INF
+	for i in 400:
+		await process_frame
+		highest = minf(highest, scene.player_node.position.y)
+		if not scene._busy and not scene.anim.visuals_busy():
+			break
+	await create_timer(0.3).timeout
+	check(scene.state.player == v(2, 3) and scene.state.blocks.has(v(6, 3)), "Inky sinkt, der Block steigt (Regel)")
+	check(scene.player_node.position.is_equal_approx(scene.cell_pos(v(2, 3))) and highest < scene.cell_pos(v(2, 3)).y - 60.0,
+		"Inky steht erst auf der gehobenen Schale und sinkt mit ihr")
+	check(is_instance_valid(node) and obj_node("b", v(6, 3)) == node
+		and node.position.is_equal_approx(room().grid.cell_center(v(6, 3))), "derselbe Block ist mit hinaufgefahren")
+	check(low.y > scene.cell_pos(v(6, 3)).y, "die Schale hing vorher tiefer")
+	await load_room("waage_hebt", text.replace("B", "."), 2, "# radius: 9\n", 2)
+	await settle()
+	scene.act_step(1)
+	await settle()
+	check(scene.state.player == v(2, 4), "Inky hängt auf der gesenkten Schale")
+	scene.act_throw(v(6, 1))
+	await settle()
+	check(scene.state.player == v(2, 3) and scene.player_node.position.is_equal_approx(scene.cell_pos(v(2, 3))),
+		"das Echo gegenüber hebt ihn, auch im Bild")
+
+## Lauf R1, A9: Der Brocken rollt zur ersten Zelle ohne Boden und fällt dann.
+func _boulder_drop() -> void:
+	print("Brocken: erst rollen, dann fallen")
+	await load_room("brocken_faellt", "##########\n#SO......#\n#####.####\n#####.###E\n##########", 2, "", 2)
+	await settle()
+	var node: Node2D = obj_node("o", v(2, 1))
+	var start: Vector2 = node.position
+	var goal: Vector2 = room().grid.cell_center(v(5, 3))
+	scene.act_step(1)
+	var diagonal := false
+	var rolled := false
+	for i in 400:
+		await process_frame
+		if not is_instance_valid(node):
+			break
+		rolled = rolled or node.position.x > start.x + 1.0
+		if node.position.y > start.y + 0.5 and absf(node.position.x - goal.x) > 0.5:
+			diagonal = true
+		if node.position.is_equal_approx(goal):
+			break
+	check(is_instance_valid(node) and node.position.is_equal_approx(goal) and scene.state.boulders.has(v(5, 3)),
+		"derselbe Brocken liegt im Loch")
+	check(rolled and not diagonal, "er fällt erst, wenn er über dem Loch ist (nie schräg)")
+
 func _wind() -> void:
 	print("Wind: Fächer und Vorschau")
 	var text := "##########\n#........#\n#S......E#\n##########"
@@ -726,6 +783,8 @@ func _run() -> void:
 	await _fold()
 	await _takt()
 	await _wind()
+	await _scale()
+	await _boulder_drop()
 	await _cards()
 	cls.theme_override_world = 0
 	print("== %d Fehler ==" % failures)

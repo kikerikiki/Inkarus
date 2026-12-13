@@ -2556,3 +2556,60 @@ Der Auftrag sagt nur „zug-stand“. Ausgelegt als:
   Scheitert die URI, geht der Inhalt als EXTRA_TEXT; scheitert auch das, in die
   Zwischenablage. Am PC: Ordner zeigen, sonst Zwischenablage. „Teilen“ speichert vorher
   nur Text, der noch nicht gespeichert ist.
+
+## Lauf R1, Regeln
+
+Auftrag: `build/r1/auftrag/Inkarus_Lauf_R1/AUFTRAG_LAUF_R1.md`, Punkte A9, A10, A16, B5.
+`CACHE_VERSION` 27. Wortlaut der Regeln in `game/levels/LEGEND.md`.
+
+### A9: Der Brocken rollt nur auf Boden
+- Boden ist, was einen Brocken schon immer trug (`drop_object`): alles Feste, Inkys Kopf,
+  der Faltboden unter der eigenen Platte. Wasser und Sand sind kein Boden.
+- Auch die Zelle, in die der Stoß ihn schiebt, und die Zelle der eben zerschlagenen rissigen
+  Wand brauchen Boden. Ohne Boden fällt er dort senkrecht und bleibt unten liegen.
+- Weichpapier reißt unter ihm, er fällt hinein und bleibt liegen. Ein Riss versetzt ihn;
+  hat er am anderen Ende Boden, rollt er weiter.
+- Je Stoß zerschlägt er weiter höchstens eine rissige Wand, rollend oder fallend.
+
+### A10: Wind ohne Vorschau
+- Vorher hing die Gültigkeit am verschobenen Ziel: Ein Wurf über Inky war gültig, weil der
+  Wind vorbeitrug, und eine freie Zelle daneben ungültig. Daran war die Drift abzulesen.
+- Jetzt gilt ein Wurf genau dann, wenn er ohne Wind gälte (`throw_preview`); wohin das Echo
+  fällt, sagt `throw_outcome`. Würde der Wind es in einen Ausgang oder auf Inky tragen,
+  weht er nicht, und es fällt gerade: derselbe Fall wie bisher schon bei einer Nachbarzelle,
+  die nicht frei ist.
+- Rahmen, Ring, Linie, Verlust- und Regenanzeige rechnen ohne Wind (`EmberArt.throw_preview`,
+  `RainArt.throw_wet`). Auch ein Verlust durch den Wind steht nicht in der Vorschau.
+- Alle aktiven Windräume behalten ihre Lösung als Folge von Zuständen; nur das Ziel einzelner
+  Würfe liegt anders.
+
+### A16: Holen in Säulen von Koi und Schiff
+- Nachgestellt in w05_06_02: links, rechts, Wurf (1,3), rechts, rechts. Inky steht in (4,4) auf
+  dem Koi, das Echo in (1,4). Ziehen vom Echo auf den gezeichneten Inky wurde abgelehnt.
+- Die Regel (`can_suck`) war richtig und bleibt. Auf dem Koi ist Inky 44 px tiefer gezeichnet
+  als seine Zelle, seine Bildmitte liegt in der Zelle des Koi; die Eingabe fragte nach der
+  Rasterzelle. Zweite Ursache: Eine Geste während der Fahrt wurde erst danach gegen das
+  Raster gedeutet.
+- Jetzt gilt die Figur, die unter dem Finger zu sehen ist (`figure_at`, `cell_under`),
+  beim Aufsetzen und beim Loslassen. Die Zelle über dem Bild gilt weiter.
+
+### B5: Waage
+- Der alte Stand in allen aktiven Räumen: In keinem erreichbaren Zustand steckt etwas in einer
+  Schale, und Gleichstand gab es nie mit Last. Daraus die Regel: Die Last liegt immer auf ihrer
+  Schale und fährt mit, hinab und hinauf.
+- Gewicht ist die lückenlose Säule auf der Schale, jedes Stück eins (Inky, trocken, nass, alt,
+  Block, Brocken). Was sich selbst hält (Leiter, Kaffeefleck, Pinselpunkt, Haken, Brocken in der
+  Wand), wiegt nicht: Sonst pendelte die Schale unter Inky an der Leiter.
+- Gleichstand: beide in Ruhe. Stehen also links ein Echo und rechts Inky, gibt es keine
+  gehobene Schale mehr.
+- Niemand wird zerdrückt: Fehlt der Platz, bleiben beide Schalen stehen.
+- Solange etwas fällt, stehen die Schalen still (`W.pans`, `PuzzleState.pans`). Vorher verlor ein
+  fallendes Ding sein Gewicht und konnte durch die Schale fallen.
+
+### Räume
+- 35 von 286 Räumen rechnen anders, davon 21 aktive. Nachzubauen: w02_02_01, w02_05_01,
+  w02_05_03, w02_08_03, w02_10_02, w02_12_02, w02_13_03, w04_12_04. Die übrigen 13 behalten
+  ihre Lösung. Welt 1 und alle Räume mit Koi sind unverändert.
+- Geparkte Welt `wueste_t2`: vier Räume sind unlösbar (w02_12_01, w02_12_05, w02_13_01,
+  w02_13_02). Sie sind gemeldet, nicht geändert. In Lauf D bekam ein solcher Raum eine offene
+  Zelle bei gleicher Lösung; ob das hier lohnt, entscheidet die Regie.
