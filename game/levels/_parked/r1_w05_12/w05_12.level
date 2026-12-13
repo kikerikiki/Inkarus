@@ -1,0 +1,12 @@
+# name: Unter der Lampe
+# type: boss
+w05_12_03 | Unten liegt das alte Echo direkt neben dir, aber zurückholen kannst du es nicht: Die Tinte, die dir dort fehlt, holst du von deinem eigenen Echo am Start, quer über die Pfütze.
+# irrweg w05_12_03: Der Spieler springt in die Grube am Start und füllt die Pfütze mit seinem Echo, der kurze Weg nach rechts. Unten steht er neben dem alten Echo, und ihm fehlt Tinte für die Platte und die Leiter: Das alte Echo gibt keine her. Fehler mitten im Raum, nach R ist T4,6 unlösbar.
+# gedanke w05_12_03: Dein erstes Echo fällt auf den Pinselpunkt in der Grube und zieht die Leiter hinauf. Oben gehst du bis zum Ende des Gangs und fällst in den Raum dahinter. Geh einen Schritt zurück: Von dort holst du dein Echo vom Pinselpunkt, quer über die Pfütze. Steig auf das alte Echo, wirf ein Echo hinter dich auf die Platte, damit die Tür über dem Pinselpunkt aufgeht, und das letzte auf den Pinselpunkt am Ende. Seine Leiter führt durch die offene Tür zum Ausgang.
+# strafe w05_12_03: Sackgasse: Die Tinte liegt in der Pfütze, und das alte Echo gibt keine zurück.
+# art w05_12_03: nicht_zurueckholen
+w05_12_05 | Das offene Blatt: Keine Wand, nur Pinselpunkte und mehr Tinte, als du brauchst. Mal, was du willst, jedes Bild führt hinaus.
+# irrweg w05_12_05: Keiner, der bestraft. Der Spieler sucht das eine richtige Muster wie in jedem Raum davor und findet viele: Leitern links und rechts, Brücken in der Mitte, Linien im Himmel. Wer nur die Leiter rechts zieht, ist nach dreizehn Zügen draußen.
+# gedanke w05_12_05: Hier gibt es kein Rätsel mehr. Der Ausgang liegt hoch in der Wand, nur eigene Striche führen hin, und welche es sind, entscheidest du. Was beim Hinausgehen liegt, bleibt im Bild der Welt.
+# strafe w05_12_05: Keine: Nichts kann töten, ein Sturz landet auf dem Boden, und das letzte Stück wirft Inky hier nicht.
+# art w05_12_05: umdeutung
