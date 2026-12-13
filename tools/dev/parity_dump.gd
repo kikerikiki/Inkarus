@@ -117,6 +117,10 @@ const LEVELS := [
 	"res://../tools/solver/parity/par_old_rain.txt",
 	"res://../tools/solver/parity/par_free.txt",
 	"res://../tools/solver/parity/par_bonus_rain.txt",
+	# Lauf R1: Brocken nur auf Boden, Last der Waage, Wind ohne Vorschau
+	"res://../tools/solver/parity/par_boulder_ground.txt",
+	"res://../tools/solver/parity/par_scale_load.txt",
+	"res://../tools/solver/parity/par_wind_calm.txt",
 ]
 const STEPS := 80
 ## Räume mit vollständigem Zustandsraum-Vergleich (Spur "<raum>#voll").
@@ -198,6 +202,11 @@ const FULL := [
 	"par_old_rain",
 	"par_free",
 	"par_bonus_rain",
+	# Lauf R1: Brocken nur auf Boden, Last der Waage, Wind ohne Vorschau
+	"par_boulder_ground",
+	"par_scale",
+	"par_scale_load",
+	"par_wind_calm",
 ]
 ## Höchstzahl ausgewerteter Zustände je Raum (Breitensuche, feste Reihenfolge).
 const FULL_CAP := 6000
@@ -311,7 +320,7 @@ func _full(data: PuzzleLevelData, cap: int) -> Array:
 					Rules.apply_climb(data, n, pick[1])
 					word = "c%d" % pick[1]
 				"t":
-					word = "t%s%s" % [pick[1], _preview(Rules.throw_outcome(data, s, pick[1]))]
+					word = "t%s%s" % [pick[1], _preview(Rules.throw_preview(data, s, pick[1]))]
 					Rules.apply_throw(data, n, pick[1])
 				"s":
 					Rules.apply_suck(data, n, pick[1])

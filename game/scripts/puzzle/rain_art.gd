@@ -277,7 +277,10 @@ static func throw_wet(data: PuzzleLevelData, s: PuzzleState, target: Vector2i) -
 
 static func _throw_wet(data: PuzzleLevelData, s: PuzzleState, target: Vector2i) -> int:
 	var probe := s.clone()
+	var wind := data.wind
+	data.wind = 0   # die Vorschau zeigt den Wurf ohne Wind (Lauf R1, A10)
 	var events := PuzzleRules.apply_throw(data, probe, target)
+	data.wind = wind
 	var rest := Vector2i(-1, -1)
 	for e: Dictionary in events:
 		match str(e["t"]):

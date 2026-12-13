@@ -166,7 +166,8 @@ func _run() -> void:
 	await create_timer(0.6).timeout
 	await snap("stand_on_boulder", Rect2i(0, 420, 720, 360))
 
-	# ---- C5: Wind-Vorschau
+	# ---- C5, geändert in Lauf R1 (A10): Die Vorschau zeigt den Wurf ohne Wind,
+	# das Echo landet, wo der Wind es hinträgt.
 	for wind in [1, -1, 0]:
 		await load_path(file("##########\n#........E\n#........#\n#..S.....#\n####.....#\n##########", "# wind: %d\n" % wind if wind != 0 else ""))
 		var target := Vector2i(5, 2)
@@ -178,15 +179,13 @@ func _run() -> void:
 		var land: Vector2i = out["cell"]
 		if wind != 0:
 			check(land.x == target.x + wind, "Wind %d: verschoben" % wind)
-			check(p["mark"] == land and p["outcome"]["cell"] == land
-				and p["line_to"] == scene.grid.cell_center(land), "Wind %d: nur die Landezelle markiert" % wind)
-		else:
-			check(p["mark"] == target and p["line_to"] == scene.gesture.position, "Ohne Wind: unverändert")
+		check(p["mark"] == target and p["line_to"] == scene.gesture.position
+			and p["outcome"]["cell"].x == target.x, "Wind %d: die Vorschau verrät ihn nicht" % wind)
 		await create_timer(0.3).timeout
 		await snap("wind_%d" % wind, Rect2i(0, 420, 720, 440))
 		await touch(target, false)
 		await idle()
-		check(scene.state.statues.has(land), "Wind %d: Echo steht auf der gezeigten Zelle" % wind)
+		check(scene.state.statues.has(land), "Wind %d: Echo steht, wo der Wind es hinträgt" % wind)
 
 	# ---- C8: Rahmen
 	var puddle: GDScript = load("res://scripts/puzzle/puddle_cell.gd")

@@ -128,8 +128,16 @@ static func _stain(room: RoomView, holder: Node2D, at: Vector2, k: float, cell: 
 ## Wirft ein Wurf sein Echo auf eine Glut (oder auf Boden, der in derselben
 ## Aktion Feuer fängt), ist es verloren, obwohl `throw_outcome` „rest“ sagt:
 ## gelöscht wird erst am Ende der Aktion. Die Vorschau fragt deshalb hier.
-static func throw_outcome(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> Dictionary:
-	var out := PuzzleRules.throw_outcome(data, s, t)
+## Gerechnet wird ohne Wind wie in PuzzleRules.throw_preview (Lauf R1, A10).
+static func throw_preview(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> Dictionary:
+	var wind := data.wind
+	data.wind = 0
+	var out := _throw_preview(data, s, t)
+	data.wind = wind
+	return out
+
+static func _throw_preview(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> Dictionary:
+	var out := PuzzleRules.throw_preview(data, s, t)
 	if not data.has_ember or out.get("kind", "") != "rest":
 		return out
 	var rest: Vector2i = out["cell"]

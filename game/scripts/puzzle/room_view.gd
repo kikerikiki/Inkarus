@@ -1640,11 +1640,10 @@ class Board:
 			queue_redraw(), 1.0, 0.0, 0.28)
 
 	## Was die Vorschau zeigt, solange der Finger zieht: {} = nichts, sonst
-	## {"valid", "mark" (gerahmte Zelle), "line_to", "outcome"}. Bei Wind zählt
-	## nur die Zelle, in der das Echo landet (Korrektur C5): Rahmen, Ring und
-	## Linie liegen dort, die Zelle unter dem Finger bleibt unmarkiert.
-	## Dasselbe nach Froschsprüngen (Lauf A, A3): Rahmen und Ring liegen auf der
-	## Endzelle. Die Linie endet dort, wo der Wurf ankommt, von da an zeigt
+	## {"valid", "mark" (gerahmte Zelle), "line_to", "outcome"}. Lauf R1, A10:
+	## Wind ändert daran nichts, die Vorschau zeigt den Wurf wie überall ohne ihn
+	## (EmberArt.throw_preview). Nach Froschsprüngen (Lauf A, A3) liegen Rahmen
+	## und Ring auf der Endzelle. Die Linie endet dort, wo der Wurf ankommt, von da an zeigt
 	## "path" (Feldkoordinaten) blass den Weg über die Frösche.
 	func preview() -> Dictionary:
 		var gesture := scene.gesture
@@ -1657,13 +1656,10 @@ class Board:
 			and scene.input.gesture_reason(gesture.intent, gesture.source, target) == ""
 		var out := {"valid": valid, "mark": target, "line_to": gesture.position, "outcome": {}}
 		if valid and gesture.intent == "throw":
-			out["outcome"] = EmberArt.throw_outcome(room.data, scene.state, target)
+			out["outcome"] = EmberArt.throw_preview(room.data, scene.state, target)
 			# Welt 4: Steht das Echo am Ziel im Regen? (-1 nein, sonst sein Zähler)
 			out["rain"] = RainArt.throw_wet(room.data, scene.state, target) \
 				if out["outcome"].get("kind", "") == "rest" else -1
-			if room.data.wind != 0:
-				out["mark"] = out["outcome"]["cell"]
-				out["line_to"] = room.grid.cell_center(out["mark"])
 			var flings: Array = out["outcome"].get("flings", [])
 			if not flings.is_empty():
 				var entry: Vector2i = out["outcome"].get("entry", target)

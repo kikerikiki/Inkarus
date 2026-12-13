@@ -638,8 +638,9 @@ func _wind() -> void:
 		"Welt 3, Wind nach rechts: der Fächer steht am linken Rand")
 	await drag(scene.state.player, v(3, 2), false)
 	var shown: Dictionary = room().board.preview()
-	check(shown.get("mark") == Rules.throw_outcome(scene.data, scene.state, v(3, 2))["cell"] and shown.get("mark") == v(4, 2)
-		and not shown.has("path"), "Wind: Die Vorschau markiert nur die Endzelle (wie bisher)")
+	check(Rules.throw_outcome(scene.data, scene.state, v(3, 2))["cell"] == v(4, 2) and shown.get("mark") == v(3, 2)
+		and shown["outcome"]["cell"] == v(3, 2) and shown["line_to"] == scene.gesture.position and not shown.has("path"),
+		"Wind: Die Vorschau zeigt den Wurf ohne Wind (Lauf R1, A10)")
 	await touch(scene.cell_screen(v(3, 2)), false)
 	await settle()
 	await load_room("faecher_links", text, 2, "# wind: -1\n", 3)

@@ -2144,9 +2144,10 @@ static func _climb(data: PuzzleLevelData, s: PuzzleState, dy: int) -> Array:
 
 # ---------------------------------------------------------------- Werfen
 
-## {} = ungültig, sonst {"kind": "fill"|"rest"|"jam"|"lost", "cell",
-## "target", "entry", "dissolve", "flings"} und bei einem Pinselpunkt "stroke",
-## "stroke_wet". Das ist zugleich die Wurfvorschau:
+## Was aus dem Wurf auf `t` wird, mit Wind. {} = ungültig, sonst {"kind":
+## "fill"|"rest"|"jam"|"lost", "cell", "target", "entry", "dissolve", "flings"}
+## und bei einem Pinselpunkt "stroke", "stroke_wet". Was die Vorschau zeigt, sagt
+## throw_preview (dieselben Felder):
 ##   cell    wo die Tinte am Ende liegt (auch nach Froschsprüngen)
 ##   flings  Froschsprünge des Echos, je ein "frog"-Ereignis (from, to, path)
 ##   stroke  nur bei kind "rest" auf einem Pinselpunkt: die Strichzellen, die
@@ -2158,7 +2159,15 @@ static func _climb(data: PuzzleLevelData, s: PuzzleState, dy: int) -> Array:
 ## Reichweite, Sichtlinie, festes oder besetztes Ziel, Ausgang, Platte, eigene
 ## Zelle, Punkte-Regel.
 static func throw_outcome(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> Dictionary:
-	var out := _throw_outcome(data, s, t)
+	return _last_piece(data, s, _throw_outcome(data, s, t))
+
+## Wurfvorschau. Lauf R1, A10: Sie rechnet ohne Wind, wie überall; wohin das
+## Echo wirklich fällt, sagt throw_outcome. Gültig sind beide für dieselben
+## Zellen: An der Vorschau ist nicht abzulesen, dass Wind weht.
+static func throw_preview(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> Dictionary:
+	return _last_piece(data, s, _throw_at(data, s, t, 0))
+
+static func _last_piece(data: PuzzleLevelData, s: PuzzleState, out: Dictionary) -> Dictionary:
 	if not out.is_empty():
 		out["dissolve"] = s.spent >= budget_of(data, s)
 		# Lauf T2, 2.5: Im Abschlussraum (end: dark) wirft Inky sein letztes Stück
@@ -2168,7 +2177,22 @@ static func throw_outcome(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) ->
 			return {}
 	return out
 
+## Lauf R1, A10: Gültig ist ein Wurf genau dann, wenn er ohne Wind gültig wäre:
+## Sonst verriete die Vorschau, die ohne Wind rechnet, die Drift, oder sie
+## widerspräche der Regel. Dann trägt der Wind das Echo eine Zelle weit. Er
+## trägt es nie in einen Ausgang und nie auf Inky: Fiele es von der verschobenen
+## Zelle aus in einen Ausgang oder auf Inky, weht er nicht, und es fällt gerade
+## (so war es schon, wenn die verschobene Zelle selbst nicht frei, ein Ausgang
+## oder Inkys Zelle ist).
 static func _throw_outcome(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> Dictionary:
+	var calm := _throw_at(data, s, t, 0)
+	if data.wind == 0 or calm.is_empty():
+		return calm
+	var blown := _throw_at(data, s, t, data.wind)
+	return calm if blown.is_empty() else blown
+
+## `wind` verschiebt den Einwurf um so viele Zellen (0: nicht).
+static func _throw_at(data: PuzzleLevelData, s: PuzzleState, t: Vector2i, wind: int) -> Dictionary:
 	if s.dead or s.won:
 		return {}
 	if not data.in_bounds(t) or t == s.player:
@@ -2194,8 +2218,8 @@ static func _throw_outcome(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -
 		return {}
 	# Wind: Drift um eine Zelle, wenn frei
 	var entry := t
-	if data.wind != 0:
-		var drift := t + Vector2i(data.wind, 0)
+	if wind != 0:
+		var drift := t + Vector2i(wind, 0)
 		if data.in_bounds(drift) and not is_solid(data, s, drift) \
 				and obj_at(s, drift) == "" and not is_exit_char(data.at(drift)) \
 				and drift != s.player:

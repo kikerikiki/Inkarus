@@ -2399,16 +2399,18 @@ def throw_outcome(d: Level, state, t):
 
 def throw_preview(d: Level, state, t):
     """Wurfvorschau (reine Regelfunktion, gespiegelt in PuzzleRules
-    .throw_outcome): None = ungueltig, sonst ein dict
+    .throw_preview). Lauf R1, A10: Sie rechnet ohne Wind, wie ueberall; wohin
+    das Echo wirklich faellt, sagt throw_outcome. Gueltig sind beide fuer
+    dieselben Zellen. None = ungueltig, sonst ein dict
       kind    'fill' | 'rest' | 'jam' | 'lost'
       cell    wo die Tinte am Ende liegt (auch nach Froschspruengen)
-      entry   Zelle, in der der Wurf ankommt (nach dem Wind)
+      entry   Zelle, in der der Wurf ankommt (hier immer das Ziel selbst)
       flings  Froschspruenge des Echos als [(von, nach), ...]
       stroke  nur bei kind 'rest' auf einem Pinselpunkt: die Strichzellen,
               die das Echo ziehen wuerde (auch [] = kein Platz)
       stroke_wet  True, wenn der Strich erst beim Trocknen kommt"""
     flings = []
-    out = _throw_outcome(d, state, t, flings)
+    out = _throw_at(d, state, t, flings, 0)
     if out is None:
         return None
     kind, cell, entry, probe = out
@@ -2420,8 +2422,29 @@ def throw_preview(d: Level, state, t):
 
 
 def _throw_outcome(d: Level, state, t, flings):
+    """Was aus dem Wurf auf `t` wird (siehe _throw_at). Lauf R1, A10: Gueltig
+    ist ein Wurf genau dann, wenn er ohne Wind gueltig waere: Sonst verriete
+    die Vorschau, die ohne Wind rechnet, die Drift, oder sie widerspraeche der
+    Regel. Dann traegt der Wind das Echo eine Zelle weit. Er traegt es nie in
+    einen Ausgang und nie auf Inky: Fiele es von der verschobenen Zelle aus in
+    einen Ausgang oder auf Inky, weht er nicht, und es faellt gerade (so war
+    es schon, wenn die verschobene Zelle selbst nicht frei, ein Ausgang oder
+    Inkys Zelle ist)."""
+    calm_flings = [] if flings is not None else None
+    calm = _throw_at(d, state, t, calm_flings, 0)
+    if d.wind != 0 and calm is not None:
+        blown_flings = [] if flings is not None else None
+        blown = _throw_at(d, state, t, blown_flings, d.wind)
+        if blown is not None:
+            calm, calm_flings = blown, blown_flings
+    if flings is not None:
+        flings.extend(calm_flings)
+    return calm
+
+
+def _throw_at(d: Level, state, t, flings, wind):
     """None = ungueltig, sonst ('fill'|'rest'|'jam'|'lost', zelle, entry,
-    Probezustand).
+    Probezustand); `wind` verschiebt den Einwurf um so viele Zellen (0: nicht).
     Runde 6: Ein Wurf ohne verfuegbare Tinte ist gueltig und toetet (R2,
     siehe apply_throw); ein Wurf, der nichts hinterlaesst, ist gueltig und
     kostet die Tinte fuer immer ('lost', R3). Ungueltig bleiben nur echte
@@ -2454,8 +2477,8 @@ def _throw_outcome(d: Level, state, t, flings):
         return None
     # Wind: Drift um eine Zelle, wenn frei
     entry = t
-    if d.wind != 0:
-        drift = (t[0] + d.wind, t[1])
+    if wind != 0:
+        drift = (t[0] + wind, t[1])
         if d.in_bounds(drift) and not is_solid(d, w, drift) \
                 and _obj_at(w, drift) is None and not is_exit_char(d.at(drift)) \
                 and drift != w.player:

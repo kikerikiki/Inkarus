@@ -293,7 +293,7 @@ func _preview() -> void:
 	var hint := "Loslassen: werfen" if gesture.intent == "throw" else "Loslassen: zurückholen"
 	if gesture.intent == "throw" and reason == "":
 		# Die Vorschau sagt ehrlich, was passiert. Sie verhindert nichts.
-		var outcome := EmberArt.throw_outcome(scene.data, scene.state, target)
+		var outcome := EmberArt.throw_preview(scene.data, scene.state, target)
 		if bool(outcome.get("dissolve", false)):
 			hint = "Das ist dein letztes Stück"
 		elif outcome.get("kind", "") == "lost":
