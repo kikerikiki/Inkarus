@@ -187,7 +187,9 @@ def check_frame(name, i, rec, mirror, soft):
     body = (a0 > 0.5) & (cut < 0.5)
     its = int(1.5 * Z) // 2 + 1
     edge = body & binary_dilation(hidden_body, iterations=its)
-    head = binary_dilation(head_alpha(rec if not mirror else [r[0], r[1], r[2], r[3], r[4], r[5], r[6], 0, 0, rec[9] if len(rec) > 9 else 1.0]) > 0.3, iterations=Z)
+    # gespiegelt: der Kopf des unveraenderten Eintrags, waagerecht gespiegelt (wie der Sprite es tut)
+    ha = head_alpha(rec)
+    head = binary_dilation((np.fliplr(ha) if mirror else ha) > 0.3, iterations=Z)
     exposed = edge & ~head
     if DEBUG is not None:
         img = np.full((96 * Z, 96 * Z, 3), 235, dtype=np.uint8)
@@ -215,9 +217,11 @@ def baked_rest(name, i, rec):
     a = np.array(im.getchannel("A").resize((96 * Z, 96 * Z), Image.BILINEAR), dtype=np.float32) / 255.0
     yy, xx = np.mgrid[0:96 * Z, 0:96 * Z]
     _, d, _ = cut_value((xx + 0.5) / Z, (yy + 0.5) / Z, rec)
-    head = binary_dilation(head_alpha(rec) > 0.05, iterations=2 * Z)
+    # verlaeuft: Der Kopf zerlaeuft nach oben und unten (Spitzen), dafuer mehr Spielraum
+    head = binary_dilation(head_alpha(rec) > 0.05, iterations=(7 if name == "echo_verlaeuft" else 2) * Z)
     rest = (a > 0.15) & (d > 0.5) & ~head
-    return rest.sum() / (Z * Z)
+    n = rest.sum() / (Z * Z)
+    return 0.0 if n < 1.0 else n   # unter 1 Einheit: Rauschen des Verkleinerns (Lanczos)
 
 
 def body_left(name, i, rec):

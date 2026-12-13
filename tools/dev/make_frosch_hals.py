@@ -241,6 +241,13 @@ def draw(out, sheet_dir):
 
 if __name__ == "__main__":
     out = build()
+    # Lauf S2: Eintraege der Echos (make_frosch_echo.py) bleiben stehen
+    try:
+        for _k, _v in json.load(open("game/data/frosch_hals.json")).items():
+            if _k not in out and _k not in ("_hinweis", "kopf_anker", "kopf_s"):
+                out[_k] = _v
+    except FileNotFoundError:
+        pass
     json.dump({"_hinweis": "Lauf S1, Strang 2: Halslinie und Kopfanker je Bild (tools/dev/make_frosch_hals.py). Felder je Bild: [x, y, rot, lo, hi, s, an], siehe Werkzeug.",
                "kopf_anker": list(KOPF_ANKER), "kopf_s": KOPF_S, **out},
               open("game/data/frosch_hals.json", "w"), separators=(",", ":"))
