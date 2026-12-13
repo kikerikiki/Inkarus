@@ -134,7 +134,8 @@ def head_gray(body_lum, mode, dryness):
         g = 0.72 + 0.28 * np.clip((g - 0.02) / 0.45, 0, 1)
         g = np.clip(g, 0, 1)
     else:
-        g = np.clip(body_lum + (g - 0.04) * (1.0 + 0.0 * dryness) * (1.0 - 0.35 * dryness), 0, 1)
+        # getrocknet: etwas dunkler als der Koerper und flacher (der Kopf muss auf dem Papier lesbar bleiben, skin_check)
+        g = np.clip(body_lum * (1.0 - 0.3 * dryness) + (g - 0.04) * (1.0 - 0.5 * dryness), 0, 1)
     out = np.dstack([g, g, g, a[..., 3]])
     return Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA")
 
