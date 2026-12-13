@@ -38,6 +38,19 @@ float dark_around(sampler2D t, SkCtx c) {
 	return sum / 8.0;
 }
 
+
+// Dicke des hellen Tons: 1 nur dort, wo auch im Abstand von 1,5 px noch hell ist
+// (Auge, Brustfleck), 0 auf dünnen hellen Linien (Braue, Glanzkanten).
+float light_core(sampler2D t, SkCtx c) {
+	float m = c.w.z;
+	for (int i = 0; i < 8; i++) {
+		vec2 uv = c.uv + SK_DIR[i] * 1.5 * c.u;
+		float l = dot(texture(t, uv).rgb, vec3(0.299, 0.587, 0.114));
+		m = min(m, sk_weights(l).z * sk_a_uv(t, c.region, uv));
+	}
+	return m;
+}
+
 void fragment() {
 	SkCtx c = sk_ctx(TEXTURE, UV, REGION_RECT, TEXTURE_PIXEL_SIZE, sk_mod);
 
@@ -61,13 +74,14 @@ void fragment() {
 	float kreuz = smoothstep(thr - wd, thr + wd, texture(schraffur_kreuz, c.fp / TILE_KREUZ, 1.0).r / STROKE);
 	float hatch = mix(eng, kreuz, smoothstep(0.46, 0.54, c.fig.y));
 	hatch = mix(hatch, mix(0.46, 0.68, smoothstep(0.46, 0.54, c.fig.y)) * mix(0.8, 1.15, dd), small * 0.7);
-	float density = mix(0.6, 1.0, dd) * mix(1.0, 0.4, c.w.y) * (1.0 - c.w.z);
+	float density = mix(0.6, 1.0, dd) * mix(1.0, 0.4, c.w.y) * (1.0 - c.w.z * 0.7);
 	float ha = clamp(hatch * 0.75 * density, 0.0, 1.0) * c.a;
 
 	// Auge (heller Ton im Kopf): senkrechte dunkle Striche. Helle Lichter weiter unten
 	// bleiben Lücken in der Schraffur.
 	float bars = step(fract(c.fp.x * 0.5), 0.5);
-	float ea = c.w.z * mix(0.3, 0.95, bars) * c.a * (1.0 - smoothstep(0.42, 0.5, c.fig.y));
+	float core = light_core(TEXTURE, c);
+	float ea = core * mix(0.3, 0.95, bars) * c.a * (1.0 - smoothstep(0.42, 0.5, c.fig.y));
 
 	// Grafitschatten rechts unten neben dem Körper.
 	float sh = 0.0;

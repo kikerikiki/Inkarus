@@ -25,13 +25,15 @@ void fragment() {
 	vec3 rgb = sk_tones(c, vec3(0.047, 0.047, 0.063), vec3(0.157, 0.157, 0.188), vec3(0.863, 0.863, 0.878));
 
 	// Die Kante der Radierung: von oben links nach unten rechts geneigt, mit Welle.
-	float xcut = 0.40 + 0.18 * c.fig.y + 0.05 * sin(c.fig.y * 7.0 + 1.0);
-	float cut = smoothstep(-0.08, 0.08, c.fig.x - xcut);
+	float xcut = 0.50 + 0.20 * c.fig.y + 0.04 * sin(c.fig.y * 7.0 + 1.0);
+	float cut = smoothstep(-0.13, 0.13, c.fig.x - xcut);
 
 	// Radiert: Deckkraft 0,07 bis 0,25 nach den Streifen (die Lücken zwischen den Streifen
 	// bleiben ein Hauch Grau, sonst fehlt die Figur), grau.
 	float streak = texture(radier_streifen, c.fp / TILE).r;
-	float body = mix(1.0, mix(0.07, 0.25, streak), cut);
+	// Deutlichere Streifen; Reste von Falten und Auge als graue Schlieren.
+	float ghost = 0.12 * (c.w.y + c.w.z);
+	float body = mix(1.0, clamp(mix(0.03, 0.25, streak) + ghost, 0.0, 0.35), cut);
 
 	// Blasse Linie nur dort, wo radiert ist.
 	float line = sk_outline(TEXTURE, c, 1.2, vec2(0.0)) * cut * 0.9;
