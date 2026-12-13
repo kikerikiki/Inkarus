@@ -5,8 +5,10 @@ extends RefCounted
 ## `w<Welt>_<Nr>.level` (Räume: siehe LevelManifest). Welt und Nummer sind
 ## zweistellig, damit die String-Sortierung die Spielreihenfolge ist.
 ## Pro Welt: Level 01 bis 11 normal, 12 Abschlusslevel, 13 Bonuslevel.
-## Fünf Welten: 65 Level, 205 Räume, 195 Sterne, wenn alles gebaut ist
-## (Masterplan „Trauer“, T1.0: Regen ist Welt 4, Tuschebild Welt 5).
+## Fünf Welten: 65 Level, 205 Räume, 194 Sterne, wenn alles gebaut ist
+## (Masterplan „Trauer“, T1.0: Regen ist Welt 4, Tuschebild Welt 5). Ein Level
+## hat drei Sterne, außer dem Level mit dem offenen Blatt (Lauf S2, B2): Es hat
+## keinen Stern „sparsam“ (siehe `has_thrifty`), also zwei.
 
 const LEVELS_DIR := "res://levels"
 
@@ -150,6 +152,64 @@ static func world_unlocked(world: int) -> bool:
 	if ids_for_world(world).is_empty():
 		return false
 	return world_started(world) or blocking_world(world) == 0
+
+# ---------------------------------------------------------------- Sterne
+
+## Sterne eines Levels, wenn er einen Stern „sparsam“ hat. Die einzige Stelle, an
+## der „drei“ steht: Höchstzahlen je Level, Welt und gesamt kommen von hier.
+const STARS_PER_LEVEL := 3
+
+static var _thrifty_cache: Dictionary = {}
+
+## Hat das Level einen Stern „sparsam“ (und damit ein „Ziel: N“ im Kopf)? Nein,
+## wenn einer seiner Räume die Kopfzeile `free: true` trägt (Lauf S2, B2: das
+## offene Blatt hat kein Ziel; der Wert `par` bleibt in der Raumdatei, Solver und
+## Prüfungen brauchen ihn). Ein unbekanntes Level hat ihn.
+static func has_thrifty(id: String) -> bool:
+	if not _thrifty_cache.has(id):
+		var free := false
+		for room_path in LevelManifest.load_from_file(path_for(id)).room_paths:
+			if _room_is_free(room_path):
+				free = true
+				break
+		_thrifty_cache[id] = not free
+	return _thrifty_cache[id]
+
+## Trägt die Raumdatei `# free: true` in ihrer Kopfzeile (wie PuzzleLevelData)?
+static func _room_is_free(room_path: String) -> bool:
+	var f := FileAccess.open(room_path, FileAccess.READ)
+	if f == null:
+		return false
+	while not f.eof_reached():
+		var line := f.get_line().strip_edges()
+		if line.is_empty():
+			continue
+		if not line.begins_with("#"):
+			break           # die Kopfzeilen sind zu Ende
+		var body := line.trim_prefix("#").strip_edges()
+		var cut := body.find(":")
+		if cut >= 0 and body.substr(0, cut).strip_edges() == "free":
+			var value := body.substr(cut + 1).strip_edges()
+			return value == "true" or value == ""
+	return false
+
+## Höchstzahl Sterne eines Levels (3, oder 2 ohne Stern „sparsam“).
+static func max_stars(id: String) -> int:
+	return STARS_PER_LEVEL if has_thrifty(id) else STARS_PER_LEVEL - 1
+
+## Höchstzahl Sterne einer Welt: Möglich ist, was es gibt (Welt im Bau).
+static func max_stars_world(world: int) -> int:
+	var total := 0
+	for id in ids_for_world(world):
+		total += max_stars(id)
+	return total
+
+## Höchstzahl Sterne im ganzen Spiel (alle Level, auch die Bonuslevel).
+static func max_stars_total() -> int:
+	var total := 0
+	for id in all_ids():
+		total += max_stars(id)
+	return total
 
 ## Nächstes Level auf dem Hauptpfad derselben Welt, "" nach dem Abschlusslevel.
 static func next_id(id: String) -> String:

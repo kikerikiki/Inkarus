@@ -16,6 +16,10 @@ extends Node2D
 ##
 ## Welche Stücke da sind, sagt allein der Spielstand (`GameState.pieces`, Lauf R1):
 ## ein Stück erscheint, sobald sein Raum zum ersten Mal geschafft ist, und bleibt.
+## Das gilt überall, wo das Bild gezeigt wird (Levelauswahl und Ende, Lauf S2, B1):
+## Stücke von Räumen, die nicht geschafft sind, fehlen; dort steht nur die
+## Vorzeichnung, ohne Farbe und ohne Licht. Auch ein Licht (`light_set`) leuchtet nur
+## über Farbe: siehe `lights_for`.
 ## Nichts davon wird gerechnet; es sind fertige Bilder. Geladen wird nur, was im
 ## Bild steht (im Hintergrund, die Levelauswahl öffnet sofort); die Stücke von
 ## Räumen, die noch nicht geschafft sind, liegen nie im Speicher.
@@ -30,6 +34,8 @@ const KNOTEN := "res://data/bild_knoten.json"
 const DIR := "res://textures/bild/"
 const PAPER_TEX := DIR + "vorzeichnung.png"
 const LIGHT_TEX := "res://textures/objects/bild_licht.png"
+## Lauf S2, B1: Stücke unter dem Kern jedes Lichts (tools/dev/bild_licht_deckung.py).
+const COVER := "res://data/bild_licht_deckung.json"
 const PAPER := Color(0.965, 0.945, 0.905)
 ## Papier des Blatts (Mittel des gekörnten Papiers im fertigen Bild der Regie).
 const SHEET_PAPER := Color8(242, 238, 228)
@@ -68,6 +74,7 @@ const EDGE_PIECES := {"w05_01_01": "unten", "w05_12_05": "oben"}
 static var _meta: Dictionary = {}
 static var _edge: Dictionary = {}
 static var _knoten: Dictionary = {}
+static var _cover: Dictionary = {}
 static var _shader: Shader
 
 static func meta() -> Dictionary:
@@ -122,6 +129,43 @@ static func level_ids() -> PackedStringArray:
 
 static func level_of(room_id: String) -> String:
 	return room_id.substr(0, 6)
+
+## Stücke, die unter dem Kern des Lichts eines Levels liegen (ohne die eigenen
+## Räume des Levels), aus `data/bild_licht_deckung.json`.
+static func light_cover(level_id: String) -> PackedStringArray:
+	if _cover.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(COVER))
+		if typeof(parsed) == TYPE_DICTIONARY:
+			_cover = (parsed as Dictionary).get("deckung", {})
+	var out := PackedStringArray()
+	for id: Variant in _cover.get(level_id, []):
+		out.append(str(id))
+	return out
+
+## Was für das Licht eines Levels im Bild stehen muss: alle seine Räume (die Träne
+## gibt es erst mit dem geschafften Level) und die Stücke unter dem Kern des
+## Lichts. Sonst glimmte es auf der blanken Vorzeichnung.
+static func light_needs(level_id: String) -> PackedStringArray:
+	var out := room_ids_of(level_id)
+	out.append_array(light_cover(level_id))
+	return out
+
+## Level, deren Licht leuchten darf, wenn die Stücke `have` im Bild stehen: Die Träne
+## des Levels ist eingesammelt (`GameState`) UND jedes Stück aus `light_needs` ist da.
+## Die eine Regel für Levelauswahl und Ende.
+static func lights_for(have: PackedStringArray) -> PackedStringArray:
+	var out := PackedStringArray()
+	for lv in level_ids():
+		if not bool(GameState.star_flags(lv)[2]):
+			continue
+		var ok := true
+		for id in light_needs(lv):
+			if not have.has(id):
+				ok = false
+				break
+		if ok:
+			out.append(lv)
+	return out
 
 ## Wo die Knoten der Levelauswahl sitzen (Blatteinheiten): Level-ID -> Vector2.
 ## Berechnet von `tools/dev/bild_knoten.py` aus dem fertigen Bild (nichts Wichtiges
@@ -235,14 +279,27 @@ func piece_set() -> PackedStringArray:
 			out.append(id)
 	return out
 
-## Level mit leuchtender Träne.
+## Level mit leuchtender Träne: nach `lights_for` über den Stücken, die gerade im
+## Bild stehen (`piece_set`), ohne die, die noch auf das Einmalen warten.
 func light_set() -> PackedStringArray:
 	var out := PackedStringArray()
-	for lv in level_ids():
-		if use_override:
+	if use_override:
+		for lv in level_ids():
 			if override_lights.has(lv):
 				out.append(lv)
-		elif bool(GameState.star_flags(lv)[2]) and not hold_lights.has(lv):
+		return out
+	for lv in lights_for(piece_set()):
+		if not hold_lights.has(lv):
+			out.append(lv)
+	return out
+
+## Lichter, die der Spielstand schon verlangt, die aber auf Stücke warten, welche
+## noch nicht eingemalt sind (Levelauswahl: sie kommen mit dem Einmalen).
+func pending_lights() -> PackedStringArray:
+	var now := lights_for(piece_set())
+	var out := PackedStringArray()
+	for lv in lights_for(GameState.piece_ids()):
+		if not now.has(lv):
 			out.append(lv)
 	return out
 

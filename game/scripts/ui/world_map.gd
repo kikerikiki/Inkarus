@@ -3,7 +3,7 @@ extends Control
 
 ## Die Karte: ein Ort, kein Menü. Zwei Ansichten in einer Szene:
 ##   Levelkarte — ein gewundener Tuschepfad durch die Landschaft der Welt,
-##     ein Knoten pro Level mit drei Sternen, Inky läuft den Pfad entlang.
+##     ein Knoten pro Level mit seinen Sternen (drei, Lauf S2: zwei im Level mit dem offenen Blatt), Inky läuft den Pfad entlang.
 ##   Weltkarte  — alle fünf Welten als zusammenhängende Karte; gesperrte blass
 ##     mit ihrer Bedingung, noch nicht gebaute mit „noch nicht gebaut“.
 ## Bilder aus textures/map/ (Welten, Knoten, Pfadpunkte), Sterne aus
@@ -488,7 +488,7 @@ func _paint_pending() -> void:
 	await get_tree().create_timer(0.3).timeout
 	if not is_inside_tree():
 		return
-	await _paint_world5(PackedStringArray())
+	await _paint_world5(canvas.sheet.hold_lights.duplicate())
 	_busy_intro = false
 
 ## Nach einem geschafften Level: Die neuen Sterne fliegen an ihren Knoten,
@@ -515,10 +515,9 @@ func _play_result() -> void:
 	# Lauf R1, Teil C: Die neuen Stücke des Bildes werden eingemalt; ist die Träne
 	# dieses Levels neu, leuchtet danach ihr Licht.
 	if canvas != null and canvas.sheet != null:
-		var lights := PackedStringArray()
-		if now[2] and not bool(before[2]):
-			lights.append(id)
-		await _paint_world5(lights)
+		# Alle Lichter, die auf das Einmalen warten (neue Träne dieses Levels, oder
+		# eine ältere, deren Stücke jetzt erst da sind).
+		await _paint_world5(canvas.sheet.hold_lights.duplicate())
 		if not is_inside_tree() or canvas == null:
 			return
 	for i in 3:
@@ -623,11 +622,10 @@ func _show_credits() -> void:
 	shade.add_child(col)
 	SafeArea.watch(shade, func() -> void:
 		SafeArea.fit([col], SafeArea.push(SafeArea.view_of(col), Vector4(120, 120, 60, 60))))
-	var total := 0
+	var total := LevelCatalog.max_stars_total()
 	var bonus_open := 0
 	var bonus_all := 0      # gezählt wird, was es gibt
 	for w in range(1, LevelCatalog.WORLD_COUNT + 1):
-		total += LevelCatalog.ids_for_world(w).size() * 3
 		if LevelCatalog.bonus_of(w) != "":
 			bonus_all += 1
 			if GameState.has_secret(w):
@@ -861,11 +859,15 @@ class MapCanvas:
 			sheet.show_behind_parent = true
 			# Beim Zurückkehren malt `WorldMap` neue Stücke ein: bis dahin bleiben sie weg.
 			sheet.hold_unpainted = true
+			# Lichter warten genauso, bis ihre Stücke da sind (Lauf S2, B1).
+			sheet.hold_lights = sheet.pending_lights()
 			var res := WorldMap.pending_result
 			if not res.is_empty() and str(res["id"]).begins_with("w05_"):
 				var before: Array = res.get("before", [false, false, false])
-				if not bool(before[2]) and bool(GameState.star_flags(str(res["id"]))[2]):
-					sheet.hold_lights = PackedStringArray([str(res["id"])])
+				var lv := str(res["id"])
+				if not bool(before[2]) and bool(GameState.star_flags(lv)[2]) and not sheet.hold_lights.has(lv) \
+						and PictureSheet.lights_for(GameState.piece_ids()).has(lv):
+					sheet.hold_lights.append(lv)
 			add_child(sheet)
 		sheet.margin_top = top / k
 		sheet.margin_bottom = below / k
@@ -900,12 +902,22 @@ class MapCanvas:
 	func stand_point(id: String) -> Vector2:
 		return points[id] + Vector2(0, 30)
 
+	## Plätze der Sterne unter einem Knoten: drei, oder zwei ohne Stern „sparsam“
+	## (Lauf S2, B2). Die Sterne stehen mittig, der Platz 1 fällt weg.
+	func star_slots(id: String) -> Array[int]:
+		var out: Array[int] = [0, 2]
+		if LevelCatalog.has_thrifty(id):
+			out.insert(1, 1)
+		return out
+
 	func star_point(id: String, slot: int) -> Vector2:
+		var slots := star_slots(id)
+		var dx := (float(maxi(slots.find(slot), 0)) - float(slots.size() - 1) * 0.5)
 		if is_picture():
 			var r := PIC_NODE_BOSS * 0.5 if LevelCatalog.type_of(id) == "boss" else PIC_NODE * 0.5
-			return points[id] + Vector2((float(slot) - 1.0) * PIC_STAR_GAP, r + 8.0 + PIC_STAR * 0.5)
+			return points[id] + Vector2(dx * PIC_STAR_GAP, r + 8.0 + PIC_STAR * 0.5)
 		var drop: float = {"boss": 112.0, "bonus": 88.0}.get(LevelCatalog.type_of(id), 70.0)   # unter den Tropfen
-		return points[id] + Vector2((float(slot) - 1.0) * 32.0, drop)
+		return points[id] + Vector2(dx * 32.0, drop)
 
 	func _radius(id: String) -> float:
 		if is_picture():
@@ -1081,11 +1093,11 @@ class MapCanvas:
 			var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			draw_string(font, p + Vector2(-w * 0.5, (font.get_ascent(fs) - font.get_descent(fs)) * 0.5), label,
 				HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiKit.COLOR_PAPER if done else UiKit.COLOR_INK)
-		# drei Sterne darunter
+		# die Sterne darunter (drei; zwei im Level mit dem offenen Blatt)
 		var flags: Array = star_override.get(id, GameState.star_flags(id))
 		if not open:
 			return
-		for s in 3:
+		for s in star_slots(id):
 			WorldMap.draw_star(self, star_point(id, s), 42.0 if not is_picture() else PIC_STAR, s, bool(flags[s]))
 
 	## Das goldene Leuchten am Ende des Weges (Runde 5, E2): von Anfang an

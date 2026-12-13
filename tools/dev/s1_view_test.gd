@@ -89,7 +89,7 @@ func _data() -> void:
 	check(complete, "jeder Skin hat id, Name, Farbe für „schwarz“, Schwelle (Sterne oder Bildfolge) und Phase")
 	check(skins.get_skin("frosch").has("bildfolge") and not skins.get_skin("frosch").has("stars") and skins.stars_needed("frosch") == -1,
 		"Der Frosch hat keine Sternschwelle, sondern die Bildfolge welt3")
-	check(skins.stars_needed("erste_skizze") == 195, "Erste Skizze verlangt alle 195 Sterne")
+	check(skins.stars_needed("erste_skizze") == 194, "Erste Skizze verlangt alle 194 Sterne (Lauf S2: kein Stern sparsam im offenen Blatt)")
 	var gone := true
 	for old: String in OLD:
 		gone = gone and skins.get_skin(old)["id"] == "schwarz" and not DirAccess.dir_exists_absolute(
@@ -190,7 +190,7 @@ func _unlock() -> void:
 			free_ids.append(str(s["id"]))
 	check(free_ids == ["schwarz"], "ohne Sterne ist nur der Standard-Inky frei (%s)" % str(free_ids))
 	var plan := [["bleistift", 15], ["radiert", 30], ["asche", 50], ["origami", 70], ["brief", 90], ["regen", 110],
-		["tusche", 135], ["morgenlicht", 165], ["erste_skizze", 195]]
+		["tusche", 135], ["morgenlicht", 165], ["erste_skizze", 194]]
 	var ok := true
 	for step: Array in plan:
 		var id: String = step[0]
@@ -198,7 +198,7 @@ func _unlock() -> void:
 		var before: bool = skins.is_unlocked(id)
 		_set_stars(int(step[1]))
 		ok = ok and not before and skins.is_unlocked(id) and gs.total_stars() == int(step[1])
-	check(ok, "jede Sternschwelle: frei genau ab dem Wert (15, 30, 50, 70, 90, 110, 135, 165, 195)")
+	check(ok, "jede Sternschwelle: frei genau ab dem Wert (15, 30, 50, 70, 90, 110, 135, 165, 194)")
 	gs.progress = {}
 	check(skins.stars_missing("regen") == 110 and skins.missing_text("regen") == "Noch 110 Sterne" and skins.condition_text("regen") == "110 Sterne",
 		"Anzeige „was fehlt“: Noch 110 Sterne / Bedingung 110 Sterne")

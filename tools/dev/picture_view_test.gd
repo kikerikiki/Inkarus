@@ -349,6 +349,7 @@ func _run() -> void:
 	gs.settings["reduce_motion"] = true
 	gs.mark_piece("w05_04_01")
 	gs.mark_piece("w05_04_02")
+	gs.mark_piece("w05_04_03")   # die Träne gibt es nur mit dem ganzen Level (Lauf S2, B1)
 	gs.complete_level("w05_04", true, true)
 	WM.pending_result = {"id": "w05_04", "before": [false, false, false], "secret_new": false}
 	gs.map_pos = {"world": 5, "level": "w05_04"}
@@ -369,17 +370,19 @@ func _run() -> void:
 	check(no_tw, "reduziert: kein Wisch-Shader")
 	gs.settings["reduce_motion"] = false
 
-	print("== Ende zeigt das fertige Bild ==")
+	print("== Ende zeigt das Bild, wie es gemalt ist (Lauf S2, B1) ==")
 	gs.wipe()
 	gs.complete_level("w05_01", true, true)
 	gs.complete_level("w05_02", true, false)
+	for rid in ["w05_01_01", "w05_01_02", "w05_01_03", "w05_02_01", "w05_02_02", "w05_02_03"]:
+		gs.mark_piece(rid)
 	var ES: GDScript = load("res://scripts/ui/end_scroll.gd")
 	var holder := Node.new()
 	root.add_child(holder)
 	var e = ES.new()
 	holder.add_child(e)
 	e.start(root.get_visible_rect().size)
-	check(e.sheet._sprites.size() == 41, "Ende: alle 41 Stücke stehen im Bild (%d)" % e.sheet._sprites.size())
+	check(e.sheet._sprites.size() == 6, "Ende: nur die sechs geschafften Stücke stehen im Bild (%d)" % e.sheet._sprites.size())
 	check(e.sheet._lights.size() == 1 and e.sheet._lights.has("w05_01"), "Ende: nur das Licht der eingesammelten Träne")
 	check(not e.sheet.piece_set().is_empty() and e.sheet.base_alpha == 1.0, "Ende: Vorzeichnung voll, Bild fertig von Anfang an")
 	holder.queue_free()
