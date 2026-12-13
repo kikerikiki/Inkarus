@@ -376,18 +376,17 @@ E..DSO.P.#
 #####P#D##
 #######^##
 ##########
--- Zwei Brocken, die sich berühren, bewegt niemand mehr: Steig über den ersten und schieb beide von der Mitte aus auseinander; der erste fällt in die Mulde, zerschlägt rollend die rissige Wand und rollt durch sie auf die Platte.
-! irrweg: Der Spieler stößt den ersten Brocken an, weil er vor ihm liegt. Er rollt bis an den zweiten und bleibt dort liegen: Von links klemmt der eine, von rechts der andere.
-! gedanke: Der vordere Brocken gehört nach links auf die Platte hinter dir, der hintere ist nur im Weg. Die Platte liegt hinter einer rissigen Wand am Grund der Mulde: Ein Echo in der Mulde ist dein Boden am Rand. Stell die Stufe auf deinen eigenen Platz, steig über den ersten und hol beide von seinem Rücken aus zurück. Von der Mitte aus rollt der eine durch die Wand auf die Platte und der andere durch die offene Tür davon.
-! strafe: Die Platte bleibt für immer leer, denn hinter der rissigen Wand erreicht sie kein Echo: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
+-- Ein Brocken rollt nur auf Boden: Steig über ihn, füll die Mulde hinter dir bis zum Rand und stoß ihn dann zurück, durch die rissige Wand auf die Platte.
+! irrweg: Der Spieler stößt den Brocken an, weil er vor ihm liegt. Er rollt bis an die geschlossene Tür und bleibt dort liegen, und hinter ihn kommt niemand mehr.
+! gedanke: Die Tür gehört zur Platte links, und hinter die rissige Wand kommt nur der Brocken. Er muss also nach links rollen, über eine Mulde, die zwei Felder tief ist. Ein Echo legst du gleich hinein, das andere ist die Stufe über den Brocken. Von seinem Rücken aus holst du die Stufe zurück und wirfst sie auf das erste Echo: Aus der Stufe wird Boden. Dann gehst du hinter ihn und stößt.
+! strafe: Keine tödliche Gefahr, aber Sackgassen: Fehlt in der Mulde auch nur ein Echo, fällt der Brocken hinein und bleibt liegen. Wer selbst in die leere Mulde fällt, kommt nicht mehr heraus.
 ! art: richtung
-@ par 2 ink 2 trap m4,3
+@ par 2 ink 2 trap m6,2
 ##########
-#.....####
-#.....####
-#..SO.OD.E
-#%.#####~#
-#P########
+###.....##
+#.%..SO.DE
+#P#.######
+###.######
 ##########
 -- Was die eine Schale senkt, hebt die andere in den Dorn: Hol dein Gewicht zurück, bevor du weitergehst.
 ! irrweg: Der Spieler legt sein Echo auf die erste Schale, geht darüber auf den Absatz und läuft weiter. Die zweite Schale hängt jetzt gehoben unter dem Dorn; wer auf sie steigt, steht in ihm.
