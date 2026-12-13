@@ -438,16 +438,17 @@ E.D.S^^#^#
 == w02_12 | Der Sandsturm | boss
 -- Sturm über der Falltür: Leg dein Echo oben auf sie, und unten lässt die Platte es auf die ferne Schale fallen.
 ! irrweg: Der Spieler springt gleich hinunter zu Platte und Waage. Von dort reicht kein Wurf über die Dornen auf die ferne Schale, und nach oben führt kein Weg zurück.
-! gedanke: Die Falltür hängt über der fernen Schale. Leg das Echo auf sie, solange du oben stehst. Unten öffnet die Platte sie: Das Echo fällt auf die Schale, und deine Schale hebt dich zur Tür. Dieselbe Platte hält auch die Tür auf und braucht das zweite Echo; ziele hinter sie, der Wind trägt es zurück.
+! gedanke: Die Falltür hängt über der fernen Schale, und der Brocken dort wiegt nur so viel wie du. Leg das Echo auf sie, solange du oben stehst. Unten öffnet die Platte sie: Das Echo fällt auf die Schale, und deine Schale hebt dich zur Tür. Dieselbe Platte hält auch die Tür auf und braucht das zweite Echo; ziele hinter sie, der Wind trägt es zurück.
 ! strafe: Wer zuerst hinunterspringt, kommt nie mehr an die Falltür: Sackgasse. Ein Wurf über die Kante fällt in die Dornen und ist verloren; wer oben über die Kante tritt, stürzt hinein.
 ! art: zeit
+! geaendert: Lauf R1 (Waage, Gleichstand): Brocken auf die ferne Schale (1,5). Sonst wie in T2, Zugfolge gleich.
 @ par 2 ink 2 wind -1 trap m8,1
 ##########
 #......S.#
 #D..####.#
 #...ED...#
 #...##...#
-#.^^##.P.#
+#O^^##.P.#
 #<####>###
 ##########
 -- Zwei Brocken im Sturm: Der eine gehört hinter dich auf die Schale, der andere in den Sand, und sie dürfen sich nie berühren.
@@ -494,14 +495,15 @@ E.D.S^^#^#
 ##########
 -- Sand, Brocken, Schale, Leiter: Der Wind trägt dein Echo über den Brocken in den Sand, und alles andere folgt.
 ! irrweg: Der Spieler stößt den Brocken an, weil er das Gewicht für die hintere Schale ist. Er rollt auf den Sand und versinkt, und unter dem Sand warten die Dornen.
-! gedanke: Erst der Sand: Ziele auf das Feld über dem Brocken, der Wind trägt das Echo ein Feld weiter. Dann rollt der Brocken über den gefüllten Sand und beide Schalen bis an die Wand und bleibt als Gewicht liegen. Die vordere Schale hebt dich an die Leiter; das zweite Echo füllt oben die Pfütze.
-! strafe: Ohne Brocken bleibt die Schale unten, und zwei Echos reichen nicht für Sand, Gewicht und Pfütze: Sackgasse. Wer auf den offenen Sand tritt, fällt in die Dornen; oben tötet die offene Pfütze.
+! gedanke: Erst der Sand: Ziele auf das Feld über dem Brocken, der Wind trägt das Echo ein Feld weiter. Dann rollt der Brocken über den gefüllten Sand und beide Schalen bis an die Wand und bleibt als Gewicht liegen. Er wiegt so viel wie du: Erst das zweite Echo auf ihm hebt dich an die Leiter.
+! strafe: Ohne Brocken reichen zwei Echos nicht für den Sand und das Gewicht: Sackgasse. Wer auf den offenen Sand tritt, fällt in die Dornen.
 ! art: reihenfolge
+! geaendert: Lauf R1 (Waage, Gleichstand): Pfütze oben (7,3) ist jetzt Wand. Ihr Echo liegt nun als zweites Gewicht auf dem Brocken.
 @ par 2 ink 2 wind 1 trap m2,6
 ##########
 #........#
 #....H..E#
-#....H#~##
+#....H####
 #....H####
 #.......##
 #SO.....##
@@ -510,32 +512,34 @@ E.D.S^^#^#
 ##########
 == w02_13 | Spuren im Sand | bonus
 -- Die Falltür ist erst Weiche, dann Brücke: Der Brocken fällt hindurch, du gehst darüber.
-! irrweg: Der Spieler stößt den Brocken an. Er rollt über die geschlossene Falltür und versinkt in der Pfütze dahinter; unten fehlt dann der Sockel unter dem hohen Ausgang.
-! gedanke: Ein Echo auf der Platte öffnet die Falltür: Der Brocken fällt hindurch und rollt unten an die Wand unter dem Ausgang. Hol das Echo zurück, dann ist die Falltür wieder Boden. Füll die Pfütze, geh hinüber bis an das Loch, wirf dein Echo hinunter auf den Brocken und spring hinterher.
-! strafe: Ohne Brocken ist der Ausgang von unten drei Stufen hoch: Sackgasse. Ein zu kurz geworfenes Echo löscht der Radiergummi; wer hineintritt oder in die offene Pfütze läuft, stirbt.
+! irrweg: Der Spieler stößt den Brocken an. Er rollt über die geschlossene Falltür und bleibt auf der zweiten Platte dahinter liegen: Die Falltür steht für immer offen.
+! gedanke: Ein Echo auf der Platte öffnet die Falltür: Der Brocken fällt hindurch und ist aus dem Weg. Hol das Echo zurück, dann ist die Falltür wieder Boden. Geh hinüber bis an das Loch, wirf beide Echos übereinander hinunter und spring hinterher.
+! strafe: Über die offene Falltür kommst du nicht, und von unten ist der Ausgang drei Stufen hoch: Sackgasse. Ein zu kurz geworfenes Echo löscht der Radiergummi; wer hineintritt, stirbt.
 ! art: zeit
+! geaendert: Lauf R1 (Brocken bleibt liegen, wo er fällt): Pfütze (7,3) ist jetzt eine zweite Platte. Der Brocken ist nicht mehr der Sockel, er muss nur aus dem Weg.
 @ par 2 ink 2 trap m4,2
 ##########
 #...######
 #P.SO....#
-##x##D#~.E
+##x##D#P.E
 #####.##.#
 #####....#
 #####....#
 ##########
 -- Der Brocken gehört auf die Schale hinter dir: Steig über ihn, schieb ihn zurück, und die vordere Schale wird zur Stufe.
-! irrweg: Der Spieler stößt den Brocken nach vorn. Er rollt bis an die Wand und bleibt auf der Schale unter dem Ausgang liegen: Sie hängt für immer unten.
-! gedanke: Die Schale unter dem Ausgang muss steigen, also gehört der Brocken auf die andere. Ein Echo ist die Stufe über ihn; hol es zurück, sonst hält es ihn auf. Von drüben rollt er zurück bis an die linke Wand. Dann stehen ein Echo, die gehobene Schale und ein zweites Echo darauf als Treppe.
-! strafe: Mit der Schale unten sind es drei Stufen bis zur Kante, und zwei Echos reichen nicht: Sackgasse. Wer oben in die offene Pfütze tritt, stirbt.
+! irrweg: Der Spieler stößt den Brocken nach vorn. Er fällt in die Pfütze vor der Schale und versinkt.
+! gedanke: Die Schale unter dem Ausgang muss oben bleiben, auch wenn du auf ihr stehst, also gehört der zweite Brocken auf die andere. Dein Echo ist die Stufe über ihn; hol es zurück, sonst hält es ihn auf. Von drüben rollt er zurück bis an die linke Wand. Dann füllt das Echo die Pfütze, und die gehobene Schale ist deine Stufe.
+! strafe: Ein Brocken allein wiegt nur so viel wie du: Die Schale sinkt unter dir, und die Kante ist zu hoch. Sackgasse. Wer in die offene Pfütze tritt, stirbt.
 ! art: richtung
-@ par 2 ink 2 trap m4,5
+! geaendert: Lauf R1 (Waage, Gleichstand): zweiter Brocken auf der linken Schale (1,5), die Pfütze liegt vor der rechten Schale (6,6) statt vor dem Ausgang (8,3), Tinte 1 statt 2.
+@ par 1 ink 1 trap m4,5
 ##########
 #........#
 #........E
-#.......~#
+#........#
 #.......##
-#..SO...##
-#<#####>##
+#O.SO...##
+#<####~>##
 ##########
 -- Der Brocken rollt, bis ihn etwas aufhält: Die Bremse muss liegen, bevor du hinuntersteigst.
 ! irrweg: Der Spieler springt zum Brocken hinunter und schiebt ihn zur Platte; er rollt darüber hinweg in die Dornen.

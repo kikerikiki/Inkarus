@@ -1,15 +1,17 @@
 # name: Spuren im Sand
 # type: bonus
 w02_13_01 | Die Falltür ist erst Weiche, dann Brücke: Der Brocken fällt hindurch, du gehst darüber.
-# irrweg w02_13_01: Der Spieler stößt den Brocken an. Er rollt über die geschlossene Falltür und versinkt in der Pfütze dahinter; unten fehlt dann der Sockel unter dem hohen Ausgang.
-# gedanke w02_13_01: Ein Echo auf der Platte öffnet die Falltür: Der Brocken fällt hindurch und rollt unten an die Wand unter dem Ausgang. Hol das Echo zurück, dann ist die Falltür wieder Boden. Füll die Pfütze, geh hinüber bis an das Loch, wirf dein Echo hinunter auf den Brocken und spring hinterher.
-# strafe w02_13_01: Ohne Brocken ist der Ausgang von unten drei Stufen hoch: Sackgasse. Ein zu kurz geworfenes Echo löscht der Radiergummi; wer hineintritt oder in die offene Pfütze läuft, stirbt.
+# irrweg w02_13_01: Der Spieler stößt den Brocken an. Er rollt über die geschlossene Falltür und bleibt auf der zweiten Platte dahinter liegen: Die Falltür steht für immer offen.
+# gedanke w02_13_01: Ein Echo auf der Platte öffnet die Falltür: Der Brocken fällt hindurch und ist aus dem Weg. Hol das Echo zurück, dann ist die Falltür wieder Boden. Geh hinüber bis an das Loch, wirf beide Echos übereinander hinunter und spring hinterher.
+# strafe w02_13_01: Über die offene Falltür kommst du nicht, und von unten ist der Ausgang drei Stufen hoch: Sackgasse. Ein zu kurz geworfenes Echo löscht der Radiergummi; wer hineintritt, stirbt.
 # art w02_13_01: zeit
+# geaendert w02_13_01: Lauf R1 (Brocken bleibt liegen, wo er fällt): Pfütze (7,3) ist jetzt eine zweite Platte. Der Brocken ist nicht mehr der Sockel, er muss nur aus dem Weg.
 w02_13_02 | Der Brocken gehört auf die Schale hinter dir: Steig über ihn, schieb ihn zurück, und die vordere Schale wird zur Stufe.
-# irrweg w02_13_02: Der Spieler stößt den Brocken nach vorn. Er rollt bis an die Wand und bleibt auf der Schale unter dem Ausgang liegen: Sie hängt für immer unten.
-# gedanke w02_13_02: Die Schale unter dem Ausgang muss steigen, also gehört der Brocken auf die andere. Ein Echo ist die Stufe über ihn; hol es zurück, sonst hält es ihn auf. Von drüben rollt er zurück bis an die linke Wand. Dann stehen ein Echo, die gehobene Schale und ein zweites Echo darauf als Treppe.
-# strafe w02_13_02: Mit der Schale unten sind es drei Stufen bis zur Kante, und zwei Echos reichen nicht: Sackgasse. Wer oben in die offene Pfütze tritt, stirbt.
+# irrweg w02_13_02: Der Spieler stößt den Brocken nach vorn. Er fällt in die Pfütze vor der Schale und versinkt.
+# gedanke w02_13_02: Die Schale unter dem Ausgang muss oben bleiben, auch wenn du auf ihr stehst, also gehört der zweite Brocken auf die andere. Dein Echo ist die Stufe über ihn; hol es zurück, sonst hält es ihn auf. Von drüben rollt er zurück bis an die linke Wand. Dann füllt das Echo die Pfütze, und die gehobene Schale ist deine Stufe.
+# strafe w02_13_02: Ein Brocken allein wiegt nur so viel wie du: Die Schale sinkt unter dir, und die Kante ist zu hoch. Sackgasse. Wer in die offene Pfütze tritt, stirbt.
 # art w02_13_02: richtung
+# geaendert w02_13_02: Lauf R1 (Waage, Gleichstand): zweiter Brocken auf der linken Schale (1,5), die Pfütze liegt vor der rechten Schale (6,6) statt vor dem Ausgang (8,3), Tinte 1 statt 2.
 w02_13_03 | Der Brocken rollt, bis ihn etwas aufhält: Die Bremse muss liegen, bevor du hinuntersteigst.
 # irrweg w02_13_03: Der Spieler springt zum Brocken hinunter und schiebt ihn zur Platte; er rollt darüber hinweg in die Dornen.
 # gedanke w02_13_03: Von unten ist der Brocken im Weg, von oben nicht. Wirf die Bremse durch die Lücke hinter die Platte, dann erst hinunter.
