@@ -189,7 +189,7 @@ func sample(section: String, label: String) -> void:
 		if not after.is_empty():
 			st[3] += 1
 			if worst.size() < 12:
-				worst.append("%s %s: %s Lage %s Inky %s Schild %s Ziel %s/%s Echo %s Ctx %s %s" % [section, label, after, e.drops.place.where, inky, _mark_rect(e, false), e.drops.place.goal_tip, e.drops.place.goal_body, FB.echo(e, Transform2D.IDENTITY), _room().get_meta("mark_ctx").inky_g, _room().get_meta("mark_ctx").full_g])
+				worst.append("%s %s: %s Lage %s Inky %s Schild %s Ziel %s/%s Echo %s Ctx %s %s Kosten %s" % [section, label, after, e.drops.place.where, inky, _mark_rect(e, false), e.drops.place.goal_tip, e.drops.place.goal_body, FB.echo(e, Transform2D.IDENTITY), _room().get_meta("mark_ctx").inky_g, _room().get_meta("mark_ctx").full_g, e.drops.place.costs])
 		for k: String in before:
 			kinds[k][0] += 1
 		for k: String in after:

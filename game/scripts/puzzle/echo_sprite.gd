@@ -311,6 +311,8 @@ func _stand(p_wet: bool) -> void:
 	fig.animation = A_WET if p_wet else A_DRY
 	fig.frame = 0
 	drops.visible = p_wet
+	if p_wet:
+		drops.refresh()   # Lauf S2, B3: schon im ersten Bild in der richtigen Lage
 	_sync_gloss()
 	_apply_tint()
 	set_process(false)
@@ -404,6 +406,9 @@ class Drops:
 	func _process(delta: float) -> void:
 		if not flash:
 			MarkPlace.tick(self, place, delta, body_size())
+	func refresh() -> void:
+		if not flash and is_inside_tree():
+			MarkPlace.tick(self, place, 0.0, body_size())
 	## Größe des Schildchens ohne Zeiger.
 	func body_size() -> Vector2:
 		if rain > 0 and not flash:

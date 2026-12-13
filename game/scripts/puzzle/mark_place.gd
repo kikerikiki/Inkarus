@@ -134,7 +134,7 @@ static func tick(d: Node2D, st: MarkSpot, delta: float, size: Vector2) -> void:
 	var frame := Engine.get_process_frames()
 	var room := _room_of(d)
 	if room != null:
-		_solve(room, delta)
+		_solve(room, delta, frame - st.last_frame > 3)
 	var fresh := frame - st.last_frame > 3
 	st.last_frame = frame
 	var before := [st.tip, st.body]
@@ -154,7 +154,7 @@ static func tick(d: Node2D, st: MarkSpot, delta: float, size: Vector2) -> void:
 			if ctx != null and ctx.full_g.size != Vector2.ZERO:
 				var inv := d.get_global_transform().affine_inverse()
 				var zone := FigureBounds.bbox(inv, ctx.full_g.grow(GUARD))
-				var inky := FigureBounds.bbox(inv, ctx.full_g)
+				var inky := FigureBounds.bbox(inv, ctx.inky_g)
 				if _rect_of(st.tip, st.body, size).intersects(zone) \
 						and not _rect_of(st.goal_tip, st.goal_body, size).intersects(inky):
 					st.tip = st.goal_tip
@@ -168,13 +168,13 @@ static func _rect_of(tip_off: Vector2, body_off: Vector2, size: Vector2) -> Rect
 	var r := Rect2(tip0 + BODY_C + body_off - size * 0.5, size)
 	return r.expand(tip0 + tip_off)
 
-static func _solve(room: RoomView, delta: float) -> void:
+static func _solve(room: RoomView, delta: float, force: bool = false) -> void:
 	var frame := Engine.get_process_frames()
 	var ctx: Ctx = room.get_meta("mark_ctx") if room.has_meta("mark_ctx") else null
 	if ctx == null:
 		ctx = Ctx.new()
 		room.set_meta("mark_ctx", ctx)
-	if ctx.frame == frame:
+	if ctx.frame == frame and not force:
 		return
 	ctx.frame = frame
 	var scene := room.scene
@@ -334,6 +334,7 @@ static func _place(e: EchoSprite, ctx: Ctx, statics: Array[Rect2], allowed_g: Re
 			best = i
 	# Ruhig bleiben: Die jetzige Lage hält, solange sie nicht schlechter ist als die beste;
 	# zu einer früheren, freien Lage kehrt es erst zurück, wenn sie kurz frei war.
+	st.costs = costs
 	var cur := 0
 	for i in cand.size():
 		if (cand[i] as Array)[0] == st.where:

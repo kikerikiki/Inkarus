@@ -11,6 +11,8 @@ var goal_body := Vector2.ZERO
 var where := 0
 var better := 0.0
 var last_frame := -100
+## Kosten der Lagen im letzten Bild (zur Fehlersuche in Tests).
+var costs: Array[float] = []
 
 func copy() -> MarkSpot:
 	var s := MarkSpot.new()
