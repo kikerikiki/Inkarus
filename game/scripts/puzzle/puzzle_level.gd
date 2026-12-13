@@ -367,6 +367,7 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 	hud.undo_pressed.connect(undo)
 	hud.restart_pressed.connect(restart_level)
 	hud.again_pressed.connect(replay_level)
+	hud.skin_worn.connect(sync_player_skin)
 	hud.feedback_pressed.connect(_open_feedback)
 	Ink.changed.connect(_on_ink_changed)
 	GameState.changed.connect(_update_tremble)   # „Bewegung reduzieren“ umgestellt
@@ -440,14 +441,35 @@ func _build_player_sprite() -> AnimatedSprite2D:
 		if spr.animation != "death":
 			spr.speed_scale = 1.0
 			play_anim("idle"))
-	InkySprite.dress(spr, str(Skins.current()["id"]))
 	spr.play("idle")
-	# Lauf T6, B2: Inkys Merkmale dieser Welt (Ebene über dem Skin).
+	_dress_player(spr)
+	return spr
+
+## Zieht Inky im Raum den gewählten Skin an: Material, Merkmale dieser Welt (Ebene
+## über dem Skin) und Effekte des Skins (Rauch, Wolke ...), in dieser Reihenfolge.
+func _dress_player(spr: AnimatedSprite2D) -> void:
+	var id := Skins.current_id()
+	InkySprite.dress(spr, id)
 	InkyTraits.attach(spr, _world_number(),
 		LevelCatalog.number_of(manifest.id) if manifest != null and manifest.id.begins_with("w") else 0)
-	# Lauf S1: Effekte des Skins (Rauch, Wolke ...), nach den Merkmalen.
-	SkinFx.attach(spr, str(Skins.current()["id"]), self)
-	return spr
+	SkinFx.attach(spr, id, self)
+	spr.set_meta("skin_id", id)
+
+## Lauf S2, A2: Wechselt der Skin im laufenden Level (Siegbildschirm), zieht Inky im
+## Raum nach: altes Material, Merkmale und Effekt weg, neue dran. Nichts, wenn gleich.
+func sync_player_skin() -> void:
+	if player_sprite == null or not is_instance_valid(player_sprite):
+		return
+	var id := Skins.current_id()
+	if str(player_sprite.get_meta("skin_id", "")) == id:
+		return
+	for child_name: String in ["Effekt", "Merkmale"]:
+		var old := player_sprite.get_node_or_null(child_name)
+		if old != null:
+			player_sprite.remove_child(old)
+			old.queue_free()
+	player_sprite.remove_meta("skin_fx")
+	_dress_player(player_sprite)
 
 ## Kosmetik-Umschalter — existiert die Animation nicht, bleibt die aktuelle.
 func play_anim(anim_name: String) -> void:
@@ -744,6 +766,7 @@ func _new_attempt() -> void:
 ## Level von vorn (nach dem Level-Ende): Raum 1, frische Sterne-Zählung.
 func replay_level() -> void:
 	hud.close_win_overlay()
+	sync_player_skin()
 	level_done = false
 	_transitioning = false
 	run_thrifty = true

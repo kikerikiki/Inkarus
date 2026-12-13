@@ -1,21 +1,27 @@
 class_name SkinReveal
 extends VBoxContainer
 
-## Lauf S1, Strang 4: „Neuer Skin: Asche“. Ein Block mit dem getragenen Inky,
-## der zum neu freigeschalteten Skin wechselt (SkinChange), dem Namen und einem
-## kleinen Knopf „Anziehen“. Mehrere neue Skins laufen nacheinander. Der
-## getragene Skin bleibt, bis jemand „Anziehen“ drückt. Nach jedem Wechsel
-## gilt der Skin als gezeigt (`GameState.mark_skin_shown`).
+## Lauf S1, Strang 4 / Lauf S2, A2: „Neuer Skin: Asche“. Ein Block mit dem
+## getragenen Inky, der zum neu freigeschalteten Skin wechselt (SkinChange), und
+## dem Namen. Mehrere neue Skins laufen nacheinander.
+##
+## Der Skin ist schon vor der Vorführung angezogen: `claim(ids)` merkt alle als
+## gezeigt, trägt den letzten und speichert sofort. Die Vorführung beginnt beim
+## bisherigen Skin (`setup(ids, from)`) und ist nur Anschauung. So geht nichts
+## verloren, egal wie der Spieler den Siegbildschirm verlässt (Tipp, „Weiter“,
+## „Nochmal“, Karte, Zurück, App schließen).
 ##
 ## Zwei Orte:
-##   Siegbildschirm   LevelHud.show_level_end hängt den Block unter die Sterne
-##                    (`pending_for_win`).
+##   Siegbildschirm   LevelHud.show_level_end ruft `claim` beim Aufbau und hängt den
+##                    Block unter die Sterne (`pending_for_win`).
 ##   Weltkarte        `show_pending(parent, sequence)` als eigene Karte, zum Beispiel nach
 ##                    der Bildfolge am Ende von Welt 3 (der Frosch).
 ## Der Block hält nichts auf: Knöpfe darunter gelten sofort, ein Tipp
 ## irgendwo überspringt den laufenden Wechsel (und blättert zum nächsten).
 
 signal finished
+## Ein Wechsel ist zu Ende (auch übersprungen): der Skin, der jetzt zu sehen ist.
+signal worn(id: String)
 
 ## Höhe der Figur im Block (Pixel).
 var hero_height := 130.0
@@ -23,9 +29,9 @@ var ids: Array[String] = []
 
 var change: SkinChange
 var name_label: Label
-var wear_button: Button
 var hero_box: Control
-var _shown := ""
+## Der Skin, bei dem die Vorführung beginnt (der bisher getragene).
+var from_id := ""
 var _waiting := false
 signal _tapped
 var _started := false
@@ -48,8 +54,19 @@ static func _waits_for_sequence(id: String) -> bool:
 	var seq := str(d["bildfolge"])
 	return not Story.seen(seq) and not Story.frames(seq).is_empty()
 
-func setup(skin_ids: Array[String]) -> void:
+## Trägt die Skins `list` sofort: alle gelten als gezeigt, der letzte ist angezogen,
+## alles gespeichert. Gibt den bisher getragenen Skin zurück (Anfang der Vorführung).
+static func claim(list: Array[String]) -> String:
+	var before := Skins.current_id()
+	for id: String in list:
+		GameState.mark_skin_shown(id)
+	if not list.is_empty():
+		Skins.select(list[list.size() - 1])
+	return before
+
+func setup(skin_ids: Array[String], from := "") -> void:
 	ids = skin_ids
+	from_id = from
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 8)
@@ -75,13 +92,8 @@ func _ready() -> void:
 	name_label.add_theme_color_override("font_color", UiKit.COLOR_INK)
 	name_label.text = " "
 	row.add_child(name_label)
-	wear_button = UiKit.button("Anziehen", Vector2(176, 62), 24)
-	wear_button.name = "Wear"
-	wear_button.visible = false
-	wear_button.pressed.connect(_wear)
-	row.add_child(wear_button)
 	_place()
-	change.hold(Skins.current_id())
+	change.hold(from_id if from_id != "" else Skins.current_id())
 
 func _place() -> void:
 	change.position = Vector2(hero_box.size.x * 0.5, hero_box.size.y - SkinChange.RESERVE_DOWN * hero_height)
@@ -98,14 +110,11 @@ func run(delay := 0.0) -> void:
 		if not is_inside_tree():
 			return
 		var id := ids[i]
-		_shown = id
 		name_label.text = "Neuer Skin: %s" % str(Skins.get_skin(id)["name"])
-		wear_button.visible = false
 		await change.change_to(id)
 		if not is_inside_tree():
 			return
-		GameState.mark_skin_shown(id)
-		wear_button.visible = Skins.current_id() != id
+		worn.emit(id)
 		if i < ids.size() - 1:
 			await _pause(1.6)
 	finished.emit()
@@ -117,13 +126,6 @@ func _pause(sec: float) -> void:
 	timer.timeout.connect(func() -> void: _tapped.emit())
 	await _tapped
 	_waiting = false
-
-func _wear() -> void:
-	if _shown == "" or not Skins.select(_shown):
-		return
-	SoundBank.play("ui_tap")
-	wear_button.visible = false
-	name_label.text = "%s getragen" % str(Skins.get_skin(_shown)["name"])
 
 func _input(event: InputEvent) -> void:
 	var press := false
@@ -137,16 +139,14 @@ func _input(event: InputEvent) -> void:
 	if change != null and change.is_running():
 		change.skip()
 	elif _waiting:
-		var pos: Vector2 = (event as InputEventMouse).position if event is InputEventMouse else (event as InputEventScreenTouch).position
-		if not wear_button.visible or not wear_button.get_global_rect().has_point(pos):
-			_tapped.emit()
+		_tapped.emit()
 
 # ---------------------------------------------------------------- Karte
 
 ## Zeigt die noch nicht gezeigten freien Skins, die an einer Bildfolge hängen
 ## (Weltkarte, nach der Bildfolge `sequence` am Ende von Welt 3: der Frosch), als eigene Karte über `parent` und wartet auf
-## „Weiter“. Ohne solche Skins kehrt es sofort zurück. Mit „Weiter“ gelten sie
-## als gezeigt.
+## „Weiter“. Ohne solche Skins kehrt es sofort zurück. Die Skins gelten schon beim
+## Öffnen als gezeigt, der letzte ist angezogen.
 static func show_pending(parent: Node, sequence: String) -> void:
 	var list: Array[String] = []
 	for id: String in Skins.newly_unlocked():
@@ -154,6 +154,8 @@ static func show_pending(parent: Node, sequence: String) -> void:
 			list.append(id)
 	if list.is_empty():
 		return
+	# Sofort tragen und merken: schließt der Spieler die App vor „Weiter“, bleibt es so.
+	var from := claim(list)
 	var layer := Overlay.new()
 	layer.name = "SkinReveal"
 	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -179,14 +181,12 @@ static func show_pending(parent: Node, sequence: String) -> void:
 	panel.add_child(box)
 	var reveal := SkinReveal.new()
 	reveal.hero_height = 190.0
-	reveal.setup(list)
+	reveal.setup(list, from)
 	box.add_child(reveal)
 	var next := UiKit.button("Weiter", Vector2(290, 92), 36, true)
 	next.name = "Continue"
 	next.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	next.pressed.connect(func() -> void:
-		for id: String in list:
-			GameState.mark_skin_shown(id)
 		layer.closed.emit()
 		layer.queue_free())
 	box.add_child(next)
