@@ -14,7 +14,7 @@
     {
       "id": "tropfen",
       "title": "Tintentropfen",
-      "text": "In jedem Level liegt einer, meist abseits."
+      "text": "In jedem Level liegt einer, aber nicht in jedem Raum."
     },
     {
       "id": "sterne",
@@ -87,6 +87,11 @@
       "text": "Wer hineingeht, kommt am anderen Riss heraus."
     },
     {
+      "id": "geheimriss",
+      "title": "Geheimer Ausgang",
+      "text": "Ein Riss im Papier ist ein geheimer Ausgang zum Bonuslevel."
+    },
+    {
       "id": "notiz",
       "title": "Notizzettel",
       "text": "Trägt dich genau einmal, dann fällt er ab."
@@ -109,7 +114,7 @@
     {
       "id": "boulder",
       "title": "Felsbrocken",
-      "text": "Einmal angestoßen, rollt er, bis etwas ihn aufhält."
+      "text": "Angestoßen rollt er, fällt in die erste Lücke und bleibt liegen."
     },
     {
       "id": "spikes",
@@ -119,12 +124,12 @@
     {
       "id": "wind",
       "title": "Wind",
-      "text": "Der Wind trägt jeden Wurf eine Zelle weiter."
+      "text": "Das Echo landet eine Zelle neben dem Ziel, in Windrichtung."
     },
     {
       "id": "waage",
       "title": "Waage",
-      "text": "Die schwerere Schale sinkt, die andere steigt."
+      "text": "Die schwerere Schale sinkt, bei Gleichstand ruhen beide; jedes Ding wiegt eins."
     },
     {
       "id": "glut",
@@ -186,12 +191,12 @@
     {
       "id": "wind_rechts",
       "title": "Wind nach rechts",
-      "text": "Hier weht jeder Wurf ein Feld nach rechts."
+      "text": "Die Vorschau zeigt das Ziel, das Echo landet ein Feld rechts davon."
     },
     {
       "id": "wind_links",
       "title": "Wind nach links",
-      "text": "Hier weht jeder Wurf ein Feld nach links."
+      "text": "Die Vorschau zeigt das Ziel, das Echo landet ein Feld links davon."
     },
     {
       "id": "nassplatte",

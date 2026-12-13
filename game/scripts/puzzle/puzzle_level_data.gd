@@ -7,6 +7,10 @@ extends RefCounted
 
 const MAX_COLS := 10
 const MAX_ROWS := 14
+## Lauf R1, A3: Karten, die ein Ereignis zeigt und kein Raum beim Betreten (Header `note:`
+## nennt sie vielleicht noch; geladen werden sie nicht). „Das letzte Stück“ kommt
+## beim ersten Auflösen (puzzle_level.gd, on_death).
+const EVENT_NOTES := ["letztes"]
 
 var id: String = ""
 var display_name: String = ""
@@ -150,7 +154,8 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 				"free": d.free = value == "true" or value == ""
 				"note":
 					for n in value.split(","):
-						if n.strip_edges() != "":
+						# Lauf R1, A3: Ereigniskarten kommen nicht beim Betreten (nur bei dem Ereignis)
+						if n.strip_edges() != "" and not EVENT_NOTES.has(n.strip_edges()):
 							d.notes.append(n.strip_edges())
 				"demo":
 					var dxy := value.split(",")

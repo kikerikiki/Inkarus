@@ -5,21 +5,15 @@
   "loop": false,
   "anker": "Fusspunkt, unten Mitte"
  },
- "w3_klebestreifen": {
-  "frames": 2,
-  "fps": 1,
-  "loop": false,
-  "anker": "Mitte des Umhangs, etwa 55 % der Sprite-Hoehe"
- },
  "traene_inky": {
   "frames": 4,
   "fps": 5,
   "loop": true,
   "groesse": [
-   48,
-   64
+   36,
+   48
   ],
-  "anker": "unter dem Auge, Spitze nach oben; Lage je Blickrichtung wie in den Story-Bildern (Auge bei 61 % Breite, 38 % Hoehe des Sprites)"
+  "anker": "unter dem Auge, Spitze nach oben bei (17,5 | 17); kleiner als bis Lauf T6, mit hellem Rand (Lauf R1, A15); Lage je Blickrichtung wie in den Story-Bildern"
  },
  "w4_tropfen": {
   "frames": 4,

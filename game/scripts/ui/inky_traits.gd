@@ -9,7 +9,8 @@ extends Node2D
 ##   Welt 1  starke Blässe beim Werfen (puzzle_level.gd, Lauf T6 A3; hier nichts)
 ##   Welt 2  angesengter Umhang (Shader inky_trait, mode 1, eine zweite
 ##           Inky-Ebene), `w2_spritzer` bei jedem Schritt (LevelFx.on_step)
-##   Welt 3  `w3_klebestreifen`: Bild 0 ab Level 1, Bild 1 ab Level 7
+##   Welt 3  keins (der Klebestreifen auf Inky ist seit Lauf R1, A12, weg; der
+##           Frosch behält seinen)
 ##   Welt 4  `traene_inky`, nasser Umhang (Shader inky_trait, mode 2),
 ##           `w4_tropfen` alle 1 bis 2 s vom Saum
 ##   Welt 5  `traene_inky`, weicher Rand von 1,5 px (Shader inky_soft auf Inky)
@@ -17,8 +18,7 @@ extends Node2D
 ## Die Träne erscheint mit der Bildfolge am Ende von Welt 3 (`has_tear`) und
 ## bleibt danach in jedem Menü (Karte, Skin-Auswahl, Levelauswahl): Dort trägt
 ## Inky nur sie. Im Spiel trägt er sie ab Welt 4 (der Rest von Welt 3 ist vor
-## der Bildfolge). Alle Merkmale folgen der Skin-Farbe, außer Träne und
-## Klebestreifen. „Bewegung reduzieren“: keine Schleife (Träne steht auf Bild 1),
+## der Bildfolge). Alle Merkmale folgen der Skin-Farbe, außer der Träne. „Bewegung reduzieren“: keine Schleife (Träne steht auf Bild 1),
 ## keine Spritzer, keine Tropfen.
 ##
 ## Lage der Träne: `data/inky_eye.json` (tools/dev/make_inky_eye.py) nennt für
@@ -35,9 +35,9 @@ const SOFT_SHADER := "res://shaders/inky_soft.gdshader"
 ## Höhe der Figur in den Bildern der 144-px-Streifen (0,8 Zelle).
 const ART_HEIGHT := 115.2
 const TEAR_WORLD := 4
-const TAPE_FROM_LEVEL := 7
-## Der Klebestreifen sitzt etwa auf 55 % der Bildhöhe, leicht hinter der Mitte.
-const TAPE_AT := Vector2(0.45, 0.58)
+## Lauf R1, A15: `traene_inky` ist 36 x 48 (vier Bilder, helle Kante). Die Spitze der
+## Träne liegt bei (17,5 | 17); dort sitzt der Anker direkt unter dem Augenrand.
+const TEAR_ANCHOR := Vector2(17.5, 17.0)
 ## Saum des Umhangs (Bildanteile), von dem die Tropfen fallen.
 const HEM_Y := 0.86
 const HEM_X := Vector2(0.40, 0.62)
@@ -51,7 +51,6 @@ var spr: AnimatedSprite2D
 var world := 0
 var level := 0
 var tear: AnimatedSprite2D
-var tape: Sprite2D
 var overlay: AnimatedSprite2D
 var _frame_w := 96.0
 var _frame_h := 96.0
@@ -102,9 +101,6 @@ static func has_tear() -> bool:
 ## Trägt Inky in dieser Welt die Träne (im Spiel)? Welt 4 und 5.
 static func tear_in_world(w: int) -> bool:
 	return w >= TEAR_WORLD
-
-static func tape_frame(level_number: int) -> int:
-	return 1 if level_number >= TAPE_FROM_LEVEL else 0
 
 static func _strip(name: String) -> SpriteFrames:
 	var info := meta(name)
@@ -182,27 +178,14 @@ func setup(menu: bool) -> void:
 		m.set_shader_parameter("fig_top", 1.0 - 81.0 / 96.0 * _frame_h / _frame_h)
 		overlay.material = m
 		add_child(overlay)
-	if not menu and world == 3:
-		tape = Sprite2D.new()
-		tape.name = "Klebestreifen"
-		var tt := load(TEX % "w3_klebestreifen") as Texture2D
-		var n := int(meta("w3_klebestreifen").get("frames", 2))
-		var at := AtlasTexture.new()
-		at.atlas = tt
-		var fw := tt.get_width() / n
-		at.region = Rect2(tape_frame(level) * fw, 0, fw, tt.get_height())
-		tape.texture = at
-		tape.scale = Vector2(k, k)
-		tape.position = spr.offset + (TAPE_AT - Vector2(0.5, 0.5)) * Vector2(_frame_w, _frame_h)
-		add_child(tape)
 	if (menu and has_tear()) or (not menu and tear_in_world(world)):
 		tear = AnimatedSprite2D.new()
 		tear.name = "Traene"
 		tear.sprite_frames = _strip("traene_inky")
 		tear.animation = "a"
 		tear.centered = false
-		# Das Bild ist 48 x 64; die Spitze der Träne liegt bei (23,5 | 26).
-		tear.offset = -Vector2(23.5, 26.0)
+		# Das Bild ist 36 x 48; die Spitze der Träne liegt bei (17,5 | 17).
+		tear.offset = -TEAR_ANCHOR
 		tear.scale = Vector2(k, k)
 		tear.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		tear.z_index = 1
@@ -290,7 +273,7 @@ static func draw_on_preview(ci: CanvasItem, skin_id: String, rect: Rect2) -> voi
 	var n := int(info.get("frames", 4))
 	var i := 0 if ObjectArt.reduced() else int(Time.get_ticks_msec() / 1000.0 * float(info.get("fps", 5))) % n
 	var fw := float(tex.get_width()) / float(n)
-	ci.draw_texture_rect_region(tex, Rect2(tip - Vector2(23.5, 26.0) * art, Vector2(fw, tex.get_height()) * art),
+	ci.draw_texture_rect_region(tex, Rect2(tip - TEAR_ANCHOR * art, Vector2(fw, tex.get_height()) * art),
 		Rect2(fw * float(i), 0.0, fw, tex.get_height()))
 
 # ---------------------------------------------------------------- Spritzer (Welt 2)

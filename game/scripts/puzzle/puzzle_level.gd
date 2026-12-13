@@ -18,6 +18,8 @@ const COLOR_PAPER_LINE := Color(0.72, 0.78, 0.86, 0.35)
 const COLOR_INK := Color(0.10, 0.09, 0.08)
 const COLOR_ACCENT := Color(0.16, 0.30, 0.62)
 const COLOR_DANGER := Color(0.72, 0.15, 0.12)
+## Lauf R1, B7: der Blitz beim Ablehnen ist grau; Rot heißt nur tödlich.
+const COLOR_REJECT := Color(0.42, 0.42, 0.44)
 const COLOR_WATER := Color(0.45, 0.62, 0.78)
 
 const PLAYER_TEX := "res://textures/player/inky_idle.png"
@@ -157,6 +159,47 @@ func current_room() -> RoomView:
 
 func is_busy() -> bool:
 	return _busy
+
+# ---------------------------------------------------------------- Kein Zug mehr (Lauf R1, B7)
+
+## So lange muss alles stillstehen, bevor geprüft wird (die Prüfung ist teurer
+## als ein Bild und soll keine Animation stören).
+const STUCK_DELAY := 0.6
+var _stuck_key := ""
+var _stuck_wait := 0.0
+## -1 = noch nicht geprüft, 0 = es geht noch ein Zug, 1 = es geht keiner.
+var _stuck_result := -1
+
+func _process(delta: float) -> void:
+	_stuck_tick(delta)
+
+## Zeigt den Hinweis erst, wenn die Animationen stehen, und nimmt ihn mit der
+## nächsten Aktion, mit Zurück und mit Neustart wieder weg (der Zustand ändert
+## sich dann). Geprüft wird je Zustand nur einmal.
+func _stuck_tick(delta: float) -> void:
+	if hud == null or state == null or data == null:
+		return
+	var calm := not _busy and not _transitioning and not level_done and not state.dead \
+		and not state.won and not hud.pause_open() and not hud.note_open()
+	if not calm:
+		_stuck_wait = 0.0
+		if hud.stuck_shown():
+			hud.set_stuck(false)
+		return
+	var key := "%s|%d|%s" % [data.id, room_index, state.key()]
+	if key != _stuck_key:
+		_stuck_key = key
+		_stuck_wait = 0.0
+		_stuck_result = -1
+		if hud.stuck_shown():
+			hud.set_stuck(false)
+	if _stuck_result < 0:
+		_stuck_wait += delta
+		if _stuck_wait < STUCK_DELAY:
+			return
+		_stuck_result = 0 if StuckCheck.has_move(data, state) else 1
+	if _stuck_result == 1 and not hud.stuck_shown():
+		hud.set_stuck(true)
 
 ## Kamera (Runde 5, F4): Der Raum-Container wird um die Bildschirmmitte
 ## vergrößert, sodass der aktuelle Raum den Bildschirm nutzt. `zoom` ist die
@@ -1053,15 +1096,16 @@ func update_budget_ui() -> void:
 func _ink_alpha() -> float:
 	return Skins.fade(_ink_alpha_base())
 
-## Lauf T6, A3: Blässe. Inky wird heller, je mehr Tinte er geworfen hat: in
-## Welt 1 bis zur Deckkraft 0,4, in allen anderen Welten nur bis 0,85 (Lauf F
-## hatte 0,7 überall, mit 0,26 beim letzten Stück und 0,24 im letzten Raum des
-## Finales; beides entfällt, damit Welt 2 bis 5 lesbar bleiben).
-const PALLOR_W1 := 0.4
-const PALLOR_OTHER := 0.85
+## Lauf T6, A3 / Lauf R1, A8, A12, A14: Blässe. Inky wird heller, je mehr Tinte
+## er geworfen hat, in allen Welten wie in Welt 1: bis zur Deckkraft 0,4 (Lauf T6
+## hatte Welt 2 bis 5 bei 0,85). Welt 4 hat eine eigene Konstante: Dort muss ein
+## blasser Inky vom nassen Echo zu unterscheiden bleiben; entscheidet der Prüfer
+## für 0,6, wird nur PALLOR_W4 geändert.
+const PALLOR := 0.4
+const PALLOR_W4 := 0.4
 
 static func pallor_floor(world: int) -> float:
-	return PALLOR_W1 if world <= 1 else PALLOR_OTHER
+	return PALLOR_W4 if world == 4 else PALLOR
 
 func _world_number() -> int:
 	if theme_override_world > 0:

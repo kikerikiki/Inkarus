@@ -227,7 +227,7 @@
 ! gedanke: Stell die Stufe neben das Loch und steig seitlich auf die Sprosse. Von dort holst du sie zurück: Drüben warten Pfütze und Kante, und beide wollen Tinte.
 ! strafe: Die Tinte ist verloren, für Pfütze und Stufe reicht ein Echo nicht: Sackgasse. Wer unter die Leiter tritt, von der untersten Sprosse absteigt oder in die Pfütze läuft, stirbt.
 ! art: richtung
-@ par 2 ink 2 trap 4,5
+@ par 2 ink 2 note geheimriss trap 4,5
 ########
 #...H..#
 #.##H.E#

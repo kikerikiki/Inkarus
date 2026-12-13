@@ -62,6 +62,10 @@ var _note_ids := PackedStringArray()
 var _note_index := 0
 var _card_next: Tween
 var rules_label: Label
+## Lauf R1, B7: der ruhige Hinweis, wenn kein Zug mehr geht (Neustart oder zurück).
+var stuck_label: Label
+var _stuck_tween: Tween
+const STUCK_TEXT := "Kein Zug mehr: Geh zurück oder starte neu."
 var ink_row: InkRow
 var pause_overlay: Control
 var _card_tween: Tween
@@ -180,6 +184,22 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 	feedback.add_theme_constant_override("outline_size", 8)
 	add_child(feedback)
 
+	stuck_label = Label.new()
+	stuck_label.name = "Stuck"
+	stuck_label.text = STUCK_TEXT
+	stuck_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stuck_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stuck_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	stuck_label.offset_top = -254
+	stuck_label.offset_bottom = -208
+	stuck_label.add_theme_font_size_override("font_size", 24)
+	stuck_label.add_theme_color_override("font_color", Color(PuzzleLevelScene.COLOR_INK, 0.8))
+	stuck_label.add_theme_color_override("font_outline_color", PuzzleLevelScene.COLOR_PAPER)
+	stuck_label.add_theme_constant_override("outline_size", 8)
+	stuck_label.modulate.a = 0.0
+	stuck_label.visible = false
+	add_child(stuck_label)
+
 	tip_slip = TipSlip.new()
 	tip_slip.name = "Tip"
 	tip_slip.modulate.a = 0.0
@@ -188,7 +208,7 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 
 func _apply_safe_area() -> void:
 	SafeArea.fit([head_paper, title, budget_label, ink_row, rules_label, dots, back_button, help_button,
-		undo_button, restart_button, feedback], SafeArea.level_push(SafeArea.view_of(self)))
+		undo_button, restart_button, feedback, stuck_label], SafeArea.level_push(SafeArea.view_of(self)))
 	_place_tip()
 
 ## Überlagerungen (Pause, Levelende): die Mitte des sicheren Bereichs.
@@ -236,6 +256,28 @@ func message(text: String, fade: bool = true) -> void:
 		_feedback_tween = create_tween()
 		_feedback_tween.tween_interval(1.8)
 		_feedback_tween.tween_property(feedback, "modulate:a", 0.0, 0.25)
+
+## Lauf R1, B7: Hinweis „kein Zug mehr“ ein- oder ausblenden. Ruhig: weich ein
+## (bei „Bewegung reduzieren“ sofort), nie rot, ohne Ton.
+func set_stuck(on: bool) -> void:
+	if stuck_label == null:
+		return
+	if _stuck_tween != null:
+		_stuck_tween.kill()
+		_stuck_tween = null
+	if on:
+		stuck_label.visible = true
+		if bool(GameState.setting("reduce_motion")):
+			stuck_label.modulate.a = 1.0
+		else:
+			_stuck_tween = create_tween()
+			_stuck_tween.tween_property(stuck_label, "modulate:a", 1.0, 0.5)
+	else:
+		stuck_label.modulate.a = 0.0
+		stuck_label.visible = false
+
+func stuck_shown() -> bool:
+	return stuck_label != null and stuck_label.visible
 
 func clear_message() -> void:
 	if feedback != null:
