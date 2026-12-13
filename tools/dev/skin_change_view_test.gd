@@ -234,7 +234,7 @@ func _select() -> void:
 	scene._input(ev)
 	check(not scene.hero.is_running() and scene.hero.held == "origami", "ein Tipp irgendwo: Endzustand origami")
 	var hb: Control = scene.hero_box
-	check(hb.clip_contents and hb.offset_top >= 200.0 and hb.offset_bottom <= scene.list.offset_top, "Hero-Rahmen schneidet ab und überlappt die Liste nicht")
+	check(not hb.clip_contents and hb.get_index() < scene.info.get_index() and hb.offset_top >= 200.0 and hb.offset_bottom <= scene.list.offset_top, "Hero: Wolke und Rauch nicht beschnitten, hinter der Überschrift, über der Liste")
 	scene.queue_free()
 	await process_frame
 	skins.set("all_free", true)

@@ -528,7 +528,9 @@ func _pass() -> void:
 	check(is_scene("world_map.gd"), "Zurück führt auf die Karte")
 	map = current_scene
 	var skins: GDScript = load("res://scripts/universally/skins.gd")
-	check(map.inky.material == skins.body_material("bleistift"), "Inky trägt den Skin auf der Karte")
+	# Bleistift hat je Figur ein eigenes Material (Augenlage): verglichen wird der Shader.
+	check(map.inky.material is ShaderMaterial and map.inky.material.shader == skins.body_material("bleistift").shader,
+		"Inky trägt den Skin auf der Karte")
 
 	# --- Notizen und Einstellungen von der Karte
 	await press(button("Notizen"), "Notizen (Karte)")
@@ -548,7 +550,8 @@ func _pass() -> void:
 	await press(map.start_button, "Start")
 	await wait(0.6)
 	check(is_scene("puzzle_level.gd") and current_scene.manifest.id == "w01_02", "Start öffnet Level 2")
-	check(current_scene.player_sprite.material == skins.body_material("bleistift"),
+	var worn: Material = current_scene.player_sprite.material
+	check(worn is ShaderMaterial and worn.shader == skins.body_material("bleistift").shader,
 		"Inky trägt den Skin im Level")
 	await snap("level_skin")
 	gs.settings["skin"] = "schwarz"
