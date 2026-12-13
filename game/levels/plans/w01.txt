@@ -172,16 +172,16 @@
 ####.###
 ########
 -- Über der Platte hängt der Radiergummi, unter ihr die Falltür: Lass die erste Stufe fallen, sie verklemmt die Falltür.
-! irrweg: Der Spieler wirft sein Echo über die Platte, damit es darauf fällt, und der Radiergummi löscht es. Oder er baut die Stufe unter der Platte, tritt darauf und hält sie für verloren, weil die Falltür sie verschluckt.
-! gedanke: Von oben kommt hier nichts auf die Platte. Das erste Echo muss in die Falltür fallen: Dort steckt es fest, und die Falltür schließt nicht mehr. Erst das zweite trägt dich über die Platte, und von drüben holst du es zurück.
-! strafe: Das Echo im Radiergummi ist gelöscht, und eines reicht nicht für Falltür und Stufe: Sackgasse. Wer oben neben der Platte in den Radiergummi tritt, wird ausradiert.
+! irrweg: Der Spieler ist endlich über die Platte hinweg, sieht den Ausgang vor sich und geht weiter: Er fällt in die Grube davor. Oder er wirft schon am Anfang ein Echo über die Platte, und der Radiergummi löscht es.
+! gedanke: Das erste Echo muss in die Falltür fallen: Dort steckt es fest, und die Falltür schließt nicht mehr. Erst das zweite trägt dich über die Platte. Bleib drüben auf der Kante stehen, hol es zurück und wirf es in die Grube: Es ist auch die Stufe zum Ausgang.
+! strafe: In der Grube ohne Stufe: Sackgasse. Das Echo im Radiergummi ist gelöscht, und eines reicht nicht für Falltür und Stufe; wer neben der Platte in ihn hineintritt, wird ausradiert.
 ! art: gefahr_als_werkzeug
 @ par 2 ink 2 trap 5,2
 ##########
 ######...#
 ##..*x..E#
 #..S.P#.##
-####.....#
+####..#..#
 #####D####
 ##########
 -- Neben der Platte wartet der Radiergummi: Wirf das Gewicht an ihm vorbei, und hol es zurück, wenn du in der Tür stehst.
