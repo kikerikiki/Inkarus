@@ -536,7 +536,7 @@ E...#####
 #########
 -- Das offene Blatt: Keine Wand, nur Pinselpunkte und mehr Tinte, als du brauchst. Mal, was du willst, vier Wege führen hinaus.
 ! irrweg: Keiner, der bestraft. Der Spieler sucht das eine richtige Muster wie in jedem Raum davor und findet viele: zwei Leitern übereinander am rechten Rand, eine Leiter in der Mitte mit einer kurzen Brücke, ganz links hinauf und oben über das ganze Blatt, oder links nur ein Stück hinauf und unten hinüber. Der kürzeste Weg hat dreizehn Züge.
-! gedanke: Hier gibt es kein Rätsel mehr. Der Ausgang liegt hoch in der Wand, nur eigene Striche führen hin, und welche es sind, entscheidest du. Jeder Punkt gehört zu einem Weg, die zwei oben sind nur für den Himmel da.
+! gedanke: Hier gibt es kein Rätsel mehr. Der Ausgang liegt hoch in der Wand, nur eigene Striche führen hin, und welche es sind, entscheidest du. Jeder Punkt unten gehört zu einem Weg, die zwei oben sind nur für den Himmel da.
 ! strafe: Keine: Nichts kann töten, ein Sturz landet auf dem Boden, und das letzte Stück wirft Inky hier nicht.
 ! art: umdeutung
 @ par 2 ink 3 free note offenes_blatt
