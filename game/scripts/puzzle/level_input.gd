@@ -23,7 +23,7 @@ func clear() -> void:
 ## Von der Szene aufgerufen, sobald sie wieder Eingaben annimmt.
 func on_idle() -> void:
 	if gesture.finger != -1:
-		gesture.classify(scene.grid, scene.state)
+		gesture.classify(source_cell(gesture.origin, gesture.grab), scene.state)
 		_preview()
 	if _buffered.is_empty():
 		return
@@ -59,9 +59,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return   # Lauf Playtest: das Notizfeld schluckt jede Eingabe
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			gesture.begin(event.index, scene.to_field(event.position))
+			var at := scene.to_field(event.position)
+			gesture.begin(event.index, at, scene.figure_at(at))
 			if not scene.is_busy():
-				gesture.classify(scene.grid, scene.state)
+				gesture.classify(source_cell(gesture.origin, gesture.grab), scene.state)
 		else:
 			_release(event)
 	elif event is InputEventScreenDrag:
@@ -79,7 +80,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			scene.undo()
 
 func _release(event: InputEventScreenTouch) -> void:
-	var raw := gesture.finish(event.index, scene.to_field(event.position), event.canceled)
+	var at := scene.to_field(event.position)
+	var raw := gesture.finish(event.index, at, event.canceled)
+	if not raw.is_empty():
+		# Lauf R1, A16: Worüber losgelassen wurde, gilt jetzt, nicht erst, wenn
+		# eine vorgemerkte Eingabe an die Reihe kommt (der Koi schwimmt weiter).
+		raw["onto"] = scene.figure_at(at)
 	scene.redraw_board()
 	scene.hud.clear_message()
 	if raw.is_empty():
@@ -90,12 +96,45 @@ func _release(event: InputEventScreenTouch) -> void:
 		return
 	_execute(raw)
 
+# ---------------------------------------------------------------- Zellen
+
+## Lauf R1, A16: Die Zelle, aus der eine Geste kommt. Beginnt sie auf einer
+## Figur, ist es die Zelle, in der diese Figur JETZT steht (ein Koi kann sie
+## inzwischen weitergetragen haben), sonst die Zelle unter dem Punkt.
+func source_cell(origin: Vector2, grab: Dictionary) -> Vector2i:
+	var cell := _figure_cell(grab)
+	return cell if cell.x >= 0 else scene.cell_under(origin)
+
+## Die Zelle, auf der eine Geste endet. Wer zurückholt, meint Inky, wo er zu
+## sehen ist. Werfen und Gehen meinen eine Zelle des Blatts; der Tipp auf ein
+## Echo meint das Echo, auch wenn es schwimmt.
+func target_cell(kind: String, at: Vector2, onto: Dictionary) -> Vector2i:
+	if kind == "suck" and onto.get("kind", "") == "inky":
+		return scene.state.player
+	if kind == "walk" and onto.get("kind", "") == "echo":
+		var cell := _figure_cell(onto)
+		if cell.x >= 0:
+			return cell
+	return scene.cell_under(at)
+
+func _figure_cell(fig: Dictionary) -> Vector2i:
+	match str(fig.get("kind", "")):
+		"inky":
+			return scene.state.player
+		"echo":
+			var node: Variant = fig["node"]
+			if is_instance_valid(node):
+				var cell: Vector2i = (node as Node).get_meta("cell", Vector2i(-1, -1))
+				if scene.state.statues.has(cell) or scene.state.wet.has(cell):
+					return cell
+	return Vector2i(-1, -1)
+
 # ---------------------------------------------------------------- Ausführung
 
 ## Tap auf eine Bildschirmposition (auch von Tests benutzt).
 func tap(screen_pos: Vector2) -> void:
 	var at := scene.to_field(screen_pos)
-	var raw := {"origin": at, "position": at, "dragged": false}
+	var raw := {"origin": at, "position": at, "dragged": false, "onto": scene.figure_at(at)}
 	if scene.is_busy():
 		_buffered = raw
 		scene.anim.hurry()
@@ -105,10 +144,11 @@ func tap(screen_pos: Vector2) -> void:
 func _execute(raw: Dictionary) -> void:
 	if scene.state == null or scene.level_done or scene.state.won or scene.state.dead:
 		return
-	var action := InkGesture.resolve(raw, scene.grid, scene.state)
+	var src := source_cell(raw["origin"], raw.get("grab", {}))
+	var action := InkGesture.resolve(raw, src, scene.state)
 	if action.is_empty():
 		return
-	var cell := scene.grid.world_to_cell(action["position"])
+	var cell := target_cell(action["kind"], action["position"], raw.get("onto", {}))
 	if not scene.grid.in_bounds(cell):
 		if action["kind"] != "walk":
 			scene.hud.message("Abgebrochen")
@@ -247,7 +287,7 @@ func _preview() -> void:
 	if gesture.finger == -1 or not gesture.dragged or gesture.intent == "" \
 			or gesture.intent == "walk" or scene.is_busy():
 		return
-	var target := scene.grid.world_to_cell(gesture.position)
+	var target := target_cell(gesture.intent, gesture.position, scene.figure_at(gesture.position))
 	var reason := "Abbrechen" if not scene.grid.in_bounds(target) \
 		else gesture_reason(gesture.intent, gesture.source, target)
 	var hint := "Loslassen: werfen" if gesture.intent == "throw" else "Loslassen: zurückholen"

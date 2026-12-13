@@ -192,6 +192,46 @@ func to_screen(field: Vector2) -> Vector2:
 func cell_screen(cell: Vector2i) -> Vector2:
 	return to_screen(grid.cell_center(cell))
 
+## Lauf R1, A16: Die Zelle, die unter einem Feldpunkt zu SEHEN ist. Auf einem
+## Koi (44 px), einem Schiff, einem Frosch und am Haken sind Inky und alles in
+## der Säule tiefer gezeichnet als ihre Zelle (cargo_drop): Auf dem Koi liegt
+## schon die Bildmitte in der Zelle des Koi darunter. Getippt wird auf das
+## Bild. Sonst, und über den Figuren, gilt die Zelle des Rasters.
+func cell_under(field: Vector2) -> Vector2i:
+	var cell := grid.world_to_cell(field)
+	if state == null:
+		return cell
+	for c: Vector2i in [cell, cell + Vector2i.UP]:
+		if c != state.player and PuzzleRules.obj_at(state, c) == "":
+			continue
+		var r := grid.cell_rect(c)
+		r.position.y += cargo_drop(c)
+		if r.has_point(field):
+			return c
+	return cell
+
+## Die Figur, die JETZT unter einem Feldpunkt zu sehen ist, auch mitten in
+## einer Bewegung: {"kind": "inky"}, {"kind": "echo", "node": EchoSprite} oder
+## {}. Liegen zwei übereinander, zählt die nähere.
+func figure_at(field: Vector2) -> Dictionary:
+	var out: Dictionary = {}
+	if state == null or rooms.is_empty():
+		return out
+	var best := PuzzleGrid.CELL_SIZE * 0.5
+	var room := current_room()
+	for n: EchoSprite in room.echo_sprites():
+		if not room.holds_echo(n):
+			continue  # zerfließt gerade
+		var off := field - n.position - Vector2(0, float(n.get_meta("sink", 0.0)))
+		var d := maxf(absf(off.x), absf(off.y))
+		if d < best:
+			best = d
+			out = {"kind": "echo", "node": n}
+	var me := field - (player_drawn() - room.position)   # sinkt während der Fahrt noch ein
+	if player_node.visible and maxf(absf(me.x), absf(me.y)) < best:
+		out = {"kind": "inky"}
+	return out
+
 ## Weltposition einer Zelle des aktuellen Raums (für Player und Effekte).
 func cell_pos(cell: Vector2i) -> Vector2:
 	return current_room().cell_center(cell)

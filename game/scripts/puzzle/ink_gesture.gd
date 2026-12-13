@@ -17,8 +17,12 @@ var position := Vector2.ZERO
 var source := Vector2i.ZERO
 var intent := ""   # "" = noch nicht klassifiziert
 var dragged := false
+## Lauf R1, A16: Die Figur (Inky oder ein Echo), die beim Aufsetzen unter dem
+## Finger zu SEHEN war (PuzzleLevelScene.figure_at), {} = keine. Ein Koi trägt
+## beide weiter, während der Finger liegt; gemeint bleibt die Figur.
+var grab: Dictionary = {}
 
-func begin(index: int, at: Vector2) -> void:
+func begin(index: int, at: Vector2, p_grab: Dictionary = {}) -> void:
 	if finger != -1:
 		return
 	finger = index
@@ -26,12 +30,14 @@ func begin(index: int, at: Vector2) -> void:
 	position = at
 	dragged = false
 	intent = ""
+	grab = p_grab
 
 ## Legt Quelle und Absicht fest (einmalig, sobald der Zustand feststeht).
-func classify(grid: PuzzleGrid, state: PuzzleState) -> void:
+## `src`: die Zelle unter dem Aufsetzpunkt (LevelInput.source_cell).
+func classify(src: Vector2i, state: PuzzleState) -> void:
 	if finger == -1 or intent != "":
 		return
-	source = grid.world_to_cell(origin)
+	source = src
 	intent = intent_for(source, state)
 
 static func intent_for(cell: Vector2i, state: PuzzleState) -> String:
@@ -47,22 +53,22 @@ func move(index: int, at: Vector2) -> void:
 	position = at
 	dragged = dragged or origin.distance_to(at) >= DRAG_DISTANCE
 
-## Beendet die Geste. Rückgabe: Rohdaten {"origin", "position", "dragged"}
+## Beendet die Geste. Rückgabe: Rohdaten {"origin", "position", "dragged", "grab"}
 ## oder {} bei Abbruch / fremdem Finger.
 func finish(index: int, at: Vector2, canceled: bool = false) -> Dictionary:
 	if index != finger or finger == -1:
 		return {}
 	move(index, at)
-	var raw := {"origin": origin, "position": at, "dragged": dragged}
+	var raw := {"origin": origin, "position": at, "dragged": dragged, "grab": grab}
 	clear()
 	return {} if canceled else raw
 
 ## Deutet Rohdaten gegen den aktuellen Zustand:
 ## {"kind": "walk"|"throw"|"suck", "source", "position"} oder {} (verworfen).
-static func resolve(raw: Dictionary, grid: PuzzleGrid, state: PuzzleState) -> Dictionary:
+## `src`: die Zelle unter dem Aufsetzpunkt (LevelInput.source_cell).
+static func resolve(raw: Dictionary, src: Vector2i, state: PuzzleState) -> Dictionary:
 	if raw.is_empty():
 		return {}
-	var src := grid.world_to_cell(raw["origin"])
 	if not raw["dragged"]:
 		return {"kind": "walk", "source": src, "position": raw["position"]}
 	var kind := intent_for(src, state)
@@ -74,3 +80,4 @@ func clear() -> void:
 	finger = -1
 	intent = ""
 	dragged = false
+	grab = {}

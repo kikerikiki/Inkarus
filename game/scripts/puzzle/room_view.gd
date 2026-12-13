@@ -762,6 +762,10 @@ func object_kind_at(cell: Vector2i) -> String:
 func echo_node(cell: Vector2i) -> EchoSprite:
 	return _obj_nodes.get("e:%s" % cell)
 
+## Steht dieses Echo (noch) auf dem Blatt, oder zerfließt es gerade?
+func holds_echo(n: EchoSprite) -> bool:
+	return _obj_nodes.get("e:%s" % n.get_meta("cell", Vector2i(-1, -1))) == n
+
 ## Alle Echo-Nodes des Raums, auch solche, die gerade zerfließen.
 func echo_sprites() -> Array[EchoSprite]:
 	var out: Array[EchoSprite] = []
@@ -1640,7 +1644,8 @@ class Board:
 		if gesture.finger == -1 or gesture.intent == "" or not gesture.dragged \
 				or gesture.intent == "walk":
 			return {}
-		var target := room.grid.world_to_cell(gesture.position)
+		var target := scene.input.target_cell(gesture.intent, gesture.position,
+			scene.figure_at(gesture.position))
 		var valid: bool = room.grid.in_bounds(target) \
 			and scene.input.gesture_reason(gesture.intent, gesture.source, target) == ""
 		var out := {"valid": valid, "mark": target, "line_to": gesture.position, "outcome": {}}
@@ -1701,7 +1706,8 @@ class Board:
 			var target: Vector2i = shown["mark"]
 			var valid: bool = shown["valid"]
 			var color := PuzzleLevelScene.COLOR_ACCENT if valid else PuzzleLevelScene.COLOR_DANGER
-			var start := g.cell_center(gesture.source)
+			# Säulen auf Koi und Schiff sind tiefer gezeichnet (Lauf R1, A16)
+			var start := g.cell_center(gesture.source) + Vector2(0, scene.cargo_drop(gesture.source))
 			draw_line(start, shown["line_to"], Color(color, 0.75), 4, true)
 			if shown.has("path"):
 				var path: PackedVector2Array = shown["path"]
@@ -1713,7 +1719,10 @@ class Board:
 				PaperArt.stroke_preview(self, g, oc["cell"], oc["stroke"],
 					bool(oc.get("stroke_wet", false)), color)
 			if g.in_bounds(target):
-				draw_rect(g.cell_rect(target).grow(-5), color, false, 4)
+				var frame := g.cell_rect(target).grow(-5)
+				if gesture.intent == "suck" and valid:
+					frame.position.y += scene.cargo_drop(target)
+				draw_rect(frame, color, false, 4)
 				if not valid:
 					var c := g.cell_center(target)
 					draw_line(c - Vector2(10, 10), c + Vector2(10, 10), color, 4, true)
