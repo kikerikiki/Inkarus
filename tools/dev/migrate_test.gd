@@ -69,7 +69,7 @@ func _run() -> void:
 	var skins: GDScript = load("res://scripts/universally/skins.gd")
 
 	print("== Version 3 -> 4: reine Umstellung (migrate_v3) ==")
-	check(gs.SAVE_VERSION == 8, "Spielstand-Version ist 8 (neue Skins, Lauf S1)")
+	check(gs.SAVE_VERSION == 9, "Spielstand-Version ist 9 (Lauf S2, B2: kein Stern „sparsam“ im offenen Blatt)")
 	var v3 := old_save()
 	var copy := v3.duplicate(true)
 	var v4: Dictionary = cls.migrate_v3(v3)
@@ -185,10 +185,10 @@ func _run() -> void:
 		"Alle schon freien Skins gelten als gezeigt: keine Reihe von Meldungen")
 	check(skins.select("regen") and gs.setting("skin") == "regen", "Ein freier Skin lässt sich wählen")
 	var disk := on_disk()
-	check(int(disk.get("version", 0)) == 8 and (disk["levels"] as Dictionary).has("w05_12")
+	check(int(disk.get("version", 0)) == 9 and (disk["levels"] as Dictionary).has("w05_12")
 		and not (disk["levels"] as Dictionary).has("w04_12") and not disk.has("owned_skins")
 		and (disk["skins_shown"] as Dictionary).size() == 7,
-		"Die Datei ist als Version 8 gespeichert (w05, skins_shown, keine owned_skins)")
+		"Die Datei ist als Version 9 gespeichert (w05, skins_shown, keine owned_skins)")
 
 	print("== Zweites Laden: nichts wandert noch einmal ==")
 	var before := {"p": gs.progress.duplicate(true), "s": gs.secrets.duplicate(), "m": gs.map_pos.duplicate(),
@@ -221,10 +221,10 @@ func _run() -> void:
 		"Version 4: owned_skins verfällt, Standard-Inky, bei 8 Sternen noch kein Skin frei")
 	var after: Dictionary = on_disk()
 	var orig := JSON.parse_string(raw) as Dictionary
-	check(int(after["version"]) == 8 and not after.has("picture") and not after.has("owned_skins")
+	check(int(after["version"]) == 9 and not after.has("picture") and not after.has("owned_skins")
 		and after["pieces"] == {"w05_01_01": true, "w05_01_02": true, "w05_01_03": true} and after["levels"] == orig["levels"]
 		and after["secrets"] == orig["secrets"] and after["map"] == orig["map"] and after["skins_shown"] == {},
-		"Version 4 wird beim Laden auf Version 8 gehoben (Stücke aus dem geschafften Level), Fortschritt, Fund und Karte bleiben")
+		"Version 4 wird beim Laden auf Version 9 gehoben (Stücke aus dem geschafften Level), Fortschritt, Fund und Karte bleiben")
 	gs._load()
 	check(gs.has_secret(4) and gs.get_stars("w04_01") == 3, "Version 4: auch beim zweiten Laden unverändert")
 
@@ -234,8 +234,8 @@ func _run() -> void:
 	write(v2)
 	gs._load()
 	check(gs.total_stars() == 6 and not gs.progress.has("w03_01") and gs.has_secret(1) and not gs.has_secret(3)
-		and gs.map_pos.is_empty() and int(on_disk()["version"]) == 8,
-		"Version 2: die alte Welt 3 verfällt wie bisher, gespeichert wird Version 8")
+		and gs.map_pos.is_empty() and int(on_disk()["version"]) == 9,
+		"Version 2: die alte Welt 3 verfällt wie bisher, gespeichert wird Version 9")
 	var none5 := true
 	for key: String in gs.progress:
 		none5 = none5 and not key.begins_with("w05_") and not key.begins_with("w04_")
@@ -255,7 +255,7 @@ func _run() -> void:
 	gs._load()
 	check(gs.piece_ids() == PackedStringArray(["w05_01_01", "w05_01_02", "w05_01_03"]),
 		"Version 4 laden: das geschaffte Level w05_01 gibt seine drei Stücke, kein Absturz")
-	check(gs.progress.has("w05_01") and int(on_disk()["version"]) == 8, "Version 4 laden: Fortschritt bleibt, Datei wird Version 8")
+	check(gs.progress.has("w05_01") and int(on_disk()["version"]) == 9, "Version 4 laden: Fortschritt bleibt, Datei wird Version 9")
 
 	print("== Version 5 -> 6: Bild aus Weg, Echos, Strichen (Lauf T6) ==")
 	var d5: Dictionary = {"version": 5, "levels": {"w05_01": FULL.duplicate()}, "secrets": {"5": true},
@@ -285,7 +285,7 @@ func _run() -> void:
 	gs._load()
 	check(gs.piece_ids().size() == 3 and bool(gs.pieces["w05_01_01"]),
 		"Version 5 laden: über 6 bis auf 7, das geschaffte Level gibt seine Stücke, alle schon eingemalt")
-	check(gs.progress.has("w05_01") and int(on_disk()["version"]) == 8, "Version 5 laden: Fortschritt bleibt, Datei wird Version 8")
+	check(gs.progress.has("w05_01") and int(on_disk()["version"]) == 9, "Version 5 laden: Fortschritt bleibt, Datei wird Version 9")
 
 	print("== Version 6 -> 7: festes Bild aus Stücken (Lauf R1, Teil C) ==")
 	var d6s: Dictionary = {"version": 6,
@@ -323,7 +323,7 @@ func _run() -> void:
 	var raw6 := FileAccess.get_file_as_string(gs.save_path)
 	gs._load()
 	var disk7 := on_disk()
-	check(int(disk7["version"]) == 8 and disk7["pieces"] == d7["pieces"], "Version 6 laden: Datei wird Version 8 mit denselben Stücken")
+	check(int(disk7["version"]) == 9 and disk7["pieces"] == d7["pieces"], "Version 6 laden: Datei wird Version 9 mit denselben Stücken")
 	var all_painted := true
 	for k: String in gs.pieces:
 		all_painted = all_painted and bool(gs.pieces[k])
@@ -355,7 +355,7 @@ func _run() -> void:
 	gs.save_path = tsave
 	write(d6s)
 	gs._load()
-	check(int(on_disk()["version"]) == 8 and (on_disk()["pieces"] as Dictionary).size() == got_pieces.size(),
+	check(int(on_disk()["version"]) == 9 and (on_disk()["pieces"] as Dictionary).size() == got_pieces.size(),
 		"Testspielstand (progress_test.save) wird genauso umgestellt")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(tsave))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(tsave + ".v6.bak"))
@@ -404,8 +404,8 @@ func _skins_v8(cls: GDScript, skins: GDScript, catalog: GDScript) -> void:
 	check(skins.is_unlocked("bleistift") and gs.skin_shown("bleistift") and skins.newly_unlocked().is_empty(),
 		"laden: Bleistift ist frei und schon gezeigt, keine Meldung")
 	var d8 := on_disk()
-	check(int(d8["version"]) == 8 and not d8.has("owned_skins") and d8["skins_shown"] == {"bleistift": true},
-		"laden: die Datei ist Version 8")
+	check(int(d8["version"]) == 9 and not d8.has("owned_skins") and d8["skins_shown"] == {"bleistift": true},
+		"laden: die Datei ist Version 9")
 	check(FileAccess.file_exists(gs.save_path + ".v7.bak") and FileAccess.get_file_as_string(gs.save_path + ".v7.bak") == raw7,
 		"Die alte Datei bleibt einmal als Sicherung liegen (.v7.bak)")
 	# Schon Version 8 mit dem NEUEN bleistift: bleibt
@@ -441,7 +441,7 @@ func _skins_v8(cls: GDScript, skins: GDScript, catalog: GDScript) -> void:
 	check(skins.is_unlocked("frosch"), "Frosch auch, wenn das Abschlusslevel von Welt 3 geschafft ist (Stand aus der Zeit vor der Bildfolge)")
 	check(skins.missing_text("frosch") == "", "Frosch frei: nichts fehlt")
 	check(skins.missing_text("tusche") == "Noch %d Sterne" % (135 - gs.total_stars()), "Anzeige „was fehlt“ für Sterne: %s" % skins.missing_text("tusche"))
-	check(skins.stars_needed("erste_skizze") == 195, "Erste Skizze verlangt 195 Sterne, alle")
+	check(skins.stars_needed("erste_skizze") == 194, "Erste Skizze verlangt 194 Sterne, alle (das offene Blatt hat keinen Stern „sparsam“)")
 	# Version 7 mit Frosch-Voraussetzung: gilt als gezeigt, keine Meldung
 	write({"version": 7, "levels": {}, "notes": {"seq:welt3": true}, "owned_skins": {}, "settings": {"skin": "frosch"}})
 	gs._load()
@@ -451,11 +451,11 @@ func _skins_v8(cls: GDScript, skins: GDScript, catalog: GDScript) -> void:
 	for v in [3, 4, 5, 6]:
 		write({"version": v, "levels": levels5, "notes": {}, "settings": {"skin": "bleistift"}, "owned_skins": {"kuli": true}})
 		gs._load()
-		check(gs.setting("skin") == "schwarz" and int(on_disk()["version"]) == 8 and not on_disk().has("owned_skins"),
-			"Version %d: Standard-Inky, Datei Version 8" % v)
+		check(gs.setting("skin") == "schwarz" and int(on_disk()["version"]) == 9 and not on_disk().has("owned_skins"),
+			"Version %d: Standard-Inky, Datei Version 9" % v)
 	write({"version": 2, "levels": levels5, "notes": {}, "settings": {"skin": "bleistift"}})
 	gs._load()
-	check(gs.setting("skin") == "schwarz" and int(on_disk()["version"]) == 8, "Version 2: Standard-Inky, Datei Version 8")
+	check(gs.setting("skin") == "schwarz" and int(on_disk()["version"]) == 9, "Version 2: Standard-Inky, Datei Version 9")
 	# Testmodus-Datei (progress_test.save), Version 7
 	var tsave := "res://../build/migrate-test-skins-testmodus.save"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(tsave))
@@ -464,8 +464,8 @@ func _skins_v8(cls: GDScript, skins: GDScript, catalog: GDScript) -> void:
 	write(v7s)
 	gs._load()
 	var td := on_disk()
-	check(int(td["version"]) == 8 and td["settings"]["skin"] == "schwarz" and td["skins_shown"] == {"bleistift": true}
-		and not td.has("owned_skins"), "Testspielstand (progress_test.save) Version 7 wird zu Version 8")
+	check(int(td["version"]) == 9 and td["settings"]["skin"] == "schwarz" and td["skins_shown"] == {"bleistift": true}
+		and not td.has("owned_skins"), "Testspielstand (progress_test.save) Version 7 wird zu Version 9")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(tsave))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(tsave + ".v7.bak"))
 	gs.save_path = keep_path

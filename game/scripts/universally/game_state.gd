@@ -3,9 +3,14 @@ extends Node
 ## Autoload "GameState": Fortschritt pro Level, Einstellungen, Funde.
 ## Keine Zeiten, nirgends.
 ##
-## Savefile Version 7 (Lauf R1, Teil C: das feste Bild „Neuer Morgen“ von Welt 5).
-## Das Bild ergibt sich nur aus geschafften Räumen (`pieces`) und den Tränen
-## (`drop` je Level). Ältere Stände werden beim Laden umgestellt, einer nach dem anderen:
+## Savefile Version 9 (Lauf S2, B2: das offene Blatt hat keinen Stern „sparsam“).
+## Das Bild „Neuer Morgen“ von Welt 5 ergibt sich nur aus geschafften Räumen
+## (`pieces`) und den Tränen (`drop` je Level). Ältere Stände werden beim Laden
+## umgestellt, einer nach dem anderen:
+##   Version 8 (zehn Skins): Ein Level ohne Stern „sparsam“ (LevelCatalog.has_thrifty,
+##     das Level mit dem offenen Blatt) verliert ihn ohne Meldung. Skins, die mit der
+##     alten Zählung frei waren und es mit der neuen nicht mehr wären, bleiben frei
+##     (`skins_kept`, siehe migrate_v8).
 ##   Version 6 (Bild aus Weg, Echos, Strichen): Jeder geschaffte Raum wird ein
 ##     Stück (siehe migrate_v6); Weg, Echos und Striche verfallen, alles andere
 ##     (Sterne, Skins, Einstellungen, Geheimnisse, Szenen, Karte) bleibt.
@@ -30,7 +35,7 @@ const SAVE_PATH := "user://progress.save"
 const TEST_SAVE_PATH := "user://progress_test.save"
 ## Diese Einstellungen nimmt der Testspielstand beim ersten Einschalten mit.
 const TEST_SEED_SETTINGS := ["haptics", "volume", "music_volume", "reduce_motion"]
-const SAVE_VERSION := 8
+const SAVE_VERSION := 9
 ## Version 3 -> 4: Diese Welt (Tuschebild) rückt um eins nach hinten.
 const V3_MOVED_WORLD := 4
 ## Lauf S1 (Version 7 -> 8): Die Skins sind neu. Jeder alte Skin wird zum
@@ -51,11 +56,12 @@ const DEFAULT_SETTINGS := {"haptics": true, "volume": 0.8, "music_volume": 0.6, 
 
 ## Ein anderer Pfad ist ein anderer Spielstand (Tests lenken hierher um und
 ## setzen die Felder von Hand): Was nur zum alten gehörte und kein Test kennt,
-## die schon gezeigten Skin-Freischaltungen, gilt für ihn nicht.
+## die schon gezeigten und die behaltenen Skin-Freischaltungen, gilt für ihn nicht.
 var save_path: String = SAVE_PATH:
 	set(value):
 		save_path = value
 		skins_shown = {}
+		skins_kept = {}
 
 signal changed
 
@@ -77,6 +83,10 @@ var notes: Dictionary = {}
 ## dann schon frei sind, als gezeigt, damit alte Stände keine Reihe von
 ## Meldungen bekommen. Der Standard-Inky steht nicht darin.
 var skins_shown: Dictionary = {}
+## Lauf S2, B2: Skins, die ein Stand unter der alten Sternzählung frei hatte und
+## mit der neuen nicht mehr frei wäre ("erste_skizze" -> true). `skin_free`
+## beachtet sie dauerhaft. Ein Spiel von vorn (`wipe`) leert sie.
+var skins_kept: Dictionary = {}
 ## Lauf R1, Teil C: Die Stücke des Bildes von Welt 5. "w05_03_02" -> bool: Der
 ## Raum ist (irgendwann) geschafft, sein Stück ist im Bild und bleibt für immer.
 ## Der Wert sagt, ob das Stück schon eingemalt wurde (die Levelauswahl hat es
@@ -133,7 +143,7 @@ func _write_test_seed() -> void:
 		return
 	f.store_string(JSON.stringify({
 		"version": SAVE_VERSION, "levels": {}, "secrets": {}, "settings": seeded,
-		"notes": {}, "map": {}, "skins_shown": {}, "pieces": {}, "scenes": {},
+		"notes": {}, "map": {}, "skins_shown": {}, "skins_kept": {}, "pieces": {}, "scenes": {},
 	}))
 
 # ---------------------------------------------------------------- Sterne
@@ -142,11 +152,24 @@ func _entry(level_id: String) -> Dictionary:
 	var entry: Variant = progress.get(level_id)
 	return entry if typeof(entry) == TYPE_DICTIONARY else {}
 
-## [geschafft, sparsam, Tropfen]
+## [geschafft, sparsam, Tropfen]. Ein Level ohne Stern „sparsam“ (Lauf S2, B2)
+## hat an dieser Stelle immer `false`; die Plätze bleiben, damit „Tropfen“ überall
+## der dritte ist. Wie viele Sterne ein Level hat, sagt `LevelCatalog.max_stars`.
 func star_flags(level_id: String) -> Array[bool]:
 	var e := _entry(level_id)
-	return [bool(e.get("done", false)), bool(e.get("thrifty", false)),
+	return [bool(e.get("done", false)),
+		bool(e.get("thrifty", false)) and _has_thrifty(level_id),
 		bool(e.get("drop", false))]
+
+## Hat das Level einen Stern „sparsam“? Spät gebunden wie `_boss_of` (LevelCatalog
+## braucht GameState selbst). Ohne Autoloads (Werkzeug) und für ein unbekanntes
+## Level: ja.
+static func _has_thrifty(level_id: String) -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null or not tree.root.has_node("GameState"):
+		return true
+	var cat := load("res://scripts/puzzle/level_catalog.gd") as GDScript
+	return bool(cat.call("has_thrifty", level_id)) if cat != null else true
 
 func get_stars(level_id: String) -> int:
 	var n := 0
@@ -163,7 +186,10 @@ func is_solved(level_id: String) -> bool:
 func complete_level(level_id: String, thrifty: bool, drop: bool) -> Array[bool]:
 	var e := _entry(level_id)
 	e["done"] = true
-	e["thrifty"] = bool(e.get("thrifty", false)) or thrifty
+	# Ohne Stern „sparsam“ (das offene Blatt) bleibt der Eintrag leer; der laufende
+	# Durchgang (`run_thrifty`) stört dort nicht.
+	var thrifty_star := thrifty and _has_thrifty(level_id)
+	e["thrifty"] = (bool(e.get("thrifty", false)) or thrifty) and _has_thrifty(level_id)
 	e["drop"] = bool(e.get("drop", false)) or drop
 	e["room"] = 0
 	e["run_thrifty"] = true
@@ -171,7 +197,7 @@ func complete_level(level_id: String, thrifty: bool, drop: bool) -> Array[bool]:
 	progress[level_id] = e
 	_save()
 	changed.emit()
-	return [true, thrifty, drop]
+	return [true, thrifty_star, drop]
 
 func total_stars() -> int:
 	var total := 0
@@ -284,7 +310,8 @@ func skin_free(id: String) -> bool:
 		return false
 	if d.has("bildfolge"):
 		return sequence_done(str(d["bildfolge"]))
-	return total_stars() >= int(d.get("stars", 0))
+	# Lauf S2, B2: Wer den Skin unter der alten Zählung frei hatte, behält ihn.
+	return skins_kept.has(id) or total_stars() >= int(d.get("stars", 0))
 
 ## Eintrag aus skins.json (leer, wenn es die Id nicht gibt).
 static func skin_def(id: String) -> Dictionary:
@@ -365,6 +392,7 @@ func wipe() -> void:
 	notes = {}
 	map_pos = {}
 	skins_shown = {}
+	skins_kept = {}
 	pieces = {}
 	scenes = {}
 	_save()
@@ -381,7 +409,7 @@ func _save() -> void:
 	f.store_string(JSON.stringify({
 		"version": SAVE_VERSION, "levels": progress, "secrets": secrets,
 		"settings": settings, "notes": notes, "map": map_pos,
-		"skins_shown": skins_shown, "pieces": pieces,
+		"skins_shown": skins_shown, "skins_kept": skins_kept, "pieces": pieces,
 		"scenes": scenes,
 	}))
 
@@ -393,6 +421,7 @@ func _load(write_back := true) -> void:
 	notes = {}
 	map_pos = {}
 	skins_shown = {}
+	skins_kept = {}
 	pieces = {}
 	scenes = {}
 	settings = DEFAULT_SETTINGS.duplicate()
@@ -409,8 +438,8 @@ func _load(write_back := true) -> void:
 		return  # kaputtes Savefile: leer starten statt crashen
 	var root: Dictionary = parsed
 	var version := int(root.get("version", 0))
-	if version != SAVE_VERSION and version != 7 and version != 6 and version != 5 and version != 4 and version != 3 and version != 2:
-		return  # noch älterer Spielstand: verwerfen
+	if version < 2 or version > SAVE_VERSION:
+		return  # noch älterer (oder unbekannter) Spielstand: verwerfen
 	if version == 3:
 		root = migrate_v3(root)
 	if version == 3 or version == 4:
@@ -421,6 +450,8 @@ func _load(write_back := true) -> void:
 		root = migrate_v6(root)
 	if version <= 7:
 		root = migrate_v7(root)
+	if version <= 8:
+		root = migrate_v8(root, version)
 	var levels: Variant = root.get("levels")
 	if typeof(levels) == TYPE_DICTIONARY:
 		for key: Variant in (levels as Dictionary).keys():
@@ -457,6 +488,10 @@ func _load(write_back := true) -> void:
 	if typeof(shown) == TYPE_DICTIONARY:
 		for key: Variant in (shown as Dictionary).keys():
 			skins_shown[str(key)] = true
+	var kept: Variant = root.get("skins_kept")
+	if typeof(kept) == TYPE_DICTIONARY:
+		for key: Variant in (kept as Dictionary).keys():
+			skins_kept[str(key)] = true
 	if version == 2:
 		_migrate_v2()
 	var skin_before := str(settings.get("skin", ""))
@@ -672,6 +707,62 @@ static func migrate_v7(root: Dictionary) -> Dictionary:
 			if free:
 				shown[id] = true
 	out["skins_shown"] = shown
+	return out
+
+## Version 8 -> 9 (Lauf S2, B2): Das Level mit dem offenen Blatt hat keinen Stern
+## „sparsam“ mehr (LevelCatalog.has_thrifty). Wer ihn schon hat, verliert ihn ohne
+## Meldung (`thrifty` wird false). Damit sinkt die Gesamtzahl, und ein Skin, dessen
+## Schwelle der Stand unter der alten Zählung erreicht hatte, würde wieder
+## verschwinden: Jeder Skin, der mit der alten Zählung frei war und mit der neuen
+## nicht ist, kommt in `skins_kept` und bleibt dauerhaft frei (auch wenn er gerade
+## getragen wird). Gilt für jede ältere Version (die Kette führt über migrate_v7),
+## zweimal umstellen schadet nicht. `origin`: die Version der Datei vor der Kette
+## (0 = die Version des Standes selbst); bei 2 zählen die Level der alten Welt 3
+## und 4 nicht, sie verfallen gleich (`_migrate_v2`). Das Original bleibt unberührt.
+static func migrate_v8(root: Dictionary, origin := 0) -> Dictionary:
+	var v := int(root.get("version", 0))
+	if v >= 9 or v < 2:
+		return root
+	var out := root.duplicate(true)
+	out["version"] = 9
+	var lapsed := (origin if origin > 0 else v) == 2
+	var old_total := 0
+	var new_total := 0
+	var levels: Variant = out.get("levels")
+	if typeof(levels) == TYPE_DICTIONARY:
+		for key: Variant in (levels as Dictionary).keys():
+			var value: Variant = (levels as Dictionary)[key]
+			if typeof(value) != TYPE_DICTIONARY:
+				continue
+			var e: Dictionary = value
+			var counts := not (lapsed and _world_of_key(str(key)) >= V2_FIRST_LAPSED_WORLD)
+			var gone := bool(e.get("thrifty", false)) and not _has_thrifty(str(key))
+			if gone:
+				e["thrifty"] = false
+			if not counts:
+				continue
+			for flag: String in ["done", "thrifty", "drop"]:
+				if bool(e.get(flag, false)):
+					new_total += 1
+			old_total += 1 if gone else 0
+		old_total += new_total
+	var kept: Dictionary = {}
+	var had: Variant = out.get("skins_kept")
+	if typeof(had) == TYPE_DICTIONARY:
+		for key: Variant in (had as Dictionary).keys():
+			kept[str(key)] = true
+	if old_total != new_total:
+		var f := FileAccess.open(SKINS_FILE, FileAccess.READ)
+		var parsed: Variant = JSON.parse_string(f.get_as_text()) if f != null else null
+		if typeof(parsed) == TYPE_DICTIONARY:
+			for entry: Variant in (parsed as Dictionary).get("skins", []):
+				if typeof(entry) != TYPE_DICTIONARY or (entry as Dictionary).has("bildfolge"):
+					continue
+				var need := int((entry as Dictionary).get("stars", 0))
+				var id := str((entry as Dictionary).get("id", ""))
+				if id != "" and id != SKIN_DEFAULT and old_total >= need and new_total < need:
+					kept[id] = true
+	out["skins_kept"] = kept
 	return out
 
 ## Version 2 -> 3: Die alte Welt 3 verfällt mit allem, was an ihr hing.

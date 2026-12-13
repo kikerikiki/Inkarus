@@ -2,9 +2,11 @@ class_name EndScroll
 extends CanvasLayer
 
 ## Das Ende des Spiels (Lauf T5, 4.3), nach dem letzten Raum. Kein Ende-Bildschirm:
-##   1. Das fertige Bild „Neuer Morgen“, ganz (alle 41 Stücke, Lauf R1, Teil C;
-##      die Lichter der eingesammelten Tränen leuchten), langsam von unten nach
-##      oben gezeigt. Der Abspann (credits.txt) läuft dabei über dem Bild.
+##   1. Das Bild „Neuer Morgen“, wie der Spieler es gemalt hat (Lauf S2, B1): nur die
+##      Stücke der geschafften Räume (Lauf R1, Teil C; höchstens 41), die Lichter der
+##      eingesammelten Tränen über Farbe (`PictureSheet.lights_for`). Wo ein Raum
+##      fehlt, bleibt die Bleistift-Vorzeichnung stehen. Langsam von unten nach oben
+##      gezeigt. Der Abspann (credits.txt) läuft dabei über dem Bild.
 ##   2. Dann ein leeres Blatt, darauf der erste Strich (`erster_strich`, zwölf
 ##      Bilder, einmal gespielt, bleibt stehen).
 ##   3. Zurück: `finished` (das Spiel geht zur Weltkarte).
@@ -81,17 +83,12 @@ func start(p_view: Vector2) -> void:
 	root_ctl.add_child(clip)
 	sheet = PictureSheet.new()
 	sheet.name = "Blatt"
-	# Das Ende zeigt immer das fertige Bild, auch wenn der Bonus nicht gespielt ist;
-	# leuchten tun nur die Tränen, die der Spieler hat.
-	# Das Ende hat alle Stücke gezeigt: Die Levelauswahl malt sie danach nicht noch einmal ein.
-	GameState.mark_painted(GameState.unpainted_pieces())
-	sheet.use_override = true
-	sheet.override_pieces = PictureSheet.piece_order()
-	var lit := PackedStringArray()
-	for lv in PictureSheet.level_ids():
-		if bool(GameState.star_flags(lv)[2]):
-			lit.append(lv)
-	sheet.override_lights = lit
+	# Das Ende zeigt, was gemalt ist: die Stücke der geschafften Räume und die Lichter
+	# der Tränen (dieselbe Regel wie in der Levelauswahl, PictureSheet.piece_set und
+	# light_set). Der Bonus, den der Spieler nicht gespielt hat, bleibt Vorzeichnung.
+	# Das Ende hat die Stücke gezeigt, die da sind: Die Levelauswahl malt sie danach
+	# nicht noch einmal ein (nur diese; nichts Ungezeigtes gilt als eingemalt).
+	GameState.mark_painted(sheet.piece_set())
 	clip.add_child(sheet)
 	sheet.setup(view.x)
 	sheet.load_all_now()

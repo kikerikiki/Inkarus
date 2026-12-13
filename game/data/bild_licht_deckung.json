@@ -1,0 +1,44 @@
+{
+ "hinweis": "Lauf S2, B1: Stücke, unter denen der Kern eines Tränenlichts liegt (Alpha >= 128 im Umkreis 40). Erzeugt von tools/dev/bild_licht_deckung.py; die eigenen Räume des Levels zählen immer dazu und stehen hier nicht.",
+ "deckung": {
+  "w05_01": [],
+  "w05_02": [
+   "w05_02_02",
+   "w05_06_01"
+  ],
+  "w05_03": [
+   "w05_03_01",
+   "w05_03_02",
+   "w05_04_02",
+   "w05_04_03"
+  ],
+  "w05_04": [
+   "w05_04_02"
+  ],
+  "w05_05": [
+   "w05_05_01",
+   "w05_06_01"
+  ],
+  "w05_06": [
+   "w05_06_01",
+   "w05_06_02"
+  ],
+  "w05_07": [
+   "w05_07_01",
+   "w05_07_02"
+  ],
+  "w05_08": [],
+  "w05_09": [
+   "w05_09_02"
+  ],
+  "w05_10": [],
+  "w05_11": [
+   "w05_11_01",
+   "w05_11_02",
+   "w05_11_03",
+   "w05_12_05"
+  ],
+  "w05_12": [],
+  "w05_13": []
+ }
+}

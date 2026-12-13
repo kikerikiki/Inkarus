@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Inkys Skins (Lauf S1). `schwarz` ist der Standard-Inky und immer frei. Jeder andere Skin ist ein Shader auf Inkys Sprite (shaders/skins/<id>.gdshader) plus, wenn er Effekte hat, eine Klasse scripts/ui/skins/<id>_fx.gd. `color` ist die Farbe für „schwarz“: Echos, Spritzer, Tropfen und alle Tinten-Effekte tragen sie. Helle Skins (Origami, Brief, Morgenlicht, Erste Skizze) tragen darin ihre dunkelste passende Farbe (Umriss), sonst gehen Echos im Papier unter. Freischaltung: `stars` = Gesamtsterne (alle fünf Welten: 195), oder `bildfolge` = der Skin ist frei, sobald die Bildfolge (Story.seen) gesehen ist oder das Abschlusslevel der Welt geschafft ist. `phase`: Trauerphase des Skins.",
+  "_hinweis": "Inkys Skins (Lauf S1). `schwarz` ist der Standard-Inky und immer frei. Jeder andere Skin ist ein Shader auf Inkys Sprite (shaders/skins/<id>.gdshader) plus, wenn er Effekte hat, eine Klasse scripts/ui/skins/<id>_fx.gd. `color` ist die Farbe für „schwarz“: Echos, Spritzer, Tropfen und alle Tinten-Effekte tragen sie. Helle Skins (Origami, Brief, Morgenlicht, Erste Skizze) tragen darin ihre dunkelste passende Farbe (Umriss), sonst gehen Echos im Papier unter. Freischaltung: `stars` = Gesamtsterne (alle fünf Welten: 194, denn das offene Blatt hat keinen Stern „sparsam“, Lauf S2), oder `bildfolge` = der Skin ist frei, sobald die Bildfolge (Story.seen) gesehen ist oder das Abschlusslevel der Welt geschafft ist. `phase`: Trauerphase des Skins.",
   "skins": [
     {"id": "schwarz", "name": "Inky", "color": "1a1714", "stars": 0, "phase": "Anfang"},
     {"id": "bleistift", "name": "Bleistift", "color": "46444c", "stars": 15, "phase": "Leugnen"},
@@ -11,6 +11,6 @@
     {"id": "frosch", "name": "Frosch", "color": "1e3e2e", "bildfolge": "welt3", "phase": "Erinnerung"},
     {"id": "tusche", "name": "Tusche", "color": "0e0c12", "stars": 135, "phase": "Akzeptanz"},
     {"id": "morgenlicht", "name": "Morgenlicht", "color": "121018", "stars": 165, "phase": "Akzeptanz"},
-    {"id": "erste_skizze", "name": "Erste Skizze", "color": "2c2a34", "stars": 195, "phase": "Ende"}
+    {"id": "erste_skizze", "name": "Erste Skizze", "color": "2c2a34", "stars": 194, "phase": "Ende"}
   ]
 }

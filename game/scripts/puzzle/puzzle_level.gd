@@ -517,7 +517,7 @@ func _enter_room(index: int) -> void:
 	# Lauf T2: Im Abschlussraum der Trauer (`end: dark`) ist es still.
 	SoundBank.hush = data.end_dark
 	Ink.set_budget(data.ink)
-	hud.set_par(data.par)
+	hud.set_par(data.par, LevelCatalog.has_thrifty(manifest.id))
 	sync_board()
 	_update_hud()
 	_introduce_room()

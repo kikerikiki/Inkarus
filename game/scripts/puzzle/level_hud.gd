@@ -42,6 +42,12 @@ const CARD_BOTTOM := 208.0
 var title: Label
 var head_paper: HeadPaper
 var budget_label: Label
+## Lauf S2, B2: Hat das Level einen Stern „sparsam“? Wenn nicht (das offene
+## Blatt), entfallen „Ziel: N“ und der zweite Platz im Level-Ende.
+var has_thrifty_star := true
+var _title_lift := 0.0
+## So weit rückt der Titel nach unten, wenn „Ziel: N“ fehlt.
+const TITLE_DROP := 16.0
 var feedback: Label
 var dots: RoomDots
 var undo_button: UiKit.IconButton
@@ -238,8 +244,16 @@ func _bottom_button(glyph: String, left: float) -> UiKit.IconButton:
 	add_child(b)
 	return b
 
-func set_par(par: int) -> void:
-	budget_label.text = "Ziel: %d" % par
+## „Ziel: N“ in der Kopfzeile. Ein Level ohne Stern „sparsam“ (`thrifty_star`
+## false, Lauf S2, B2: das offene Blatt) hat kein Ziel: Die Zeile entfällt, und
+## der Titel rückt in die Mitte des Zettels, damit keine Lücke bleibt.
+func set_par(par: int, thrifty_star: bool = true) -> void:
+	has_thrifty_star = thrifty_star
+	budget_label.visible = thrifty_star
+	budget_label.text = "Ziel: %d" % par if thrifty_star else ""
+	var lift := 0.0 if thrifty_star else TITLE_DROP
+	title.offset_top += lift - _title_lift
+	_title_lift = lift
 	head_paper.queue_redraw()
 
 func set_undo_available(available: bool) -> void:
@@ -633,6 +647,8 @@ func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
 	vbox.add_child(star_row)
 	var plopps := 0
 	for i in 3:
+		if i == 1 and not has_thrifty_star:
+			continue            # das offene Blatt: zwei Plätze statt drei
 		var earned: bool = flags[i]
 		var before: bool = kept[i]
 		var col := VBoxContainer.new()

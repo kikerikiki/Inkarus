@@ -13,7 +13,6 @@ static func name_of(world: int) -> String:
 ## es gibt: In einer Welt im Bau zählen nur die vorhandenen Level.
 static func stars_of(world: int) -> Vector2i:
 	var got := 0
-	var ids := LevelCatalog.ids_for_world(world)
-	for id in ids:
+	for id in LevelCatalog.ids_for_world(world):
 		got += GameState.get_stars(id)
-	return Vector2i(got, ids.size() * 3)
+	return Vector2i(got, LevelCatalog.max_stars_world(world))
