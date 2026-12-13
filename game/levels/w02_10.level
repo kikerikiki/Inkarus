@@ -9,7 +9,7 @@ w02_10_02 | Ein Brocken rollt nur auf Boden: Steig über ihn, füll die Mulde hi
 # irrweg w02_10_02: Der Spieler stößt den Brocken an, weil er vor ihm liegt. Er rollt bis an die geschlossene Tür und bleibt dort liegen, und hinter ihn kommt niemand mehr.
 # gedanke w02_10_02: Die Tür gehört zur Platte links, und hinter die rissige Wand kommt nur der Brocken. Er muss also nach links rollen, über eine Mulde, die zwei Felder tief ist. Ein Echo legst du gleich hinein, das andere ist die Stufe über den Brocken. Von seinem Rücken aus holst du die Stufe zurück und wirfst sie auf das erste Echo: Aus der Stufe wird Boden. Dann gehst du hinter ihn und stößt.
 # strafe w02_10_02: Keine tödliche Gefahr, aber Sackgassen: Fehlt in der Mulde auch nur ein Echo, fällt der Brocken hinein und bleibt liegen. Wer selbst in die leere Mulde fällt, kommt nicht mehr heraus.
-# art w02_10_02: umdeutung
+# art w02_10_02: richtung
 w02_10_03 | Was die eine Schale senkt, hebt die andere in den Dorn: Hol dein Gewicht zurück, bevor du weitergehst.
 # irrweg w02_10_03: Der Spieler legt sein Echo auf die erste Schale, geht darüber auf den Absatz und läuft weiter. Die zweite Schale hängt jetzt gehoben unter dem Dorn; wer auf sie steigt, steht in ihm.
 # gedanke w02_10_03: Solange dein Echo links liegt, ist die rechte Schale eine Stufe in den Tod. Hol es vom Absatz aus zurück: Dann liegt sie flach, sinkt unter dir, und du steigst drüben wieder heraus. Beide Echos füllen die Pfützen.
