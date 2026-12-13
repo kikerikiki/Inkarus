@@ -1,6 +1,7 @@
 # Spieltest
 
-Alle offenen Fragen aus den Läufen T4, T5 und T6, sortiert nach Welt und Level.
+Alle offenen Fragen aus den Läufen T4, T5, T6 und R1, sortiert nach Welt und Level.
+Mit **neu** markierte Räume sind in Lauf R1 neu gebaut oder geändert.
 In Klammern steht die Raum-ID. Dieselbe ID schreibt der Knopf „Notiz“ in die Datei.
 
 **So geht es am schnellsten**
@@ -17,6 +18,24 @@ Bei jedem Rätsel hilft am meisten: Was hast du als Erstes versucht? War die Str
 
 ## Welt 1
 
+**Level 1, Raum 2: die hohe Stufe, neu** (w01_01_02)
+- [ ] Verstehst du ohne Vorwissen, dass die Stufe zu hoch ist und das Echo hilft? Oder
+  ziehst du nur den Ring nach?
+- [ ] Geh ganz an die Stufe heran. Weißt du dort, was zu tun ist?
+
+**Level 6: Radiergummi, alle drei Räume neu** (w01_06_01, w01_06_02, w01_06_03)
+- [ ] Raum 1: Verstehst du den Radiergummi, oder bist du vor allem mit dem Schacht
+  beschäftigt? Sind zwei Karten auf einmal zu viel?
+- [ ] Raum 2: Siehst du vorher, dass du aus der Grube vor dem Ausgang ohne Echo nicht mehr
+  herauskommst?
+- [ ] Raum 3: Kommst du ohne Tipp darauf, dass die Tür offen bleibt, solange du in ihr
+  stehst?
+
+**Level 11, Raum 2: der Tintenfresser, neu** (w01_11_02)
+- [ ] Verstehst du, dass der Fresser das Echo von der Platte holen soll, oder ging es beim
+  ersten Versuch einfach auf?
+- [ ] Siehst du unten, dass sich das Loch schließt, weil oben das Echo gefressen wurde?
+
 **Level 12, Raum 5: die fast leere Seite** (w01_12_05)
 - [ ] Willst du die Pfütze unter der Leiter füllen, um bequem einzusteigen? Merkst du
   danach schnell, dass oben ein Echo fehlt?
@@ -25,18 +44,51 @@ Bei jedem Rätsel hilft am meisten: Was hast du als Erstes versucht? War die Str
 - [ ] Fühlt sich der Raum neu an, oder wie Level 7, Raum 3 mit vertauschter Pfütze?
 
 **In der ganzen Welt**
-- [ ] Inky wird beim Werfen sehr blass. Ist er nach dem letzten Echo noch gut zu sehen?
+- [ ] Die neuen Tropfen oben: Siehst du auf einen Blick, wie viel Tinte du noch hast?
 
 ## Welt 2
+
+**Level 2, Raum 1: der Brocken, neu** (w02_02_01)
+- [ ] Siehst du beim ersten Stoß, dass der Brocken gleich hinter der Kante fällt und unten
+  nicht weiterrollt?
+- [ ] Geh vom Brocken nach rechts hinunter. Verstehst du, warum Inky nicht wieder
+  hinaufkommt, oder fühlt es sich wie ein Fehler an?
 
 **Level 2, Raum 2 und 3: rissige Wand** (w02_02_02, w02_02_03)
 - [ ] Raum 2: Verstehst du, dass der fallende Brocken in der zerschlagenen Wand stecken
   bleibt?
 - [ ] Raum 3: Siehst du den Unterschied zwischen rollendem und fallendem Brocken?
 
+**Level 5: die Waage, Raum 1 und 3 neu** (w02_05_01, w02_05_03)
+- [ ] Raum 1: Verstehst du nach dem ersten Echo, dass „gleich hoch“ gleich schwer heißt und
+  ein zweites fehlt?
+- [ ] Raum 3: Siehst du ohne Tipp, dass der Brocken auf der Schale als Gewicht zählt?
+
 **Level 6, Raum 3** (w02_06_03)
 - [ ] Verstehst du, dass Durchfallen durch den Ausgang nicht zählt, Hineinsteigen aber
   schon?
+
+**Level 8, Raum 3: zwei Fenster, neu** (w02_08_03)
+- [ ] Verstehst du nach dem falschen ersten Wurf, dass deine eigene Schale den Wurf zur
+  Platte versperrt, obwohl der Gang unter ihr offen aussieht?
+- [ ] Fühlt sich der Riss nach dem Irrweg wie ein Fund an oder wie ein Trostausgang?
+
+**Level 9: Wind ohne Vorschau** (w02_09_01, auch Welt 3, Level 9)
+- [ ] Die Vorschau zeigt den Wurf jetzt ohne Wind. Reicht die Karte, um richtig zu zielen?
+  Fühlt es sich wie Mitdenken an oder wie ein Trick?
+
+**Level 10, Raum 2: die Mulde, neu** (w02_10_02)
+- [ ] Verstehst du ohne Hinweis, dass die Stufe nach dem Übersteigen noch einmal gebraucht
+  wird, als Boden in der Mulde?
+
+**Level 12, Raum 2: Zorn, neu** (w02_12_02)
+- [ ] Siehst du, was im zweiten Zug alles passiert (Glut aus, Brocken fällt, Schalen fahren,
+  Fenster fängt Feuer)?
+- [ ] Verstehst du, dass du durch den Sand gehen kannst und er gefüllt eine Stufe ist?
+
+**Level 13, Raum 3: Alte Seite, neu** (w02_13_03)
+- [ ] Kommst du darauf, ein Echo zu werfen und gleich zurückzuholen, nur damit die Glut
+  ausbrennt? Oder fühlt es sich wie ein Trick an?
 
 ## Welt 3
 
@@ -77,8 +129,14 @@ Bei jedem Rätsel hilft am meisten: Was hast du als Erstes versucht? War die Str
 
 ## Welt 4
 
-Zu einzelnen Rätseln von Welt 4 ist aus diesen drei Läufen nichts offen. Allgemeine Fragen
-zu Träne, Umhang und Auswahlbild stehen unten.
+**Level 9, Raum 2** (w04_09_02)
+- [ ] Inky wird jetzt auch hier blass (nur bis 60 Prozent). Siehst du nach dem ersten Wurf
+  sofort, welche Figur du bist, wenn ein nasses Echo danebensteht?
+
+**Level 12, Raum 4: Wolkenbruch, neu** (w04_12_04)
+- [ ] Verstehst du ohne neue Karte, dass der Brocken durch den linken Haken bis auf die
+  Platte fällt, obwohl ein Echo dort hängen bliebe?
+- [ ] Fühlt sich der Weg außen herum wie „hinter den Brocken kommen“ an oder wie Laufarbeit?
 
 ## Welt 5
 
@@ -96,21 +154,28 @@ zu Träne, Umhang und Auswahlbild stehen unten.
 - [ ] Siehst du den Strich erscheinen, bevor es fällt? Fühlt sich die Landung wie deine
   Idee an?
 
-**Level 7, Raum 1** (w05_07_01)
+**Level 6, Raum 2: Holen beim Koi** (w05_06_02)
+- [ ] Steht Inky auf dem Koi, zieh vom Echo auf Inky. Klappt das Holen jetzt immer?
+
+**Level 7, Raum 1 und 3: getauscht** (w05_07_01)
+- [ ] Raum 1 (vorher Raum 3): Kommst du darauf, dass der Koi dein Echo zum Pinselpunkt
+  bringt und dort der Strich wächst? Ist ein zu früher Wurf hier zu streng bestraft?
+
+**Level 7, Raum 3** (w05_07_03)
 - [ ] Siehst du, dass das alte Echo am Pinselpunkt klebt, aber keinen Strich zieht?
 - [ ] Fühlt sich die Rückfahrt zum Holen deines eigenen Echos (eine ganze Koi-Runde) wie
   eine Lösung an oder wie Laufarbeit?
-- [ ] Ist der Raum als Einstieg ins Level zu schwer?
 
-**Level 12, Raum 3** (w05_12_03)
-- [ ] Willst du unten, wenn dir nach der Pfütze die Tinte fehlt, das alte Echo holen? Fühlt
-  es sich anders an als eine Mauerstufe?
-- [ ] Ist der Raum nach Raum 2 eine Pause, oder steigert sich das Level weiter?
+**Level 12, Raum 3, neu** (w05_12_03)
+- [ ] Verstehst du ohne Hilfe, dass du das Echo am Ufer nur brauchst, damit ein Zug vergeht?
+  Oder fühlt es sich wie Probieren an?
+- [ ] Wenn du drinnen ohne zweites Echo stehst: Weißt du, dass der Fehler schon auf dem Koi
+  lag?
 
-**Level 12, Raum 5: das offene Blatt** (w05_12_05)
+**Level 12, Raum 5: das offene Blatt, neu** (w05_12_05)
 - [ ] Merkst du ohne Karte, dass die übrige Tinte für Striche im Bild da ist?
-- [ ] Fühlt sich das Blatt frei an, oder gehst du einfach die rechte Leiter hoch? Findest du
-  den zweiten Weg (linke Leiter und Brücke)?
+- [ ] Fühlt sich das Blatt frei an? Wie viele Wege hinaus findest du (es sind vier)?
+- [ ] Suchst du mit den zwei Punkten ganz oben einen Ausgang, oder malst du sie einfach?
 
 **Level 13, Raum 3: Regen im Bonus** (w05_13_03)
 - [ ] Verstehst du ohne Karte, dass das untere Echo erst mit dem zweiten darüber trocknet
@@ -119,16 +184,15 @@ zu Träne, Umhang und Auswahlbild stehen unten.
 - [ ] Wirkt der Raum wie eine gewollte Erinnerung an Welt 4 oder wie eine Wiederholung von
   Welt 4, Level 7, Raum 2?
 
-**Das Bild und das Ende** (wenn du Welt 5 durchgespielt hast)
+**Das Bild „Neuer Morgen“ und das Ende, neu**
 
-Das Bild zeigt nur Wege aus demselben Spielstand. Springst du im Testmodus gleich zu
-Level 12, fehlt der Rest. Spiel Welt 5 dafür am Stück.
+Jeder geschaffte Raum von Welt 5 malt ein Stück, egal wie du ihn gelöst hast.
 
-- [ ] Siehst du in der Levelauswahl, wie das Bild beim Spielen wächst? Erkennst du deine
-  eigenen Wege darin?
-- [ ] Willst du das fertige Bild anschauen, in der Levelauswahl und am Ende?
-- [ ] Ist das Tempo am Ende richtig (32 Sekunden Bild mit Abspann, dann das leere Blatt mit
-  dem ersten Strich)? Läuft die Musik ohne Bruch weiter?
+- [ ] Siehst du nach jedem Level, wie das neue Stück eingemalt wird? Ist das Tempo richtig?
+- [ ] Findest du die Level im Bild gut wieder? Siehst du die Lichter der eingesammelten
+  Tränen, oder sind sie zu schwach?
+- [ ] Erzählt dir das fertige Bild etwas? Ist das Tempo am Ende richtig (32 Sekunden Bild
+  mit Abspann, dann das leere Blatt mit dem ersten Strich)?
 
 ## Durchs ganze Spiel
 
@@ -139,14 +203,16 @@ Level 12, fehlt der Rest. Spiel Welt 5 dafür am Stück.
   Welt 1, nach dem Brand im letzten Raum von Welt 2, sobald in Welt 3 der Frosch weg ist,
   und vor dem ersten Strich im letzten Raum von Welt 5. Kommt sie an der richtigen Stelle
   wieder?
-- [ ] **Träne (Welt 4 und 5):** Sitzt sie unter dem Auge? Ist sie mit ihrem Lichthof zu
-  groß, deckt sie das Gesicht zu?
+- [ ] **Träne (Welt 4 und 5), neu gezeichnet:** Ist sie auf dem schwarzen Inky gut zu sehen,
+  und deckt sie das Gesicht nicht zu?
 - [ ] **Inkys Merkmale:** Erkennst du in Welt 2 den angesengten Saum und die Spritzer, in
   Welt 4 den nassen Umhang und die Tropfen? Lenken sie beim Rätseln ab?
 - [ ] **Tode:** Verblassen (Welt 1) und Zerknittern (Welt 3) dauern unter 0,4 Sekunden.
   Siehst du sie noch, oder sind sie zu schnell?
-- [ ] **Levelauswahl Welt 1, 2 und 4:** Siehst du, dass Heft, Rolle und Blatt sich mit jedem
-  geschafften Level verändern? Stört das Bild hinter den Knoten?
+- [ ] **Blässe:** Inky wird jetzt in allen Welten blasser, je weniger Tinte er hat. Hilft dir
+  das? Ist er nach dem letzten Wurf noch gut zu sehen?
+- [ ] **„Kein Zug mehr“:** Steckst du fest, kommt unten ein Hinweis auf den Neustart. Kommt er
+  zur richtigen Zeit, oder vermisst du ihn irgendwo?
 
 ## Das ist noch Platzhalter
 

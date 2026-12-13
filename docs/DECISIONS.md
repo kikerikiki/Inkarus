@@ -2611,8 +2611,8 @@ Auftrag: `build/r1/auftrag/Inkarus_Lauf_R1/AUFTRAG_LAUF_R1.md`, Punkte A9, A10, 
   w02_05_03, w02_08_03, w02_10_02, w02_12_02, w02_13_03, w04_12_04. Die übrigen 13 behalten
   ihre Lösung. Welt 1 und alle Räume mit Koi sind unverändert.
 - Geparkte Welt `wueste_t2`: vier Räume sind unlösbar (w02_12_01, w02_12_05, w02_13_01,
-  w02_13_02). Sie sind gemeldet, nicht geändert. In Lauf D bekam ein solcher Raum eine offene
-  Zelle bei gleicher Lösung; ob das hier lohnt, entscheidet die Regie.
+  w02_13_02). Sie wurden danach mit möglichst kleinen Änderungen wieder lösbar gemacht
+  (Vermerk `geaendert` im Bauplan und im Manifest).
 
 ## Lauf R1, Prüfungen und feste Bauregeln
 
@@ -2642,6 +2642,20 @@ Welten bei 19, 30, 35, 33 und 30 von 41. Es gilt:
   Zelle und an der, in der das alte Echo vor dem ersten Zug zur Ruhe kommt. Sonst Fehler in `check_rooms`.
 - `export_solutions.py` schreibt die geparkten Welten auch dann, wenn ein aktiver Raum
   unlösbar ist.
+
+### Räume (nach dem Bau)
+- **Offenes Blatt, „verschiedener Weg“ (B4):** eine kleinste Menge von Pinselpunkten, mit der
+  man hinauskommt; auf jedem dieser Striche steht oder klettert Inky wirklich; zwei Wege teilen
+  höchstens die Hälfte der Zellen, in denen Inky steht. Gerechnet von `tools/solver/free_ways.py`.
+- **Tintenfresser (B2):** steht in w01_11_02. `check_rooms` G2 lässt ihn mit Platte und Tür
+  zusammen einführen, denn allein kann er nur schaden. Todesart `eater` steht in `DEATH_OWN`,
+  weil Inky in Welt 1 bei jedem Tod verblasst.
+- **D1 prüfte nichts:** Der Filter warf mit den Kopfzeilen auch alle Rasterzeilen weg (beide
+  beginnen mit `#`). Behoben; kein aktiver Raum fällt durch.
+- **w02_12_02 hat genau so viel Tinte wie par.** Mit einem Echo mehr ginge der Umweg über einen
+  Turm auf der rechten Schale wieder auf.
+- **A1 in Welt 2 bleibt eine Warnung:** w02_12 wiegt 419. Mehr Zustände gäbe es nur über leere
+  Fläche bei gleicher Lösung, darum nicht gemacht.
 
 ## Lauf R1, Strang A (Darstellung)
 
