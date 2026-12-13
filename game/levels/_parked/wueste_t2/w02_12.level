@@ -2,9 +2,10 @@
 # type: boss
 w02_12_01 | Sturm über der Falltür: Leg dein Echo oben auf sie, und unten lässt die Platte es auf die ferne Schale fallen.
 # irrweg w02_12_01: Der Spieler springt gleich hinunter zu Platte und Waage. Von dort reicht kein Wurf über die Dornen auf die ferne Schale, und nach oben führt kein Weg zurück.
-# gedanke w02_12_01: Die Falltür hängt über der fernen Schale. Leg das Echo auf sie, solange du oben stehst. Unten öffnet die Platte sie: Das Echo fällt auf die Schale, und deine Schale hebt dich zur Tür. Dieselbe Platte hält auch die Tür auf und braucht das zweite Echo; ziele hinter sie, der Wind trägt es zurück.
+# gedanke w02_12_01: Die Falltür hängt über der fernen Schale, und der Brocken dort wiegt nur so viel wie du. Leg das Echo auf sie, solange du oben stehst. Unten öffnet die Platte sie: Das Echo fällt auf die Schale, und deine Schale hebt dich zur Tür. Dieselbe Platte hält auch die Tür auf und braucht das zweite Echo; ziele hinter sie, der Wind trägt es zurück.
 # strafe w02_12_01: Wer zuerst hinunterspringt, kommt nie mehr an die Falltür: Sackgasse. Ein Wurf über die Kante fällt in die Dornen und ist verloren; wer oben über die Kante tritt, stürzt hinein.
 # art w02_12_01: zeit
+# geaendert w02_12_01: Lauf R1 (Waage, Gleichstand): Brocken auf die ferne Schale (1,5). Sonst wie in T2, Zugfolge gleich.
 w02_12_02 | Zwei Brocken im Sturm: Der eine gehört hinter dich auf die Schale, der andere in den Sand, und sie dürfen sich nie berühren.
 # irrweg w02_12_02: Der Spieler stößt den ersten Brocken nach vorn, zum Ausgang hin. Er rollt bis an den zweiten und klemmt dort für immer: Keiner von beiden erreicht mehr die Schale oder den Sand.
 # gedanke w02_12_02: Der vordere Brocken ist das Gewicht für die Schale hinter dir: Sie sinkt, und die Schale unter dem Ausgang steigt. Der hintere ist nur im Weg und soll im offenen Sand versinken. Steig mit einer Stufe über den ersten, hol sie zurück und schieb beide von der Mitte aus auseinander. Dann erst füllt dein Echo den Sand.
@@ -22,6 +23,7 @@ w02_12_04 | Die eine Schale hängt tief im Brunnen unter dem Sand: Ziele durch i
 # art w02_12_04: umdeutung
 w02_12_05 | Sand, Brocken, Schale, Leiter: Der Wind trägt dein Echo über den Brocken in den Sand, und alles andere folgt.
 # irrweg w02_12_05: Der Spieler stößt den Brocken an, weil er das Gewicht für die hintere Schale ist. Er rollt auf den Sand und versinkt, und unter dem Sand warten die Dornen.
-# gedanke w02_12_05: Erst der Sand: Ziele auf das Feld über dem Brocken, der Wind trägt das Echo ein Feld weiter. Dann rollt der Brocken über den gefüllten Sand und beide Schalen bis an die Wand und bleibt als Gewicht liegen. Die vordere Schale hebt dich an die Leiter; das zweite Echo füllt oben die Pfütze.
-# strafe w02_12_05: Ohne Brocken bleibt die Schale unten, und zwei Echos reichen nicht für Sand, Gewicht und Pfütze: Sackgasse. Wer auf den offenen Sand tritt, fällt in die Dornen; oben tötet die offene Pfütze.
+# gedanke w02_12_05: Erst der Sand: Ziele auf das Feld über dem Brocken, der Wind trägt das Echo ein Feld weiter. Dann rollt der Brocken über den gefüllten Sand und beide Schalen bis an die Wand und bleibt als Gewicht liegen. Er wiegt so viel wie du: Erst das zweite Echo auf ihm hebt dich an die Leiter.
+# strafe w02_12_05: Ohne Brocken reichen zwei Echos nicht für den Sand und das Gewicht: Sackgasse. Wer auf den offenen Sand tritt, fällt in die Dornen.
 # art w02_12_05: reihenfolge
+# geaendert w02_12_05: Lauf R1 (Waage, Gleichstand): Pfütze oben (7,3) ist jetzt Wand. Ihr Echo liegt nun als zweites Gewicht auf dem Brocken.
