@@ -158,20 +158,22 @@
 #SO.....##
 ##########
 == w02_05 | Waage | normal
--- Ein Echo auf der einen Schale hebt die andere, und dich mit ihr.
-! irrweg: Der Spieler stellt sich auf die Schale vor der Mauer und will von dort hinauf: Sie sinkt unter ihm.
-! gedanke: Die schwerere Schale sinkt, die leichtere steigt. Das Echo gehört auf die andere Schale, dann ist deine die Stufe.
-! strafe: Keine Gefahr: Aus der gesenkten Schale steigt Inky wieder heraus.
+-- Die schwerere Schale sinkt, gleich schwer ruhen beide: Erst zwei Echos gegenüber heben dich.
+! irrweg: Der Spieler wirft sein Echo gleich auf die andere Schale. Die eigene steigt leer und versperrt den niedrigen Gang.
+! gedanke: Steig zuerst auf deine Schale: Sie sinkt. Ein Echo gegenüber wiegt so viel wie du, beide Schalen ruhen. Das zweite macht die andere Seite schwerer und hebt dich an die Kante.
+! strafe: Keine Gefahr: Hol das Echo zurück, und der Gang ist wieder frei.
 ! art: stuetze
-@ par 1 ink 1 note waage trap 4,3
+@ par 2 ink 2 note waage trap 4,4
 ##########
-#........#
-#....##..#
-#..S.##.E#
-##<#>#####
+##########
+######..E#
+######.###
+###..S.###
+###..#>###
+####<#####
 ##########
 -- Du bist das Gewicht: Deine Schale sinkt und öffnet den Stollen. Der Brocken ist ein Köder.
-! irrweg: Der Spieler stößt den Brocken auf die linke Schale, weil eine Schale ein Gewicht verlangt. Er bleibt dort für immer liegen, und die rechte Schale hängt für immer oben.
+! irrweg: Der Spieler stößt den Brocken auf die linke Schale, weil eine Schale ein Gewicht verlangt. Er bleibt dort für immer liegen, und die rechte Schale sinkt unter Inky nur noch bis in die Ruhelage, nie bis zum Stollen.
 ! gedanke: Nach unten kommst du nur, wenn die rechte Schale unter dir sinkt: Hinter ihr liegt der Stollen. Ein Gewicht, das du nicht zurückholen kannst, sperrt ihn zu. Die Echos brauchst du erst unten, für Pfütze und Stufe.
 ! strafe: Der Stollen bleibt verschlossen: Sackgasse. Wer unten in die offene Pfütze tritt, stirbt.
 ! art: nicht_zurueckholen
@@ -184,18 +186,17 @@
 ###.....##
 ###.....##
 #####~####
--- Die gehobene Schale bringt dich in Wurfweite: Von ihr aus triffst du die Platte über den Dornen.
-! irrweg: Der Spieler wirft vom Boden aus nach der Platte. Sie liegt zu hoch und zu weit, und was davor herunterfällt, landet in den Dornen.
-! gedanke: Ein Echo auf der linken Schale hebt die rechte. Von dort oben reicht der Wurf bis über die Platte. Danach ist das Gewicht frei: Hol es zurück, es füllt die Pfütze hinter der Tür.
-! strafe: Ein Echo in den Dornen ist verloren, und für Platte und Pfütze reicht eines nicht: Sackgasse. Wer von der gehobenen Schale nach rechts tritt oder in die offene Pfütze läuft, stirbt.
+-- Der Brocken wiegt so viel wie du: Erst mit einem Echo auf ihm trägt dich die gehobene Schale in Wurfweite der Platte.
+! irrweg: Der Spieler wirft vom Boden aus nach der Platte. So weit reicht kein Wurf, und was davor herunterfällt, landet in den Dornen.
+! gedanke: Die gehobene Schale sinkt unter dir bis in die Ruhelage, und von dort kommt kein Wurf über die Platte. Leg ein Echo auf den Brocken: Zwei wiegen mehr als du, und du bleibst oben. Danach ist das Echo frei: Hol es zurück, es füllt die Pfütze hinter der Tür.
+! strafe: Ein Echo in den Dornen ist verloren, und für Platte und Pfütze reicht eines nicht: Sackgasse. Wer von der Schale nach rechts tritt oder in die offene Pfütze läuft, stirbt.
 ! art: umdeutung
-@ par 2 ink 2 trap 6,3
+@ par 2 ink 2 trap 7,2
 ##########
-#........#
+#######..#
 ###.....P#
-E.DS....##
-#~##<#>.##
-#######^##
+E.D.OS..##
+#~##<#>^##
 ##########
 == w02_06 | Glut | normal
 -- Die Glut frisst den Boden auf dich zu, eine Zelle alle zwei Züge. Steh auf dem Sims, bevor sie unter deiner Stufe ankommt.
