@@ -18,8 +18,14 @@ uniform vec3 eye = vec3(44.5, 38.0, 3.2);
 uniform vec4 marke_pos = vec4(45.7, 47.5, 0.0, 1.0);
 
 const float SCHRIFT_TILE = 84.0;
-const float MARKE_SCALE = 0.22;           // Pixel des 96er-Bilds je Pixel der Marken-Grafik
-const vec2 MARKE_PIVOT = vec2(70.0, 45.0); // Punkt der Grafik auf dem Anker: zwischen Briefmarke (oben rechts) und Siegel (unten links)
+// Briefmarke (brief_marke, 140 x 150): Teil A = Marke mit Stempelkreis und Wellen (Mitte der
+// Marke bei 83/36), Teil B = Siegel (Mitte 29,5/119,5). Maße und Lage nach der Vorschau:
+// Marke ein Fünftel der Figurbreite (12 px), Siegel 9 px groß, 16,7 px links und 15,5 px unter der Marke.
+const float MARKE_SCALE = 0.236;           // Pixel des 96er-Bilds je Pixel der Grafik (Marke)
+const float SIEGEL_SCALE = 0.29;           // dasselbe fürs Siegel
+const vec2 MARKE_PIVOT = vec2(83.0, 36.0);
+const vec2 SIEGEL_PIVOT = vec2(29.5, 119.5);
+const vec2 SIEGEL_OFFSET = vec2(-16.7, 15.5);   // Siegel relativ zur Marke, im Körper des Stands
 const vec2 MARKE_SIZE = vec2(140.0, 150.0);
 
 void vertex() {
@@ -34,8 +40,14 @@ void fragment() {
 	float korn = texture(papier_korn, c.fp / 64.0).r;
 	paper *= 0.95 + 0.08 * korn;
 	// Schrift über dem Körper.
-	vec4 s = texture(brief_schrift, c.fp / SCHRIFT_TILE);
-	vec3 body = mix(paper, s.rgb, s.a * 0.9);
+	// Bei kleiner Figur (viele Texturpixel je Bildschirmpixel) geht die Schrift in ihren Mittelwert
+	// über: kein Moiré beim Laufen. fw = Figurpixel je Bildschirmpixel.
+	vec2 suv = c.fp / SCHRIFT_TILE;
+	float fw = max(length(dFdx(c.fp)), length(dFdy(c.fp)));
+	float detail = 1.0 - smoothstep(0.55, 1.1, fw);
+	vec4 s = mix(textureLod(brief_schrift, suv, 8.0), texture(brief_schrift, suv), detail);
+	vec3 ink = mix(s.rgb, vec3(0.38, 0.42, 0.58), 0.5);
+	vec3 body = mix(paper, ink, s.a * 0.62);
 	// Lichter (Braue, Schulterglanz) und Glanz: Schatten des Papiers.
 	vec3 shade = vec3(0.431, 0.361, 0.290);
 	vec3 rgb = sk_tones(c, body, mix(body, shade, 0.10), mix(body, shade, 0.55));
@@ -43,16 +55,20 @@ void fragment() {
 	float de = length(c.px - eye.xy);
 	float is_eye = c.w.z * (1.0 - smoothstep(eye.z + 0.7, eye.z + 1.5, de));
 	rgb = mix(rgb, vec3(0.102, 0.094, 0.157), is_eye);
-	// Briefmarke: Punkt im Körper -> Punkt der Grafik (gedreht um den Anker).
+	// Briefmarke und Siegel: Punkt im Körper -> Punkt der Grafik (gedreht um den Anker der Marke).
 	vec2 d = c.px - marke_pos.xy;
 	float cs = cos(marke_pos.z);
 	float sn = sin(marke_pos.z);
-	vec2 q = vec2(cs * d.x + sn * d.y, -sn * d.x + cs * d.y) / MARKE_SCALE + MARKE_PIVOT;
-	vec2 muv = q / MARKE_SIZE;
-	vec4 m = texture(brief_marke, muv);
-	float inside = step(0.0, muv.x) * step(muv.x, 1.0) * step(0.0, muv.y) * step(muv.y, 1.0);
-	float ma = m.a * inside * marke_pos.w * (1.0 - is_eye);
-	rgb = mix(rgb, m.rgb, ma);
+	vec2 dA = vec2(cs * d.x + sn * d.y, -sn * d.x + cs * d.y);
+	vec2 qA = dA / MARKE_SCALE + MARKE_PIVOT;
+	vec2 qB = (dA - SIEGEL_OFFSET) / SIEGEL_SCALE + SIEGEL_PIVOT;
+	vec4 mA = texture(brief_marke, qA / MARKE_SIZE);
+	vec4 mB = texture(brief_marke, qB / MARKE_SIZE);
+	float inA = step(36.0, qA.x) * step(qA.x, 140.0) * step(0.0, qA.y) * step(qA.y, 80.0);
+	float inB = step(10.0, qB.x) * step(qB.x, 50.0) * step(100.0, qB.y) * step(qB.y, 140.0);
+	float ow = marke_pos.w * (1.0 - is_eye);
+	rgb = mix(rgb, mA.rgb, mA.a * inA * ow);
+	rgb = mix(rgb, mB.rgb, mB.a * inB * ow);
 	float line = sk_outline(TEXTURE, c, 1.0, vec2(0.0));
 	COLOR = sk_out(TEXTURE, c, rgb, c.a, vec3(0.361, 0.282, 0.204), line, 1.0);
 }

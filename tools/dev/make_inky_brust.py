@@ -4,8 +4,8 @@ Ergebnis: game/data/inky_brust.json  {anim: [[x, y, drehung] | null, ...]}
 in Bildpixeln des 96er-Bilds, Blick nach rechts, Index = Bild im Quellstreifen.
 Messung je Bild: Auge (data/inky_eye.json) und Schwerpunkt des Körpers (nur der
 Teil der Figur im Umkreis von 40 px ums Auge, damit das Geschoss in throw/suck nicht
-zählt). Körperachse u = Auge - Schwerpunkt. Brust = Schwerpunkt - 0,2 * u, ein Stück
-vorwärts (zur Blickseite, senkrecht zur Achse). Drehung = Winkel der Achse gegen die
+zählt). Körperachse u = Auge - Schwerpunkt. Die Marke sitzt im Stand (STAMP, aus der Vorschau) fest im Körper:
+ihre Lage in Achse und rechts davon (Brust, unter dem Hals) wird je Bild vom Schwerpunkt aus übernommen. Drehung = Winkel der Achse gegen die
 Achse des Stands (idle, Bild 0), im Bogenmaß, positiv = im Uhrzeigersinn (y nach unten).
 null = kein Auge gemessen (leeres oder beschädigtes Bild).
 Aufruf aus dem Repo-Wurzelordner: python tools/dev/make_inky_brust.py
@@ -20,8 +20,9 @@ ROOT = "game/textures/player/anim/"
 meta = json.load(open(ROOT + "meta.json"))
 eye = json.load(open("game/data/inky_eye.json"))
 FW = meta["frame_w"]
-FORWARD = 3.0   # Pixel zur Blickseite
-UP = -0.2       # Anteil der Strecke Schwerpunkt -> Auge (negativ: unter dem Schwerpunkt)
+# Mitte der Briefmarke im Stand (idle, Bild 0, 96er-Bild), aus der Vorschau der Regie (brief.jpg):
+# 51 px unter der Kapuzenspitze und 20 px rechts davon, Maßstab 3,3 (Figur 81 px = 267 px).
+STAMP = (52.5, 66.9)
 
 
 def axis(an, i):
@@ -47,8 +48,17 @@ def axis(an, i):
     return com, u
 
 
+def basis(u):
+    n = u / max(np.linalg.norm(u), 1e-6)
+    return n, np.array([-n[1], n[0]])       # Achse (zum Kopf), rechts davon (y nach unten)
+
+
 com0, u0 = axis("idle", 0)
 a0 = math.atan2(u0[0], -u0[1])
+n0, r0 = basis(u0)
+# Lage der Marke im Körper des Stands, in Achse und rechts: sie wandert mit Schwerpunkt und Achse.
+D_UP = float(np.dot(np.array(STAMP) - com0, n0))
+D_RIGHT = float(np.dot(np.array(STAMP) - com0, r0))
 out = {}
 for an, info in meta["anims"].items():
     frames = []
@@ -62,10 +72,15 @@ for an, info in meta["anims"].items():
             prev = next((x for x in reversed(frames) if x is not None), None)
             frames.append([round(float(com[0]), 1), round(float(com[1]), 1), prev[2] if prev else 0.0])
             continue
-        n = u / max(np.linalg.norm(u), 1e-6)
-        right = np.array([-n[1], n[0]]) * -1.0   # rechts der Achse (y nach unten)
-        right = np.array([-n[1], n[0]])
-        p = com + u * UP + right * FORWARD
+        n, right = basis(u)
+        p = com + n * D_UP + right * D_RIGHT
+        # Liegt die Mitte nicht im Körper (Tod, flach am Boden), rückt sie zum Schwerpunkt, nie zum Kopf.
+        body = np.array(Image.open(ROOT + an + ".png").convert("RGBA"))[:, i * FW:(i + 1) * FW, 3] > 128
+        for t in np.linspace(0.0, 1.0, 11):
+            q = p + (com - p) * t
+            if 0 <= int(round(q[1])) < 96 and 0 <= int(round(q[0])) < 96 and body[int(round(q[1])), int(round(q[0]))]:
+                p = q
+                break
         rot = math.atan2(u[0], -u[1]) - a0
         frames.append([round(float(p[0]), 1), round(float(p[1]), 1), round(rot, 3)])
     out[an] = frames

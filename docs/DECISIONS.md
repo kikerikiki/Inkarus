@@ -2911,3 +2911,17 @@ läuft 6 px vor der Bildgrenze auf 0 aus, schneidet also nirgends hart ab; unter
 ### Keine Zeit im Shader
 Die vier Shader benutzen kein `TIME`: Muster liegen in Figurkoordinaten (`c.fp`), nichts bewegt sich außer mit Inky. „Bewegung
 reduzieren“ muss deshalb nichts abschalten; `reduced` wird trotzdem ins eigene Material weitergereicht (Test).
+
+### Nachbesserung Strang 3
+- **Brief, Lage:** Marke und Siegel stehen jetzt nach der Vorschau: Marke (12 px breit, ein Fünftel der Figur) rechts auf der Brust bei
+  rund 55 bis 70 % der Figurhöhe, Siegel (9 px) links darunter bei rund 82 %. Zwei Teile der Grafik mit eigenem Maßstab (0,236 / 0,29).
+  Die Lage im Stand steht in `make_inky_brust.py` (`STAMP`), je Bild wandert sie mit Schwerpunkt und Körperachse (Achse zum Kopf
+  nur als Richtung; der Anker selbst liegt unter dem Hals, nicht am Auge). Liegt sie im Tod nicht im Körper, rückt sie zum Schwerpunkt,
+  nie zum Kopf (`brief_alle_bilder.png`, unterste Reihe).
+- **Brief, Schrift:** blaugrau (#61 6b 94 gemischt), Deckkraft 0,62; bei kleiner Figur (Ableitung `dFdx(c.fp)` > 0,55 Figurpixel je
+  Bildschirmpixel) blendet sie in den Mittelwert (`textureLod` 8) über: kein Moiré beim Laufen.
+- **Morgenlicht, Umriss bei Blässe:** Die Aussage stimmt (`keep = 1`); das Bild `welten/morgenlicht_welten.png` war vor der Änderung
+  entstanden und ist neu. Umriss bleibt bei 0,4 voll.
+- **Tusche:** Spritzer als feste Liste aus der Vorschau (links Gruppe größerer Kleckse, rechts einzelne), Bahnen breiter und heller
+  (#545260 auf Schwarz), mit Rauschen unterbrochen.
+- **Schein:** 16 statt 64 Lesezugriffe je freiem Pixel (zwei Ringe zu je acht bei 3 und 7,5 px); Körperpixel werden nicht abgetastet.
