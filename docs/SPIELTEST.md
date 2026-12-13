@@ -1,6 +1,6 @@
 # Spieltest
 
-Alle offenen Fragen aus den Läufen T4, T5, T6 und R1, sortiert nach Welt und Level.
+Alle offenen Fragen aus den Läufen T4, T5, T6, R1 und S1, sortiert nach Welt und Level.
 Mit **neu** markierte Räume sind in Lauf R1 neu gebaut oder geändert.
 In Klammern steht die Raum-ID. Dieselbe ID schreibt der Knopf „Notiz“ in die Datei.
 
@@ -213,6 +213,18 @@ Jeder geschaffte Raum von Welt 5 malt ein Stück, egal wie du ihn gelöst hast.
   das? Ist er nach dem letzten Wurf noch gut zu sehen?
 - [ ] **„Kein Zug mehr“:** Steckst du fest, kommt unten ein Hinweis auf den Neustart. Kommt er
   zur richtigen Zeit, oder vermisst du ihn irgendwo?
+
+## Skins, neu in Lauf S1
+
+- [ ] **Wiedererkennen:** Erkennst du jeden Skin in Spielgröße, auch Bleistift und Radiert in
+  Welt 4?
+- [ ] **Effekte:** Stören Rauch (Asche) oder Wolke (Regen) beim Rätseln, etwa in engen Räumen?
+- [ ] **Echos:** Weißt du bei Morgenlicht und Brief sofort, welches Echo zu dir gehört? Die Echos
+  sind dort dunkler als Inky.
+- [ ] **Frosch:** Passt der Kopf beim Springen, Fallen und Sterben? Fehlt er dir an den Echos?
+- [ ] **Wechsel:** Sind 3 Sekunden zu lang, wenn du mehrere Skins ausprobierst?
+- [ ] **Nach einem Sieg:** Siehst du, dass du den neuen Skin noch anziehen musst?
+- [ ] **Auf dem Handy:** Ruckelt die Skin-Auswahl beim Scrollen?
 
 ## Das ist noch Platzhalter
 
