@@ -51,16 +51,38 @@ static func counter_frame(count: int, total: int) -> int:
 		return 3 - count
 	return -1
 
+## Größe des Schildchens (ohne Zeiger) für `count` von `total` Tropfen.
+static func counter_size(count: int, total: int) -> Vector2:
+	if counter_frame(count, total) >= 0:
+		return Vector2(60.0, 23.0)
+	var slots := clampi(total, 1, MAX_SLOTS)
+	var number := total > MAX_SLOTS
+	if number:
+		slots = 1
+	return Vector2(13.0 + 13.5 * float(slots) + (16.0 if number else 0.0), 23.0)
+
 ## Der Zähler als Schildchen, die Spitze auf `tip`: `count` volle von `total`
 ## Tropfen. Für rain 3 aus dem Streifen; für andere Werte im selben Stil
 ## gezeichnet (so viele Tropfen wie `total`, ab sechs ein Tropfen mit Zahl).
+## `shift` (Lauf S2, B3): rückt das Schildchen gegen die Standardlage über der
+## Spitze (MarkPlace); der Zeiger folgt und zeigt weiter auf `tip`. Die Tropfen
+## bleiben aufrecht.
 static func draw_counter(ci: CanvasItem, tip: Vector2, count: int, total: int,
-		alpha: float = 1.0) -> void:
+		alpha: float = 1.0, shift: Vector2 = Vector2.ZERO) -> void:
 	var f := counter_frame(count, total)
+	var moved := shift.length() >= 0.05
 	if f >= 0:
+		if not moved:
+			ObjectArt.draw(ci, "regen_anzeige", f,
+				Rect2(tip.x - CS * 0.5, tip.y - MARK_TIP * CS / 144.0, CS, CS),
+				ObjectArt.FULL, Color(1, 1, 1, alpha))
+			return
+		var cut := 47.0 / 144.0   # ohne den Zeiger des Bildes (ab Zeile 47)
 		ObjectArt.draw(ci, "regen_anzeige", f,
-			Rect2(tip.x - CS * 0.5, tip.y - MARK_TIP * CS / 144.0, CS, CS),
-			ObjectArt.FULL, Color(1, 1, 1, alpha))
+			Rect2(tip.x - CS * 0.5 + shift.x, tip.y - MARK_TIP * CS / 144.0 + shift.y, CS, CS * cut),
+			Rect2(0, 0, 1, cut), Color(1, 1, 1, alpha))
+		var bs := counter_size(count, total)
+		MarkPlace.draw_tail(ci, tip, Rect2(tip + MarkPlace.BODY_C + shift - bs * 0.5, bs), alpha)
 		return
 	var slots := clampi(total, 1, MAX_SLOTS)
 	var number := total > MAX_SLOTS
@@ -68,7 +90,7 @@ static func draw_counter(ci: CanvasItem, tip: Vector2, count: int, total: int,
 		slots = 1
 	var w := 13.0 + 13.5 * float(slots) + (16.0 if number else 0.0)
 	var h := 23.0
-	var box := Rect2(tip.x - w * 0.5, tip.y - 6.0 - h, w, h)
+	var box := Rect2(tip.x - w * 0.5 + shift.x, tip.y - 6.0 - h + shift.y, w, h)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(PAPER, alpha)
 	sb.border_color = Color(INK, alpha)
@@ -76,11 +98,14 @@ static func draw_counter(ci: CanvasItem, tip: Vector2, count: int, total: int,
 	sb.set_corner_radius_all(5)
 	sb.anti_aliasing = true
 	ci.draw_style_box(sb, box)
-	var tail := PackedVector2Array([Vector2(tip.x - 5.0, box.end.y - 2.0),
-		Vector2(tip.x + 5.0, box.end.y - 2.0), tip])
-	ci.draw_colored_polygon(tail, Color(PAPER, alpha))
-	ci.draw_polyline(PackedVector2Array([tail[0] + Vector2(0, 1.5), tip, tail[1] + Vector2(0, 1.5)]),
-		Color(INK, alpha), 2.0, true)
+	if moved:
+		MarkPlace.draw_tail(ci, tip, box, alpha)
+	else:
+		var tail := PackedVector2Array([Vector2(tip.x - 5.0, box.end.y - 2.0),
+			Vector2(tip.x + 5.0, box.end.y - 2.0), tip])
+		ci.draw_colored_polygon(tail, Color(PAPER, alpha))
+		ci.draw_polyline(PackedVector2Array([tail[0] + Vector2(0, 1.5), tip, tail[1] + Vector2(0, 1.5)]),
+			Color(INK, alpha), 2.0, true)
 	var x0 := box.position.x + 6.5 + 6.75
 	for i in slots:
 		var full := count > 0 if number else i < count
