@@ -10,7 +10,7 @@ extends SceneTree
 const SAVE := "res://../build/s1/view_test.save"
 const NEW := ["bleistift", "radiert", "asche", "origami", "brief", "regen", "frosch", "tusche", "morgenlicht", "erste_skizze"]
 const OLD := ["nachtblau", "rot", "gruen", "violett", "petrol", "kuli", "aquarell", "pixel", "tippex", "stempel", "leuchtstift"]
-const WITH_FX := ["radiert", "asche", "brief", "regen", "frosch"]
+const WITH_FX := ["bleistift", "erste_skizze", "radiert", "asche", "brief", "regen", "frosch"]
 ## Dateien der Regie (nach Skin geordnet) mit ihren Maßen.
 const FILES := {
 	"bleistift/schraffur_eng": [256, 256], "bleistift/schraffur_kreuz": [256, 256],
@@ -470,7 +470,7 @@ func _select() -> void:
 	for c: Node in cards:
 		if fx_cls.of(c.inky) != null:
 			fx_cards += 1
-	check(fx_cards == 5, "Effekte laufen auf den Karten (fünf Skins mit Effekt)")
+	check(fx_cards == 7, "Effekte laufen auf den Karten (sieben Skins mit Effekt)")
 	sel._on_chosen("tusche")
 	check(sel.info.text.contains("Noch 15 Sterne bis Tusche"), "gesperrt: nennt die Sterne (%s)" % sel.info.text)
 	sel._on_chosen("frosch")
