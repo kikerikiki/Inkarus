@@ -156,12 +156,12 @@ func _run() -> void:
 	# ---- Wurf 15 % langsamer
 	check(absf(PA.THROW_PACE - 1.0 / 1.15) < 0.001, "Wurf: 15 % langsamer")
 
-	# ---- Bild im Spielstand (Lauf T6: Weg, Echos, Striche; Tests dazu in picture_view_test)
+	# ---- Bild im Spielstand (Lauf R1: feste Stücke; Tests dazu in picture_view_test)
 	print("== Bild im Spielstand ==")
 	gs.wipe()
-	check(gs.picture_rooms().is_empty(), "neuer Stand: leeres Bild")
-	check(gs.picture_of("w05_09_09").is_empty(), "Raum ohne Eintrag: leer")
-	gs.save_picture("w05_03_01", {"weg": [[1, 1]], "echos": [], "striche": [{"punkt": [2, 5], "zellen": [[3, 5]], "bleibt": true}], "tropfen": null})
+	check(gs.piece_ids().is_empty(), "neuer Stand: leeres Bild")
+	check(not gs.has_piece("w05_09_09"), "Raum ohne Eintrag: kein Stück")
+	check(gs.mark_piece("w05_03_01") and not gs.mark_piece("w05_03_01"), "Stück kommt einmal")
 	var gs2 := load("res://scripts/universally/game_state.gd")
 	var migrated: Dictionary = gs2.migrate_v4({"version": 4, "levels": {"w01_01": {"stars": 1}}})
 	check(int(migrated["version"]) == 5 and (migrated["picture"] as Dictionary).is_empty(), "Version 4 -> 5: leeres Bild")
@@ -170,27 +170,15 @@ func _run() -> void:
 
 	# ---- Bild und Knotenplätze
 	print("== Bild ==")
-	var layout: Dictionary = PS.layout()
-	check(layout.size() == 41, "Lage: %d Räume (41)" % layout.size())
+	check(PS.piece_order().size() == 41, "Stücke: %d (41)" % PS.piece_order().size())
 	var sheet = PS.new()
 	sheet.setup(430.0)
-	check(absf(sheet.height() - 7098.0 * 430.0 / 1290.0) < 0.5, "Blatt 1290 x 7098, maßstäblich")
-	var rr: Rect2 = PS.room_rect("w05_01_01")
-	check(rr.size.x > 0.0 and rr.size.y > 0.0, "Raumrechteck vorhanden")
-	var rd = load("res://scripts/puzzle/puzzle_level_data.gd").load_from_file("res://levels/rooms/w05_01_01.txt")
-	check(absf(rr.size.x / rr.size.y - float(rd.cols) / float(rd.rows)) < 0.05, "Raum-Seitenverhältnis bleibt")
+	check(absf(sheet.height() - 4400.0 * 430.0 / 1290.0) < 0.5, "Blatt 1290 x 4400, maßstäblich")
+	var rr: Rect2 = PS.piece_rect("w05_01_01")
+	check(rr.size.x > 0.0 and rr.size.y > 0.0, "Stückrechteck vorhanden")
 	var ids: PackedStringArray = (load("res://scripts/puzzle/level_catalog.gd") as GDScript).ids_for_world(5)
-	var half := {}
-	for id in ids:
-		half[id] = 30.0
-	var pts: Dictionary = PS.node_points(ids, 1.0, half, {}, {})
+	var pts: Dictionary = PS.node_points()
 	check(pts.size() == ids.size(), "jedes Level hat einen Knotenplatz (%d)" % pts.size())
-	var same := true
-	var pts2: Dictionary = PS.node_points(ids, 1.0, half, {}, {})
-	for id in ids:
-		if pts.get(id) != pts2.get(id):
-			same = false
-	check(same, "Knotenplätze sind stabil")
 	sheet.free()
 
 	# ---- Karte von Welt 5 öffnet mit Blatt
@@ -249,7 +237,7 @@ func _run() -> void:
 	holder2.queue_free()
 	ES.speed = 1.0
 	gs.settings["reduce_motion"] = false
-	check(gs.picture_of("w05_03_01").has("striche"), "Das Bild bleibt nach dem Ende im Spielstand")
+	check(gs.has_piece("w05_03_01"), "Das Bild bleibt nach dem Ende im Spielstand")
 
 	# ---- Ton-Slots und Geschichte
 	print("== Slots, Geschichte ==")

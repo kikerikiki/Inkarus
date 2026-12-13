@@ -97,8 +97,6 @@ var _undo: Array[PuzzleState] = []
 ## mit (Meta "mv"); Undo stellt sie zurück, Neustart und Tod leeren sie, und ein
 ## Undo danach bringt sie wieder.
 var _moves: Array = []
-## Lauf T6, C1: Weg, Echos und Striche dieses Raums für das Bild von Welt 5.
-var trace := PictureTrace.new()
 var _stars_before: Array = [false, false, false]
 
 var _announced_rules: PackedStringArray = PackedStringArray()
@@ -506,7 +504,6 @@ func _enter_room(index: int) -> void:
 	_undo.clear()
 	_moves = []
 	state = PuzzleRules.initial_state(data)
-	trace.begin(state)
 	_initial_key = state.key()
 	room.clear_objects()
 	_show_backdrop()
@@ -687,7 +684,6 @@ func _reset_room() -> void:
 	current_room().clear_objects()
 	state = PuzzleRules.initial_state(data)
 	_moves = []
-	trace.reset(state)
 	_facing = 1
 	Ink.set_budget(data.ink)
 	_place_player()
@@ -777,7 +773,6 @@ func undo() -> void:
 	_busy = false
 	state = _undo.pop_back()
 	_moves = (state.get_meta("mv", []) as Array).duplicate()
-	trace.truncate(int(state.get_meta("tr", -1)))
 	SoundBank.play("undo")
 	current_room().sync_objects(state, false)
 	Ink.budget = PuzzleRules.budget_of(data, state)
@@ -896,7 +891,6 @@ func _walk_async(moves: Array, slip_dir: int = 0) -> void:
 			break
 		acted = true
 		_moves.append(action.duplicate())
-		trace.record(before, ev, state)
 		_tip_events(ev)
 		var w: Dictionary = await anim.play(ev)
 		if my_run != anim.run_id:
@@ -934,7 +928,6 @@ func _run_events(snapshot: PuzzleState, events: Array, move: Array = []) -> void
 	_push_undo(snapshot)
 	if not move.is_empty():
 		_moves.append(move)
-	trace.record(snapshot, events, state)
 	_busy = true
 	_tip_events(events)
 	_run_events_async(events)
@@ -998,20 +991,18 @@ func _room_won(event: Dictionary) -> void:
 	anim.relax()
 	input.on_idle()
 
-## Legt einen Undo-Schritt an und merkt die Länge des Bild-Protokolls dazu
-## (Undo schneidet es wieder darauf zurück).
+## Legt einen Undo-Schritt an und merkt die Zugfolge dazu (Notiz-Knopf).
 func _push_undo(snapshot: PuzzleState) -> void:
-	snapshot.set_meta("tr", trace.size())
 	snapshot.set_meta("mv", _moves.duplicate())
 	_undo.append(snapshot)
 
-## Lauf T6, C1: Beim Sieg in Welt 5 (Räume `w05_LL_RR`) kommen Weg, Echos und
-## Striche dieses Raums ins Bild; sie ersetzen, was der Raum vorher im Spielstand
-## hatte. Der Tropfen: einmal eingesammelt, bleibt er im Bild.
+## Lauf R1, Teil C: Beim ersten Sieg in einem Raum von Welt 5 (`w05_LL_RR`)
+## kommt sein festes Stück ins Bild (die Levelauswahl malt es beim Zurückkehren
+## ein). Nochmal spielen ändert nichts.
 func _save_picture() -> void:
 	if data == null or not data.id.begins_with("w%02d_" % PictureSheet.WORLD):
 		return
-	GameState.save_picture(data.id, trace.result(data, state))
+	GameState.mark_piece(data.id)
 
 func _finish_level() -> void:
 	level_done = true

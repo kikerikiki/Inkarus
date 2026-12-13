@@ -69,7 +69,7 @@ func _run() -> void:
 	var skins: GDScript = load("res://scripts/universally/skins.gd")
 
 	print("== Version 3 -> 4: reine Umstellung (migrate_v3) ==")
-	check(gs.SAVE_VERSION == 6, "Spielstand-Version ist 6 (Bild aus Weg, Echos und Strichen, Lauf T6)")
+	check(gs.SAVE_VERSION == 7, "Spielstand-Version ist 7 (festes Bild aus Stücken, Lauf R1)")
 	var v3 := old_save()
 	var copy := v3.duplicate(true)
 	var v4: Dictionary = cls.migrate_v3(v3)
@@ -184,9 +184,9 @@ func _run() -> void:
 		"Stempel und Leuchtstift waren nicht frei und sind es nicht")
 	check(skins.select("tippex") and gs.setting("skin") == "tippex", "Ein mitgebrachter Skin lässt sich wählen")
 	var disk := on_disk()
-	check(int(disk.get("version", 0)) == 6 and (disk["levels"] as Dictionary).has("w05_12")
+	check(int(disk.get("version", 0)) == 7 and (disk["levels"] as Dictionary).has("w05_12")
 		and not (disk["levels"] as Dictionary).has("w04_12") and (disk["owned_skins"] as Dictionary).has("tippex"),
-		"Die Datei ist als Version 6 gespeichert (w05, mitgebrachte Skins)")
+		"Die Datei ist als Version 7 gespeichert (w05, mitgebrachte Skins)")
 
 	print("== Zweites Laden: nichts wandert noch einmal ==")
 	var before := {"p": gs.progress.duplicate(true), "s": gs.secrets.duplicate(), "m": gs.map_pos.duplicate(),
@@ -218,9 +218,10 @@ func _run() -> void:
 		"Version 4: mitgebrachte Skins werden gelesen, andere folgen den neuen Schwellen")
 	var after: Dictionary = on_disk()
 	var orig := JSON.parse_string(raw) as Dictionary
-	check(int(after["version"]) == 6 and after["picture"] == {} and after["levels"] == orig["levels"]
+	check(int(after["version"]) == 7 and not after.has("picture")
+		and after["pieces"] == {"w05_01_01": true, "w05_01_02": true, "w05_01_03": true} and after["levels"] == orig["levels"]
 		and after["secrets"] == orig["secrets"] and after["map"] == orig["map"] and after["owned_skins"] == orig["owned_skins"],
-		"Version 4 wird beim Laden auf Version 6 gehoben (leeres Bild), Fortschritt, Fund, Karte und Skins bleiben")
+		"Version 4 wird beim Laden auf Version 7 gehoben (Stücke aus dem geschafften Level), Fortschritt, Fund, Karte und Skins bleiben")
 	gs._load()
 	check(gs.has_secret(4) and gs.get_stars("w04_01") == 3, "Version 4: auch beim zweiten Laden unverändert")
 
@@ -230,8 +231,8 @@ func _run() -> void:
 	write(v2)
 	gs._load()
 	check(gs.total_stars() == 6 and not gs.progress.has("w03_01") and gs.has_secret(1) and not gs.has_secret(3)
-		and gs.map_pos.is_empty() and int(on_disk()["version"]) == 6,
-		"Version 2: die alte Welt 3 verfällt wie bisher, gespeichert wird Version 6")
+		and gs.map_pos.is_empty() and int(on_disk()["version"]) == 7,
+		"Version 2: die alte Welt 3 verfällt wie bisher, gespeichert wird Version 7")
 	var none5 := true
 	for key: String in gs.progress:
 		none5 = none5 and not key.begins_with("w05_") and not key.begins_with("w04_")
@@ -249,23 +250,9 @@ func _run() -> void:
 	check(cls.migrate_v4(v5) == v5, "Zweimal umstellen ändert nichts")
 	write(v4save)
 	gs._load()
-	check(gs.picture.is_empty() and gs.picture_rooms().is_empty() and gs.picture_of("w05_01").is_empty(),
-		"Version 4 laden: leeres Bild, kein Absturz")
-	check(gs.progress.has("w05_01") and int(on_disk()["version"]) == 6, "Version 4 laden: Fortschritt bleibt, Datei wird Version 6")
-	gs.save_picture("w05_01_01", {"weg": [[1, 1], [2, 1]], "echos": [{"zelle": [3, 2], "bleibt": true}],
-		"striche": [{"punkt": [3, 2], "zellen": [[4, 2], [5, 2]], "bleibt": true}], "tropfen": [3, 1]})
-	gs._load()
-	var back: Dictionary = gs.picture_of("w05_01_01")
-	check((back["striche"] as Array).size() == 1 and back["tropfen"] == Vector2i(3, 1)
-		and (back["weg"] as Array).size() == 2 and back["weg"][1] == Vector2i(2, 1)
-		and back["echos"][0]["zelle"] == Vector2i(3, 2) and back["striche"][0]["zellen"][1] == Vector2i(5, 2),
-		"Bild überlebt Speichern und Laden (Vector2i zurück)")
-	gs.save_picture("w05_01_01", {"weg": [[1, 1]], "echos": [], "striche": [], "tropfen": null})
-	check(gs.picture_of("w05_01_01")["tropfen"] == Vector2i(3, 1) and (gs.picture_of("w05_01_01")["striche"] as Array).is_empty(),
-		"Nochmal spielen überschreibt; der Tropfen bleibt, wenn er einmal eingesammelt war")
-	write({"version": 6, "levels": {}, "picture": "kaputt"})
-	gs._load()
-	check(gs.picture.is_empty(), "Version 6 mit kaputtem Bild: leer starten, kein Absturz")
+	check(gs.piece_ids() == PackedStringArray(["w05_01_01", "w05_01_02", "w05_01_03"]),
+		"Version 4 laden: das geschaffte Level w05_01 gibt seine drei Stücke, kein Absturz")
+	check(gs.progress.has("w05_01") and int(on_disk()["version"]) == 7, "Version 4 laden: Fortschritt bleibt, Datei wird Version 7")
 
 	print("== Version 5 -> 6: Bild aus Weg, Echos, Strichen (Lauf T6) ==")
 	var d5: Dictionary = {"version": 5, "levels": {"w05_01": FULL.duplicate()}, "secrets": {"5": true},
@@ -287,17 +274,89 @@ func _run() -> void:
 	var s2: Dictionary = p1["striche"][1]
 	check(s2["punkt"] == [5, 7] and s2["zellen"] == [[5, 6], [5, 5]], "Leiter nach oben richtig umgerechnet")
 	var t3: Variant = d6["picture"]["w05_01_03"]["tropfen"]
-	var dc: Vector2i = (load("res://scripts/ui/picture_sheet.gd") as GDScript).drop_cell("w05_01_03")
+	var dc: Vector2i = load("res://scripts/puzzle/puzzle_level_data.gd").load_from_file("res://levels/rooms/w05_01_03.txt").drop_cell
 	check(typeof(t3) == TYPE_ARRAY and dc.x >= 0 and t3 == [dc.x, dc.y], "eingesammelter Tropfen wird seine Zelle im Raum")
 	check(d6["levels"] == d5["levels"] and d6["map"] == d5["map"], "Fortschritt und Karte unverändert")
 	check(cls.migrate_v5(d6) == d6, "Zweimal umstellen ändert nichts")
 	write(d5)
 	gs._load()
-	var lb: Dictionary = gs.picture_of("w05_01_01")
-	check((lb["striche"] as Array).size() == 2 and lb["striche"][0]["bleibt"] == true and (lb["weg"] as Array).is_empty()
-		and (lb["echos"] as Array).is_empty(), "Version 5 laden: Striche bleibend, Weg und Echos leer")
-	check(gs.picture_of("w05_01_03")["tropfen"] == dc, "Version 5 laden: Tropfen auf seiner Zelle")
-	check(gs.progress.has("w05_01") and int(on_disk()["version"]) == 6, "Version 5 laden: Fortschritt bleibt, Datei wird Version 6")
+	check(gs.piece_ids().size() == 3 and bool(gs.pieces["w05_01_01"]),
+		"Version 5 laden: über 6 bis auf 7, das geschaffte Level gibt seine Stücke, alle schon eingemalt")
+	check(gs.progress.has("w05_01") and int(on_disk()["version"]) == 7, "Version 5 laden: Fortschritt bleibt, Datei wird Version 7")
+
+	print("== Version 6 -> 7: festes Bild aus Stücken (Lauf R1, Teil C) ==")
+	var d6s: Dictionary = {"version": 6,
+		"levels": {"w01_01": FULL.duplicate(),
+			"w05_01": FULL.duplicate(),
+			"w05_02": {"done": false, "room": 2, "run_thrifty": true, "run_drop": false},
+			"w05_03": {"done": false, "room": 0, "run_thrifty": true, "run_drop": false},
+			"w05_04": {"done": true, "thrifty": false, "drop": true, "room": 1, "run_thrifty": true, "run_drop": false}},
+		"secrets": {"5": true}, "map": {"world": 5, "level": "w05_02"}, "notes": {"seq:intro": true},
+		"scenes": {"w1_anfang": true}, "owned_skins": {"kuli": true},
+		"settings": {"haptics": false, "volume": 0.5, "music_volume": 0.3, "skin": "schwarz", "reduce_motion": true},
+		"picture": {"w05_03_01": {"weg": [[1, 1]], "echos": [], "striche": [], "tropfen": null},
+			"w05_07_02": {"weg": [], "echos": [], "striche": [], "tropfen": [2, 3]}}}
+	var d6copy := d6s.duplicate(true)
+	var d7: Dictionary = cls.migrate_v6(d6s)
+	check(d6s == d6copy, "Das Original bleibt unberührt")
+	check(int(d7["version"]) == 7 and not d7.has("picture"), "Ergebnis: Version 7, altes Bild weg")
+	var want_pieces := {"w05_01_01": true, "w05_01_02": true, "w05_01_03": true,   # Level ganz geschafft
+		"w05_02_01": true, "w05_02_02": true,                                         # verlassenes Level: Räume vor dem Checkpoint
+		"w05_03_01": true,                                                            # nur im alten Bild
+		"w05_04_01": true, "w05_04_02": true, "w05_04_03": true, "w05_04_04": true,   # done gewinnt gegen room
+		"w05_07_02": true}
+	var got_pieces: Dictionary = d7["pieces"]
+	var ok_pieces := true
+	for k: String in got_pieces:
+		ok_pieces = ok_pieces and (want_pieces.has(k) or k.begins_with("w05_04_"))
+	check(ok_pieces and got_pieces.has("w05_01_03") and got_pieces.has("w05_02_02") and not got_pieces.has("w05_02_03")
+		and got_pieces.has("w05_03_01") and not got_pieces.has("w05_03_02") and got_pieces.has("w05_07_02")
+		and got_pieces.has("w05_04_03") and not got_pieces.has("w01_01_01"),
+		"Stücke: geschaffte Räume (Level fertig, verlassenes Level bis zum Checkpoint, altes Bild), nichts von anderen Welten")
+	for k in ["levels", "secrets", "map", "notes", "scenes", "owned_skins", "settings"]:
+		check(d7[k] == d6s[k], "unverändert: %s" % k)
+	check(cls.migrate_v6(d7) == d7, "Zweimal umstellen ändert nichts")
+	write(d6s)
+	var raw6 := FileAccess.get_file_as_string(gs.save_path)
+	gs._load()
+	var disk7 := on_disk()
+	check(int(disk7["version"]) == 7 and disk7["pieces"] == d7["pieces"], "Version 6 laden: Datei wird Version 7 mit denselben Stücken")
+	var all_painted := true
+	for k: String in gs.pieces:
+		all_painted = all_painted and bool(gs.pieces[k])
+	check(all_painted and gs.unpainted_pieces().is_empty(), "alle umgestellten Stücke gelten als eingemalt (kein Einmalen beim ersten Start)")
+	check(gs.star_flags("w05_04") == [true, false, true] and gs.get_run("w05_02")["room"] == 2 and gs.has_secret(5)
+		and gs.scene_seen("w1_anfang") and gs.owns_skin("kuli") and gs.setting("reduce_motion") == true
+		and gs.map_pos == {"world": 5, "level": "w05_02"}, "Sterne, Durchgang, Fund, Szenen, Skins, Einstellungen, Karte bleiben")
+	check(FileAccess.file_exists(gs.save_path + ".v6.bak") and FileAccess.get_file_as_string(gs.save_path + ".v6.bak") == raw6,
+		"Die alte Datei bleibt einmal als Sicherung liegen")
+	# Der Merker „eingemalt“ überlebt den Neustart
+	check(gs.mark_piece("w05_05_01") and not gs.mark_piece("w05_05_01"), "neues Stück: einmal")
+	check(gs.unpainted_pieces() == PackedStringArray(["w05_05_01"]), "neues Stück ist noch nicht eingemalt")
+	gs._load()
+	check(gs.unpainted_pieces() == PackedStringArray(["w05_05_01"]), "Neustart: das Stück ist da und noch nicht eingemalt (nichts verloren)")
+	gs.mark_painted(PackedStringArray(["w05_05_01"]))
+	gs._load()
+	check(gs.has_piece("w05_05_01") and gs.unpainted_pieces().is_empty(), "Neustart nach dem Einmalen: nicht nochmal")
+	check(not gs.mark_piece("w05_05_01") and gs.unpainted_pieces().is_empty(), "Nochmal geschafft: ändert nichts")
+	write({"version": 7, "levels": {}, "pieces": "kaputt"})
+	gs._load()
+	check(gs.pieces.is_empty(), "Version 7 mit kaputtem Bild: leer starten, kein Absturz")
+	write({"version": 6, "levels": {"w05_99": FULL.duplicate()}, "picture": 5})
+	gs._load()
+	check(gs.pieces.is_empty(), "Version 6 mit kaputten Feldern: kein Absturz")
+	# Test-Modus-Spielstand wird genauso umgestellt
+	var tsave := "res://../build/migrate-test-testmodus.save"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(tsave))
+	var keep_path: String = gs.save_path
+	gs.save_path = tsave
+	write(d6s)
+	gs._load()
+	check(int(on_disk()["version"]) == 7 and (on_disk()["pieces"] as Dictionary).size() == got_pieces.size(),
+		"Testspielstand (progress_test.save) wird genauso umgestellt")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(tsave))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(tsave + ".v6.bak"))
+	gs.save_path = keep_path
 
 	print("== Kaputt und zu alt ==")
 	write({"version": 1, "levels": {"w04_01": FULL.duplicate()}})
