@@ -2898,3 +2898,20 @@ Skins Asche, Regen, Frosch fertig. Bilder: `docs/screenshots/s1/{asche,regen,fro
   durchsichtig und liegen unter dem Vordergrund des Feldes (Bild im engen Raum).
 - **Mipmaps** für `asche_rauch`, `regen_wolke`, `regen_pfuetze`, `frosch_kopf` (Effekte sind kleiner
   als die Vorlage): `.import` mit `mipmaps/generate=true`.
+
+### Lauf S1, Strang 2: Nachbesserung Frosch
+- **Schnitt ohne Grenzen.** Die Halslinie gilt über die ganze Breite (`hals_t` = -60..60): Der
+  Schnitt kennt keine Wand mehr mitten in der Kapuze, deshalb gibt es keine senkrechten Reststriche
+  (auch nicht mit weichem Rand, Welt 5). Der „helle Kasten“ im Sprung war derselbe Fehler (Rand der
+  Kapuze an der Grenze lo/hi). Nur Wurf und Saugen setzen eine Wand (`kr = -1`) mitten in die Luecke
+  zwischen Kopf und Geschossflaeche (Tintenkugel, Zunge); sie liegt ausschliesslich im leeren Raum.
+- **Kopf deckt die Schnittkante.** Eintrag je Bild: `[x, y, rot, lo, hi, s, an, kl, kr, ov]`; `ov` =
+  wie tief der Kopf in den Koerper reicht. Lage, Neigung, Groesse und Tiefe sucht
+  `tools/dev/frosch_hals_check.py --fit` (Ergebnis in `tools/dev/frosch_hals_fit/<anim>.json`, wird von
+  `make_frosch_hals.py` gelesen). Sprung, Fall, Tod, Landung, Saugen, Wurf und Laufen kippen so mit.
+  Sprung 2 bis 7 haben dieselbe Lage (kein Wackeln).
+- **Messung** (`python tools/dev/frosch_hals_check.py`, auf den Quellbildern, gleiche Rechnung wie der
+  Shader, 67 Bilder, links und rechts, soft 0 und 1,5): Koerperpixel ueber der Halslinie ausser
+  Geschossflaechen = 0 (Rest), Streifen an der Wand = 0, frei liegende Schnittkante höchstens 0,9
+  Einheiten je Bild (Grenze 2,5).
+- **`still_part()`** in `frosch_fx.gd` gibt den Kopf zurueck (Kind des Effekts) fuer InkyStill.

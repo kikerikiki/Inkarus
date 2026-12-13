@@ -49,6 +49,19 @@ except FileNotFoundError:
     pass
 
 
+# Ergebnis von frosch_hals_check.py --fit: {anim: {bild: [x, y, rot, s, ov]}} (Lage und Groesse des Kopfes,
+# so gesucht, dass der Kopf die Schnittkante verdeckt); ueberschreibt Messung und HAND.
+FIT = {}
+for _a in ["idle", "run", "jump", "fall", "land", "throw", "suck", "death"]:
+    try:
+        FIT[_a] = json.load(open("tools/dev/frosch_hals_fit/%s.json" % _a))
+    except FileNotFoundError:
+        pass
+
+# Wurf und Saugen: dort bleibt die Geschossflaeche (Tintenkugel, Zunge) rechts vom Kopf stehen
+BULLET_ANIMS = {"throw", "suck"}
+
+
 def masks(name):
     a = np.array(Image.open(ROOT + name + ".png").convert("RGBA"))
     return a[..., 3] > 128, a
@@ -135,7 +148,42 @@ def build():
             _, hi_x = column_extent(f, range(0, int(e[1]) + 9), int(e[0] + 20))
             frames.append([round(float(nx), 1), ny, 0.0, round(lo_x - nx - 1.0, 1), round(hi_x - nx + 1.0, 1), 1.0, 1])
         out[name] = frames
+    finish(out)
     return out
+
+
+def finish(out):
+    """Fit einsetzen, Schnittbereich oeffnen (die Linie gilt ueber die ganze Breite: es bleibt keine
+    Kapuze und kein weicher Rand an einer Grenze stehen), bei Wurf/Saugen die Wand vor die Geschossflaeche."""
+    import frosch_hals_check as C
+    for name, frames in out.items():
+        for i, r in enumerate(frames):
+            if r is None:
+                continue
+            fit = FIT.get(name, {}).get(str(i))
+            ov = 1.0
+            if fit is not None:
+                r[0], r[1], r[2], r[5] = [float(v) for v in fit[:4]]
+                ov = float(fit[4])
+            del r[7:]
+            if fit is None:
+                ov = 1.0
+            r[3], r[4] = -60.0, 60.0
+            if name in BULLET_ANIMS and r[6]:
+                wall = C.bullet_wall(name, i, r)
+                if wall is not None:
+                    side, t = wall
+                    if side > 0:
+                        r[4] = round(t, 2)
+                        r += [0.0, -1.0]
+                    else:
+                        r[3] = round(t, 2)
+                        r += [-1.0, 0.0]
+            while len(r) < 9:
+                r.append(0.0)
+            r.append(ov)
+            for j in range(len(r)):
+                r[j] = round(float(r[j]), 2)
 
 
 HAND_ANIMS = {"jump", "fall", "death"}
@@ -157,19 +205,16 @@ def draw(out, sheet_dir):
             h = out[name][i]
             canvas = Image.new("RGBA", fr.size, (235, 230, 215, 255))
             if h is not None:
-                x, y, rot, lo, hi, s, an = h
+                import frosch_hals_check as C
+                C.Z = Z
+                x, y, rot, lo, hi, s, an = h[:7]
                 th = math.radians(rot)
                 u = (math.cos(th), math.sin(th))        # entlang der Linie
                 nv = (math.sin(th), -math.cos(th))      # zum Kopf
                 arr = np.array(fr)
                 yy, xx = np.mgrid[0:96 * Z, 0:96 * Z]
-                px = (xx + 0.5) / Z - x
-                py = (yy + 0.5) / Z - y
-                d = px * nv[0] + py * nv[1]
-                t = px * u[0] + py * u[1]
-                hide = (d > 0) & (t >= lo) & (t <= hi)
-                ghost = arr.copy()
-                ghost[..., 3] = (ghost[..., 3] * 0.0).astype(np.uint8)
+                cutv, _, _ = C.cut_value((xx + 0.5) / Z, (yy + 0.5) / Z, h)
+                hide = cutv > 0.5
                 keep = arr.copy()
                 keep[hide, 3] = 0
                 canvas.alpha_composite(Image.fromarray(keep))
@@ -179,24 +224,10 @@ def draw(out, sheet_dir):
                 gh[hide, 0] = 255
                 canvas.alpha_composite(Image.fromarray(gh))
                 if an:
-                    k2 = kopf.resize((int(256 * KOPF_S * s * Z), int(200 * KOPF_S * s * Z)), Image.LANCZOS)
-                    k2 = k2.rotate(-rot, resample=Image.BICUBIC, expand=True,
-                                   center=(KOPF_ANKER[0] * KOPF_S * s * Z, KOPF_ANKER[1] * KOPF_S * s * Z))
-                    # Mitte der Drehung ist der Anker: ueber eine groessere Leinwand
-                    big = Image.new("RGBA", (k2.width * 3, k2.height * 3), (0, 0, 0, 0))
-                    kk = kopf.resize((int(256 * KOPF_S * s * Z), int(200 * KOPF_S * s * Z)), Image.LANCZOS)
-                    ax, ay = KOPF_ANKER[0] * KOPF_S * s * Z, KOPF_ANKER[1] * KOPF_S * s * Z
-                    W = kk.width * 3
-                    cv = Image.new("RGBA", (W, W), (0, 0, 0, 0))
-                    cv.alpha_composite(kk, (int(W / 2 - ax), int(W / 2 - ay)))
-                    cv = cv.rotate(-rot, resample=Image.BICUBIC, center=(W / 2, W / 2))
-                    ov = Image.new("RGBA", fr.size, (0, 0, 0, 0))
-                    ox, oy = int(x * Z - W / 2), int((y + 1.0 * s) * Z - W / 2)
-                    ov.alpha_composite(cv, (max(ox, 0), max(oy, 0)), (max(-ox, 0), max(-oy, 0))) if (ox > -W and oy > -W) else None
-                    canvas.alpha_composite(ov)
+                    canvas.alpha_composite(C.head_rgba(h))
                 d2 = ImageDraw.Draw(canvas)
                 L = 30
-                d2.line([((x + lo * u[0]) * Z, (y + lo * u[1]) * Z), ((x + hi * u[0]) * Z, (y + hi * u[1]) * Z)], fill=(255, 0, 0, 255), width=2)
+                d2.line([((x - 50 * u[0]) * Z, (y - 50 * u[1]) * Z), ((x + 50 * u[0]) * Z, (y + 50 * u[1]) * Z)], fill=(255, 0, 0, 255), width=2)
                 d2.line([(x * Z, y * Z), ((x + nv[0] * 6) * Z, (y + nv[1] * 6) * Z)], fill=(255, 0, 0, 255), width=1)
                 d2.ellipse([x * Z - 4, y * Z - 4, x * Z + 4, y * Z + 4], outline=(0, 160, 0, 255), width=2)
                 e = eye[name][i]

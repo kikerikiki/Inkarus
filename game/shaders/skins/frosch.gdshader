@@ -12,7 +12,8 @@ uniform vec2 hals_p = vec2(40.0, 58.0);
 // Richtung zum Kopf (Einheitsvektor), senkrecht zur Halslinie
 uniform vec2 hals_n = vec2(0.0, -1.0);
 // wie weit die Linie links/rechts vom Halspunkt gilt (Pixel entlang der Linie)
-uniform vec2 hals_t = vec2(-30.0, 20.0);
+uniform vec2 hals_t = vec2(-60.0, 60.0);
+uniform vec2 hals_k = vec2(0.0, 0.0);
 // 1 = Kopf ausblenden, 0 = Körper ganz (Menü ohne Effekt, Bilder ohne Kopf)
 uniform float hals_an = 1.0;
 
@@ -24,10 +25,21 @@ void vertex() {
 float frosch_cut(vec2 px) {
 	vec2 d = px - hals_p;
 	float above = dot(d, hals_n);
-	vec2 tang = vec2(-hals_n.y, hals_n.x);
-	float t = dot(d, tang);
-	float inside = step(hals_t.x, t) * step(t, hals_t.y);
-	return smoothstep(-0.3, 0.3, above) * inside * hals_an;
+	float t = dot(d, vec2(-hals_n.y, hals_n.x));
+	// Links von hals_t.x und rechts von hals_t.y: Steigung k >= 0 laesst den Schnitt dort mit
+	// dieser Steigung unter die Linie abfallen (0 = flach weiter, es bleibt keine Kapuze stehen),
+	// k < 0 = Wand (dahinter bleibt alles stehen: Geschossflaeche beim Wurf, nur dort)
+	float lim = 0.0;
+	float on = 1.0;
+	if (t < hals_t.x) {
+		on = hals_k.x < 0.0 ? 0.0 : 1.0;
+		lim = -(hals_t.x - t) * max(hals_k.x, 0.0);
+	}
+	if (t > hals_t.y) {
+		on = hals_k.y < 0.0 ? 0.0 : 1.0;
+		lim = -(t - hals_t.y) * max(hals_k.y, 0.0);
+	}
+	return smoothstep(lim - 0.3, lim + 0.3, above) * on * hals_an;
 }
 
 void fragment() {

@@ -102,7 +102,7 @@ func _swap_ebene() -> void:
 func _unit() -> float:
 	return _frame_size.y / FRAME
 
-func _set_cut(on: float, p := Vector2.ZERO, n := Vector2(0.0, -1.0), t := Vector2(-30.0, 20.0)) -> void:
+func _set_cut(on: float, p := Vector2.ZERO, n := Vector2(0.0, -1.0), t := Vector2(-60.0, 60.0), k := Vector2.ZERO) -> void:
 	for m: ShaderMaterial in [_own, _ebene]:
 		if m == null:
 			continue
@@ -110,6 +110,11 @@ func _set_cut(on: float, p := Vector2.ZERO, n := Vector2(0.0, -1.0), t := Vector
 		m.set_shader_parameter("hals_p", p)
 		m.set_shader_parameter("hals_n", n)
 		m.set_shader_parameter("hals_t", t)
+		m.set_shader_parameter("hals_k", k)
+
+## Wie tief der Kopf in den Körper reicht (96er-Einheiten): Eintrag 10, sonst OVERLAP.
+static func _depth(r: Array) -> float:
+	return float(r[9]) if r.size() > 9 else OVERLAP
 
 ## Halslinie und Kopf für Bild `frame` von `anim` einstellen.
 func _apply(anim: StringName, frame: int) -> void:
@@ -123,13 +128,14 @@ func _apply(anim: StringName, frame: int) -> void:
 	var r: Array = rec
 	var rot := deg_to_rad(float(r[2]))
 	var n := Vector2(sin(rot), -cos(rot))
-	_set_cut(float(r[6]), Vector2(float(r[0]), float(r[1])), n, Vector2(float(r[3]), float(r[4])))
+	var k := Vector2(float(r[7]) if r.size() > 7 else 0.0, float(r[8]) if r.size() > 8 else 0.0)
+	_set_cut(float(r[6]), Vector2(float(r[0]), float(r[1])), n, Vector2(float(r[3]), float(r[4])), k)
 	var s := float(r[5])
 	head.visible = int(r[6]) == 1
 	head.rotation = rot
-	var k := _head_k * s * _unit()
-	head.scale = Vector2(k, k)
-	head.position = at96(Vector2(float(r[0]), float(r[1]))) - n * OVERLAP * _unit()
+	var hk := _head_k * s * _unit()
+	head.scale = Vector2(hk, hk)
+	head.position = at96(Vector2(float(r[0]), float(r[1]))) - n * _depth(r) * _unit()
 
 func _on_frame(anim_name: StringName, src_frame: int) -> void:
 	_apply(anim_name, src_frame)
@@ -173,7 +179,12 @@ func tear_point(anim_name: StringName, src_frame: int) -> Variant:
 	var rot := deg_to_rad(float(r[2]))
 	var n := Vector2(sin(rot), -cos(rot))
 	var k := _head_k * float(r[5])           # Einheiten je Grafikpixel, bezogen auf ein 96er-Bild
-	var neck := Vector2(float(r[0]), float(r[1])) - n * OVERLAP
+	var neck := Vector2(float(r[0]), float(r[1])) - n * _depth(r)
 	var e := (EYE - _anchor_tex) * k
 	var p := neck + e.rotated(rot)
 	return Vector3(p.x, p.y, EYE_R * k)
+
+## Für InkyStill (Skin-Wechsel): der Teil des Effekts, der zur Figur gehört. Alles andere am
+## Effekt wird für den Umriss ausgeblendet. Der Kopf bleibt dafür ein Kind-Knoten des Effekts.
+func still_part() -> Node:
+	return head

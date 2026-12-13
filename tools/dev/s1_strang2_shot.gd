@@ -117,6 +117,8 @@ func _hide() -> void:
 		spx.material.set_shader_parameter("hals_an", 0.0)
 	elif hide_name == "fx":
 		(fxn as CanvasItem).visible = false
+	elif hide_name == "body":
+		spx.self_modulate.a = 0.0
 	elif hide_name == "traits":
 		spx.get_node("Merkmale").visible = false
 	elif fxn.has_node(hide_name):

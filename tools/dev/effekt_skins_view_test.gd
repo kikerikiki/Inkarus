@@ -86,8 +86,8 @@ func _hals_data() -> void:
 					bad += " %s[%d]=null" % [an, i]
 				continue
 			var a: Array = r
-			var ok: bool = a.size() == 7 and float(a[0]) > 0.0 and float(a[1]) > 0.0 and float(a[1]) < 96.0 \
-				and absf(float(a[2])) <= 90.0 and float(a[3]) < 0.0 and float(a[4]) > 0.0 and float(a[5]) > 0.3
+			var ok: bool = a.size() >= 7 and float(a[0]) > 0.0 and float(a[1]) > 0.0 and float(a[1]) < 96.0 \
+				and absf(float(a[2])) <= 90.0 and float(a[3]) < 0.0 and float(a[4]) > 0.0 and float(a[5]) > 0.3 and (a.size() < 10 or float(a[9]) >= 0.5)
 			if not ok:
 				all_ok = false
 				bad += " %s[%d]" % [an, i]
@@ -104,6 +104,8 @@ func _frog() -> void:
 	check(fx != null and fx.get_script().resource_path.ends_with("frosch_fx.gd"), "Effekt frosch_fx hängt an Inky")
 	var head: AnimatedSprite2D = fx.get("head")
 	check(head != null and head.visible and head.sprite_frames.get_frame_count("a") == 4, "Froschkopf mit 4 Bildern, sichtbar im Stand")
+	check(fx.has_method("still_part") and fx.call("still_part") == head and head.get_parent() == fx,
+		"still_part() gibt den Kopf zurück, der Kopf ist Kind des Effekts (InkyStill, Skin-Wechsel)")
 	var mat: ShaderMaterial = spr.material
 	check(mat.get_shader_parameter("hals_an") == 1.0, "Halsschnitt im Stand an")
 	# jedes Bild jeder Animation: Schnitt und Kopf werden gesetzt (kein Bild ohne Kopf außer land 0)
@@ -208,10 +210,18 @@ func _regen() -> void:
 	check(puddle.modulate.a > 0.95, "Pfütze nach der Landung wieder da")
 	check(fx.reach.size.x > 0.0 and fx.reach.size.y > 0.0, "Reichweite gesetzt (%s)" % fx.reach)
 	# Tropfen: alle 1 bis 2 s
-	fx.set("_next_drop", 0.01)
+	fx.set("_next_drop", 100.0)
+	await create_timer(0.6).timeout      # alte Tropfen sind fertig
 	var before := _count_drops(fx)
-	await create_timer(0.15).timeout
-	check(_count_drops(fx) > before, "ein Tropfen löst sich vom Saum")
+	fx.set("_next_drop", 0.01)
+	var dropped := false
+	var t_end := Time.get_ticks_msec() + 1500
+	while Time.get_ticks_msec() < t_end:
+		await process_frame
+		if _count_drops(fx) > before:
+			dropped = true
+			break
+	check(dropped, "ein Tropfen löst sich vom Saum")
 	# reduziert
 	gs.set_setting("reduce_motion", true)
 	await create_timer(0.6).timeout

@@ -16,7 +16,8 @@ shader_type canvas_item;
 // Inky selbst obendrauf.
 uniform vec2 hals_p = vec2(40.0, 58.0);
 uniform vec2 hals_n = vec2(0.0, -1.0);
-uniform vec2 hals_t = vec2(-30.0, 20.0);
+uniform vec2 hals_t = vec2(-60.0, 60.0);
+uniform vec2 hals_k = vec2(0.0, 0.0);
 uniform float hals_an = 1.0;
 uniform int mode = 1;
 uniform vec4 ink : source_color = vec4(0.10, 0.09, 0.08, 1.0);
@@ -50,8 +51,20 @@ float frosch_cut(vec2 px) {
 	vec2 d = px - hals_p;
 	float above = dot(d, hals_n);
 	float t = dot(d, vec2(-hals_n.y, hals_n.x));
-	float inside = step(hals_t.x, t) * step(t, hals_t.y);
-	return smoothstep(-0.3, 0.3, above) * inside * hals_an;
+	// Links von hals_t.x und rechts von hals_t.y: Steigung k >= 0 laesst den Schnitt dort mit
+	// dieser Steigung unter die Linie abfallen (0 = flach weiter, es bleibt keine Kapuze stehen),
+	// k < 0 = Wand (dahinter bleibt alles stehen: Geschossflaeche beim Wurf, nur dort)
+	float lim = 0.0;
+	float on = 1.0;
+	if (t < hals_t.x) {
+		on = hals_k.x < 0.0 ? 0.0 : 1.0;
+		lim = -(hals_t.x - t) * max(hals_k.x, 0.0);
+	}
+	if (t > hals_t.y) {
+		on = hals_k.y < 0.0 ? 0.0 : 1.0;
+		lim = -(t - hals_t.y) * max(hals_k.y, 0.0);
+	}
+	return smoothstep(lim - 0.3, lim + 0.3, above) * on * hals_an;
 }
 
 void fragment() {
