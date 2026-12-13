@@ -9,7 +9,7 @@
 #S.#####
 ########
 -- Hinunter fällst du gratis, auf die hohe Stufe hilft dir ein Echo.
-@ par 1 ink 2 note fallen hint throw 3,2
+@ par 1 ink 2 note fallen,werfen hint throw 3,2
 ######
 #S.###
 ##..E#

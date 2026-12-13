@@ -1,7 +1,7 @@
 # name: Erste Schritte 2
 # par: 1
 # ink: 2
-# note: fallen
+# note: fallen,werfen
 # hint: throw 3,2
 ######
 #S.###
