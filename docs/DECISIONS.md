@@ -3011,3 +3011,58 @@ reduzieren“ muss deshalb nichts abschalten; `reduced` wird trotzdem ins eigene
   senkrecht (Textur in der Höhe gedehnt), Kanten mit Rauschen ausgefranst, etwa ein Drittel der Fläche, sonst Schwarz;
   darüber feine helle Borstenstriche (0,6); Lichter halb deckend #96949c.
 - **Schein:** 16 statt 64 Lesezugriffe je freiem Pixel (zwei Ringe zu je acht bei 3 und 7,5 px); Körperpixel werden nicht abgetastet.
+
+## Lauf S1, Strang 2
+
+Skins Asche, Regen, Frosch fertig. Bilder: `docs/screenshots/s1/{asche,regen,frosch}/`,
+`enger_raum_asche_regen.png`, `bewegung_reduziert_asche_regen.png`. Test:
+`tools/dev/effekt_skins_view_test.gd`. Werkzeug für den Frosch: `tools/dev/make_frosch_hals.py`
+(Handwerte für gekippte Bilder in `tools/dev/frosch_hals_hand.py`), Daten `game/data/frosch_hals.json`.
+
+- **Frosch, Hals je Bild.** Für alle 68 Bilder (idle 10, run 10, jump 8, fall 8, land 5 + Bild 0 von
+  land übersprungen, throw 10, suck 8, death 8) liegen Halspunkt, Neigung, Gültigkeitsbereich der
+  Schnittlinie und Kopfmaßstab in `frosch_hals.json` (Bildkoordinaten 96 px, Blick nach rechts; die
+  Spiegelung steckt im Sprite). Aufrechte Bilder misst das Werkzeug selbst (engste Stelle der
+  Kapuze, Median je Animation, Tintenklecks bei throw/suck über den Bereich ausgenommen). Gekippte
+  Bilder (jump, fall, death, land 1 und 2) sind von Hand gesetzt; Kontrollbilder mit eingezeichneter
+  Linie und Anker: `docs/screenshots/s1/frosch/hals_<anim>.png`, Ergebnis je Animation:
+  `ergebnis_<anim>.png`.
+- **Schnitt im Shader, Kopf als Sprite.** `frosch.gdshader` blendet alles über der Linie weich (0,6 px)
+  aus; `frosch_fx.gd` setzt den Kopf (4 Bilder) an den Hals, dreht und skaliert ihn je Bild und
+  schiebt ihn 1 Einheit in den Körper (keine Lücke). Eigenes Material per `own_material()`.
+- **Merkmale-Ebene (Welt 2 und 4).** Sie lag mit Kapuzenresten über dem Frosch. Der Frosch ersetzt
+  ihr Material durch `frosch_ebene.gdshader` (Kopie von `inky_trait.gdshader` mit demselben Schnitt).
+- **Blinzeln** alle 2,5 bis 4 s, 0,2 s lang. **Träne:** auf dem Frosch unter dem großen Auge
+  (Offset im Kopf-Bild), sieht in Welt 4 und 5 gut aus; ohne Kopf im Bild keine Träne.
+- **Echos:** tragen nur die Farbe (`Skins.echo_material`) und haben Inkys Figur samt Kapuze, also
+  keinen Froschkopf. Nur gemeldet, nicht geändert.
+- **Asche:** Glut je nach Abstand zum Rand (`sk_edge_dist`), Risse aus `glut_risse` nur dort, wo es
+  heiß ist, Puls 1,5 Hz (`sk_time`, steht bei reduzierter Bewegung auf halber Stärke). Rauch (8 Bilder)
+  hinter Inky an der Kapuzenspitze, folgt weich.
+- **Regen:** Wolke über Inky in jeder Animation, Pfütze nur im Stand (blendet weich ein und aus),
+  Tropfen vom Saum alle 1 bis 2 s (nicht in Welt 4, dort macht `InkyTraits` schon `w4_tropfen`).
+  Töne, hellere Schultern, ausgewaschener Rand im Shader.
+- **Bewegung reduzieren.** Asche: kein Rauch, Glut bleibt stehen. Regen: Wolke bleibt als stehendes
+  Bild (nur der Kopf der Grafik, kein Regen), keine Tropfen, Pfütze (Bild 0) nur im Stand. Frosch:
+  Kopf bleibt mit offenen Augen stehen, kein Blinzeln; der Schnitt bleibt.
+- **Reichweite.** Rauch, Wolke und Pfütze setzen `reach`; über Wand oder Objekt sind sie halb
+  durchsichtig und liegen unter dem Vordergrund des Feldes (Bild im engen Raum).
+- **Mipmaps** für `asche_rauch`, `regen_wolke`, `regen_pfuetze`, `frosch_kopf` (Effekte sind kleiner
+  als die Vorlage): `.import` mit `mipmaps/generate=true`.
+
+### Lauf S1, Strang 2: Nachbesserung Frosch
+- **Schnitt ohne Grenzen.** Die Halslinie gilt über die ganze Breite (`hals_t` = -60..60): Der
+  Schnitt kennt keine Wand mehr mitten in der Kapuze, deshalb gibt es keine senkrechten Reststriche
+  (auch nicht mit weichem Rand, Welt 5). Der „helle Kasten“ im Sprung war derselbe Fehler (Rand der
+  Kapuze an der Grenze lo/hi). Nur Wurf und Saugen setzen eine Wand (`kr = -1`) mitten in die Luecke
+  zwischen Kopf und Geschossflaeche (Tintenkugel, Zunge); sie liegt ausschliesslich im leeren Raum.
+- **Kopf deckt die Schnittkante.** Eintrag je Bild: `[x, y, rot, lo, hi, s, an, kl, kr, ov]`; `ov` =
+  wie tief der Kopf in den Koerper reicht. Lage, Neigung, Groesse und Tiefe sucht
+  `tools/dev/frosch_hals_check.py --fit` (Ergebnis in `tools/dev/frosch_hals_fit/<anim>.json`, wird von
+  `make_frosch_hals.py` gelesen). Sprung, Fall, Tod, Landung, Saugen, Wurf und Laufen kippen so mit.
+  Sprung 2 bis 7 haben dieselbe Lage (kein Wackeln).
+- **Messung** (`python tools/dev/frosch_hals_check.py`, auf den Quellbildern, gleiche Rechnung wie der
+  Shader, 67 Bilder, links und rechts, soft 0 und 1,5): Koerperpixel ueber der Halslinie ausser
+  Geschossflaechen = 0 (Rest), Streifen an der Wand = 0, frei liegende Schnittkante höchstens 0,9
+  Einheiten je Bild (Grenze 2,5).
+- **`still_part()`** in `frosch_fx.gd` gibt den Kopf zurueck (Kind des Effekts) fuer InkyStill.
