@@ -96,6 +96,8 @@ zeichnen ohne Animation und bleiben stumm.
 | `brush_end` | Ende des Spiels: Der erste Strich auf dem leeren Blatt ist fertig gezogen (letztes Bild von `erster_strich`). **Noch ohne Datei, stumm** | `EndScroll.FirstStroke` |
 | `credits` | Ende des Spiels: Der Abspann beginnt, das fertige Bild fährt von unten nach oben. Die Musik läuft weiter, kein Bruch. **Noch ohne Datei, stumm** | `EndScroll.start` |
 | `kick` | Stumme Szene Welt 2, Level 1, Raum 1: Inky tritt einen Kiesel weg (Lauf T6, B7). **Noch ohne Datei, stumm** | `SilentScene._pebble` |
+| `erase` | Skin-Wechsel: Der Radiergummi radiert den alten Inky weg (0,8 s, beim Start des Wechsels). **Noch ohne Datei, stumm** | `SkinChange` (Skin-Auswahl, Siegbildschirm) |
+| `draw` | Skin-Wechsel: Der Bleistift zieht den Umriss (0,8 s) und schraffiert danach die Figur (0,7 s); der Slot spielt zweimal, beim Start jedes Schritts. **Noch ohne Datei, stumm** | `SkinChange` |
 
 Dazu: `step` und `step_up` mit zufälliger Tonhöhe ±6 % je Schritt.
 

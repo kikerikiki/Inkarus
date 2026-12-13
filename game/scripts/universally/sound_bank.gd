@@ -87,6 +87,9 @@ const SLOTS := {
 	"credits": "Ende: Der Abspann beginnt (das fertige Bild fährt von unten nach oben)",
 	# Stumme Szenen (Lauf T6, B7). Noch ohne Datei, also stumm.
 	"kick": "Stumme Szene Welt 2: Inky tritt einen Kiesel weg",
+	# Skin-Wechsel (Lauf S1, Strang 4). Noch ohne Datei, also stumm.
+	"erase": "Skin-Wechsel: Der Radiergummi fährt über Inky und radiert ihn weg (0,8 s)",
+	"draw": "Skin-Wechsel: Der Bleistift zieht den Umriss und schraffiert die Figur (je 0,7 bis 0,8 s)",
 }
 
 ## Regel-Ereignis -> Slot. Alles andere bleibt stumm. `obj_gone` eines Blocks
