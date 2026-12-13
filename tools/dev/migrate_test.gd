@@ -529,6 +529,16 @@ func _stars_v9(cls: GDScript, skins: GDScript, catalog: GDScript) -> void:
 	var full := {}
 	for id: String in catalog.all_ids():
 		full[id] = FULL.duplicate()
+	# 4a. ein Tropfen fehlt: 194 alte Sterne, die Erste Skizze (damals 195) war nie frei
+	for from_version: int in [7, 8]:
+		var short := full.duplicate(true)
+		short["w01_01"]["drop"] = false
+		write({"version": from_version, "levels": short, "notes": {}, "settings": {"skin": "schwarz"}, "skins_shown": {}})
+		gs._load()
+		check(gs.total_stars() == 193 and not skins.is_unlocked("erste_skizze") and gs.skins_kept.is_empty()
+			and not gs.skin_shown("erste_skizze"),
+			"Version %d mit 194 alten Sternen: Erste Skizze bleibt gesperrt (%d Sterne)" % [from_version, gs.total_stars()])
+	# 4b. alles geschafft
 	write({"version": 8, "levels": full, "settings": {"skin": "erste_skizze"}})
 	gs._load()
 	check(gs.total_stars() == 194 and skins.is_unlocked("erste_skizze") and gs.setting("skin") == "erste_skizze"

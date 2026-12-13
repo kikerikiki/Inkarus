@@ -36,6 +36,10 @@ const TEST_SAVE_PATH := "user://progress_test.save"
 ## Diese Einstellungen nimmt der Testspielstand beim ersten Einschalten mit.
 const TEST_SEED_SETTINGS := ["haptics", "volume", "music_volume", "reduce_motion"]
 const SAVE_VERSION := 9
+## Schwellen, die bis Version 8 anders waren (Lauf S2, B2): Die Erste Skizze verlangte
+## die volle Summe, damals 195. Umstellungen fragen mit der alten Schwelle, ob ein
+## Skin frei WAR, sonst bekäme sie ein Stand mit 194 alten Sternen geschenkt.
+const V8_STARS := {"erste_skizze": 195}
 ## Version 3 -> 4: Diese Welt (Tuschebild) rückt um eins nach hinten.
 const V3_MOVED_WORLD := 4
 ## Lauf S1 (Version 7 -> 8): Die Skins sind neu. Jeder alte Skin wird zum
@@ -703,7 +707,7 @@ static func migrate_v7(root: Dictionary) -> Dictionary:
 					or (boss != "" and typeof(lv.get(boss)) == TYPE_DICTIONARY
 						and bool((lv[boss] as Dictionary).get("done", false))))
 			else:
-				free = stars >= int(e.get("stars", 0))
+				free = stars >= int(V8_STARS.get(id, e.get("stars", 0)))
 			if free:
 				shown[id] = true
 	out["skins_shown"] = shown
@@ -760,7 +764,7 @@ static func migrate_v8(root: Dictionary, origin := 0) -> Dictionary:
 					continue
 				var need := int((entry as Dictionary).get("stars", 0))
 				var id := str((entry as Dictionary).get("id", ""))
-				if id != "" and id != SKIN_DEFAULT and old_total >= need and new_total < need:
+				if id != "" and id != SKIN_DEFAULT and old_total >= int(V8_STARS.get(id, need)) and new_total < need:
 					kept[id] = true
 	out["skins_kept"] = kept
 	return out
