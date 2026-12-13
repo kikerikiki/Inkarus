@@ -482,19 +482,19 @@ ED.O...Pv#
 #..J..J.##
 #S.....v##
 ##########
--- Inky steht oben neben einem Brocken. Links fällt ein Schacht ab, auf seinem Grund liegt Weichpapier und darunter die Platte. Über dem Haken ist die Decke offen, dort regnet es.
-! irrweg: Der Spieler schiebt den Brocken gleich an. Er rollt nach rechts, fällt durch den leeren Haken in den Gang darunter und bleibt dort liegen. Wer erst später an den Haken denkt, hängt den Stein von unten hinein und will hinaufsteigen: Im Regen ist der Stein nass und keine Stufe.
-! gedanke: Der Brocken muss nach links in den Schacht, also musst du hinter ihn. Spring zuerst selbst in den Schacht: Das Weichpapier trägt dich einmal und reißt hinter dir. Geh unten durch und rechts hinauf. Leg einen Stein neben den Haken, dort ist es trocken, und stell dich darauf. Erst jetzt hängst du den zweiten Stein an den Haken. Nass ist er keine Stufe, aber von oben kannst du über ihn gehen, hinter den Brocken. Der rollt durch das Loch im Papier bis auf die Platte.
-! strafe: Der Brocken im Gang ist verloren: Sackgasse.
+-- Inky steht oben neben einem Brocken. Links fällt ein Schacht ab: erst ein Bogen Weichpapier, darunter ein Haken, ganz unten die Platte für die Tür. Rechts ist über einem zweiten Haken die Decke offen, dort regnet es.
+! irrweg: Der Spieler schiebt den Brocken gleich an. Der leere Haken rechts hält ihn nicht: Er fällt in den Gang darunter und bleibt dort liegen.
+! gedanke: Ein Echo bleibt im Schacht am Haken hängen und erreicht die Platte nie. Nur der Brocken fällt hindurch, also muss er nach links, und du musst hinter ihn. Spring auf das Weichpapier: Es trägt dich einmal und reißt hinter dir. Geh unten durch und rechts hinauf. Leg einen Stein neben den rechten Haken, dort ist es trocken, und stell dich darauf. Erst jetzt hängst du den zweiten an den Haken: Nass ist er keine Stufe, aber von oben gehst du über ihn. Der Brocken fällt durch das Loch im Papier auf die Platte und bleibt liegen, als Gewicht für die Tür und als Boden für dich.
+! strafe: Der Brocken im Gang ist verloren: Sackgasse. Wer ohne ihn durch das Loch springt, steht unten vor der geschlossenen Tür und kommt nicht mehr hinauf.
 ! art: richtung
-@ par 2 ink 2 rain 3 trap m4,2
+@ par 2 ink 2 rain 3 trap m4,1
 #####.###
-####...##
 ##.SO...#
 ##.##J.##
 ##....###
 ##u######
-#P.D.E###
+##J.DE###
+##P######
 #########
 -- Kein Regen mehr. Inky steht am Grund einer Mulde, Stufen führen nach beiden Seiten hinauf. Oben in beiden Ecken sitzt das Dunkel.
 ! irrweg: Der Spieler sucht einen Ausgang und steigt die Stufen hinauf, erst links, dann rechts. Es gibt keinen Ausgang, oben wartet nur das Dunkel.
