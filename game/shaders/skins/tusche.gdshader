@@ -11,8 +11,8 @@ shader_type canvas_item;
 uniform sampler2D tusche_bahnen : filter_linear_mipmap, repeat_enable;
 uniform sampler2D tusche_borsten : filter_linear_mipmap, repeat_enable;
 
-const float BAHN_TILE = 110.0;
-const float BORST_TILE = 64.0;
+const float BAHN_TILE = 90.0;
+const float BORST_TILE = 52.0;
 
 void vertex() {
 	sk_mod = COLOR;
@@ -51,15 +51,19 @@ void fragment() {
 	SkCtx c = sk_ctx(TEXTURE, UV, REGION_RECT, TEXTURE_PIXEL_SIZE, sk_mod);
 	vec3 ink = vec3(0.055, 0.047, 0.071);
 	vec3 mid = vec3(0.251, 0.243, 0.282);
-	vec3 bar = vec3(0.330, 0.322, 0.365);
 	vec3 pale = vec3(0.588, 0.580, 0.612);
 	// Senkrechte Bahnen heller (#403e48), Borsten (Deckkraft 0,6) in der Lichtfarbe, nur auf dem Körperton.
-	float bahn = texture(tusche_bahnen, c.fp / BAHN_TILE).r;
+	// Bahnen: senkrecht (die Textur wird in der Höhe gedehnt, damit die Wellen nicht schräg laufen),
+	// Kanten mit feinem Rauschen ausgefranst; etwa ein Drittel der Fläche in #403e48, sonst Schwarz.
+	float bahn = texture(tusche_bahnen, vec2(c.fp.x / BAHN_TILE, c.fp.y / (BAHN_TILE * 5.0))).r;
+	float fray = sk_noise(vec2(c.fp.x * 1.3, c.fp.y * 0.22));
+	float patch = sk_noise(vec2(c.fp.x * 0.09, c.fp.y * 0.035));
+	float lane = smoothstep(0.45, 0.6, bahn) * smoothstep(0.45, 0.61, 0.6 * patch + 0.4 * fray);
 	float borst = texture(tusche_borsten, c.fp / BORST_TILE).r;
-	vec3 body = mix(ink, bar, smoothstep(0.40, 0.70, bahn * (0.5 + 1.0 * sk_noise(c.fp * vec2(0.12, 0.045)))));
-	body = mix(body, mid * 1.6, borst * 0.5);
-	// Lichter und Glanz: der halbe Lichtton (96949c, halb) und der Mittelton.
-	vec3 rgb = sk_tones(c, body, mix(body, mid, 0.8), mix(body, pale, 0.9));
+	vec3 body = mix(ink, mid, lane);
+	// Viele feine helle Borstenstriche darüber (Deckkraft 0,6).
+	body = mix(body, pale, borst * 0.6);
+	vec3 rgb = sk_tones(c, body, mix(body, mid, 0.8), mix(body, pale, 0.75));
 	// Trockener Pinselrand: Am Rand frisst eine Borstenspur einzelne Pixel weg.
 	float ed = sk_edge_dist(TEXTURE, c, 2.0);
 	float bite = step(0.3, texture(tusche_borsten, c.fp / 40.0 + vec2(0.37, 0.11)).r);

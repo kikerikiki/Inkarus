@@ -2922,6 +2922,7 @@ reduzieren“ muss deshalb nichts abschalten; `reduced` wird trotzdem ins eigene
   Bildschirmpixel) blendet sie in den Mittelwert (`textureLod` 8) über: kein Moiré beim Laufen.
 - **Morgenlicht, Umriss bei Blässe:** Die Aussage stimmt (`keep = 1`); das Bild `welten/morgenlicht_welten.png` war vor der Änderung
   entstanden und ist neu. Umriss bleibt bei 0,4 voll.
-- **Tusche:** Spritzer als feste Liste aus der Vorschau (links Gruppe größerer Kleckse, rechts einzelne), Bahnen breiter und heller
-  (#545260 auf Schwarz), mit Rauschen unterbrochen.
+- **Tusche:** Spritzer als feste Liste aus der Vorschau (links Gruppe größerer Kleckse, rechts einzelne), Bahnen in der Rezeptfarbe #403e48,
+  senkrecht (Textur in der Höhe gedehnt), Kanten mit Rauschen ausgefranst, etwa ein Drittel der Fläche, sonst Schwarz;
+  darüber feine helle Borstenstriche (0,6); Lichter halb deckend #96949c.
 - **Schein:** 16 statt 64 Lesezugriffe je freiem Pixel (zwei Ringe zu je acht bei 3 und 7,5 px); Körperpixel werden nicht abgetastet.
