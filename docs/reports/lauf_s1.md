@@ -114,7 +114,7 @@ drei Testdateien, die Spieltest-Liste und Bilder, kein Spielcode.
 
 | Prüfung | Ergebnis |
 |---|---|
-| Godot-Tests, 33 Stück | im ersten Durchlauf 30 grün, 3 rot; nach der Korrektur der drei Tests alle grün |
+| Godot-Tests, 33 Stück | beim Test-Läufer 30 grün, 3 rot; die drei hat der Haupt-Agent nach der Korrektur einzeln wiederholt, jetzt grün |
 | replay_all, parked_replay | 205 Räume und 89 geparkte Räume, 0 Fehler |
 | playthrough_all | 65 Level, 205 Räume, 0 Fehler |
 | migrate_test | 117 OK |
@@ -138,6 +138,10 @@ drei Testdateien, die Spieltest-Liste und Bilder, kein Spielcode.
 `tools/solver/`, `puzzle_rules.gd`, `solutions.json` und `story.json`.
 **Kikis Spielstand unverändert:** gleiche Größe (2479 Byte), gleiche Änderungszeit (08.12.2026) und
 gleiche Prüfsumme wie bei R1.
+
+**APK:** `build/s1.apk`, Debug-Build aus Commit `19d9b7d`. Inhalt geprüft: alle 65 Level, die neuen
+Shader, Texturen und Daten sind drin, die Bildsätze der alten Skins sind weg. Sie ist dadurch 3,5 MB
+kleiner als bei R1. Nicht installiert.
 
 ## Wer was gemacht hat
 
