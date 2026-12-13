@@ -1,7 +1,0 @@
-# name: Felsbrocken
-# type: normal
-w02_02_01 | Ein Stoß genügt: Der Brocken rollt und fällt, bis ihn etwas aufhält.
-# irrweg w02_02_01: Der Spieler sucht einen Weg am Brocken vorbei, weil er den Gang versperrt: Es gibt keinen.
-# gedanke w02_02_01: Ein Stoß genügt. Der Brocken rollt, fällt in den tiefen Schacht und füllt ihn; über seinen Rücken führt der Weg.
-# strafe w02_02_01: Keine Gefahr.
-# art w02_02_01: richtung
