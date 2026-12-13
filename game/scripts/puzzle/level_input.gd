@@ -106,16 +106,24 @@ func source_cell(origin: Vector2, grab: Dictionary) -> Vector2i:
 	return cell if cell.x >= 0 else scene.cell_under(origin)
 
 ## Die Zelle, auf der eine Geste endet. Wer zurückholt, meint Inky, wo er zu
-## sehen ist. Werfen und Gehen meinen eine Zelle des Blatts; der Tipp auf ein
-## Echo meint das Echo, auch wenn es schwimmt.
+## sehen ist. Werfen und Gehen meinen eine Zelle des Blatts; nur der Tipp auf ein
+## Echo auf Koi oder Schiff meint das Echo, auch wenn es gerade schwimmt. (Ein
+## Echo, das noch fällt, meint er nicht: Getippt ist die Zelle, die frei wird.)
 func target_cell(kind: String, at: Vector2, onto: Dictionary) -> Vector2i:
 	if kind == "suck" and onto.get("kind", "") == "inky":
 		return scene.state.player
 	if kind == "walk" and onto.get("kind", "") == "echo":
 		var cell := _figure_cell(onto)
-		if cell.x >= 0:
+		if cell.x >= 0 and _carried(cell):
 			return cell
 	return scene.cell_under(at)
+
+## Steht die Säule, zu der diese Zelle gehört, auf einem Koi oder Schiff?
+func _carried(cell: Vector2i) -> bool:
+	var at := cell
+	while PuzzleRules.obj_at(scene.state, at) != "":
+		at += Vector2i.DOWN
+	return PuzzleRules.koi_at(scene.state, at) or scene.state.ships.has(at)
 
 func _figure_cell(fig: Dictionary) -> Vector2i:
 	match str(fig.get("kind", "")):
