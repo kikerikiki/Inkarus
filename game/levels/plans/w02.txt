@@ -306,20 +306,19 @@ E.DS....##
 E..DSO.P.#
 #~~###<#>#
 ##########
--- Unter der Leiter liegt eine Schale: Deine Sprosse versinkt mit ihr, das Gewicht gehört gegenüber.
-! irrweg: Der Spieler wirft sein Echo unter die Leiter, weil ein Echo die fehlende Sprosse ist. Die Schale sinkt unter ihm, und die Sprosse liegt so tief wie zuvor der Boden.
-! gedanke: Die Schale selbst ist die Sprosse, wenn die andere schwerer ist. Das Echo gehört auf die linke Schale; die rechte hebt dich an die Leiter. Das zweite Echo füllt oben die Pfütze.
-! strafe: Keine Sackgasse: Die versunkene Sprosse lässt sich zurückholen. Wer von der gehobenen Schale nach rechts tritt, fällt in die Dornen; ein Echo dorthin ist verloren, und oben tötet die offene Pfütze.
+-- Dein Echo hebt die leere Schale vor den Durchgang: Stell dich erst selbst darauf, dann wirf.
+! irrweg: Der Spieler wirft vom Boden aus ein Echo auf die hintere Schale, damit die vordere ihn hebt, wie er es gelernt hat. Sie hebt sich ohne ihn und versperrt den Durchgang.
+! gedanke: Stell dich erst auf die vordere Schale, auch wenn sie unter dir sinkt. Aus der Mulde triffst du die gehobene hintere: Mit einem Echo hängen beide gleich, mit dem zweiten bist du der Leichtere und steigst bis an die Leiter. Drüben holst du ein Echo über die Dornen zurück, für die Pfütze.
+! strafe: Hinter der gehobenen Schale ist dein Echo unerreichbar, und hinauf führt kein Weg: Sackgasse. Wer über die hintere Schale weiterläuft, fällt in die Dornen; ein Echo dorthin ist verloren, und drüben tötet die offene Pfütze.
 ! art: stoeren
-@ par 2 ink 2 trap 4,6
+@ par 2 ink 2 trap 3,4
 #########
-#...H..X#
-#...H..E#
-#...H#~##
-#...H####
-#.......#
-#..S....#
-##<#>^^^#
+##....###
+##H##.###
+##.##.###
+#S..#..X#
+##<....E#
+###>^#~##
 #########
 == w02_09 | Funkenflug | normal
 -- Unter der Glut liegt dein Weg nach unten, aber sie frisst sich auch zu dir. Der Wind weht dir entgegen: Ziel auf die Glut selbst.
