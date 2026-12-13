@@ -3,7 +3,7 @@ extends SceneTree
 ## Lauf S2, B3: Das Schildchen über einem nassen Echo (`regen_anzeige`, `nass_anzeige`)
 ## liegt nie über Inky, bleibt im Raum und unter der Kopfzeile und gehört klar zum Echo.
 ##   godot --headless --path game --script res://../tools/dev/regen_anzeige_view_test.gd
-##   Wahlweise: -- nur=<raum-präfix>   -- schnell (keine Drop- und Geheim-Lösungen)
+##   Wahlweise: -- nur=<präfix,präfix>  -- schnell (keine Drop- und Geheim-Lösungen)  -- nurspiel (nur Abschnitt 2)
 ##
 ## 1. Gestellt: In jedem Raum von Welt 4 und jedem anderen Raum mit nassen Echos (Welt 5,
 ##    auch Bonus) steht ein nasses Echo auf jeder freien Zelle, Inky darauf, links und
@@ -24,6 +24,9 @@ const ROOMS := "res://levels/rooms/"
 const SOLUTIONS := "res://../tools/dev/solutions.json"
 const KEY_ROOMS := ["w04_08_02", "w04_12_01", "w04_12_02"]
 const SKINS := ["schwarz", "regen", "frosch", "tusche"]
+## Tempo des Spiels beim Abspielen der Lösungen (1 = echtes Tempo; höher spart Zeit,
+## verlangt der Anzeige aber mehr Weg je Bild ab).
+const SPEED := 1.0
 const FREE_CHARS := ".SvJ"
 const CS := 72.0
 const MARK_GAP := 2.0
@@ -45,6 +48,7 @@ var quick = false
 var stats: Dictionary = {}
 var worst: Array = []
 var flicker = 0
+var flicker_label = ""
 var kinds = {"inky": [0, 0], "raum": [0, 0], "weit": [0, 0]}
 
 func _init() -> void:
@@ -77,9 +81,10 @@ func _run() -> void:
 	quick = OS.get_cmdline_user_args().has("schnell")
 	var ids = _room_ids()
 	print("Räume mit nassen Echos: ", ids.size())
-	await _staged(ids)
-	await _skins()
-	await _reduced()
+	if not OS.get_cmdline_user_args().has("nurspiel"):
+		await _staged(ids)
+		await _skins()
+		await _reduced()
 	await _played(ids)
 	_report()
 	print("Fehler: ", failures)
@@ -91,8 +96,12 @@ func _room_ids() -> Array:
 	var solutions: Dictionary = JSON.parse_string(f.get_as_text())
 	var out: Array = []
 	for id: String in solutions:
-		if only != "" and not id.begins_with(only):
-			continue
+		if only != "":
+			var hit = false
+			for pre: String in only.split(","):
+				hit = hit or id.begins_with(pre)
+			if not hit:
+				continue
 		var path = ROOMS + id + ".txt"
 		if not FileAccess.file_exists(path):
 			continue
@@ -180,7 +189,7 @@ func sample(section: String, label: String) -> void:
 		if not after.is_empty():
 			st[3] += 1
 			if worst.size() < 12:
-				worst.append("%s %s: %s %s" % [section, label, after, e.drops.place.where])
+				worst.append("%s %s: %s Lage %s Inky %s Schild %s Ziel %s/%s Echo %s Ctx %s %s" % [section, label, after, e.drops.place.where, inky, _mark_rect(e, false), e.drops.place.goal_tip, e.drops.place.goal_body, FB.echo(e, Transform2D.IDENTITY), _room().get_meta("mark_ctx").inky_g, _room().get_meta("mark_ctx").full_g])
 		for k: String in before:
 			kinds[k][0] += 1
 		for k: String in after:
@@ -284,7 +293,9 @@ func _reduced() -> void:
 
 func idle_sampling(section: String, label: String) -> void:
 	var track: Dictionary = {}
-	for i in 2400:
+	flicker_label = label
+	var t0 = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 20000:
 		await process_frame
 		sample(section, label)
 		_flicker_watch(track)
@@ -308,12 +319,13 @@ func _flicker_watch(track: Dictionary) -> void:
 		if w != t[0]:
 			if w == t[1] and now - float(t[2]) < 0.4:
 				flicker += 1
+				print("  Flackern: Lage ", t[1], " -> ", t[0], " -> ", w, " (", flicker_label, ") Inky ", _inky(), " Echo ", FB.echo(e, Transform2D.IDENTITY), " Schild ", _mark_rect(e, false))
 			t = [w, t[0], now]
 		track[key] = t
 
 func play(id: String, variant: String, actions: Array) -> void:
 	await open_room(id)
-	Engine.time_scale = 3.0
+	Engine.time_scale = SPEED
 	var label = "%s %s" % [id, variant]
 	var n = 0
 	for a: Array in actions:

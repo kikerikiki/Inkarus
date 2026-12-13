@@ -32,7 +32,13 @@ const TAIL := 7.0
 ## als Höchstweg in Pixeln.
 const MARGIN := 3.0
 const LOOK := 0.22
-const LOOK_MAX := 42.0
+const LOOK_MAX := 60.0
+const LOOK_Y := 6.0
+## Weite Zone um Inky, in der ein gleitendes Schildchen sofort ans Ziel springt (Verzug
+## von ein bis zwei Bildern zwischen Inkys Tween und dem Schildchen).
+const GUARD := 18.0
+## Zuschlag unter Inky für Lagen oberhalb des Echos (er fällt auf das Echo zu).
+const HALO_BELOW := 14.0
 ## So lange muss eine bessere Lage frei sein, bevor das Schildchen zurückkehrt.
 const HOLD := 0.25
 ## Zeitkonstante des Gleitens.
@@ -48,26 +54,6 @@ const KEEP_FREE := "EX*x^zL~PQDFiVlo"
 
 enum Where { TOP, LEFT, RIGHT, UP_LEFT, UP_RIGHT, BELOW }
 
-## Lage eines Schildchens (Teil von `EchoSprite.Drops`): alle Maße relativ zur
-## Standardlage (Spitze und Mitte), im Raum des Drops-Nodes.
-class State:
-	extends RefCounted
-	var tip := Vector2.ZERO
-	var body := Vector2.ZERO
-	var goal_tip := Vector2.ZERO
-	var goal_body := Vector2.ZERO
-	var where := Where.TOP
-	var better := 0.0
-	var last_frame := -100
-	func copy() -> State:
-		var s := State.new()
-		s.tip = tip
-		s.body = body
-		s.goal_tip = goal_tip
-		s.goal_body = goal_body
-		s.where = where
-		return s
-
 ## Alles, was ein Raum je Bild für alle seine Schildchen braucht.
 class Ctx:
 	extends RefCounted
@@ -78,13 +64,11 @@ class Ctx:
 	var has_prev := false
 	var vel := Vector2.ZERO
 	var inky_g := Rect2()             # global, jetzt
-	var swept_g := Rect2()            # global, mit Vorausrechnung
+	var swept_g := Rect2()            # global, mit Vorausrechnung (senkrecht kaum)
+	var full_g := Rect2()             # global, mit Vorausrechnung in alle Richtungen
 	var counter_g := Rect2()          # Inkys Zähler
 	var marks_g: Array[Rect2] = []    # Ziele der Schildchen, die schon gewählt sind
 
-## Aus: Schildchen bleiben in der Standardlage (nur für den Vergleich „vorher“ im Test).
-static var enabled := true
-static var _ctx: Dictionary = {}
 
 # ---------------------------------------------------------------- Zeichnen
 
@@ -144,8 +128,8 @@ static func _room_of(n: Node) -> RoomView:
 
 ## Aufruf aus `Drops._process`: wählt (einmal je Bild und Raum) die Lage aller
 ## Schildchen und lässt dieses eines dorthin gleiten.
-static func tick(d: Node2D, st: State, delta: float, size: Vector2) -> void:
-	if not enabled or not d.is_visible_in_tree():
+static func tick(d: Node2D, st: MarkSpot, delta: float, size: Vector2) -> void:
+	if not d.is_visible_in_tree():
 		return
 	var frame := Engine.get_process_frames()
 	var room := _room_of(d)
@@ -166,11 +150,12 @@ static func tick(d: Node2D, st: State, delta: float, size: Vector2) -> void:
 			st.body = st.goal_body
 		elif room != null:
 			# Unterwegs nie über Inky: Läge das Schildchen jetzt auf ihm, springt es ans Ziel.
-			var ctx: Ctx = _ctx.get(room.get_instance_id())
-			if ctx != null and ctx.inky_g.size != Vector2.ZERO:
+			var ctx: Ctx = room.get_meta("mark_ctx") if room.has_meta("mark_ctx") else null
+			if ctx != null and ctx.full_g.size != Vector2.ZERO:
 				var inv := d.get_global_transform().affine_inverse()
-				var inky := FigureBounds.bbox(inv, ctx.inky_g)
-				if _rect_of(st.tip, st.body, size).intersects(inky) \
+				var zone := FigureBounds.bbox(inv, ctx.full_g.grow(GUARD))
+				var inky := FigureBounds.bbox(inv, ctx.full_g)
+				if _rect_of(st.tip, st.body, size).intersects(zone) \
 						and not _rect_of(st.goal_tip, st.goal_body, size).intersects(inky):
 					st.tip = st.goal_tip
 					st.body = st.goal_body
@@ -185,12 +170,10 @@ static func _rect_of(tip_off: Vector2, body_off: Vector2, size: Vector2) -> Rect
 
 static func _solve(room: RoomView, delta: float) -> void:
 	var frame := Engine.get_process_frames()
-	var id := room.get_instance_id()
-	var ctx: Ctx = _ctx.get(id)
+	var ctx: Ctx = room.get_meta("mark_ctx") if room.has_meta("mark_ctx") else null
 	if ctx == null:
 		ctx = Ctx.new()
-		_ctx[id] = ctx
-		room.tree_exited.connect(func() -> void: _ctx.erase(id))
+		room.set_meta("mark_ctx", ctx)
 	if ctx.frame == frame:
 		return
 	ctx.frame = frame
@@ -232,6 +215,7 @@ static func _solve(room: RoomView, delta: float) -> void:
 static func _measure_inky(scene: PuzzleLevelScene, ctx: Ctx, delta: float) -> void:
 	ctx.inky_g = Rect2()
 	ctx.swept_g = Rect2()
+	ctx.full_g = Rect2()
 	ctx.counter_g = Rect2()
 	var pn := scene.player_node
 	var spr := scene.player_sprite
@@ -250,8 +234,11 @@ static func _measure_inky(scene: PuzzleLevelScene, ctx: Ctx, delta: float) -> vo
 	ctx.prev = c
 	ctx.has_prev = true
 	var ahead := (ctx.vel * LOOK).limit_length(LOOK_MAX)
+	var ahead_x := Vector2(ahead.x, clampf(ahead.y, -LOOK_Y, LOOK_Y))   # Fallen auf das Echo trifft die Seiten nicht
 	ctx.inky_g = r
-	ctx.swept_g = r.merge(r.grow(MARGIN).merge(Rect2(r.position + ahead, r.size).grow(MARGIN)))
+	ctx.swept_g = r.merge(r.grow(MARGIN).merge(Rect2(r.position + ahead_x, r.size).grow(MARGIN)))
+	ctx.full_g = r.merge(r.grow(MARGIN).merge(Rect2(r.position + ahead, r.size).grow(MARGIN)))
+	ctx.full_g = ctx.full_g.grow_individual(0.0, 0.0, 0.0, HALO_BELOW)   # Fall: ein Bild Verzug
 	var mark := pn.get_node_or_null("RainMark") as RainArt.InkyMark
 	if mark != null and mark.visible:
 		var sz := RainArt.counter_size(mark.count, mark.total)
@@ -283,7 +270,7 @@ static func _allowed(room: RoomView, scene: PuzzleLevelScene) -> Rect2:
 static func _place(e: EchoSprite, ctx: Ctx, statics: Array[Rect2], allowed_g: Rect2,
 		body_g: Dictionary, delta: float) -> void:
 	var d := e.drops
-	var st: State = d.place
+	var st: MarkSpot = d.place
 	var xf := d.get_global_transform()
 	var inv := xf.affine_inverse()
 	var size := d.body_size()
@@ -293,6 +280,7 @@ static func _place(e: EchoSprite, ctx: Ctx, statics: Array[Rect2], allowed_g: Re
 	var allowed := FigureBounds.bbox(inv, allowed_g)
 	# Hindernisse im Raum dieses Schildchens.
 	var inky := FigureBounds.bbox(inv, ctx.swept_g) if ctx.swept_g.size != Vector2.ZERO else Rect2()
+	var inky_full := FigureBounds.bbox(inv, ctx.full_g) if ctx.full_g.size != Vector2.ZERO else Rect2()
 	var inky_c := FigureBounds.bbox(inv, ctx.counter_g) if ctx.counter_g.size != Vector2.ZERO else Rect2()
 	var others: Array[Rect2] = []
 	for o: EchoSprite in body_g:
@@ -332,7 +320,8 @@ static func _place(e: EchoSprite, ctx: Ctx, statics: Array[Rect2], allowed_g: Re
 		var cost := float(i) * 0.01
 		if not allowed.grow(0.5).encloses(rect):
 			cost += 100.0
-		if inky.size != Vector2.ZERO and rect.intersects(inky):
+		var iw := inky_full if i == 0 or (cand[i] as Array)[0] in [Where.UP_LEFT, Where.UP_RIGHT] else inky
+		if iw.size != Vector2.ZERO and rect.intersects(iw):
 			cost += 100.0
 		for o in others:
 			if rect.intersects(o):

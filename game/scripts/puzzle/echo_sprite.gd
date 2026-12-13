@@ -399,8 +399,8 @@ class Drops:
 	## Welt 4 (Lauf T1): `rain` des Raums. Größer 0: der Zähler als
 	## Regentropfen (`regen_anzeige`), `count` von `rain` voll.
 	var rain := 0
-	## Lauf S2, B3: Lage des Schildchens, wenn jemand im Weg steht (MarkPlace).
-	var place := MarkPlace.State.new()
+	## Lauf S2, B3: Lage des Schildchens, wenn jemand im Weg steht (MarkSpot).
+	var place := MarkSpot.new()
 	func _process(delta: float) -> void:
 		if not flash:
 			MarkPlace.tick(self, place, delta, body_size())
