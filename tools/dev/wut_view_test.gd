@@ -222,7 +222,7 @@ func _quench() -> void:
 	print("Löschen: geworfen und vom Boden aus")
 	await fixture("glut_loeschen")
 	var l := layer()
-	var oc: Dictionary = Ember.throw_outcome(scene.data, scene.state, v(3, 3))
+	var oc: Dictionary = Ember.throw_preview(scene.data, scene.state, v(3, 3))
 	check(Rules.throw_outcome(scene.data, scene.state, v(3, 3)).get("kind", "") == "rest" and oc.get("kind", "") == "lost",
 		"Regeln sagen rest, die Vorschau weiß: auf der Glut geht das Echo verloren")
 	await drag(v(3, 3), false)
