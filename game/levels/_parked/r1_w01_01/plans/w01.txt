@@ -1,0 +1,13 @@
+== w01_01 | Erste Schritte | normal
+-- Fallen ist gratis, egal wie tief.
+@ par 0 ink 1 note fallen
+######
+#S..##
+###.##
+###.##
+###.##
+###.##
+#...##
+#.####
+#E####
+######
