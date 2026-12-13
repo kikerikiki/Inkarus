@@ -39,23 +39,24 @@
 ##.....##
 ##.#~####
 == w02_02 | Felsbrocken | normal
--- Ein Stoß genügt: Der Brocken rollt und fällt, bis ihn etwas aufhält.
-! irrweg: Der Spieler sucht einen Weg am Brocken vorbei, weil er den Gang versperrt: Es gibt keinen.
-! gedanke: Ein Stoß genügt. Der Brocken rollt, fällt in den tiefen Schacht und füllt ihn; über seinen Rücken führt der Weg.
-! strafe: Keine Gefahr.
-! art: richtung
-@ par 1 ink 2 note boulder
-##########
-#SO.....E#
-###.....##
-###.....##
-#####.####
-#####.####
-##########
--- Nur ein fallender Brocken zerschlägt die rissige Wand, und er bleibt in der Lücke liegen: Stoß ihn ein zweites Mal, dann ist der Weg nach unten frei.
-! irrweg: Der Spieler springt dem Brocken in den Schacht hinterher. Der Brocken steckt in der zerschlagenen Wand, Inky landet auf ihm und kommt aus dem engen Schacht nicht mehr heraus.
-! gedanke: Die rissige Wand hält dich und dein Echo. Nur ein Brocken, der auf sie fällt, bricht sie, und er bleibt in der Lücke liegen, auch über dem Loch. Geh außen herum hinunter, stell dein Echo als Stufe in die Grube und stoß den Brocken aus der Lücke: Dann fällst du durch sie zum Ausgang.
-! strafe: Keine Gefahr, aber drei Sackgassen: Wer dem Brocken in den Schacht folgt, sitzt auf ihm fest. Wer zuerst links hinuntergeht, kommt nicht mehr hinauf zum Brocken. Wer ohne Stufe in die Grube tritt, kommt aus ihr nicht mehr heraus.
+-- An der ersten Lücke fällt der Brocken senkrecht und bleibt liegen: Genau dort ist er deine Stufe.
+! irrweg: Der Stollen liegt zwei Zellen über dem Grund. Der Spieler wirft sein Echo als Stufe unter die Kante, weil er glaubt, der Brocken rollt unten davon. Der Brocken fällt auf das Echo und bleibt auf ihm liegen.
+! gedanke: Der Brocken rollt nur auf Boden. Er fällt gleich hinter der Kante und bleibt dort liegen, genau unter dem Stollen. Er ist die Stufe, und dein Echo bleibt für die Grube vor dem Ausgang.
+! strafe: Das Echo liegt unter dem Brocken begraben und fehlt an der Grube: Sackgasse. Wer vom Brocken nach rechts hinuntertritt, kommt nicht mehr herauf.
+! art: knappheit
+@ par 1 ink 1 note boulder trap 4,1
+#######
+##...##
+##SO..#
+####..#
+#E....#
+##.#..#
+##.#..#
+#######
+-- Ein Brocken, der auf die rissige Wand fällt, zerschlägt sie und bleibt in der Lücke liegen: Stoß ihn ein zweites Mal, dann ist der Weg nach unten frei.
+! irrweg: Der Spieler springt dem Brocken in den Schacht hinterher und will durch das Loch fallen. Der Brocken steckt in der zerschlagenen Wand und trägt ihn: Hier geht es nicht weiter, er muss wieder hinauf.
+! gedanke: Die rissige Wand hält dich und dein Echo. Ein Brocken, der auf sie fällt, bricht sie, und er bleibt in der Lücke liegen, auch über dem Loch. Geh außen herum hinunter, stell dein Echo als Stufe in die Grube und stoß den Brocken aus der Lücke: Dann fällst du durch sie zum Ausgang.
+! strafe: Keine Gefahr, aber zwei Sackgassen: Wer zuerst links hinuntergeht, kommt nicht mehr hinauf zum Brocken. Wer ohne Stufe in die Grube tritt, kommt aus ihr nicht mehr heraus.
 ! art: umdeutung
 @ par 1 ink 1 note risswand
 #########
