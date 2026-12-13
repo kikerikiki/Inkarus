@@ -167,29 +167,120 @@ static func old_echo_reject(data: PuzzleLevelData, s: PuzzleState, cell: Vector2
 		return []
 	return [{"t": "reject", "at": cell}]
 
-## Aktuelle Waagschalen-Zellen (abgeleitet): die schwerere Seite hängt eine
-## Zelle tiefer. Gewicht = Player/Objekt in der Schalen-Spalte auf Höhe
-## home-1 oder home. Rückgabe [links, rechts] oder [] ohne Waage.
+## Lauf R1, B5: die Last einer Waagschale als [[Zelle, Art], ...] von unten nach
+## oben, Art "player" ist Inky. `home` ist ihre Ruhelage. Die Schale hängt dort,
+## eine Zelle tiefer oder eine höher; was auf ihr steht, steht also auf Höhe home
+## (gesenkt), home-1 (Ruhe) oder home-2 (gehoben). Die Last beginnt beim untersten
+## Ding in diesen drei Zellen und reicht bis zur ersten Lücke. Was sich selbst
+## hält, steht nicht auf der Schale, wiegt nicht und beendet die Last: Inky an
+## einer Leiter, Tinte am Kaffeefleck, Pinselpunkt oder Haken, ein Brocken in der
+## zerschlagenen Wand.
+static func scale_load(data: PuzzleLevelData, s: PuzzleState, home: Vector2i) -> Array:
+	for up in 3:
+		var out: Array = []
+		var cur := home - Vector2i(0, up)
+		while true:
+			var kind := "player"
+			if cur == s.player:
+				if is_ladder(data, s, cur):
+					return out
+			else:
+				kind = obj_at(s, cur)
+				if kind == "":
+					break
+				if (_is_ink(kind) and (_is_sticky(data.at(cur)) or data.at(cur) == "J")) \
+						or (kind == "o" and lodged(s, cur)):
+					return out
+			out.append([cur, kind])
+			cur += UP
+		if not out.is_empty():
+			return out
+	return []
+
+## Aktuelle Waagschalen-Zellen (abgeleitet): Die schwerere Seite hängt eine
+## Zelle tiefer als in Ruhe, die leichtere eine höher; bei Gleichstand hängen
+## beide in Ruhe. Gewicht = Zahl der Dinge in der Last (scale_load), jedes wiegt
+## gleich viel. Während etwas fällt, stehen die Schalen still (s.pans). Ist über
+## der Last einer steigenden Schale nicht genug Platz, klemmt die Waage: Beide
+## Schalen fahren nur so weit, wie die Last hinauf kann. Liegt oder steht etwas
+## in der Zelle unter einer Schale in Ruhe, sinkt sie nicht; hält sich in der Zelle
+## über ihr etwas selbst fest, steigt sie nicht. Niemand wird zerdrückt.
+## Rückgabe [links, rechts] oder [] ohne Waage.
 static func scale_pans(data: PuzzleLevelData, s: PuzzleState) -> Array[Vector2i]:
 	if data.scale_l.x < 0:
 		return []
-	var weights: Array[int] = []
-	for home in [data.scale_l, data.scale_r]:
-		var wsum := 0
-		for dy in [-1, 0]:
-			var cell := Vector2i(home.x, home.y + dy)
-			if cell == s.player or obj_at(s, cell) != "":
-				wsum += 1
-		weights.append(wsum)
+	if not s.pans.is_empty():
+		return s.pans
 	var ly := data.scale_l.y
 	var ry := data.scale_r.y
-	if weights[0] > weights[1]:
-		ly += 1
-		ry -= 1
-	elif weights[1] > weights[0]:
-		ly -= 1
-		ry += 1
-	return [Vector2i(data.scale_l.x, ly), Vector2i(data.scale_r.x, ry)]
+	var left := scale_load(data, s, data.scale_l)
+	var right := scale_load(data, s, data.scale_r)
+	var tilt := signi(left.size() - right.size())
+	if tilt != 0:
+		var blocked: Array[Vector2i] = [(data.scale_l if tilt > 0 else data.scale_r) + DOWN]
+		if (right if tilt > 0 else left).is_empty():
+			blocked.append((data.scale_r if tilt > 0 else data.scale_l) + UP)
+		for c in blocked:
+			if c == s.player or obj_at(s, c) != "":
+				tilt = 0
+	if not left.is_empty() and ly + tilt <= (left[0][0] as Vector2i).y:
+		tilt = maxi(tilt, _scale_stop(data, s, left, ly + tilt) - ly)
+	if not right.is_empty() and ry - tilt <= (right[0][0] as Vector2i).y:
+		tilt = mini(tilt, ry - _scale_stop(data, s, right, ry - tilt))
+	return [data.scale_l + Vector2i(0, tilt), data.scale_r - Vector2i(0, tilt)]
+
+## Reihe, bis zu der eine Schale unter ihrer Last steigt: `goal` oder tiefer, wenn
+## über der Last nicht genug frei ist.
+static func _scale_stop(data: PuzzleLevelData, s: PuzzleState, cargo: Array, goal: int) -> int:
+	var top: Vector2i = cargo[-1][0]
+	var row := (cargo[0][0] as Vector2i).y + 1
+	s.pans = [Vector2i(-9, -9), Vector2i(-9, -9)]   # die Frage nach freien Zellen fragt nicht nach der Waage
+	while row > goal and _cargo_free(data, s, top + UP):
+		row -= 1
+		top += UP
+	s.pans = []
+	return row
+
+## Gehört, was in dieser Zelle ist, zur Last einer Waagschale?
+static func _on_scale(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> bool:
+	if data.scale_l.x < 0:
+		return false
+	for home: Vector2i in [data.scale_l, data.scale_r]:
+		if home.x == cell.x:
+			for p: Array in scale_load(data, s, home):
+				if p[0] == cell:
+					return true
+	return false
+
+## Lauf R1, B5: Die Last fährt mit ihrer Schale, als Ganzes und Zelle für Zelle:
+## hinauf, wenn sie nicht mehr über der Schale liegt, hinab,
+## wenn zwischen ihr und der Schale Luft ist. Die neuen Zellen gelten als betreten
+## wie beim Tragen auf dem Koi (_carry). true, wenn etwas gefahren ist.
+## Ereignis "scale_ride": "cargo" wie _cargo_list.
+static func _scale_ride(data: PuzzleLevelData, s: PuzzleState, events: Array) -> bool:
+	if data.scale_l.x < 0:
+		return false
+	var rode := false
+	for i in 2:
+		var cargo := scale_load(data, s, data.scale_l if i == 0 else data.scale_r)
+		if cargo.is_empty():
+			continue
+		var pan := scale_pans(data, s)[i]
+		var low: Vector2i = cargo[0][0]
+		var dy := 0
+		if low.y >= pan.y:
+			dy = -1   # frei ist es dort: sonst klemmte die Waage (_scale_stop)
+		elif low.y + 1 < pan.y and _cargo_free(data, s, low + DOWN):
+			dy = 1
+		else:
+			continue
+		events.append({"t": "scale_ride", "cargo": _cargo_list(cargo, 0, dy)})
+		_carry(data, s, cargo, 0, events, dy)
+		rode = true
+		if s.dead:
+			events.pop_back()  # "death" hängt wie bei jedem Sturz der Aufrufer an
+			break
+	return rode
 
 ## Zahnrad: offen bei geradem Takt ODER wenn ein Objekt es verklemmt.
 static func gear_open(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -> bool:
@@ -771,6 +862,18 @@ static func own_plate_holds(data: PuzzleLevelData, pos: Vector2i, below: Vector2
 static func drop_object(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 		kind: String, wet_timer: int = 0, throw_probe: bool = false,
 		events: Array = [], fell: int = 0) -> Dictionary:
+	# Die Waagschalen stehen still, solange es fällt: Erst wenn es liegt, gilt
+	# sein Gewicht (Lauf R1, B5).
+	if data.scale_l.x < 0 or not s.pans.is_empty():
+		return _drop(data, s, cell, kind, wet_timer, throw_probe, events, fell)
+	s.pans = scale_pans(data, s)
+	var out := _drop(data, s, cell, kind, wet_timer, throw_probe, events, fell)
+	s.pans = []
+	return out
+
+static func _drop(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
+		kind: String, wet_timer: int, throw_probe: bool,
+		events: Array, fell: int) -> Dictionary:
 	var ink := _is_ink(kind)
 	var pos := cell
 	var guard := 0
@@ -1239,31 +1342,32 @@ static func _cargo_free(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i) -
 
 ## Die Stücke einer Säule für ein Ereignis: [{"kind", "from", "to"}, ...] von
 ## unten nach oben (kind "player", "s", "w", "b", "o").
-static func _cargo_list(pieces: Array, dx: int) -> Array:
+static func _cargo_list(pieces: Array, dx: int, dy: int = 0) -> Array:
 	var out: Array = []
 	for p: Array in pieces:
-		out.append({"kind": p[1], "from": p[0], "to": (p[0] as Vector2i) + Vector2i(dx, 0)})
+		out.append({"kind": p[1], "from": p[0], "to": (p[0] as Vector2i) + Vector2i(dx, dy)})
 	return out
 
 ## Trägt die Stücke der Säule (von unten nach oben) eine Zelle weit. Erst
 ## rücken alle, dann gelten die Zellen von unten nach oben als betreten: Inky
 ## wie bei einem Schritt (_passive_enter; stirbt er, ist Schluss), Fracht wie
 ## beim Hineinfallen (_cargo_enter). Das Ereignis hängt der Aufrufer vorher an.
+## `dy` -1/1: Die Last fährt mit ihrer Waagschale (Lauf R1).
 static func _carry(data: PuzzleLevelData, s: PuzzleState, pieces: Array, dx: int,
-		events: Array) -> void:
+		events: Array, dy: int = 0) -> void:
 	var timers: Array = []
 	for p: Array in pieces:
 		timers.append(int(s.wet.get(p[0], 0)))
 		if p[1] != "player":
 			_remove_obj(s, p[0])
 	for i in pieces.size():
-		var to: Vector2i = (pieces[i][0] as Vector2i) + Vector2i(dx, 0)
+		var to: Vector2i = (pieces[i][0] as Vector2i) + Vector2i(dx, dy)
 		if pieces[i][1] == "player":
 			s.player = to
 		else:
 			_place_obj(s, to, pieces[i][1], timers[i])
 	for p: Array in pieces:
-		var to: Vector2i = (p[0] as Vector2i) + Vector2i(dx, 0)
+		var to: Vector2i = (p[0] as Vector2i) + Vector2i(dx, dy)
 		if p[1] == "player":
 			_passive_enter(data, s, events)
 			if s.dead:
@@ -1321,9 +1425,11 @@ static func _koi_land(data: PuzzleLevelData, s: PuzzleState, events: Array) -> v
 static func _fall_object(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 		kind: String, events: Array) -> bool:
 	var timer: int = s.wet.get(cell, 0)
+	s.pans = scale_pans(data, s)   # bleiben stehen, wie sie mit ihm standen
 	_remove_obj(s, cell)
 	s.smashed = false
 	var res := drop_object(data, s, cell + DOWN, kind, timer, false, events, 1)
+	s.pans = []
 	if res["status"] == "rest" and res.get("cell", cell) == cell:
 		return false
 	if res["status"] == "rest":
@@ -1618,6 +1724,8 @@ static func settle(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void
 				continue
 			if kind == "o" and lodged(s, cell):
 				continue  # steckt in der zerschlagenen Wand (T4 A2.1)
+			if _on_scale(data, s, cell):
+				continue  # fährt mit der Waagschale (_scale_ride)
 			if not data.in_bounds(below):
 				_remove_obj(s, cell)
 				events.append({"t": "obj_gone", "at": cell})
@@ -1632,6 +1740,10 @@ static func settle(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void
 		if moved and data.has_frog:
 			# nach einem Sturz über einem Frosch gelandet: er schleudert
 			_frog_player(data, s, events)
+			if s.dead:
+				return
+		if _scale_ride(data, s, events):
+			moved = true
 			if s.dead:
 				return
 		changed = changed or moved
@@ -1658,7 +1770,16 @@ static func _fall_cell(data: PuzzleLevelData, s: PuzzleState, drop_ev: Array,
 	return false
 
 ## Lässt Inky fallen, bis er steht (oder stirbt). true, wenn er gefallen ist.
+## Die Waagschalen stehen dabei still wie in drop_object.
 static func _player_fall(data: PuzzleLevelData, s: PuzzleState, events: Array) -> bool:
+	if _on_scale(data, s, s.player):
+		return false  # er fährt mit der Waagschale (_scale_ride)
+	s.pans = scale_pans(data, s)
+	var moved := _player_drop(data, s, events)
+	s.pans = []
+	return moved
+
+static func _player_drop(data: PuzzleLevelData, s: PuzzleState, events: Array) -> bool:
 	var from := s.player
 	var moved := false
 	var drop_ev: Array = []  # hinter dem fall-Ereignis einsortiert

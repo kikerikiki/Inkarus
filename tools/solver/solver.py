@@ -498,30 +498,116 @@ class W:
 
 # ---------------------------------------------------------------- Abfragen
 
+def scale_load(d: Level, w: W, home):
+    """Lauf R1, B5: die Last einer Waagschale als [(Zelle, Art)] von unten nach
+    oben, Art "p" ist Inky. `home` ist ihre Ruhelage. Die Schale haengt dort,
+    eine Zelle tiefer oder eine hoeher; was auf ihr steht, steht also auf Hoehe
+    home (gesenkt), home-1 (Ruhe) oder home-2 (gehoben). Die Last beginnt beim
+    untersten Ding in diesen drei Zellen und reicht bis zur ersten Luecke.
+    Was sich selbst haelt, steht nicht auf der Schale, wiegt nicht und beendet
+    die Last: Inky an einer Leiter, Tinte am Kaffeefleck, Pinselpunkt oder
+    Haken, ein Brocken in der zerschlagenen Wand."""
+    x, y = home
+    for r in (y, y - 1, y - 2):
+        out = []
+        cur = (x, r)
+        while True:
+            if cur == w.player:
+                if is_ladder(d, w, cur):
+                    return out
+                kind = "p"
+            else:
+                kind = _obj_at(w, cur)
+                if kind is None:
+                    break
+                if (kind in INK_KINDS and (d.at(cur) in STICKY or d.at(cur) == "J")) \
+                        or (kind == "o" and lodged(w, cur)):
+                    return out
+            out.append((cur, kind))
+            cur = (x, cur[1] - 1)
+        if out:
+            return out
+    return []
+
+
 def scale_pans(d: Level, w: W):
-    """Aktuelle Waagschalen-Zellen (abgeleitet): die schwerere Seite haengt
-    eine Zelle tiefer. Gewicht = Player/Statue/nass/Block/Boulder in der
-    Schalen-Spalte auf Hoehe home-1 (steht auf gehobener/normaler Schale)
-    oder home (steht auf gesenkter Schale)."""
+    """Aktuelle Waagschalen-Zellen (abgeleitet): Die schwerere Seite haengt
+    eine Zelle tiefer als in Ruhe, die leichtere eine hoeher; bei Gleichstand
+    haengen beide in Ruhe. Gewicht = Zahl der Dinge in der Last (scale_load),
+    jedes wiegt gleich viel. Waehrend etwas faellt, stehen die Schalen still
+    (w.pans). Ist ueber der Last einer steigenden Schale nicht genug Platz,
+    klemmt die Waage: Beide Schalen fahren nur so weit, wie die Last hinauf
+    kann. Liegt oder steht etwas in der Zelle unter einer Schale in Ruhe,
+    sinkt sie nicht; haelt sich in der Zelle ueber ihr etwas selbst fest, steigt
+    sie nicht. Niemand wird zerdrueckt."""
     if d.scale_l is None:
         return None, None
+    if w.pans is not None:
+        return w.pans
+    (lx, ly), (rx, ry) = d.scale_l, d.scale_r
+    left, right = scale_load(d, w, d.scale_l), scale_load(d, w, d.scale_r)
+    tilt = (len(left) > len(right)) - (len(left) < len(right))
+    if tilt:
+        blocked = [(lx, ly + 1) if tilt > 0 else (rx, ry + 1)]
+        if not (right if tilt > 0 else left):
+            blocked.append((rx, ry - 1) if tilt > 0 else (lx, ly - 1))
+        if any(c == w.player or _obj_at(w, c) is not None for c in blocked):
+            tilt = 0
+    if left and ly + tilt <= left[0][0][1]:
+        tilt = max(tilt, _scale_stop(d, w, left, ly + tilt) - ly)
+    if right and ry - tilt <= right[0][0][1]:
+        tilt = min(tilt, ry - _scale_stop(d, w, right, ry - tilt))
+    return (lx, ly + tilt), (rx, ry - tilt)
 
-    def weight(home):
-        wsum = 0
-        for dy in (-1, 0):
-            cell = (home[0], home[1] + dy)
-            if cell == w.player or cell in w.statues or cell in w.wet \
-                    or cell in w.blocks or cell in w.boulders:
-                wsum += 1
-        return wsum
 
-    wl, wr = weight(d.scale_l), weight(d.scale_r)
-    ly, ry = d.scale_l[1], d.scale_r[1]
-    if wl > wr:
-        ly, ry = ly + 1, ry - 1
-    elif wr > wl:
-        ly, ry = ly - 1, ry + 1
-    return (d.scale_l[0], ly), (d.scale_r[0], ry)
+def _scale_stop(d: Level, w: W, load, goal):
+    """Reihe, bis zu der eine Schale unter ihrer Last steigt: `goal` oder tiefer,
+    wenn ueber der Last nicht genug frei ist."""
+    x, low = load[0][0]
+    top = load[-1][0][1]
+    row = low + 1
+    w.pans = (None, None)   # die Frage nach freien Zellen fragt nicht nach der Waage
+    while row > goal and _cargo_free(d, w, (x, top - 1)):
+        row -= 1
+        top -= 1
+    w.pans = None
+    return row
+
+
+def _on_scale(d: Level, w: W, cell):
+    """Gehoert, was in dieser Zelle ist, zur Last einer Waagschale?"""
+    for home in (d.scale_l, d.scale_r):
+        if home[0] == cell[0] and any(c == cell for c, _k in scale_load(d, w, home)):
+            return True
+    return False
+
+
+def _scale_ride(d: Level, w: W):
+    """Lauf R1, B5: Die Last faehrt mit ihrer Schale, als Ganzes und Zelle fuer
+    Zelle: hinauf, wenn sie nicht mehr ueber der Schale liegt,
+    hinab, wenn zwischen ihr und der Schale Luft ist. Die neuen Zellen gelten
+    als betreten wie beim Tragen auf dem Koi (_carry). True, wenn etwas gefahren
+    ist."""
+    if d.scale_l is None:
+        return False
+    rode = False
+    for i, home in enumerate((d.scale_l, d.scale_r)):
+        load = scale_load(d, w, home)
+        if not load:
+            continue
+        pan = scale_pans(d, w)[i]
+        low = load[0][0]
+        if low[1] >= pan[1]:
+            dy = -1     # frei ist es dort: sonst klemmte die Waage (_scale_stop)
+        elif low[1] + 1 < pan[1] and _cargo_free(d, w, (low[0], low[1] + 1)):
+            dy = 1
+        else:
+            continue
+        _carry(d, w, load, 0, dy)
+        rode = True
+        if w.dead:
+            break
+    return rode
 
 
 def gear_open(d: Level, w: W, cell):
@@ -1112,6 +1198,29 @@ def own_plate_holds(d: Level, pos, below, kind):
 
 def drop_object(d: Level, w: W, cell, kind, wet_timer=0, throw_probe=False,
                 flings=None, fell=0):
+    """Ein Objekt faellt ab `cell` (_drop). Die Waagschalen stehen dabei still:
+    Erst wenn es liegt, gilt sein Gewicht (Lauf R1, B5)."""
+    if d.scale_l is None or w.pans is not None:
+        return _drop(d, w, cell, kind, wet_timer, throw_probe, flings, fell)
+    w.pans = scale_pans(d, w)
+    out = _drop(d, w, cell, kind, wet_timer, throw_probe, flings, fell)
+    w.pans = None
+    return out
+
+
+def _fall_object(d: Level, w: W, cell, kind):
+    """Ein Objekt ohne Halt faellt ab der Zelle darunter. Rueckgabe wie
+    drop_object. Die Waagschalen bleiben stehen, wie sie mit ihm standen."""
+    timer = w.wet.get(cell, 0)
+    w.pans = scale_pans(d, w) if d.scale_l is not None else None
+    _remove_obj(w, cell)
+    w.smashed = False
+    out = drop_object(d, w, (cell[0], cell[1] + 1), kind, timer, fell=1)
+    w.pans = None
+    return out
+
+
+def _drop(d: Level, w: W, cell, kind, wet_timer, throw_probe, flings, fell):
     """Laesst ein Objekt ab `cell` fallen und wendet Lande-Regeln an.
     Rueckgabe (status, zelle):
       ("rest", pos)   — liegt; Objekt wurde platziert
@@ -1606,8 +1715,9 @@ def _cargo_free(d: Level, w: W, cell):
     return d.in_bounds(cell) and not is_solid(d, w, cell) and cell != w.player
 
 
-def _carry(d: Level, w: W, pieces, dx):
-    """Traegt die Stuecke der Saeule (von unten nach oben) eine Zelle weit.
+def _carry(d: Level, w: W, pieces, dx, dy=0):
+    """Traegt die Stuecke der Saeule (von unten nach oben) eine Zelle weit
+    (`dy` -1/1: Die Last faehrt mit ihrer Waagschale, Lauf R1).
     Erst ruecken alle, dann gelten die Zellen von unten nach oben als
     betreten: Inky wie bei einem Schritt (_passive_enter; stirbt er, ist
     Schluss), Fracht wie beim Hineinfallen (_cargo_enter)."""
@@ -1617,7 +1727,7 @@ def _carry(d: Level, w: W, pieces, dx):
             _remove_obj(w, cell)
     moved = []
     for (cell, kind), timer in zip(pieces, timers):
-        to = (cell[0] + dx, cell[1])
+        to = (cell[0] + dx, cell[1] + dy)
         if kind == "p":
             w.player = to
         else:
@@ -1670,9 +1780,7 @@ def _koi_land(d: Level, w: W):
                 elif kind == "o" and lodged(w, cur):
                     break
                 elif below != w.player and not is_solid(d, w, below):
-                    timer = w.wet.get(cur, 0)
-                    _remove_obj(w, cur)
-                    drop_object(d, w, below, kind, timer)
+                    _fall_object(d, w, cur, kind)
             cur = (cur[0], cur[1] - 1)
 
 
@@ -1946,13 +2054,13 @@ def settle(d: Level, w: W):
                 continue
             if kind == "o" and lodged(w, cell):
                 continue  # steckt in der zerschlagenen Wand (T4 A2.1)
-            timer = w.wet.get(cell, 0)
-            _remove_obj(w, cell)
+            if d.scale_l is not None and _on_scale(d, w, cell):
+                continue  # faehrt mit der Waagschale (_scale_ride)
             if not d.in_bounds(below):
+                _remove_obj(w, cell)
                 changed = True
                 continue
-            w.smashed = False
-            status, rest = drop_object(d, w, below, kind, timer, fell=1)
+            status, rest = _fall_object(d, w, cell, kind)
             if status != "rest" or rest != cell:
                 changed = True
         # Player fallen lassen
@@ -1962,6 +2070,10 @@ def settle(d: Level, w: W):
         if moved and d.has_frog:
             # nach einem Sturz ueber einem Frosch gelandet: er schleudert
             _frog_player(d, w)
+            if w.dead:
+                return
+        if d.scale_l is not None and _scale_ride(d, w):
+            moved = True
             if w.dead:
                 return
         changed = changed or moved
@@ -1988,7 +2100,18 @@ def _fall_cell(d: Level, w: W):
 
 def _player_fall(d: Level, w: W):
     """Laesst Inky fallen, bis er steht (oder stirbt). True, wenn er gefallen
-    ist."""
+    ist. Die Waagschalen stehen dabei still wie in drop_object."""
+    if d.scale_l is None:
+        return _player_drop(d, w)
+    if _on_scale(d, w, w.player):
+        return False  # er faehrt mit der Waagschale (_scale_ride)
+    w.pans = scale_pans(d, w)
+    out = _player_drop(d, w)
+    w.pans = None
+    return out
+
+
+def _player_drop(d: Level, w: W):
     moved = False
     if at_exit(d, w.player):
         return False  # T4 A2.3: der Ausgang zaehlt beim Betreten, auch ohne Boden

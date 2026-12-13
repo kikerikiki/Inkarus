@@ -1290,6 +1290,7 @@ func _stop_move(n: Node2D) -> void:
 ## wandert mit — auch nach oben oder zur Seite. Das Echo eines laufenden
 ## Wurfs (`_echo_holds`) nimmt daran nicht teil.
 func _move_objects(desired: Dictionary) -> void:
+	var has_scale := data.scale_l.x >= 0
 	for key: String in _obj_nodes.keys():
 		if desired.has(key):
 			continue
@@ -1307,9 +1308,10 @@ func _move_objects(desired: Dictionary) -> void:
 			if kind == "e":
 				if _echo_holds.has(to):
 					continue
-			elif to.y < from.y:
+			elif to.y < from.y and not _lifted(has_scale, from, to):
 				continue
-			var cost := absi(to.x - from.x) + (to.y - from.y)
+			var cost := absi(to.x - from.x) + absi(to.y - from.y) if has_scale \
+				else absi(to.x - from.x) + (to.y - from.y)
 			if cost < best_cost:
 				best_cost = cost
 				best = dk
@@ -1352,6 +1354,11 @@ func _move_objects(desired: Dictionary) -> void:
 		tw.finished.connect(func() -> void:
 			if is_instance_valid(n) and n.has_meta("move") and n.get_meta("move") == tw:
 				n.remove_meta("move"))
+
+## Nach oben kommt ein Block oder Brocken nur mit einer steigenden Waagschale:
+## ein, zwei Zellen in derselben Spalte (Lauf R1, B5).
+func _lifted(has_scale: bool, from: Vector2i, to: Vector2i) -> bool:
+	return has_scale and to.x == from.x and to.y < from.y and from.y - to.y <= 2
 
 ## Der Brocken dreht sich, solange er rollt: ein Umlauf des Streifens auf
 ## seinen Umfang (rund 2,7 Zellen). Nach links laufen die Bilder rückwärts.

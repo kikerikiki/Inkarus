@@ -251,6 +251,12 @@ func play(events: Array) -> Dictionary:
 				await _ship_step(events, i)
 			"koi_move", "koi_turn":
 				await _koi_event(events, i)
+			"scale_ride":
+				# Lauf R1, B5: Inky fährt mit seiner Schale (Echos, Blöcke
+				# und Brocken bewegt der Objekt-Abgleich).
+				for c: Dictionary in e["cargo"]:
+					if c["kind"] == "player":
+						await _player_to(c["to"], 0.12, Tween.TRANS_SINE)
 			"death":
 				scene.current_room().action_end(scene.state)
 				await _death(str(e.get("cause", "")))
