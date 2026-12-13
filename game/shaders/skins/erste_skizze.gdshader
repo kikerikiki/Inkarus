@@ -22,17 +22,8 @@ void vertex() {
 }
 
 
-// Dicke des hellen Tons: 1 nur dort, wo auch im Abstand von 1,5 px noch hell ist
-// (Auge, Brustfleck), 0 auf dünnen hellen Linien (Braue, Glanzkanten).
-float light_core(sampler2D t, SkCtx c) {
-	float m = c.w.z;
-	for (int i = 0; i < 8; i++) {
-		vec2 uv = c.uv + SK_DIR[i] * 1.5 * c.u;
-		float l = dot(texture(t, uv).rgb, vec3(0.299, 0.587, 0.114));
-		m = min(m, sk_weights(l).z * sk_a_uv(t, c.region, uv));
-	}
-	return m;
-}
+// Lage des Auges im 96er-Bild (x, y, Radius), je Bild gesetzt von papier_fx.gd.
+uniform vec3 eye = vec3(44.5, 38.0, 3.2);
 
 void fragment() {
 	SkCtx c = sk_ctx(TEXTURE, UV, REGION_RECT, TEXTURE_PIXEL_SIZE, sk_mod);
@@ -40,11 +31,13 @@ void fragment() {
 	// Papier mit Korn; Mitteltöne (Glanz, Falten) grau, Auge dunkel.
 	float grain = texture(papier_korn, c.fp / GRAIN_TILE).r;
 	vec3 paper = PAPER * (1.0 - (1.0 - grain) * 0.5);
-	// Nur die Pupille (dicker heller Ton im Kopf) ist dunkel; Braue, Brustfleck und
-	// andere Lichter sind grau wie die Mitteltöne.
-	float pupil = light_core(TEXTURE, c) * (1.0 - smoothstep(0.38, 0.46, c.fig.y));
-	vec3 mid = mix(paper, MID, 0.5);
-	vec3 rgb = mix(sk_tones(c, paper, mid, mid), vec3(0.157, 0.157, 0.227), pupil);
+	// Zwei Stufen wie in der Vorschau: Glanz und Falten (mittlerer Ton) nur ein Hauch
+	// Grau; die früheren hellen Flächen (Braue, Brustfleck) ein klares Mittelgrau mit
+	// scharfer Form. Nur die Pupille an der gemessenen Augenlage ist dunkel.
+	float pupil = 1.0 - smoothstep(eye.z + 0.2, eye.z + 0.9, length(c.px - eye.xy));
+	vec3 haze = mix(paper, MID, 0.16);
+	vec3 clear_grey = mix(paper, MID, 0.9);
+	vec3 rgb = mix(sk_tones(c, paper, haze, clear_grey), vec3(0.157, 0.157, 0.227), pupil);
 
 	// Hilfslinien, nur im Körper (die Füllung hat die Form des Körpers).
 	vec4 help = texture(skizze_hilfslinien, (c.fp - HELP_ORIGIN) / HELP_SIZE);

@@ -85,6 +85,7 @@ func _source() -> void:
 		"Bleistift: zweite Linie 2 px versetzt, halbe Deckkraft, Schraffur 0,75")
 	check(b.contains("0.275, 0.267, 0.298"), "Bleistift: Umriss #46444c")
 	check(b.contains("smoothstep(0.46, 0.54, c.fig.y)"), "Bleistift: eng oben, Kreuz ab der Mitte")
+	check(b.contains("uniform vec3 eye") and _code("erste_skizze").contains("uniform vec3 eye"), "Bleistift, Erste Skizze: Augenlage als Uniform eye")
 	check(b.contains("dFdx(c.fp)"), "Bleistift: in Spielgröße geht die Schraffur in ihren Mittelwert über (kein Flimmern)")
 	var r := _code("radiert")
 	check(r.contains("0.047, 0.047, 0.063") and r.contains("0.157, 0.157, 0.188") and r.contains("0.863, 0.863, 0.878"),
@@ -113,8 +114,8 @@ func _materials() -> void:
 			"%s: Welt 5 weicher Rand als Uniform (1,5), sonst 0" % id)
 	var line_fx := true
 	for id: String in IDS:
-		line_fx = line_fx and ResourceLoader.exists("res://scripts/ui/skins/%s_fx.gd" % id) == (id == "radiert")
-	check(line_fx, "nur Radiert hat eine Effekt-Datei (Bleistift, Erste Skizze: keine)")
+		line_fx = line_fx and ResourceLoader.exists("res://scripts/ui/skins/%s_fx.gd" % id)
+	check(line_fx, "alle drei haben eine Effekt-Datei (Radiert: Krümel; die anderen: Augenlage)")
 
 # ---------------------------------------------------------------- Aufbau
 
@@ -125,7 +126,7 @@ func _build() -> void:
 		root.add_child(spr)
 		await process_frame
 		var fx: Node = spr.get_node_or_null("Effekt")
-		check((fx != null) == (id == "radiert"), "%s: Effekt %s" % [id, "ja" if id == "radiert" else "nein"])
+		check(fx != null, "%s: Effekt hängt am Sprite" % id)
 		check(spr.get_node_or_null("Merkmale") != null, "%s: Merkmale liegen über dem Skin" % id)
 		var anims_ok := true
 		for an: String in ["idle", "run", "jump", "fall", "land", "death", "throw", "suck", "ink_shot"]:
@@ -140,6 +141,23 @@ func _build() -> void:
 # ---------------------------------------------------------------- Radiert: Krümel
 
 func _crumbs() -> void:
+	print("== Augenlage je Bild (Bleistift, Erste Skizze) ==")
+	for id: String in ["bleistift", "erste_skizze"]:
+		var sp: AnimatedSprite2D = inky.build(120.0, id)
+		root.add_child(sp)
+		await process_frame
+		await process_frame
+		var m := sp.material as ShaderMaterial
+		var e: Vector3 = m.get_shader_parameter("eye")
+		check(e.z > 1.0 and e.x > 0.0, "%s: eigenes Material trägt die Augenlage im Stand (%s)" % [id, str(e)])
+		sp.play("death")
+		sp.set_frame_and_progress(7, 0.0)
+		await process_frame
+		await process_frame
+		var e2: Vector3 = (sp.material as ShaderMaterial).get_shader_parameter("eye")
+		var fxn: Node = sp.get_node("Effekt")
+		check(e2 == fxn.eye_of("death", fxn.source_frame()), "%s: Augenlage folgt dem Bild (Tod, Bild 7: %s)" % [id, str(e2)])
+		sp.queue_free()
 	print("== Radiert: Krümel nur im Stand ==")
 	var spr: AnimatedSprite2D = inky.build(120.0, "radiert")
 	root.add_child(spr)

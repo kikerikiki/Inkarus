@@ -39,17 +39,8 @@ float dark_around(sampler2D t, SkCtx c) {
 }
 
 
-// Dicke des hellen Tons: 1 nur dort, wo auch im Abstand von 1,5 px noch hell ist
-// (Auge, Brustfleck), 0 auf dünnen hellen Linien (Braue, Glanzkanten).
-float light_core(sampler2D t, SkCtx c) {
-	float m = c.w.z;
-	for (int i = 0; i < 8; i++) {
-		vec2 uv = c.uv + SK_DIR[i] * 1.5 * c.u;
-		float l = dot(texture(t, uv).rgb, vec3(0.299, 0.587, 0.114));
-		m = min(m, sk_weights(l).z * sk_a_uv(t, c.region, uv));
-	}
-	return m;
-}
+// Lage des Auges im 96er-Bild (x, y, Radius), je Bild gesetzt von papier_fx.gd.
+uniform vec3 eye = vec3(44.5, 38.0, 3.2);
 
 void fragment() {
 	SkCtx c = sk_ctx(TEXTURE, UV, REGION_RECT, TEXTURE_PIXEL_SIZE, sk_mod);
@@ -77,11 +68,12 @@ void fragment() {
 	float density = mix(0.6, 1.0, dd) * mix(1.0, 0.4, c.w.y) * (1.0 - c.w.z * 0.7);
 	float ha = clamp(hatch * 0.75 * density, 0.0, 1.0) * c.a;
 
-	// Auge (heller Ton im Kopf): senkrechte dunkle Striche. Helle Lichter weiter unten
-	// bleiben Lücken in der Schraffur.
-	float bars = step(fract(c.fp.x * 0.5), 0.5);
-	float core = light_core(TEXTURE, c);
-	float ea = core * mix(0.3, 0.95, bars) * c.a * (1.0 - smoothstep(0.42, 0.5, c.fig.y));
+	// Auge: vier bis fünf kurze, leicht schräge senkrechte Striche an der gemessenen
+	// Augenlage (Kreis um `eye`). Alle anderen hellen Töne (Braue, Glanz) bleiben Lücken.
+	vec2 ed = c.px - eye.xy;
+	float in_eye = 1.0 - smoothstep(eye.z + 0.3, eye.z + 1.0, length(ed));
+	float bars = smoothstep(0.25, 0.45, abs(fract((ed.x + 0.18 * ed.y) / 1.5) - 0.5) * 2.0);
+	float ea = in_eye * mix(0.35, 0.98, 1.0 - bars) * c.a;
 
 	// Grafitschatten rechts unten neben dem Körper.
 	float sh = 0.0;
