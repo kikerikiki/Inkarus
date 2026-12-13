@@ -100,10 +100,11 @@ func _run() -> void:
 	print("== Version 3 laden ==")
 	write(v3)
 	gs._load()
-	var old_total := 39 * 3 + 3 + 2 + 2 + 0 + 3 + 1
+	# w05_12 (das offene Blatt) verliert den Stern „sparsam“ (Lauf S2, B2): einer weniger
+	var old_total := 39 * 3 + 3 + 2 + 2 + 0 + 3 + 1 - 1
 	check(gs.total_stars() == old_total, "Gesamtsterne wie vorher: %d (%d)" % [old_total, gs.total_stars()])
 	check(gs.star_flags("w05_01") == [true, true, true] and gs.star_flags("w05_02") == [true, false, true]
-		and gs.star_flags("w05_03") == [true, true, false] and gs.star_flags("w05_12") == [true, true, true]
+		and gs.star_flags("w05_03") == [true, true, false] and gs.star_flags("w05_12") == [true, false, true]
 		and gs.star_flags("w05_13") == [true, false, false],
 		"Sterne des Tuschebilds liegen einzeln in Welt 5 (geschafft, sparsam, Tropfen)")
 	check(gs.is_solved("w05_12") and catalog.world_done(5), "Das Abschlusslevel des Tuschebilds bleibt geschafft (jetzt w05_12)")
@@ -172,7 +173,7 @@ func _run() -> void:
 		"Welt 4 ohne Level ist „nicht gebaut“; mit Leveln wäre sie offen (Welt 3 ist geschafft)")
 	# Skins (Lauf S1): 128 Sterne, Bildfolge welt3 gesehen. Der alte Skin (stempel)
 	# wird der Standard-Inky; frei sind die Skins bis Regen (110) und der Frosch.
-	check(old_total == 128, "Der Teststand hat 128 Sterne")
+	check(old_total == 127, "Der Teststand hat 127 Sterne")
 	check(gs.setting("skin") == "schwarz", "Der alte Skin (Stempel) wird der Standard-Inky")
 	check(skins.is_unlocked("regen") and skins.is_unlocked("frosch") and not skins.is_unlocked("tusche")
 		and skins.stars_missing("tusche") == 135 - old_total and skins.stars_missing("frosch") == 0,
@@ -362,6 +363,7 @@ func _run() -> void:
 	gs.save_path = keep_path
 
 	_skins_v8(cls, skins, catalog)
+	_stars_v9(cls, skins, catalog)
 
 	print("== Kaputt und zu alt ==")
 	write({"version": 1, "levels": {"w04_01": FULL.duplicate()}})
@@ -474,3 +476,90 @@ func _skins_v8(cls: GDScript, skins: GDScript, catalog: GDScript) -> void:
 	gs._load()
 	gs.wipe()
 	check(gs.skins_shown.is_empty(), "wipe: gezeigte Freischaltungen weg")
+
+## Lauf S2, B2: Version 8 -> 9, das offene Blatt (w05_12) hat keinen Stern „sparsam“.
+func _stars_v9(cls: GDScript, skins: GDScript, catalog: GDScript) -> void:
+	print("== Version 8 -> 9: kein Stern „sparsam“ im offenen Blatt (Lauf S2, B2) ==")
+	check(not catalog.has_thrifty("w05_12") and catalog.max_stars("w05_12") == 2, "w05_12 hat keinen Stern sparsam, zwei Sterne")
+	var others := true
+	for id: String in catalog.all_ids():
+		if id != "w05_12":
+			others = others and catalog.has_thrifty(id) and catalog.max_stars(id) == 3
+	check(others, "jedes andere Level hat drei Sterne")
+	check(catalog.max_stars_total() == 194 and catalog.max_stars_world(5) == 38 and catalog.max_stars_world(1) == 39,
+		"Höchstzahlen: gesamt %d, Welt 5 %d, Welt 1 %d" % [catalog.max_stars_total(), catalog.max_stars_world(5), catalog.max_stars_world(1)])
+	check(load("res://scripts/ui/world_info.gd").stars_of(5).y == 38, "Welt 5: Sterne-Zähler hat 38 als Höchstzahl")
+	check(gs.skin_def("erste_skizze")["stars"] == 194 and skins.stars_needed("erste_skizze") == catalog.max_stars_total(),
+		"Erste Skizze: Schwelle ist die volle Summe (194)")
+	# 1. Stand mit Stern
+	var with_star := {"version": 8, "levels": {"w01_01": FULL.duplicate(), "w05_12": FULL.duplicate(),
+		"w05_11": {"done": true, "thrifty": true, "drop": false}}, "settings": {"skin": "schwarz"}}
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(gs.save_path + ".v8.bak"))
+	write(with_star)
+	var raw := FileAccess.get_file_as_string(gs.save_path)
+	gs._load()
+	check(gs.star_flags("w05_12") == [true, false, true] and gs.star_flags("w05_11") == [true, true, false]
+		and gs.total_stars() == 3 + 2 + 2, "Stand mit Stern: w05_12 verliert ihn, andere bleiben (%d Sterne)" % gs.total_stars())
+	var d := on_disk()
+	check(int(d["version"]) == 9 and not bool(d["levels"]["w05_12"]["thrifty"]) and bool(d["levels"]["w05_11"]["thrifty"]),
+		"Datei: Version 9, thrifty in w05_12 gelöscht")
+	check(FileAccess.get_file_as_string(gs.save_path + ".v8.bak") == raw, "Sicherung .v8.bak mit dem alten Stand")
+	write(d)
+	gs._load()
+	check(on_disk() == d and gs.total_stars() == 7, "Zweimal laden ändert nichts")
+	# 2. Stand ohne Stern
+	write({"version": 8, "levels": {"w05_12": {"done": true, "thrifty": false, "drop": true}}, "settings": {"skin": "schwarz"}})
+	gs._load()
+	check(gs.star_flags("w05_12") == [true, false, true] and gs.total_stars() == 2 and gs.skins_kept.is_empty(),
+		"Stand ohne Stern: unverändert, nichts behalten")
+	# 3. genau auf einer Schwelle: 165 alt -> 164 neu, Morgenlicht bleibt
+	var lv165 := {"w05_12": FULL.duplicate()}
+	for i in 54:
+		lv165["x%02d" % i] = FULL.duplicate()
+	write({"version": 8, "levels": lv165, "settings": {"skin": "morgenlicht"}, "skins_shown": {}})
+	gs._load()
+	check(gs.total_stars() == 164 and skins.is_unlocked("morgenlicht") and gs.setting("skin") == "morgenlicht"
+		and gs.skins_kept == {"morgenlicht": true}, "Genau 165 -> 164: Morgenlicht bleibt frei und getragen (kept %s)" % str(gs.skins_kept))
+	check((on_disk()["skins_kept"] as Dictionary) == {"morgenlicht": true}, "behalten steht im Stand")
+	gs._load()
+	check(skins.is_unlocked("morgenlicht") and gs.setting("skin") == "morgenlicht", "auch nach dem Neustart")
+	gs.wipe()
+	check(gs.skins_kept.is_empty(), "Spiel von vorn leert die behaltenen Skins")
+	# 4. voller Stand 195 -> 194, Erste Skizze frei
+	var full := {}
+	for id: String in catalog.all_ids():
+		full[id] = FULL.duplicate()
+	write({"version": 8, "levels": full, "settings": {"skin": "erste_skizze"}})
+	gs._load()
+	check(gs.total_stars() == 194 and skins.is_unlocked("erste_skizze") and gs.setting("skin") == "erste_skizze"
+		and gs.skins_kept.is_empty(), "Voller Stand 195 -> 194: Erste Skizze frei (%d Sterne)" % gs.total_stars())
+	# 5. alte Versionen
+	for v in [3, 4, 5, 6, 7]:
+		var key := "w04_12" if v == 3 else "w05_12"
+		write({"version": v, "levels": {key: FULL.duplicate()}, "settings": {"skin": "schwarz"}})
+		gs._load()
+		check(int(on_disk()["version"]) == 9 and gs.star_flags("w05_12") == [true, false, true] and gs.total_stars() == 2,
+			"Version %d: Datei Version 9, w05_12 ohne Stern sparsam" % v)
+	write({"version": 2, "levels": {"w01_01": FULL.duplicate(), "w05_12": FULL.duplicate()}, "settings": {"skin": "schwarz"}})
+	gs._load()
+	check(int(on_disk()["version"]) == 9 and gs.total_stars() == 3, "Version 2: Datei Version 9 (alte Welten verfallen wie bisher)")
+	check(cls.migrate_v8(cls.migrate_v8(with_star)) == cls.migrate_v8(with_star) and int(cls.migrate_v8({"version": 9, "levels": {}})["version"]) == 9,
+		"migrate_v8 zweimal: unverändert; Version 9 kommt unverändert zurück")
+	# 6. Testspielstand
+	var tsave := "res://../build/migrate-test-stars-testmodus.save"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(tsave))
+	var keep_path: String = gs.save_path
+	gs.save_path = tsave
+	write(with_star)
+	gs._load()
+	check(int(on_disk()["version"]) == 9 and gs.star_flags("w05_12")[1] == false and FileAccess.file_exists(tsave + ".v8.bak"),
+		"Testspielstand: Version 8 wird zu 9, Sicherung .v8.bak")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(tsave))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(tsave + ".v8.bak"))
+	gs.save_path = keep_path
+	# 7. Durchgang in w05_12 stört nicht
+	gs.progress = {"w05_12": {"done": false, "room": 2, "run_thrifty": true, "run_drop": false}}
+	var flags: Array = gs.complete_level("w05_12", true, false)
+	check(flags == [true, false, false] and gs.star_flags("w05_12") == [true, false, false] and gs.get_stars("w05_12") == 1,
+		"complete_level in w05_12: run_thrifty wahr, aber kein Stern sparsam (%s)" % str(flags))
+	gs.wipe()

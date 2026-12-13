@@ -229,8 +229,9 @@ func _run() -> void:
 		if has_secret:
 			await run_level(id, "secret")
 			check(gs.has_secret(catalog.world_of(id)), "%s: Fund nicht gespeichert" % id)
-		check(gs.star_flags(id)[0] and gs.star_flags(id)[1],
-			"%s: Sterne Geschafft/Sparsam nicht gespeichert" % id)
+		# Lauf S2, B2: Ohne Stern „sparsam“ (das offene Blatt) bleibt der Platz leer.
+		check(gs.star_flags(id)[0] and gs.star_flags(id)[1] == catalog.has_thrifty(id),
+			"%s: Sterne Geschafft/Sparsam nicht gespeichert (sparsam erwartet: %s)" % [id, catalog.has_thrifty(id)])
 		levels += 1
 		rooms += m.room_ids.size()
 		print("%s %s  (%d Räume%s%s)" % ["OK  " if failures == before else "FAIL", id,

@@ -905,7 +905,10 @@ class MapCanvas:
 	## Plätze der Sterne unter einem Knoten: drei, oder zwei ohne Stern „sparsam“
 	## (Lauf S2, B2). Die Sterne stehen mittig, der Platz 1 fällt weg.
 	func star_slots(id: String) -> Array[int]:
-		return [0, 1, 2] if LevelCatalog.has_thrifty(id) else [0, 2]
+		var out: Array[int] = [0, 2]
+		if LevelCatalog.has_thrifty(id):
+			out.insert(1, 1)
+		return out
 
 	func star_point(id: String, slot: int) -> Vector2:
 		var slots := star_slots(id)

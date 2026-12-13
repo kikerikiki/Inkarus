@@ -126,7 +126,7 @@ func _run() -> void:
 	for w in range(1, WORLDS + 1):
 		real_stars += int(info.stars_of(w).y)
 		print("       Welt %d: %d Level" % [w, catalog.ids_for_world(w).size()])
-	check(real_stars == real_levels * 3, "Mögliche Sterne zählen, was es gibt: %d Level, %d Sterne" % [real_levels, real_stars])
+	check(real_stars == real_levels * 3 - 1, "Mögliche Sterne zählen, was es gibt (das offene Blatt hat nur zwei): %d Level, %d Sterne" % [real_levels, real_stars])
 	# Lauf T6, B6: sechs Fetzen je Welt (Level 1, 3, 5, 7, 9, 12), zusammen 30.
 	check(story.total_count() <= real_levels and story.total_count() == 30,
 		"Fetzen: sechs je Welt, zusammen %d" % story.total_count())
@@ -236,9 +236,9 @@ func _run() -> void:
 			thresholds.append(int(s["stars"]))
 	check(ids == ["schwarz", "bleistift", "radiert", "asche", "origami", "brief", "regen", "frosch", "tusche", "morgenlicht", "erste_skizze"],
 		"Lauf S1: Standard-Inky und zehn Skins in der Reihenfolge der Regie (%s)" % str(ids))
-	check(thresholds == [0, 15, 30, 50, 70, 90, 110, 135, 165, 195], "Skin-Schwellen: %s" % str(thresholds))
+	check(thresholds == [0, 15, 30, 50, 70, 90, 110, 135, 165, 194], "Skin-Schwellen: %s" % str(thresholds))
 	check(by_scene == ["frosch"], "Nur der Frosch kommt mit einer Bildfolge, nicht über Sterne")
-	check(thresholds.max() <= 195, "Jeder Skin ist mit 195 Sternen (65 Level) erreichbar")
+	check(thresholds.max() <= catalog.max_stars_total() and catalog.max_stars_total() == 194, "Jeder Skin ist mit allen 194 Sternen (65 Level) erreichbar")
 	for w in range(1, WORLDS + 1):
 		var path := "res://themes/world_%d.tres" % w
 		var theme := load(path) as WorldTheme if ResourceLoader.exists(path) else null
