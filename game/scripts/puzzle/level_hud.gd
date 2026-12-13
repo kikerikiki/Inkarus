@@ -696,6 +696,17 @@ func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
 		secret.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		vbox.add_child(secret)
 
+	# Lauf S1, Strang 4: Ist ein Skin frei geworden, wechselt Inky danach (nach den
+	# Sternen) vom getragenen zum neuen. Hält nichts auf: die Knöpfe gelten sofort.
+	var fresh := SkinReveal.pending_for_win()
+	if not fresh.is_empty():
+		var reveal := SkinReveal.new()
+		reveal.name = "SkinReveal"
+		reveal.hero_height = 120.0
+		reveal.setup(fresh)
+		vbox.add_child(reveal)
+		reveal.run(PLOPP_START + PLOPP_GAP * float(plopps) + 0.8)
+
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 26)
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER

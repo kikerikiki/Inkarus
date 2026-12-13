@@ -592,6 +592,10 @@ func _show_world_done(w: int) -> void:
 	var seq := StorySequence.play(self, name)
 	seq.name = "WorldDone"
 	seq.finished.connect(func() -> void:
+		# Lauf S1, Strang 4: Mit der Bildfolge am Ende von Welt 3 wird der Frosch
+		# frei; sein Wechsel läuft hier, nach der Bildfolge (und zeigt, was sonst
+		# noch ungezeigt ist).
+		await SkinReveal.show_pending(self, name)
 		if last:
 			_show_credits()
 		else:

@@ -2860,3 +2860,47 @@ Absicht (Lesbarkeit vor Treue).
 Elf echte Inkys (`InkySprite.build`) statt Vorschaubildern; gesperrte Karten blass mit Schloss.
 Der Frosch zeigt „Ende von Welt 3“ statt Sternen. Bildzeit headless 6,8 ms je Bild für elf
 animierte Karten (nur Skripte; die GPU-Zeit ist nicht gemessen).
+
+## Lauf S1, Strang 4
+
+### Skin-Wechsel (`scripts/ui/skin_change.gd`, `SkinChange`)
+- Ein Knoten hält Inky in einem Skin (`hold`) und wechselt (`change_to`, wartbar, Signal `finished`).
+  Ablauf 0,8 / 0,2 / 0,8 / 0,7 / 0,5 s = 3,0 s, Uhr über `delta` (`advance`, `seek` für Tests und Bilder).
+  Radieren und Füllen laufen über zwei kleine Shader (`shaders/skin_change_erase.gdshader`,
+  `skin_change_fill.gdshader`) auf Standbildern; Krümel, Kontur, Stift, Gummi, Schraffurstriche zeichnet
+  eine Overlay-Ebene aus der Zeit allein (jede Zeit ist ansteuerbar). Der echte Inky des neuen Skins (mit
+  Effekten) blendet erst in „Fertig“ ein.
+- Standbilder: `InkyStill.render` mit zwei neuen Parametern am Ende: `effects` (false = nur Form) und
+  `frame` (idle-Bild festhalten, damit Standbild und echte Figur dieselbe Pose haben). Bild 640 x 576
+  bei Figurhöhe 320, im Speicher je Skin zwischengelegt; beim Halten eines Skins rechnet `_warm` sein Bild
+  und die Kontur im Hintergrund vor.
+- Kontur: Alpha des Standbilds ohne Effekte, auf die Hälfte verkleinert, Schwelle 0,35, Flächen
+  8-zusammenhängend; die größte Fläche und jede ab einem Zehntel davon bekommen eine Kontur
+  (Moore-Randverfolgung von der obersten Stelle, erst links hinunter, zweimal geglättet). Nichts über
+  Inkys Form angenommen. Rechenzeit in Scheiben zu höchstens 3,5 ms je Bild (gemessen: Kontur Inky 464
+  Punkte, 7 bis 8 ms gesamt, größte Scheibe 3,7 bis 4,2 ms; Standbilder rendern kosten bis zum Start rund
+  150 bis 250 ms Wartezeit ohne Hänger, der alte Inky steht solange). Ohne Fenster oder bei leerem Bild:
+  kein Wechsel, Endzustand sofort.
+- Froschkopf: Effekte ohne Unterscheidung fallen im Standbild ganz weg (Rauch, Wolke, Pfütze, Briefmarke,
+  Träne). Ein Effekt, dessen Teil zu Inkys Form gehört, überschreibt `func still_part() -> Node` und gibt
+  ein Kind von sich zurück (der Froschkopf); alle anderen Kinder des Effekts werden im Standbild
+  ausgeblendet. `skin_fx.gd` blieb unberührt (`InkyStill.strip_effects` fragt per `has_method`).
+- Bewegung reduzieren: 0,3 s Überblenden zwischen den echten Figuren, keine Standbilder.
+- Ton: `erase` beim Start, `draw` beim Start von Umriss und Füllen (stumm, `docs/SOUND_SLOTS.md`).
+
+### Skin-Auswahl
+Oben der getragene Inky (Figur 165 px, Rahmen schneidet ab), darunter die Karten (Liste beginnt tiefer).
+`_on_chosen`: `Skins.select` speichert sofort, dann `hero.change_to`. Schnelles Antippen: ein laufender
+Wechsel springt zu seinem Ende, der letzte gilt. Ein Tipp irgendwo (`_input`) überspringt.
+
+### Siegbildschirm und Frosch (`scripts/ui/skin_reveal.gd`)
+- `SkinReveal`: Block unter den Sternen („Neuer Skin: Asche“, Knopf „Anziehen“), mehrere nacheinander
+  (der Block wechselt jeweils von der gerade gezeigten Figur zur nächsten; Tipp blättert weiter).
+  Gezeigt (`mark_skin_shown`) gilt ein Skin erst, wenn sein Wechsel zu Ende oder übersprungen ist;
+  wer sofort „Weiter“ drückt, sieht ihn beim nächsten Sieg. Der getragene Skin bleibt, bis „Anziehen“.
+- Frosch: `skin_free("frosch")` ist schon wahr, sobald das Abschlusslevel von Welt 3 geschafft ist, also vor
+  der Bildfolge. `pending_for_win` lässt ihn deshalb weg, solange die Bildfolge existiert und nicht gesehen
+  ist. Danach zeigt ihn `SkinReveal.show_pending(self, name)` als Karte auf der Weltkarte, eingehängt in
+  `WorldMap._show_world_done` direkt nach `seq.finished` (eine Zeile mit `await`; die Karte zeigt nur Skins, deren `bildfolge` die gerade gelaufene Folge ist, andere ungezeigte bleiben dem Siegbildschirm). Fehlt die Bildfolge,
+  zeigt ihn der Siegbildschirm. Lücke: wird das Spiel während der Bildfolge beendet, zeigt ihn nur noch
+  ein späterer Siegbildschirm, die Auswahl hat ihn ohnehin.

@@ -5,11 +5,21 @@ extends Control
 ## Gesamtsterne oder, beim Frosch, mit dem Ende von Welt 3. Jede Karte zeigt einen
 ## echten Inky im Stand (InkySprite.build: Skin-Shader, Effekte, Träne), den Namen
 ## und, solange sie gesperrt ist, was fehlt. Lauf S1: keine Vorschaubilder mehr.
-## Strang 4 (Skin-Wechsel) hängt sich an `SkinSelect._on_chosen` und an
-## `SkinCard.inky` (der Sprite der Karte).
+## Lauf S1, Strang 4: Oben steht der getragene Inky groß (`hero`, ein SkinChange);
+## wählt der Spieler einen anderen freien Skin, wird der alte wegradiert und der
+## neue gezeichnet. Die Wahl gilt und wird sofort gespeichert (nicht erst nach der
+## Animation); wer schnell mehrere Karten antippt, bekommt den zuletzt gewählten
+## (ein laufender Wechsel springt zu seinem Ende, dann beginnt der nächste). Ein
+## Tipp irgendwo überspringt den Wechsel.
+
+## Höhe des Inky oben (Figur) in Pixeln.
+const HERO_H := 165.0
 
 var grid: GridContainer
 var info: Label
+var hero: SkinChange
+var hero_box: Control
+var list: ScrollContainer
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -36,11 +46,30 @@ func _ready() -> void:
 	UiKit.star_before(info)
 	add_child(info)
 
+	# Der getragene Inky groß, darunter die Karten. Der Rahmen schneidet ab: nichts
+	# (Stift, Gummi, Wolke) ragt in den Text darüber.
+	hero_box = Control.new()
+	hero_box.name = "Hero"
+	hero_box.clip_contents = true
+	hero_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hero_box.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	hero = SkinChange.new()
+	hero.name = "Wechsel"
+	hero.height = HERO_H
+	var hero_top := 250.0
+	hero_box.offset_top = hero_top
+	hero_box.offset_bottom = hero_top + hero.box_height()
+	hero_box.add_child(hero)
+	hero_box.resized.connect(_place_hero)
+	add_child(hero_box)
+	_place_hero()
+	hero.hold(Skins.current_id())
+
 	# In der Reihenfolge der Daten. Die Liste scrollt, es dürfen beliebig viele werden.
-	var list := ScrollContainer.new()
+	list = ScrollContainer.new()
 	list.name = "List"
 	list.set_anchors_preset(Control.PRESET_FULL_RECT)
-	list.offset_top = 256
+	list.offset_top = hero_top + hero.box_height() + 6.0
 	list.offset_bottom = -250      # über der Tinte unten rechts und frei vom Knopf
 	list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	list.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
@@ -75,7 +104,22 @@ func _ready() -> void:
 	back.pressed.connect(func() -> void: SceneFade.change_scene(WorldMap.SCENE))
 	add_child(back)
 	SafeArea.watch(self, func() -> void:
-		SafeArea.fit([title, info, list, back], SafeArea.push(SafeArea.view_of(self), Vector4(130, 56, 40, 40))))
+		SafeArea.fit([title, info, hero_box, list, back], SafeArea.push(SafeArea.view_of(self), Vector4(130, 56, 40, 40))))
+
+func _place_hero() -> void:
+	hero.position = Vector2(hero_box.size.x * 0.5, hero_box.size.y - SkinChange.RESERVE_DOWN * HERO_H)
+
+## Ein Tipp irgendwo überspringt den laufenden Wechsel. Der Tipp bleibt unberührt:
+## eine Karte darunter wählt trotzdem, und der nächste Wechsel beginnt vom Ende.
+func _input(event: InputEvent) -> void:
+	var press := false
+	if event is InputEventScreenTouch:
+		press = (event as InputEventScreenTouch).pressed
+	elif event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		press = mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT
+	if press and hero != null and hero.is_running():
+		hero.skip()
 
 func _on_chosen(id: String) -> void:
 	if not Skins.select(id):
@@ -87,6 +131,7 @@ func _on_chosen(id: String) -> void:
 		return
 	info.text = "%s gewählt." % Skins.get_skin(id)["name"]
 	SoundBank.play("ui_tap")
+	hero.change_to(id)
 	for card in grid.get_children():
 		card.queue_redraw()
 

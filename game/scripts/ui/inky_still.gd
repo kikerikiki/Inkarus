@@ -15,11 +15,19 @@ extends RefCounted
 ## laufen (Rauch muss erst aufsteigen); 0 = ein paar Bilder. Der Skin muss frei
 ## sein oder `Skins.all_free` gelten (Werkzeuge).
 ## Ohne Fenster (headless) kommt ein leeres Bild zurück.
+##
+## Lauf S1, Strang 4 (Skin-Wechsel): `effects` = false lässt alles weg, was nicht
+## Inkys Form ist (Träne und Merkmale, Rauch, Wolke, Pfütze, Krümel, Briefmarke):
+## daraus berechnet SkinChange die Kontur. Was zur Form gehört (der Froschkopf),
+## nennt der Effekt über die optionale Methode `still_part() -> Node` (ein Kind
+## des Effekts); alles andere am Effekt wird dann ausgeblendet. Hat der Effekt
+## die Methode nicht (oder gibt sie null), fällt er ganz weg. `frame` >= 0 hält
+## die Animation `idle` auf diesem Bild an (gleiche Pose in Standbild und Figur).
 
 const DEFAULT_BOX := Vector2i(480, 640)
 
 static func render(host: Node, skin_id: String, height := 240.0, box := DEFAULT_BOX,
-		wait := 0.0, feet := 40.0) -> Image:
+		wait := 0.0, feet := 40.0, effects := true, frame := -1) -> Image:
 	var vp := SubViewport.new()
 	vp.size = box
 	vp.transparent_bg = true
@@ -29,6 +37,11 @@ static func render(host: Node, skin_id: String, height := 240.0, box := DEFAULT_
 	var inky := InkySprite.build(height, skin_id)
 	inky.position = Vector2(float(box.x) * 0.5, float(box.y) - feet)
 	vp.add_child(inky)
+	if frame >= 0:
+		inky.pause()
+		inky.frame = frame
+	if not effects:
+		strip_effects(inky)
 	var tree := host.get_tree()
 	await tree.process_frame
 	await tree.process_frame
@@ -41,3 +54,26 @@ static func render(host: Node, skin_id: String, height := 240.0, box := DEFAULT_
 		img = Image.create(box.x, box.y, false, Image.FORMAT_RGBA8)
 	img.convert(Image.FORMAT_RGBA8)
 	return img
+
+## Entfernt von `inky` alles, was nicht Inkys Form ist (siehe `render`). Der
+## Sprite muss im Baum hängen: Effekte bauen ihre Teile erst in `_ready`.
+static func strip_effects(inky: AnimatedSprite2D) -> void:
+	var traits := inky.get_node_or_null("Merkmale")
+	if traits is CanvasItem:
+		(traits as CanvasItem).hide()
+	var fx := SkinFx.of(inky)
+	if fx == null:
+		return
+	var keep: Node = fx.call("still_part") as Node if fx.has_method("still_part") else null
+	if keep == null or not fx.is_ancestor_of(keep):
+		fx.hide()
+		return
+	_hide_except(fx, keep)
+
+static func _hide_except(node: Node, keep: Node) -> void:
+	for c: Node in node.get_children():
+		if c == keep or c.is_ancestor_of(keep):
+			if c != keep:
+				_hide_except(c, keep)
+		elif c is CanvasItem:
+			(c as CanvasItem).hide()
