@@ -312,6 +312,8 @@ func _stand(p_wet: bool) -> void:
 	fig.animation = A_WET if p_wet else A_DRY
 	fig.frame = 0
 	drops.visible = p_wet
+	if p_wet:
+		drops.refresh()   # Lauf S2, B3: schon im ersten Bild in der richtigen Lage
 	_sync_gloss()
 	_apply_tint()
 	set_process(false)
@@ -386,6 +388,7 @@ func _flash_dry() -> void:
 	f.name = "DryMark"
 	f.flash = true
 	_place_mark(f)
+	f.place = drops.place.copy()
 	add_child(f)
 	f.create_tween().tween_callback(f.queue_free).set_delay(DRY_FLASH)
 
@@ -399,11 +402,24 @@ class Drops:
 	## Welt 4 (Lauf T1): `rain` des Raums. Größer 0: der Zähler als
 	## Regentropfen (`regen_anzeige`), `count` von `rain` voll.
 	var rain := 0
-	func _draw() -> void:
+	## Lauf S2, B3: Lage des Schildchens, wenn jemand im Weg steht (MarkSpot).
+	var place := MarkSpot.new()
+	func _process(delta: float) -> void:
+		if not flash:
+			MarkPlace.tick(self, place, delta, body_size())
+	func refresh() -> void:
+		if not flash and is_inside_tree():
+			MarkPlace.tick(self, place, 0.0, body_size())
+	## Größe des Schildchens ohne Zeiger.
+	func body_size() -> Vector2:
 		if rain > 0 and not flash:
-			RainArt.draw_counter(self, Vector2(0, -EchoSprite.MARK_GAP), count, rain)
+			return RainArt.counter_size(count, rain)
+		return Vector2(46.0, MarkPlace.BODY_H)
+	func _draw() -> void:
+		var tip := Vector2(0.0, -EchoSprite.MARK_GAP) + place.tip
+		var shift := place.body - place.tip
+		if rain > 0 and not flash:
+			RainArt.draw_counter(self, tip, count, rain, 1.0, shift)
 			return
 		var f := 2 if flash else (0 if count >= 2 else 1)
-		var s := EchoSprite.MARK_PX
-		var top := -EchoSprite.MARK_GAP - EchoSprite.MARK_TIP * s / 144.0
-		ObjectArt.draw(self, "nass_anzeige", f, Rect2(-s * 0.5, top, s, s))
+		MarkPlace.draw_nass(self, tip, f, shift)
