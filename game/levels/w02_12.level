@@ -6,9 +6,9 @@ w02_12_01 | Der Brocken liegt hinter dir, und am Ende des Gangs glüht der Rand.
 # strafe w02_12_01: Brennt der Rand durch, fällt der Brocken in die Dornen, bevor er die rissige Wand erreicht: Sackgasse.
 # art w02_12_01: zeit
 w02_12_02 | Der Brocken auf der linken Schale wiegt nur so viel wie du. Das Feuer, das ihn fallen lässt, brennt dir auch das Fenster frei, durch das du nachlegst.
-# irrweg w02_12_02: Der Spieler stellt zuerst die Stufe neben sich, weil er über die niedrige Decke muss. Jetzt verdeckt sie die Glut im Boden, und die brennt durch.
-# gedanke w02_12_02: Geh einen Schritt nach links und lösch die Glut im Boden: Von dort steigst du später auf die Stufe. Die Glut unter dem Brocken lässt du brennen. Sie wirft ihn auf die linke Schale und frisst dann das Stück Wand daneben weg. Der Brocken allein hält dir nur das Gleichgewicht, die Schale sinkt unter dir in die Ruhe. Bau die Stufe und wirf das dritte Echo durch das Fenster auf den Brocken: Zwei gegen einen, und die rechte Schale bleibt oben, wenn du auf sie trittst.
-# strafe w02_12_02: Wo der Boden weggebrannt ist, steigt niemand mehr auf die Stufe, und das Echo verlischt auf dem nächsten Feuer: Sackgasse.
+# irrweg w02_12_02: Der Spieler füllt zuerst den Sand neben sich, weil er die Stufe über die niedrige Decke braucht. Jetzt verdeckt sie die Glut im Boden, und die brennt durch.
+# gedanke w02_12_02: Lösch zuerst die Glut im Boden, solange du sie siehst: Von dort steigst du später auf die Stufe. Die Glut unter dem Brocken lässt du brennen. Sie wirft ihn auf die linke Schale und frisst dann das Stück Wand daneben weg. Geh durch den Sand nach links und füll ihn hinter dir: Das ist deine Stufe, und sie bleibt liegen. Der Brocken allein hält dir nur das Gleichgewicht, die rechte Schale sinkt unter dir in die Ruhe. Wirf darum das dritte Echo durch das Fenster auf den Brocken, bevor du hinübersteigst: Zwei gegen einen, und die Schale bleibt oben.
+# strafe w02_12_02: Das Feld links von der Stufe ist weggebrannt, und der volle Sand gibt das Echo nicht zurück: Sackgasse. Wer ohne das zweite Gewicht hinübersteigt, sinkt mit der Schale und kommt nicht mehr zurück.
 # art w02_12_02: umdeutung
 w02_12_03 | Der Wind trägt jedes Echo ein Feld nach rechts. Die Glut vor dem Schacht triffst du nur, wenn du links neben sie zielst.
 # irrweg w02_12_03: Der Spieler zielt genau über die Glut. Der Wind trägt das Echo ein Feld weiter auf den Boden, und für einen zweiten Wurf steht er zu weit weg: Die Glut brennt durch.
