@@ -139,11 +139,23 @@ static func collect(root: Node, to: Transform2D, out: Array[Rect2]) -> void:
 	for c in root.get_children():
 		collect(c, to, out)
 
-## Inkys sichtbare Figur samt Effekten seines Skins im Raum `to`.
+## Inkys sichtbare Figur samt Effekten seines Skins im Raum `to`. Kleine, flüchtige
+## Teile (fallende Tropfen vom Umhang, Funken) zählen nicht: Sie sind kein Hindernis
+## und ließen das Schildchen sonst hin und her springen.
+const MIN_FX_AREA := 900.0
+
 static func inky(spr: AnimatedSprite2D, to: Transform2D) -> Rect2:
-	var rs: Array[Rect2] = []
-	collect(spr, to, rs)
-	return _union(rs)
+	var body: Array[Rect2] = []
+	var r := sprite_local(spr)
+	if r.size != Vector2.ZERO:
+		body.append(bbox(to * spr.get_global_transform(), r))
+	var fx: Array[Rect2] = []
+	for c in spr.get_children():
+		collect(c, to, fx)
+	for f in fx:
+		if f.get_area() >= MIN_FX_AREA:
+			body.append(f)
+	return _union(body)
 
 static func _union(rs: Array[Rect2]) -> Rect2:
 	if rs.is_empty():

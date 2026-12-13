@@ -11,7 +11,8 @@ const ROOMS := "res://levels/rooms/"
 ## Raum -> [[Name, Echo-Zelle, Inky-Zelle, Restzähler], ...]
 const POSES := {
 	"w04_08_02": [["", Vector2i(4, 4), Vector2i(4, 3), 3], ["neben", Vector2i(4, 4), Vector2i(3, 4), 2]],
-	"w04_12_01": [["", Vector2i(3, 3), Vector2i(3, 2), 3], ["neben", Vector2i(3, 3), Vector2i(2, 3), 2]],
+	"w04_12_01": [["", Vector2i(3, 3), Vector2i(3, 2), 3], ["neben", Vector2i(3, 3), Vector2i(2, 3), 2],
+		["zwei", Vector2i(3, 3), Vector2i(3, 2), 3, Vector2i(4, 3)]],
 	"w04_12_02": [["", Vector2i(4, 3), Vector2i(4, 2), 3], ["unten", Vector2i(4, 2), Vector2i(4, 1), 1]],
 }
 
@@ -28,13 +29,21 @@ func _run() -> void:
 	gs.save_path = "res://../build/s2-shot-progress.save"
 	gs.progress = {}
 	gs.settings["reduce_motion"] = false
+	(load("res://scripts/universally/skins.gd") as GDScript).set("all_free", true)
 	cls = load("res://scripts/puzzle/puzzle_level.gd")
 	root.size = Vector2i(720, 1280)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	var args := OS.get_cmdline_user_args()
 	if not args.is_empty():
 		suffix = args[0]
-	var ids: Array = args.slice(1) if args.size() > 1 else POSES.keys()
+	var rest: Array = []
+	for a: String in args.slice(1):
+		if a.begins_with("skin="):
+			gs.settings["skin"] = a.substr(5)
+			suffix += "_" + a.substr(5)
+		else:
+			rest.append(a)
+	var ids: Array = rest if not rest.is_empty() else POSES.keys()
 	for id: String in ids:
 		for p: Array in POSES[id]:
 			await shoot(id, p)
@@ -48,6 +57,8 @@ func shoot(id: String, p: Array) -> void:
 	var s: Node = current_scene
 	s.hud.hide_notes()
 	s.state.wet[p[1]] = p[3]
+	if p.size() > 4:
+		s.state.wet[p[4]] = 2
 	s.state.player = p[2]
 	s._place_player()
 	s.sync_board()

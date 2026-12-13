@@ -124,8 +124,15 @@ static func draw_nass(ci: CanvasItem, tip: Vector2, f: int, shift: Vector2) -> v
 	var cut := 47.0 / 144.0   # ohne den Zeiger des Bildes (ab Zeile 47)
 	ObjectArt.draw(ci, "nass_anzeige", f,
 		Rect2(tip.x - s * 0.5 + shift.x, top + shift.y, s, s * cut), Rect2(0, 0, 1, cut))
+	close_gap(ci, tip, shift)
 	var size := Vector2(46.0, BODY_H)
 	draw_tail(ci, tip, Rect2(tip + BODY_C + shift - size * 0.5, size))
+
+## Schließt die Lücke im unteren Rand des Bildes, wo dort der Zeiger ansetzte
+## (Zeile 45 und 46, Spalte 63 bis 80 von 144), wenn der Zeiger an anderer Stelle sitzt.
+static func close_gap(ci: CanvasItem, tip: Vector2, shift: Vector2, alpha: float = 1.0) -> void:
+	var top := tip.y - EchoSprite.MARK_TIP * CS / 144.0
+	ci.draw_rect(Rect2(tip.x + shift.x - 4.5, top + shift.y + 22.4, 9.0, 1.2), Color(RainArt.INK, alpha))
 
 # ---------------------------------------------------------------- Lauf je Bild
 

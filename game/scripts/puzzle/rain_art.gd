@@ -81,6 +81,7 @@ static func draw_counter(ci: CanvasItem, tip: Vector2, count: int, total: int,
 		ObjectArt.draw(ci, "regen_anzeige", f,
 			Rect2(tip.x - CS * 0.5 + shift.x, tip.y - MARK_TIP * CS / 144.0 + shift.y, CS, CS * cut),
 			Rect2(0, 0, 1, cut), Color(1, 1, 1, alpha))
+		MarkPlace.close_gap(ci, tip, shift, alpha)
 		var bs := counter_size(count, total)
 		MarkPlace.draw_tail(ci, tip, Rect2(tip + MarkPlace.BODY_C + shift - bs * 0.5, bs), alpha)
 		return
