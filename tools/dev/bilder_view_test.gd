@@ -111,12 +111,13 @@ func _run() -> void:
 
 	# ------------------------------------------------------------ A3
 	print("== A3: Blässe ==")
-	# Lauf R1 (A8, A12, A14): in allen Welten wie in Welt 1 bis 0,4; Welt 4 hat eine eigene Konstante
+	# Lauf R1 (A8, A12, A14): in allen Welten wie in Welt 1 bis 0,4, nur Welt 4 bis 0,6 (Urteil raum-pruefer)
 	for w in [1, 2, 3, 4, 5]:
-		check(absf(cls.pallor_floor(w) - 0.4) < 0.001, "Welt %d: bis 0,4" % w)
+		var soll := 0.6 if w == 4 else 0.4
+		check(absf(cls.pallor_floor(w) - soll) < 0.001, "Welt %d: bis %.1f" % [w, soll])
 	check(absf(cls.PALLOR_W4 - cls.pallor_floor(4)) < 0.0001 and absf(cls.PALLOR - cls.pallor_floor(5)) < 0.0001,
 		"Welt 4 hängt an PALLOR_W4, die übrigen an PALLOR")
-	for entry: Array in [["w01_03", 0.4], ["w02_03", 0.4], ["w03_03", 0.4], ["w04_03", cls.PALLOR_W4], ["w05_03", 0.4]]:
+	for entry: Array in [["w01_03", 0.4], ["w02_03", 0.4], ["w03_03", 0.4], ["w04_03", 0.6], ["w05_03", 0.4]]:
 		await open_level(entry[0])
 		ink.budget = 4
 		ink.report(0)
