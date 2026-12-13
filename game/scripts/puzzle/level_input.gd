@@ -55,6 +55,8 @@ func _notification(what: int) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if scene.state == null or scene.level_done:
 		return
+	if scene.hud != null and scene.hud.note_open():
+		return   # Lauf Playtest: das Notizfeld schluckt jede Eingabe
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			gesture.begin(event.index, scene.to_field(event.position))

@@ -2472,3 +2472,87 @@ Keine Regel (`solver.py`, `puzzle_rules.gd`) und kein Raum geändert. Auslegunge
   franst in Schwaden aus wie `dunkel_rand`, die Augen bleiben hell. Bei „Bewegung
   reduzieren“ stehen die Schwaden still.
 - Neuer stummer Ton-Slot `kick` (Kiesel in w2_stein).
+
+## Lauf Playtest: Test-Modus und Notiz-Knopf (darstellung)
+
+Zwei Werkzeuge für Kikis Spieltest, beide nur im Debug-Build. Keine Änderung an Regeln,
+Räumen oder Grafik.
+
+### Test-Modus: eigener Spielstand, eine Stelle für „Debug“
+- `TestMode.available()` (`game/scripts/universally/test_mode.gd`) ist die einzige Stelle,
+  die fragt, ob es ein Debug-Build ist (`OS.is_debug_build()`); Tests überschreiben sie mit
+  `TestMode.build_override` (0 = Release, 1 = Debug). `GameState.test_active()` ist
+  „Test-Modus an UND `available()`“; nur das fragen `LevelCatalog` und die Karte.
+- Der Merker liegt in `user://test_mode.flag`, nicht in `progress.save`. Ein
+  Release-Build liest ihn nie (`GameState._ready` prüft `available()` zuerst), auch wenn er
+  liegen geblieben ist; `set_test_mode(true)` wird dort abgelehnt.
+- Testspielstand `user://progress_test.save`, gleiches Format. Der Test-Modus setzt
+  `save_path` auf ihn; `_save()` verweigert zusätzlich das Schreiben von `progress.save`,
+  solange der Test-Modus läuft. Das Umschalten lädt mit `_load(false)`: Eine Umstellung
+  eines alten Stands wird dabei nicht zurückgeschrieben, `progress.save` wird nur gelesen.
+- Beim ersten Einschalten (Testdatei fehlt) übernimmt sie die Einstellungen Vibration,
+  Lautstärke, Musiklautstärke, Bewegung reduzieren; nicht Skin, nicht Fortschritt. Danach
+  bleibt sie, wie sie war (Ausschalten und Wiedereinschalten löscht nichts).
+- Frei sind alle Welten mit Leveln und alle 65 Level samt Bonuslevel
+  (`world_unlocked`, `is_unlocked`). `has_secret` bleibt unverfälscht: Die Karte fragt für
+  den Bonusknoten `LevelCatalog.bonus_shown(world)` (Test-Modus oder gefunden). Der Hinweis
+  an der Risskante und die Zählung im Abspann bleiben beim echten Fund; ein neu gefundener
+  geheimer Ausgang läuft im Test-Modus normal ab (Abzweig zeichnet sich neu).
+- Skins, Sterne und Räume innerhalb eines Levels bleiben, wie sie sind (Sterne zählt der
+  Testspielstand für sich; Skins hängen an seinen Sternen).
+- Nach dem Umschalten stellt die Einstellungsseite Regler, Knöpfe, Sternzahl und den
+  Löschen-Knopf auf den geladenen Stand (`_refresh_all`); der Musikbus folgt dem Signal
+  `GameState.changed`. `WorldMap.reset_after_switch()` leert `pending_result` und
+  `open_overview`.
+- `GameState` kennt `WorldMap` nicht und `TestMode` kennt `GameState` nicht: Der Autoload
+  lädt `TestMode` beim Start; ein Verweis zurück wäre ein Zirkel („Failed to compile
+  depended scripts“). Deshalb liegt `switch` nicht in `TestMode`.
+- Der Schalter „Testmodus: an/aus“ steht in den Einstellungen unter „Fortschritt löschen“;
+  die Seite hat dafür etwas engere Abstände (Zurück bleibt im sicheren Bereich bei 16:9).
+  Einen Hinweistext darunter gibt es nicht (16:9 hätte nicht gereicht).
+- Kein Zeichen auf Karte oder Titel, dass der Test-Modus an ist (nicht beauftragt); der
+  Eintrag der Notizdatei trägt „Test-Modus: ja/nein“.
+
+### Notiz-Knopf: was „Zug-Stand“ heißt (Auslegung)
+Der Auftrag sagt nur „zug-stand“. Ausgelegt als:
+
+> Zahl der Züge seit Raumbeginn, die Zugfolge in der Schreibweise des Solvers
+> (`R L U D T3,4 S3,4`, Zellen als x,y, wie `solution` in challenge.json), benutzte und
+> volle Tinte, Inkys Zelle (x,y) und tot/lebend (bei gewonnenem Raum „lebend, Raum
+> geschafft“).
+
+- Ein „Zug“ ist eine Regelaktion (ein Schritt, ein Klettern, ein Wurf, ein Saugen); ein
+  Tipp auf ein fernes Feld sind so viele Züge wie Schritte. Das passt zur Folge, die der
+  Solver ausgibt.
+- Die Folge ist eine reine Mitschrift in `PuzzleLevelScene._moves` (Regeln nur gelesen).
+  Jeder Undo-Schnappschuss trägt die Folge seines Zustands (Meta `mv`): Undo stellt sie
+  zurück, Neustart und Tod leeren sie, ein Undo danach bringt sie wieder. Mitten in einer
+  Animation steht, was die Regeln schon angewendet haben (der Zustand ändert sich vor
+  der Animation); ein Undo mitten im Weg nimmt den ganzen Tipp zurück, ein abgelehnter
+  Zug (Wand) zählt nicht. Der Raumwechsel beginnt eine neue Folge.
+- Der Eintrag hält den Stand fest, wie er beim Antippen von „Notiz“ war (Uhrzeit auch);
+  läuft danach noch ein vorgemerkter Zug, steht er nicht darin.
+- Probe: `PlaytestNotes.replay(data, folge)` spielt die Folge mit `PuzzleRules` vom
+  Anfang nach; der Test vergleicht `state.key()` nach jeder Art von Aktion, nach Undo,
+  Neustart, Tod und mitten im Weg. Außerdem spielen alle 208 Lösungen aus `solutions.json`
+  über die Notiz-Schreibweise durch.
+- Datei `user://playtest_notizen.txt` (auf Android `files/`), UTF-8, nur anhängen. Schlägt
+  das Schreiben fehl, steht eine Meldung im Feld, der Text bleibt, und der Eintrag liegt
+  in der Zwischenablage.
+- „Build“ ist `application/config/version` (neu in project.godot: `0.1.0`, wie der
+  Exportname) plus debug/release, Godot-Version und Betriebssystem. Die Version zählt
+  niemand hoch; sie unterscheidet zwei APKs nicht. Das ist offen.
+
+### Notizfeld und Teilen
+- Das Notizfeld füllt den Bildschirm (fängt jede Eingabe ab, auch Tasten; `LevelInput`
+  ignoriert sie solange), die Karte liegt im sicheren Bereich und über der Tastatur:
+  nutzbarer Bereich = sicherer Bereich minus `virtual_keyboard_get_height()` (umgerechnet
+  in Bühnen-Einheiten); mit Tastatur entfällt die Kurzfassung. Das Feld öffnet die
+  Tastatur beim Fokus ausdrücklich (`virtual_keyboard_show`), und zwar über
+  `OS.has_feature("mobile")`, nicht über `has_feature(FEATURE_VIRTUAL_KEYBOARD)`.
+- Teilen auf Android: ACTION_SEND, `text/plain`, content-URI über
+  `androidx.core.content.FileProvider` (Authority `dev.kiki.inkarus.fileprovider`),
+  FLAG_GRANT_READ_URI_PERMISSION, `Intent.createChooser`, alles über `JavaClassWrapper`.
+  Scheitert die URI, geht der Inhalt als EXTRA_TEXT; scheitert auch das, in die
+  Zwischenablage. Am PC: Ordner zeigen, sonst Zwischenablage. „Teilen“ speichert vorher
+  nur Text, der noch nicht gespeichert ist.

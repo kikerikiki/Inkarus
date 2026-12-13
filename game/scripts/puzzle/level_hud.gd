@@ -13,6 +13,8 @@ signal continue_pressed
 signal feedback_pressed
 signal help_pressed
 signal leave_pressed
+## Lauf Playtest: der Notiz-Knopf im Pausenmenü (nur Debug-Build).
+signal note_pressed
 
 const STAR_LABELS := ["Geschafft", "Sparsam", "Tropfen"]
 const STAR_PX := 150.0
@@ -469,6 +471,21 @@ func hide_notes() -> void:
 func pause_open() -> bool:
 	return pause_overlay != null
 
+## Lauf Playtest: das Notizfeld (null, wenn zu).
+var note_panel: PlaytestPanel
+
+func note_open() -> bool:
+	return note_panel != null and is_instance_valid(note_panel)
+
+## Öffnet das Notizfeld mit dem Zug-Stand `snap` (PlaytestNotes.snapshot).
+func open_note(snap: Dictionary) -> PlaytestPanel:
+	if note_open():
+		return note_panel
+	note_panel = PlaytestPanel.new()
+	note_panel.setup(snap)
+	add_child(note_panel)
+	return note_panel
+
 func close_pause() -> void:
 	if pause_overlay != null:
 		pause_overlay.queue_free()
@@ -513,6 +530,12 @@ func open_pause() -> void:
 	notes.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	notes.pressed.connect(func() -> void: add_child(NotesPanel.new()))
 	box.add_child(notes)
+	if TestMode.available():
+		var note := UiKit.button("Notiz", Vector2(364, 96), 28)
+		note.name = "NoteButton"
+		note.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		note.pressed.connect(func() -> void: note_pressed.emit())
+		box.add_child(note)
 	var leave := UiKit.button("Zur Karte", Vector2(364, 96), 28)
 	leave.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	leave.pressed.connect(func() -> void: leave_pressed.emit())

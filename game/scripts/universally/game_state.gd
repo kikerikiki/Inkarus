@@ -21,6 +21,11 @@ extends Node
 ##   run_thrifty / run_drop — Zwischenstand dieses Durchgangs (für Wiedereinstieg)
 
 const SAVE_PATH := "user://progress.save"
+## Lauf Playtest: Der Test-Modus (nur Debug-Build, siehe TestMode) hat einen
+## eigenen Spielstand. `progress.save` wird in ihm weder gelesen noch geschrieben.
+const TEST_SAVE_PATH := "user://progress_test.save"
+## Diese Einstellungen nimmt der Testspielstand beim ersten Einschalten mit.
+const TEST_SEED_SETTINGS := ["haptics", "volume", "music_volume", "reduce_motion"]
 const SAVE_VERSION := 6
 ## Version 3 -> 4: Diese Welt (Tuschebild) rückt um eins nach hinten.
 const V3_MOVED_WORLD := 4
@@ -51,6 +56,10 @@ var save_path: String = SAVE_PATH:
 
 signal changed
 
+## Lauf Playtest: Läuft der Test-Modus? (`save_path` ist dann TEST_SAVE_PATH.)
+## Wirksam ist er nur im Debug-Build: siehe `test_active`.
+var test_mode := false
+
 # "w01_04" -> {"done", "thrifty", "drop", "room", "run_thrifty", "run_drop"}
 var progress: Dictionary = {}
 # "1" -> true: geheimer Ausgang der Welt gefunden (Bonuslevel sichtbar)
@@ -75,7 +84,51 @@ var picture: Dictionary = {}
 var scenes: Dictionary = {}
 
 func _ready() -> void:
+	# Der Merker liegt in einer eigenen Datei; in einem Release-Build ist er wirkungslos.
+	if TestMode.available() and TestMode.flag_set():
+		test_mode = true
+		save_path = TEST_SAVE_PATH
 	_load()
+
+## Gilt der Test-Modus gerade (an UND Debug-Build)? Die eine Frage, die
+## LevelCatalog und die Karte stellen.
+func test_active() -> bool:
+	return test_mode and TestMode.available()
+
+## Schaltet den Test-Modus um und lädt den anderen Spielstand. Rückgabe: ob er
+## danach so steht, wie verlangt (im Release-Build nie an). Der Testspielstand
+## übernimmt beim ersten Einschalten nur die Einstellungen (TEST_SEED_SETTINGS),
+## nie den Fortschritt. `progress.save` wird dabei nur gelesen, nie geschrieben.
+func set_test_mode(on: bool) -> bool:
+	if on and not TestMode.available():
+		return false
+	if on == test_mode:
+		return true
+	if on:
+		if not FileAccess.file_exists(TEST_SAVE_PATH):
+			_write_test_seed()
+		test_mode = true
+		save_path = TEST_SAVE_PATH
+	else:
+		test_mode = false
+		save_path = SAVE_PATH
+	TestMode.write_flag(on)
+	_load(false)
+	changed.emit()
+	return true
+
+func _write_test_seed() -> void:
+	var seeded := DEFAULT_SETTINGS.duplicate()
+	for key: String in TEST_SEED_SETTINGS:
+		seeded[key] = settings.get(key, DEFAULT_SETTINGS[key])
+	var f := FileAccess.open(TEST_SAVE_PATH, FileAccess.WRITE)
+	if f == null:
+		push_warning("Testspielstand nicht schreibbar: " + TEST_SAVE_PATH)
+		return
+	f.store_string(JSON.stringify({
+		"version": SAVE_VERSION, "levels": {}, "secrets": {}, "settings": seeded,
+		"notes": {}, "map": {}, "owned_skins": {}, "picture": {}, "scenes": {},
+	}))
 
 # ---------------------------------------------------------------- Sterne
 
@@ -275,6 +328,9 @@ func wipe() -> void:
 	changed.emit()
 
 func _save() -> void:
+	if test_mode and save_path == SAVE_PATH:
+		push_error("Test-Modus darf progress.save nicht schreiben")
+		return
 	var f := FileAccess.open(save_path, FileAccess.WRITE)
 	if f == null:
 		push_warning("Savefile nicht schreibbar: " + save_path)
@@ -286,7 +342,9 @@ func _save() -> void:
 		"scenes": scenes,
 	}))
 
-func _load() -> void:
+## `write_back`: Eine Umstellung alter Stände darf gleich zurückgeschrieben
+## werden (beim Start); beim Umschalten des Test-Modus nicht.
+func _load(write_back := true) -> void:
 	progress = {}
 	secrets = {}
 	notes = {}
@@ -357,7 +415,7 @@ func _load() -> void:
 		_migrate_v2()
 	var skin_before := str(settings.get("skin", ""))
 	_check_skin()
-	if version != SAVE_VERSION or skin_before != str(settings["skin"]):
+	if write_back and (version != SAVE_VERSION or skin_before != str(settings["skin"])):
 		_save()
 
 ## Welt eines Level-Schlüssels ("w03_04" -> 3), 0 wenn er keiner ist.

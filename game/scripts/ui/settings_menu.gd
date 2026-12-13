@@ -18,6 +18,9 @@ var volume_slider: HSlider
 var volume_icon: TextureRect
 var music_slider: HSlider
 var music_icon: TextureRect
+var stars_label: Label
+## Lauf Playtest: nur im Debug-Build (TestMode.available), sonst null.
+var test_btn: Button
 
 func _refresh_volume() -> void:
 	volume_icon.texture = UiKit.icon("ton_an" if volume_slider.value > 0.0 else "ton_aus", false)
@@ -87,11 +90,12 @@ func _ready() -> void:
 	add_child(box)
 
 	var stars := Label.new()
-	stars.text = "Gesammelte Sterne: %d" % GameState.total_stars()
 	stars.add_theme_font_size_override("font_size", 24)
 	stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	UiKit.star_before(stars)
 	box.add_child(stars)
+	stars_label = stars
+	_refresh_stars()
 
 	haptics_btn = UiKit.button("", Vector2(364, 96), 28, false, "Vibration")
 	haptics_btn.pressed.connect(func() -> void:
@@ -139,6 +143,18 @@ func _ready() -> void:
 	wipe_btn.pressed.connect(_on_wipe)
 	box.add_child(wipe_btn)
 
+	# Lauf Playtest: Test-Modus, nur im Debug-Build. Eigener Spielstand, alle
+	# Welten und Level frei; `progress.save` bleibt unberührt.
+	if TestMode.available():
+		box.add_theme_constant_override("separation", 22)
+		box.offset_top = -320
+		box.offset_bottom = 320
+		test_btn = UiKit.button("", Vector2(364, 96), 28, false, "Testmodus")
+		test_btn.name = "TestMode"
+		test_btn.pressed.connect(_on_test_mode)
+		box.add_child(test_btn)
+		_refresh_test()
+
 	var back := UiKit.button("Zurück", Vector2(360, 96), 30, true)
 	back.pressed.connect(func() -> void:
 		SceneFade.change_scene(return_scene))
@@ -155,3 +171,31 @@ func _on_wipe() -> void:
 	_confirm_armed = false
 	wipe_btn.text = "Fortschritt gelöscht"
 	wipe_btn.disabled = true
+
+func _refresh_stars() -> void:
+	stars_label.text = "Gesammelte Sterne: %d" % GameState.total_stars()
+
+func _refresh_test() -> void:
+	var on := GameState.test_active()
+	test_btn.text = "Testmodus: an" if on else "Testmodus: aus"
+
+## Nach dem Umschalten stimmt alles, was auf der Seite steht, mit dem geladenen
+## Stand überein: Regler, Knöpfe, Sterne, Löschen-Knopf. Die Musik folgt dem
+## Signal `GameState.changed`.
+func _refresh_all() -> void:
+	volume_slider.set_value_no_signal(float(GameState.setting("volume")))
+	music_slider.set_value_no_signal(float(GameState.setting("music_volume")))
+	_refresh_volume()
+	_refresh_haptics()
+	_refresh_motion()
+	_refresh_stars()
+	_refresh_test()
+	_confirm_armed = false
+	wipe_btn.text = "Fortschritt löschen"
+	wipe_btn.disabled = false
+
+func _on_test_mode() -> void:
+	GameState.set_test_mode(not GameState.test_active())
+	WorldMap.reset_after_switch()
+	_refresh_all()
+	SoundBank.play("ui_tap")

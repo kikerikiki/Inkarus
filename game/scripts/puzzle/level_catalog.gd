@@ -142,6 +142,9 @@ static func world_started(world: int) -> bool:
 ## Wer das Tuschebild aus einem alten Spielstand mitbringt, kommt weiter
 ## hinein, auch wenn der Regen davor noch nicht geschafft ist.
 static func world_unlocked(world: int) -> bool:
+	# Lauf Playtest: Im Test-Modus ist jede Welt frei, die Level hat.
+	if GameState.test_active():
+		return world <= 1 or not ids_for_world(world).is_empty()
 	if world <= 1:
 		return true
 	if ids_for_world(world).is_empty():
@@ -160,6 +163,9 @@ static func next_id(id: String) -> String:
 ## nach dem vorigen vorhandenen (Lücken in den Nummern zählen nicht). Das
 ## Bonuslevel öffnet der geheime Ausgang der Welt.
 static func is_unlocked(id: String) -> bool:
+	# Lauf Playtest: Im Test-Modus ist jedes Level frei, auch die Bonuslevel.
+	if GameState.test_active():
+		return all_ids().has(id)
 	var world := world_of(id)
 	if not world_unlocked(world):
 		return false
@@ -170,6 +176,12 @@ static func is_unlocked(id: String) -> bool:
 	if i <= 0:
 		return i == 0
 	return GameState.is_solved(ids[i - 1])
+
+## Zeigt die Karte den Bonusknoten der Welt? Der Fund des geheimen Ausgangs
+## (`GameState.has_secret`) bleibt, wie er ist; im Test-Modus ist der Knoten
+## trotzdem da.
+static func bonus_shown(world: int) -> bool:
+	return GameState.test_active() or GameState.has_secret(world)
 
 ## Wo Inky auf der Karte stehen soll, wenn nichts gemerkt ist: das erste
 ## offene, noch nicht geschaffte Level der Welt (sonst das letzte).

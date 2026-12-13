@@ -88,6 +88,13 @@ var _has_drop := false
 var _initial_key := ""
 # Undo (E3): Zustands-Schnappschüsse vor jeder Aktion, bis zum Raumanfang.
 var _undo: Array[PuzzleState] = []
+## Lauf Playtest: Die Regelaktionen, die den jetzigen Zustand seit Raumbeginn
+## erzeugt haben, im Format der Nachspiel-Werkzeuge: ["m", dx], ["c", dy],
+## ["t", Vector2i], ["s", Vector2i]. Reine Mitschrift (nur Ablesen, die Regeln
+## kennen sie nicht). Jeder Undo-Schnappschuss trägt die Folge seines Zustands
+## mit (Meta "mv"); Undo stellt sie zurück, Neustart und Tod leeren sie, und ein
+## Undo danach bringt sie wieder.
+var _moves: Array = []
 ## Lauf T6, C1: Weg, Echos und Striche dieses Raums für das Bild von Welt 5.
 var trace := PictureTrace.new()
 var _stars_before: Array = [false, false, false]
@@ -271,6 +278,9 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 	hud.build(level_name(), rooms.size(), _has_drop)
 	hud.menu_pressed.connect(hud.open_pause)
 	hud.leave_pressed.connect(_leave_to_map)
+	hud.note_pressed.connect(func() -> void:
+		if TestMode.available() and state != null:
+			hud.open_note(PlaytestNotes.snapshot(self)))
 	hud.help_pressed.connect(_toggle_notes)
 	hud.continue_pressed.connect(_continue_to_map)
 	hud.undo_pressed.connect(undo)
@@ -411,6 +421,7 @@ func _enter_room(index: int) -> void:
 	data = room.data
 	grid = room.grid
 	_undo.clear()
+	_moves = []
 	state = PuzzleRules.initial_state(data)
 	trace.begin(state)
 	_initial_key = state.key()
@@ -592,6 +603,7 @@ func _reset_room() -> void:
 	_busy = false
 	current_room().clear_objects()
 	state = PuzzleRules.initial_state(data)
+	_moves = []
 	trace.reset(state)
 	_facing = 1
 	Ink.set_budget(data.ink)
@@ -662,6 +674,10 @@ func replay_level() -> void:
 	_enter_room(0)
 	_reset_room()
 
+## Lauf Playtest: Die Mitschrift der Aktionen seit Raumbeginn (nur lesen).
+func move_log() -> Array:
+	return _moves.duplicate()
+
 ## Nimmt die letzte Aktion zurück — beliebig oft, bis zum Raumanfang. Auch
 ## mitten in einer Animation, nach einem Tod oder nach einem Restart.
 ## Sterne beeinflusst das nicht: der Peak gehört zum Zustand.
@@ -677,6 +693,7 @@ func undo() -> void:
 	anim.cancel()
 	_busy = false
 	state = _undo.pop_back()
+	_moves = (state.get_meta("mv", []) as Array).duplicate()
 	trace.truncate(int(state.get_meta("tr", -1)))
 	SoundBank.play("undo")
 	current_room().sync_objects(state, false)
@@ -795,6 +812,7 @@ func _walk_async(moves: Array, slip_dir: int = 0) -> void:
 		if ev.is_empty():
 			break
 		acted = true
+		_moves.append(action.duplicate())
 		trace.record(before, ev, state)
 		_tip_events(ev)
 		var w: Dictionary = await anim.play(ev)
@@ -817,7 +835,7 @@ func act_throw(cell: Vector2i) -> void:
 	var events := PuzzleRules.apply_throw(data, state, cell)
 	if not events.is_empty():
 		_hint_done("throw")
-	_run_events(snapshot, events)
+	_run_events(snapshot, events, ["t", cell])
 
 func act_suck(cell: Vector2i) -> void:
 	var snapshot := state.clone()
@@ -825,12 +843,14 @@ func act_suck(cell: Vector2i) -> void:
 	var events := PuzzleRules.apply_suck(data, state, cell)
 	if not events.is_empty():
 		_hint_done("suck")
-	_run_events(snapshot, events)
+	_run_events(snapshot, events, ["s", cell])
 
-func _run_events(snapshot: PuzzleState, events: Array) -> void:
+func _run_events(snapshot: PuzzleState, events: Array, move: Array = []) -> void:
 	if events.is_empty():
 		return
 	_push_undo(snapshot)
+	if not move.is_empty():
+		_moves.append(move)
 	trace.record(snapshot, events, state)
 	_busy = true
 	_tip_events(events)
@@ -899,6 +919,7 @@ func _room_won(event: Dictionary) -> void:
 ## (Undo schneidet es wieder darauf zurück).
 func _push_undo(snapshot: PuzzleState) -> void:
 	snapshot.set_meta("tr", trace.size())
+	snapshot.set_meta("mv", _moves.duplicate())
 	_undo.append(snapshot)
 
 ## Lauf T6, C1: Beim Sieg in Welt 5 (Räume `w05_LL_RR`) kommen Weg, Echos und

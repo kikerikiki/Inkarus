@@ -33,6 +33,12 @@ static var open_overview := false
 ## Karte lässt dann die neuen Sterne anfliegen und Inky weitergehen.
 static var pending_result: Dictionary = {}
 
+## Lauf Playtest: Beim Umschalten des Spielstands (Test-Modus) darf nichts vom
+## einen in den anderen geraten.
+static func reset_after_switch() -> void:
+	pending_result = {}
+	open_overview = false
+
 var world := 1
 var overview := false
 var scroll: MapScroll
@@ -865,7 +871,7 @@ class MapCanvas:
 		return ""
 
 	func bonus_visible() -> bool:
-		return bonus_id != "" and points.has(bonus_id) and GameState.has_secret(world)
+		return bonus_id != "" and points.has(bonus_id) and LevelCatalog.bonus_shown(world)
 
 	func stand_point(id: String) -> Vector2:
 		return points[id] + Vector2(0, 30)
