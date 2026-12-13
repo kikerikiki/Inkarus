@@ -306,20 +306,21 @@ E.DS....##
 E..DSO.P.#
 #~~###<#>#
 ##########
--- Dein Echo hebt die leere Schale vor den Durchgang: Stell dich erst selbst darauf, dann wirf.
-! irrweg: Der Spieler wirft vom Boden aus ein Echo auf die hintere Schale, damit die vordere ihn hebt, wie er es gelernt hat. Sie hebt sich ohne ihn und versperrt den Durchgang.
-! gedanke: Stell dich erst auf die vordere Schale, auch wenn sie unter dir sinkt. Aus der Mulde triffst du die gehobene hintere: Mit einem Echo hängen beide gleich, mit dem zweiten bist du der Leichtere und steigst bis an die Leiter. Drüben holst du ein Echo über die Dornen zurück, für die Pfütze.
-! strafe: Hinter der gehobenen Schale ist dein Echo unerreichbar, und hinauf führt kein Weg: Sackgasse. Wer über die hintere Schale weiterläuft, fällt in die Dornen; ein Echo dorthin ist verloren, und drüben tötet die offene Pfütze.
+-- Zwei Fenster, zwei Echos und eine Schale, die mit dir steigt.
+! irrweg: Der Spieler wirft das erste Echo auf die linke Schale, weil er aus der Mulde hinauf will. Er steigt bis unter die Leiter, aber seine eigene Schale steht jetzt vor beiden Fenstern, und die Tür bleibt zu.
+! gedanke: Nur solange du tief sitzt, reicht dein Wurf unter der Mauer hindurch bis zur Platte. Wirf zuerst dorthin und dann auf die linke Schale. Ein Echo wiegt so viel wie du: Deine Schale kommt in Ruhe, und das genügt für die Leiter.
+! strafe: Die Platte ist nicht mehr zu erreichen, und zum Ausgang führt kein Weg: Sackgasse. Wer links aus der Mulde tritt, fällt in die Dornen; wer rechts selbst zur Platte läuft, kommt nicht mehr auf seine Schale.
 ! art: stoeren
-@ par 2 ink 2 trap 3,4
-#########
-##....###
-##H##.###
-##.##.###
-#S..#..X#
-##<....E#
-###>^#~##
-#########
+@ par 2 ink 2 trap 4,5
+##########
+###....###
+#X..##H###
+##..##H###
+##..##S###
+#ED...>..#
+####.^##P#
+####<#####
+##########
 == w02_09 | Funkenflug | normal
 -- Unter der Glut liegt dein Weg nach unten, aber sie frisst sich auch zu dir. Der Wind weht dir entgegen: Ziel auf die Glut selbst.
 ! irrweg: Der Spieler zielt hinter die Glut, damit der Wind das Echo auf sie trägt. Der Wind legt das Echo genau auf die Glut und löscht sie. Gelöschte Glut ist Boden: Es gibt kein Loch nach unten.
