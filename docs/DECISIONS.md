@@ -2860,3 +2860,54 @@ Absicht (Lesbarkeit vor Treue).
 Elf echte Inkys (`InkySprite.build`) statt Vorschaubildern; gesperrte Karten blass mit Schloss.
 Der Frosch zeigt „Ende von Welt 3“ statt Sternen. Bildzeit headless 6,8 ms je Bild für elf
 animierte Karten (nur Skripte; die GPU-Zeit ist nicht gemessen).
+
+
+## Lauf S1, Strang 3
+
+Skins Origami, Brief, Tusche, Morgenlicht. Dateien: `shaders/skins/{origami,brief,tusche,morgenlicht,morgenlicht_schein}.gdshader`,
+`scripts/ui/skins/{papier_fx,origami_fx,brief_fx,morgenlicht_fx}.gd`, `data/inky_brust.json` (Werkzeug `tools/dev/make_inky_brust.py`),
+Test `tools/dev/papier_skins_view_test.gd`, Bilder `tools/dev/papier_skins_shot.gd` -> `docs/screenshots/s1/{brief,welten,skins}/`.
+
+### Auge und Lichter (Origami, Brief)
+Inkys Auge ist im Quellbild genauso hell wie Braue und Schulterglanz; der Shader kann es nicht an der Farbe trennen.
+`papier_fx.gd` (Grundlage, keine Skin-Id, nur geerbt) setzt darum je Bild die Lage des Auges aus `inky_eye.json` als
+Uniform `eye` (x, y, Radius im 96er-Bild) in ein **eigenes Material des Sprites** (`own_material`-Weg). Nur die hellen
+Pixel um diese Stelle werden dunkel (Origami #28203c, Brief #1a1828); die übrigen Lichter werden ein Schatten des Papiers
+(Vorschau: Braue und Schulterglanz sind dort grau, nicht schwarz). Tauscht Welt 5 das Material (weicher Rand), nimmt der
+Effekt das neue wieder auf (Test). Morgenlicht und Tusche brauchen es nicht: Dort sind Auge und Lichter derselbe helle Ton.
+
+### Brief: Briefmarke im Shader, nicht als Kind-Sprite
+Der Auftrag nennt `brief_marke` einen Effekt. Gebaut ist sie **im Körper-Shader** (Uniform `marke_pos`: x, y, Drehung, je Bild
+von `brief_fx.gd`). Grund: Sie bleibt so zwingend innerhalb des Umrisses (der Umriss liegt darüber, außerhalb des Körpers
+ist Alpha 0), folgt Blässe und Ausblenden von selbst und braucht keine zweite Spiegelung. Anker je Bild: `inky_brust.json`,
+gemessen mit `tools/dev/make_inky_brust.py` (Auge + Schwerpunkt des Körpers, Achse und Drehung gegen den Stand; Geschoss in
+throw/suck zählt nicht; liegend (death 4 bis 7) Kopf = rechtes Viertel). 95 Bilder, 28 ohne Anker (Echo-Strips, Geschoss, land 0),
+alle Körperbilder der acht Inky-Animationen haben einen; der Test prüft, dass jeder Anker im Körper liegt.
+**Spiegelung:** Die Marke spiegelt mit dem Körper. Sie ist ein Aufkleber auf der Figur, hat keine Schrift, die verkehrt
+herum lesbar wäre, und der Shader rechnet in Texturkoordinaten (nicht zu spiegeln hieße, die Blickrichtung dem Shader
+mitzuteilen). Die Marke sitzt dann immer auf der Brustseite vorne.
+Die Stempel-Linien der Vorschau ragen dort über den Umriss; hier werden sie am Umriss beschnitten (Auftrag: Marke ragt nicht darüber hinaus).
+
+### Tusche
+Alles im Shader. Spritzer (Zellen von 9 px, deterministisch aus Figurkoordinaten) sitzen in einem **festen Ring um die Figur**,
+nicht am Umriss des jeweiligen Bildes: sonst gingen sie beim Laufen von Bild zu Bild an und aus (Flackern). Sie werden nur
+auf freien Pixeln gezeichnet. Dazu ein trockener Pinselrand (Borstenspur frisst am Rand einzelne Pixel). Die Pinselstrich-Linie
+unter den Füßen der Vorschau ist Bühne der Vorschau, nicht Rezept, und fehlt.
+
+### Morgenlicht: Schein als Kopie hinter Inky
+Der Schein (#ffd6a0, 0,4) braucht Platz außerhalb des 96er-Bilds (die Füße stehen an dessen Unterkante) und die Regel
+„über Wand und Objekt halb durchsichtig“ (`reach`). Darum `morgenlicht_fx.gd`: eine Kopie von Inkys AnimatedSprite2D hinter
+ihm, Bild für Bild nachgeführt, mit `morgenlicht_schein.gdshader` (nur der Hof, abgetastet in sechs Ringen bis 10 px). Er
+läuft 6 px vor der Bildgrenze auf 0 aus, schneidet also nirgends hart ab; unter den Füßen endet er an der Bildkante weich.
+`reach` = Figur + 10 px Hof. Bewegung reduzieren ändert nichts (der Schein bewegt sich nur mit Inky).
+
+### Abweichungen vom Rezept
+- Blässe: Der Umriss der drei hellen Skins (Origami, Brief, Morgenlicht) bleibt bei Blässe voll (`keep = 1`), nicht nur bei
+  Bleistift, Radiert, Erste Skizze: Bei Alpha 0,4 verschwand Origami sonst auf Papier. Nur die Füllung wird blass.
+- Briefmarke im Shader statt als Sprite (siehe oben); Stempelwellen am Umriss beschnitten.
+- Tusche ohne Pinselstrich am Boden (Vorschau-Bühne). Morgenlicht: Glanz („dunkel“) nur 12 % aufgehellt, damit die Vorschau getroffen wird.
+- `s1_view_test.gd`: `WITH_FX` und die Kartenzählung um Origami und Morgenlicht ergänzt (diese Skins haben jetzt eine `<id>_fx.gd`).
+
+### Keine Zeit im Shader
+Die vier Shader benutzen kein `TIME`: Muster liegen in Figurkoordinaten (`c.fp`), nichts bewegt sich außer mit Inky. „Bewegung
+reduzieren“ muss deshalb nichts abschalten; `reduced` wird trotzdem ins eigene Material weitergereicht (Test).

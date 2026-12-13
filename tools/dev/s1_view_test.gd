@@ -10,7 +10,7 @@ extends SceneTree
 const SAVE := "res://../build/s1/view_test.save"
 const NEW := ["bleistift", "radiert", "asche", "origami", "brief", "regen", "frosch", "tusche", "morgenlicht", "erste_skizze"]
 const OLD := ["nachtblau", "rot", "gruen", "violett", "petrol", "kuli", "aquarell", "pixel", "tippex", "stempel", "leuchtstift"]
-const WITH_FX := ["radiert", "asche", "brief", "regen", "frosch"]
+const WITH_FX := ["radiert", "asche", "origami", "brief", "regen", "frosch", "morgenlicht"]
 ## Dateien der Regie (nach Skin geordnet) mit ihren Maßen.
 const FILES := {
 	"bleistift/schraffur_eng": [256, 256], "bleistift/schraffur_kreuz": [256, 256],
@@ -244,7 +244,7 @@ func _build() -> void:
 		spr.queue_free()
 	check(shader_ok, "Inky trägt in jedem Skin dessen Shader (Standard: ink_tint)")
 	check(strips_ok and tex_ok, "alle Skins zeichnen dieselben Strips (idle, run, jump, fall, land, death, throw, suck)")
-	check(fx_ok, "Effektklassen hängen nur an radiert, asche, brief, regen, frosch (Datei <id>_fx.gd)")
+	check(fx_ok, "Effektklassen hängen nur an radiert, asche, origami, brief, regen, frosch, morgenlicht (Datei <id>_fx.gd)")
 	check(traits_ok, "Merkmale (InkyTraits) liegen über jedem Skin")
 	var big: AnimatedSprite2D = inky.build(120.0, "regen", "res://textures/title/inky")
 	check(big.get_node_or_null("Effekt") == null and big.get_node_or_null("Merkmale") == null,
@@ -470,7 +470,7 @@ func _select() -> void:
 	for c: Node in cards:
 		if fx_cls.of(c.inky) != null:
 			fx_cards += 1
-	check(fx_cards == 5, "Effekte laufen auf den Karten (fünf Skins mit Effekt)")
+	check(fx_cards == WITH_FX.size(), "Effekte laufen auf den Karten (%d Skins mit Effekt)" % WITH_FX.size())
 	sel._on_chosen("tusche")
 	check(sel.info.text.contains("Noch 15 Sterne bis Tusche"), "gesperrt: nennt die Sterne (%s)" % sel.info.text)
 	sel._on_chosen("frosch")
