@@ -309,6 +309,7 @@ def wall_like_old_echo(text: str, rid: str, r: dict) -> bool:
     Zelle und an der, in der es vor dem ersten Zug zur Ruhe kommt.
     True = in einem der beiden Faelle aendert sich nichts."""
     import hashlib
+    import json
     import tempfile
     import solver
     grid = rooms_lib.grid_of(text)
