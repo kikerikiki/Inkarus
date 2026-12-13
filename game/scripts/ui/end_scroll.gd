@@ -2,9 +2,9 @@ class_name EndScroll
 extends CanvasLayer
 
 ## Das Ende des Spiels (Lauf T5, 4.3), nach dem letzten Raum. Kein Ende-Bildschirm:
-##   1. Das fertige Bild des Spielers, ganz, langsam von unten nach oben
-##      gezeigt (die Landschaft dahinter kommt dabei aus dem Blassen heraus).
-##      Der Abspann (credits.txt) läuft dabei über dem Bild.
+##   1. Das fertige Bild „Neuer Morgen“, ganz (alle 41 Stücke, Lauf R1, Teil C;
+##      die Lichter der eingesammelten Tränen leuchten), langsam von unten nach
+##      oben gezeigt. Der Abspann (credits.txt) läuft dabei über dem Bild.
 ##   2. Dann ein leeres Blatt, darauf der erste Strich (`erster_strich`, zwölf
 ##      Bilder, einmal gespielt, bleibt stehen).
 ##   3. Zurück: `finished` (das Spiel geht zur Weltkarte).
@@ -29,9 +29,6 @@ const STROKE_HOLD := 4.0
 const STILL_HOLD := 3.5
 const GRACE := 1.2
 const INK := Color(0.10, 0.09, 0.08)
-## Wie deutlich die Landschaft am Ende steht (am Anfang ist sie, wie in der
-## Levelauswahl, ganz blass).
-const END_BASE_ALPHA := 1.0
 
 ## Tests laufen schneller.
 static var speed := 1.0
@@ -84,9 +81,20 @@ func start(p_view: Vector2) -> void:
 	root_ctl.add_child(clip)
 	sheet = PictureSheet.new()
 	sheet.name = "Blatt"
-	sheet.base_alpha = PictureSheet.BASE_ALPHA
+	# Das Ende zeigt immer das fertige Bild, auch wenn der Bonus nicht gespielt ist;
+	# leuchten tun nur die Tränen, die der Spieler hat.
+	# Das Ende hat alle Stücke gezeigt: Die Levelauswahl malt sie danach nicht noch einmal ein.
+	GameState.mark_painted(GameState.unpainted_pieces())
+	sheet.use_override = true
+	sheet.override_pieces = PictureSheet.piece_order()
+	var lit := PackedStringArray()
+	for lv in PictureSheet.level_ids():
+		if bool(GameState.star_flags(lv)[2]):
+			lit.append(lv)
+	sheet.override_lights = lit
 	clip.add_child(sheet)
 	sheet.setup(view.x)
+	sheet.load_all_now()
 	_set_pan(0.0)
 	# der Abspann über dem Bild
 	credits_text = FileAccess.get_file_as_string(CREDITS) if FileAccess.file_exists(CREDITS) else ""
@@ -135,8 +143,6 @@ func _set_pan(t: float) -> void:
 	pan_t = clampf(t, 0.0, 1.0)
 	var span := maxf(sheet.height() - view.y, 0.0)
 	sheet.position = Vector2(0.0, -span * (1.0 - pan_t))
-	sheet.base_alpha = lerpf(PictureSheet.BASE_ALPHA, END_BASE_ALPHA, pan_t)
-	sheet.queue_redraw()
 
 ## Der Abspann rollt von unten nach oben über den Schirm (`t` 0 bis 1). Bei
 ## „Bewegung reduzieren“ steht er in der Mitte (Aufruf nur mit t = 0,5).

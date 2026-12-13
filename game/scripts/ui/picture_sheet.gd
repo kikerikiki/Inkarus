@@ -1,327 +1,530 @@
 class_name PictureSheet
 extends Node2D
 
-## Das Bild von Welt 5 „Pinsel“ (Lauf T6, Teil C): ein hohes Blatt, 1290 x 7098
-## Einheiten. Jeder Raum liegt an dem Platz, den `data/picture_layout.json`
-## nennt (Vorgabe der Regie, `bild_v2_lage.json`): unten Level 1, dann aufwärts,
-## der Bonus nach Level 10, Level 11, der Abschluss in zwei Bändern, ganz oben das
-## offene Blatt. In jeden Raum malt der Spieler, was er hergegeben hat: seinen
-## Weg, seine Echos, seine Striche, ein Tropfenlicht (`PictureTrace`, im
-## Spielstand `picture`). Gemalt wird mit `PictureBrush` (nach `bild_v2.py`),
-## einmal in Texturen gerechnet (`PictureBake`), nicht in jedem Bild.
+## Das Bild von Welt 5 „Neuer Morgen“ (Lauf R1, Teil C): ein festes Bild, 1290 x 4400
+## Einheiten, das sich Raum für Raum aufbaut, egal wie gespielt wird (Vorgabe der
+## Regie, `data/neuer_morgen.json`). Unten Level 1, oben die Sonne.
 ##
-## Das Blatt hinter den Strichen ist die Vorlage (Landschaft), auf die Höhe des
-## Blatts gestreckt und sehr blass.
-## Der Knoten dieser Klasse liegt an der oberen linken Ecke des Blatts und
-## ist so skaliert, dass es die Breite `width` hat; alle Maße in Blatteinheiten.
-## Dieselbe Klasse zeichnet die Levelkarte von Welt 5 und das Ende des Spiels.
+## Aufbau von unten nach oben:
+##   1. Papier,
+##   2. die Vorzeichnung (`textures/bild/vorzeichnung.png`, blasse Bleistiftlinien
+##      des ganzen Bildes, liegt von Anfang an da),
+##   3. die 41 Stücke (`textures/bild/stuecke/w05_LL_RR.png`, mit Alpha, je Raum
+##      eins) in der Ebenen-Reihenfolge der JSON,
+##   4. je eingesammelter Träne eines Levels ein Licht (`bild_licht`) an dessen
+##      Lichtpunkt.
+##
+## Welche Stücke da sind, sagt allein der Spielstand (`GameState.pieces`, Lauf R1):
+## ein Stück erscheint, sobald sein Raum zum ersten Mal geschafft ist, und bleibt.
+## Nichts davon wird gerechnet; es sind fertige Bilder. Geladen wird nur, was im
+## Bild steht (im Hintergrund, die Levelauswahl öffnet sofort); die Stücke von
+## Räumen, die noch nicht geschafft sind, liegen nie im Speicher.
+##
+## Der Knoten dieser Klasse liegt an der oberen linken Ecke des Blatts und ist so
+## skaliert, dass es die Breite `width` hat; alle Maße in Blatteinheiten. Dieselbe
+## Klasse zeichnet die Levelauswahl von Welt 5 und das Ende des Spiels.
 
 const WORLD := 5
-const SHEET := Vector2(1290, 7098)
-const LAYOUT := "res://data/picture_layout.json"
-const BASE := "res://textures/picture/vorlage.png"
+const DATA := "res://data/neuer_morgen.json"
+const KNOTEN := "res://data/bild_knoten.json"
+const DIR := "res://textures/bild/"
+const PAPER_TEX := DIR + "vorzeichnung.png"
+const LIGHT_TEX := "res://textures/objects/bild_licht.png"
 const PAPER := Color(0.965, 0.945, 0.905)
-## So deckend liegt die Vorlage auf dem Papier.
-const BASE_ALPHA := 0.25
-const CS := PuzzleGrid.CELL_SIZE
-const ROOMS := "res://levels/rooms/%s.txt"
-## So weit bleibt der Mittelpunkt eines Knotens vom Schirmrand (Schirmpixel).
-const NODE_EDGE_PX := 62.0
+## Papier des Blatts (Mittel des gekörnten Papiers im fertigen Bild der Regie).
+const SHEET_PAPER := Color8(242, 238, 228)
+## Das Licht einer Träne: Durchmesser in Blatteinheiten.
+const LIGHT_SIZE := 300.0
+## Pinselwisch eines neuen Stücks (Sekunden): Ein Stück braucht WIPE_SECONDS, alle
+## neuen zusammen höchstens PAINT_SECONDS (Begründung: DECISIONS, Lauf R1, Teil C).
+const WIPE_SECONDS := 0.7
+const PAINT_SECONDS := 1.2
+const LIGHT_FADE := 0.5
+const WIPE_SHADER := "
+shader_type canvas_item;
+uniform float t : hint_range(0.0, 1.0) = 1.0;
+uniform vec2 dir = vec2(1.0, 0.0);
+uniform float soft = 0.22;
+uniform float bristles = 26.0;
+float hash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
+void fragment() {
+	vec2 c = UV - vec2(0.5);
+	float along = dot(c, dir) + 0.5;
+	float across = dot(c, vec2(-dir.y, dir.x)) + 0.5;
+	// Borsten: jede Bahn quer zur Wischrichtung hinkt ein wenig hinterher
+	float lag = hash(floor(across * bristles)) * 0.16 + hash(floor(across * bristles * 3.0) + 7.0) * 0.05;
+	float reveal = clamp((t * (1.0 + soft + 0.21) - along - lag) / soft, 0.0, 1.0);
+	vec4 col = texture(TEXTURE, UV);
+	col.a *= reveal;
+	COLOR = col;
+}
+"
 
-static var _layout: Dictionary = {}
-static var _sizes: Dictionary = {}     # Raum-ID -> Vector2i (Spalten, Zeilen)
-static var _drops: Dictionary = {}     # Raum-ID -> Vector2i (Zelle des Tropfens)
-static var _open: Dictionary = {}      # Raum-ID -> PackedByteArray (1 = keine Wand)
-static var _base: Texture2D
-## Das zuletzt gerechnete Bild des Spielstands (wird von allen Blättern geteilt).
-static var _shared: PictureBake
+## Welches Stück den Rand des Blatts trägt: Das Wasser (unten) und der Himmel (oben)
+## laufen in der Levelauswahl über den Blattrand hinaus, in der Farbe ihrer letzten
+## Zeilen (`rand` in bild_knoten.json), damit unter Level 1 keine harte Kante steht.
+const EDGE_PIECES := {"w05_01_01": "unten", "w05_12_05": "oben"}
 
-## Alle Räume: Raum-ID -> {x, y, zelle, w, h, art}.
-static func layout() -> Dictionary:
-	if _layout.is_empty():
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT))
+static var _meta: Dictionary = {}
+static var _edge: Dictionary = {}
+static var _knoten: Dictionary = {}
+static var _shader: Shader
+
+static func meta() -> Dictionary:
+	if _meta.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 		if typeof(parsed) == TYPE_DICTIONARY:
-			_layout = (parsed as Dictionary).get("raeume", {})
-	return _layout
+			_meta = parsed
+	return _meta
 
-static func room_ids() -> PackedStringArray:
-	var ids := PackedStringArray()
-	for id: String in layout():
-		ids.append(id)
-	ids.sort()
-	return ids
+## Blattgröße in Einheiten (1290 x 4400).
+static func sheet_size() -> Vector2:
+	var b: Array = meta().get("blatt", [1290, 4400])
+	return Vector2(float(b[0]), float(b[1]))
 
-## Räume eines Levels ("w05_03"), in Raumreihenfolge.
-static func room_ids_of(level_id: String) -> PackedStringArray:
-	var ids := PackedStringArray()
-	for id: String in layout():
-		if id.begins_with(level_id + "_"):
-			ids.append(id)
-	ids.sort()
-	return ids
-
-static func _load_room(id: String) -> void:
-	if _sizes.has(id):
-		return
-	var d := PuzzleLevelData.load_from_file(ROOMS % id)
-	var ok := d.error == ""
-	_sizes[id] = Vector2i(d.cols, d.rows) if ok else Vector2i(10, 14)
-	_drops[id] = d.drop_cell if ok else Vector2i(-1, -1)
-	var open := PackedByteArray()
-	if ok:
-		open.resize(d.cols * d.rows)
-		for y in d.rows:
-			for x in d.cols:
-				open[y * d.cols + x] = 0 if d.at(Vector2i(x, y)) == "#" else 1
-	_open[id] = open
-
-## Raumgröße in Zellen (Spalten, Zeilen).
-static func room_size(id: String) -> Vector2i:
-	_load_room(id)
-	return _sizes[id]
-
-## Zelle des Tropfens im Raum, (-1, -1) wenn es keinen gibt.
-static func drop_cell(id: String) -> Vector2i:
-	_load_room(id)
-	return _drops[id]
-
-## Rechteck des Raums im Blatt (Blatteinheiten), nach Lage und Zellgröße.
-static func room_rect(id: String) -> Rect2:
-	var L: Dictionary = layout().get(id, {})
-	if L.is_empty():
-		return Rect2()
-	return Rect2(float(L["x"]), float(L["y"]), float(L["w"]) * float(L["zelle"]), float(L["h"]) * float(L["zelle"]))
-
-## Wie viel von `box` (Blatteinheiten) von möglichen Strichen des Raums belegt wird:
-## Zellen ohne Wand, mit einem Rand von 0,2 Zellen für Pinsel und Tupfen.
-static func _covered(id: String, box: Rect2) -> float:
-	var L: Dictionary = layout()[id]
-	var z := float(L["zelle"])
-	var rr := room_rect(id).grow(z * 0.4)
-	if not rr.intersects(box):
-		return 0.0
-	_load_room(id)
-	var sz: Vector2i = _sizes[id]
-	var open: PackedByteArray = _open[id]
-	var org := Vector2(float(L["x"]), float(L["y"]))
-	var c0 := Vector2i(((box.position - org) / z).floor()) - Vector2i.ONE
-	var c1 := Vector2i(((box.end - org) / z).ceil()) + Vector2i.ONE
-	var sum := 0.0
-	for cy in range(maxi(c0.y, 0), mini(c1.y, sz.y - 1) + 1):
-		for cx in range(maxi(c0.x, 0), mini(c1.x, sz.x - 1) + 1):
-			if open[cy * sz.x + cx] == 0:
-				continue
-			var cell := Rect2(org + Vector2(cx, cy) * z, Vector2(z, z)).grow(z * 0.2)
-			if cell.intersects(box):
-				sum += cell.intersection(box).get_area()
-	return sum
-
-## Die Bänder eines Levels (Rect2 je Band): Räume, deren Unterkanten nah
-## beieinander liegen.
-static func bands_of(level_id: String) -> Array[Rect2]:
-	var rects: Array[Rect2] = []
-	for id in room_ids_of(level_id):
-		rects.append(room_rect(id))
-	rects.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.end.y > b.end.y)
-	var out: Array[Rect2] = []
-	for r in rects:
-		var placed := false
-		for i in out.size():
-			if absf(out[i].end.y - r.end.y) < 140.0:
-				out[i] = out[i].merge(r)
-				placed = true
-				break
-		if not placed:
-			out.append(r)
+## Alle Stücke in Ebenen-Reihenfolge (unterste zuerst).
+static func piece_order() -> PackedStringArray:
+	var out := PackedStringArray()
+	for id: Variant in meta().get("reihenfolge", []):
+		out.append(str(id))
 	return out
 
-## Wo die Knoten der Levelauswahl sitzen (Blatteinheiten): am linken oder
-## rechten Rand eines Bandes ihres Levels, an der Stelle, die am wenigsten
-## von dem verdeckt, was dort gemalt werden kann (Zellen ohne Wand), ohne einen
-## anderen Knoten zu berühren und im Blatt. Aus den Raumdaten berechnet, nicht aus
-## dem Spielstand: Die Knoten bleiben, wo sie sind, wenn das Bild wächst. `k`:
-## Schirmpixel je Blatteinheit. `half_w`: Level-ID -> halbe Breite von Knoten samt Sternen
-## in Schirmpixeln, `up` / `down`: Höhe über und unter dem Knotenmittelpunkt.
-static var _node_cache: Dictionary = {}
-## Bei der letzten Berechnung: wie viel Fläche je Level noch belegt ist (Tests).
-static var node_overlap: Dictionary = {}
+## Räume (Stücke) eines Levels ("w05_03"), in Raumreihenfolge.
+static func room_ids_of(level_id: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for id in piece_order():
+		if id.begins_with(level_id + "_"):
+			out.append(id)
+	out.sort()
+	return out
 
-static func node_points(level_ids: PackedStringArray, k: float, half_w: Dictionary,
-		up: Dictionary, down: Dictionary) -> Dictionary:
-	var key := "%.4f" % k
-	if _node_cache.has(key) and (_node_cache[key] as Dictionary).size() >= level_ids.size():
-		return _node_cache[key]
-	var all_ids := room_ids()
-	var placed: Dictionary = {}
-	var taken: Array[Rect2] = []
-	node_overlap = {}
-	for lv in level_ids:
-		var bands := bands_of(lv)
-		if bands.is_empty():
-			continue
-		var hw: float = float(half_w.get(lv, 36.0)) / k
-		var hu: float = float(up.get(lv, 36.0)) / k
-		var hd: float = float(down.get(lv, 60.0)) / k
-		var best := Vector2.ZERO
-		var best_cost := INF
-		var best_cov := 0.0
-		for band in bands:
-			var near: Array = []
-			for id in all_ids:
-				if room_rect(id).intersects(band.grow(hw * 3.0 + hd)):
-					near.append(id)
-			# Der Mittelpunkt bleibt mindestens 62 Schirmpixel vom Rand (Tippfläche, Safe-Area-Test).
-			var lo := maxf(hw, NODE_EDGE_PX / k)
-			var hi := SHEET.x - lo
-			var zones: Array = [
-				[lo, maxf(lo, band.position.x + hw * 1.5)],
-				[minf(hi, band.end.x - hw * 1.5), hi]]
-			var y := band.position.y
-			while y <= band.end.y:
-				for zone: Array in zones:
-					var x := float(zone[0])
-					while x <= float(zone[1]):
-						var box := Rect2(x - hw, y - hu, hw * 2.0, hu + hd)
-						var out := Rect2(Vector2.ZERO, SHEET).intersection(box)
-						var cost := (box.get_area() - out.get_area()) * 20.0
-						var cov := 0.0
-						for id: String in near:
-							cov += _covered(id, box)
-						cost += cov * 6.0
-						for r in taken:
-							if r.intersects(box.grow(8.0 / k)):
-								cost += r.intersection(box.grow(8.0 / k)).get_area() * 6.0
-						cost += absf(y - (band.position.y + band.end.y) * 0.5) * 0.02
-						if cost < best_cost:
-							best_cost = cost
-							best = Vector2(x, y)
-							best_cov = cov
-						x += 12.0
-				y += 12.0
-		placed[lv] = best
-		node_overlap[lv] = best_cov
-		taken.append(Rect2(best.x - hw, best.y - hu, hw * 2.0, hu + hd))
-	_node_cache[key] = placed
-	return placed
+## Lage des Stücks im Blatt (Einheiten).
+static func piece_rect(id: String) -> Rect2:
+	var a: Array = (meta().get("stuecke", {}) as Dictionary).get(id, [])
+	if a.size() < 4:
+		return Rect2()
+	return Rect2(float(a[0]), float(a[1]), float(a[2]), float(a[3]))
 
-static func base_texture() -> Texture2D:
-	if _base == null:
-		_base = load(BASE) as Texture2D
-	return _base
+static func piece_path(id: String) -> String:
+	return DIR + "stuecke/%s.png" % id
 
-## Der Zustand des Bildes: Raum-ID -> Gespeichertes (GameState.picture_of).
-## Leer = nach dem Spielstand.
-var override: Dictionary = {}
-## Die Vorlage zeigen (die Karte ja, ein Test auch ohne).
-var show_base := true
-## Deckkraft der Vorlage (1 = ganz, für das Ende des Spiels).
-var base_alpha := BASE_ALPHA
-var width := 720.0
-## Papier über und unter dem Blatt (Blatteinheiten), aus der obersten und untersten Zeile der Vorlage.
+## Lichtpunkt eines Levels (Einheiten), (-1, -1) wenn es keinen gibt.
+static func light_point(level_id: String) -> Vector2:
+	var a: Array = (meta().get("licht_je_level", {}) as Dictionary).get(level_id, [])
+	return Vector2(float(a[0]), float(a[1])) if a.size() >= 2 else Vector2(-1, -1)
+
+static func level_ids() -> PackedStringArray:
+	var out := PackedStringArray()
+	for id: Variant in (meta().get("licht_je_level", {}) as Dictionary).keys():
+		out.append(str(id))
+	out.sort()
+	return out
+
+static func level_of(room_id: String) -> String:
+	return room_id.substr(0, 6)
+
+## Wo die Knoten der Levelauswahl sitzen (Blatteinheiten): Level-ID -> Vector2.
+## Berechnet von `tools/dev/bild_knoten.py` aus dem fertigen Bild (nichts Wichtiges
+## verdeckt) und fest in `data/bild_knoten.json`; sie bleiben, wo sie sind, wenn
+## das Bild wächst.
+static func node_points() -> Dictionary:
+	if _knoten.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(KNOTEN))
+		if typeof(parsed) == TYPE_DICTIONARY:
+			for id: Variant in ((parsed as Dictionary).get("knoten", {}) as Dictionary).keys():
+				var a: Array = (parsed["knoten"] as Dictionary)[id]
+				_knoten[str(id)] = Vector2(float(a[0]), float(a[1]))
+	return _knoten
+
+## Randfarbe "unten" oder "oben" (aus bild_knoten.json).
+static func edge_color(which: String) -> Color:
+	if _edge.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(KNOTEN))
+		if typeof(parsed) == TYPE_DICTIONARY:
+			for k: Variant in ((parsed as Dictionary).get("rand", {}) as Dictionary).keys():
+				var a: Array = (parsed["rand"] as Dictionary)[k]
+				_edge[str(k)] = Color8(int(a[0]), int(a[1]), int(a[2]))
+	return _edge.get(which, SHEET_PAPER)
+
+static func wipe_shader() -> Shader:
+	if _shader == null:
+		_shader = Shader.new()
+		_shader.code = WIPE_SHADER
+	return _shader
+
+## Richtung des Wischens für ein Stück: hohe Stücke (Bambus, Weg) wachsen von unten
+## nach oben, breite von links nach rechts. In UV-Richtung (y nach unten).
+static func wipe_dir(rect: Rect2) -> Vector2:
+	return Vector2(0.0, -1.0) if rect.size.y > rect.size.x * 1.3 else Vector2(1.0, 0.0)
+
+# ---------------------------------------------------------------- Instanz
+
+## Das Bild zeigen, ohne den Spielstand zu fragen (Tests, Ende): Raum-IDs der
+## Stücke und Level-IDs der Lichter. `use_override` schaltet es ein.
+var use_override := false
+var override_pieces := PackedStringArray()
+var override_lights := PackedStringArray()
+## Papier über und unter dem Blatt (Blatteinheiten); die Vorzeichnung läuft dorthin
+## in ihrer obersten und untersten Zeile weiter.
 var margin_top := 0.0
 var margin_bottom := 0.0
-## Wie viele Räume etwas im Bild haben (Tests).
-var inked := 0
-var baker: PictureBake
-var tiles_node: TileLayer
-var _connected: PictureBake
+var width := 720.0
+## Levelauswahl: Stücke, die noch nicht eingemalt sind (`GameState.pieces` = false),
+## und neue Lichter (`hold_lights`) bleiben weg, bis `paint_in` sie malt.
+var hold_unpainted := false
+var hold_lights := PackedStringArray()
+## Die Vorzeichnung zeigen (ein Test auch ohne).
+var show_base := true
+## Deckkraft der Vorzeichnung.
+var base_alpha := 1.0
+
+var _tex: Dictionary = {}        # Raum-ID -> Texture2D (geladen)
+var _pending: Dictionary = {}    # Raum-ID -> Pfad (Ladeauftrag läuft)
+var _sprites: Dictionary = {}    # Raum-ID -> Sprite2D
+var _lights: Dictionary = {}     # Level-ID -> Sprite2D
+var _layer: Node2D
+var _light_layer: Node2D
+var _base_tex: Texture2D
+## Wie viele Stücke im Bild stehen (Tests) und wie viele schon geladen sind.
+var shown := 0
+## Ein Einmal-Durchlauf läuft (Stücke werden gemalt).
+var painting := false
+var _paint_tween: Tween
+## Stücke, die gerade eingemalt werden (Raum-ID -> true); sie sind noch nicht ganz da.
+var _painting_ids: Dictionary = {}
 
 func _ready() -> void:
-	_ensure_tiles()
+	_ensure_layers()
+	_update_processing()
 
-## Die gerechneten Streifen liegen in einem eigenen Knoten: Sie sind „vormultipliziert“
-## (der Viewport malt auf Durchsichtiges), brauchen also diese Mischung, sonst wird
-## das warme Tropfenlicht grau.
-func _ensure_tiles() -> void:
-	if tiles_node == null:
-		tiles_node = TileLayer.new()
-		tiles_node.name = "Streifen"
-		var mat := CanvasItemMaterial.new()
-		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
-		tiles_node.material = mat
-		add_child(tiles_node)
+func _ensure_layers() -> void:
+	if _layer != null:
+		return
+	_layer = Node2D.new()
+	_layer.name = "Stuecke"
+	add_child(_layer)
+	_light_layer = Node2D.new()
+	_light_layer.name = "Lichter"
+	add_child(_light_layer)
 
 func setup(p_width: float) -> void:
-	_ensure_tiles()
+	_ensure_layers()
 	width = p_width
-	scale = Vector2.ONE * width / SHEET.x
+	scale = Vector2.ONE * width / sheet_size().x
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	refresh()
+	for sp: Sprite2D in _sprites.values():
+		var fill := sp.get_node_or_null("EdgeFill")
+		if fill != null:
+			(fill as Node2D).queue_redraw()
 
 ## Höhe des Blatts auf dem Schirm.
 func height() -> float:
-	return SHEET.y * width / SHEET.x
+	return sheet_size().y * width / sheet_size().x
 
-func entry(id: String) -> Dictionary:
-	if not override.is_empty():
-		return override.get(id, {})
-	return GameState.picture_of(id)
-
-## Alle Räume mit etwas im Bild: Raum-ID -> Eintrag.
-func entries() -> Dictionary:
-	var out: Dictionary = {}
-	for id in room_ids():
-		var e := entry(id)
-		if e.is_empty():
-			continue
-		if (e["weg"] as Array).is_empty() and (e["echos"] as Array).is_empty() \
-				and (e["striche"] as Array).is_empty() and e["tropfen"] == null:
-			continue
-		out[id] = e
+## Die Stücke, die im Bild stehen (Spielstand oder Vorgabe), in Ebenen-Reihenfolge.
+func piece_set() -> PackedStringArray:
+	var out := PackedStringArray()
+	for id in piece_order():
+		if use_override:
+			if override_pieces.has(id):
+				out.append(id)
+		elif GameState.has_piece(id):
+			if hold_unpainted and not bool(GameState.pieces[id]):
+				continue
+			out.append(id)
 	return out
 
-## Rechnet das Bild neu, wenn sich etwas geändert hat (nach einem Sieg, beim
-## Öffnen der Levelauswahl); sonst bleibt die fertige Textur.
-func refresh() -> void:
-	var es := entries()
-	inked = es.size()
-	var sig := PictureBake.signature_of(es)
-	if override.is_empty():
-		if _shared == null or _shared.signature != sig:
-			_shared = PictureBake.new()
-			_shared.signature = sig
-			_shared.run(es, layout(), SHEET)
-		baker = _shared
-	else:
-		baker = PictureBake.new()
-		baker.signature = sig
-		baker.run(es, layout(), SHEET)
-	if _connected != baker:
-		if _connected != null and _connected.finished.is_connected(_on_baked):
-			_connected.finished.disconnect(_on_baked)
-		_connected = baker
-		if not baker.done:
-			baker.finished.connect(_on_baked)
-	queue_redraw()
-	if tiles_node != null:
-		tiles_node.queue_redraw()
+## Level mit leuchtender Träne.
+func light_set() -> PackedStringArray:
+	var out := PackedStringArray()
+	for lv in level_ids():
+		if use_override:
+			if override_lights.has(lv):
+				out.append(lv)
+		elif bool(GameState.star_flags(lv)[2]) and not hold_lights.has(lv):
+			out.append(lv)
+	return out
 
-func _on_baked() -> void:
+## Gleicht das Bild mit dem Spielstand ab: fehlende Stücke werden geladen und
+## angelegt, nichts wird gemalt. Stücke, die gerade eingemalt werden, bleiben
+## ausgespart (sie kommen mit `paint_in`).
+func refresh() -> void:
+	_ensure_layers()
+	var want := piece_set()
+	shown = want.size()
+	# Was nicht (mehr) im Bild steht, raus (nur bei Vorgaben und Tests).
+	for id: String in _sprites.keys():
+		if not want.has(id):
+			(_sprites[id] as Node).queue_free()
+			_sprites.erase(id)
+			_tex.erase(id)
+	for id in want:
+		if _painting_ids.has(id) or _sprites.has(id):
+			continue
+		_request(id)
+	var lit := light_set()
+	for lv: String in _lights.keys():
+		if not lit.has(lv):
+			(_lights[lv] as Node).queue_free()
+			_lights.erase(lv)
+	for lv in lit:
+		if not _lights.has(lv):
+			_make_light(lv, 1.0)
 	queue_redraw()
-	if tiles_node != null:
-		tiles_node.queue_redraw()
+	_update_processing()
+
+func _request(id: String) -> void:
+	if _tex.has(id) or _pending.has(id):
+		return
+	var path := piece_path(id)
+	if not ResourceLoader.exists(path):
+		return
+	if ResourceLoader.has_cached(path):
+		_tex[id] = load(path) as Texture2D
+		_make_sprite(id)
+		return
+	if ResourceLoader.load_threaded_request(path) == OK:
+		_pending[id] = path
+	else:
+		_tex[id] = load(path) as Texture2D
+		_make_sprite(id)
+
+func _update_processing() -> void:
+	set_process(not _pending.is_empty())
+
+## Höchstens so viele Stücke werden je Bild angelegt (jedes ist ein Hochladen auf die
+## Grafikkarte); der Rest folgt in den nächsten Bildern, damit nichts ruckelt.
+const PER_FRAME := 3
+
+func _process(_delta: float) -> void:
+	var made := 0
+	for id: String in _pending.keys():
+		var path: String = _pending[id]
+		var st := ResourceLoader.load_threaded_get_status(path)
+		if st == ResourceLoader.THREAD_LOAD_LOADED:
+			if made >= PER_FRAME:
+				continue
+			made += 1
+			_pending.erase(id)
+			_tex[id] = ResourceLoader.load_threaded_get(path) as Texture2D
+			_make_sprite(id)
+		elif st == ResourceLoader.THREAD_LOAD_FAILED or st == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			_pending.erase(id)
+	_update_processing()
+
+## Sind alle Stücke des Bildes geladen und angelegt (Tests, Bilder)?
+func ready_for_shot() -> bool:
+	return _pending.is_empty() and _sprites.size() >= (shown - _painting_ids.size()) \
+		and not painting
+
+## Lädt alles, was fehlt, sofort (Tests, Bilder, das Ende).
+func load_all_now() -> void:
+	for id: String in _pending.keys():
+		var path: String = _pending[id]
+		_tex[id] = ResourceLoader.load_threaded_get(path) as Texture2D
+		_pending.erase(id)
+		_make_sprite(id)
+	for id in piece_set():
+		if not _sprites.has(id) and not _painting_ids.has(id):
+			_tex[id] = load(piece_path(id)) as Texture2D
+			_make_sprite(id)
+	_update_processing()
+
+func _make_sprite(id: String, material: ShaderMaterial = null) -> Sprite2D:
+	if _sprites.has(id):
+		return _sprites[id]
+	var tex: Texture2D = _tex.get(id)
+	if tex == null:
+		return null
+	var sp := Sprite2D.new()
+	sp.name = id
+	sp.texture = tex
+	sp.centered = false
+	sp.position = piece_rect(id).position
+	sp.material = material
+	_layer.add_child(sp)
+	if EDGE_PIECES.has(id):
+		var fill := EdgeFill.new()
+		fill.name = "EdgeFill"
+		fill.which = EDGE_PIECES[id]
+		fill.piece_size = piece_rect(id).size
+		sp.add_child(fill)
+	# Ebenen-Reihenfolge: nach der Lage in `reihenfolge` einsortiert
+	var order := piece_order()
+	var mine := order.find(id)
+	var at := 0
+	for i in _layer.get_child_count() - 1:
+		var other := order.find(String(_layer.get_child(i).name))
+		if other < mine:
+			at = i + 1
+	_layer.move_child(sp, at)
+	_sprites[id] = sp
+	return sp
+
+func _make_light(lv: String, alpha: float) -> Sprite2D:
+	var p := light_point(lv)
+	if p.x < 0.0:
+		return null
+	var sp := Sprite2D.new()
+	sp.name = "Licht_" + lv
+	sp.texture = load(LIGHT_TEX) as Texture2D
+	sp.position = p
+	sp.scale = Vector2.ONE * LIGHT_SIZE / 144.0
+	sp.modulate.a = alpha
+	_light_layer.add_child(sp)
+	_lights[lv] = sp
+	return sp
+
+## Malt die Stücke `ids` (und das Licht der Level `light_levels`) ein: je Stück ein
+## Wisch wie von einem Pinsel, alle zusammen in höchstens PAINT_SECONDS; danach
+## das Licht (LIGHT_FADE). Bei „Bewegung reduzieren“ stehen sie sofort da. Die
+## Stücke werden vorher als eingemalt gemerkt (GameState.mark_painted). Fertig,
+## wenn `finished` kommt.
+signal paint_finished
+
+func paint_in(ids: PackedStringArray, light_levels: PackedStringArray, reduced: bool) -> void:
+	_ensure_layers()
+	var todo := PackedStringArray()
+	for id in piece_order():           # Ebenen-Reihenfolge: das Untere malt zuerst
+		if ids.has(id):
+			todo.append(id)
+	GameState.mark_painted(ids)
+	for lv in light_levels:
+		var at := hold_lights.find(lv)
+		if at >= 0:
+			hold_lights.remove_at(at)
+	if todo.is_empty() and light_levels.is_empty():
+		paint_finished.emit()
+		return
+	if reduced:
+		for id in todo:
+			_painting_ids.erase(id)
+			_request_now(id)
+		for lv in light_levels:
+			if not _lights.has(lv):
+				_make_light(lv, 1.0)
+		painting = false
+		paint_finished.emit()
+		return
+	painting = true
+	for id in todo:
+		_painting_ids[id] = true
+		_request_now(id, true)
+	var n := todo.size()
+	var gap := 0.0 if n <= 1 else (PAINT_SECONDS - WIPE_SECONDS) / float(n - 1)
+	var mats: Array = []
+	for i in n:
+		var id := todo[i]
+		var sp: Sprite2D = _sprites.get(id)
+		if sp == null:
+			continue
+		var m := ShaderMaterial.new()
+		m.shader = wipe_shader()
+		m.set_shader_parameter("t", 0.0)
+		m.set_shader_parameter("dir", wipe_dir(piece_rect(id)))
+		sp.material = m
+		mats.append([m, float(i) * gap, sp])
+	_paint_tween = create_tween()
+	var total := WIPE_SECONDS + gap * float(maxi(n - 1, 0))
+	_paint_tween.tween_method(func(clock: float) -> void:
+		for pair: Array in mats:
+			var t := clampf((clock - float(pair[1])) / WIPE_SECONDS, 0.0, 1.0)
+			# ein wenig weich anfangen und ausklingen
+			var tt := t * t * (3.0 - 2.0 * t)
+			(pair[0] as ShaderMaterial).set_shader_parameter("t", tt)
+			var fill: Node = (pair[2] as Sprite2D).get_node_or_null("EdgeFill")
+			if fill != null:
+				(fill as Node2D).modulate.a = tt,
+		0.0, total, total)
+	await _paint_tween.finished
+	for id in todo:
+		var sp: Sprite2D = _sprites.get(id)
+		if sp != null:
+			sp.material = null
+		_painting_ids.erase(id)
+	if not is_inside_tree():
+		return
+	var new_lights: Array = []
+	for lv in light_levels:
+		if not _lights.has(lv):
+			var ls := _make_light(lv, 0.0)
+			if ls != null:
+				new_lights.append(ls)
+	if not new_lights.is_empty():
+		var tw := create_tween().set_parallel(true)
+		for ls: Sprite2D in new_lights:
+			tw.tween_property(ls, "modulate:a", 1.0, LIGHT_FADE)
+		await tw.finished
+	painting = false
+	paint_finished.emit()
+
+## Sofort laden und anlegen (kein Einmalen).
+func _request_now(id: String, hidden := false) -> void:
+	if _sprites.has(id):
+		return
+	_pending.erase(id)
+	_tex[id] = load(piece_path(id)) as Texture2D
+	_make_sprite(id)
+	if hidden:
+		var sp: Sprite2D = _sprites.get(id)
+		if sp != null:
+			var m := ShaderMaterial.new()
+			m.shader = wipe_shader()
+			m.set_shader_parameter("t", 0.0)
+			m.set_shader_parameter("dir", wipe_dir(piece_rect(id)))
+			sp.material = m
+
+## Bricht ein laufendes Einmalen ab: alles steht sofort da.
+func finish_paint() -> void:
+	if _paint_tween != null and _paint_tween.is_valid():
+		_paint_tween.kill()
+	for id: String in _painting_ids.keys():
+		var sp: Sprite2D = _sprites.get(id)
+		if sp != null:
+			sp.material = null
+	_painting_ids.clear()
+	for lv in light_set():
+		if not _lights.has(lv):
+			_make_light(lv, 1.0)
+	for sp: Sprite2D in _lights.values():
+		sp.modulate.a = 1.0
+	if painting:
+		painting = false
+		paint_finished.emit()
+
+func base_texture() -> Texture2D:
+	if _base_tex == null:
+		_base_tex = load(PAPER_TEX) as Texture2D
+	return _base_tex
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2(0, -margin_top), Vector2(SHEET.x, SHEET.y + margin_top + margin_bottom)), PAPER)
+	var sz := sheet_size()
+	draw_rect(Rect2(Vector2(0, -margin_top), Vector2(sz.x, sz.y + margin_top + margin_bottom)), SHEET_PAPER)
 	if show_base and base_texture() != null:
 		var tex := base_texture()
 		var tint := Color(1, 1, 1, base_alpha)
-		draw_texture_rect(tex, Rect2(Vector2.ZERO, SHEET), false, tint)
-		var tw := float(tex.get_width())
-		var th := float(tex.get_height())
-		if margin_top > 0.0:
-			draw_texture_rect_region(tex, Rect2(0, -margin_top, SHEET.x, margin_top), Rect2(0, 0, tw, 1), tint)
-		if margin_bottom > 0.0:
-			draw_texture_rect_region(tex, Rect2(0, SHEET.y, SHEET.x, margin_bottom), Rect2(0, th - 1.0, tw, 1), tint)
+		draw_texture_rect(tex, Rect2(Vector2.ZERO, sz), false, tint)
 
-## Zeichnet die gerechneten Streifen des Blatts.
-class TileLayer:
+## Das Stück über den Rand des Blatts hinaus (siehe EDGE_PIECES).
+class EdgeFill:
 	extends Node2D
+	var which := "unten"
+	var piece_size := Vector2.ZERO
 
 	func _draw() -> void:
-		var sheet := get_parent() as PictureSheet
-		if sheet == null or sheet.baker == null:
+		var sheet := _sheet()
+		if sheet == null:
 			return
-		for i in sheet.baker.tiles.size():
-			var t: Texture2D = sheet.baker.tiles[i]
-			draw_texture_rect(t, Rect2(0, float(i * PictureBake.TILE_H), PictureSheet.SHEET.x, float(t.get_height())), false)
+		var c := PictureSheet.edge_color(which)
+		if which == "unten":
+			if sheet.margin_bottom > 0.0:
+				draw_rect(Rect2(0.0, piece_size.y - 1.0, piece_size.x, sheet.margin_bottom + 1.0), c)
+		elif sheet.margin_top > 0.0:
+			draw_rect(Rect2(0.0, -sheet.margin_top, piece_size.x, sheet.margin_top + 1.0), c)
+
+	func _sheet() -> PictureSheet:
+		var n := get_parent()
+		while n != null and not (n is PictureSheet):
+			n = n.get_parent()
+		return n as PictureSheet

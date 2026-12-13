@@ -1,22 +1,22 @@
 extends SceneTree
-## Lauf T6, Teil C: das Bild von Welt 5 (Weg, Echos, Striche, Tropfen).
-##   export APPDATA="C:\dev\Inkarus\build\t1\appdata"   (immer davor)
+## Lauf R1, Teil C: das feste Bild von Welt 5 „Neuer Morgen“ (41 Stücke, Lichter).
+##   export APPDATA="C:\dev\Inkarus\build\r1b\appdata"   (immer davor)
 ##   godot --headless --fixed-fps 60 --path game --script res://../tools/dev/picture_view_test.gd
-## Geprüft: Erfassung aus den gespeicherten Lösungen aller 41 Räume (gegen die
-## Testdaten der Regie, `fixtures_t6/striche_w05.json`), Lage, Knotenplätze,
-## Pinsel (Zeichenaufrufe), Bake ohne Fenster, Spielstand (Raum zweimal mit
-## verschiedenen Lösungen: nur die zweite bleibt; Undo; Neustart), echte Szene.
+## Geprüft: Daten (Stücke, Größen, Reihenfolge, Lichtpunkte), Knoten gegen die
+## Stück-Alpha (verdeckt keiner etwas), Stücke folgen dem Spielstand (nur geschaffte
+## Räume im Speicher), Siegesszene (einmal, nochmal spielen ändert nichts, verlassenes
+## Level), Einmalen (normal und „Bewegung reduzieren“, Licht, Neustart-Merker), Ende.
 ## Exit-Code 0 = alles grün.
 
 const SOLUTIONS := "res://../tools/dev/solutions.json"
-const SAMPLE := "res://../tools/dev/fixtures_t6/striche_w05.json"
-const SAVE := "res://../build/t6/picture_test.save"
+const SAVE := "res://../build/r1b/picture_test.save"
 
 var failures := 0
 var gs: Node
 var cls: GDScript
 var scene: Node
 var PS: GDScript
+var WM: GDScript
 
 func _init() -> void:
 	_run()
@@ -25,41 +25,6 @@ func check(ok: bool, message: String) -> void:
 	print("OK   " if ok else "FAIL ", message)
 	if not ok:
 		failures += 1
-
-## Spielt die Lösung eines Raums durch die Regeln und gibt {"rec", "state", "data"} zurück.
-func replay(room_id: String, key: String, solutions: Dictionary) -> Dictionary:
-	var data := PuzzleLevelData.load_from_file("res://levels/rooms/%s.txt" % room_id)
-	var st := PuzzleRules.initial_state(data)
-	var tr := PictureTrace.new()
-	tr.begin(st)
-	for a: Array in solutions[room_id][key]:
-		var ev: Array = []
-		var before := st.clone()
-		match a[0]:
-			"m": ev = PuzzleRules.apply_move(data, st, int(a[1]))
-			"c": ev = PuzzleRules.apply_climb(data, st, int(a[1]))
-			"t": ev = PuzzleRules.apply_throw(data, st, Vector2i(int(a[1][0]), int(a[1][1])))
-			"s": ev = PuzzleRules.apply_suck(data, st, Vector2i(int(a[1][0]), int(a[1][1])))
-		if ev.is_empty():
-			break
-		tr.record(before, ev, st)
-	return {"rec": tr.result(data, st), "state": st, "data": data}
-
-## JSON liest Zahlen als Kommazahlen; für den Vergleich wieder ganze Zahlen.
-func _ints(v: Variant) -> Variant:
-	if typeof(v) == TYPE_ARRAY:
-		var out: Array = []
-		for x: Variant in v:
-			out.append(_ints(x))
-		return out
-	if typeof(v) == TYPE_DICTIONARY:
-		var d: Dictionary = {}
-		for k: Variant in v:
-			d[k] = _ints(v[k])
-		return d
-	if typeof(v) == TYPE_FLOAT:
-		return int(v)
-	return v
 
 func idle_scene() -> void:
 	for i in 3000:
@@ -79,7 +44,6 @@ func do_action(a: Array) -> void:
 
 func open_level(level_id: String, room: int) -> void:
 	var catalog: GDScript = load("res://scripts/puzzle/level_catalog.gd")
-	var m = load("res://scripts/puzzle/level_manifest.gd").load_from_file(catalog.path_for(level_id))
 	gs.save_run(level_id, room, true, false)
 	cls.theme_override_world = 0
 	cls.next_level_path = catalog.path_for(level_id)
@@ -90,259 +54,336 @@ func open_level(level_id: String, room: int) -> void:
 	scene.hud.set_tip("")
 	await create_timer(0.2).timeout
 
+## Welt 5 öffnet nach den Abschlusslevels von Welt 1 bis 4 (nur im Spielstand gesetzt).
+func unlock5() -> void:
+	var catalog: GDScript = load("res://scripts/puzzle/level_catalog.gd")
+	for w in [1, 2, 3, 4]:
+		var boss: String = catalog.boss_of(w)
+		if boss != "" and not gs.progress.has(boss):
+			gs.progress[boss] = {"done": true, "thrifty": false, "drop": false, "room": 0}
+
+func open_map(world: int, level: String) -> void:
+	if world == 5:
+		unlock5()
+	gs.map_pos = {"world": world, "level": level}
+	change_scene_to_file("res://scenes/ui/world_map.tscn")
+	await create_timer(0.9).timeout
+	scene = current_scene
+
+## Anteil der Fläche `shape` (Schirmpixel-Maße, Mitte `c`), die auf Stück-Alpha liegt.
+## `only_objects`: nur Stücke, die keine großflächige Tönung sind (Gegenstände, Linien).
+func footprint_cover(level: String, c: Vector2, imgs: Dictionary, only_objects: bool) -> float:
+	var k := 720.0 / 1290.0
+	var px := 60.0
+	var n := int(level.substr(4))
+	if n == 12:
+		px = 76.0
+	elif n == 13:
+		px = 62.0
+	var r := (px * 0.5 + 2.0) / k
+	var sx0 := -(22.0 + 12.0) / k
+	var sx1 := (22.0 + 12.0) / k
+	var sy0 := (px * 0.5 + 8.0) / k
+	var sy1 := (px * 0.5 + 8.0 + 24.0) / k
+	var total := 0
+	var covered := 0
+	var y0 := int(c.y - r)
+	var y1 := int(c.y + sy1)
+	var x0 := int(c.x - maxf(r, sx1))
+	var x1 := int(c.x + maxf(r, sx1))
+	for y in range(y0, y1 + 1, 2):
+		for x in range(x0, x1 + 1, 2):
+			var dx := float(x) - c.x
+			var dy := float(y) - c.y
+			var inside := dx * dx + dy * dy <= r * r or (dx >= sx0 and dx <= sx1 and dy >= sy0 and dy <= sy1)
+			if not inside:
+				continue
+			total += 1
+			for id: String in imgs:
+				var rect: Rect2 = PS.piece_rect(id)
+				if only_objects and rect.size.x * rect.size.y >= 0.35 * 1290.0 * 900.0:
+					continue
+				var lx := x - int(rect.position.x)
+				var ly := y - int(rect.position.y)
+				var im: Image = imgs[id]
+				if lx < 0 or ly < 0 or lx >= im.get_width() or ly >= im.get_height():
+					continue
+				if im.get_pixel(lx, ly).a > 0.35:
+					covered += 1
+					break
+	return float(covered) / float(maxi(total, 1))
+
 func _run() -> void:
 	await process_frame
 	gs = root.get_node("GameState")
 	gs.save_path = SAVE
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../build/t6"))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../build/r1b"))
 	gs.wipe()
 	gs.settings["reduce_motion"] = false
 	cls = load("res://scripts/puzzle/puzzle_level.gd")
 	PS = load("res://scripts/ui/picture_sheet.gd")
+	WM = load("res://scripts/ui/world_map.gd")
 	root.size = Vector2i(540, 960)
 	var solutions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SOLUTIONS))
-	var sample: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SAMPLE))
 
-	# ---- Erfassung aus den gespeicherten Lösungen, gegen die Testdaten der Regie
-	print("== Erfassung (41 Räume, Lösungen aus solutions.json) ==")
-	var ids: Array = []
-	for id: String in sample:
-		ids.append(id)
-	ids.sort()
-	check(ids.size() == 41, "41 Räume in den Testdaten")
-	var bad_weg := 0
-	var bad_str := 0
-	var bad_echo := 0
-	var bad_drop := 0
-	var n_str := 0
-	var n_echo := 0
-	var n_weg := 0
-	for id: String in ids:
-		var e: Dictionary = solutions[id]
-		var key := "drop_actions" if (sample[id]["tropfen"] != null and e.has("drop_actions")) else "actions"
-		var r := replay(id, key, solutions)
-		var rec: Dictionary = r["rec"]
-		var smp: Dictionary = sample[id]
-		n_weg += (rec["weg"] as Array).size()
-		n_str += (rec["striche"] as Array).size()
-		n_echo += (rec["echos"] as Array).size()
-		if JSON.stringify(rec["weg"]) != JSON.stringify(_ints(smp["weg"])):
-			bad_weg += 1
-			print("  Weg anders: ", id, " ", rec["weg"], " gegen ", smp["weg"])
-		if JSON.stringify(rec["striche"]) != JSON.stringify(_ints(smp["striche"])):
-			bad_str += 1
-			print("  Striche anders: ", id, " ", rec["striche"], " gegen ", smp["striche"])
-		# Echos: Die Testdaten zählen auch geschobene Blöcke und lassen nasse Echos aus;
-		# verglichen wird: Jedes Echo der Testdaten, das beim Sieg liegt, liegt auch bei uns.
-		var mine_stay: Array = []
-		for ec: Dictionary in rec["echos"]:
-			if ec["bleibt"]:
-				mine_stay.append(ec["zelle"])
-		var smp_stay: Array = []
-		for ec: Dictionary in smp["echos"]:
-			if ec["bleibt"]:
-				smp_stay.append([int(ec["zelle"][0]), int(ec["zelle"][1])])
-		mine_stay.sort()
-		smp_stay.sort()
-		var missing := false
-		for c: Variant in smp_stay:
-			if not mine_stay.has(c):
-				missing = true
-		if missing:
-			bad_echo += 1
-			print("  bleibende Echos anders: ", id, " ", mine_stay, " gegen ", smp_stay)
-		if JSON.stringify(rec["tropfen"]) != JSON.stringify(_ints(smp["tropfen"])):
-			bad_drop += 1
-			print("  Tropfen anders: ", id, " ", rec["tropfen"], " gegen ", smp["tropfen"])
-		var okw: bool = rec["weg"][0] == [r["data"].spawn.x, r["data"].spawn.y]
-		if not okw:
-			check(false, "%s: Weg beginnt nicht auf der Startzelle" % id)
-	check(bad_weg == 0, "Weg stimmt in allen Räumen mit den Testdaten (%d Abweichungen, %d Punkte)" % [bad_weg, n_weg])
-	check(bad_str == 0, "Striche stimmen mit den Testdaten (%d Abweichungen, %d Striche)" % [bad_str, n_str])
-	check(bad_echo == 0, "bleibende Echos stimmen mit den Testdaten (%d Abweichungen, %d Echos insgesamt)" % [bad_echo, n_echo])
-	check(bad_drop == 0, "Tropfen stimmen mit den Testdaten (%d Abweichungen)" % bad_drop)
+	print("== Daten ==")
+	var order: PackedStringArray = PS.piece_order()
+	check(order.size() == 41, "41 Stücke in der Reihenfolge (%d)" % order.size())
+	check(PS.sheet_size() == Vector2(1290, 4400), "Blatt 1290 x 4400")
+	var rooms_dir := DirAccess.open("res://levels/rooms")
+	var room_files := PackedStringArray()
+	for f in rooms_dir.get_files():
+		if f.begins_with("w05_") and f.ends_with(".txt"):
+			room_files.append(f.get_basename())
+	room_files.sort()
+	var sorted_order := order.duplicate()
+	sorted_order.sort()
+	check(room_files == sorted_order, "Stücke und Räume von Welt 5 sind dieselben 41 IDs (Stück hängt nur an der Raum-ID)")
+	var imgs: Dictionary = {}
+	var sizes_ok := true
+	var inside_ok := true
+	for id in order:
+		var im := Image.load_from_file(ProjectSettings.globalize_path(PS.piece_path(id)))
+		if im == null or im.is_empty():
+			sizes_ok = false
+			continue
+		imgs[id] = im
+		var rc: Rect2 = PS.piece_rect(id)
+		sizes_ok = sizes_ok and int(rc.size.x) == im.get_width() and int(rc.size.y) == im.get_height()
+		inside_ok = inside_ok and rc.position.x >= 0 and rc.position.y >= 0 and rc.end.x <= 1290.5 and rc.end.y <= 4400.5
+	check(sizes_ok, "jedes Stück liegt als PNG da, Größe = Rechteck der JSON")
+	check(inside_ok, "jedes Stück liegt im Blatt")
+	var vz := Image.load_from_file(ProjectSettings.globalize_path(PS.PAPER_TEX))
+	check(vz.get_size() == Vector2i(1290, 4400), "Vorzeichnung 1290 x 4400")
+	var catalog: GDScript = load("res://scripts/puzzle/level_catalog.gd")
+	var lv_ids: PackedStringArray = catalog.ids_for_world(5)
+	var lights_ok := lv_ids.size() == 13
+	for lv in lv_ids:
+		lights_ok = lights_ok and PS.light_point(lv).x >= 0.0
+	check(lights_ok, "jedes der 13 Level hat einen Lichtpunkt")
+	check(ResourceLoader.exists(PS.LIGHT_TEX), "bild_licht liegt da (vorhandene Grafik)")
+	var layers_ok := true
+	for lv in lv_ids:
+		layers_ok = layers_ok and PS.room_ids_of(lv).size() == (5 if lv == "w05_12" else 3)
+	check(layers_ok, "Stücke je Level: 3, Level 12: 5")
 
-	# ---- Lage
-	print("== Lage ==")
-	var layout: Dictionary = PS.layout()
-	check(layout.size() == 41, "Lage hat 41 Räume")
-	var inside := true
-	for id: String in layout:
-		var rr: Rect2 = PS.room_rect(id)
-		if rr.position.x < 0.0 or rr.end.x > 1290.0 or rr.position.y < 0.0 or rr.end.y > 7098.0:
-			inside = false
-			print("  außerhalb: ", id, " ", rr)
-		var sz: Vector2i = PS.room_size(id)
-		if sz.x != int(layout[id]["w"]) or sz.y != int(layout[id]["h"]):
-			inside = false
-			print("  Raumgröße weicht ab: ", id, " ", sz)
-	check(inside, "alle Räume liegen im Blatt und haben die Größe der Raumdatei")
-	check(PS.room_rect("w05_01_01").position.y > PS.room_rect("w05_12_05").position.y,
-		"Level 1 unten, offenes Blatt oben")
-	check(PS.room_rect("w05_13_01").position.y < PS.room_rect("w05_10_01").position.y
-		and PS.room_rect("w05_13_01").position.y > PS.room_rect("w05_11_01").position.y,
-		"Bonus liegt nach Level 10, vor Level 11")
-
-	# ---- Knotenplätze
-	print("== Knoten ==")
-	var lids: PackedStringArray = (load("res://scripts/puzzle/level_catalog.gd") as GDScript).ids_for_world(5)
-	var k := 720.0 / 1290.0
-	var hw := {}
-	var up := {}
-	var down := {}
-	for lv in lids:
-		var px := 60.0
-		match (load("res://scripts/puzzle/level_catalog.gd") as GDScript).type_of(lv):
-			"boss": px = 76.0
-			"bonus": px = 62.0
-		hw[lv] = maxf(px * 0.5, 22.0 + 12.0) + 2.0
-		up[lv] = px * 0.5 + 2.0
-		down[lv] = px * 0.5 + 8.0 + 24.0
-	var t0 := Time.get_ticks_msec()
-	var pts: Dictionary = PS.node_points(lids, k, hw, up, down)
-	print("  Knotenplätze berechnet in ", Time.get_ticks_msec() - t0, " ms")
-	check(pts.size() == lids.size(), "jedes Level hat einen Knotenplatz (%d)" % pts.size())
+	print("== Knoten verdecken nichts ==")
+	await open_map(5, "w05_01")
+	var canvas = scene.canvas
+	check(canvas.is_picture() and canvas.sheet != null, "Levelauswahl Welt 5 zeigt das Blatt")
+	var vw: float = scene.get_viewport_rect().size.x
+	var top: float = canvas.sheet.position.y
+	var k: float = vw / 1290.0
+	check(absf(canvas.sheet.width - vw) < 0.5, "Blatt in voller Breite (%.0f)" % vw)
 	var worst := 0.0
-	var at_edge := true
-	for lv in lids:
-		var p: Vector2 = pts[lv]
-		var box_area: float = (float(hw[lv]) * 2.0 / k) * ((float(up[lv]) + float(down[lv])) / k)
-		var cov: float = PS.node_overlap.get(lv, 0.0)
-		worst = maxf(worst, cov / box_area)
-		var inband := false
-		for band in PS.bands_of(lv):
-			if p.y >= band.position.y - 1.0 and p.y <= band.end.y + 1.0 \
-					and (p.x < band.position.x + float(hw[lv]) / k * 1.6 + 60.0 or p.x > band.end.x - float(hw[lv]) / k * 1.6 - 60.0):
-				inband = true
-		if not inband:
-			at_edge = false
-			print("  nicht am Rand eines Bandes: ", lv, " ", p)
-		print("  ", lv, " ", p, " Fläche belegt: ", snappedf(cov / box_area * 100.0, 0.1), " %")
-	check(at_edge, "jeder Knoten sitzt am linken oder rechten Rand eines Bandes seines Levels")
-	check(worst < 0.15, "Knoten verdecken höchstens %.1f %% (Grenze 15 %%) von dem, was dort gemalt werden kann" % (worst * 100.0))
-	var again: Dictionary = PS.node_points(lids, k, hw, up, down)
-	check(again == pts, "Knotenplätze sind stabil")
+	var worst_all := 0.0
+	var sep_ok := true
+	var edge_ok := true
+	var pts: Array = []
+	for lv in lv_ids:
+		var p: Vector2 = canvas.points[lv]
+		var c := Vector2(p.x / k, (p.y - top) / k)   # Blatteinheiten
+		pts.append(p)
+		var obj := footprint_cover(lv, c, imgs, true)
+		var all_cov := footprint_cover(lv, c, imgs, false)
+		worst = maxf(worst, obj)
+		worst_all = maxf(worst_all, all_cov)
+		if obj > 0.03:
+			print("      verdeckt: ", lv, " Gegenstände ", obj)
+		edge_ok = edge_ok and p.x >= 60.0 and p.x <= vw - 60.0
+	for i in pts.size():
+		for j in range(i + 1, pts.size()):
+			if (pts[i] as Vector2).distance_to(pts[j]) < 76.0:
+				sep_ok = false
+	print("      höchste Überdeckung durch Gegenstände: %.3f, durch alle Stücke: %.3f" % [worst, worst_all])
+	check(worst <= 0.03, "kein Knoten (samt Sternen) liegt zu mehr als 3 %% auf einem Gegenstand-Stück (%.3f)" % worst)
+	check(sep_ok, "kein Knoten berührt einen anderen")
+	check(edge_ok, "jeder Knoten hält 60 px zum Schirmrand")
+	# Level 1 unten
+	var lowest := ""
+	var low_y := -1.0
+	for lv in lv_ids:
+		if lv != "w05_13" and (canvas.points[lv] as Vector2).y > low_y and lv < "w05_04":
+			low_y = (canvas.points[lv] as Vector2).y
+			lowest = lv
+	check((canvas.points["w05_01"] as Vector2).y > (canvas.points["w05_12"] as Vector2).y, "Level 1 unten, Level 12 oben")
+	check(scene.scroll.scroll_vertical > 0, "Levelauswahl startet unten bei Level 1 (scroll %d)" % scene.scroll.scroll_vertical)
 
-	# ---- Pinsel
-	print("== Pinsel ==")
-	var entries: Dictionary = {}
-	for id: String in ids:
-		gs.picture[id] = {"weg": sample[id]["weg"], "echos": sample[id]["echos"], "striche": sample[id]["striche"],
-			"tropfen": sample[id]["tropfen"]}
-		entries[id] = gs.picture_of(id)
-	var painters: Array = []
-	var holder := Node2D.new()
-	root.add_child(holder)
-	for m in 4:
-		var pb := PictureBrush.new()
-		pb.mode = m as PictureBrush.Mode
-		pb.entries = entries
-		pb.layout = layout
-		pb.origin = Vector2(0, 0)
-		pb.view_size = PS.SHEET
-		holder.add_child(pb)
-		painters.append(pb)
-	await process_frame
-	await process_frame
-	var headless := DisplayServer.get_name() == "headless"
-	for m in 4:
-		var c: int = painters[m].calls
-		if headless:
-			check(true, "Pinsel Ebene %d: ohne Fenster nicht gezeichnet (%d Aufrufe)" % [m, c])
-		else:
-			check(c > 0, "Pinsel Ebene %d zeichnet (%d Aufrufe)" % [m, c])
-	check(PictureBrush.chaikin([Vector2(0, 0), Vector2(4, 0), Vector2(4, 4)], 3).size() > 3, "Chaikin rundet Ecken")
-	holder.queue_free()
-	check(PictureBake.signature_of(entries) == PictureBake.signature_of(entries.duplicate(true)), "Prüfsumme gleich bei gleichem Inhalt")
-	var e2 := entries.duplicate(true)
-	e2["w05_01_01"]["weg"] = []
-	check(PictureBake.signature_of(entries) != PictureBake.signature_of(e2), "Prüfsumme ändert sich mit dem Bild")
+	print("== Bonusknoten (geheimer Ausgang) und Testmodus ==")
+	gs.wipe()
+	await open_map(5, "w05_01")
+	canvas = scene.canvas
+	check(canvas.points.has("w05_13") and not canvas.bonus_visible() and canvas.node_at(canvas.points["w05_13"]) == "",
+		"ohne Fund: Bonusknoten nicht sichtbar und nicht antippbar")
+	gs.mark_secret(5)
+	await open_map(5, "w05_01")
+	canvas = scene.canvas
+	check(canvas.bonus_visible() and canvas.node_at(canvas.points["w05_13"]) == "w05_13",
+		"mit geheimem Ausgang: Bonusknoten da und antippbar")
+	var b13: Vector2 = canvas.points["w05_13"]
+	check(b13.x > 60.0 and b13.x < vw - 60.0, "Bonusknoten hält Abstand zum Rand")
+	gs.secrets.clear()
+	gs.test_mode = true
+	await open_map(5, "w05_01")
+	check(not gs.test_active() or scene.canvas.bonus_visible(), "Testmodus: Bonusknoten ist da")
+	gs.test_mode = false
+	gs.wipe()
 
-	# ---- Blatt: rechnet einmal
-	print("== Blatt ==")
-	var sheet = PS.new()
-	root.add_child(sheet)
-	sheet.setup(430.0)
-	check(sheet.inked == 41, "Blatt: 41 Räume haben etwas im Bild (%d)" % sheet.inked)
-	for i in 400:
+	print("== Stücke folgen dem Spielstand ==")
+	gs.wipe()
+	await open_map(5, "w05_01")
+	canvas = scene.canvas
+	check(canvas.sheet._sprites.is_empty() and canvas.sheet.piece_set().is_empty(), "leerer Stand: nur Papier und Vorzeichnung, kein Stück")
+	check(canvas.sheet._tex.is_empty(), "leerer Stand: keine Stück-Textur im Speicher")
+	for id in ["w05_01_01", "w05_01_03", "w05_05_02"]:
+		gs.mark_piece(id)
+	gs.mark_painted(PackedStringArray(["w05_01_01", "w05_01_03", "w05_05_02"]))
+	await open_map(5, "w05_01")
+	canvas = scene.canvas
+	for i in 200:
 		await process_frame
-		if sheet.baker.done:
+		if canvas.sheet.ready_for_shot():
 			break
-	check(sheet.baker.done, "Bake läuft zu Ende")
-	if headless:
-		check(sheet.baker.skipped, "ohne Fenster: Bake übersprungen")
-	else:
-		check(sheet.baker.tiles.size() == 7, "7 Streifen (%d)" % sheet.baker.tiles.size())
-	var first = sheet.baker
-	sheet.refresh()
-	check(sheet.baker == first, "unverändert: keine neue Rechnung")
-	gs.picture["w05_01_01"] = {"weg": [[1, 1]], "echos": [], "striche": [], "tropfen": null}
-	sheet.refresh()
-	check(sheet.baker != first, "geändert: neue Rechnung")
-	sheet.queue_free()
-	gs.wipe()
+	var shown: Array = canvas.sheet._sprites.keys()
+	shown.sort()
+	check(shown == ["w05_01_01", "w05_01_03", "w05_05_02"], "genau die geschafften Räume stehen im Bild: %s" % str(shown))
+	check(canvas.sheet._tex.size() == 3, "nur drei Texturen geladen, nicht 41")
+	var kids: Array = []
+	for ch in canvas.sheet._layer.get_children():
+		kids.append(order.find(String(ch.name)))
+	var sorted_kids := kids.duplicate()
+	sorted_kids.sort()
+	check(kids == sorted_kids, "Ebenen-Reihenfolge wie in der JSON")
+	check(canvas.sheet._lights.is_empty(), "keine Träne: kein Licht")
 
-	# ---- Echte Szene: Raum zweimal mit verschiedenen Lösungen
-	print("== Szene ==")
-	gs.settings["reduce_motion"] = false
-	var two := ""
-	for id: String in ids:
-		if solutions[id].has("drop_actions") and id.ends_with("_01"):
-			two = id
-			break
-	check(two != "", "ein Raum mit zwei Lösungen gefunden: " + two)
-	var lid := two.substr(0, 6)
-	var m2 = load("res://scripts/puzzle/level_manifest.gd").load_from_file((load("res://scripts/puzzle/level_catalog.gd") as GDScript).path_for(lid))
-	var ridx: int = m2.room_ids.find(two)
-	await open_level(lid, ridx)
-	check(scene.data.id == two, "Szene zeigt " + two)
-	# Undo: eine Aktion, zurück, dann die Lösung
-	var main_acts: Array = solutions[two]["actions"]
-	await do_action(main_acts[0])
-	var tr_len: int = scene.trace.size()
-	scene.undo()
-	check(scene.trace.size() == tr_len - 1, "Undo nimmt den Eintrag aus dem Protokoll zurück")
-	# Neustart in der Mitte, dann ganz
-	await do_action(main_acts[0])
-	scene.restart_level()
-	await create_timer(0.3).timeout
-	check(scene.trace.log[scene.trace.size() - 1].has("reset"), "Neustart legt eine neue Zählung an")
-	for i in main_acts.size():
-		await do_action(main_acts[i])
-		if scene.level_done or scene._transitioning:
-			pass
-	await create_timer(0.5).timeout
-	var first_pic: Dictionary = gs.picture_of(two)
-	check(not first_pic.is_empty(), "Sieg speichert das Bild des Raums")
-	var expect: Dictionary = replay(two, "actions", solutions)["rec"]
-	check(JSON.stringify(gs.picture[two]["weg"]) == JSON.stringify(expect["weg"]),
-		"Weg aus der Szene = Weg der reinen Regeln (Neustart und Undo zählen nicht)")
-	check(JSON.stringify(gs.picture[two]["striche"]) == JSON.stringify(expect["striche"]), "Striche aus der Szene stimmen")
-	check(JSON.stringify(gs.picture[two]["echos"]) == JSON.stringify(expect["echos"]), "Echos aus der Szene stimmen")
-	var weg1: Array = (first_pic["weg"] as Array).duplicate()
-	# zweites Mal, andere Lösung
-	await open_level(lid, ridx)
-	var drop_acts: Array = solutions[two]["drop_actions"]
-	for a: Array in drop_acts:
-		await do_action(a)
-	await create_timer(0.5).timeout
-	var second: Dictionary = gs.picture_of(two)
-	var exp2: Dictionary = replay(two, "drop_actions", solutions)["rec"]
-	check(JSON.stringify(gs.picture[two]["weg"]) == JSON.stringify(exp2["weg"]) and JSON.stringify(exp2["weg"]) != JSON.stringify(expect["weg"]),
-		"zweimal gespielt, andere Lösung: nur die zweite bleibt (Weg)")
-	check(JSON.stringify(gs.picture[two]["striche"]) == JSON.stringify(exp2["striche"]) and JSON.stringify(gs.picture[two]["echos"]) == JSON.stringify(exp2["echos"]),
-		"zweimal gespielt: Striche und Echos sind die der zweiten Lösung")
-	check(second["tropfen"] != null, "Tropfen der zweiten Lösung ist drin")
-	# nochmal die Hauptlösung ohne Tropfen: Tropfen bleibt
-	await open_level(lid, ridx)
-	for a: Array in main_acts:
-		await do_action(a)
-	await create_timer(0.5).timeout
-	check(gs.picture_of(two)["tropfen"] != null, "Tropfen bleibt, wenn er einmal eingesammelt war")
-	check(JSON.stringify(gs.picture[two]["weg"]) == JSON.stringify(expect["weg"]), "dritter Durchgang überschreibt wieder")
-	# Räume anderer Welten: kein Bild
+	print("== Siegesszene ==")
 	gs.wipe()
-	check(gs.picture_rooms().is_empty(), "wipe leert das Bild")
+	await open_level("w05_01", 0)
+	check(scene.data.id == "w05_01_01", "Szene zeigt w05_01_01")
+	check(not gs.has_piece("w05_01_01"), "vor dem Sieg: kein Stück")
+	var acts: Array = solutions["w05_01_01"]["actions"]
+	for a: Array in acts:
+		await do_action(a)
+	await create_timer(1.2).timeout
+	check(gs.has_piece("w05_01_01") and gs.unpainted_pieces() == PackedStringArray(["w05_01_01"]),
+		"Raum geschafft: das Stück ist da, noch nicht eingemalt")
+	check(gs.get_run("w05_01")["room"] == 1 and not gs.has_piece("w05_01_02"),
+		"Level verlassen mittendrin: Checkpoint Raum 2, die geschafften Stücke bleiben")
+	gs.mark_painted(PackedStringArray(["w05_01_01"]))
+	# nochmal spielen ändert nichts
+	var before_pieces: Dictionary = gs.pieces.duplicate()
+	await open_level("w05_01", 0)
+	for a: Array in acts:
+		await do_action(a)
+	await create_timer(1.2).timeout
+	check(gs.pieces == before_pieces, "nochmal gespielt: Stücke und Merker unverändert (nicht wieder neu)")
+
+	print("== Einmalen ==")
+	gs.wipe()
+	gs.mark_piece("w05_01_01")
+	gs.mark_painted(PackedStringArray(["w05_01_01"]))
+	gs.mark_piece("w05_01_02")
+	gs.mark_piece("w05_01_03")
+	gs.complete_level("w05_01", true, true)
+	gs.settings["reduce_motion"] = false
+	WM.pending_result = {"id": "w05_01", "before": [false, false, false], "secret_new": false}
+	gs.map_pos = {"world": 5, "level": "w05_01"}
+	unlock5()
+	change_scene_to_file("res://scenes/ui/world_map.tscn")
+	await create_timer(0.1).timeout
+	scene = current_scene
+	canvas = scene.canvas
+	check(canvas.sheet._lights.is_empty(), "neue Träne: Licht wartet auf das Einmalen")
+	check(not canvas.sheet._sprites.has("w05_01_02"), "neue Stücke warten auf das Einmalen")
+	var started := false
+	var frames := 0
+	for i in 600:
+		await process_frame
+		if canvas.sheet.painting:
+			started = true
+			frames += 1
+		if started and not canvas.sheet.painting:
+			break
+	var max_t := float(frames) / 60.0   # feste Bildrate 60: Frames zählen, nicht die Uhr
+	check(started, "das Einmalen läuft")
+	check(gs.unpainted_pieces().is_empty(), "Merker gesetzt: nichts bleibt zum Einmalen übrig")
+	check(canvas.sheet._sprites.has("w05_01_02") and canvas.sheet._sprites.has("w05_01_03"), "neue Stücke stehen im Bild")
+	check(canvas.sheet._lights.has("w05_01"), "Licht der Träne leuchtet am Lichtpunkt")
+	if canvas.sheet._lights.has("w05_01"):
+		var lp: Vector2 = PS.light_point("w05_01")
+		check((canvas.sheet._lights["w05_01"] as Node2D).position.is_equal_approx(lp), "Licht sitzt am Lichtpunkt des Levels")
+		check(absf((canvas.sheet._lights["w05_01"] as Sprite2D).modulate.a - 1.0) < 0.01, "Licht ist voll da")
+	print("      Dauer Einmalen samt Licht: %.2f s (60 Bilder/s)" % max_t)
+	check(max_t > 1.5 and max_t < 2.0, "Einmalen: 1,2 s Stücke + 0,5 s Licht = 1,7 s (gemessen %.2f)" % max_t)
+	var mats_gone := true
+	for sp in canvas.sheet._sprites.values():
+		mats_gone = mats_gone and (sp as Sprite2D).material == null
+	check(mats_gone, "nach dem Einmalen kein Shader mehr auf den Stücken")
+
+	# Mehrere neue Stücke aus mehreren Leveln zusammen
+	gs.wipe()
+	for id in ["w05_02_01", "w05_02_02", "w05_02_03", "w05_03_01", "w05_03_02"]:
+		gs.mark_piece(id)
+	await open_map(5, "w05_02")
+	var stamp := Time.get_ticks_msec()
+	for i in 600:
+		await process_frame
+		if gs.unpainted_pieces().is_empty() and not scene.canvas.sheet.painting and scene.canvas.sheet._sprites.size() == 5:
+			break
+	check(scene.canvas.sheet._sprites.size() == 5 and gs.unpainted_pieces().is_empty(),
+		"Öffnen mit fünf neuen Stücken (verlassenes Level): alle zusammen eingemalt (%.1f s)" % (float(Time.get_ticks_msec() - stamp) / 1000.0))
+
+	# Neustart zwischendrin: Merker bleibt, nichts doppelt
+	gs.wipe()
+	gs.mark_piece("w05_01_01")
+	await open_map(5, "w05_01")
+	await create_timer(0.5).timeout
+	check(gs.unpainted_pieces().is_empty(), "Der Merker steht schon, wenn das Einmalen läuft (App-Neustart verliert nichts)")
+	gs._load()
+	check(gs.has_piece("w05_01_01") and gs.unpainted_pieces().is_empty(), "nach Neustart: Stück da, nicht nochmal einmalen")
+	await open_map(5, "w05_01")
+	check(not scene.canvas.sheet.painting, "zweites Öffnen malt nichts")
+
+	print("== Bewegung reduzieren ==")
+	gs.wipe()
+	gs.settings["reduce_motion"] = true
+	gs.mark_piece("w05_04_01")
+	gs.mark_piece("w05_04_02")
+	gs.complete_level("w05_04", true, true)
+	WM.pending_result = {"id": "w05_04", "before": [false, false, false], "secret_new": false}
+	gs.map_pos = {"world": 5, "level": "w05_04"}
+	unlock5()
+	change_scene_to_file("res://scenes/ui/world_map.tscn")
+	await create_timer(0.1).timeout
+	scene = current_scene
+	for i in 120:
+		await process_frame
+		if gs.unpainted_pieces().is_empty():
+			break
+	check(gs.unpainted_pieces().is_empty() and not scene.canvas.sheet.painting, "reduziert: kein Einmalen, nichts läuft")
+	check(scene.canvas.sheet._sprites.has("w05_04_01") and scene.canvas.sheet._lights.has("w05_04"),
+		"reduziert: Stücke und Licht stehen sofort da")
+	var no_tw := true
+	for sp in scene.canvas.sheet._sprites.values():
+		no_tw = no_tw and (sp as Sprite2D).material == null
+	check(no_tw, "reduziert: kein Wisch-Shader")
+	gs.settings["reduce_motion"] = false
+
+	print("== Ende zeigt das fertige Bild ==")
+	gs.wipe()
+	gs.complete_level("w05_01", true, true)
+	gs.complete_level("w05_02", true, false)
+	var ES: GDScript = load("res://scripts/ui/end_scroll.gd")
+	var holder := Node.new()
+	root.add_child(holder)
+	var e = ES.new()
+	holder.add_child(e)
+	e.start(root.get_visible_rect().size)
+	check(e.sheet._sprites.size() == 41, "Ende: alle 41 Stücke stehen im Bild (%d)" % e.sheet._sprites.size())
+	check(e.sheet._lights.size() == 1 and e.sheet._lights.has("w05_01"), "Ende: nur das Licht der eingesammelten Träne")
+	check(not e.sheet.piece_set().is_empty() and e.sheet.base_alpha == 1.0, "Ende: Vorzeichnung voll, Bild fertig von Anfang an")
+	holder.queue_free()
+	await process_frame
 
 	cls.theme_override_world = 0
 	gs.wipe()

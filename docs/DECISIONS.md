@@ -2642,3 +2642,115 @@ Welten bei 19, 30, 35, 33 und 30 von 41. Es gilt:
   Zelle und an der, in der das alte Echo vor dem ersten Zug zur Ruhe kommt. Sonst Fehler in `check_rooms`.
 - `export_solutions.py` schreibt die geparkten Welten auch dann, wenn ein aktiver Raum
   unlösbar ist.
+
+## Lauf R1, Teil C: das Bild von Welt 5 „Neuer Morgen“
+
+Auftrag: `build/r1/auftrag/Inkarus_Lauf_R1/AUFTRAG_LAUF_R1.md`, Teil C und D (nur das Bild). Dateien der
+Regie: `game/textures/bild/vorzeichnung.png`, `game/textures/bild/stuecke/w05_LL_RR.png` (41),
+`game/data/neuer_morgen.json`; Vorschau, fertiges Bild und `morgen.py` liegen unter
+`docs/auftraege/r1_bild/`. Code: `picture_sheet.gd` (neu), `world_map.gd`, `end_scroll.gd`,
+`game_state.gd`, `puzzle_level.gd`.
+
+### Was entfallen ist
+`picture_trace.gd`, `picture_brush.gd`, `picture_bake.gd`, `picture_layout.json`, die Vorlage
+`textures/picture/vorlage.png`, `trace` in `puzzle_level.gd` (samt Meta `tr`), die Testdaten
+`fixtures_t6/`, `t5_shot.gd`, `t6_raum_shot.gd`, `t6_bild_shot.gd` (Bildskripte der Aufzeichnung),
+und die Tests der Aufzeichnung in `picture_view_test.gd`, `pinsel_view_test.gd`, `migrate_test.gd`.
+Bleibt: die Zug-Mitschrift `_moves` und das Meta `mv` (Notiz-Knopf).
+`bild_v2_*` gab es in `game/` nicht mehr; `select_picture.gd` ist Sache von Strang A.
+
+### Wie das Spiel geschaffte Räume speichert (Befund)
+`levels[<level>]` hat `done` (Level ganz geschafft), `room` (Checkpoint: k heißt, Raum 0 bis
+k-1 sind in diesem Durchgang geschafft; beim Level-Ende wieder 0) und `run_*`. Einen Eintrag
+je Raum gab es nur im Bild (`picture`, T5/T6). Neu: `pieces` = Raum-ID -> bool.
+- **Beim ersten Sieg in einem Raum von Welt 5** (`_room_won`, auch im letzten Raum eines
+  Levels) kommt das Stück in `pieces` (Wert false = noch nicht eingemalt). Nochmal spielen
+  ändert nichts. Räume anderer Welten haben keine Stücke.
+- **Verlassenes Level:** Die Stücke der schon gewonnenen Räume bleiben, der Checkpoint auch
+  (man spielt beim nächsten Raum weiter). Beim nächsten Öffnen der Levelauswahl von Welt 5
+  werden sie eingemalt, wenn sie es noch nicht sind. Nichts verfällt.
+- **Die Träne** (Licht) ist das Tropfen-Flag `drop` des Levels; es entsteht erst beim
+  Level-Ende. Ein Licht gibt es also nur für ein ganz geschafftes Level.
+
+### Spielstand Version 7
+- Feld `pieces`; `picture` entfällt. `levels`, `secrets`, `settings`, `notes`, `map`,
+  `owned_skins`, `scenes` bleiben wie sie sind.
+- Umstellung 6 -> 7 (`migrate_v6`): Stück für jeden Raum, der im alten Bild einen Eintrag hat,
+  für alle Räume eines Levels von Welt 5 mit `done`, und für die Räume 0 bis k-1 eines
+  angefangenen Levels (`room` = k). Alle umgestellten Stücke gelten als schon eingemalt: Beim
+  ersten Start malt sich nichts neu. Weg, Echos und Striche verfallen (Auftrag).
+- Version 2 bis 5 laufen weiter über ihre Umstellungen und dann über 6 -> 7.
+- Vor dem Zurückschreiben einer umgestellten Datei bleibt die alte einmal als
+  `<datei>.v<alt>.bak` liegen. Die Datei wird erst überschrieben, wenn sie ganz gelesen ist.
+  Der Testmodus-Spielstand (`progress_test.save`) geht durch denselben `_load`.
+- Test: `migrate_test.gd` (88 Prüfungen), darunter 6 -> 7 mit angefangenem Level, Original
+  unberührt, zweimal umstellen, kaputte Felder, Testmodus-Datei, Merker nach Neustart.
+
+### Einmalen
+- Beim Öffnen der Levelauswahl von Welt 5 (nach einem Sieg mit `pending_result`, aber auch
+  beim normalen Öffnen) malt `PictureSheet.paint_in` alle Stücke ein, die in `pieces` auf
+  false stehen. Dem Sieg folgt es nach 0,3 s und vor dem Anfliegen der Sterne.
+- **Zeit:** alle neuen Stücke zusammen in 1,2 s. Ein Stück wischt 0,7 s lang (Kante weich,
+  nach Borsten ausgefranst, hohe Stücke von unten nach oben, breite von links nach rechts);
+  bei n neuen Stücken beginnt jedes um (1,2 - 0,7)/(n-1) s später, in Ebenen-Reihenfolge.
+  Begründung: ein Level hat drei bis fünf Räume; 1,2 s sind die Vorgabe der Regie, und ein
+  Nacheinander aus lauter 0,7-s-Strichen würde bei fünf Stücken 3,5 s dauern. Überlappend
+  bleibt es ein Pinselzug. Ein Level, das auch eine neue Träne bringt, hat danach 0,5 s
+  Einblenden des Lichts (zusammen 1,7 s).
+- „Bewegung reduzieren“: Stücke und Licht stehen sofort da.
+- **Merker:** `GameState.mark_painted` setzt das Stück auf „eingemalt“, bevor es läuft. Ein
+  App-Neustart mittendrin verliert nichts (das Stück ist im Bild) und malt nichts doppelt.
+  Das Licht braucht keinen Merker (die Träne steht schon im Spielstand); ein Neustart vor
+  dem Einblenden zeigt es einfach.
+- Das Ende (EndScroll) setzt alle Stücke auf „eingemalt“.
+
+### Levelauswahl Welt 5
+- Das Blatt hat die volle Breite des Schirms (1290 x 4400 Einheiten, 0,558 bei 720). Unten
+  Level 1, Start unten, darunter Platz für Startleiste und Knöpfe, darüber für die
+  Kopfzeile; beides sicherer Bereich wie bisher (`safe_push`).
+- Das Wasser (unten) und der Himmel (oben) laufen in der Randfarbe ihrer letzten Zeilen
+  (`rand` in `bild_knoten.json`) über das Blatt hinaus, damit unter Level 1 keine harte
+  Kante steht; mit dem Stück, nicht vorher.
+- **Knoten:** fest in `game/data/bild_knoten.json`, berechnet von `tools/dev/bild_knoten.py`
+  aus dem fertigen Bild: nichts mit einer Kante (Linien, Gegenstände, Scheibenrand,
+  Bleistift) unter dem Knoten samt drei Sternen, nicht weiter als 330 (nötigenfalls 450, 600)
+  Einheiten vom Rechteck der Stücke des Levels, nah am Lichtpunkt, 62 Schirmpixel vom Rand.
+  Die Plätze hängen nicht vom Spielstand ab.
+- **Geprüft** (`picture_view_test`): Überdeckung von Knoten samt Sternen gegen die Alpha der
+  Stücke. Gegenstände (alle Stücke kleiner als 35 % von 1290 x 900) höchstens 3 % (gemessen
+  1,2 %); gegen alle Stücke (Dunst) wird nicht verlangt. `bild_knoten.py --pruefe` prüft
+  die Kanten im fertigen Bild (höchstens 4 %; gemessen 2,9 % bei Level 3, 2,1 % bei Level 1,
+  dünne Wasser- und Gräserlinien).
+- **Bonusknoten** (Level 13, Auslegung: sichtbar und antippbar nur nach dem geheimen
+  Ausgang oder im Testmodus) hat seinen Platz und seine drei Stücke im Blatt; sie erscheinen
+  erst, wenn der Bonus gespielt ist.
+
+### Das Ende
+Zeigt das fertige Bild: **alle 41 Stücke**, auch wenn der Bonus (Level 13) nicht gespielt
+ist (Wortlaut des Auftrags „das fertige Bild“), und die Lichter der eingesammelten Tränen.
+Ablauf aus T5 4.3 bleibt (32 s Schwenk mit Abspann, leeres Blatt, erster Strich); der
+Schwenk blendet die Landschaft nicht mehr aus dem Blassen ein, weil das Bild fertig ist.
+Wer das Ende lieber nach dem Stand zeigen will, ändert `override_pieces` in
+`EndScroll.start` auf `GameState.piece_ids()`.
+
+### Speicher
+Gemessen mit `tools/dev/bild_speicher.gd` (Fenster, Windows, Vulkan, Texturspeicher des
+Servers): alle 41 Stücke und die Vorzeichnung zusammen **60 MB**, Laden 185 ms am Stück
+(langsamstes Stück 21 ms). Zum Vergleich das alte Bild: Vorlage und Streifen auf 1290 x 7098.
+- Stücke: verlustfrei, ohne Mipmaps (Dunst ohne Streifenbildung, kein Zuschlag). 3,9 MB im
+  Paket. **Nur geladen, was im Bild steht** (Hintergrund-Laden, höchstens drei Stücke je Bild
+  angelegt, damit nichts ruckelt); die Stücke ungeschaffter Räume liegen nie im Speicher.
+  Höchststand bei fertigem Bild 53 MB.
+- Vorzeichnung: VRAM-komprimiert (hohe Qualität: BPTC am Rechner, ASTC auf dem Handy) mit
+  Mipmaps: 7,6 MB im Paket und im Speicher statt 22,7 MB unkomprimiert; von den
+  unkomprimierten Linien nicht zu unterscheiden (mittlere Abweichung 0,16 von 255).
+- **APK-Zuwachs (geschätzt, kein APK gebaut):** Stücke 3,9 MB + Vorzeichnung 7,6 MB (ASTC) =
+  11,5 MB; entfällt die alte Vorlage (1,7 MB): netto etwa **+9,8 MB**.
+
+### Vergleich mit dem fertigen Bild der Regie
+Das Spiel setzt das Bild aus den 41 Stücken auf dem Papier zusammen; ohne Vorzeichnung weicht
+es im Mittel um 0,66 von 255 ab (höchstens 5; Papierkorn, das im Spiel ein glatter Mittelton
+ist). Mit Vorzeichnung (so liegt es im Spiel) liegen die Bleistiftlinien unter den Rändern der
+Stücke: Mittel 1,46, 99. Perzentil 22, höchstens 39. Das ist so gewollt: Die Linien gehören zum
+Bild von Anfang an.
+

@@ -191,7 +191,7 @@ func _test_mode() -> void:
 	gs.mark_note("x")
 	gs.mark_scene("w1_anfang")
 	gs.set_map_pos(2, "w02_03")
-	gs.save_picture("w05_01_01", {"weg": [[1, 1]], "echos": [], "striche": [], "tropfen": null})
+	gs.mark_piece("w05_01_01")
 	check(md5(SAVE) == before, "progress.save nach Spielen und Einstellungen unverändert")
 	gs.wipe()
 	check(md5(SAVE) == before, "progress.save nach Fortschritt löschen unverändert")

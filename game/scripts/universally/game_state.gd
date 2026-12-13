@@ -3,8 +3,12 @@ extends Node
 ## Autoload "GameState": Fortschritt pro Level, Einstellungen, Funde.
 ## Keine Zeiten, nirgends.
 ##
-## Savefile Version 6 (Lauf T6: das Bild von Welt 5 aus Weg, Echos und Strichen).
-## Ältere Stände werden beim Laden umgestellt, einer nach dem anderen:
+## Savefile Version 7 (Lauf R1, Teil C: das feste Bild „Neuer Morgen“ von Welt 5).
+## Das Bild ergibt sich nur aus geschafften Räumen (`pieces`) und den Tränen
+## (`drop` je Level). Ältere Stände werden beim Laden umgestellt, einer nach dem anderen:
+##   Version 6 (Bild aus Weg, Echos, Strichen): Jeder geschaffte Raum wird ein
+##     Stück (siehe migrate_v6); Weg, Echos und Striche verfallen, alles andere
+##     (Sterne, Skins, Einstellungen, Geheimnisse, Szenen, Karte) bleibt.
 ##   Version 5 (Striche von Welt 5): Die Striche werden bleibende Striche des neuen
 ##     Bildes, Weg und Echos bleiben leer (siehe migrate_v5).
 ##   Version 4 (fünf Welten): bekommt ein leeres Bild (`picture`), sonst bleibt
@@ -26,7 +30,7 @@ const SAVE_PATH := "user://progress.save"
 const TEST_SAVE_PATH := "user://progress_test.save"
 ## Diese Einstellungen nimmt der Testspielstand beim ersten Einschalten mit.
 const TEST_SEED_SETTINGS := ["haptics", "volume", "music_volume", "reduce_motion"]
-const SAVE_VERSION := 6
+const SAVE_VERSION := 7
 ## Version 3 -> 4: Diese Welt (Tuschebild) rückt um eins nach hinten.
 const V3_MOVED_WORLD := 4
 ## Die Skin-Schwellen der Version 3 (156 Sterne). Seit Version 4 liegen sie im
@@ -72,12 +76,13 @@ var notes: Dictionary = {}
 # "kuli" -> true: Skin, der unabhängig von der Sternzahl frei bleibt (aus
 # einem Spielstand der Version 3 mitgebracht, siehe migrate_v3)
 var owned_skins: Dictionary = {}
-## Das Bild aus den Strichen (Lauf T5, 4.1), je Raum von Welt 5:
-## "w05_03_02" -> {"strokes": [{"start": [x, y], "dir": [dx, dy], "len": n,
-## "kind": "waagerecht"|"leiter"}], "drop": true}. Jeder Sieg in einem Raum
-## überschreibt dessen Striche (auch mit weniger); der Tropfen bleibt, einmal
-## eingesammelt, wie sein Stern.
-var picture: Dictionary = {}
+## Lauf R1, Teil C: Die Stücke des Bildes von Welt 5. "w05_03_02" -> bool: Der
+## Raum ist (irgendwann) geschafft, sein Stück ist im Bild und bleibt für immer.
+## Der Wert sagt, ob das Stück schon eingemalt wurde (die Levelauswahl hat es
+## gezeigt): false = noch einzumalen. Wird beim Einmalen auf true gesetzt, bevor
+## es läuft, damit ein App-Neustart mittendrin nichts verliert (das Stück ist
+## da) und nichts doppelt malt.
+var pieces: Dictionary = {}
 ## Lauf T6, B7: stumme Szenen, die dieser Spielstand schon gesehen hat
 ## ("w1_anfang" -> true). Neuer Schlüssel ohne Versionssprung: Ein Stand ohne
 ## ihn hat noch keine gesehen.
@@ -127,7 +132,7 @@ func _write_test_seed() -> void:
 		return
 	f.store_string(JSON.stringify({
 		"version": SAVE_VERSION, "levels": {}, "secrets": {}, "settings": seeded,
-		"notes": {}, "map": {}, "owned_skins": {}, "picture": {}, "scenes": {},
+		"notes": {}, "map": {}, "owned_skins": {}, "pieces": {}, "scenes": {},
 	}))
 
 # ---------------------------------------------------------------- Sterne
@@ -212,63 +217,51 @@ func has_secret(world: int) -> bool:
 
 # ---------------------------------------------------------------- Bild
 
-## Lauf T6, C1: Merkt sich, was der Spieler beim Schaffen des Raums `room_id`
-## hergegeben hat (`PictureTrace.result`): "weg", "echos", "striche", "tropfen".
-## Überschreibt den Eintrag dieses Raums. Der Tropfen bleibt, wenn er einmal
-## eingesammelt wurde.
-func save_picture(room_id: String, rec: Dictionary) -> void:
-	var out := rec.duplicate(true)
-	if out.get("tropfen") == null:
-		var was: Variant = (picture.get(room_id, {}) as Dictionary).get("tropfen")
-		if typeof(was) == TYPE_ARRAY:
-			out["tropfen"] = was
-	picture[room_id] = out
+## Ein Raum von Welt 5 ist geschafft: sein Stück kommt ins Bild, beim ersten
+## Mal (noch nicht eingemalt). Nochmal spielen ändert nichts. Rückgabe: ob es neu ist.
+func mark_piece(room_id: String) -> bool:
+	if pieces.has(room_id):
+		return false
+	pieces[room_id] = false
 	_save()
 	changed.emit()
+	return true
 
+func has_piece(room_id: String) -> bool:
+	return pieces.has(room_id)
+
+## Alle Stücke im Bild, sortiert.
+func piece_ids() -> PackedStringArray:
+	var out := PackedStringArray()
+	for k: String in pieces:
+		out.append(k)
+	out.sort()
+	return out
+
+## Stücke, die noch nicht eingemalt wurden, sortiert.
+func unpainted_pieces() -> PackedStringArray:
+	var out := PackedStringArray()
+	for k: String in pieces:
+		if not bool(pieces[k]):
+			out.append(k)
+	out.sort()
+	return out
+
+## Die Stücke gelten als eingemalt (vor dem Einmalen aufgerufen, siehe `pieces`).
+func mark_painted(ids: PackedStringArray) -> void:
+	var any := false
+	for id in ids:
+		if pieces.has(id) and not bool(pieces[id]):
+			pieces[id] = true
+			any = true
+	if any:
+		_save()
+
+## Zelle aus einem Array [x, y] (für die Umstellung von Version 5), sonst (-1, -1).
 static func _cell_of(v: Variant) -> Vector2i:
 	if typeof(v) == TYPE_ARRAY and (v as Array).size() >= 2:
 		return Vector2i(int(v[0]), int(v[1]))
 	return Vector2i(-1, -1)
-
-## Gespeichertes Bild eines Raums, {} wenn er noch nie geschafft wurde. Zellen
-## sind schon Vector2i: {"weg": [Vector2i], "echos": [{"zelle", "bleibt"}],
-## "striche": [{"punkt": Vector2i, "zellen": [Vector2i], "bleibt": bool}],
-## "tropfen": Vector2i oder null}.
-func picture_of(room_id: String) -> Dictionary:
-	var e: Variant = picture.get(room_id)
-	if typeof(e) != TYPE_DICTIONARY:
-		return {}
-	var d: Dictionary = e
-	var weg: Array = []
-	for c: Variant in d.get("weg", []):
-		weg.append(_cell_of(c))
-	var echos: Array = []
-	for x: Variant in d.get("echos", []):
-		if typeof(x) == TYPE_DICTIONARY:
-			echos.append({"zelle": _cell_of((x as Dictionary).get("zelle")),
-				"bleibt": bool((x as Dictionary).get("bleibt", false))})
-	var striche: Array = []
-	for x: Variant in d.get("striche", []):
-		if typeof(x) != TYPE_DICTIONARY:
-			continue
-		var cells: Array = []
-		for c: Variant in (x as Dictionary).get("zellen", []):
-			cells.append(_cell_of(c))
-		striche.append({"punkt": _cell_of((x as Dictionary).get("punkt")), "zellen": cells,
-			"bleibt": bool((x as Dictionary).get("bleibt", false))})
-	var t: Variant = null
-	if typeof(d.get("tropfen")) == TYPE_ARRAY:
-		t = _cell_of(d["tropfen"])
-	return {"weg": weg, "echos": echos, "striche": striche, "tropfen": t}
-
-## Hat der Spieler schon irgendeinen Strich im Bild (oder einen Raum geschafft)?
-func picture_rooms() -> PackedStringArray:
-	var out := PackedStringArray()
-	for k: String in picture:
-		out.append(k)
-	out.sort()
-	return out
 
 # ---------------------------------------------------------------- Stumme Szenen
 
@@ -322,7 +315,7 @@ func wipe() -> void:
 	notes = {}
 	map_pos = {}
 	owned_skins = {}
-	picture = {}
+	pieces = {}
 	scenes = {}
 	_save()
 	changed.emit()
@@ -338,7 +331,7 @@ func _save() -> void:
 	f.store_string(JSON.stringify({
 		"version": SAVE_VERSION, "levels": progress, "secrets": secrets,
 		"settings": settings, "notes": notes, "map": map_pos,
-		"owned_skins": owned_skins, "picture": picture,
+		"owned_skins": owned_skins, "pieces": pieces,
 		"scenes": scenes,
 	}))
 
@@ -350,7 +343,7 @@ func _load(write_back := true) -> void:
 	notes = {}
 	map_pos = {}
 	owned_skins = {}
-	picture = {}
+	pieces = {}
 	scenes = {}
 	settings = DEFAULT_SETTINGS.duplicate()
 	if not FileAccess.file_exists(save_path):
@@ -366,7 +359,7 @@ func _load(write_back := true) -> void:
 		return  # kaputtes Savefile: leer starten statt crashen
 	var root: Dictionary = parsed
 	var version := int(root.get("version", 0))
-	if version != SAVE_VERSION and version != 5 and version != 4 and version != 3 and version != 2:
+	if version != SAVE_VERSION and version != 6 and version != 5 and version != 4 and version != 3 and version != 2:
 		return  # noch älterer Spielstand: verwerfen
 	if version == 3:
 		root = migrate_v3(root)
@@ -374,6 +367,8 @@ func _load(write_back := true) -> void:
 		root = migrate_v4(root)
 	if version >= 3 and version <= 5:
 		root = migrate_v5(root)
+	if version >= 3 and version <= 6:
+		root = migrate_v6(root)
 	var levels: Variant = root.get("levels")
 	if typeof(levels) == TYPE_DICTIONARY:
 		for key: Variant in (levels as Dictionary).keys():
@@ -398,11 +393,10 @@ func _load(write_back := true) -> void:
 			if (stored as Dictionary).has(key) \
 					and typeof((stored as Dictionary)[key]) == typeof(DEFAULT_SETTINGS[key]):
 				settings[key] = (stored as Dictionary)[key]
-	var pic: Variant = root.get("picture")
-	if typeof(pic) == TYPE_DICTIONARY:
-		for key: Variant in (pic as Dictionary).keys():
-			if typeof((pic as Dictionary)[key]) == TYPE_DICTIONARY:
-				picture[str(key)] = (pic as Dictionary)[key]
+	var pcs: Variant = root.get("pieces")
+	if typeof(pcs) == TYPE_DICTIONARY:
+		for key: Variant in (pcs as Dictionary).keys():
+			pieces[str(key)] = bool((pcs as Dictionary)[key])
 	var seen_scenes: Variant = root.get("scenes")
 	if typeof(seen_scenes) == TYPE_DICTIONARY:
 		for key: Variant in (seen_scenes as Dictionary).keys():
@@ -416,6 +410,12 @@ func _load(write_back := true) -> void:
 	var skin_before := str(settings.get("skin", ""))
 	_check_skin()
 	if write_back and (version != SAVE_VERSION or skin_before != str(settings["skin"])):
+		# Lauf R1: Die Datei wird erst überschrieben, wenn sie sicher gelesen ist,
+		# und die alte Fassung bleibt einmal als Sicherung liegen.
+		if version != SAVE_VERSION:
+			var bak := "%s.v%d.bak" % [save_path, version]
+			if not FileAccess.file_exists(bak):
+				DirAccess.copy_absolute(ProjectSettings.globalize_path(save_path), ProjectSettings.globalize_path(bak))
 		_save()
 
 ## Welt eines Level-Schlüssels ("w03_04" -> 3), 0 wenn er keiner ist.
@@ -535,6 +535,43 @@ static func migrate_v5(root: Dictionary) -> Dictionary:
 					tear = [dc.x, dc.y]
 			pic[str(key)] = {"weg": [], "echos": [], "striche": striche, "tropfen": tear}
 	out["picture"] = pic
+	return out
+
+## Version 6 -> 7 (Lauf R1, Teil C): Das Bild von Welt 5 ist jetzt ein festes Bild
+## aus Stücken, je Raum eines. Geschaffte Räume werden Stücke, und zwar alle, die
+## der Stand von Version 6 kennt:
+##   - Räume mit einem Eintrag im alten Bild (`picture`),
+##   - alle Räume eines Levels von Welt 5 mit `done`,
+##   - die Räume vor dem Checkpoint eines angefangenen Levels (`room` = k heißt:
+##     Raum 0 bis k-1 sind geschafft; ein verlassenes Level behält sie).
+## Alle diese Stücke gelten als schon eingemalt (kein Einmalen beim ersten Start).
+## Weg, Echos und Striche verfallen. Alles andere bleibt. Das Original bleibt
+## unberührt, Version 7 kommt unverändert zurück.
+static func migrate_v6(root: Dictionary) -> Dictionary:
+	if int(root.get("version", 0)) != 6:
+		return root
+	var out := root.duplicate(true)
+	out["version"] = 7
+	var pcs := {}
+	var old: Variant = root.get("picture")
+	if typeof(old) == TYPE_DICTIONARY:
+		for key: Variant in (old as Dictionary).keys():
+			if str(key).begins_with("w05_") and typeof((old as Dictionary)[key]) == TYPE_DICTIONARY:
+				pcs[str(key)] = true
+	var levels: Variant = root.get("levels")
+	if typeof(levels) == TYPE_DICTIONARY:
+		for key: Variant in (levels as Dictionary).keys():
+			var lv := str(key)
+			var e: Variant = (levels as Dictionary)[key]
+			if _world_of_key(lv) != 5 or typeof(e) != TYPE_DICTIONARY:
+				continue
+			var m := LevelManifest.load_from_file("res://levels/%s.level" % lv)
+			var upto := m.room_ids.size() if bool((e as Dictionary).get("done", false)) \
+				else clampi(int((e as Dictionary).get("room", 0)), 0, m.room_ids.size())
+			for i in upto:
+				pcs[m.room_ids[i]] = true
+	out["pieces"] = pcs
+	out.erase("picture")
 	return out
 
 ## Version 2 -> 3: Die alte Welt 3 verfällt mit allem, was an ihr hing.

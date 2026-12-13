@@ -78,6 +78,8 @@ func _ready() -> void:
 		_show_world(world)
 		if not pending_result.is_empty():
 			_play_result.call_deferred()
+		elif world == PictureSheet.WORLD:
+			_paint_pending.call_deferred()
 
 # ---------------------------------------------------------------- Sicherer Bereich
 
@@ -468,6 +470,27 @@ func _start_level() -> void:
 
 # ---------------------------------------------------------------- Rückkehr
 
+## Lauf R1, Teil C: Malt alle noch nicht eingemalten Stücke des Bildes von Welt 5
+## ein (`PictureSheet.paint_in`) und danach die Lichter `lights`. Der Merker
+## „eingemalt“ steht im Spielstand und wird vor dem Malen gesetzt.
+func _paint_world5(lights: PackedStringArray) -> void:
+	if canvas == null or canvas.sheet == null:
+		return
+	await canvas.sheet.paint_in(GameState.unpainted_pieces(), lights, ObjectArt.reduced())
+
+## Wer die Levelauswahl von Welt 5 ohne frisches Ergebnis öffnet (ein Level
+## mittendrin verlassen, App neu gestartet), bekommt die Stücke, die noch fehlen,
+## trotzdem eingemalt.
+func _paint_pending() -> void:
+	if canvas == null or canvas.sheet == null or GameState.unpainted_pieces().is_empty():
+		return
+	_busy_intro = true
+	await get_tree().create_timer(0.3).timeout
+	if not is_inside_tree():
+		return
+	await _paint_world5(PackedStringArray())
+	_busy_intro = false
+
 ## Nach einem geschafften Level: Die neuen Sterne fliegen an ihren Knoten,
 ## der Pfad zum nächsten Level zeichnet sich nach, Inky geht einen Schritt
 ## weiter.
@@ -480,8 +503,6 @@ func _play_result() -> void:
 	_busy_intro = true
 	var before: Array = result.get("before", [false, false, false])
 	var now := GameState.star_flags(id)
-	if canvas.picture != null and not bool(before[0]) and now[0]:
-		canvas.picture.reveal_from(maxi(0, canvas.picture.count - 1))   # Lauf T6, B5: neue Kritzelei
 	canvas.star_override[id] = before
 	canvas.queue_redraw()
 	var nxt := LevelCatalog.next_id(id)
@@ -491,6 +512,15 @@ func _play_result() -> void:
 	await get_tree().create_timer(0.3).timeout
 	if not is_inside_tree():
 		return
+	# Lauf R1, Teil C: Die neuen Stücke des Bildes werden eingemalt; ist die Träne
+	# dieses Levels neu, leuchtet danach ihr Licht.
+	if canvas != null and canvas.sheet != null:
+		var lights := PackedStringArray()
+		if now[2] and not bool(before[2]):
+			lights.append(id)
+		await _paint_world5(lights)
+		if not is_inside_tree() or canvas == null:
+			return
 	for i in 3:
 		if now[i] and not bool(before[i]):
 			await _fly_star(id, i)
@@ -821,20 +851,30 @@ class MapCanvas:
 				add_child(picture)
 			picture.setup(world)
 
-	## Welt 5: Das Blatt (1290 x 7098) in der Breite des Schirms, Start unten;
-	## Platz darüber für die Kopfzeile und darunter für Startleiste und Knöpfe.
+	## Welt 5: Das Blatt (1290 x 4400) in voller Breite des Schirms, Start unten;
+	## Platz darüber für die Kopfzeile und darunter für Startleiste und Knöpfe. Die
+	## Knoten sitzen fest neben den Stücken ihres Levels (`PictureSheet.node_points`,
+	## berechnet von tools/dev/bild_knoten.py): Sie bleiben, wo sie sind, wenn das
+	## Bild wächst, und verdecken nichts Wichtiges.
 	func _setup_picture(view: Vector2, by: Vector4) -> void:
 		var top := MARGIN_TOP + by.x
 		var below := MARGIN_BOTTOM + by.y
-		var k := view.x / PictureSheet.SHEET.x
+		var k := view.x / PictureSheet.sheet_size().x
 		if sheet == null:
 			sheet = PictureSheet.new()
 			sheet.name = "Sheet"
 			sheet.show_behind_parent = true
+			# Beim Zurückkehren malt `WorldMap` neue Stücke ein: bis dahin bleiben sie weg.
+			sheet.hold_unpainted = true
+			var res := WorldMap.pending_result
+			if not res.is_empty() and str(res["id"]).begins_with("w05_"):
+				var before: Array = res.get("before", [false, false, false])
+				if not bool(before[2]) and bool(GameState.star_flags(str(res["id"]))[2]):
+					sheet.hold_lights = PackedStringArray([str(res["id"])])
 			add_child(sheet)
-		sheet.setup(view.x)
 		sheet.margin_top = top / k
 		sheet.margin_bottom = below / k
+		sheet.setup(view.x)
 		sheet.position = Vector2(0.0, top)
 		var height := top + sheet.height() + below
 		custom_minimum_size = Vector2(view.x, height)
@@ -842,22 +882,11 @@ class MapCanvas:
 		if ground != null:
 			ground.queue_free()
 			ground = null
-		var all := LevelCatalog.ids_for_world(world)
 		bonus_id = LevelCatalog.bonus_of(world)
-		var hw := {}
-		var up := {}
-		var down := {}
-		for id in all:
-			var px := PIC_NODE
-			match LevelCatalog.type_of(id):
-				"boss": px = PIC_NODE_BOSS
-				"bonus": px = PIC_NODE_BONUS
-			hw[id] = maxf(px * 0.5, PIC_STAR_GAP + PIC_STAR * 0.5) + 2.0
-			up[id] = px * 0.5 + 2.0
-			down[id] = px * 0.5 + 8.0 + PIC_STAR
-		var at := PictureSheet.node_points(all, k, hw, up, down)
-		for id: String in at:
-			points[id] = Vector2(at[id].x * k, top + at[id].y * k)
+		var at := PictureSheet.node_points()
+		for id in LevelCatalog.ids_for_world(world):
+			if at.has(id):
+				points[id] = Vector2(at[id].x * k, top + at[id].y * k)
 		if bonus_id != "":
 			bonus_from = _secret_level()
 
