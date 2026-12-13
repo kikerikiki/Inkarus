@@ -506,20 +506,20 @@ E.#S.*.H#
 ##..#^###
 ###P#####
 #########
--- Unten liegt das alte Echo direkt neben dir, aber zurückholen kannst du es nicht: Die Tinte, die dir dort fehlt, holst du von deinem eigenen Echo am Start, quer über die Pfütze.
-! irrweg: Der Spieler springt in die Grube am Start und füllt die Pfütze mit seinem Echo, der kurze Weg nach rechts. Unten steht er neben dem alten Echo, und ihm fehlt Tinte für die Platte und die Leiter: Das alte Echo gibt keine her. Fehler mitten im Raum, nach R ist T4,6 unlösbar.
-! gedanke: Dein erstes Echo fällt auf den Pinselpunkt in der Grube und zieht die Leiter hinauf. Oben gehst du bis zum Ende des Gangs und fällst in den Raum dahinter. Geh einen Schritt zurück: Von dort holst du dein Echo vom Pinselpunkt, quer über die Pfütze. Steig auf das alte Echo, wirf ein Echo hinter dich auf die Platte, damit die Tür über dem Pinselpunkt aufgeht, und das letzte auf den Pinselpunkt am Ende. Seine Leiter führt durch die offene Tür zum Ausgang.
-! strafe: Sackgasse: Die Tinte liegt in der Pfütze, und das alte Echo gibt keine zurück.
+-- Das alte Echo trägt dich über das Wasser, aber eine Stufe zu hoch, und zurückholen kannst du es nicht: Halt ihm den Pinselpunkt zu, dann versinkt es unter dir. Den Zug dafür gibt dir dein eigenes Echo am Ufer.
+! irrweg: Der Spieler will das alte Echo unter seinen Füßen holen, damit er tief genug für den Eingang steht: Inky schüttelt den Kopf. Er hält den Pinselpunkt zu und wirft sein zweites Echo ins Wasser, nur damit ein Zug vergeht. Das alte Echo versinkt, aber drinnen fehlt ihm genau diese Tinte. Fehler mitten im Raum: nach L L ist L unlösbar.
+! gedanke: Das alte Echo soll nicht zurück, es soll weg. Lass ein Echo am Ufer liegen und wirf das andere voraus auf den Pinselpunkt vor dem Eingang: Dort stößt das alte Echo an, und der Koi schwimmt unter ihm weiter. Hol dein Echo vom Ufer, in diesem Zug versinkt das alte und füllt das Wasser unter dir. Jetzt stehst du tief genug, nimmst dein zweites Echo mit und gehst hinein. Drinnen hältst du selbst die Platte, ziehst die Leiter durch die offene Tür und legst von der Leiter aus das letzte Echo auf die Platte.
+! strafe: Sackgasse: Kommt das alte Echo vor deinem an den Pinselpunkt, klebt es dort für immer und versperrt den Eingang. Wer von ihm ins offene Wasser tritt, ertrinkt.
 ! art: nicht_zurueckholen
 @ par 2 ink 2
 ##########
-##.....###
-##.....###
-##.....#.E
-##.###..F#
-#S..#..A.#
-##n..Q..n#
-####~#####
+#E.####.S#
+##D####.##
+##.###..##
+#..#....##
+#PnnA..###
+###~C~~###
+##########
 ##########
 -- Die Lampe hängt über dem Pinselpunkt hinter dem Teich, nicht über deinem Weg: Nur dort wird eine Stufe trocken, und nur der Koi bringt dich hin.
 ! irrweg: Der Spieler wirft sich gleich vom Sims aus eine Stufe vor die Wand unter dem Ausgang. Im Dunkeln bleibt sie nass, und auf ein nasses Echo steigt man nicht. Wer schon vom Koi aus auf den Pinselpunkt wirft, sperrt sich mit dem sofort trockenen Strich selbst vom Ufer aus: Fehler mitten im Raum, nach L L T2,4 ist T3,4 unlösbar.
@@ -534,25 +534,25 @@ E...#####
 #*.e..###
 #~~#~C###
 #########
--- Das offene Blatt: Keine Wand, nur Pinselpunkte und mehr Tinte, als du brauchst. Mal, was du willst, jedes Bild führt hinaus.
-! irrweg: Keiner, der bestraft. Der Spieler sucht das eine richtige Muster wie in jedem Raum davor und findet viele: Leitern links und rechts, Brücken in der Mitte, Linien im Himmel. Wer nur die Leiter rechts zieht, ist nach dreizehn Zügen draußen.
-! gedanke: Hier gibt es kein Rätsel mehr. Der Ausgang liegt hoch in der Wand, nur eigene Striche führen hin, und welche es sind, entscheidest du. Was beim Hinausgehen liegt, bleibt im Bild der Welt.
+-- Das offene Blatt: Keine Wand, nur Pinselpunkte und mehr Tinte, als du brauchst. Mal, was du willst, vier Wege führen hinaus.
+! irrweg: Keiner, der bestraft. Der Spieler sucht das eine richtige Muster wie in jedem Raum davor und findet viele: zwei Leitern übereinander am rechten Rand, eine Leiter in der Mitte mit einer kurzen Brücke, ganz links hinauf und oben über das ganze Blatt, oder links nur ein Stück hinauf und unten hinüber. Der kürzeste Weg hat dreizehn Züge.
+! gedanke: Hier gibt es kein Rätsel mehr. Der Ausgang liegt hoch in der Wand, nur eigene Striche führen hin, und welche es sind, entscheidest du. Jeder Punkt gehört zu einem Weg, die zwei oben sind nur für den Himmel da.
 ! strafe: Keine: Nichts kann töten, ein Sturz landet auf dem Boden, und das letzte Stück wirft Inky hier nicht.
 ! art: umdeutung
-@ par 1 ink 3 free note offenes_blatt
+@ par 2 ink 3 free note offenes_blatt
 ##########
 #........#
 #........#
 #.e.....w#
 #........#
-#....n...#
+#........#
 #........E
+#..e..e..#
+#........#
+#.......n#
 #..e.....#
 #........#
-#........#
-#........#
-#........#
-#Sn..e..n#
+#Sn..n.n.#
 ##########
 == w05_13 | Die leere Seite | bonus
 -- Hier ist die Falte umgekehrt: Was auf der Platte liegt, öffnet den Boden. Deine Stufe an der Wand liegt auf der Platte, also geh vorher vom Faltboden herunter.
