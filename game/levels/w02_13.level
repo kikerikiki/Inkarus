@@ -6,12 +6,12 @@ w02_13_01 | Wie damals steht der Block nur im Weg: Lass ihn in der Pfütze versi
 # strafe w02_13_01: Der Block versperrt den Gang für immer: Sackgasse. Wer in die offene Pfütze tritt, stirbt.
 # art w02_13_01: gefahr_als_werkzeug
 w02_13_02 | Dieselbe Grube, aber an ihrem Grund brennt Glut: Lösch sie, bevor der Brocken hineinfällt.
-# irrweg w02_13_02: Der Spieler macht es wie in Raum 1 und stößt den Brocken in die Grube. Er bleibt auf der Glut liegen, und sobald sie verlischt, sackt er eine Zelle tiefer: Die Grube bleibt zwei Zellen tief.
+# irrweg w02_13_02: Der Spieler macht es wie in Raum 1 und stößt den Brocken in die Grube. Er bleibt auf der Glut liegen, und sobald sie durchbrennt, sackt er zwei Zellen tiefer: Die Grube bleibt zwei Zellen tief.
 # gedanke w02_13_02: Die Glut ist der Boden, der den Brocken oben hält, aber nur noch zwei Züge lang. Opfere ein Echo auf ihr: Sie verkohlt und bleibt fest, und der Brocken füllt die Grube bis zum Rand. Das zweite Echo ist die Stufe zum Ausgang.
 # strafe w02_13_02: Für zwei Zellen Grube und die Stufe reichen zwei Echos nicht: Sackgasse. Wer in die tiefe Grube fällt, kommt nicht mehr heraus.
 # art w02_13_02: opfern
-w02_13_03 | Wieder soll der Brocken in die Grube, doch noch trägt ihr Boden: Lass die Glut erst brennen, dann stoß.
+w02_13_03 | Wieder soll der Brocken in die Grube, aber noch trägt ihn die Glut: Lass sie ausbrennen, dann stoß ihn und spring ihm nach.
 # irrweg w02_13_03: Der Spieler macht es wie in Raum 1 und stößt den Brocken sofort an. Er rollt über die Glut hinweg und versinkt in der Pfütze dahinter. Wer wie in Raum 2 die Glut löscht, schickt ihn ebenso in die Pfütze.
-# gedanke w02_13_03: Nach deinem zweiten Zug frisst die Glut ein Loch in den Gang. Erst dann stößt du: Der Brocken fällt hinein, rollt am Grund weiter, zerschlägt die rissige Wand daneben und öffnet dir den Weg nach unten. Die zwei Züge davor sind ein Echo auf seinen Rücken und zurück. Unten füllt ein Echo die Pfütze, das andere ist die Stufe zum Ausgang.
-# strafe w02_13_03: Ohne Brocken bleibt die rissige Wand am Grund des Schachts ganz, und der Schacht endet blind: Sackgasse. Wer in eine offene Pfütze tritt, stirbt.
+# gedanke w02_13_03: Nach deinem zweiten Zug ist die Glut ein Loch. Erst dann stößt du: Der Brocken fällt hinein, zerschlägt die rissige Wand am Grund und bleibt in ihr liegen. Die zwei Züge davor sind ein Echo auf seinen Rücken und zurück. Spring ihm nach, steig links neben ihn und stoß ihn noch einmal: Er rollt davon, und der Gang ist offen. Dort füllt ein Echo die Pfütze, das andere ist die Stufe zum Ausgang.
+# strafe w02_13_03: Ohne Brocken bleibt die rissige Wand ganz, und die Kammer unter der Glut hat keinen Ausgang: Sackgasse. Wer auf die Glut oder in eine offene Pfütze tritt, stirbt.
 # art w02_13_03: zeit
