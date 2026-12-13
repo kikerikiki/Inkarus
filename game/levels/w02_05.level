@@ -1,17 +1,17 @@
 # name: Waage
 # type: normal
-w02_05_01 | Ein Echo auf der einen Schale hebt die andere, und dich mit ihr.
-# irrweg w02_05_01: Der Spieler stellt sich auf die Schale vor der Mauer und will von dort hinauf: Sie sinkt unter ihm.
-# gedanke w02_05_01: Die schwerere Schale sinkt, die leichtere steigt. Das Echo gehört auf die andere Schale, dann ist deine die Stufe.
-# strafe w02_05_01: Keine Gefahr: Aus der gesenkten Schale steigt Inky wieder heraus.
+w02_05_01 | Die schwerere Schale sinkt, gleich schwer ruhen beide: Erst zwei Echos gegenüber heben dich.
+# irrweg w02_05_01: Der Spieler wirft sein Echo gleich auf die andere Schale. Die eigene steigt leer und versperrt den niedrigen Gang.
+# gedanke w02_05_01: Steig zuerst auf deine Schale: Sie sinkt. Ein Echo gegenüber wiegt so viel wie du, beide Schalen ruhen. Das zweite macht die andere Seite schwerer und hebt dich an die Kante.
+# strafe w02_05_01: Keine Gefahr: Hol das Echo zurück, und der Gang ist wieder frei.
 # art w02_05_01: stuetze
 w02_05_02 | Du bist das Gewicht: Deine Schale sinkt und öffnet den Stollen. Der Brocken ist ein Köder.
-# irrweg w02_05_02: Der Spieler stößt den Brocken auf die linke Schale, weil eine Schale ein Gewicht verlangt. Er bleibt dort für immer liegen, und die rechte Schale hängt für immer oben.
+# irrweg w02_05_02: Der Spieler stößt den Brocken auf die linke Schale, weil eine Schale ein Gewicht verlangt. Er bleibt dort für immer liegen, und die rechte Schale sinkt unter Inky nur noch bis in die Ruhelage, nie bis zum Stollen.
 # gedanke w02_05_02: Nach unten kommst du nur, wenn die rechte Schale unter dir sinkt: Hinter ihr liegt der Stollen. Ein Gewicht, das du nicht zurückholen kannst, sperrt ihn zu. Die Echos brauchst du erst unten, für Pfütze und Stufe.
 # strafe w02_05_02: Der Stollen bleibt verschlossen: Sackgasse. Wer unten in die offene Pfütze tritt, stirbt.
 # art w02_05_02: nicht_zurueckholen
-w02_05_03 | Die gehobene Schale bringt dich in Wurfweite: Von ihr aus triffst du die Platte über den Dornen.
-# irrweg w02_05_03: Der Spieler wirft vom Boden aus nach der Platte. Sie liegt zu hoch und zu weit, und was davor herunterfällt, landet in den Dornen.
-# gedanke w02_05_03: Ein Echo auf der linken Schale hebt die rechte. Von dort oben reicht der Wurf bis über die Platte. Danach ist das Gewicht frei: Hol es zurück, es füllt die Pfütze hinter der Tür.
-# strafe w02_05_03: Ein Echo in den Dornen ist verloren, und für Platte und Pfütze reicht eines nicht: Sackgasse. Wer von der gehobenen Schale nach rechts tritt oder in die offene Pfütze läuft, stirbt.
+w02_05_03 | Der Brocken wiegt so viel wie du: Erst mit einem Echo auf ihm trägt dich die gehobene Schale in Wurfweite der Platte.
+# irrweg w02_05_03: Der Spieler wirft vom Boden aus nach der Platte. So weit reicht kein Wurf, und was davor herunterfällt, landet in den Dornen.
+# gedanke w02_05_03: Die gehobene Schale sinkt unter dir bis in die Ruhelage, und von dort kommt kein Wurf über die Platte. Leg ein Echo auf den Brocken: Zwei wiegen mehr als du, und du bleibst oben. Danach ist das Echo frei: Hol es zurück, es füllt die Pfütze hinter der Tür.
+# strafe w02_05_03: Ein Echo in den Dornen ist verloren, und für Platte und Pfütze reicht eines nicht: Sackgasse. Wer von der Schale nach rechts tritt oder in die offene Pfütze läuft, stirbt.
 # art w02_05_03: umdeutung
