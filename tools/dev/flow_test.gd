@@ -510,25 +510,25 @@ func _pass() -> void:
 	await wait(0.5)
 	check(is_scene("skin_select.gd"), "Skins öffnet die Auswahl")
 	var grid: Control = current_scene.grid
-	check(grid.get_child_count() >= 6, "Mindestens 6 Farben")
+	check(grid.get_child_count() == 11, "Elf Skins in der Auswahl")
 	await tap_at(grid.get_child(1).get_global_transform_with_canvas() * (grid.get_child(1).size * 0.5))
 	check(gs.setting("skin") == "schwarz" and current_scene.info.text.contains("Noch"),
 		"Gesperrte Farbe nennt die Schwelle: " + current_scene.info.text)
-	# genug Sterne für die zweite Farbe (Schwelle 15 seit T1.0, vorher 12)
+	# genug Sterne für den zweiten Skin (Bleistift, Schwelle 15)
 	for i in 8:
 		gs.progress["x%d" % i] = {"done": true, "thrifty": true, "drop": false}
 	change_scene_to_file("res://scenes/ui/skin_select.tscn")
 	await wait(0.2)
 	grid = current_scene.grid
 	await tap_at(grid.get_child(1).get_global_transform_with_canvas() * (grid.get_child(1).size * 0.5))
-	check(gs.setting("skin") == "nachtblau", "Freigeschaltete Farbe lässt sich wählen")
+	check(gs.setting("skin") == "bleistift", "Freigeschalteter Skin lässt sich wählen")
 	await snap("skins")
 	await press(button("Zurück"), "Skins zurück")
 	await wait(0.5)
 	check(is_scene("world_map.gd"), "Zurück führt auf die Karte")
 	map = current_scene
 	var skins: GDScript = load("res://scripts/universally/skins.gd")
-	check(map.inky.material == skins.material_for("nachtblau"), "Inky trägt die Farbe auf der Karte")
+	check(map.inky.material == skins.body_material("bleistift"), "Inky trägt den Skin auf der Karte")
 
 	# --- Notizen und Einstellungen von der Karte
 	await press(button("Notizen"), "Notizen (Karte)")
@@ -548,8 +548,8 @@ func _pass() -> void:
 	await press(map.start_button, "Start")
 	await wait(0.6)
 	check(is_scene("puzzle_level.gd") and current_scene.manifest.id == "w01_02", "Start öffnet Level 2")
-	check(current_scene.player_sprite.material == skins.material_for("nachtblau"),
-		"Inky trägt die Farbe im Level")
+	check(current_scene.player_sprite.material == skins.body_material("bleistift"),
+		"Inky trägt den Skin im Level")
 	await snap("level_skin")
 	gs.settings["skin"] = "schwarz"
 

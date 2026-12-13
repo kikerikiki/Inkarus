@@ -225,16 +225,20 @@ func _run() -> void:
 
 	print("== Skins, Themen, Raumwechsel ==")
 	var skins: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/skins.json"))["skins"]
-	var colours: Array = []
-	var styles: Array = []
+	var thresholds: Array = []
+	var ids: Array = []
+	var by_scene: Array = []
 	for s: Dictionary in skins:
-		if s.has("anim_dir"):
-			styles.append(int(s["stars"]))
+		ids.append(str(s["id"]))
+		if s.has("bildfolge"):
+			by_scene.append(str(s["id"]))
 		else:
-			colours.append(int(s["stars"]))
-	check(colours == [0, 15, 30, 55, 90, 125], "Farb-Skins: 0, 15, 30, 55, 90, 125 Sterne (%s)" % str(colours))
-	check(styles == [25, 45, 70, 100, 130, 165, 190], "Stil-Skins: 25, 45, 70, 100, 130, 165, 190 Sterne (%s)" % str(styles))
-	check(styles.max() <= 195, "Jeder Skin ist mit 195 Sternen (65 Level) erreichbar")
+			thresholds.append(int(s["stars"]))
+	check(ids == ["schwarz", "bleistift", "radiert", "asche", "origami", "brief", "regen", "frosch", "tusche", "morgenlicht", "erste_skizze"],
+		"Lauf S1: Standard-Inky und zehn Skins in der Reihenfolge der Regie (%s)" % str(ids))
+	check(thresholds == [0, 15, 30, 50, 70, 90, 110, 135, 165, 195], "Skin-Schwellen: %s" % str(thresholds))
+	check(by_scene == ["frosch"], "Nur der Frosch kommt mit einer Bildfolge, nicht über Sterne")
+	check(thresholds.max() <= 195, "Jeder Skin ist mit 195 Sternen (65 Level) erreichbar")
 	for w in range(1, WORLDS + 1):
 		var path := "res://themes/world_%d.tres" % w
 		var theme := load(path) as WorldTheme if ResourceLoader.exists(path) else null

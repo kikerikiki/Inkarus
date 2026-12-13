@@ -134,7 +134,7 @@ func put_inky(cell: Vector2i) -> void:
 
 ## Skin wählen, als wäre er frei.
 func wear(id: String) -> void:
-	gs.owned_skins[id] = true
+	(load("res://scripts/universally/skins.gd") as GDScript).set("all_free", true)
 	gs.settings["skin"] = id
 
 ## Ausschnitt um eine Zelle (Fensterpixel), `w` x `h` Zellen.
@@ -201,21 +201,21 @@ func _run() -> void:
 	if all or args.has("nass"):
 		# Inky, nasses Echo (im Regen), trockenes Echo (unter dem Dach) nebeneinander
 		var near: Array = []
-		for id: String in ["schwarz", "rot", "nachtblau", "gruen"]:
+		for id: String in ["schwarz", "regen", "bleistift", "tusche"]:
 			wear(id)
 			await fixture3("nass_trocken")
 			await play([["m", 1], ["t", [4, 3]], ["t", [3, 3]]])
-			if id == "schwarz" or id == "rot":
+			if id == "schwarz" or id == "regen":
 				await snap("nass_echo_%s" % id, field())
 			near.append(await grab(around(v(3, 3), 4.2, 2.4, Vector2(0, -0.35))))
 		sheet("nass_echo_nah_vier_skins", near)
 		# ein Stil-Skin: Die Form bleibt in Tintenschwarz
-		wear("kuli")
+		wear("radiert")
 		await fixture3("nass_trocken")
 		await play([["m", 1], ["t", [4, 3]], ["t", [3, 3]]])
 		await snap("nass_echo_stil_kuli_nah", around(v(3, 3), 4.2, 2.4, Vector2(0, -0.35)))
 		# Welt 5, `wet: on`: unverändert
-		wear("rot")
+		wear("regen")
 		await fixture3("nass_ohne_regen", 5)
 		await play([["t", [3, 1]], ["m", 1]])
 		await snap("nass_welt5_unveraendert_nah", around(v(3, 1), 5, 2.6))
@@ -286,7 +286,7 @@ func _run() -> void:
 		await wait(0.3)
 		var p3: Image = await grab(around(v(4, 2), 4.4, 2.6, Vector2(1.0, -0.3)))
 		sheet("pfeil_nah_vorher_nachher_von_rechts", [p1, p2, p3])
-		wear("rot")
+		wear("regen")
 		await fixture3("nass_schieben")
 		await play([["t", [4, 2]], ["m", 1]])
 		await wait(0.3)
@@ -314,7 +314,7 @@ func _run() -> void:
 		await snap("tipp_4_nach_dem_schub_weg", top_half())
 
 	if all or args.has("tod"):
-		for id: String in ["rot", "nachtblau"]:
+		for id: String in ["regen", "bleistift"]:
 			wear(id)
 			await fixture("regen_dach")
 			await play([["m", 1], ["m", 1]])

@@ -1,24 +1,41 @@
 class_name Skins
 extends RefCounted
 
-## Inkys Skins. Daten: res://data/skins.json.
-## Farb-Skins: Die schwarze Tinte wird per Shader (shaders/ink_tint.gdshader)
-## eingefärbt — Inky und alle NASSE Tinte (Geschoss, wachsendes und
-## zerfließendes Echo) tragen die gewählte Farbe. Das trockene Echo trägt
-## einen hellen, gedeckten Ton davon (shaders/echo_tint.gdshader); bei Tusche
-## bleibt es grau und ohne Material.
-## Stil-Skins (eigenes `anim_dir`): fertig eingefärbte Strips für alles, auch
-## Wurf, Einsaugen, Geschoss und Echo, OHNE Material. Nur die Effekte
-## (Spritzer, Tropfspur) bleiben bei ihnen in Tintenschwarz.
+## Inkys Skins (Lauf S1). Daten: res://data/skins.json.
+##
+## Der Standard-Inky `schwarz` wird wie bisher über shaders/ink_tint.gdshader
+## in der Skin-Farbe gezeichnet. Jeder andere Skin ist ein Shader auf Inkys
+## Sprite (shaders/skins/<id>.gdshader, Gemeinsames in skin_base.gdshaderinc),
+## der die drei Töne des Sprites (schwarz, dunkel, hell) neu setzt, dazu
+## optional eine Effektklasse (scripts/ui/skins/<id>_fx.gd, Basis SkinFx).
+## Alle Skins benutzen dieselben Strips (textures/player/anim); es gibt keine
+## fertigen Bilder je Skin mehr.
+##
+## `color` (Skins.color) ist die Farbe für „schwarz“: Echos (nass wie trocken),
+## Spritzer, Tropfen und alle Tinten-Effekte tragen sie. Das Rätsel muss in
+## jeder Welt lesbar bleiben; helle Skins tragen deshalb ihre dunkelste
+## passende Farbe darin (siehe data/skins.json).
+##
+## Freischaltung (`GameState.skin_free`): Gesamtsterne (`stars`) oder eine
+## Bildfolge (`bildfolge`, der Frosch mit „welt3“ wie InkyTraits.has_tear).
 
 const PATH := "res://data/skins.json"
-const SHADER := "res://shaders/ink_tint.gdshader"
+const INK_SHADER := "res://shaders/ink_tint.gdshader"
 const ECHO_SHADER := "res://shaders/echo_tint.gdshader"
+const SKIN_SHADER := "res://shaders/skins/%s.gdshader"
 const DEFAULT_ANIM_DIR := "res://textures/player/anim"
+## Der Standard-Inky.
+const DEFAULT_ID := "schwarz"
+
+## Nur für Werkzeuge und Tests: Alle Skins gelten als frei (Bilder je Skin,
+## ohne einen Spielstand zu bauen). Im Spiel nie gesetzt.
+static var all_free := false
 
 static var _list: Array = []
 static var _materials: Dictionary = {}
 static var _echo_materials: Dictionary = {}
+static var _body: Dictionary = {}
+static var _wired := false
 
 static func all() -> Array:
 	if not _list.is_empty():
@@ -30,8 +47,14 @@ static func all() -> Array:
 			if typeof(entry) == TYPE_DICTIONARY and entry.has("id"):
 				_list.append(entry)
 	if _list.is_empty():
-		_list.append({"id": "schwarz", "name": "Tusche", "color": "1a1714", "stars": 0})
+		_list.append({"id": DEFAULT_ID, "name": "Inky", "color": "1a1714", "stars": 0})
 	return _list
+
+static func ids() -> PackedStringArray:
+	var out := PackedStringArray()
+	for s: Dictionary in all():
+		out.append(str(s["id"]))
+	return out
 
 static func get_skin(id: String) -> Dictionary:
 	for s: Dictionary in all():
@@ -43,26 +66,48 @@ static func current() -> Dictionary:
 	var s := get_skin(str(GameState.setting("skin")))
 	return s if is_unlocked(s["id"]) else all()[0]
 
+static func current_id() -> String:
+	return str(current()["id"])
+
 static func color_of(id: String) -> Color:
 	return Color.html(str(get_skin(id)["color"]))
 
+## Die Farbe für „schwarz“ des gewählten Skins.
 static func color() -> Color:
 	return Color.html(str(current()["color"]))
 
-static func anim_dir() -> String:
-	return str(current().get("anim_dir", DEFAULT_ANIM_DIR))
+# ---------------------------------------------------------------- Freischaltung
 
-## Frei über die Gesamtsterne, oder aus einem älteren Spielstand mitgebracht
-## (GameState.owns_skin, T1.0: Die Schwellen sind mit der fünften Welt
-## gestiegen, niemand verliert dabei einen Skin).
 static func is_unlocked(id: String) -> bool:
-	return GameState.total_stars() >= int(get_skin(id)["stars"]) or GameState.owns_skin(id)
+	return all_free or GameState.skin_free(id)
 
-## Wie viele Sterne noch fehlen (0 = frei).
+## Sterne, die der Skin verlangt; -1 = keine Sternschwelle (Bildfolge).
+static func stars_needed(id: String) -> int:
+	var s := get_skin(id)
+	return -1 if s.has("bildfolge") else int(s.get("stars", 0))
+
+## Wie viele Sterne noch fehlen (0 = frei oder keine Sternschwelle).
 static func stars_missing(id: String) -> int:
-	if GameState.owns_skin(id):
+	if is_unlocked(id) or stars_needed(id) < 0:
 		return 0
-	return maxi(0, int(get_skin(id)["stars"]) - GameState.total_stars())
+	return maxi(0, stars_needed(id) - GameState.total_stars())
+
+## Was zum Freischalten fehlt, für die Anzeige: „Noch 15 Sterne“,
+## „Ende von Welt 3“; leer, wenn der Skin frei ist.
+static func missing_text(id: String) -> String:
+	if is_unlocked(id):
+		return ""
+	var s := get_skin(id)
+	if s.has("bildfolge"):
+		return "Ende von Welt %d" % GameState.sequence_world(str(s["bildfolge"]))
+	return "Noch %d Sterne" % stars_missing(id)
+
+## Die Bedingung als Text auf der Karte: „110 Sterne“, „Ende von Welt 3“.
+static func condition_text(id: String) -> String:
+	var s := get_skin(id)
+	if s.has("bildfolge"):
+		return "Ende von Welt %d" % GameState.sequence_world(str(s["bildfolge"]))
+	return "%d Sterne" % int(s.get("stars", 0))
 
 static func select(id: String) -> bool:
 	if not is_unlocked(id):
@@ -70,51 +115,106 @@ static func select(id: String) -> bool:
 	GameState.set_setting("skin", id)
 	return true
 
-## Stil-Skin mit eigenen, schon eingefärbten Strips?
-static func is_style(id: String) -> bool:
-	return get_skin(id).has("anim_dir")
+## Skins, die frei sind, deren Freischaltung aber noch nicht gezeigt wurde
+## (Siegbildschirm danach). Gezeigt = `GameState.mark_skin_shown`.
+static func newly_unlocked() -> Array[String]:
+	var out: Array[String] = []
+	for s: Dictionary in all():
+		var id := str(s["id"])
+		if id != DEFAULT_ID and is_unlocked(id) and not GameState.skin_shown(id):
+			out.append(id)
+	return out
 
-## Blässe beim Tintenverbrauch: Helle Stile verschwinden sonst im Papier.
-## Das volle Spiel (1.0 bis fast durchsichtig) rückt in den Bereich ab
-## `fade_floor`; blasser bleibt blasser.
-static func fade(alpha: float) -> float:
-	return lerpf(float(current().get("fade_floor", 0.0)), 1.0, alpha)
+# ---------------------------------------------------------------- Aussehen
 
-## Wie die Strips des Skins gezeichnet werden: grobe Pixel ungefiltert.
-static func body_filter(id: String) -> CanvasItem.TextureFilter:
-	return CanvasItem.TEXTURE_FILTER_NEAREST \
-		if str(get_skin(id).get("filter", "")) == "nearest" \
-		else CanvasItem.TEXTURE_FILTER_PARENT_NODE
+static func uses_shader(id: String) -> bool:
+	return id != DEFAULT_ID and ResourceLoader.exists(SKIN_SHADER % id)
 
-## Material von Inky selbst auf den eigenen Strips des Skins (Stil: keines).
-static func body_material(id: String) -> ShaderMaterial:
-	return null if is_style(id) else material_for(id)
+## Material von Inky selbst auf den Strips (alle Animationen, auch Wurf,
+## Saugen, Geschoss). `soft`: weicher Rand (Welt 5). Je Skin und Ausführung ein festes Material,
+## von allen Sprites geteilt: Was pro Sprite abweicht, setzt SkinFx
+## (`own_material`).
+static func body_material(id: String, soft := false) -> ShaderMaterial:
+	if not uses_shader(id):
+		return soft_ink_material(id) if soft else material_for(id)
+	var key := "%s|%d" % [id, int(soft)]
+	if not _body.has(key):
+		var m := ShaderMaterial.new()
+		m.shader = load(SKIN_SHADER % id)
+		if soft:
+			m.set_shader_parameter("soft", 1.5)
+		_bind_textures(m, id)
+		_wire(m)
+		_body[key] = m
+	return _body[key]
 
-## Material, das eine schwarze Tintengrafik in der Farbe `id` zeichnet; bei
-## Stil-Skins immer Tintenschwarz.
+## Skin-Material mit Papierrand (Titelbild, großer Inky): eine eigene Kopie.
+static func rim_material(id: String, rim_color: Color, rim_width_px: float) -> ShaderMaterial:
+	var m := body_material(id).duplicate() as ShaderMaterial
+	m.set_shader_parameter("rim", rim_color)
+	m.set_shader_parameter("rim_px", rim_width_px)
+	return m
+
+## Weicher Rand des Standard-Inky (Welt 5): shaders/inky_soft.gdshader.
+static func soft_ink_material(id: String) -> ShaderMaterial:
+	var key := "soft_ink|" + id
+	if not _body.has(key):
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/inky_soft.gdshader")
+		m.set_shader_parameter("ink", color_of(id))
+		m.set_shader_parameter("tint", 1.0)
+		m.set_shader_parameter("soft", 1.5)
+		_body[key] = m
+	return _body[key]
+
+## Jede `sampler2D`-Uniform des Skin-Shaders wird mit der Datei gleichen Namens
+## belegt: textures/player/skins/<id>/<name>.png, sonst .../gemeinsam/<name>.png.
+## So füllt ein Strang nur seinen Shader und seine Texturen.
+static func _bind_textures(m: ShaderMaterial, id: String) -> void:
+	for u: Dictionary in m.shader.get_shader_uniform_list():
+		if int(u["type"]) != TYPE_OBJECT:
+			continue
+		var uname := str(u["name"])
+		for dir: String in [id, "gemeinsam"]:
+			var path := "res://textures/player/skins/%s/%s.png" % [dir, uname]
+			if ResourceLoader.exists(path):
+				m.set_shader_parameter(uname, load(path))
+				break
+
+## „Bewegung reduzieren“ als Uniform `reduced` in jedem Skin-Material, und es
+## folgt den Einstellungen.
+static func _wire(m: ShaderMaterial) -> void:
+	m.set_shader_parameter("reduced", 1.0 if ObjectArt.reduced() else 0.0)
+	if not _wired:
+		_wired = true
+		GameState.changed.connect(_on_settings)
+
+static func _on_settings() -> void:
+	var r := 1.0 if ObjectArt.reduced() else 0.0
+	for key: String in _body:
+		(_body[key] as ShaderMaterial).set_shader_parameter("reduced", r)
+
+## Material, das eine schwarze Tintengrafik in der Farbe `id` zeichnet
+## (Effekt-Streifen, Spritzer, Tropfen, Geschoss-Rest).
 static func material_for(id: String) -> ShaderMaterial:
-	if is_style(id):
-		id = str(all()[0]["id"])
 	if _materials.has(id):
 		return _materials[id]
 	var m := ShaderMaterial.new()
-	m.shader = load(SHADER)
+	m.shader = load(INK_SHADER)
 	m.set_shader_parameter("ink", color_of(id))
 	_materials[id] = m
 	return m
 
 ## Ton des trockenen Echos: die Skin-Farbe, aufgehellt und halb mit Weiß
-## gemischt. Tusche: Weiß, also das Grau der Bilder.
+## gemischt. Der Standard-Inky: Weiß, also das Grau der Bilder.
 static func dry_color(id: String) -> Color:
-	if id == str(all()[0]["id"]) or is_style(id):
+	if id == DEFAULT_ID:
 		return Color.WHITE
 	return color_of(id).lightened(0.15).lerp(Color.WHITE, 0.5)
 
 ## Material eines Echo-Bilds, das zu `wetness` (0..1) nass ist. Eines je Skin
-## und Stufe, fest; Stil-Skins und das trockene Echo in Tusche haben keines.
+## und Stufe, fest; das trockene Echo des Standard-Inky hat keines.
 static func echo_material(id: String, wetness: float) -> ShaderMaterial:
-	if is_style(id):
-		return null
 	if wetness >= 1.0:
 		return material_for(id)
 	var tone := dry_color(id)
@@ -135,4 +235,4 @@ static func ink_material() -> ShaderMaterial:
 	return material()
 
 static func material() -> ShaderMaterial:
-	return material_for(str(current()["id"]))
+	return material_for(current_id())

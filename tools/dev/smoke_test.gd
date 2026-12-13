@@ -189,9 +189,9 @@ func _init() -> void:
 	check(gs.note_seen("platte") and not gs.note_seen("nass") and not gs.note_seen("lampe") and not gs.note_seen("presse"),
 		"v2: Erklärkarten nur der alten Welt 3 verfallen, die anderen bleiben")
 	check(gs.map_pos.is_empty(), "v2: Inkys Platz auf der Karte der alten Welt 3 ist vergessen")
-	check(gs.setting("skin") == "nachtblau" and gs.setting("haptics") == false
+	check(gs.setting("skin") == "schwarz" and gs.setting("haptics") == false
 		and is_equal_approx(float(gs.setting("volume")), 0.5) and gs.setting("reduce_motion") == true,
-		"v2: Einstellungen bleiben, der gewählte Skin auch (noch frei)")
+		"v2: Einstellungen bleiben, der alte Skin wird der Standard-Inky (Version 8)")
 	var on_disk: Variant = JSON.parse_string(FileAccess.get_file_as_string(gs.save_path))
 	check(typeof(on_disk) == TYPE_DICTIONARY and int(on_disk["version"]) == gs.SAVE_VERSION
 		and not (on_disk["levels"] as Dictionary).has("w03_01"),

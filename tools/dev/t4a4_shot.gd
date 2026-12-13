@@ -145,7 +145,7 @@ func v(x: int, y: int) -> Vector2i:
 	return Vector2i(x, y)
 
 func wear(id: String) -> void:
-	gs.owned_skins[id] = true
+	(load("res://scripts/universally/skins.gd") as GDScript).set("all_free", true)
 	gs.settings["skin"] = id
 
 func around(cell: Vector2i, w: float, h: float, shift := Vector2.ZERO) -> Rect2i:

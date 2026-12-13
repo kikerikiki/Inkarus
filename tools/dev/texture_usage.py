@@ -37,6 +37,11 @@ for meta in glob.glob(os.path.join(TEX, "**", "meta.json"), recursive=True):
     except ValueError:
         pass
 
+# Lauf S1: Texturen und Effekt-Streifen der Skins bindet Skins/SkinFx zur Laufzeit nach Namen
+for f in files:
+    if f.startswith("textures/player/skins/"):
+        used.add(f)
+
 unused = sorted((f for f in files if f not in used), key=lambda f: -os.path.getsize(os.path.join(GAME, f)))
 size = lambda fs: sum(os.path.getsize(os.path.join(GAME, f)) for f in fs)
 print(f"{len(files)} Dateien, {size(files)/1e6:.1f} MB; benutzt {len(files)-len(unused)}, "

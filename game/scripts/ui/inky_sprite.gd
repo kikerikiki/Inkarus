@@ -1,9 +1,10 @@
 class_name InkySprite
 extends RefCounted
 
-## Baut Inky als AnimatedSprite2D für Menüs (Karte, Skin-Auswahl) aus den
-## Strips des gewählten Skins — in dessen Farbe. Die Level-Szene hat ihren
-## eigenen Aufbau (dort hängt die Idle-Rückkehr an der Szene).
+## Baut Inky als AnimatedSprite2D für Menüs (Karte, Skin-Auswahl, Titel) aus den
+## Strips (textures/player/anim), im Skin (Shader shaders/skins/<id>.gdshader).
+## Die Level-Szene hat ihren eigenen Aufbau (dort hängt die Idle-Rückkehr an der
+## Szene), benutzt aber dress() und SkinFx.attach genauso.
 
 ## Beschädigte Bilder der Vorlage, die übersprungen werden. land 0 zeigt nur
 ## ein Fragment am oberen Rand (docs/ART_INVENTORY.md, „Fehlt“).
@@ -11,12 +12,14 @@ const SKIP_FRAMES := {"land": [0]}
 
 ## `height`: Höhe der FIGUR in Pixeln. `skin_id` leer = gewählter Skin.
 ## `large_dir`: Ordner mit denselben Strips in höherer Auflösung (Titelscreen);
-## gilt nur, solange der Skin keine eigene Form (`anim_dir`) mitbringt.
+## der große Inky hat weder Träne noch Effekte (der Skin-Shader arbeitet in
+## Pixeln des 96er-Bilds und passt sich der Auflösung an).
+## Den Standbild-Inky samt Effekten in beliebigem Skin liefert InkyStill.
 static func build(height: float, skin_id: String = "", large_dir: String = "") -> AnimatedSprite2D:
 	var spr := AnimatedSprite2D.new()
 	var skin: Dictionary = Skins.current() if skin_id == "" else Skins.get_skin(skin_id)
-	var dir := str(skin.get("anim_dir", Skins.DEFAULT_ANIM_DIR))
-	if large_dir != "" and not skin.has("anim_dir"):
+	var dir := Skins.DEFAULT_ANIM_DIR
+	if large_dir != "":
 		dir = large_dir
 	var meta := read_meta(dir)
 	var frame_h := float(meta.get("frame_h", 0))
@@ -42,7 +45,8 @@ static func build(height: float, skin_id: String = "", large_dir: String = "") -
 	# Lauf T6, B2: die Träne (ab der Bildfolge am Ende von Welt 3) in jedem Menü.
 	# Der große Inky des Titelbilds (large_dir) bleibt, wie er ist.
 	if large_dir == "":
-		InkyTraits.attach_menu(spr)
+		InkyTraits.attach_menu(spr, str(skin["id"]))
+		SkinFx.attach(spr, str(skin["id"]), null)
 	return spr
 
 static func read_meta(dir: String) -> Dictionary:
@@ -73,10 +77,9 @@ static func add_strips(sf: SpriteFrames, dir: String, meta: Dictionary) -> void:
 			at.region = Rect2(i * fw, 0, fw, fh)
 			sf.add_frame(anim_name, at)
 
-## Material und Filter des Skins; gelten für alle seine Strips.
-static func dress(spr: AnimatedSprite2D, skin_id: String) -> void:
-	spr.material = Skins.body_material(skin_id)
-	spr.texture_filter = Skins.body_filter(skin_id)
+## Material des Skins; gilt für alle Strips. `soft`: weicher Rand (Welt 5).
+static func dress(spr: AnimatedSprite2D, skin_id: String, soft := false) -> void:
+	spr.material = Skins.body_material(skin_id, soft)
 
 ## Blickrichtung der Quellgrafik: Alle Strips (idle, run, jump, fall, land,
 ## death) zeigen Inky nach RECHTS — Auge, Kapuzenspitze und Füße weisen nach

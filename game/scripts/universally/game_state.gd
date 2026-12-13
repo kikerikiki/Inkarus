@@ -30,15 +30,14 @@ const SAVE_PATH := "user://progress.save"
 const TEST_SAVE_PATH := "user://progress_test.save"
 ## Diese Einstellungen nimmt der Testspielstand beim ersten Einschalten mit.
 const TEST_SEED_SETTINGS := ["haptics", "volume", "music_volume", "reduce_motion"]
-const SAVE_VERSION := 7
+const SAVE_VERSION := 8
 ## Version 3 -> 4: Diese Welt (Tuschebild) rückt um eins nach hinten.
 const V3_MOVED_WORLD := 4
-## Die Skin-Schwellen der Version 3 (156 Sterne). Seit Version 4 liegen sie im
-## Verhältnis zu 195 Sternen höher: Wer einen Skin schon hatte, behält ihn
-## (`owned_skins`).
-const V3_SKIN_STARS := {"schwarz": 0, "nachtblau": 12, "rot": 25, "gruen": 45,
-	"violett": 70, "petrol": 100, "bleistift": 20, "kuli": 35, "aquarell": 55,
-	"pixel": 80, "tippex": 105, "stempel": 130, "leuchtstift": 150}
+## Lauf S1 (Version 7 -> 8): Die Skins sind neu. Jeder alte Skin wird zum
+## Standard-Inky; die Ids `schwarz` und das alte `bleistift` bleiben gültig,
+## bedeuten aber ab Version 8 etwas anderes.
+const SKIN_DEFAULT := "schwarz"
+const SKINS_FILE := "res://data/skins.json"
 ## Was aus einem Spielstand der Version 2 verfällt: alles ab dieser Welt ...
 const V2_FIRST_LAPSED_WORLD := 3
 ## ... die Bildfolge, die zur alten Welt 3 gehörte ...
@@ -52,11 +51,11 @@ const DEFAULT_SETTINGS := {"haptics": true, "volume": 0.8, "music_volume": 0.6, 
 
 ## Ein anderer Pfad ist ein anderer Spielstand (Tests lenken hierher um und
 ## setzen die Felder von Hand): Was nur zum alten gehörte und kein Test kennt,
-## die mitgebrachten Skins, gilt für ihn nicht.
+## die schon gezeigten Skin-Freischaltungen, gilt für ihn nicht.
 var save_path: String = SAVE_PATH:
 	set(value):
 		save_path = value
-		owned_skins = {}
+		skins_shown = {}
 
 signal changed
 
@@ -73,9 +72,11 @@ var settings: Dictionary = DEFAULT_SETTINGS.duplicate()
 var map_pos: Dictionary = {}
 # "pfuetze" -> true: Erklärkarte schon einmal gesehen (Notizen-Bildschirm)
 var notes: Dictionary = {}
-# "kuli" -> true: Skin, der unabhängig von der Sternzahl frei bleibt (aus
-# einem Spielstand der Version 3 mitgebracht, siehe migrate_v3)
-var owned_skins: Dictionary = {}
+## Lauf S1: "bleistift" -> true: Die Freischaltung dieses Skins wurde schon
+## gezeigt (Siegbildschirm). Beim Umstellen von Version 7 gelten alle Skins, die
+## dann schon frei sind, als gezeigt, damit alte Stände keine Reihe von
+## Meldungen bekommen. Der Standard-Inky steht nicht darin.
+var skins_shown: Dictionary = {}
 ## Lauf R1, Teil C: Die Stücke des Bildes von Welt 5. "w05_03_02" -> bool: Der
 ## Raum ist (irgendwann) geschafft, sein Stück ist im Bild und bleibt für immer.
 ## Der Wert sagt, ob das Stück schon eingemalt wurde (die Levelauswahl hat es
@@ -132,7 +133,7 @@ func _write_test_seed() -> void:
 		return
 	f.store_string(JSON.stringify({
 		"version": SAVE_VERSION, "levels": {}, "secrets": {}, "settings": seeded,
-		"notes": {}, "map": {}, "owned_skins": {}, "pieces": {}, "scenes": {},
+		"notes": {}, "map": {}, "skins_shown": {}, "pieces": {}, "scenes": {},
 	}))
 
 # ---------------------------------------------------------------- Sterne
@@ -274,9 +275,58 @@ func mark_scene(id: String) -> void:
 	scenes[id] = true
 	_save()
 
-## Skin aus einem älteren Spielstand mitgebracht (frei ohne Sternprüfung)?
-func owns_skin(id: String) -> bool:
-	return owned_skins.has(id)
+## Lauf S1: Ist der Skin frei? Sterne (`stars` in skins.json) oder eine Bildfolge
+## (`bildfolge`: gesehen, oder das Abschlusslevel der Welt ist geschafft, wie
+## InkyTraits.has_tear). Der Standard-Inky ist immer frei, ein unbekannter nie.
+func skin_free(id: String) -> bool:
+	var d := skin_def(id)
+	if d.is_empty():
+		return false
+	if d.has("bildfolge"):
+		return sequence_done(str(d["bildfolge"]))
+	return total_stars() >= int(d.get("stars", 0))
+
+## Eintrag aus skins.json (leer, wenn es die Id nicht gibt).
+static func skin_def(id: String) -> Dictionary:
+	if _skin_defs.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SKINS_FILE))
+		if typeof(parsed) == TYPE_DICTIONARY:
+			for entry: Variant in (parsed as Dictionary).get("skins", []):
+				if typeof(entry) == TYPE_DICTIONARY and (entry as Dictionary).has("id"):
+					_skin_defs[str((entry as Dictionary)["id"])] = entry
+	return _skin_defs.get(id, {})
+
+static var _skin_defs: Dictionary = {}
+
+## Weltnummer einer Bildfolge "welt3" -> 3 (0 sonst).
+static func sequence_world(seq: String) -> int:
+	return int(seq.substr(4)) if seq.begins_with("welt") else 0
+
+## Bildfolge `seq` ("welt3") gesehen, oder das Abschlusslevel der Welt schon
+## geschafft (Stand aus der Zeit vor der Bildfolge).
+func sequence_done(seq: String) -> bool:
+	if notes.has("seq:" + seq):
+		return true
+	var boss := _boss_of(sequence_world(seq))
+	return boss != "" and is_solved(boss)
+
+## Abschlusslevel einer Welt. Spät gebunden (kein Bezug auf LevelCatalog im Quelltext),
+## weil LevelCatalog selbst GameState braucht und Werkzeuge GameState allein laden.
+static func _boss_of(world: int) -> String:
+	var tree := Engine.get_main_loop() as SceneTree
+	if world <= 0 or tree == null or not tree.root.has_node("GameState"):
+		return ""    # Werkzeug ohne Autoloads: LevelCatalog ließe sich nicht übersetzen
+	var cat := load("res://scripts/puzzle/level_catalog.gd") as GDScript
+	return str(cat.call("boss_of", world)) if cat != null else ""
+
+func skin_shown(id: String) -> bool:
+	return skins_shown.has(id)
+
+func mark_skin_shown(id: String) -> void:
+	if skins_shown.has(id):
+		return
+	skins_shown[id] = true
+	_save()
 
 # ---------------------------------------------------------------- Karte
 
@@ -314,7 +364,7 @@ func wipe() -> void:
 	secrets = {}
 	notes = {}
 	map_pos = {}
-	owned_skins = {}
+	skins_shown = {}
 	pieces = {}
 	scenes = {}
 	_save()
@@ -331,7 +381,7 @@ func _save() -> void:
 	f.store_string(JSON.stringify({
 		"version": SAVE_VERSION, "levels": progress, "secrets": secrets,
 		"settings": settings, "notes": notes, "map": map_pos,
-		"owned_skins": owned_skins, "pieces": pieces,
+		"skins_shown": skins_shown, "pieces": pieces,
 		"scenes": scenes,
 	}))
 
@@ -342,7 +392,7 @@ func _load(write_back := true) -> void:
 	secrets = {}
 	notes = {}
 	map_pos = {}
-	owned_skins = {}
+	skins_shown = {}
 	pieces = {}
 	scenes = {}
 	settings = DEFAULT_SETTINGS.duplicate()
@@ -359,7 +409,7 @@ func _load(write_back := true) -> void:
 		return  # kaputtes Savefile: leer starten statt crashen
 	var root: Dictionary = parsed
 	var version := int(root.get("version", 0))
-	if version != SAVE_VERSION and version != 6 and version != 5 and version != 4 and version != 3 and version != 2:
+	if version != SAVE_VERSION and version != 7 and version != 6 and version != 5 and version != 4 and version != 3 and version != 2:
 		return  # noch älterer Spielstand: verwerfen
 	if version == 3:
 		root = migrate_v3(root)
@@ -369,6 +419,8 @@ func _load(write_back := true) -> void:
 		root = migrate_v5(root)
 	if version >= 3 and version <= 6:
 		root = migrate_v6(root)
+	if version <= 7:
+		root = migrate_v7(root)
 	var levels: Variant = root.get("levels")
 	if typeof(levels) == TYPE_DICTIONARY:
 		for key: Variant in (levels as Dictionary).keys():
@@ -401,10 +453,10 @@ func _load(write_back := true) -> void:
 	if typeof(seen_scenes) == TYPE_DICTIONARY:
 		for key: Variant in (seen_scenes as Dictionary).keys():
 			scenes[str(key)] = true
-	var owned: Variant = root.get("owned_skins")
-	if typeof(owned) == TYPE_DICTIONARY:
-		for key: Variant in (owned as Dictionary).keys():
-			owned_skins[str(key)] = true
+	var shown: Variant = root.get("skins_shown")
+	if typeof(shown) == TYPE_DICTIONARY:
+		for key: Variant in (shown as Dictionary).keys():
+			skins_shown[str(key)] = true
 	if version == 2:
 		_migrate_v2()
 	var skin_before := str(settings.get("skin", ""))
@@ -447,17 +499,11 @@ static func migrate_v3(root: Dictionary) -> Dictionary:
 	var out := root.duplicate(true)
 	out["version"] = 4
 	var to := V3_MOVED_WORLD + 1
-	var stars := 0
 	var levels: Variant = out.get("levels")
 	if typeof(levels) == TYPE_DICTIONARY:
 		var moved := {}
 		for key: Variant in (levels as Dictionary).keys():
-			var value: Variant = (levels as Dictionary)[key]
-			moved[_moved_key(str(key), V3_MOVED_WORLD, to)] = value
-			if typeof(value) == TYPE_DICTIONARY:
-				for flag: String in ["done", "thrifty", "drop"]:
-					if bool((value as Dictionary).get(flag, false)):
-						stars += 1
+			moved[_moved_key(str(key), V3_MOVED_WORLD, to)] = (levels as Dictionary)[key]
 		out["levels"] = moved
 	var found: Variant = out.get("secrets")
 	if typeof(found) == TYPE_DICTIONARY:
@@ -474,11 +520,6 @@ static func migrate_v3(root: Dictionary) -> Dictionary:
 		if at.has("world") and int(at["world"]) == V3_MOVED_WORLD:
 			at["world"] = to
 		out["map"] = at
-	var owned := {}
-	for id: String in V3_SKIN_STARS:
-		if int(V3_SKIN_STARS[id]) > 0 and stars >= int(V3_SKIN_STARS[id]):
-			owned[id] = true
-	out["owned_skins"] = owned
 	return out
 
 ## Version 4 -> 5 (T5): Das Bild aus den Strichen ist neu. Ein älterer Stand
@@ -574,6 +615,65 @@ static func migrate_v6(root: Dictionary) -> Dictionary:
 	out.erase("picture")
 	return out
 
+## Version 7 -> 8 (Lauf S1): Die zehn Skins sind neu, die alten (Nachtblau bis
+## Leuchtstift) fallen weg. Wer irgendeinen Skin trägt, bekommt den Standard-Inky
+## (`schwarz`); das gilt auch für ein altes `bleistift`, denn die Id gehört jetzt
+## dem neuen Skin. `owned_skins` verfällt. Neu ist `skins_shown`: Alle Skins, die
+## in diesem Stand schon frei sind (Sterne aus `levels`, Bildfolge `welt3` aus
+## `notes` oder Abschlusslevel von Welt 3 geschafft), gelten als schon gezeigt,
+## damit der Siegbildschirm keine Reihe von Meldungen bringt. Gilt für jede
+## ältere Version (auch 2, das die Kette sonst nicht durchläuft). Das Original
+## bleibt unberührt, Version 8 kommt unverändert zurück.
+static func migrate_v7(root: Dictionary) -> Dictionary:
+	var v := int(root.get("version", 0))
+	if v >= 8 or v < 2:
+		return root
+	var out := root.duplicate(true)
+	out["version"] = 8
+	out.erase("owned_skins")
+	var settings_in: Variant = out.get("settings")
+	var st: Dictionary = (settings_in as Dictionary) if typeof(settings_in) == TYPE_DICTIONARY else {}
+	st["skin"] = SKIN_DEFAULT
+	out["settings"] = st
+	var stars := 0
+	var levels: Variant = root.get("levels")
+	var lv: Dictionary = (levels as Dictionary) if typeof(levels) == TYPE_DICTIONARY else {}
+	for key: Variant in lv.keys():
+		var value: Variant = lv[key]
+		if v == 2 and _world_of_key(str(key)) >= V2_FIRST_LAPSED_WORLD:
+			continue    # verfällt gleich (_migrate_v2)
+		if typeof(value) == TYPE_DICTIONARY:
+			for flag: String in ["done", "thrifty", "drop"]:
+				if bool((value as Dictionary).get(flag, false)):
+					stars += 1
+	var notes_in: Variant = root.get("notes")
+	var nt: Dictionary = (notes_in as Dictionary) if typeof(notes_in) == TYPE_DICTIONARY else {}
+	var shown := {}
+	var f := FileAccess.open(SKINS_FILE, FileAccess.READ)
+	var parsed: Variant = JSON.parse_string(f.get_as_text()) if f != null else null
+	if typeof(parsed) == TYPE_DICTIONARY:
+		for entry: Variant in (parsed as Dictionary).get("skins", []):
+			if typeof(entry) != TYPE_DICTIONARY:
+				continue
+			var e: Dictionary = entry
+			var id := str(e.get("id", ""))
+			if id == "" or id == SKIN_DEFAULT:
+				continue
+			var free := false
+			if e.has("bildfolge"):
+				var seq := str(e["bildfolge"])
+				var boss := _boss_of(sequence_world(seq))
+				var gone := v == 2 and sequence_world(seq) >= V2_FIRST_LAPSED_WORLD
+				free = not gone and (bool(nt.get("seq:" + seq, false))
+					or (boss != "" and typeof(lv.get(boss)) == TYPE_DICTIONARY
+						and bool((lv[boss] as Dictionary).get("done", false))))
+			else:
+				free = stars >= int(e.get("stars", 0))
+			if free:
+				shown[id] = true
+	out["skins_shown"] = shown
+	return out
+
 ## Version 2 -> 3: Die alte Welt 3 verfällt mit allem, was an ihr hing.
 func _migrate_v2() -> void:
 	for key: String in progress.keys():
@@ -591,17 +691,9 @@ func _migrate_v2() -> void:
 	if at_world >= V2_FIRST_LAPSED_WORLD or at_level >= V2_FIRST_LAPSED_WORLD:
 		map_pos = {}
 
-## Der gewählte Skin bleibt, wenn die Sterne noch für ihn reichen; sonst
-## zurück auf Tusche. Liest die Schwellen selbst aus skins.json: Die Klasse
-## Skins hängt an diesem Autoload und ist hier noch nicht benutzbar.
+## Der gewählte Skin bleibt, wenn er (noch) frei ist; sonst zurück auf den
+## Standard-Inky.
 func _check_skin() -> void:
 	var id := str(settings.get("skin", DEFAULT_SETTINGS["skin"]))
-	var need := -1
-	var f := FileAccess.open("res://data/skins.json", FileAccess.READ)
-	var parsed: Variant = JSON.parse_string(f.get_as_text()) if f != null else null
-	if typeof(parsed) == TYPE_DICTIONARY:
-		for entry: Variant in (parsed as Dictionary).get("skins", []):
-			if typeof(entry) == TYPE_DICTIONARY and str((entry as Dictionary).get("id", "")) == id:
-				need = int((entry as Dictionary).get("stars", 0))
-	if need < 0 or (total_stars() < need and not owned_skins.has(id)):
-		settings["skin"] = DEFAULT_SETTINGS["skin"]
+	if id != SKIN_DEFAULT and not skin_free(id):
+		settings["skin"] = SKIN_DEFAULT

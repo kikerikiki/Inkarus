@@ -232,7 +232,7 @@ func _run() -> void:
 	sheet("nass_lampe", lamp, 4)
 
 	# 9) Farbiger Skin: nasse Bilder in Skin-Farbe, trockenes Echo grau
-	for skin: String in ["rot", "nachtblau"]:
+	for skin: String in ["regen", "bleistift"]:
 		gs.settings["skin"] = skin
 		await load_room("skin", "#######\n#.....#\n#S....E\n#######")
 		crop = crop_of(Vector2i(1, 1), Vector2i(5, 2))

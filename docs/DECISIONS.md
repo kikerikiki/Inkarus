@@ -2807,3 +2807,56 @@ ist). Mit Vorzeichnung (so liegt es im Spiel) liegen die Bleistiftlinien unter d
 Stücke: Mittel 1,46, 99. Perzentil 22, höchstens 39. Das ist so gewollt: Die Linien gehören zum
 Bild von Anfang an.
 
+
+## Lauf S1, Gerüst (darstellung)
+
+Gerüst für zehn neue Skins neben dem Standard-Inky. Regeln, Räume, `story.json` und Töne
+unberührt. Anleitung für die vier Stränge: `build/s1/GERUEST.md`.
+
+### Skins als Shader statt als Strips
+Ein Skin ist ein Shader auf Inkys einem Strip-Satz (`textures/player/anim`); die alten Skins mit
+eigenen Strips (`textures/player/skins/<alt>/`, Menübilder, `inky_eye_preview.json`) und die
+Zweige `is_style`, `anim_dir`, `body_filter`, `Skins.fade` sind weg. Der Standard-Inky (`schwarz`,
+Anzeigename „Inky“) behält `ink_tint.gdshader`. Gemeinsame Materialien je Skin (und je Ausführung
+mit weichem Rand für Welt 5, `soft` = 1,5 als Uniform statt `inky_soft`); Texturen binden sich
+über den Namen des Uniforms an die Datei der Regie. Jede Abweichung pro Sprite geht über
+`SkinFx.own_material()`.
+
+### Basis (`skin_base.gdshaderinc`)
+Tonaufteilung schwarz < 0,06 / dunkel 0,06 bis 0,5 / hell > 0,55 (weich), Koordinaten in der
+Figur (52 x 81 im 96er-Bild), Umriss- und Randabstandshilfen, Blässe über die Modulation
+(`sk_mod`), Umriss bleibt mit `keep = 1` sichtbar, Uniforms `reduced`, `soft`, `rim`, `rim_px`.
+Abweichung: keine Funktions-Makros im `#include` (der Präprozessor der Engine bricht daran,
+`sk_mod = COLOR;` steht deshalb in jedem `vertex()`).
+
+### Effekte (`SkinFx`)
+Kind von Inkys Sprite, Haken `_setup/_on_standing/_on_frame/_on_facing/_on_reduced/_tick`,
+`tear_point`. Ersetzt die Idee eines Felds „traene“ in `skins.json`: ein Skin kann die Träne
+über den Haken versetzen oder unterdrücken (Frosch). Regel für Effekte über Inky hinaus
+(`reach`): im Level halb durchsichtig (0,5) über Wand und Objekten, geprüft alle 0,12 s
+(Zellen aus `data.at` und `PuzzleRules.obj_at`, Inkys eigene Zelle zählt nicht). Unter dem
+Vordergrund des Feldes liegen sie, weil sie am Sprite hängen. Der große Inky des Titelbilds
+bekommt bewusst keine Effekte.
+
+### Freischaltung und Speicherstand Version 8
+- Schwellen: Sterne 15 (Bleistift), 30, 50, 70, 90, 110, 135, 165, 195 (Erste Skizze: alle). Der
+  Frosch hat keine Schwelle, sondern `"bildfolge": "welt3"`: frei, wenn die Bildfolge
+  gesehen ist (Notiz `seq:welt3`) oder das Abschlusslevel von Welt 3 geschafft ist (gleiche
+  Regel wie `InkyTraits.has_tear`).
+- Migration `migrate_v7` (Versionen 2 bis 7): alter Skin -> `schwarz` (auch das ALTE `bleistift`),
+  `owned_skins` fällt, `skins_shown` füllt sich mit allen Skins, die zum Zeitpunkt der
+  Umstellung schon frei sind (keine Meldungsflut). Sicherung `<save>.v7.bak` wie bei 6 -> 7.
+  Version 8 mit dem NEUEN `bleistift` bleibt unberührt.
+
+### Echo-Farben
+`skins.json` trägt je Skin die Farbe für „schwarz“ (Echo und Effekte). Geprüft mit
+`tools/dev/skin_check.gd` auf allen fünf Papieren, nass gegen Papier >= 3,0 und trocken >= 2,4:
+alle 55 Kombinationen bestehen (Kontrast nass 5,6 bis 18,2, trocken 3,2 bis 4,7). Helle Skins
+(Origami, Brief, Erste Skizze, Morgenlicht) tragen ihre dunkelste passende Rezeptfarbe
+(Umrissfarbe) als Echo-Farbe; dass das Echo dadurch dunkler wirkt als der Körper, ist
+Absicht (Lesbarkeit vor Treue).
+
+### Skin-Auswahl
+Elf echte Inkys (`InkySprite.build`) statt Vorschaubildern; gesperrte Karten blass mit Schloss.
+Der Frosch zeigt „Ende von Welt 3“ statt Sternen. Bildzeit headless 6,8 ms je Bild für elf
+animierte Karten (nur Skripte; die GPU-Zeit ist nicht gemessen).

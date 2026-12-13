@@ -179,12 +179,18 @@ func _build() -> void:
 	inky = InkySprite.build(INKY_HEIGHT, "", TEX + "inky")
 	inky.name = "Inky"
 	_inky_base = absf(inky.scale.y)
-	var inky_mat := _shader_mat("title_inky.gdshader")
-	inky_mat.set_shader_parameter("ink", Skins.color())
-	inky_mat.set_shader_parameter("tint", 0.0 if Skins.is_style(str(Skins.current()["id"])) else 1.0)
-	inky_mat.set_shader_parameter("rim", PAPER)
-	inky_mat.set_shader_parameter("rim_px", RIM_WIDTH / _inky_base)
-	inky.material = inky_mat
+	var skin_id := str(Skins.current()["id"])
+	if Skins.uses_shader(skin_id):
+		# Lauf S1: Skin-Shader mit Papierrand (rim_px in Pixeln des 96er-Bilds)
+		var big_h := float(InkySprite.read_meta(TEX + "inky").get("frame_h", 96))
+		inky.material = Skins.rim_material(skin_id, PAPER, RIM_WIDTH / _inky_base * 96.0 / big_h)
+	else:
+		var inky_mat := _shader_mat("title_inky.gdshader")
+		inky_mat.set_shader_parameter("ink", Skins.color())
+		inky_mat.set_shader_parameter("tint", 1.0)
+		inky_mat.set_shader_parameter("rim", PAPER)
+		inky_mat.set_shader_parameter("rim_px", RIM_WIDTH / _inky_base)
+		inky.material = inky_mat
 	inky.stop()
 	stage.add_child(inky)
 

@@ -149,7 +149,7 @@ func v(x: int, y: int) -> Vector2i:
 	return Vector2i(x, y)
 
 func wear(id: String) -> void:
-	gs.owned_skins[id] = true
+	(load("res://scripts/universally/skins.gd") as GDScript).set("all_free", true)
 	gs.settings["skin"] = id
 
 func around(cell: Vector2i, w: float, h: float, shift := Vector2.ZERO) -> Rect2i:
@@ -267,7 +267,7 @@ func _run() -> void:
 		await snap("riss_5_fallend_nachher", field())
 
 	if all or args.has("tod"):
-		for id: String in ["schwarz", "rot"]:
+		for id: String in ["schwarz", "regen"]:
 			wear(id)
 			await fixture("glut_tod")
 			var d: Array = [await grab(around(v(2, 2), 4, 3))]
@@ -292,7 +292,7 @@ func _run() -> void:
 		await snap("neustart_3_danach", Rect2i(), true)
 
 	if all or args.has("fleck"):
-		for id: String in ["schwarz", "rot"]:
+		for id: String in ["schwarz", "regen"]:
 			wear(id)
 			await fixture("wut_fall")
 			await play([["m", 1], ["m", 1]])

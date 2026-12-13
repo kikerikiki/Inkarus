@@ -137,10 +137,10 @@ func check_dry(cell: Vector2i, what: String) -> void:
 	check(n.fig.animation == &"echo_dry" and n.fig.animation == &"echo_dry",
 		"%s: Sprite ist echo_dry (ist %s)" % [what, n.fig.animation])
 	var tex: AtlasTexture = n.fig.sprite_frames.get_frame_texture(n.fig.animation, n.fig.frame)
-	check(tex.atlas.resource_path == skins.anim_dir() + "/echo_dry.png", "%s: Bild stammt aus echo_dry.png des Skins" % what)
+	check(tex.atlas.resource_path == skins.DEFAULT_ANIM_DIR + "/echo_dry.png", "%s: Bild stammt aus echo_dry.png" % what)
 	var id := str(skins.current()["id"])
 	var mat: Material = skins.echo_material(id, 0.0)
-	var plain: bool = id == "schwarz" or skins.is_style(id)
+	var plain: bool = id == "schwarz"
 	check((mat == null) == plain and n.fig.material == mat and n.material == null and not n.fig.use_parent_material,
 		"%s: %s" % [what, "kein Material" if plain else "festes Material des Skins"])
 	if mat != null:
@@ -469,11 +469,12 @@ func _check_undo_restart() -> void:
 	await check_dry(Vector2i(6, 2), "Echo nach Undo des Neustarts")
 
 func _check_skin() -> void:
-	root.get_node("GameState").settings["skin"] = "rot"
+	root.get_node("GameState").settings["skin"] = "regen"
+	# (120 Sterne aus dem Aufbau: Regen, 110 Sterne, ist frei)
 	await load_room("skin", FLAT)
 	var me := Vector2i(4, 2)
 	var cell := Vector2i(6, 2)
-	check(scene.player_sprite.material == skins.material_for("rot"), "Skin rot: Inky trägt Rot")
+	check(scene.player_sprite.material == skins.body_material("regen"), "Skin Regen: Inky trägt den Skin-Shader")
 	await drag(me, cell)
 	var shot_ok := true
 	var saw_shot := false
@@ -486,15 +487,15 @@ func _check_skin() -> void:
 		await process_frame
 		for fx: Node in scene.anim.shots():
 			saw_shot = true
-			shot_ok = shot_ok and fx.spr.material == skins.material_for("rot")
+			shot_ok = shot_ok and fx.spr.material == skins.body_material("regen")
 		var n: Node2D = scene.current_room().echo_node(cell)
 		if n != null and n.fig.animation == &"echo_spawn":
 			saw_wet = true
-			wet_ok = wet_ok and n.fig.material == skins.material_for("rot")
+			wet_ok = wet_ok and n.fig.material == skins.material_for("regen")
 		if n != null and n.fig.animation == &"echo_drying" and n.fig.frame < 4:
 			var m := n.fig.material as ShaderMaterial
-			if m != null and m != skins.material_for("rot") \
-					and (m.get_shader_parameter("ink") as Color).is_equal_approx(skins.color_of("rot")):
+			if m != null and m != skins.material_for("regen") \
+					and (m.get_shader_parameter("ink") as Color).is_equal_approx(skins.color_of("regen")):
 				mixed += 1
 				# von nass nach trocken, nie zurück
 				var w := float(m.get_shader_parameter("wetness"))
@@ -502,45 +503,51 @@ func _check_skin() -> void:
 				last_w = w
 		if not scene._busy and not scene.anim.visuals_busy():
 			break
-	check(saw_shot and shot_ok, "Skin rot: Geschoss in Skin-Farbe")
-	check(saw_wet and wet_ok, "Skin rot: nasse Bilder von echo_spawn in Skin-Farbe")
-	check(mixed > 0 and steady, "Skin rot: beim Trocknen geht die Farbe in kleinen Stufen in den trockenen Ton über")
-	check(skins.dry_color("schwarz") == Color.WHITE and skins.dry_color("rot") != Color.WHITE,
+	check(saw_shot and shot_ok, "Skin regen: Geschoss im Skin-Shader")
+	check(saw_wet and wet_ok, "Skin regen: nasse Bilder von echo_spawn in Skin-Farbe")
+	check(mixed > 0 and steady, "Skin regen: beim Trocknen geht die Farbe in kleinen Stufen in den trockenen Ton über")
+	check(skins.dry_color("schwarz") == Color.WHITE and skins.dry_color("regen") != Color.WHITE,
 		"trockener Ton: Tusche grau, Rot getönt")
-	await check_dry(cell, "Skin rot: trockenes Echo")
+	await check_dry(cell, "Skin Regen: trockenes Echo")
 	root.get_node("GameState").settings["skin"] = "schwarz"
 
-## Stil-Skin: kein Material, Filter und Streifen aus dem eigenen Ordner.
+## Skin-Shader auf den Strips des Standardordners (Lauf S1: keine eigenen Strips mehr).
+## Der Shader zählt, nicht die Instanz: SkinFx.own_material darf ihn kopieren.
 func style_look_ok(id: String, spr: AnimatedSprite2D) -> bool:
-	var nearest: bool = spr.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST
 	var tex: AtlasTexture = spr.sprite_frames.get_frame_texture(spr.animation, spr.frame)
-	return spr.material == null and nearest == (id == "pixel") \
-		and tex.atlas.resource_path.begins_with(skins.anim_dir() + "/")
+	var want: ShaderMaterial = skins.body_material(id)
+	return spr.material is ShaderMaterial and (spr.material as ShaderMaterial).shader == want.shader \
+		and tex.atlas.resource_path.begins_with(skins.DEFAULT_ANIM_DIR + "/")
+
+## Echo-Bilder tragen die Farbe über das Echo-Material, die Strips sind dieselben.
+func echo_look_ok(spr: AnimatedSprite2D) -> bool:
+	var tex: AtlasTexture = spr.sprite_frames.get_frame_texture(spr.animation, spr.frame)
+	return tex.atlas.resource_path.begins_with(skins.DEFAULT_ANIM_DIR + "/")
 
 func _check_styles() -> void:
 	var gs := root.get_node("GameState")
-	for i in range(40, 65):   # 195 Sterne: alle Stile frei (höchste Schwelle 190 seit T1.0)
+	for i in range(40, 65):   # 195 Sterne: alle Skins mit Sternschwelle frei
 		gs.progress["x%02d" % i] = {"done": true, "thrifty": true, "drop": true}
+	gs.notes["seq:welt3"] = true    # der Frosch kommt mit der Bildfolge
 	var ink: Material = skins.material_for("schwarz")
 	var inky: GDScript = load("res://scripts/ui/inky_sprite.gd")
 	var me := Vector2i(4, 2)
 	var cell := Vector2i(6, 2)
 	var styles := 0
 	for skin: Dictionary in skins.all():
-		if not skin.has("anim_dir"):
+		if str(skin["id"]) == "schwarz":
 			continue
 		styles += 1
 		var id := str(skin["id"])
 		gs.settings["skin"] = id
 		check(skins.current()["id"] == id, "Stil %s: gewählt" % id)
-		check(ResourceLoader.exists(str(skin["anim_dir"]) + "/vorschau.png"), "Stil %s: Vorschaubild da" % id)
+		check(ResourceLoader.exists("res://shaders/skins/%s.gdshader" % id), "Skin %s: Shader da" % id)
 		var menu: AnimatedSprite2D = inky.build(80.0, id)
-		check(menu.material == null and (menu.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST) == (id == "pixel"),
-			"Stil %s: Karte und Menü ohne Material, Filter passt" % id)
+		check(style_look_ok(id, menu), "Skin %s: Karte und Menü tragen den Skin-Shader" % id)
 		menu.free()
 		await load_room("stil_" + id, FLAT)
 		var ps: AnimatedSprite2D = scene.player_sprite
-		check(ps.animation == &"idle" and style_look_ok(id, ps), "Stil %s: Idle ohne Material" % id)
+		check(ps.animation == &"idle" and style_look_ok(id, ps), "Skin %s: Idle im Skin-Shader" % id)
 		var seen := {}
 		var wrong := 0
 		for step: Array in [["tap", Vector2i(3, 2)], ["tap", me], ["throw", cell], ["suck", cell],
@@ -562,41 +569,42 @@ func _check_styles() -> void:
 				var n: Node2D = scene.current_room().echo_node(cell)
 				if n != null:
 					seen[n.fig.animation] = true
-					wrong += int(not style_look_ok(id, n.fig))
+					wrong += int(not echo_look_ok(n.fig))
 				if not scene._busy and not scene.anim.visuals_busy():
 					break
 			await process_frame
 			if step[0] == "suck":
-				check(ps.animation == &"idle" and ps.material == null, "Stil %s: nach dem Einsaugen ohne Material" % id)
+				check(ps.animation == &"idle" and style_look_ok(id, ps), "Skin %s: nach dem Einsaugen im Skin-Shader" % id)
 		for a: StringName in [&"idle", &"run", &"throw", &"suck", &"shot",
 				&"echo_spawn", &"echo_drying", &"echo_dry"]:
 			check(seen.has(a), "Stil %s: %s kam vor" % [id, a])
-		check(wrong == 0, "Stil %s: eigene Streifen, kein Material, Filter in jedem Bild richtig (%d falsch)" % [id, wrong])
-		check(ps.animation == &"idle" and style_look_ok(id, ps), "Stil %s: nach Undo wieder ohne Material" % id)
-	check(styles == 7, "sieben Stile geladen (%d)" % styles)
-	# Abbruch mitten im Wurf: kein Material bleibt hängen
+		check(wrong == 0, "Skin %s: Skin-Shader und Standardstreifen in jedem Bild richtig (%d falsch)" % [id, wrong])
+		check(ps.animation == &"idle" and style_look_ok(id, ps), "Skin %s: nach Undo wieder im Skin-Shader" % id)
+	check(styles == 10, "zehn Skins geladen (%d)" % styles)
+	# Abbruch mitten im Wurf: das Material bleibt das des Skins
+	var last_id := str(skins.current()["id"])
 	await load_room("stil_abbruch", FLAT)
 	await drag(me, cell)
 	for i in 200000:
 		await process_frame
 		if scene.player_sprite.animation == &"throw":
 			break
-	check(scene.player_sprite.material == null, "Stil: auch im Wurf ohne Material")
+	check(style_look_ok(last_id, scene.player_sprite), "Skin: auch im Wurf im Skin-Shader")
 	scene.undo()
 	await process_frame
-	check(scene.player_sprite.animation == &"idle" and scene.player_sprite.material == null,
-		"Stil: Undo mitten im Wurf, kein Material bleibt")
+	check(scene.player_sprite.animation == &"idle" and style_look_ok(last_id, scene.player_sprite),
+		"Skin: Undo mitten im Wurf, Skin-Shader bleibt")
 	await load_room("stil_trocken", FLAT)
 	await drag(me, cell)
 	await settle()
-	await check_dry(cell, "Stil: trockenes Echo")
-	# nasses Echo aus dem Stil-Ordner, ohne Material
+	await check_dry(cell, "Skin: trockenes Echo")
+	# nasses Echo aus den Standardstreifen
 	await load_room("stil_nass", FLAT, "# ink: 3\n# wet: on\n")
 	await drag(me, cell)
 	await settle()
 	var wet: Node2D = scene.current_room().echo_node(cell)
-	check(wet != null and wet.fig.animation == &"echo_wet" and style_look_ok(str(skins.current()["id"]), wet.fig),
-		"Stil: nasses Echo aus den eigenen Streifen")
+	check(wet != null and wet.fig.animation == &"echo_wet" and echo_look_ok(wet.fig),
+		"Skin: nasses Echo aus den Standardstreifen")
 	# unbekannter Skin im Spielstand: Tusche
 	gs.settings["skin"] = "gibtsnicht"
 	check(skins.current()["id"] == "schwarz", "unbekannter Skin: Tusche")

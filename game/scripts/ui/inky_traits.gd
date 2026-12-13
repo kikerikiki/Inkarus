@@ -31,7 +31,6 @@ const EYE_FILE := "res://data/inky_eye.json"
 const META_FILE := "res://data/inky_traits.json"
 const TEX := "res://textures/player/traits/%s.png"
 const SHADER := "res://shaders/inky_trait.gdshader"
-const SOFT_SHADER := "res://shaders/inky_soft.gdshader"
 ## Höhe der Figur in den Bildern der 144-px-Streifen (0,8 Zelle).
 const ART_HEIGHT := 115.2
 const TEAR_WORLD := 4
@@ -50,6 +49,7 @@ static var _mats: Dictionary = {}
 var spr: AnimatedSprite2D
 var world := 0
 var level := 0
+var skin_id := ""
 var tear: AnimatedSprite2D
 var overlay: AnimatedSprite2D
 var _frame_w := 96.0
@@ -118,39 +118,28 @@ static func _strip(name: String) -> SpriteFrames:
 		sf.add_frame("a", at)
 	return sf
 
-## Weicher Rand (Welt 5): Material für Inky selbst, eines je Skin.
-static func soft_material(skin_id: String) -> ShaderMaterial:
-	if not _mats.has(skin_id):
-		var m := ShaderMaterial.new()
-		m.shader = load(SOFT_SHADER)
-		m.set_shader_parameter("ink", Skins.color_of(skin_id))
-		m.set_shader_parameter("tint", 0.0 if Skins.is_style(skin_id) else 1.0)
-		m.set_shader_parameter("soft", 1.5)
-		_mats[skin_id] = m
-	return _mats[skin_id]
-
 # ---------------------------------------------------------------- Anbau
 
 ## Im Level: Merkmale der Welt `p_world`, Level Nummer `p_level`.
 static func attach(p_spr: AnimatedSprite2D, p_world: int, p_level: int) -> InkyTraits:
-	return _attach(p_spr, p_world, p_level, false)
+	return _attach(p_spr, p_world, p_level, false, "")
 
 ## In Menüs (Karte, Skin-Auswahl, Levelauswahl): nur die Träne, sobald sie da ist.
-static func attach_menu(p_spr: AnimatedSprite2D) -> InkyTraits:
-	return _attach(p_spr, 0, 0, true)
+static func attach_menu(p_spr: AnimatedSprite2D, p_skin_id: String = "") -> InkyTraits:
+	return _attach(p_spr, 0, 0, true, p_skin_id)
 
-static func _attach(p_spr: AnimatedSprite2D, p_world: int, p_level: int, menu: bool) -> InkyTraits:
+static func _attach(p_spr: AnimatedSprite2D, p_world: int, p_level: int, menu: bool, p_skin_id: String) -> InkyTraits:
 	var t := InkyTraits.new()
 	t.name = "Merkmale"
 	t.spr = p_spr
 	t.world = p_world
 	t.level = p_level
+	t.skin_id = p_skin_id if p_skin_id != "" else Skins.current_id()
 	t.setup(menu)
 	p_spr.add_child(t)
 	return t
 
 func setup(menu: bool) -> void:
-	var skin_id := str(Skins.current()["id"])
 	var sf := spr.sprite_frames
 	var tex0 := sf.get_frame_texture("idle", 0) if sf != null and sf.has_animation("idle") else null
 	if tex0 is AtlasTexture:
@@ -163,7 +152,8 @@ func setup(menu: bool) -> void:
 	var char_h := _frame_h * (81.0 / 96.0)
 	var k := char_h / ART_HEIGHT
 	if not menu and world == 5:
-		spr.material = soft_material(skin_id)
+		# Weicher Rand: Uniform `soft` im Skin-Material (Standard-Inky: inky_soft)
+		InkySprite.dress(spr, skin_id, true)
 	if not menu and (world == 2 or world == 4):
 		overlay = AnimatedSprite2D.new()
 		overlay.name = "Ebene"
@@ -209,6 +199,11 @@ func _process(delta: float) -> void:
 	if tear != null:
 		var src := source_frame(str(spr.animation), spr.frame)
 		var e := eye_at(str(spr.animation), src)
+		var fx := SkinFx.of(spr)
+		if fx != null:
+			var o: Variant = fx.tear_point(spr.animation, src)
+			if o is Vector3:
+				e = o
 		tear.visible = e != Vector3.INF
 		if tear.visible:
 			var eye := Vector2(e.x, e.y) - Vector2(_frame_w, _frame_h) * 0.5 + spr.offset
@@ -240,41 +235,6 @@ func _drop() -> void:
 	d.animation_finished.connect(d.queue_free)
 	add_child(d)
 	d.play("a")
-
-# ---------------------------------------------------------------- Vorschaubilder
-
-static var _preview_eye: Dictionary = {}
-static var _tear_tex: Texture2D
-
-## Auge im Vorschaubild eines Skins (320 x 320): [x, y, Radius, Vorschaupixel je
-## Bildpixel]; data/inky_eye_preview.json.
-static func preview_eye(skin_id: String) -> Array:
-	if _preview_eye.is_empty():
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/inky_eye_preview.json"))
-		if parsed is Dictionary:
-			_preview_eye = parsed
-	return _preview_eye.get(skin_id, [])
-
-## Die Träne auf dem Vorschaubild `skin_id`, das in `rect` gezeichnet ist
-## (Skin-Auswahl). Die Spitze sitzt unter dem Augenrand wie im Spiel; die
-## Schleife läuft mit der Uhr (bei „Bewegung reduzieren“ steht Bild 1).
-static func draw_on_preview(ci: CanvasItem, skin_id: String, rect: Rect2) -> void:
-	var e := preview_eye(skin_id)
-	if e.is_empty():
-		return
-	var k := rect.size.x / 320.0
-	var per_frame_px := float(e[3]) * k                 # Bildschirmpixel je Bildpixel der Figur
-	var art := per_frame_px * (81.0 / ART_HEIGHT)       # je Pixel der 144-px-Grafik
-	var tip := rect.position + Vector2(float(e[0]), float(e[1]) + float(e[2]) + 1.0 * float(e[3])) * k
-	if _tear_tex == null:
-		_tear_tex = load(TEX % "traene_inky") as Texture2D   # draw hält keine Referenz
-	var tex := _tear_tex
-	var info := meta("traene_inky")
-	var n := int(info.get("frames", 4))
-	var i := 0 if ObjectArt.reduced() else int(Time.get_ticks_msec() / 1000.0 * float(info.get("fps", 5))) % n
-	var fw := float(tex.get_width()) / float(n)
-	ci.draw_texture_rect_region(tex, Rect2(tip - TEAR_ANCHOR * art, Vector2(fw, tex.get_height()) * art),
-		Rect2(fw * float(i), 0.0, fw, tex.get_height()))
 
 # ---------------------------------------------------------------- Spritzer (Welt 2)
 

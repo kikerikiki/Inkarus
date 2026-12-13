@@ -9,7 +9,7 @@ extends SceneTree
 const OUT := "res://../build/a1/shots/"
 const DOC := "res://../docs/screenshots/r1/"
 const DIR := "res://../build/a1/rooms/"
-const LIGHT_SKINS := ["schwarz", "nachtblau", "bleistift", "aquarell", "tippex", "leuchtstift"]
+const LIGHT_SKINS := ["schwarz", "bleistift", "bleistift", "origami", "brief", "morgenlicht"]
 
 var gs: Node
 var ink: Node
@@ -189,9 +189,7 @@ func _run() -> void:
 				await wait(0.5)
 				tiles.append(await grab(cells_rect(s.state.player, s.state.player, Vector2(1.0, 1.0))))
 			save(grid(tiles, 5), "blaesse", w[1] + "_tinte_0_bis_4_von_4")
-		gs.owned_skins = {}
-		for sk: String in LIGHT_SKINS:
-			gs.owned_skins[sk] = true
+				(load("res://scripts/universally/skins.gd") as GDScript).set("all_free", true)
 		for floor_value: float in [0.4, 0.6]:
 			for sk: String in LIGHT_SKINS:
 				gs.settings["skin"] = sk
@@ -243,8 +241,8 @@ func _run() -> void:
 			await wait(0.21)
 			loop.append(zoomed(await grab(cells_rect(s.state.player, s.state.player, Vector2(0.5, 0.5))), 2))
 		save(grid(loop, 4), "traene", "inky_schleife_vier_bilder_2x")
-		for sk: String in ["schwarz", "nachtblau", "rot"]:
-			gs.owned_skins[sk] = true
+		for sk: String in ["schwarz", "bleistift", "regen"]:
+			(load("res://scripts/universally/skins.gd") as GDScript).set("all_free", true)
 			gs.settings["skin"] = sk
 			await open_level("w04_02", 0)
 			await wait(0.3)

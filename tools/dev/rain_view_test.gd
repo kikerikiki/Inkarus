@@ -110,9 +110,9 @@ func fixture2(name: String, world := 1) -> void:
 func fixture3(name: String, world := 4) -> void:
 	await open_path(FIX3 + name + ".txt", world)
 
-## Skin wählen, als wäre er frei (mitgebracht), ohne Sterne.
+## Skin wählen, als wäre er frei, ohne Sterne (Skins.all_free, nur für Tests).
 func wear(id: String) -> void:
-	gs.owned_skins[id] = true
+	(load("res://scripts/universally/skins.gd") as GDScript).set("all_free", true)
 	gs.settings["skin"] = id
 
 func suck_at(cell: Vector2i) -> void:
@@ -1037,7 +1037,7 @@ func _t3_wet_form() -> void:
 	print("T3: nasses Echo als eigene Gestalt in Skin-Farbe")
 	var skins: GDScript = load("res://scripts/universally/skins.gd")
 	var es: GDScript = load("res://scripts/puzzle/echo_sprite.gd")
-	for id: String in ["schwarz", "rot", "nachtblau"]:
+	for id: String in ["schwarz", "regen", "bleistift"]:
 		wear(id)
 		check(skins.current()["id"] == id, "Skin %s ist gewählt" % id)
 		await fixture3("nass_trocken")
@@ -1342,7 +1342,7 @@ func _t3_deaths() -> void:
 	print("T3: Tod im Regen und im Dunkel in Skin-Farbe")
 	var skins: GDScript = load("res://scripts/universally/skins.gd")
 	var ra: GDScript = load("res://scripts/puzzle/rain_art.gd")
-	for id: String in ["rot", "schwarz", "kuli"]:
+	for id: String in ["regen", "schwarz", "bleistift"]:
 		wear(id)
 		var ink: Color = skins.color()
 		await fixture("regen_dach")
@@ -1360,9 +1360,8 @@ func _t3_deaths() -> void:
 			if not scene._busy and not scene.state.dead:
 				break
 		await settle()
-		check(seen and mat != null and mat == skins.material() and mat == scene.player_sprite.material
-			or (seen and skins.is_style(id) and mat == skins.material()),
-			"%s: `tod_regen` trägt das Tinten-Material des Skins (dasselbe Verfahren wie Inky)" % id)
+		check(seen and mat != null and mat == skins.material(),
+			"%s: `tod_regen` trägt das Tinten-Material des Skins (Farbe für „schwarz“)" % id)
 		check(mat is ShaderMaterial and (mat as ShaderMaterial).get_shader_parameter("ink").is_equal_approx(ink),
 			"%s: Farbe des Materials = Farbe des Skins (%s)" % [id, ink.to_html(false)])
 		await fixture("dunkel")

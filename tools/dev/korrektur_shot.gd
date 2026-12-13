@@ -128,7 +128,7 @@ func _run() -> void:
 	var skins_cls: GDScript = load("res://scripts/universally/skins.gd")
 	for k: Dictionary in skins_cls.all():
 		k["stars"] = 0
-	for id in ["schwarz", "rot", "gruen", "bleistift", "kuli", "pixel", "stempel"]:
+	for id in ["schwarz", "regen", "tusche", "bleistift", "radiert", "erste_skizze", "asche"]:
 		gs.settings["skin"] = id
 		await level(file("echo", DRY), 0, 1)
 		await drag(Vector2i(3, 3))

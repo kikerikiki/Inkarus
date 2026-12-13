@@ -410,7 +410,7 @@ func _show_backdrop() -> void:
 ## verzögert eine Animation die Aktion. Ohne Strips: ein Frame inky_idle.
 func _build_player_sprite() -> AnimatedSprite2D:
 	var spr := AnimatedSprite2D.new()
-	var anim_dir := Skins.anim_dir()
+	var anim_dir := Skins.DEFAULT_ANIM_DIR
 	var meta := InkySprite.read_meta(anim_dir)
 	var frame_h := float(meta.get("frame_h", 0))
 	var char_h := float(meta.get("char_h", frame_h))
@@ -445,6 +445,8 @@ func _build_player_sprite() -> AnimatedSprite2D:
 	# Lauf T6, B2: Inkys Merkmale dieser Welt (Ebene über dem Skin).
 	InkyTraits.attach(spr, _world_number(),
 		LevelCatalog.number_of(manifest.id) if manifest != null and manifest.id.begins_with("w") else 0)
+	# Lauf S1: Effekte des Skins (Rauch, Wolke ...), nach den Merkmalen.
+	SkinFx.attach(spr, str(Skins.current()["id"]), self)
 	return spr
 
 ## Kosmetik-Umschalter — existiert die Animation nicht, bleibt die aktuelle.
@@ -1085,7 +1087,7 @@ func update_budget_ui() -> void:
 	Ink.report(state.spent)
 
 func _ink_alpha() -> float:
-	return Skins.fade(_ink_alpha_base())
+	return _ink_alpha_base()
 
 ## Lauf T6, A3 / Lauf R1, A8, A12, A14: Blässe. Inky wird heller, je mehr Tinte
 ## er geworfen hat, in allen Welten wie in Welt 1: bis zur Deckkraft 0,4 (Lauf T6

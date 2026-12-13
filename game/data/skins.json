@@ -1,18 +1,16 @@
 {
-  "_hinweis": "Inkys Skins, erst die Farben, dann die Stile. Freischaltung nur über Gesamtsterne (stars); die Schwellen stehen im Verhältnis zu 195 Sternen (fünf Welten). Farb-Skins färben die schwarzen Strips mit `color`. Stil-Skins tragen `anim_dir` (eigene, schon eingefärbte Strips wie im Ordner anim) und werden ohne Farbmaterial gezeichnet; nur die Effekte (Spritzer, Tropfspur) bleiben bei ihnen in Tintenschwarz (`color`). `filter`: \"nearest\" = ungefiltert zeichnen. `fade_floor`: helle Stile verblassen beim Tintenverbrauch weniger weit.",
+  "_hinweis": "Inkys Skins (Lauf S1). `schwarz` ist der Standard-Inky und immer frei. Jeder andere Skin ist ein Shader auf Inkys Sprite (shaders/skins/<id>.gdshader) plus, wenn er Effekte hat, eine Klasse scripts/ui/skins/<id>_fx.gd. `color` ist die Farbe für „schwarz“: Echos, Spritzer, Tropfen und alle Tinten-Effekte tragen sie. Helle Skins (Origami, Brief, Morgenlicht, Erste Skizze) tragen darin ihre dunkelste passende Farbe (Umriss), sonst gehen Echos im Papier unter. Freischaltung: `stars` = Gesamtsterne (alle fünf Welten: 195), oder `bildfolge` = der Skin ist frei, sobald die Bildfolge (Story.seen) gesehen ist oder das Abschlusslevel der Welt geschafft ist. `phase`: Trauerphase des Skins.",
   "skins": [
-    {"id": "schwarz", "name": "Tusche", "color": "1a1714", "stars": 0},
-    {"id": "nachtblau", "name": "Nachtblau", "color": "2148b0", "stars": 15},
-    {"id": "rot", "name": "Siegellack", "color": "b3261f", "stars": 30},
-    {"id": "gruen", "name": "Tannengrün", "color": "22763f", "stars": 55},
-    {"id": "violett", "name": "Veilchen", "color": "7a37b0", "stars": 90},
-    {"id": "petrol", "name": "Petrol", "color": "0f6f7a", "stars": 125},
-    {"id": "bleistift", "name": "Bleistift", "color": "1a1714", "stars": 25, "anim_dir": "res://textures/player/skins/bleistift", "fade_floor": 0.2},
-    {"id": "kuli", "name": "Kugelschreiber", "color": "1a1714", "stars": 45, "anim_dir": "res://textures/player/skins/kuli", "fade_floor": 0.2},
-    {"id": "aquarell", "name": "Aquarell", "color": "1a1714", "stars": 70, "anim_dir": "res://textures/player/skins/aquarell", "fade_floor": 0.2},
-    {"id": "pixel", "name": "Pixel", "color": "1a1714", "stars": 100, "anim_dir": "res://textures/player/skins/pixel", "filter": "nearest"},
-    {"id": "tippex", "name": "Tipp-Ex", "color": "1a1714", "stars": 130, "anim_dir": "res://textures/player/skins/tippex", "fade_floor": 0.4},
-    {"id": "stempel", "name": "Stempel", "color": "1a1714", "stars": 165, "anim_dir": "res://textures/player/skins/stempel", "fade_floor": 0.2},
-    {"id": "leuchtstift", "name": "Leuchtstift", "color": "1a1714", "stars": 190, "anim_dir": "res://textures/player/skins/leuchtstift"}
+    {"id": "schwarz", "name": "Inky", "color": "1a1714", "stars": 0, "phase": "Anfang"},
+    {"id": "bleistift", "name": "Bleistift", "color": "46444c", "stars": 15, "phase": "Leugnen"},
+    {"id": "radiert", "name": "Radiert", "color": "0c0c10", "stars": 30, "phase": "Leugnen"},
+    {"id": "asche", "name": "Asche", "color": "181618", "stars": 50, "phase": "Wut"},
+    {"id": "origami", "name": "Origami", "color": "463a60", "stars": 70, "phase": "Verhandeln"},
+    {"id": "brief", "name": "Brief", "color": "5c4834", "stars": 90, "phase": "Verhandeln"},
+    {"id": "regen", "name": "Regen", "color": "2c3e64", "stars": 110, "phase": "Depression"},
+    {"id": "frosch", "name": "Frosch", "color": "1e3e2e", "bildfolge": "welt3", "phase": "Erinnerung"},
+    {"id": "tusche", "name": "Tusche", "color": "0e0c12", "stars": 135, "phase": "Akzeptanz"},
+    {"id": "morgenlicht", "name": "Morgenlicht", "color": "121018", "stars": 165, "phase": "Akzeptanz"},
+    {"id": "erste_skizze", "name": "Erste Skizze", "color": "2c2a34", "stars": 195, "phase": "Ende"}
   ]
 }

@@ -70,10 +70,10 @@ var boost := 1.0
 
 # ---------------------------------------------------------------- Bilder
 
-## SpriteFrames mit den Echo-Animationen und dem Geschoss, aus den Strips des
-## gewählten Skins; fehlt dort ein Strip, aus dem Standardordner.
+## SpriteFrames mit den Echo-Animationen und dem Geschoss (Strips im
+## Standardordner; die Farbe des Skins kommt über das Material).
 static func frames() -> SpriteFrames:
-	var dir := Skins.anim_dir()
+	var dir := Skins.DEFAULT_ANIM_DIR
 	if _frames_cache.has(dir):
 		return _frames_cache[dir]
 	var sf := SpriteFrames.new()
@@ -93,8 +93,6 @@ static func frames() -> SpriteFrames:
 			[A_SHOT, "ink_shot", 0, -1, true]]:
 		var strip: String = spec[1]
 		var path := "%s/%s.png" % [dir, strip]
-		if not ResourceLoader.exists(path):
-			path = "%s/%s.png" % [Skins.DEFAULT_ANIM_DIR, strip]
 		var tex := load(path) as Texture2D
 		var info: Dictionary = anims.get(strip, {})
 		sf.add_animation(spec[0])
@@ -126,7 +124,7 @@ static func art_scale() -> float:
 ## Inky steht (meta.json des Skins, `echo_head`: Zeile im 96er-Bild, in der
 ## Inkys Fußlinie aufsitzt).
 static func head_drop() -> float:
-	var dir := Skins.anim_dir()
+	var dir := Skins.DEFAULT_ANIM_DIR
 	if not _head_cache.has(dir):
 		_head_cache[dir] = float(_meta(dir).get("echo_head", 17.0))
 	return art_point(Vector2(0, _head_cache[dir]), 1).y + PuzzleGrid.CELL_SIZE * 0.5
@@ -160,7 +158,6 @@ func _build() -> void:
 	var sc := art_scale()
 	fig.scale = Vector2(sc * float(facing), sc)
 	fig.position = art_offset()
-	fig.texture_filter = Skins.body_filter(str(Skins.current()["id"]))
 	add_child(fig)
 	drops = Drops.new()
 	drops.name = "Mark"

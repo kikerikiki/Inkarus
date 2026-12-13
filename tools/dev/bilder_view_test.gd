@@ -307,15 +307,15 @@ func _run() -> void:
 
 	# Skin-Farbe: Merkmal folgt der Farbe (Welt 2 und 4), Träne und Klebestreifen nicht
 	gs.progress = {}
-	gs.progress["w01_01"] = {"done": true, "thrifty": true, "drop": true}
-	gs.settings["skin"] = "nachtblau"
-	gs.owned_skins = {"nachtblau": true}
+	for i in 5:   # 15 Sterne: Bleistift ist frei
+		gs.progress["x%d" % i] = {"done": true, "thrifty": true, "drop": true}
+	gs.settings["skin"] = "bleistift"
 	var blue_ok := Skins_unlocked(gs)
 	await open_level("w02_02")
 	if blue_ok:
 		var ov2: AnimatedSprite2D = trait_node().get_node("Ebene")
 		var ink_c: Color = ov2.material.get_shader_parameter("ink")
-		check(ink_c.is_equal_approx(Color.html("2148b0")), "Welt 2: Ebene trägt die Skin-Farbe (Nachtblau)")
+		check(ink_c.is_equal_approx(Color.html("46444c")), "Welt 2: Ebene trägt die Skin-Farbe (Bleistift)")
 	gs.settings["skin"] = "schwarz"
 
 	# Menüs: Träne erst nach der Bildfolge am Ende von Welt 3
@@ -337,8 +337,6 @@ func _run() -> void:
 	var m2: AnimatedSprite2D = sprite_cls.build(80.0, "", "res://textures/title/inky")
 	check(m2.get_node_or_null("Merkmale") == null, "Titelbild-Inky unverändert")
 	m2.free()
-	for sid in ["schwarz", "nachtblau", "rot", "gruen", "violett", "petrol", "bleistift", "kuli", "aquarell", "pixel", "tippex", "stempel", "leuchtstift"]:
-		check(IT.preview_eye(sid).size() == 4, "Skin-Auswahl: Auge im Vorschaubild von %s" % sid)
 	gs.notes = {}
 
 	# ------------------------------------------------------------ B3
@@ -477,7 +475,7 @@ func _run() -> void:
 	# ------------------------------------------------------------ Rest
 	print("== Rest ==")
 	var cfg := FileAccess.get_file_as_string("res://data/skins.json")
-	check(cfg.contains("leuchtstift"), "Skins unberührt")
+	check(cfg.contains("erste_skizze") and not cfg.contains("leuchtstift"), "Skins: die zehn neuen, keine alten (Lauf S1)")
 	check(int(JSON.parse_string(FileAccess.get_file_as_string("res://data/inky_traits.json"))["traene_inky"]["frames"]) == 4, "meta.json der Merkmale liegt im Spiel")
 
 	cls.theme_override_world = 0
@@ -485,7 +483,7 @@ func _run() -> void:
 	print("== %d Fehler ==" % failures)
 	quit(1 if failures > 0 else 0)
 
-## Ist Nachtblau frei (Sterne reichen oder im Besitz)? Sonst bleibt der Skin-Test aus.
+## Ist Bleistift frei (Sterne reichen)? Sonst bleibt der Skin-Test aus.
 func Skins_unlocked(game_state: Node) -> bool:
 	var sk: GDScript = load("res://scripts/universally/skins.gd")
-	return sk.is_unlocked("nachtblau")
+	return sk.is_unlocked("bleistift")

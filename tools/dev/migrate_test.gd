@@ -69,7 +69,7 @@ func _run() -> void:
 	var skins: GDScript = load("res://scripts/universally/skins.gd")
 
 	print("== Version 3 -> 4: reine Umstellung (migrate_v3) ==")
-	check(gs.SAVE_VERSION == 7, "Spielstand-Version ist 7 (festes Bild aus Stücken, Lauf R1)")
+	check(gs.SAVE_VERSION == 8, "Spielstand-Version ist 8 (neue Skins, Lauf S1)")
 	var v3 := old_save()
 	var copy := v3.duplicate(true)
 	var v4: Dictionary = cls.migrate_v3(v3)
@@ -92,7 +92,7 @@ func _run() -> void:
 	var twice: Dictionary = cls.migrate_v3(v4)
 	check(twice == v4, "Zweimal umstellen ändert nichts (Version 4 kommt unverändert zurück)")
 	var only_map: Dictionary = cls.migrate_v3({"version": 3, "map": {"world": 4}})
-	check(only_map["map"] == {"world": 5} and only_map["owned_skins"] == {}, "Stand fast ohne Felder: kein Absturz, Karte wandert")
+	check(only_map["map"] == {"world": 5}, "Stand fast ohne Felder: kein Absturz, Karte wandert")
 	var other_pos: Dictionary = cls.migrate_v3({"version": 3, "map": {"world": 2, "level": "w02_07"}, "secrets": {"2": true}})
 	check(other_pos["map"] == {"world": 2, "level": "w02_07"} and other_pos["secrets"] == {"2": true},
 		"Kartenposition und Fund in Welt 2 bleiben")
@@ -170,33 +170,35 @@ func _run() -> void:
 	gs.progress = kept
 	check(not catalog.ids_for_world(4).is_empty() or not catalog.world_unlocked(4),
 		"Welt 4 ohne Level ist „nicht gebaut“; mit Leveln wäre sie offen (Welt 3 ist geschafft)")
-	# Skins: 128 Sterne. Stempel (alt 130) war nicht frei, Tipp-Ex (alt 105,
-	# neu 130) schon.
+	# Skins (Lauf S1): 128 Sterne, Bildfolge welt3 gesehen. Der alte Skin (stempel)
+	# wird der Standard-Inky; frei sind die Skins bis Regen (110) und der Frosch.
 	check(old_total == 128, "Der Teststand hat 128 Sterne")
-	check(gs.setting("skin") == "schwarz", "Stempel war mit 128 Sternen schon vorher nicht frei: zurück auf Tusche")
-	check(skins.is_unlocked("tippex") and gs.owns_skin("tippex") and skins.stars_missing("tippex") == 0
-		and int(skins.get_skin("tippex")["stars"]) > old_total,
-		"Tipp-Ex war frei (alt 105) und bleibt es, obwohl die neue Schwelle (130) über 128 liegt")
-	check(skins.is_unlocked("petrol") and gs.owns_skin("petrol") and skins.is_unlocked("pixel")
-		and skins.is_unlocked("nachtblau"), "Petrol (alt 100, neu 125) und alle Skins darunter bleiben frei")
-	check(not skins.is_unlocked("stempel") and not skins.is_unlocked("leuchtstift")
-		and skins.stars_missing("stempel") == int(skins.get_skin("stempel")["stars"]) - old_total,
-		"Stempel und Leuchtstift waren nicht frei und sind es nicht")
-	check(skins.select("tippex") and gs.setting("skin") == "tippex", "Ein mitgebrachter Skin lässt sich wählen")
+	check(gs.setting("skin") == "schwarz", "Der alte Skin (Stempel) wird der Standard-Inky")
+	check(skins.is_unlocked("regen") and skins.is_unlocked("frosch") and not skins.is_unlocked("tusche")
+		and skins.stars_missing("tusche") == 135 - old_total and skins.stars_missing("frosch") == 0,
+		"Frei sind die Skins bis Regen (110 Sterne) und der Frosch (Bildfolge welt3); Tusche fehlen %d Sterne" % (135 - old_total))
+	var shown_ids := PackedStringArray(["bleistift", "radiert", "asche", "origami", "brief", "regen", "frosch"])
+	var shown_ok := true
+	for sid: String in shown_ids:
+		shown_ok = shown_ok and gs.skin_shown(sid)
+	check(shown_ok and not gs.skin_shown("tusche") and not gs.skin_shown("morgenlicht") and skins.newly_unlocked().is_empty(),
+		"Alle schon freien Skins gelten als gezeigt: keine Reihe von Meldungen")
+	check(skins.select("regen") and gs.setting("skin") == "regen", "Ein freier Skin lässt sich wählen")
 	var disk := on_disk()
-	check(int(disk.get("version", 0)) == 7 and (disk["levels"] as Dictionary).has("w05_12")
-		and not (disk["levels"] as Dictionary).has("w04_12") and (disk["owned_skins"] as Dictionary).has("tippex"),
-		"Die Datei ist als Version 7 gespeichert (w05, mitgebrachte Skins)")
+	check(int(disk.get("version", 0)) == 8 and (disk["levels"] as Dictionary).has("w05_12")
+		and not (disk["levels"] as Dictionary).has("w04_12") and not disk.has("owned_skins")
+		and (disk["skins_shown"] as Dictionary).size() == 7,
+		"Die Datei ist als Version 8 gespeichert (w05, skins_shown, keine owned_skins)")
 
 	print("== Zweites Laden: nichts wandert noch einmal ==")
 	var before := {"p": gs.progress.duplicate(true), "s": gs.secrets.duplicate(), "m": gs.map_pos.duplicate(),
-		"n": gs.notes.duplicate(), "o": gs.owned_skins.duplicate(), "set": gs.settings.duplicate()}
+		"n": gs.notes.duplicate(), "o": gs.skins_shown.duplicate(), "set": gs.settings.duplicate()}
 	gs._load()
 	check(gs.progress == before["p"] and gs.secrets == before["s"] and gs.map_pos == before["m"]
-		and gs.notes == before["n"] and gs.owned_skins == before["o"] and gs.settings == before["set"],
+		and gs.notes == before["n"] and gs.skins_shown == before["o"] and gs.settings == before["set"],
 		"Zweites Laden ändert nichts")
-	check(gs.setting("skin") == "tippex" and skins.current()["id"] == "tippex",
-		"Der gewählte mitgebrachte Skin übersteht das Laden")
+	check(gs.setting("skin") == "regen" and skins.current()["id"] == "regen",
+		"Der gewählte Skin übersteht das Laden")
 
 	print("== Stand, der schon Version 4 ist ==")
 	# Fortschritt in der NEUEN Welt 4 (Regen) und in Welt 5: Beides bleibt, wo es ist.
@@ -214,14 +216,15 @@ func _run() -> void:
 		"Version 4: Level von Welt 4 (Regen) und Welt 5 bleiben, wo sie sind")
 	check(gs.has_secret(4) and not gs.has_secret(5) and gs.map_pos == {"world": 4, "level": "w04_05"},
 		"Version 4: Fund und Kartenposition in Welt 4 bleiben in Welt 4")
-	check(gs.owns_skin("kuli") and skins.is_unlocked("kuli") and not skins.is_unlocked("aquarell"),
-		"Version 4: mitgebrachte Skins werden gelesen, andere folgen den neuen Schwellen")
+	check(gs.setting("skin") == "schwarz" and gs.skins_shown.is_empty() and not skins.is_unlocked("bleistift")
+		and skins.newly_unlocked().is_empty(),
+		"Version 4: owned_skins verfällt, Standard-Inky, bei 8 Sternen noch kein Skin frei")
 	var after: Dictionary = on_disk()
 	var orig := JSON.parse_string(raw) as Dictionary
-	check(int(after["version"]) == 7 and not after.has("picture")
+	check(int(after["version"]) == 8 and not after.has("picture") and not after.has("owned_skins")
 		and after["pieces"] == {"w05_01_01": true, "w05_01_02": true, "w05_01_03": true} and after["levels"] == orig["levels"]
-		and after["secrets"] == orig["secrets"] and after["map"] == orig["map"] and after["owned_skins"] == orig["owned_skins"],
-		"Version 4 wird beim Laden auf Version 7 gehoben (Stücke aus dem geschafften Level), Fortschritt, Fund, Karte und Skins bleiben")
+		and after["secrets"] == orig["secrets"] and after["map"] == orig["map"] and after["skins_shown"] == {},
+		"Version 4 wird beim Laden auf Version 8 gehoben (Stücke aus dem geschafften Level), Fortschritt, Fund und Karte bleiben")
 	gs._load()
 	check(gs.has_secret(4) and gs.get_stars("w04_01") == 3, "Version 4: auch beim zweiten Laden unverändert")
 
@@ -231,8 +234,8 @@ func _run() -> void:
 	write(v2)
 	gs._load()
 	check(gs.total_stars() == 6 and not gs.progress.has("w03_01") and gs.has_secret(1) and not gs.has_secret(3)
-		and gs.map_pos.is_empty() and int(on_disk()["version"]) == 7,
-		"Version 2: die alte Welt 3 verfällt wie bisher, gespeichert wird Version 7")
+		and gs.map_pos.is_empty() and int(on_disk()["version"]) == 8,
+		"Version 2: die alte Welt 3 verfällt wie bisher, gespeichert wird Version 8")
 	var none5 := true
 	for key: String in gs.progress:
 		none5 = none5 and not key.begins_with("w05_") and not key.begins_with("w04_")
@@ -252,7 +255,7 @@ func _run() -> void:
 	gs._load()
 	check(gs.piece_ids() == PackedStringArray(["w05_01_01", "w05_01_02", "w05_01_03"]),
 		"Version 4 laden: das geschaffte Level w05_01 gibt seine drei Stücke, kein Absturz")
-	check(gs.progress.has("w05_01") and int(on_disk()["version"]) == 7, "Version 4 laden: Fortschritt bleibt, Datei wird Version 7")
+	check(gs.progress.has("w05_01") and int(on_disk()["version"]) == 8, "Version 4 laden: Fortschritt bleibt, Datei wird Version 8")
 
 	print("== Version 5 -> 6: Bild aus Weg, Echos, Strichen (Lauf T6) ==")
 	var d5: Dictionary = {"version": 5, "levels": {"w05_01": FULL.duplicate()}, "secrets": {"5": true},
@@ -282,7 +285,7 @@ func _run() -> void:
 	gs._load()
 	check(gs.piece_ids().size() == 3 and bool(gs.pieces["w05_01_01"]),
 		"Version 5 laden: über 6 bis auf 7, das geschaffte Level gibt seine Stücke, alle schon eingemalt")
-	check(gs.progress.has("w05_01") and int(on_disk()["version"]) == 7, "Version 5 laden: Fortschritt bleibt, Datei wird Version 7")
+	check(gs.progress.has("w05_01") and int(on_disk()["version"]) == 8, "Version 5 laden: Fortschritt bleibt, Datei wird Version 8")
 
 	print("== Version 6 -> 7: festes Bild aus Stücken (Lauf R1, Teil C) ==")
 	var d6s: Dictionary = {"version": 6,
@@ -320,14 +323,14 @@ func _run() -> void:
 	var raw6 := FileAccess.get_file_as_string(gs.save_path)
 	gs._load()
 	var disk7 := on_disk()
-	check(int(disk7["version"]) == 7 and disk7["pieces"] == d7["pieces"], "Version 6 laden: Datei wird Version 7 mit denselben Stücken")
+	check(int(disk7["version"]) == 8 and disk7["pieces"] == d7["pieces"], "Version 6 laden: Datei wird Version 8 mit denselben Stücken")
 	var all_painted := true
 	for k: String in gs.pieces:
 		all_painted = all_painted and bool(gs.pieces[k])
 	check(all_painted and gs.unpainted_pieces().is_empty(), "alle umgestellten Stücke gelten als eingemalt (kein Einmalen beim ersten Start)")
 	check(gs.star_flags("w05_04") == [true, false, true] and gs.get_run("w05_02")["room"] == 2 and gs.has_secret(5)
-		and gs.scene_seen("w1_anfang") and gs.owns_skin("kuli") and gs.setting("reduce_motion") == true
-		and gs.map_pos == {"world": 5, "level": "w05_02"}, "Sterne, Durchgang, Fund, Szenen, Skins, Einstellungen, Karte bleiben")
+		and gs.scene_seen("w1_anfang") and not disk7.has("owned_skins") and gs.setting("reduce_motion") == true
+		and gs.map_pos == {"world": 5, "level": "w05_02"}, "Sterne, Durchgang, Fund, Szenen, Einstellungen, Karte bleiben; owned_skins verfällt")
 	check(FileAccess.file_exists(gs.save_path + ".v6.bak") and FileAccess.get_file_as_string(gs.save_path + ".v6.bak") == raw6,
 		"Die alte Datei bleibt einmal als Sicherung liegen")
 	# Der Merker „eingemalt“ überlebt den Neustart
@@ -339,7 +342,7 @@ func _run() -> void:
 	gs._load()
 	check(gs.has_piece("w05_05_01") and gs.unpainted_pieces().is_empty(), "Neustart nach dem Einmalen: nicht nochmal")
 	check(not gs.mark_piece("w05_05_01") and gs.unpainted_pieces().is_empty(), "Nochmal geschafft: ändert nichts")
-	write({"version": 7, "levels": {}, "pieces": "kaputt"})
+	write({"version": 8, "levels": {}, "pieces": "kaputt"})
 	gs._load()
 	check(gs.pieces.is_empty(), "Version 7 mit kaputtem Bild: leer starten, kein Absturz")
 	write({"version": 6, "levels": {"w05_99": FULL.duplicate()}, "picture": 5})
@@ -352,11 +355,13 @@ func _run() -> void:
 	gs.save_path = tsave
 	write(d6s)
 	gs._load()
-	check(int(on_disk()["version"]) == 7 and (on_disk()["pieces"] as Dictionary).size() == got_pieces.size(),
+	check(int(on_disk()["version"]) == 8 and (on_disk()["pieces"] as Dictionary).size() == got_pieces.size(),
 		"Testspielstand (progress_test.save) wird genauso umgestellt")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(tsave))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(tsave + ".v6.bak"))
 	gs.save_path = keep_path
+
+	_skins_v8(cls, skins, catalog)
 
 	print("== Kaputt und zu alt ==")
 	write({"version": 1, "levels": {"w04_01": FULL.duplicate()}})
@@ -372,3 +377,100 @@ func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 	print("== %d Fehler ==" % failures)
 	quit(1 if failures > 0 else 0)
+
+## Lauf S1: Version 7 -> 8, die neuen Skins.
+func _skins_v8(cls: GDScript, skins: GDScript, catalog: GDScript) -> void:
+	print("== Version 7 -> 8: neue Skins (Lauf S1) ==")
+	var levels5 := {}
+	for i in 6:    # 18 Sterne: Bleistift (15) frei, Radiert (30) nicht
+		levels5["w01_%02d" % (i + 1)] = FULL.duplicate()
+	var v7s := {"version": 7, "levels": levels5, "secrets": {}, "notes": {"seq:intro": true},
+		"map": {}, "owned_skins": {"kuli": true, "tippex": true}, "pieces": {}, "scenes": {},
+		"settings": {"haptics": false, "volume": 0.5, "music_volume": 0.3, "skin": "bleistift", "reduce_motion": true}}
+	var v7copy := v7s.duplicate(true)
+	var v8: Dictionary = cls.migrate_v7(v7s)
+	check(v7s == v7copy, "Das Original bleibt unberührt")
+	check(int(v8["version"]) == 8 and not v8.has("owned_skins"), "Ergebnis: Version 8, owned_skins weg")
+	check((v8["settings"] as Dictionary)["skin"] == "schwarz", "Das ALTE bleistift (15+ Sterne) wird schwarz")
+	check((v8["settings"] as Dictionary)["haptics"] == false and (v8["settings"] as Dictionary)["reduce_motion"] == true,
+		"Die übrigen Einstellungen bleiben")
+	check(v8["skins_shown"] == {"bleistift": true}, "bei 18 Sternen gilt nur Bleistift als gezeigt (%s)" % str(v8["skins_shown"]))
+	check(v8["levels"] == v7s["levels"] and v8["notes"] == v7s["notes"], "Fortschritt und Notizen unverändert")
+	check(cls.migrate_v7(v8) == v8, "Zweimal umstellen ändert nichts (Version 8 kommt unverändert zurück)")
+	write(v7s)
+	var raw7 := FileAccess.get_file_as_string(gs.save_path)
+	gs._load()
+	check(gs.setting("skin") == "schwarz" and skins.current()["id"] == "schwarz", "laden: der alte Skin ist der Standard-Inky")
+	check(skins.is_unlocked("bleistift") and gs.skin_shown("bleistift") and skins.newly_unlocked().is_empty(),
+		"laden: Bleistift ist frei und schon gezeigt, keine Meldung")
+	var d8 := on_disk()
+	check(int(d8["version"]) == 8 and not d8.has("owned_skins") and d8["skins_shown"] == {"bleistift": true},
+		"laden: die Datei ist Version 8")
+	check(FileAccess.file_exists(gs.save_path + ".v7.bak") and FileAccess.get_file_as_string(gs.save_path + ".v7.bak") == raw7,
+		"Die alte Datei bleibt einmal als Sicherung liegen (.v7.bak)")
+	# Schon Version 8 mit dem NEUEN bleistift: bleibt
+	write({"version": 8, "levels": levels5, "notes": {}, "settings": {"skin": "bleistift"}, "skins_shown": {}})
+	gs._load()
+	check(gs.setting("skin") == "bleistift" and skins.current()["id"] == "bleistift",
+		"Version 8 mit dem neuen bleistift: bleibt gewählt")
+	check(skins.newly_unlocked() == ["bleistift"] and not gs.skin_shown("bleistift"),
+		"Version 8: ein frischer, nicht gezeigter Skin steht in newly_unlocked")
+	gs.mark_skin_shown("bleistift")
+	gs._load()
+	check(gs.skin_shown("bleistift") and skins.newly_unlocked().is_empty(), "gezeigt gilt auch nach dem Neustart")
+	# Version 8, aber Sterne reichen nicht: zurück auf schwarz
+	write({"version": 8, "levels": {"w01_01": FULL.duplicate()}, "settings": {"skin": "bleistift"}})
+	gs._load()
+	check(gs.setting("skin") == "schwarz", "Version 8 ohne genug Sterne: der Skin fällt auf den Standard-Inky zurück")
+	write({"version": 8, "levels": {}, "settings": {"skin": "gibtsnicht"}})
+	gs._load()
+	check(gs.setting("skin") == "schwarz", "unbekannter Skin: Standard-Inky")
+	# Frosch: keine Sterne, sondern die Bildfolge welt3 (oder das Abschlusslevel von Welt 3)
+	write({"version": 8, "levels": {}, "notes": {}, "settings": {"skin": "frosch"}})
+	gs._load()
+	check(not skins.is_unlocked("frosch") and gs.setting("skin") == "schwarz" and skins.stars_missing("frosch") == 0
+		and skins.missing_text("frosch") == "Ende von Welt 3" and skins.condition_text("frosch") == "Ende von Welt 3",
+		"Frosch ohne Bildfolge: gesperrt, kein Sternfehlbetrag, Anzeige „Ende von Welt 3“")
+	write({"version": 8, "levels": {}, "notes": {"seq:welt3": true}, "settings": {"skin": "frosch"}})
+	gs._load()
+	check(skins.is_unlocked("frosch") and gs.setting("skin") == "frosch" and skins.newly_unlocked() == ["frosch"],
+		"Frosch mit gesehener Bildfolge welt3: frei, gewählt, noch zu zeigen")
+	var boss3: String = catalog.boss_of(3)
+	write({"version": 8, "levels": {boss3: {"done": true}}, "notes": {}, "settings": {"skin": "schwarz"}})
+	gs._load()
+	check(skins.is_unlocked("frosch"), "Frosch auch, wenn das Abschlusslevel von Welt 3 geschafft ist (Stand aus der Zeit vor der Bildfolge)")
+	check(skins.missing_text("frosch") == "", "Frosch frei: nichts fehlt")
+	check(skins.missing_text("tusche") == "Noch %d Sterne" % (135 - gs.total_stars()), "Anzeige „was fehlt“ für Sterne: %s" % skins.missing_text("tusche"))
+	check(skins.stars_needed("erste_skizze") == 195, "Erste Skizze verlangt 195 Sterne, alle")
+	# Version 7 mit Frosch-Voraussetzung: gilt als gezeigt, keine Meldung
+	write({"version": 7, "levels": {}, "notes": {"seq:welt3": true}, "owned_skins": {}, "settings": {"skin": "frosch"}})
+	gs._load()
+	check(gs.skin_shown("frosch") and gs.setting("skin") == "schwarz" and skins.newly_unlocked().is_empty(),
+		"Version 7 mit gesehener Bildfolge welt3: Frosch gilt als gezeigt, Standard-Inky")
+	# Jede ältere Version endet bei 8 mit dem Standard-Inky
+	for v in [3, 4, 5, 6]:
+		write({"version": v, "levels": levels5, "notes": {}, "settings": {"skin": "bleistift"}, "owned_skins": {"kuli": true}})
+		gs._load()
+		check(gs.setting("skin") == "schwarz" and int(on_disk()["version"]) == 8 and not on_disk().has("owned_skins"),
+			"Version %d: Standard-Inky, Datei Version 8" % v)
+	write({"version": 2, "levels": levels5, "notes": {}, "settings": {"skin": "bleistift"}})
+	gs._load()
+	check(gs.setting("skin") == "schwarz" and int(on_disk()["version"]) == 8, "Version 2: Standard-Inky, Datei Version 8")
+	# Testmodus-Datei (progress_test.save), Version 7
+	var tsave := "res://../build/migrate-test-skins-testmodus.save"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(tsave))
+	var keep_path: String = gs.save_path
+	gs.save_path = tsave
+	write(v7s)
+	gs._load()
+	var td := on_disk()
+	check(int(td["version"]) == 8 and td["settings"]["skin"] == "schwarz" and td["skins_shown"] == {"bleistift": true}
+		and not td.has("owned_skins"), "Testspielstand (progress_test.save) Version 7 wird zu Version 8")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(tsave))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(tsave + ".v7.bak"))
+	gs.save_path = keep_path
+	# wipe löscht auch die gezeigten Freischaltungen
+	write({"version": 8, "levels": levels5, "skins_shown": {"bleistift": true}, "settings": {}})
+	gs._load()
+	gs.wipe()
+	check(gs.skins_shown.is_empty(), "wipe: gezeigte Freischaltungen weg")
