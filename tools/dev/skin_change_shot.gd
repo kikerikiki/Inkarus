@@ -221,6 +221,8 @@ func shoot_win_gif(count: int, folder: String) -> void:
 	var scene: Node = current_scene
 	scene.hud.show_level_end("Fetzen", [true, false, true] as Array[bool], [true, false, true] as Array[bool], true, false, "", false)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
+	await process_frame
+	await process_frame
 	var card: Control = scene.hud.win_overlay.find_child("EndCard", true, false)
 	var r := card.get_global_rect().grow(30.0)
 	var rect := Rect2i(Vector2i(maxi(0, int(r.position.x)), maxi(0, int(r.position.y))), Vector2i(mini(720, int(r.size.x)), mini(1280, int(r.size.y))))

@@ -31,7 +31,7 @@ const CONTENT_BOTTOM := 284.0            # Unterkante von Namen, Bedingung, Hake
 const RAMP := 30.0
 ## Der Ausschnitt der Liste ragt über den Sichtbereich hinaus (Rauch, Wolke).
 const HEAD := 110.0
-const TAIL := 24.0
+const TAIL := 4.0
 ## Abstand des Sichtbereichs unten vom Bildrand (über dem Knopf „Zurück“).
 const LIST_BOTTOM := 156.0
 ## Wartezeit nach dem letzten Scrollen, dann rastet die Liste ein.
