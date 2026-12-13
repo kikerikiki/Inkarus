@@ -8,17 +8,13 @@
 ##..####
 #S.#####
 ########
--- Fallen ist gratis, egal wie tief.
-@ par 0 ink 1 note fallen
+-- Hinunter fällst du gratis, auf die hohe Stufe hilft dir ein Echo.
+@ par 1 ink 2 note fallen,werfen hint throw 3,2
 ######
-#S..##
-###.##
-###.##
-###.##
-###.##
-#...##
-#.####
-#E####
+#S.###
+##..E#
+##..##
+##..##
 ######
 -- Links oder rechts: der Tropfen liegt abseits des Ausgangs.
 @ par 0 ink 1 note tropfen,sterne
@@ -31,7 +27,7 @@
 ##########
 == w01_02 | Ein Teil von dir | normal
 -- Wirf ein Stück von dir in das Loch, dann trägt es dich.
-@ par 1 ink 2 note werfen hint throw 4,1
+@ par 1 ink 2 note werfen
 #########
 #S.....E#
 ###..####

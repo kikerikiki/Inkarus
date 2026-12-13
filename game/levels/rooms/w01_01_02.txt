@@ -1,14 +1,11 @@
 # name: Erste Schritte 2
-# par: 0
-# ink: 1
-# note: fallen
+# par: 1
+# ink: 2
+# note: fallen,werfen
+# hint: throw 3,2
 ######
-#S..##
-###.##
-###.##
-###.##
-###.##
-#...##
-#.####
-#E####
+#S.###
+##..E#
+##..##
+##..##
 ######
