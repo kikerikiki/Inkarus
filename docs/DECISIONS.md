@@ -2860,3 +2860,44 @@ Absicht (Lesbarkeit vor Treue).
 Elf echte Inkys (`InkySprite.build`) statt Vorschaubildern; gesperrte Karten blass mit Schloss.
 Der Frosch zeigt „Ende von Welt 3“ statt Sternen. Bildzeit headless 6,8 ms je Bild für elf
 animierte Karten (nur Skripte; die GPU-Zeit ist nicht gemessen).
+
+## Lauf S1, Strang 1: Bleistift, Radiert, Erste Skizze
+
+Shader `bleistift`, `radiert`, `erste_skizze` (Feinarbeit nach dem Gerüst), Effekt `radiert_fx.gd`.
+Bilder: `docs/screenshots/s1/skins/<id>.png` (Vorschau | Stand | Lauf | Sprung, Zoom 5) und
+`docs/screenshots/s1/strang1/` (Werkzeug `tools/dev/s1_strang1_shot.gd`): `<id>_welten.png`
+(fünf Welten x Deckkraft 1 / 0,6 / 0,4, mit Merkmalen: angesengt in Welt 2, Träne und nasser
+Umhang in Welt 4, weicher Rand in Welt 5), `_zoom1.png` (Spielgröße), `_bewegung.png`
+(Laufen, Springen, Fallen, Werfen, Saugen, Tod, Geschoss; je nach rechts und links), `_tod.png`.
+Test: `tools/dev/strich_skins_view_test.gd`.
+
+- **Umriss bleibt voll** bei allen dreien über `keep = 1`; nur das Ausblenden unter 0,35 nimmt ihn mit.
+- **Bleistift:** Schraffur hängt an `c.fp` (Kacheln 52 / 72 px der Figur, eigene Größe je Muster, damit
+  die Strichabstände der Vorschau treffen). „Dunklere Stellen dichter“: Umgebung schwarz -> niedrigere
+  Schwelle (dickere Striche) und volle Deckkraft; Glanz und Falten (mittlerer Ton) nur 0,4 mal Deckkraft,
+  sie bleiben als hellere Lücken. Auge (heller Ton im Kopf, `fig.y < 0,45`): senkrechte dunkle Striche.
+  Lichter weiter unten bleiben Lücken. Schatten: rechts unten versetzt, 0,16, nur außerhalb des Körpers.
+- **Schraffur in Spielgröße:** Ist ein Bildschirmpixel mehr als 0,9 Figurpixel groß (`dFdx(c.fp)`),
+  werden die Kanten weich und das Muster geht bis 70 % in seinen Mittelwert über. Sonst entsteht
+  bei kleiner Figur ein Schachbrett (Moiré), das beim Laufen flimmert.
+- **Radiert:** Kante bei `0,40 + 0,18 y + 0,05 sin(7 y + 1)` der Figurbreite, 16 % weich. Die Streifen
+  gehen in Figurpixeln (Kachel 44), die Kante liegt im Bild (nicht am Körper): bei Lauf, Sprung und Tod
+  wandert sie nicht, bei der Spiegelung wechselt die radierte Seite mit der Figur.
+- **Krümel:** `radiert_kruemel.png` mit 0,42 Figurpixel je Texturpixel (die Vorschau zeigt nur einen
+  Ausschnitt), 8 px zur radierten Seite, an den Füßen des aktuellen Bildes (`foot_point`), hinter Inky,
+  nur im Stand; ohne `reach`, weil sie nur Pixel unter den Füßen berühren. Einblenden 0,25 s, bei
+  „Bewegung reduzieren“ sofort voll (sie bewegen sich nie).
+- **Erste Skizze:** Hilfslinien einmal (nicht gekachelt) über die Figur: Ursprung (-25, -15), Größe 106 Figurpixel,
+  aus der Vorschau gemessen. Mittelton: Papier zu 50 % nach #73737d. Umriss 0,9 bis 2,1 px nach
+  `sk_noise`, die dünnen Stellen blasser (0,7 bis 1,0).
+
+### Abweichungen vom Rezept
+- **Radiert, Umrisslinie:** `#74727c` statt `#96949c` und Deckkraft 0,9. Auf dem hellgrauen Papier von Welt 4
+  trug `#96949c` nur etwa 2:1; die Linie ist alles, was von der Figur rechts bleibt.
+- **Radiert, Deckkraft:** 0,07 bis 0,25 statt 0 bis 0,25. Die Lücken zwischen den Streifen bleiben ein Hauch
+  Grau, sonst fehlt die ganze rechte Hälfte (in der Vorschau ist sie als Fläche zu sehen).
+- **Erste Skizze, Mitteltöne:** Mischung 0,5 nach einem dunkleren Grau statt „0,35“: Mit 0,35 sind Glanz
+  und Falten (Augenbraue, Falten) auf dem Papier kaum zu sehen. Das Auge bleibt #28283a laut Rezept
+  (in der Vorschau wirkt es grau).
+- **Bleistift:** Eine hauchdünne Wäsche unter der Schraffur, wie sie die Vorschau zeigt, gibt es nicht
+  („Körper durchsichtig“); dafür sind die Striche dicker.
