@@ -13,7 +13,7 @@ extends Control
 ## Tipp irgendwo überspringt den Wechsel.
 
 ## Höhe des Inky oben (Figur) in Pixeln.
-const HERO_H := 165.0
+const HERO_H := 155.0
 
 var grid: GridContainer
 var info: Label
@@ -46,11 +46,11 @@ func _ready() -> void:
 	UiKit.star_before(info)
 	add_child(info)
 
-	# Der getragene Inky groß, darunter die Karten. Der Rahmen schneidet ab: nichts
-	# (Stift, Gummi, Wolke) ragt in den Text darüber.
+	# Der getragene Inky groß, darunter die Karten.
 	hero_box = Control.new()
 	hero_box.name = "Hero"
-	hero_box.clip_contents = true
+	# Nicht beschneiden: Wolke und Rauch ragen über die Figur hinaus (hinter der Überschrift).
+	hero_box.clip_contents = false
 	hero_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hero_box.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	hero = SkinChange.new()
@@ -62,6 +62,7 @@ func _ready() -> void:
 	hero_box.add_child(hero)
 	hero_box.resized.connect(_place_hero)
 	add_child(hero_box)
+	move_child(hero_box, title.get_index())
 	_place_hero()
 	hero.hold(Skins.current_id())
 
@@ -151,7 +152,8 @@ class SkinCard:
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_PASS
-		clip_contents = true
+		# Nicht beschneiden: Der Rauch der Asche läuft über die Karte hinaus weich aus.
+		clip_contents = false
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		inky = InkySprite.build(FIGURE, skin_id)
 		inky.position = Vector2(custom_minimum_size.x * FEET.x, FEET.y)

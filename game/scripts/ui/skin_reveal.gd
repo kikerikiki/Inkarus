@@ -56,7 +56,7 @@ func _ready() -> void:
 	alignment = BoxContainer.ALIGNMENT_CENTER
 	hero_box = Control.new()
 	hero_box.name = "Hero"
-	hero_box.clip_contents = true
+	hero_box.clip_contents = false    # Wolke und Rauch ragen über die Figur hinaus
 	hero_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	change = SkinChange.new()
 	change.height = hero_height

@@ -179,6 +179,15 @@ def check_frame(name, i, rec, mirror, soft):
     return rest.sum() / (Z * Z), streak.sum() / (Z * Z), exposed.sum() / (Z * its)
 
 
+def body_left(name, i, rec):
+    """Anteil der Figur, der nach dem Schnitt stehen bleibt. Faellt er unter 0,25, liegt die Halslinie
+    unter dem Koerper: keine freie Kante, aber auch kein Koerper mehr (so geschehen bei death 3)."""
+    a = frame_alpha(name, i, False)
+    yy, xx = np.mgrid[0:96 * Z, 0:96 * Z]
+    cut, _, _ = cut_value((xx + 0.5) / Z, (yy + 0.5) / Z, rec)
+    return float((a * (1.0 - cut)).sum() / max(a.sum(), 1.0))
+
+
 def exposure(name, i, rec, soft=0.0):
     return check_frame(name, i, rec, False, soft)[2]
 
@@ -281,8 +290,10 @@ def main():
                 Image.fromarray(DEBUG[1]).save(sys.argv[sys.argv.index("--png") + 1].replace("%", "%s_%d" % (name, i)))
             total += 1
             flag = worst[0] > 0.0 or worst[1] > 0.0 or worst[2] > limit
+            left = body_left(name, i, rec)
+            flag = flag or left < 0.25
             bad += flag
-            print("%-6s %2d  Rest %5.1f  Wand %5.1f  Kante %5.1f %s" % (name, i, worst[0], worst[1], worst[2], "<--" if flag else ""))
+            print("%-6s %2d  Rest %5.1f  Wand %5.1f  Kante %5.1f  Koerper %3.0f %% %s" % (name, i, worst[0], worst[1], worst[2], left * 100, "<--" if flag else ""))
     print("%d Bilder, %d ausserhalb der Grenzen" % (total, bad))
     return 1 if bad else 0
 

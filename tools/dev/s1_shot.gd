@@ -7,7 +7,7 @@ extends SceneTree
 ## Stand, Laufen (Bild 4 von run), Springen (Bild 4 von jump). Die Level-Szene wird
 ## vergrößert (world.scale), Inky steht in der Mitte; das HUD ist aus.
 ## `--zoom=N`: Vergrößerung (Standard 3). Weitere Aufrufe:
-##   -- --auswahl     die Skin-Auswahl (elf echte Inkys), oben und unten -> skin_auswahl_*.png
+##   -- --auswahl [--skin=asche]   die Skin-Auswahl (elf echte Inkys), oben und unten -> skin_auswahl_*.png
 ##   -- --still       InkyStill.render für jeden Skin nebeneinander -> stand.png
 ## Der Skin gilt ohne Sterne als frei (Skins.all_free); Kikis Spielstand wird nicht angefasst
 ## (eigener save_path, eigenes APPDATA beim Aufruf).
@@ -23,6 +23,7 @@ var gs: Node
 var skins_cls: GDScript
 var cls: GDScript
 var zoom := 3.0
+var worn := "regen"    # getragener Skin in der Auswahl
 
 func _init() -> void:
 	_run()
@@ -43,6 +44,8 @@ func _run() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--zoom="):
 			zoom = float(a.substr(7))
+		elif a.begins_with("--skin="):
+			worn = a.substr(7)
 		elif a == "--auswahl" or a == "--still":
 			mode = a
 		else:
@@ -99,7 +102,7 @@ func shoot_select() -> void:
 	for i in 40:
 		gs.progress["x%02d" % i] = {"done": true, "thrifty": true, "drop": true}
 	skins_cls.set("all_free", false)
-	gs.settings["skin"] = "regen"
+	gs.settings["skin"] = worn
 	change_scene_to_file("res://scenes/ui/skin_select.tscn")
 	await create_timer(1.5).timeout
 	await RenderingServer.frame_post_draw

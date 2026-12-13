@@ -3066,3 +3066,13 @@ Skins Asche, Regen, Frosch fertig. Bilder: `docs/screenshots/s1/{asche,regen,fro
   Geschossflaechen = 0 (Rest), Streifen an der Wand = 0, frei liegende Schnittkante höchstens 0,9
   Einheiten je Bild (Grenze 2,5).
 - **`still_part()`** in `frosch_fx.gd` gibt den Kopf zurueck (Kind des Effekts) fuer InkyStill.
+
+## Lauf S1, Zusammenführung (Haupt-Agent)
+
+- **Frosch, Tod Bild 3:** Die Suche nach einer verdeckten Schnittkante hatte die Halslinie unter die ganze
+  Figur gelegt, der Körper war ein Bild lang weg. Die Linie läuft jetzt schräg zwischen Kapuze und Körper
+  (56, 77, 48 Grad). `frosch_hals_check.py` meldet seitdem jedes Bild, in dem weniger als ein Viertel der
+  Figur stehen bleibt.
+- **Skin-Auswahl und Siegbildschirm beschneiden nicht mehr:** Wolke und Rauch wurden hart abgeschnitten.
+  Der große Inky ist 155 statt 165 hoch, damit die Wolke unter die Sternzeile passt; der Rauch läuft
+  hinter der Überschrift aus.
