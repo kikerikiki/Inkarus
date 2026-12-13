@@ -13,9 +13,9 @@ Stand: 7 Level, 23 Räume.
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Ein Stoß genügt: Der Brocken rollt und fällt, bis ihn etwas aufhält. | 1 | 8 | boulder |
+| 1 | Ein Stoß genügt: Der Brocken rollt und fällt, bis ihn etwas aufhält. | 1 | 10 | boulder, saugen |
 | 2 | Im Wasser versinkt der Brocken: Füll die Pfütze über ihn hinweg, dann rollt er bis auf die Platte. | 2 | 10 | boulder, mehrfach, pfuetze, platte, tuer |
-| 3 | Die Falltür ist eine Weiche: Offen schickt sie den Brocken nach unten auf die zweite Platte. | 2 | 10 | boulder, mehrfach, pfuetze, platte, radierer, tuer |
+| 3 | Die Falltür ist eine Weiche: Offen schickt sie den Brocken nach unten auf die zweite Platte. | 2 | 12 | boulder, mehrfach, pfuetze, platte, radierer, tuer |
 
 Tropfen: Raum 2 (kostet 2 Aktionen mehr).
 
@@ -34,7 +34,7 @@ Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Unter dem Sand liegt die Platte: Nur du fällst hindurch. Halte die Tür mit den Füßen auf und wirf dein Echo zur zweiten Platte. | 2 | 9 | mehrfach, pfuetze, platte, sand, spikes, tuer |
-| 2 | Gegenwind vor der Platte: Dein erstes Echo landet davor und wird dein Podest. | 2 | 13 | mehrfach, pfuetze, platte, saugen, tuer, wind |
+| 2 | Gegenwind vor der Platte: Dein erstes Echo landet davor und wird dein Podest. | 2 | 11 | mehrfach, pfuetze, platte, tuer, wind |
 | 3 | Stell dich in den Sandhaufen: Dort hält dein Körper den Wind von der Stufe ab. | 2 | 11 | mehrfach, pfuetze, platte, sand, saugen, tuer, wind |
 
 Tropfen: Raum 3 (kostet 2 Aktionen mehr).
@@ -63,20 +63,20 @@ Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Sturm über der Falltür: Leg dein Echo oben auf sie, und unten lässt die Platte es auf die ferne Schale fallen. | 2 | 11 | mehrfach, platte, spikes, tuer, waage, wind |
-| 2 | Zwei Brocken im Sturm: Der eine gehört hinter dich auf die Schale, der andere in den Sand, und sie dürfen sich nie berühren. | 1 | 13 | boulder, sand, saugen, spikes, waage, wind |
+| 1 | Sturm über der Falltür: Leg dein Echo oben auf sie, und unten lässt die Platte es auf die ferne Schale fallen. | 2 | 11 | boulder, mehrfach, platte, spikes, tuer, waage, wind |
+| 2 | Zwei Brocken im Sturm: Der eine gehört hinter dich auf die Schale, der andere in den Sand, und sie dürfen sich nie berühren. | 1 | 17 | boulder, sand, saugen, spikes, waage, wind |
 | 3 | Eine Treppe gegen den Wind: Jede Stufe hält nur, wenn hinter ihr schon etwas steht. | 3 | 10 | mehrfach, pfuetze, saugen, spikes, wind |
-| 4 | Die eine Schale hängt tief im Brunnen unter dem Sand: Ziele durch ihn hindurch. | 2 | 9 | mehrfach, pfuetze, sand, waage, wind |
-| 5 | Sand, Brocken, Schale, Leiter: Der Wind trägt dein Echo über den Brocken in den Sand, und alles andere folgt. | 2 | 11 | boulder, leiter, mehrfach, pfuetze, sand, spikes, waage, wind |
+| 4 | Die eine Schale hängt tief im Brunnen unter dem Sand: Ziele durch ihn hindurch. | 2 | 9 | mehrfach, pfuetze, sand, saugen, waage, wind |
+| 5 | Sand, Brocken, Schale, Leiter: Der Wind trägt dein Echo über den Brocken in den Sand, und alles andere folgt. | 2 | 11 | boulder, leiter, mehrfach, sand, spikes, waage, wind |
 
-Tropfen: Raum 4 (kostet 2 Aktionen mehr).
+Tropfen: Raum 4 (kostet 6 Aktionen mehr).
 
 ### w02_13 — Spuren im Sand (Bonuslevel)
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Die Falltür ist erst Weiche, dann Brücke: Der Brocken fällt hindurch, du gehst darüber. | 2 | 10 | boulder, mehrfach, pfuetze, platte, radierer, saugen, tuer |
-| 2 | Der Brocken gehört auf die Schale hinter dir: Steig über ihn, schieb ihn zurück, und die vordere Schale wird zur Stufe. | 2 | 16 | boulder, mehrfach, pfuetze, saugen, waage |
+| 1 | Die Falltür ist erst Weiche, dann Brücke: Der Brocken fällt hindurch, du gehst darüber. | 2 | 10 | boulder, mehrfach, platte, radierer, saugen, tuer |
+| 2 | Der Brocken gehört auf die Schale hinter dir: Steig über ihn, schieb ihn zurück, und die vordere Schale wird zur Stufe. | 1 | 13 | boulder, pfuetze, saugen, waage |
 | 3 | Der Brocken rollt, bis ihn etwas aufhält: Die Bremse muss liegen, bevor du hinuntersteigst. | 2 | 8 | boulder, mehrfach, pfuetze, platte, spikes, tuer |
 
 Tropfen: Raum 3 (kostet 6 Aktionen mehr).

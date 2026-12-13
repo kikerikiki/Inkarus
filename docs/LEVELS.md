@@ -14,7 +14,7 @@ Stand: 65 Level, 205 Räume.
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Tippe auf das Ziel: kleine Stufen steigt Inky von selbst. | 0 | 5 | laufen |
-| 2 | Fallen ist gratis, egal wie tief. | 0 | 4 | laufen |
+| 2 | Hinunter fällst du gratis, auf die hohe Stufe hilft dir ein Echo. | 1 | 4 | Kern |
 | 3 | Links oder rechts: der Tropfen liegt abseits des Ausgangs. | 0 | 4 | laufen |
 
 Tropfen: Raum 3 (kostet 1 Echo mehr).
@@ -63,11 +63,11 @@ Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Der Radiergummi löscht, was hineinfällt: sieh zu und halte Abstand. | 1 | 4 | radierer |
-| 2 | Die Platte triffst du nur von oben, die Stufe nur von unten: Am Schacht klebt der Radiergummi. | 2 | 7 | mehrfach, platte, radierer, tuer |
-| 3 | Dein Echo liegt auf der Platte fest: Die zweite Platte lässt es in den Radiergummi fallen, und die Brücke schließt sich. | 2 | 8 | mehrfach, platte, radierer, tuer |
+| 1 | Unter dem Ausgang klebt der Radiergummi: Komm von oben und bau die Treppe von hinten. | 2 | 10 | mehrfach, radierer, saugen |
+| 2 | Über der Platte hängt der Radiergummi, unter ihr die Falltür: Lass die erste Stufe fallen, sie verklemmt die Falltür. | 2 | 11 | mehrfach, platte, radierer, saugen, tuer |
+| 3 | Neben der Platte wartet der Radiergummi: Wirf das Gewicht an ihm vorbei, und hol es zurück, wenn du in der Tür stehst. | 2 | 12 | mehrfach, platte, radierer, saugen, tuer |
 
-Tropfen: Raum 2 (kostet 6 Aktionen mehr).
+Tropfen: Raum 2 (kostet 4 Aktionen mehr).
 
 ### w01_07 — Leitern
 
@@ -114,7 +114,7 @@ Tropfen: Raum 2 (kostet 6 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Zwei Echos zugleich, Tinte für eines: hol dir erst das Fass. | 2 | 10 | fass, mehrfach |
-| 2 | Das Fass steht hinter dir: Hol es, bevor du den Zettel betrittst. | 2 | 12 | fass, mehrfach, notiz, pfuetze, saugen |
+| 2 | Der Fresser ist der Einzige, der die Platte wieder freigibt: Lass ihn dein Echo holen, wenn du unten bist. | 2 | 10 | fresser, mehrfach, platte, tuer |
 | 3 | Das Fass in der Grube ist ein Köder: Zwei Echos reichen, wenn du die Stufe aus der ersten Grube zurückholst. | 2 | 9 | fass, mehrfach, pfuetze, saugen |
 
 Tropfen: Raum 3 (kostet 4 Aktionen mehr).
@@ -159,8 +159,8 @@ Tropfen: Raum 2 (kostet 6 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Ein Stoß genügt: Der Brocken rollt und fällt, bis ihn etwas aufhält. | 1 | 8 | boulder |
-| 2 | Nur ein fallender Brocken zerschlägt die rissige Wand, und er bleibt in der Lücke liegen: Stoß ihn ein zweites Mal, dann ist der Weg nach unten frei. | 1 | 8 | boulder, risswand |
+| 1 | An der ersten Lücke fällt der Brocken senkrecht und bleibt liegen: Genau dort ist er deine Stufe. | 1 | 6 | boulder |
+| 2 | Ein Brocken, der auf die rissige Wand fällt, zerschlägt sie und bleibt in der Lücke liegen: Stoß ihn ein zweites Mal, dann ist der Weg nach unten frei. | 1 | 8 | boulder, risswand |
 | 3 | Im Wasser versinkt der Brocken: Füll die Pfütze über ihn hinweg, dann rollt er durch die rissige Wand und bleibt in der Mulde dahinter liegen. | 2 | 10 | boulder, mehrfach, pfuetze, risswand |
 
 Tropfen: Raum 3 (kostet 2 Aktionen mehr).
@@ -189,9 +189,9 @@ Tropfen: Raum 2 (kostet 8 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Ein Echo auf der einen Schale hebt die andere, und dich mit ihr. | 1 | 6 | waage |
+| 1 | Die schwerere Schale sinkt, gleich schwer ruhen beide: Erst zwei Echos gegenüber heben dich. | 2 | 5 | mehrfach, waage |
 | 2 | Du bist das Gewicht: Deine Schale sinkt und öffnet den Stollen. Der Brocken ist ein Köder. | 2 | 11 | boulder, mehrfach, pfuetze, waage |
-| 3 | Die gehobene Schale bringt dich in Wurfweite: Von ihr aus triffst du die Platte über den Dornen. | 2 | 13 | mehrfach, pfuetze, platte, saugen, spikes, tuer, waage |
+| 3 | Der Brocken wiegt so viel wie du: Erst mit einem Echo auf ihm trägt dich die gehobene Schale in Wurfweite der Platte. | 2 | 11 | boulder, mehrfach, pfuetze, platte, saugen, spikes, tuer, waage |
 
 Tropfen: Raum 2 (kostet 4 Aktionen mehr).
 
@@ -221,7 +221,7 @@ Tropfen: Raum 1 (kostet 1 Echo mehr).
 |---|---|---|---|---|
 | 1 | Unter dem Dorn darf die Schale nicht steigen: Leg dein Echo auf die eigene. | 2 | 10 | mehrfach, pfuetze, saugen, spikes, waage |
 | 2 | Die gehobene Schale ist eine Wand: Sie hält den Brocken genau auf der Platte an. | 2 | 10 | boulder, mehrfach, pfuetze, platte, saugen, tuer, waage |
-| 3 | Unter der Leiter liegt eine Schale: Deine Sprosse versinkt mit ihr, das Gewicht gehört gegenüber. | 2 | 8 | leiter, mehrfach, pfuetze, spikes, waage |
+| 3 | Zwei Fenster, zwei Echos und eine Schale, die mit dir steigt. | 2 | 9 | leiter, mehrfach, platte, spikes, tuer, waage |
 
 Tropfen: Raum 1 (kostet 6 Aktionen mehr). Geheimer Ausgang: Raum 3.
 
@@ -240,7 +240,7 @@ Tropfen: Raum 1 (kostet 1 Echo mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Der Brocken darf nicht in die Mulde: Dort drückt er die Platte, und die reißt dir die Brücke ein. Steig über ihn. | 1 | 12 | boulder, platte, saugen, spikes, tuer |
-| 2 | Zwei Brocken, die sich berühren, bewegt niemand mehr: Steig über den ersten und schieb beide von der Mitte aus auseinander; der erste fällt in die Mulde, zerschlägt rollend die rissige Wand und rollt durch sie auf die Platte. | 2 | 15 | boulder, mehrfach, pfuetze, platte, risswand, saugen, tuer |
+| 2 | Ein Brocken rollt nur auf Boden: Steig über ihn, füll die Mulde hinter dir bis zum Rand und stoß ihn dann zurück, durch die rissige Wand auf die Platte. | 2 | 12 | boulder, mehrfach, platte, risswand, saugen, tuer |
 | 3 | Was die eine Schale senkt, hebt die andere in den Dorn: Hol dein Gewicht zurück, bevor du weitergehst. | 2 | 12 | mehrfach, pfuetze, saugen, spikes, waage |
 
 Tropfen: Raum 3 (kostet 4 Aktionen mehr).
@@ -260,7 +260,7 @@ Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Der Brocken liegt hinter dir, und am Ende des Gangs glüht der Rand. Lösch ihn, solange dein Wurf hinreicht, dann steig über den Brocken und stoß ihn in den Schacht. | 2 | 14 | boulder, glut, mehrfach, risswand, saugen, spikes |
-| 2 | Die Glut unter dem Brocken lässt ihn auf die linke Schale fallen. Die rechte steigt, und du baust dir zwei Stufen hinauf. | 3 | 8 | boulder, glut, mehrfach, spikes, waage |
+| 2 | Der Brocken auf der linken Schale wiegt nur so viel wie du. Das Feuer, das ihn fallen lässt, brennt dir auch das Fenster frei, durch das du nachlegst. | 3 | 9 | boulder, glut, mehrfach, sand, spikes, waage |
 | 3 | Der Wind trägt jedes Echo ein Feld nach rechts. Die Glut vor dem Schacht triffst du nur, wenn du links neben sie zielst. | 2 | 9 | glut, mehrfach, spikes, wind |
 | 4 | Der Sand ist deine Falltür, und darunter brennt der Boden, auf dem du landest. Lösch ihn, ohne den Sand zu treffen. | 3 | 9 | glut, mehrfach, sand, spikes |
 | 5 | Alles brennt, und unter dem Sims wartet der Ausgang. Die Glut neben dir muss durchbrennen, sonst kommst du nie hinunter. | 2 | 8 | glut, mehrfach, spikes |
@@ -273,7 +273,7 @@ Tropfen: Raum 1 (kostet 3 Aktionen mehr).
 |---|---|---|---|---|
 | 1 | Wie damals steht der Block nur im Weg: Lass ihn in der Pfütze versinken. | 2 | 8 | block, mehrfach, pfuetze |
 | 2 | Dieselbe Grube, aber an ihrem Grund brennt Glut: Lösch sie, bevor der Brocken hineinfällt. | 2 | 8 | boulder, glut, mehrfach |
-| 3 | Wieder soll der Brocken in die Grube, doch noch trägt ihr Boden: Lass die Glut erst brennen, dann stoß. | 2 | 11 | boulder, glut, mehrfach, pfuetze, risswand, saugen |
+| 3 | Wieder soll der Brocken in die Grube, aber noch trägt ihn die Glut: Lass sie ausbrennen, dann stoß ihn und spring ihm nach. | 2 | 13 | boulder, glut, mehrfach, pfuetze, risswand, saugen |
 
 Tropfen: Raum 2 (kostet 2 Aktionen mehr).
 
@@ -311,7 +311,7 @@ Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 
 Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 
-### w03_04 — Halbe Fahrt
+### w03_04 — Wie damals
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
@@ -534,7 +534,7 @@ Tropfen: Raum 3 (kostet 3 Aktionen mehr). Geheimer Ausgang: Raum 3.
 | 1 | Inky steht unter der Wolke vor einer tiefen Grube. In der Decke über dem Gang schläft das Dunkel, und hinten wartet die hohe Stufe zum Ausgang. | 1 | 10 | dunkel, regen, wolke |
 | 2 | Inky steht auf einem Sims. Vor ihm hängt ein leerer Haken über einer Grube, unten in der Grube liegt die Platte im Regen. Hinter dem Sims führt ein Schacht hinab zur Tür. | 2 | 10 | haken, mehrfach, platte, regen, tuer |
 | 3 | Vier Felder Regen bis zur hohen Stufe am Ausgang. Über dem Gang hängen zwei Haken, und neben dem Ausgang kriecht das Dunkel herab. | 2 | 9 | dunkel, haken, loeschblatt, mehrfach, regen |
-| 4 | Inky steht oben neben einem Brocken. Links fällt ein Schacht ab, auf seinem Grund liegt Weichpapier und darunter die Platte. Über dem Haken ist die Decke offen, dort regnet es. | 2 | 16 | boulder, haken, mehrfach, platte, regen, tuer, weichpapier |
+| 4 | Inky steht oben neben einem Brocken. Links fällt ein Schacht ab: erst ein Bogen Weichpapier, darunter ein Haken, ganz unten die Platte für die Tür. Rechts ist über einem zweiten Haken die Decke offen, dort regnet es. | 2 | 16 | boulder, haken, mehrfach, platte, regen, tuer, weichpapier |
 | 5 | Kein Regen mehr. Inky steht am Grund einer Mulde, Stufen führen nach beiden Seiten hinauf. Oben in beiden Ecken sitzt das Dunkel. | 0 | 4 | dunkel, laufen |
 
 Tropfen: Raum 2 (kostet 5 Aktionen mehr).
@@ -617,9 +617,9 @@ Tropfen: Raum 2 (kostet 4 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Der Koi bringt das alte Echo an den Pinselpunkt. Dort zieht es keinen Strich mehr, aber es bleibt: Reite hin und steig darauf. | 1 | 16 | altes_echo, koi, pfuetze, pinsel, saugen |
+| 1 | Nur dein Echo fährt: Der Koi trägt es durch den Tunnel zum Pinselpunkt, und der Strich, der dort wächst, ist deine Brücke. | 2 | 9 | koi, mehrfach, pfuetze, pinsel |
 | 2 | Hol den Pinselpunkt zurück, während dein Echo auf dem Strich liegt und du obendrauf: Ihr fallt zusammen auf den Koi. | 2 | 9 | koi, mehrfach, pfuetze, pinsel, saugen, spikes |
-| 3 | Diesmal fährt nur dein Echo: Der Koi trägt es durch den Tunnel zum Pinselpunkt, und sein Strich ist deine Brücke. | 2 | 9 | koi, mehrfach, pfuetze, pinsel |
+| 3 | Wieder trägt der Koi ein Echo zum Pinselpunkt, aber ein altes: Es zieht keinen Strich, es bleibt nur. Reite hin und steig darauf. | 1 | 16 | altes_echo, koi, pfuetze, pinsel, saugen |
 
 Tropfen: Raum 2 (kostet 1 Echo mehr).
 
@@ -669,9 +669,9 @@ Tropfen: Raum 1 (kostet 4 Aktionen mehr).
 |---|---|---|---|---|
 | 1 | Die Presse ist die Decke für den Bambus: Er wächst bis knapp unter sie und keine Zelle höher. Die zweite Stufe baust du dir, indem du den Block unter deinem Echo wegschiebst. Die Nische hinter dem Spross schluckt den Block, wenn du ihn zu weit schiebst. | 2 | 16 | bambus, block, mehrfach, nass, presse, saugen |
 | 2 | Schirm und Brücke: Dein Echo ist zuerst der Schirm unter der Lampe und am Ende die Brücke vor dem Ausgang. Zwei Echos liegen in der Mulde, und nur das untere darf das Licht sehen. | 3 | 16 | lampe, leiter, mehrfach, nass, pinsel_hoch, platte, saugen, spikes, tuer |
-| 3 | Unten liegt das alte Echo direkt neben dir, aber zurückholen kannst du es nicht: Die Tinte, die dir dort fehlt, holst du von deinem eigenen Echo am Start, quer über die Pfütze. | 2 | 16 | altes_echo, mehrfach, pfuetze, pinsel_hoch, platte, saugen, tuer |
+| 3 | Das alte Echo trägt dich über das Wasser, aber eine Stufe zu hoch, und zurückholen kannst du es nicht: Halt ihm den Pinselpunkt zu, dann versinkt es unter dir. Den Zug dafür gibt dir dein eigenes Echo am Ufer. | 2 | 15 | altes_echo, koi, mehrfach, pfuetze, pinsel_hoch, platte, saugen, tuer |
 | 4 | Die Lampe hängt über dem Pinselpunkt hinter dem Teich, nicht über deinem Weg: Nur dort wird eine Stufe trocken, und nur der Koi bringt dich hin. | 3 | 11 | koi, lampe, mehrfach, nass, pfuetze, pinsel |
-| 5 | Das offene Blatt: Keine Wand, nur Pinselpunkte und mehr Tinte, als du brauchst. Mal, was du willst, jedes Bild führt hinaus. | 1 | 13 | pinsel, pinsel_hoch |
+| 5 | Das offene Blatt: Keine Wand, nur Pinselpunkte und mehr Tinte, als du brauchst. Mal, was du willst, vier Wege führen hinaus. | 2 | 13 | mehrfach, pinsel, pinsel_hoch |
 
 Tropfen: Raum 4 (kostet 1 Echo mehr).
 
