@@ -1099,10 +1099,10 @@ func _ink_alpha() -> float:
 ## Lauf T6, A3 / Lauf R1, A8, A12, A14: Blässe. Inky wird heller, je mehr Tinte
 ## er geworfen hat, in allen Welten wie in Welt 1: bis zur Deckkraft 0,4 (Lauf T6
 ## hatte Welt 2 bis 5 bei 0,85). Welt 4 hat eine eigene Konstante: Dort muss ein
-## blasser Inky vom nassen Echo zu unterscheiden bleiben; entscheidet der Prüfer
-## für 0,6, wird nur PALLOR_W4 geändert.
+## blasser Inky vom nassen Echo zu unterscheiden bleiben. Der Raum-Prüfer hat auf
+## 0,6 entschieden: Bei 0,4 steht das Echo kräftiger da als Inky.
 const PALLOR := 0.4
-const PALLOR_W4 := 0.4
+const PALLOR_W4 := 0.6
 
 static func pallor_floor(world: int) -> float:
 	return PALLOR_W4 if world == 4 else PALLOR

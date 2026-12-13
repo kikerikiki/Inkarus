@@ -2664,7 +2664,9 @@ Welten bei 19, 30, 35, 33 und 30 von 41. Es gilt:
 - **A7, A11, A13:** Heft, Rolle, Blatt samt 84 Dateien, `select_picture.gd`, den Zeilen in
   `world_map.gd` und den Tests raus. Die Kraniche in Welt 3 bleiben.
 - **A8, A12, A14 Blässe:** in allen Welten bis 0,4 (`PALLOR`), Welt 4 eigene Konstante
-  `PALLOR_W4` (ändert der Prüfer auf 0,6, nur die). Vergleichsbilder: docs/screenshots/r1/blaesse.
+  `PALLOR_W4` = 0,6. Entscheidung des Raum-Prüfers: Bei 0,4 steht das nasse Echo
+  kräftiger da als Inky (Schwarz: Echo L 47 bis 49, Inky 54; bei 0,6 Inky 41), und in 20 von
+  40 Räumen sieht man beide zugleich. Vergleichsbilder: docs/screenshots/r1/blaesse.
 - **A12:** `w3_klebestreifen` und der Code weg; der Frosch behält `objects/klebestreifen`.
 - **A15 Träne:** `traene_inky` 36 x 48, Anker (17,5 | 17); `objects/traene` ersetzt.
 - **A10 Karten:** wind, wind_rechts, wind_links erklären die Drift (die Vorschau zeigt sie
