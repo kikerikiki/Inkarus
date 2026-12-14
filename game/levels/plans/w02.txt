@@ -109,16 +109,16 @@
 #.....####
 #....^####
 ##########
--- Unter dem Dorn steigt niemand: Lass den Brocken liegen und geh von der Leiter über ihn hinweg.
-! irrweg: Der Spieler stößt den Brocken an. Er rollt bis an die Stufe und bleibt genau unter dem Dorn liegen; wer dort über ihn steigen will, steigt in den Dorn.
-! gedanke: Der Brocken liegt gut, wo er ist. Von der Leiter aus trittst du auf seinen Rücken und gehst über ihn hinweg; beide Echos bleiben für die zwei Pfützen oben.
-! strafe: Der Brocken versperrt die Stufe für immer: Sackgasse. Wer unter dem Dorn hinaufsteigt oder in eine offene Pfütze tritt, stirbt.
+-- Der Brocken hebt dich auf die Höhe des Dorns: Lass ihn liegen, steig von der Leiter über ihn hinweg und geh unter dem Dorn hindurch.
+! irrweg: Der Spieler stößt den Brocken an. Er fällt gleich hinter der Kante und bleibt dort liegen, wie eine Brücke; wer über ihn weitergeht, läuft geradewegs in den Dorn.
+! gedanke: Der Brocken liegt gut, wo er ist. Von der Leiter aus trittst du auf seinen Rücken und lässt dich dahinter hinunterfallen: Unten kommst du unter dem Dorn hindurch. Beide Echos bleiben für die zwei Pfützen oben.
+! strafe: Der Brocken versperrt den Weg nach unten für immer: Sackgasse. Wer gegen den Dorn läuft, unter ihm eine Stufe hinaufsteigt oder in eine offene Pfütze tritt, stirbt.
 ! art: stoeren
-@ par 2 ink 2 trap m2,3
+@ par 2 ink 2 trap m2,2
 ##########
-#H.##....#
-#H..^...E#
-#SO..#~~##
+#H..#....#
+#SO.^....E
+###...#~~#
 ##########
 == w02_04 | Wüstenwind | normal
 -- Der Wind trägt jeden Wurf eine Zelle weiter: Ziele davor.
