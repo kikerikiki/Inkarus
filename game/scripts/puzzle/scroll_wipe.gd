@@ -18,7 +18,8 @@ const OVERHANG := 0.05
 const BOUNCE := 7.0
 const SHADOW := 16.0
 const BACKING := Color8(120, 88, 48)
-const GROUND := Color8(40, 26, 14)
+## Lauf T7, B5: Holz hinter der Rolle, nicht mehr fast schwarz (vorher 40, 26, 14).
+const GROUND := Color8(104, 72, 42)
 
 static var _body: Texture2D
 static var _knob: StyleBoxTexture
