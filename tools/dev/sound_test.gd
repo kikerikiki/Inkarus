@@ -458,6 +458,16 @@ func _rooms() -> void:
 	bank.played.clear()
 	await tap(Vector2i(3, 1))
 	await idle()
+	# Lauf T7, B3: Die Tür folgt der Platte 0,15 s später. Wer vorher zurücknimmt,
+	# hört sie nicht mehr.
+	scene.undo()
+	await wait(0.4)
+	check(not slots_played().has("door"),
+		"Undo, bevor die Tür der Platte folgt: kein Tür-Ton (%s)" % [slots_played()])
+	bank.played.clear()
+	await tap(Vector2i(3, 1))
+	await idle()
+	await wait(0.4)
 	var got := slots_played()
 	check(got.has("plate") and got.has("door") and got.has("step"),
 		"auf die Platte: step, plate, door (%s)" % [got])

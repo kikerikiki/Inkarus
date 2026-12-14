@@ -981,9 +981,13 @@ func release_holds() -> void:
 		if _papers[c] is PaperArt.FrogCell:
 			(_papers[c] as PaperArt.FrogCell).release()
 	# Lauf T7: Türen und Faltböden, die noch auf die Platte warteten, zeigen jetzt
-	# sofort den echten Zustand (nächster Zug, Undo, Neustart).
+	# sofort den echten Zustand (Undo, Neustart), ohne Bewegung und ohne Ton: Die
+	# Aktion ist abgebrochen. `_snap` bleibt für den Abgleich danach stehen.
 	if had_followers and scene != null and scene.state != null and scene.current_room() == self:
+		var snap_next := _snap
+		_snap = true
 		refresh_elements(scene.state)
+		_snap = snap_next
 
 ## Zustand für Platten und Türen: Solange ein Wurf DIESER Aktion noch fliegt,
 ## drückt sein Echo noch keine Platte — die Tür geht auf, wenn das Echo
