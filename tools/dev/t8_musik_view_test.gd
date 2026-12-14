@@ -28,6 +28,7 @@ const FOLGEN := {
 	"finale": {"loop": 34.0, "laenge": 50.0, "dauer": [8, 8, 10, 14]},
 }
 const SAVE := "user://t8_musik_view_test.save"
+const SOLUTIONS := "res://../tools/dev/solutions.json"
 
 var failures := 0
 var gs: Node
@@ -121,6 +122,7 @@ func _run() -> void:
 	await _reduziert()
 	await _galerie()
 	await _aufrufwege()
+	await _echtes_ende()
 	gs.wipe()
 	print("Überlappung Welt/Folge insgesamt: %.0f ms bei %d Starts" % [overlap_ms, music.story_starts])
 	check(overlap_ms < 100.0 * maxf(1.0, music.story_starts), "über alle Starts: höchstens 100 ms je Start (%.0f ms)" % overlap_ms)
@@ -505,3 +507,192 @@ func _aufrufwege() -> void:
 	check(not back_early and music.world == 5 and world_audible(), "Welt 5 kommt erst nach der Ausblendung zurück")
 	hud.queue_free()
 	await idle(0.2)
+
+# ---------------------------------------------------------------- Das echte Ende
+
+var level_scene: Node
+var solutions: Dictionary = {}
+
+func open_level(level_id: String, room_index: int) -> void:
+	var cls: GDScript = load("res://scripts/puzzle/puzzle_level.gd")
+	gs.settings["reduce_motion"] = false
+	cls.theme_override_world = 0
+	gs.clear_run(level_id)
+	if room_index > 0:
+		gs.save_run(level_id, room_index, true, false)
+	cls.next_level_path = load("res://scripts/puzzle/level_catalog.gd").path_for(level_id)
+	change_scene_to_file("res://scenes/puzzle/puzzle_level.tscn")
+	await process_frame
+	await process_frame
+	level_scene = current_scene
+
+func settle_level(limit := 8.0) -> void:
+	var t0 := Time.get_ticks_msec()
+	while (Time.get_ticks_msec() - t0) / 1000.0 < limit:
+		await process_frame
+		_watch_overlap()
+		if level_scene == null or not is_instance_valid(level_scene):
+			return
+		if not level_scene._busy and not level_scene._transitioning:
+			break
+	await idle(0.15)
+
+func play_action(a: Array) -> void:
+	match str(a[0]):
+		"m":
+			level_scene.act_step(int(a[1]))
+		"c":
+			level_scene.act_walk([["c", int(a[1])]])
+		"t":
+			level_scene.act_throw(Vector2i(int(a[1][0]), int(a[1][1])))
+		"s":
+			level_scene.act_suck(Vector2i(int(a[1][0]), int(a[1][1])))
+
+## Spielt die Lösung eines Raums (bis der Raum wechselt oder das Level fertig ist).
+## `each`: wird nach jeder Aktion gerufen.
+func play_room(room_id: String, each: Callable = Callable()) -> void:
+	var idx := int(room_id.substr(7, 2)) - 1
+	for a: Array in solutions[room_id]["actions"]:
+		play_action(a)
+		await settle_level(6.0)
+		if each.is_valid():
+			each.call()
+		if level_scene.level_done or level_scene.room_index != idx:
+			break
+
+func active_target_db() -> float:
+	var i := -1
+	for k in music.players().size():
+		if music.players()[k] == music.active_player():
+			i = k
+	return music.target_db(i) if i >= 0 else -999.0
+
+func _echtes_ende() -> void:
+	print("== Das echte Spielende: letzter Raum Welt 5, Folge finale, EndScroll, Karte ==")
+	solutions = JSON.parse_string(FileAccess.get_file_as_string(SOLUTIONS))
+	var SS: GDScript = load("res://scripts/puzzle/silent_scene.gd")
+	SS.enabled = false
+	gs.wipe()
+	gs.notes = {}   # „Folge gesehen“ löschen, sonst überspringt _play_end die Folge
+	gs.settings["music_volume"] = 0.6
+	music.last_world = 0
+	await open_level("w05_12", 4)
+	await settle_level()
+	await idle(0.6)
+	check(music.world == 5 and music.is_silenced() and world_audible() == false,
+		"Raum: Welt 5, letzter Raum, still (Stille gesetzt, nichts hörbar)")
+	var first_stroke := [-1]
+	var each := func() -> void:
+		if first_stroke[0] < 0 and not music.is_silenced():
+			first_stroke[0] = 1
+	await play_room("w05_12_05", each)
+	check(level_scene.level_done, "letzter Raum von Welt 5 ist geschafft")
+	check(first_stroke[0] > 0, "die Stille endete mit dem ersten Strich, noch im Raum")
+	var silenced_at_finale: bool = music.is_silenced()
+	print("       (Stille beim Start der Folge: %s)" % str(silenced_at_finale))
+	var w_starts: int = music.starts
+	# Die Folge `finale` läuft über der Raumszene
+	var fin: Node = null
+	await until(func() -> bool:
+		return is_instance_valid(level_scene) and level_scene.find_child("Finale", true, false) != null \
+			and is_playing_state(), 15.0)
+	fin = level_scene.find_child("Finale", true, false)
+	await idle(0.3)
+	if fin == null:
+		print("       DEBUG: Szene %s, level_done %s, end_scroll %s, Zustand %d, seen %s, Kinder %s" % [level_scene, level_scene.level_done, level_scene.end_scroll, music.story_state(), gs.note_seen("seq:finale"), level_scene.get_children().map(func(c: Node) -> String: return c.name)])
+	check(fin != null and music.story_player().stream.resource_path.ends_with("finale.ogg"),
+		"Folge finale läuft mit ihrem Stück")
+	check(not world_audible() and story_audible(), "in der Folge nur ihr Stück hörbar")
+	# Zusätzlich: Stille ist gesetzt, während die Folge läuft (z. B. durch den Raum darunter)
+	music.silence(true)
+	await idle(0.7)
+	check(story_audible() and music.story_player().volume_db > -0.5, "gesetzte Stille macht das Stück der Folge nicht stumm")
+	music.silence(false)
+	var fin_done := [false]
+	fin.finished.connect(func() -> void: fin_done[0] = true)
+	await until(func() -> bool: return fin.current_slot() != null and not fin._busy, 8.0)
+	fin._skip.pressed.emit()
+	await until(func() -> bool: return fin_done[0], 4.0)
+	await idle(0.3)
+	check(level_scene.end_scroll != null and music.story_state() == 3 and not world_audible(),
+		"EndScroll beginnt, das Stück klingt noch aus, Weltmusik noch nicht da")
+	await until(func() -> bool: return is_idle(), 3.0)
+	await idle(0.8)
+	check(music.world == 5 and world_audible() and music.starts == w_starts + 1,
+		"danach Welt 5, genau ein Start (Starts +%d)" % (music.starts - w_starts))
+	check(not music.is_silenced() and absf(active_target_db()) < 0.01 and not music.is_quiet(),
+		"im EndScroll wie vorher: gleiche Lautstärke (Ziel %.1f dB), nicht stumm, nicht leiser" % active_target_db())
+	var pl: AudioStreamPlayer = music.active_player()
+	check(pl != null and pl.volume_db > -1.0 and pl.playing, "… und sie klingt wirklich (%.1f dB)" % pl.volume_db)
+	var es = level_scene.end_scroll
+	var es_done := [false]
+	es.finished.connect(func() -> void: es_done[0] = true)
+	es.speed = 6.0
+	await until(func() -> bool: return es.total > 2.5, 5.0)
+	for i in 3:
+		es.advance()
+		await idle(0.4)
+	await until(func() -> bool: return es_done[0], 15.0)
+	await until(func() -> bool: return current_scene != null and current_scene.has_method("_show_overview"), 8.0)
+	await idle(1.2)
+	check(world_audible() and music.world == 5 and music.is_quiet() and music.starts == w_starts + 1,
+		"Karte: Menümusik (leise), die Musik läuft durch, kein neuer Start (Starts +%d)" % (music.starts - w_starts))
+	load("res://scripts/ui/end_scroll.gd").speed = 1.0
+
+	# Welt 2 und 3: Abschluss mit Folge, danach die Karte
+	await _welt_abschluss("w02_12", 4, ["w02_12_05"], 2)
+	await _welt_abschluss("w03_12", 3, ["w03_12_04", "w03_12_05"], 3)
+	SS.enabled = true
+
+func _welt_abschluss(level: String, start: int, rooms: Array, w: int) -> void:
+	print("== Abschluss %s: Raum, Folge welt%d, Karte ==" % [level, w])
+	music.last_world = 0
+	gs.notes = {}
+	await open_level(level, start)
+	await settle_level()
+	await idle(0.6)
+	var silent_seen := [false]
+	var each := func() -> void:
+		silent_seen[0] = silent_seen[0] or music.is_silenced()
+	for rid: String in rooms:
+		await play_room(rid, each)
+	check(level_scene.level_done, "%s geschafft" % level)
+	print("       (Stille im Raum gesehen: %s, jetzt gesetzt: %s)" % [str(silent_seen[0]), str(music.is_silenced())])
+	var starts: int = music.starts
+	level_scene._continue_to_map()
+	var map: Node = null
+	await until(func() -> bool:
+		return current_scene != null and current_scene.has_node("WorldDone") and is_playing_state(), 15.0)
+	map = current_scene
+	await idle(0.3)
+	check(map != null and map.has_node("WorldDone") and music.story_player().stream.resource_path.ends_with("welt%d.ogg" % w),
+		"Folge welt%d läuft mit ihrem Stück" % w)
+	check(not music.is_silenced(), "Stille ist auf der Karte weg")
+	check(not world_audible() and story_audible(), "in der Folge nur ihr Stück hörbar")
+	var wd: Node = map.get_node("WorldDone")
+	var done := [false]
+	wd.finished.connect(func() -> void: done[0] = true)
+	await until(func() -> bool: return wd.current_slot() != null and not wd._busy, 8.0)
+	wd._skip.pressed.emit()
+	await idle(0.5)
+	check(music.story_state() == 3 and not world_audible(), "Ausblendung läuft, Weltmusik noch nicht da")
+	await until(func() -> bool: return done[0], 4.0)
+	# Frosch-Karte (Welt 3): wartet auf „Weiter“
+	await idle(0.3)
+	var reveal: Node = map.find_child("SkinReveal", true, false)
+	if reveal != null:
+		print("       (Skin-Karte steht, Musik: Zustand %d)" % music.story_state())
+	await until(func() -> bool: return is_idle(), 3.0)
+	await idle(0.6)
+	check(music.world == w and world_audible() and music.starts == starts + 1,
+		"nach der Ausblendung Welt %d, genau ein Start (Starts +%d)" % [w, music.starts - starts])
+	if reveal != null and is_instance_valid(reveal):
+		check(not music.is_quiet(), "unter der Skin-Karte: Karte der Welt, volle Lautstärke")
+		var cont: Button = reveal.find_child("Continue", true, false)
+		if cont != null:
+			cont.pressed.emit()
+		await idle(1.0)
+	await until(func() -> bool: return map.overview if is_instance_valid(map) else false, 5.0)
+	await idle(0.6)
+	check(world_audible() and music.is_quiet() and music.starts == starts + 1,
+		"Weltkarte danach: Menümusik (leise), nichts doppelt gestartet (Starts +%d)" % (music.starts - starts))
