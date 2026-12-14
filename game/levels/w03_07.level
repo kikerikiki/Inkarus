@@ -8,7 +8,7 @@ w03_07_01 | Seidenpapier trägt dich, aber kein Echo: Reiß es dort auf, wo du h
 w03_07_02 | Zerreiß das Papier hinter dem Ausgang: Zwei Echos füllen den Schacht, bis du daraus zur Tür hinaufsteigen kannst.
 # irrweg w03_07_02: Der Ausgang liegt zwei Felder entfernt, nur eine Dornengrube dazwischen: Der Spieler wirft sein Echo in die Lücke, um sie zu überbrücken. Die Dornen fressen es, und ein Echo allein füllt den Schacht nicht.
 # gedanke w03_07_02: Der Weg zum Ausgang führt oben über das Papier und durch den Schacht dahinter. Das Papier über den Dornen muss heil bleiben, es trägt dich hinüber. Erst das zweite zerreißt du: Ein Echo fällt auf den Grund, ein zweites legt sich darauf, und du landest eine Stufe unter der Tür. Die Stufe, über die du hinaufgestiegen bist, holst du dafür zurück.
-# strafe w03_07_02: Das Echo in den Dornen ist verloren, wer hineintritt, stirbt. Wer das Papier über den Dornen zerreißt, kommt nicht mehr hinüber. Mit nur einem Echo im Schacht fällst du am Ausgang vorbei in die Kammer darunter: Sackgasse.
+# strafe w03_07_02: Das Echo in den Dornen ist verloren, wer hineintritt, stirbt. Wer das Papier über den Dornen zerreißt, kommt nicht mehr hinüber. Mit nur einem Echo im Schacht landest du zu tief unter dem Ausgang: Sackgasse.
 # art w03_07_02: knappheit
 w03_07_03 | Erst das Echo über den Frosch: Es zerreißt das Papier und füllt das Wasser darunter, dann fliegst du hinterher.
 # irrweg w03_07_03: Der Spieler läuft auf den Frosch, wie er es kennt, und fliegt auf das Seidenpapier. Es trägt ihn, aber von dort führt kein Weg weiter: Das Papier unter seinen Füßen kann kein Echo mehr zerreißen.
