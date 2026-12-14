@@ -181,9 +181,10 @@ func _ablauf() -> void:
 	await process_frame
 	check(seq.index == 0 and not s0.jumping and not s0.held, "Ein Tipp in der ersten Sekunde tut nichts")
 	await until(func() -> bool: return seq._clock - seq._shown_at >= 1.1, 3.0)
+	var could_jump: bool = s0.can_jump()
 	seq.tap_screen()
 	await process_frame
-	if not headless:
+	if could_jump:
 		check(s0.jumping, "Ein Tipp danach springt im Einmal-Video ans Ende")
 		seq.tap_screen()   # Doppeltipp
 		await process_frame
@@ -193,11 +194,10 @@ func _ablauf() -> void:
 			and s0._end.modulate.a > 0.99, "Am Ende steht das Endbild, der Player ist freigegeben")
 		await wait(0.2)
 	else:
-		check(seq.index == 1 or s0.held, "ohne Fenster: Tipp blättert (kein Video zu überspringen)")
-		if seq.index == 0:
-			seq.tap_screen()
-	var before_index = seq.index
-	if before_index == 0:
+		check(headless or not s0.video_ok or not s0.is_einmal(), "(ohne Videobild, z. B. ohne Fenster: nur Standbild, der Tipp blättert direkt)")
+	if seq.index == 0:
+		await wait(1.2)   # Mindestdauer des Bildes
+		seq._last_tap = -100.0
 		seq.tap_screen()
 	# Überblendung: das alte Bild bleibt deckend, neues blendet ein, höchstens zwei Player
 	var old = s0
@@ -224,7 +224,7 @@ func _ablauf() -> void:
 	await until(func() -> bool: return seq._next != null, 3.0)
 	check(seq._next != null and seq._next.seq_index == 2, "Das nächste Bild ist schon geladen, während das aktuelle läuft")
 	check(seq._next != null and not seq._next.has_video(), "Sein Player startet erst beim Übergang (kein dritter Dekoder vorher)")
-	if not headless:
+	if not headless and seq.current_slot().has_video():
 		# Einmal-Video bis zum Ende laufen lassen: festhalten.
 		var s1 = seq.current_slot()
 		var ended := await until(func() -> bool: return s1.held, 20.0)

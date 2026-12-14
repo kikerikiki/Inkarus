@@ -60,7 +60,7 @@ func _run() -> void:
 		DirAccess.make_dir_recursive_absolute(d)
 	print("Modus ", mode, " -> ", out)
 	match mode:
-		"sheets": await _sheets()
+		"sheets": await _sheets(args[2] if args.size() > 2 else "")
 		"fade": await _fade()
 		"loop": await _loop()
 		"mess": await _mess()
@@ -71,7 +71,7 @@ func _run() -> void:
 			await _galerie()
 			await _fetzen()
 			await _skins()
-			await _sheets()
+			await _sheets("")
 	gs.wipe()
 	print("fertig")
 	quit()
@@ -88,8 +88,10 @@ func new_host() -> Control:
 
 # ---------------------------------------------------------------- Kontaktbögen
 
-func _sheets() -> void:
+func _sheets(only: String) -> void:
 	for folge: String in FOLGEN:
+		if only != "" and folge != only:
+			continue
 		var rows: Array = []   # je Seitenverhältnis zwei Zeilen: bald nach dem Start, später
 		for key: String in ASPECTS:
 			root.size = ASPECTS[key]
@@ -260,6 +262,7 @@ func _loop() -> void:
 		var gaps: Array = []        # Zeit zwischen zwei verschiedenen Videobildern (ms)
 		var last_change := now()
 		var wrap_at := -1.0
+		var seam_pending := false
 		while now() - t_start < length * 2.0 + 1.5:
 			await process_frame
 			var pos: float = player.stream_position
@@ -273,14 +276,12 @@ func _loop() -> void:
 			if pos < last_pos - 0.5:
 				wraps.append(tnow - t_start)
 				wrap_at = tnow
+				seam_pending = true
 			if h != prev_hash:
 				gaps.append([tnow - last_change, tnow - wrap_at < 0.2 and wrap_at > 0.0])
 				if prev_img != null:
-					var d := _diff(prev_img, img)
-					if wrap_at > 0.0 and tnow - wrap_at < 0.2 and seam_diffs.size() < 40:
-						seam_diffs.append([d, true])
-					else:
-						seam_diffs.append([d, false])
+					seam_diffs.append([_diff(prev_img, img), seam_pending])
+				seam_pending = false
 				last_change = tnow
 				prev_hash = h
 				prev_img = img
@@ -300,7 +301,7 @@ func _loop() -> void:
 		var gap_seam: Array = []
 		for g: Array in gaps:
 			(gap_seam if g[1] else gap_normal).append(g[0] * 1000.0)
-		var nm := gap_normal.max() if not gap_normal.is_empty() else 0.0
+		var nm: float = gap_normal.max() if not gap_normal.is_empty() else 0.0
 		var avg := 0.0
 		for g in gap_normal:
 			avg += g
@@ -388,7 +389,7 @@ func _mess() -> void:
 	var f := FileAccess.open(out + "/mess.txt", FileAccess.WRITE)
 	f.store_line("Messung %s, %s, Prozessor/Last unten je Lauf" % [Time.get_datetime_string_from_system(), OS.get_name()])
 	f.store_line("Gerät: %s, %d Kerne, %s" % [RenderingServer.get_video_adapter_name(), OS.get_processor_count(), OS.get_processor_name()])
-	f.store_line("Lauf | Fall | CPU-s je Videosekunde (Prozess, mehrere Kerne) | Frame-Zeit Mittel/p99/max ms | Hauptthread-Zeit Mittel/max ms | Arbeitsspeicher Δ MB (WS) | Textur-MB | Ladezeit bis erstes Bild ms | Last")
+	f.store_line("Lauf | Fall | CPU-s je Videosekunde (Prozess, mehrere Kerne) | Frame-Zeit Mittel/p99/max ms | Hauptthread-Zeit Median/max ms | Arbeitsspeicher Δ MB (WS) | Textur-MB | Ladezeit bis erstes Bild ms | Last")
 	var cases := [
 		["Ruhe (Standbild, kein Video)", "", 0],
 		["1 Video intro/04 (1,5 MB)", "intro", 4],
@@ -449,9 +450,14 @@ func _run_case(c: Array) -> String:
 	var tex_mem0 := float(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)) / 1048576.0
 	var t_start := now()
 	var last := now()
+	var skip_frames := 10   # das erste Bild enthält noch den Messaufruf (PowerShell)
 	while now() - t_start < video_s:
 		await process_frame
 		var tn := now()
+		if skip_frames > 0:
+			skip_frames -= 1
+			last = tn
+			continue
 		frame_ms.append((tn - last) * 1000.0)
 		last = tn
 		proc_ms.append(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
@@ -463,12 +469,9 @@ func _run_case(c: Array) -> String:
 	for v in frame_ms:
 		fm += v
 	fm /= frame_ms.size()
-	var pm := 0.0
-	var pmax := 0.0
-	for v in proc_ms:
-		pm += v
-		pmax = maxf(pmax, v)
-	pm /= proc_ms.size()
+	proc_ms.sort()
+	var pm: float = proc_ms[proc_ms.size() / 2]   # Median
+	var pmax: float = proc_ms[proc_ms.size() - 1]
 	var res := "%.2f | %.1f/%.1f/%.1f | %.2f/%.2f | %+.0f (WS %.0f) | %.0f | %.0f | %s" % [
 		(m1["cpu"] - m0["cpu"]) / el, fm, frame_ms[int(frame_ms.size() * 0.99)], frame_ms[frame_ms.size() - 1], pm, pmax,
 		m1["ws"] - p0["ws"], m1["ws"], tex_mem, t_load * 1000.0, load_info()]

@@ -106,7 +106,7 @@ func _ready() -> void:
 	_counter.name = "Counter"
 	_counter.anchor_right = 0.0
 	_counter.offset_left = 28
-	_counter.offset_top = 34
+	_counter.offset_top = 56
 	_counter.add_theme_font_size_override("font_size", 20)
 	_counter.add_theme_color_override("font_color", Color(UiKit.COLOR_PAPER, 0.85))
 	_counter.add_theme_color_override("font_outline_color", Color(UiKit.COLOR_INK, 0.7))
@@ -139,8 +139,8 @@ func _ready() -> void:
 	_skip.anchor_right = 1.0
 	_skip.offset_left = -218
 	_skip.offset_right = -28
-	_skip.offset_top = 26
-	_skip.offset_bottom = 82
+	_skip.offset_top = 48
+	_skip.offset_bottom = 104
 	_skip.pressed.connect(_finish)
 	add_child(_skip)
 	SafeArea.watch(self, func() -> void:
@@ -157,14 +157,19 @@ func _process(delta: float) -> void:
 		_clock += delta
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+	# Handy: App-Lebenszyklus. Am PC pausiert ein Fokusverlust das Video nicht
+	# (andere Fenster davor sind kein „Hintergrund“, und Tests laufen im Fenster).
+	var lost := what == NOTIFICATION_APPLICATION_PAUSED \
+		or (what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and OS.has_feature("mobile"))
+	var back := what == NOTIFICATION_APPLICATION_RESUMED \
+		or (what == NOTIFICATION_WM_WINDOW_FOCUS_IN and OS.has_feature("mobile"))
+	if lost:
 		_suspend(true)
-	elif what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_WM_WINDOW_FOCUS_IN:
-		if is_inside_tree():
-			# Zwei Bilder warten, bis die Zeitschritte wieder normal sind.
-			await get_tree().process_frame
-			await get_tree().process_frame
-			_suspend(false)
+	elif back and is_inside_tree():
+		# Zwei Bilder warten, bis die Zeitschritte wieder normal sind.
+		await get_tree().process_frame
+		await get_tree().process_frame
+		_suspend(false)
 
 ## App im Hintergrund: Video anhalten (das Standbild bleibt stehen), danach
 ## weiterlaufen lassen.

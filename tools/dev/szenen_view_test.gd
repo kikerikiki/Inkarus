@@ -12,8 +12,8 @@ extends SceneTree
 ##   - Tipp überspringt sofort; Ereignis-Szenen nur nach ihrem Ereignis, nicht
 ##     nach einem Tod
 ##   - Stille an den fünf Stellen, Musik kommt zurück
-##   - Geschichte: 30 Fetzen-Platzhalter, Bildfolgen ohne Text mit Bildzahl
-##     aus story.json, Platzhalter leeres Blatt mit Nummer
+##   - Geschichte: 30 Fetzen (Kikis Texte), Bildfolgen als Video mit Bildzahl
+##     aus story.json
 ##   - Erklärkarten: ein Satz, höchstens 12 Wörter; Tintenfresser dunkel
 ## Exit-Code 0 = alles grün.
 
@@ -365,8 +365,9 @@ func _story() -> void:
 	for w in range(1, 6):
 		for k in range(1, 7):
 			var lvl: int = [1, 3, 5, 7, 9, 12][k - 1]
-			ok = ok and story.scrap_text("w%02d_%02d" % [w, lvl]) == "[Fetzen %d.%d]" % [w, k]
-	check(ok, "Jeder Fetzen ist ein erkennbarer Platzhalter „[Fetzen w.n]“")
+			var t: String = story.scrap_text("w%02d_%02d" % [w, lvl])
+			ok = ok and t != "" and not t.begins_with("[Fetzen")
+	check(ok, "Jeder Fetzen ist Kikis echter Text (kein Platzhalter mehr)")
 	check(story.scrap_text("w01_02") == "" and story.scrap_text("w03_13") == "", "Level ohne Fetzen: keiner")
 	var seq_cls: GDScript = load("res://scripts/ui/story_sequence.gd")
 	var total := 0
@@ -374,13 +375,14 @@ func _story() -> void:
 		total += story.frame_count(name)
 	check(total == 20, "Sechs Bildfolgen, zusammen 20 Bilder (%d)" % total)
 	var seq: Node = seq_cls.play(root, "finale")
-	await wait(0.6)
-	check(seq._frames.size() == 5 and seq.is_placeholder() and seq._caption.text == "",
-		"finale: 5 Bilder, Platzhalter ohne Text")
-	var ph: Control = seq._picture.get_child(0)
-	var r: Rect2 = ph.sheet_rect()
-	check(absf(r.size.x / r.size.y - 900.0 / 1560.0) < 0.01, "Platzhalter im Seitenverhältnis 900×1560")
+	await wait(0.8)
+	check(seq._frames.size() == 4 and not seq.is_placeholder(),
+		"finale: 4 Bilder, Video/Standbild statt Platzhalter")
+	var sl: Control = seq.current_slot()
+	var r: Rect2 = sl.image_rect()
+	check(absf(r.size.x / r.size.y - 900.0 / 1560.0) < 0.01, "Bild im Seitenverhältnis 900×1560")
 	seq.queue_free()
+	await wait(0.2)
 
 # ---------------------------------------------------------------- Karten
 

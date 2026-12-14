@@ -472,7 +472,7 @@ func _select() -> void:
 			fx_cards += 1
 	check(fx_cards == WITH_FX.size(), "Effekte laufen auf den Karten (%d Skins mit Effekt)" % WITH_FX.size())
 	sel._on_chosen("tusche")
-	check(sel.info.text.contains("Noch 15 Sterne bis Tusche"), "gesperrt: nennt die Sterne (%s)" % sel.info.text)
+	check(sel.info.text.contains("Noch 15 Sterne bis Eigene Tinte"), "gesperrt: nennt die Sterne (%s)" % sel.info.text)
 	sel._on_chosen("frosch")
 	check(sel.info.text.contains("Ende von Welt 3"), "Frosch gesperrt: nennt „Ende von Welt 3“ (%s)" % sel.info.text)
 	sel._on_chosen("bleistift")

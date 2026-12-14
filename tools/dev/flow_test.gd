@@ -362,11 +362,15 @@ func _pass() -> void:
 	await wait(0.6)
 	check(is_scene("story_sequence.gd") and current_scene.sequence == "intro",
 		"Beim ersten Start kommt die Bildfolge intro")
-	for i in 4:
+	# Vier Bilder: Tipps zählen erst nach einer Sekunde, in Einmal-Videos springt der
+	# erste Tipp ans Ende. Darum tippen, bis die Folge vorbei ist (höchstens 16 Mal).
+	var taps := 0
+	while is_scene("story_sequence.gd") and taps < 16:
+		await wait(1.1)
 		await tap_at(Vector2(360, 400))
-		await wait(0.7)
-	await wait(0.8)
-	check(is_scene("world_map.gd"), "Spielen öffnet die Karte")
+		taps += 1
+	await wait(1.2)
+	check(is_scene("world_map.gd"), "Spielen öffnet die Karte (nach %d Tipps)" % taps)
 
 	# --- Levelkarte
 	var map: Node = current_scene
@@ -573,7 +577,7 @@ func _pass() -> void:
 	check(done != null and done.sequence == "welt1", "Nach dem Abschlusslevel startet die Bildfolge welt1")
 	await wait(0.6)
 	if done != null:
-		check(done.is_placeholder(), "Fehlt das Bild, steht ein Platzhalter mit Beschreibung da")
+		check(not done.is_placeholder() and done.current_slot() != null, "Die Bildfolge zeigt ihr Bild (Video oder Standbild)")
 		await snap("story_sequence")
 		await press(done.find_child("Skip", true, false), "Bildfolge überspringen")
 		await wait(0.6)
