@@ -1,0 +1,416 @@
+{
+  "driver": "Default",
+  "folgen": {
+    "finale": [
+      {
+        "alpha_ms": 19.781,
+        "code_ms": 0.437,
+        "frame_ms": 7.214,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.721,
+        "ton_minus_bild_ms": 12.9439997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 26.965,
+        "code_ms": 0.553,
+        "frame_ms": 8.988,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.535,
+        "ton_minus_bild_ms": 11.0999997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 26.378,
+        "code_ms": 0.426,
+        "frame_ms": 8.102,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.778,
+        "ton_minus_bild_ms": 12.1019997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 24.298,
+        "code_ms": 0.612,
+        "frame_ms": 4.499,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.467,
+        "ton_minus_bild_ms": 15.5799997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 27.937,
+        "code_ms": 0.425,
+        "frame_ms": 3.04,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.754,
+        "ton_minus_bild_ms": 17.1389997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 19.668,
+        "code_ms": 0.642,
+        "frame_ms": 3.287,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.697,
+        "ton_minus_bild_ms": 17.0519997764826,
+        "video": true,
+        "video_pos": 0.0
+      }
+    ],
+    "intro": [
+      {
+        "alpha_ms": 25.811,
+        "code_ms": 0.619,
+        "frame_ms": 4.343,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.715,
+        "ton_minus_bild_ms": 15.9909997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 26.886,
+        "code_ms": 0.444,
+        "frame_ms": 9.032,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.803,
+        "ton_minus_bild_ms": 11.2149997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 26.862,
+        "code_ms": 0.458,
+        "frame_ms": 3.043,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.768,
+        "ton_minus_bild_ms": 17.1829997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 26.822,
+        "code_ms": 0.445,
+        "frame_ms": 8.726,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.776,
+        "ton_minus_bild_ms": 11.4949997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 26.42,
+        "code_ms": 0.865,
+        "frame_ms": 9.015,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.632,
+        "ton_minus_bild_ms": 11.4819997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 24.92,
+        "code_ms": 0.464,
+        "frame_ms": 2.906,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.789,
+        "ton_minus_bild_ms": 17.3469997764826,
+        "video": true,
+        "video_pos": 0.0
+      }
+    ],
+    "welt1": [
+      {
+        "alpha_ms": 26.202,
+        "code_ms": 0.426,
+        "frame_ms": 2.843,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.775,
+        "ton_minus_bild_ms": 17.3579997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 19.077,
+        "code_ms": 0.586,
+        "frame_ms": 3.142,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.582,
+        "ton_minus_bild_ms": 17.0259997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 27.343,
+        "code_ms": 0.561,
+        "frame_ms": 8.364,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.727,
+        "ton_minus_bild_ms": 11.9239997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 26.278,
+        "code_ms": 0.662,
+        "frame_ms": 9.631,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.636,
+        "ton_minus_bild_ms": 10.6669997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 25.991,
+        "code_ms": 0.528,
+        "frame_ms": 3.011,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.758,
+        "ton_minus_bild_ms": 17.2749997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 26.341,
+        "code_ms": 0.445,
+        "frame_ms": 2.845,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.724,
+        "ton_minus_bild_ms": 17.3239997764826,
+        "video": true,
+        "video_pos": 0.0
+      }
+    ],
+    "welt2": [
+      {
+        "alpha_ms": 18.782,
+        "code_ms": 0.544,
+        "frame_ms": 2.98,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.721,
+        "ton_minus_bild_ms": 17.2849997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 25.8,
+        "code_ms": 0.558,
+        "frame_ms": 7.939,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.711,
+        "ton_minus_bild_ms": 12.3299997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 18.483,
+        "code_ms": 0.611,
+        "frame_ms": 3.038,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.762,
+        "ton_minus_bild_ms": 17.3349997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 25.691,
+        "code_ms": 0.444,
+        "frame_ms": 7.918,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.726,
+        "ton_minus_bild_ms": 12.2519997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 14.946,
+        "code_ms": 0.615,
+        "frame_ms": 5.025,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.637,
+        "ton_minus_bild_ms": 15.2269997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 25.76,
+        "code_ms": 0.448,
+        "frame_ms": 7.949,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.787,
+        "ton_minus_bild_ms": 12.2859997764826,
+        "video": true,
+        "video_pos": 0.0
+      }
+    ],
+    "welt3": [
+      {
+        "alpha_ms": 27.395,
+        "code_ms": 0.444,
+        "frame_ms": 9.46,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.745,
+        "ton_minus_bild_ms": 10.7289997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 27.079,
+        "code_ms": 0.648,
+        "frame_ms": 3.393,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.524,
+        "ton_minus_bild_ms": 16.7789997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 26.119,
+        "code_ms": 0.448,
+        "frame_ms": 6.839,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.79,
+        "ton_minus_bild_ms": 13.3989997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 19.975,
+        "code_ms": 0.633,
+        "frame_ms": 3.401,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.75,
+        "ton_minus_bild_ms": 16.9819997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 26.667,
+        "code_ms": 0.436,
+        "frame_ms": 8.766,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.807,
+        "ton_minus_bild_ms": 11.4769997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 25.435,
+        "code_ms": 0.448,
+        "frame_ms": 8.476,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.741,
+        "ton_minus_bild_ms": 11.7129997764826,
+        "video": true,
+        "video_pos": 0.0
+      }
+    ],
+    "welt4": [
+      {
+        "alpha_ms": 26.219,
+        "code_ms": 0.45,
+        "frame_ms": 8.323,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.883,
+        "ton_minus_bild_ms": 12.0099997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 25.698,
+        "code_ms": 0.533,
+        "frame_ms": 8.058,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.645,
+        "ton_minus_bild_ms": 12.1199997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 26.044,
+        "code_ms": 0.429,
+        "frame_ms": 3.126,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.778,
+        "ton_minus_bild_ms": 17.0809997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 31.209,
+        "code_ms": 0.44,
+        "frame_ms": 3.077,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.785,
+        "ton_minus_bild_ms": 17.1479997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 19.103,
+        "code_ms": 0.429,
+        "frame_ms": 2.963,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.775,
+        "ton_minus_bild_ms": 17.2409997764826,
+        "video": true,
+        "video_pos": 0.0
+      },
+      {
+        "alpha_ms": 31.007,
+        "code_ms": 0.425,
+        "frame_ms": 2.918,
+        "latency_ms": 9.99999977648258,
+        "mix_ms": 9.729,
+        "ton_minus_bild_ms": 17.2359997764826,
+        "video": true,
+        "video_pos": 0.0
+      }
+    ]
+  },
+  "mix_rate": 48000.0,
+  "seam": {
+    "finale": {
+      "frames": 168448,
+      "loop": true,
+      "loop_offset": 34.0,
+      "start_pos": 49.0
+    },
+    "intro": {
+      "frames": 167936,
+      "loop": true,
+      "loop_offset": 30.0,
+      "start_pos": 45.0
+    },
+    "welt1": {
+      "frames": 168448,
+      "loop": true,
+      "loop_offset": 20.0,
+      "start_pos": 35.0
+    },
+    "welt2": {
+      "frames": 168960,
+      "loop": true,
+      "loop_offset": 16.0,
+      "start_pos": 31.0
+    },
+    "welt3": {
+      "frames": 168960,
+      "loop": true,
+      "loop_offset": 16.0,
+      "start_pos": 31.0
+    },
+    "welt4": {
+      "frames": 168448,
+      "loop": true,
+      "loop_offset": 22.0,
+      "start_pos": 37.0
+    }
+  }
+}

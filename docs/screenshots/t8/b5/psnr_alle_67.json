@@ -1,0 +1,672 @@
+[
+  {
+    "file": "res://textures/geschichte/welt2/01_klein.png",
+    "max": 42,
+    "psnr": 39.8614153501777,
+    "same_size": true,
+    "size": [
+      180,
+      312
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt1/03_klein.png",
+    "max": 15,
+    "psnr": 40.6509307426211,
+    "same_size": true,
+    "size": [
+      180,
+      312
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt3/03_klein.png",
+    "max": 17,
+    "psnr": 40.8417476720577,
+    "same_size": true,
+    "size": [
+      180,
+      312
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt4/03_klein.png",
+    "max": 28,
+    "psnr": 40.8981486786647,
+    "same_size": true,
+    "size": [
+      180,
+      312
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt4/01_klein.png",
+    "max": 17,
+    "psnr": 41.2091024143599,
+    "same_size": true,
+    "size": [
+      180,
+      312
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/intro/04_klein.png",
+    "max": 15,
+    "psnr": 41.2865765286101,
+    "same_size": true,
+    "size": [
+      180,
+      312
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt3/02_klein.png",
+    "max": 15,
+    "psnr": 41.3662613827784,
+    "same_size": true,
+    "size": [
+      180,
+      312
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt4/02_klein.png",
+    "max": 18,
+    "psnr": 41.4708167928575,
+    "same_size": true,
+    "size": [
+      180,
+      312
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt1/02_klein.png",
+    "max": 13,
+    "psnr": 41.6070727647655,
+    "same_size": true,
+    "size": [
+      180,
+      312
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt2/02_klein.png",
+    "max": 13,
+    "psnr": 41.7168829791884,
+    "same_size": true,
+    "size": [
+      180,
+      312
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt1/01_klein.png",
+    "max": 18,
+    "psnr": 41.7447319657866,
+    "same_size": true,
+    "size": [
+      180,
+      312
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/intro/01_klein.png",
+    "max": 19,
+    "psnr": 41.9535413270677,
+    "same_size": true,
+    "size": [
+      180,
+      312
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/finale/04_klein.png",
+    "max": 27,
+    "psnr": 42.3004880080046,
+    "same_size": true,
+    "size": [
+      180,
+      312
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt2/01.png",
+    "max": 34,
+    "psnr": 42.313062038905,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/finale/01_klein.png",
+    "max": 21,
+    "psnr": 42.3404834512196,
+    "same_size": true,
+    "size": [
+      180,
+      312
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/finale/02_klein.png",
+    "max": 25,
+    "psnr": 42.7099949180422,
+    "same_size": true,
+    "size": [
+      180,
+      312
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt2/03_klein.png",
+    "max": 14,
+    "psnr": 42.7560285477013,
+    "same_size": true,
+    "size": [
+      180,
+      312
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/finale/03_klein.png",
+    "max": 28,
+    "psnr": 42.9973689768156,
+    "same_size": true,
+    "size": [
+      180,
+      312
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/intro/02_klein.png",
+    "max": 18,
+    "psnr": 43.1104120716037,
+    "same_size": true,
+    "size": [
+      180,
+      312
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/intro/03_klein.png",
+    "max": 17,
+    "psnr": 43.1517588567878,
+    "same_size": true,
+    "size": [
+      180,
+      312
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt3/01_klein.png",
+    "max": 15,
+    "psnr": 43.1572748321296,
+    "same_size": true,
+    "size": [
+      180,
+      312
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt1/03.png",
+    "max": 16,
+    "psnr": 43.2498312478831,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt4/03.png",
+    "max": 15,
+    "psnr": 43.297948764203,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt4/01.png",
+    "max": 15,
+    "psnr": 43.5936672024494,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/intro/04.png",
+    "max": 13,
+    "psnr": 43.6644507445937,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt3/03.png",
+    "max": 12,
+    "psnr": 43.6809580689727,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt3/02.png",
+    "max": 16,
+    "psnr": 43.7740028954406,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt2/01_rand.png",
+    "max": 10,
+    "psnr": 43.9892827211649,
+    "same_size": true,
+    "size": [
+      54,
+      94
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/finale/04_rand.png",
+    "max": 8,
+    "psnr": 44.0294709252205,
+    "same_size": true,
+    "size": [
+      54,
+      94
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt4/02.png",
+    "max": 20,
+    "psnr": 44.032526460289,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt1/02.png",
+    "max": 15,
+    "psnr": 44.1942505253342,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt3/03_rand.png",
+    "max": 7,
+    "psnr": 44.3011150410818,
+    "same_size": true,
+    "size": [
+      54,
+      94
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt2/02.png",
+    "max": 13,
+    "psnr": 44.3216455532165,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/finale/01_rand.png",
+    "max": 8,
+    "psnr": 44.3545783114752,
+    "same_size": true,
+    "size": [
+      54,
+      94
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt1/01.png",
+    "max": 13,
+    "psnr": 44.3716857512795,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt1/03_rand.png",
+    "max": 9,
+    "psnr": 44.3726667036936,
+    "same_size": true,
+    "size": [
+      54,
+      94
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/intro/01.png",
+    "max": 18,
+    "psnr": 44.3788835142129,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/finale/02_rand.png",
+    "max": 9,
+    "psnr": 44.4310367607048,
+    "same_size": true,
+    "size": [
+      54,
+      94
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt4/03_rand.png",
+    "max": 8,
+    "psnr": 44.5440613842593,
+    "same_size": true,
+    "size": [
+      54,
+      94
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt3/01_rand.png",
+    "max": 9,
+    "psnr": 44.5443111366787,
+    "same_size": true,
+    "size": [
+      54,
+      94
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt4/02_rand.png",
+    "max": 8,
+    "psnr": 44.5792931115845,
+    "same_size": true,
+    "size": [
+      54,
+      94
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/finale/03_rand.png",
+    "max": 10,
+    "psnr": 44.6383575645159,
+    "same_size": true,
+    "size": [
+      54,
+      94
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt1/03_ende.png",
+    "max": 16,
+    "psnr": 44.6400337681726,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt2/03_rand.png",
+    "max": 8,
+    "psnr": 44.7586899466886,
+    "same_size": true,
+    "size": [
+      54,
+      94
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt4/03_ende.png",
+    "max": 14,
+    "psnr": 44.8442138843071,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt2/03.png",
+    "max": 20,
+    "psnr": 44.860215405189,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/finale/01.png",
+    "max": 14,
+    "psnr": 44.9357194313299,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt2/02_rand.png",
+    "max": 8,
+    "psnr": 44.9370601418309,
+    "same_size": true,
+    "size": [
+      54,
+      94
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt1/01_rand.png",
+    "max": 7,
+    "psnr": 44.954455777724,
+    "same_size": true,
+    "size": [
+      54,
+      94
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/intro/03_rand.png",
+    "max": 8,
+    "psnr": 44.9595369324184,
+    "same_size": true,
+    "size": [
+      54,
+      94
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/intro/01_rand.png",
+    "max": 9,
+    "psnr": 44.9695793820313,
+    "same_size": true,
+    "size": [
+      54,
+      94
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/intro/04_rand.png",
+    "max": 7,
+    "psnr": 45.0015114190422,
+    "same_size": true,
+    "size": [
+      54,
+      94
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt1/02_rand.png",
+    "max": 9,
+    "psnr": 45.0532926802868,
+    "same_size": true,
+    "size": [
+      54,
+      94
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/finale/02.png",
+    "max": 26,
+    "psnr": 45.2952530081054,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt3/02_rand.png",
+    "max": 6,
+    "psnr": 45.5071094112228,
+    "same_size": true,
+    "size": [
+      54,
+      94
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/finale/04.png",
+    "max": 26,
+    "psnr": 45.5149529053084,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/intro/02_rand.png",
+    "max": 9,
+    "psnr": 45.5486135543269,
+    "same_size": true,
+    "size": [
+      54,
+      94
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/intro/02.png",
+    "max": 18,
+    "psnr": 45.5678656144379,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/finale/03.png",
+    "max": 25,
+    "psnr": 45.6527577139655,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/intro/03.png",
+    "max": 17,
+    "psnr": 45.6689940598959,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt4/01_rand.png",
+    "max": 7,
+    "psnr": 45.8660199776504,
+    "same_size": true,
+    "size": [
+      54,
+      94
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/welt3/01.png",
+    "max": 17,
+    "psnr": 46.4244949158432,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/intro/01_ende.png",
+    "max": 14,
+    "psnr": 46.9151965938922,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/finale/03_ende.png",
+    "max": 17,
+    "psnr": 47.5959551198539,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/finale/04_ende.png",
+    "max": 14,
+    "psnr": 47.9062212537245,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/intro/03_ende.png",
+    "max": 14,
+    "psnr": 48.1559793196442,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  },
+  {
+    "file": "res://textures/geschichte/intro/02_ende.png",
+    "max": 8,
+    "psnr": 48.800694615582,
+    "same_size": true,
+    "size": [
+      900,
+      1560
+    ]
+  }
+]
