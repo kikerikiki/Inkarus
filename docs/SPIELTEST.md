@@ -1,7 +1,7 @@
 # Spieltest
 
-Alle offenen Fragen aus den Läufen T4, T5, T6, R1, S1 und S2, sortiert nach Welt und Level.
-Mit **neu** markierte Räume sind in Lauf R1 neu gebaut oder geändert.
+Alle offenen Fragen aus den Läufen T4, T5, T6, R1, S1, S2 und T7, sortiert nach Welt und Level.
+Mit **neu** markierte Räume sind in Lauf R1 neu gebaut oder geändert, mit **neu in T7** markierte im letzten Lauf.
 In Klammern steht die Raum-ID. Dieselbe ID schreibt der Knopf „Notiz“ in die Datei.
 
 **So geht es am schnellsten**
@@ -23,13 +23,14 @@ Bei jedem Rätsel hilft am meisten: Was hast du als Erstes versucht? War die Str
   ziehst du nur den Ring nach?
 - [ ] Geh ganz an die Stufe heran. Weißt du dort, was zu tun ist?
 
-**Level 6: Radiergummi, alle drei Räume neu** (w01_06_01, w01_06_02, w01_06_03)
-- [ ] Raum 1: Verstehst du den Radiergummi, oder bist du vor allem mit dem Schacht
-  beschäftigt? Sind zwei Karten auf einmal zu viel?
-- [ ] Raum 2: Siehst du vorher, dass du aus der Grube vor dem Ausgang ohne Echo nicht mehr
-  herauskommst?
-- [ ] Raum 3: Kommst du ohne Tipp darauf, dass die Tür offen bleibt, solange du in ihr
-  stehst?
+**Level 6: Radiergummi, alle drei Räume neu in T7** (w01_06_01, w01_06_02, w01_06_03)
+- [ ] Raum 1: Kommst du darauf, unter dem Radiergummi und unter dem Ausgang hindurchzugehen
+  und von drüben zu bauen?
+- [ ] Raum 2: Du steigst auf die geschlossene Tür und stirbst, weil der Radiergummi über dir
+  hängt. Verstehst du sofort, warum? Ist das fair, auch wenn du nur weit rechts hingetippt
+  hast?
+- [ ] Raum 3: Merkst du oben selbst, welches Echo du zurückholen musst, damit die Tür deine
+  letzte Stufe trägt? Oder fühlt es sich wie Raum 2 noch einmal an und ist zu lang?
 
 **Level 11, Raum 2: der Tintenfresser, neu** (w01_11_02)
 - [ ] Verstehst du, dass der Fresser das Echo von der Platte holen soll, oder ging es beim
@@ -43,6 +44,12 @@ Bei jedem Rätsel hilft am meisten: Was hast du als Erstes versucht? War die Str
   von dort auf den Turm aus zwei Echos fallen?
 - [ ] Fühlt sich der Raum neu an, oder wie Level 7, Raum 3 mit vertauschter Pfütze?
 
+**Level 13, Raum 3: neu in T7** (w01_13_03)
+- [ ] Du steigst von der oberen Platte auf ein Echo links, und der Radiergummi über dir
+  tötet dich. Fair?
+- [ ] Der Turm für den Tropfen kommt schon in Level 4 und Level 10 vor. Macht er hier noch
+  Spaß?
+
 **In der ganzen Welt**
 - [ ] Die neuen Tropfen oben: Siehst du auf einen Blick, wie viel Tinte du noch hast?
 
@@ -54,10 +61,21 @@ Bei jedem Rätsel hilft am meisten: Was hast du als Erstes versucht? War die Str
 - [ ] Geh vom Brocken nach rechts hinunter. Verstehst du, warum Inky nicht wieder
   hinaufkommt, oder fühlt es sich wie ein Fehler an?
 
-**Level 2, Raum 2 und 3: rissige Wand** (w02_02_02, w02_02_03)
-- [ ] Raum 2: Verstehst du, dass der fallende Brocken in der zerschlagenen Wand stecken
-  bleibt?
-- [ ] Raum 3: Siehst du den Unterschied zwischen rollendem und fallendem Brocken?
+**Level 2, Raum 2: neu in T7, nach deiner Idee** (w02_02_02)
+- [ ] Siehst du, wie der Brocken durch die rissige Wand bricht, weiterfällt und auf der Tür
+  liegen bleibt, oder geht das zu schnell?
+- [ ] Spring einmal gleich in das Loch. Verstehst du, dass du dort feststeckst? Ist das fair?
+
+**Level 2, Raum 3: rissige Wand** (w02_02_03)
+- [ ] Siehst du den Unterschied zwischen rollendem und fallendem Brocken?
+
+**Level 3, Raum 3: neu in T7** (w02_03_03)
+- [ ] Wirkt der Sturz direkt neben dem Dorn sicher?
+- [ ] Ist nach dem falschen Stoß klar, dass du neu anfangen musst?
+
+**Level 4, Raum 3: ein Dorn weniger, neu in T7** (w02_04_03)
+- [ ] Ein Dorn hält dich auf. Wirkt es willkürlich, dass du vor dem Brocken stehen bleibst?
+- [ ] Wirf das erste Echo direkt hinter den Brocken. Merkst du, dass du festsitzt?
 
 **Level 5: die Waage, Raum 1 und 3 neu** (w02_05_01, w02_05_03)
 - [ ] Raum 1: Verstehst du nach dem ersten Echo, dass „gleich hoch“ gleich schwer heißt und
@@ -67,6 +85,9 @@ Bei jedem Rätsel hilft am meisten: Was hast du als Erstes versucht? War die Str
 **Level 6, Raum 3** (w02_06_03)
 - [ ] Verstehst du, dass Durchfallen durch den Ausgang nicht zählt, Hineinsteigen aber
   schon?
+
+**Level 8, Raum 1: neu in T7** (w02_08_01)
+- [ ] Zwei Dornen, eine Leiter und die Waage auf engem Raum: Ist das gut lesbar?
 
 **Level 8, Raum 3: zwei Fenster, neu** (w02_08_03)
 - [ ] Verstehst du nach dem falschen ersten Wurf, dass deine eigene Schale den Wurf zur
@@ -107,6 +128,17 @@ Bei jedem Rätsel hilft am meisten: Was hast du als Erstes versucht? War die Str
 - [ ] Merkst du, dass der Frosch nur nach rechts wirft und es keinen Rückweg gibt?
 - [ ] Raum 3: Reicht die Karte „Aufprall“, um zu sehen, dass der feste Faltboden am
   Landeplatz den Flug stoppt?
+
+**Level 7, Raum 2: neu in T7** (w03_07_02)
+- [ ] Traust du dich auf das Papier mit dem freien Ende über den Dornen?
+- [ ] Fühlt sich der Raum nach Raum 1 wie ein neues Rätsel an?
+
+**Level 8, Raum 2: ein Dorn weniger, neu in T7** (w03_08_02)
+- [ ] Siehst du den offenen Faltboden über dem Echo als Weg nach oben?
+
+**Level 9, Raum 2: neu in T7** (w03_09_02)
+- [ ] Der erste Wurf ist nur für den Takt, danach holst du das Echo zurück. Ist das klar, oder
+  fühlt es sich vergeudet an?
 
 **Level 10, Raum 1** (w03_10_01)
 - [ ] Verstehst du ohne Tipp, dass du durch die offene Klappe über dem Start hinaufsteigst
@@ -196,6 +228,20 @@ Jeder geschaffte Raum von Welt 5 malt ein Stück, egal wie du ihn gelöst hast.
 
 ## Durchs ganze Spiel
 
+**Neu in Lauf T7**
+
+- [ ] **Tempo:** Inky läuft ein Drittel langsamer. Ist das jetzt richtig, oder in langen Räumen
+  zu träge?
+- [ ] **Landung, Platte, Tür, Fall:** Siehst du jetzt bei einem Wurf auf eine Platte, was der
+  Reihe nach passiert?
+- [ ] **Bildfolgen:** Laufen die Videos auf deinem Handy flüssig, auch beim Überblenden? Wird
+  das Handy warm?
+- [ ] **Übergänge:** Siehst du noch irgendwo einen schwarzen Bildschirm, vor allem beim Start
+  der App und nach einer Pause? Siehst du je den Ladebildschirm mit Inky?
+- [ ] **Fetzen:** Passt jeder Satz zu der Stelle, an der du ihn findest?
+
+**Aus früheren Läufen**
+
 - [ ] **Stumme Szenen:** Stört eine den Fluss, wenn du schnell spielst? Am ehesten in
   Welt 2, Level 2, Raum 2 (nach dem Riss) und Welt 3, Level 12, Raum 4 (nach dem letzten
   Wurf). Merkst du, dass ein Tipp sie überspringt? Jede läuft nur beim ersten Mal.
@@ -245,5 +291,5 @@ Seit Lauf T7 haben die Skins neue Namen (nur die Anzeige): Erinnerung (Bleistift
 
 ## Das ist noch Platzhalter
 
-Dazu brauchst du nichts aufzuschreiben: Fetzen („[Fetzen 2.3]“), Bildfolgen (leere Blätter
-mit Nummer), der Abspann-Text und einige stumme Töne.
+Dazu brauchst du nichts aufzuschreiben: der Abspann-Text, der fehlende Ton der Bildfolgen und
+einige stumme Töne.

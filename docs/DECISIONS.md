@@ -3136,3 +3136,219 @@ Nachzug zu S1. Keine Regel, kein Raum geändert.
 - Quelle ist die vorhandene Kopfzeile `free: true` des Raums. Deshalb ändert sich keine Raumdatei; `par`
   bleibt stehen, weil Solver und Prüfungen es brauchen.
 - Von Kiki am 14.12.2026 bestätigt: Das ganze Level w05_12 bleibt ohne „sparsam“, die volle Summe ist 194.
+
+## Lauf T7
+
+### Zusammenführung (Haupt-Agent)
+- Teil D ist mit Lauf S2 erledigt (Schritt 0 des Auftrags): S2 stand vollständig auf `redo/rooms`.
+- `check_rooms.py`, G2: Die rissige Wand darf zusammen mit Platte und Tür eingeführt werden. Kikis Idee für w02_02_02 braucht beide.
+- Echos dürfen weiter über Radiergummi und Dornen fliegen, nur die Landezelle zählt. Offen für die Regie (siehe Bericht).
+- Karte `platte` bleibt auf dem alten Text. Ob dort auch der Brocken genannt wird, entscheidet Kiki.
+- Im Lauf neu gebaute Räume behalten ihre IDs. Der Spielstand wird nicht umgestellt: Geschafftes bleibt geschafft.
+- w04_12_05 ist durch die neue Regel einen Zug kürzer (`L L L`). Die Idee bleibt: Inky geht dem Dunkel entgegen. Raumdatei unverändert.
+
+### Regeln
+
+#### B1: Stufe hinauf, Reihenfolge
+- Erst wird geprüft, ob die Stufe überhaupt geht: Stufe da, kein nasses Echo, Zelle über Inky und Zelle über der Stufe nicht fest. Geht sie nicht, ist es kein Zug, also auch kein Tod.
+- Dann die Zelle über Inky: Ist sie tödlich, stirbt er dort. Erst danach zählt das Ziel. Sind beide tödlich, gilt der Tod über ihm.
+#### B1: Was über Inky tötet
+- Radiergummi, Dornen, offenes Wasser (auch über einem abgetauchten Frosch), Sperrzone, Fresser, Dunkel. Jeweils derselbe Todesgrund wie beim Hineinlaufen.
+#### B1: Was über Inky nicht tötet
+- Schere und offene Presse: Sie töten nach ihrer Regel nur am Ende einer Aktion. Die geschlossene Presse ist fest, dann gibt es die Stufe nicht.
+- Tintensauger, Tintenfass, Tropfen, Ausgang, Riss: lösen beim Durchgang nichts aus und kosten nichts. Auch ohne Tinte tötet der Sauger hier nicht.
+- Glut, Regen und Absturz gelten nur dort, wo Inky am Ende ist.
+#### B1: Dunkel über Inky ist jetzt ein Zug
+- Vorher galt Dunkel über dem Kopf wie eine Wand: Es passierte nichts. Jetzt steigt er hinein und stirbt, wie beim Hineinlaufen.
+- Im Raum mit `end: dark` (w04_12_05) ist der Raum damit geschafft. Dadurch ist er einen Zug kürzer (4 auf 3).
+#### B1: „Auch mit Schub“
+- Eine Stufe mit Schub gibt es in den Regeln nicht: Klemmt der Block, ist es kein Zug. Es war nichts zu ändern. Für Schiff, Koi, Frosch, Echo und Leiter gilt die Regel.
+#### B1: Antippen
+- Tippt man die Stufe an, bleibt der Zug möglich, auch wenn er auf dem Weg stirbt. Das ist wie bei anderen tödlichen Zielen.
+#### B4: Weiterfallen
+- Der Brocken fällt durch die Lücke, bis er landet. Wasser, Sand, Radiergummi, Dornen, Dunkel und der Raumrand wirken wie bei jedem Sturz. Auf Inkys Kopf bleibt er liegen.
+- Liegt direkt unter der Lücke etwas Festes, liegt er in der Lücke.
+#### B4: Höchstens eine Wand je Aktion
+- Das gilt je Brocken für die ganze Aktion, auch wenn ihm danach noch einmal der Boden wegbricht. In einer späteren Aktion ist es ein neuer Sturz.
+#### B4: Ausnahme gestrichen
+- „Steckt in der zerschlagenen Wand“ gibt es nirgends mehr. Der Brocken wiegt jetzt auch in der Lücke auf der Waage, der Koi trägt ihn.
+#### B1.4: Froschbogen
+- Offen für die Regie: Der Bogen streift in w03_05_03 und w03_13_03 die Ecke einer tödlichen Zelle. Vorschlag: Regel lassen, höchstens den gezeichneten Bogen ändern.
+
+### Geschichte, Fetzen, Skinnamen
+
+#### A1: Geschichte als Video
+- `StorySequence` neu: je Bild ein `Slot` (Rand, Standbild, Video, Endbild). Das nächste Bild wird vorgeladen (Standbild, weichgezeichneter Rand, Videodatei), sein Player startet erst beim Übergang: höchstens zwei Player gleichzeitig, der alte wird nach der Blende freigegeben.
+- Überblendung 0,5 s: das neue Bild blendet auf dem alten ein, der alte bleibt deckend (kein Schwarz, kein Durchscheinen). Start und Ende der Folge blenden selbst weich (Overlay über der Szene; als eigene Szene über dem Papierhintergrund, nie Schwarz).
+- `einmal`: beim Ende wird das letzte Videobild aus der Textur des Players festgehalten (ImageTexture), der Player freigegeben. Tipp im laufenden Einmal-Video blendet in 0,3 s auf `NN_ende.png`.
+- `NN_ende.png` (neu, mit ffmpeg aus dem letzten Videobild gezogen, 7 Stück): Das Standbild `NN.png` ist bei den Einmal-Bildern NICHT das letzte Bild des Videos (z. B. intro/01: PNG mit Faden, Video endet ohne). Der Theora-Seek geht zwar, landet aber grob; das Endbild ist verlässlich.
+- `NN_klein.png` (neu, 180×312): Galerie; die großen PNGs würden je 5,6 MB Texturspeicher kosten.
+- Mindeststandzeit 1,0 s je Bild, Doppeltipp-Sperre 0,35 s: ein Tipp springt ans Ende, ein zweiter gleich danach tut nichts.
+- Ausfall: Ein Video, das binnen 3 s kein erstes Bild liefert oder später 2,5 s steht, gilt als gescheitert: Standbild; fehlt auch das, der alte Platzhalter. Nie hängen.
+- Vollbild: 900×1560 zentriert, so groß wie möglich (720×1248 auf 9:16, Breite bestimmt). Rand: das Standbild, auf 54×94 verkleinert und dreimal mit Kasten gewischt, einmal je Bild berechnet, als „Cover“ gestreckt.
+- „Überspringen“: kleine Papierpille oben rechts in der Safe Area (unten steht oft Inky). Zähler „2 / 4“ bleibt dezent oben links.
+- „Bewegung reduzieren“: keine Videos, nur Standbilder (`NN.png`) mit derselben Überblendung.
+- App im Hintergrund: Video hält an (Standbild bleibt), nach der Rückkehr läuft es zwei Bilder später weiter (Test: kein Sprung).
+- Musik wie bisher (`Music.hold_quiet`), Videos ohne Ton.
+- Geschichte-Reiter: Galerie (nur gesehene Folgen, Standbild je Bild), Antippen spielt dieses eine Bild (`StorySequence.play_frame`). Zählt nicht als gesehene Folge. Alte Bilder/Folgen (`sequences`, `textures/story`) werden nirgends mehr gelesen (grep).
+#### A2: Fetzen
+- Texte per Skript aus `fetzen.json` übernommen und gegengeprüft; längster hat 73 Zeichen. Reiter und Siegbildschirm brauchten keine Änderung (autowrap), Test auf 9:16, 9:20, 9:22, 3:4, 10:16.
+#### E: Skinnamen
+- Nur `name` in `skins.json`; Kennungen, Schwellen, Spielstand unverändert. „Gefaltete Hoffnung“ ist bei Schrift 26 248 px breit, die Karte 280: eine Zeile reicht. Siegbildschirm: „Neuer Skin: Gefaltete Hoffnung“ bricht ab 400 px auf zwei Zeilen um, Schrift gleich.
+
+#### A1: Nachträge (Messung, Naht, Export)
+
+- Schleifennaht gemessen (intro/04, welt3/02, welt2/01, je zwei Durchläufe): kein Leerbild (kleinste Helligkeit 0,44 bis 0,61), Inhaltssprung an der Naht 0,006 bis 0,015 (Mittel der Nachbarbilder 0,001 bis 0,010), Bildabstand an der Naht höchstens 56 ms gegenüber 33 ms im Takt. Die Naht verliert ein bis zwei Bilder (Godot springt auf 0), wirkt aber nicht als Ruck. Am PC bewertet, nicht am Handy.
+- Messung am PC (Ryzen 7 8845HS, RTX 4060, 3 Läufe × 5 Fälle, nebenher 4 bis 6 Godot-Prozesse, 16 bis 38 % CPU gesamt): ein Video 0,15 bis 0,25 CPU-Sekunden je Videosekunde (mehrere Kerne), zwei Player 0,31 bis 0,37; Arbeitsspeicher +13 bis +17 MB je Video, +30 bis +33 MB mit zwei Playern; Ladezeit bis zum ersten Bild 10 bis 16 ms; Bildzeit p99 25 bis 31 ms bei VSync 60 (Ruhe 22 bis 25 ms, Nebenlast). Handy ungeprüft.
+- Skip-Knopf und Zähler rücken auf 48 px vom oberen Rand (der Flow-Test verlangt 48 px Randabstand); in der Safe Area kommt der Gerätewert dazu.
+- Fokusverlust pausiert das Video nur auf dem Handy (`OS.has_feature("mobile")`); am PC lief sonst jedes Test-Fenster im Hintergrund an.
+- Export: Probe mit `--export-pack` und einer vorläufigen Kopie der Vorgaben (include_filter und exclude_filter wörtlich aus dem Hauptordner, danach gelöscht). Die `.ogv` und die `_ende`/`_klein`-Bilder stehen im Pack. Der Filter braucht keine Ergänzung, da `all_resources` die Videos mitnimmt und der Ausschluss `textures/geschichte` nicht trifft.
+- Gefunden: Bei den sieben Einmal-Videos ist `NN.png` nicht das letzte Videobild (intro 1 bis 3, welt1/03, welt4/03, finale 03 und 04, PSNR rund 22 dB). Darum `NN_ende.png` (letztes Videobild).
+
+#### A1: Nacharbeit (Rand, Laden)
+
+- Rand weich: Video, Standbild und Endbild laufen dort, wo der Rand mindestens 24 px breit ist, über 80 Szenenpixel in den Rand aus (kleiner Canvas-Shader, Alpha). Auf 9:16 (Rand 16 px) kein Shader.
+- Laden: Standbild, Endbild, Video und Rand per `ResourceLoader.load_threaded_request`. `prepare()` baut danach nur die Knoten auf. Der Rand ist vorberechnet (`NN_rand.png`, 54×94, zusammen 140 KB) statt im Hauptthread gerechnet.
+- Messung `prepare()` im Hauptthread, 20 Bilder × 3: vorher Median 51,8 ms, schlechtester 58,1 ms; nachher Median 0,2 ms, schlechtester 0,8 ms. Größte Lücke zwischen zwei Bildern beim Zuschauen 60 ms vorher, 33 ms nachher.
+
+### Tempo und Reihenfolge
+
+#### B2: Ein Wert für Inkys Tempo
+- `LevelAnimator.INKY_TEMPO = 1.5` (Dauer mal 1,5 = ein Drittel langsamer). Alle Zeiten Inkys leiten sich ab: Schritt, Beschleunigung, Stufe, Leiter, Fall, Waagefahrt, Abrutschen, Koi, Froschflug und Anstoßen (`PaperArt.KOI_TIME`, `FLING_TIME`, `IMPACT_TIME`).
+- Würfe, Wind und Bögen eines geworfenen Echos über einen Frosch bleiben wie vorher (die Bögen rechnen INKY_TEMPO heraus).
+- Geschobene Blöcke und nasse Echos gleiten im Schritt Inkys mit (nicht mehr 0,05 s voraus). Die Fracht einer Waage fährt mit Inky und Schale in `SCALE_TIME`.
+- Füße: Der Laufstreifen zeigt nur etwa 60 px Weg je Zyklus. Rutschfrei geht daher nicht ohne neuen Streifen; das Bildtempo folgt jetzt der Schrittzeit (ein Zyklus = 3 Schritte), Stand davor überholt, siehe Nachtrag „Füße am Weg“.
+#### B3: Reihenfolge nach einer Landung
+- Allgemein über die Ereignisliste: Auslöser (statue, fill, suck, step, ...) und danach Folgen (fall, obj_fall, scale_ride, ember). Vor der ersten Folge wartet die Darstellung auf Landung/Abheben, gedrückte Platte, Tür/Faltboden; Objekte und Schalen halten ihren Fall (`RoomView._gate`). Regeln, Ereignisse, Zustand unverändert.
+- Warten nur, wenn etwas folgt; sonst keine Verzögerung. Türen/Faltböden folgen der Platte um 0,15 s auch ohne Fall (ohne die Eingabe aufzuhalten).
+#### B4: Brocken und rissige Wand
+- Der fallende Brocken fällt bis auf die Wand, sie bricht, er fällt durch die Lücke weiter (`_crack_stops`). Die Aktion endet erst, wenn er liegt; die stumme Szene `w2_risswand` kommt danach.
+- Karte `risswand` Text angepasst, Karte `platte` nennt den Brocken. Kartenbilder unverändert (zeigen den Brocken nicht in der Lücke).
+#### B2 (Nachtrag): Füße am Weg
+- Das Laufbild hängt am zurückgelegten Weg, nicht an der Zeit: Phase = Weg / Zyklenlänge, `LevelAnimator._foot_phase()` setzt je gezeichnetem Bild `frame` (Sprite steht auf `speed_scale 0`). Zyklenlänge = 84 Streifen-Pixel mal Sprite-Skalierung (59,7 px, 0,83 Zellen); `foot_cells` (static, 0 = so) lässt Vergleiche mit anderen Längen zu.
+- Bilder entfallen von selbst, wenn der Streifen sonst schneller als 60 Bilder/s liefe (je gezeichnetem Bild wird nur eine Phase gezeigt). Neue Streifen: keine.
+- Gemessenes Verhältnis Weg je Zyklus zu Schrittlänge des Streifens: 1,11 (Messung am laufenden Sprite, Auflösung 1 Bild; rechnerisch 1,0). Vorher 9,6 bis 14,8.
+#### B4 (Nachtrag): Brocken, der durch die Lücke ins Nichts fällt
+- `crack` mit `fall` und `gone`: Der Brocken bleibt bis zu seinem Ereignis stehen (`RoomView.hold_boulders`), `_crack_fall_gone` lässt ihn in die Kante rutschen, bis auf die Wand fallen, die Wand bricht, er fällt weiter bis `to` und blendet aus. Vorher blendete er am Startort aus, bevor er sich bewegte. Getestet in `wut_view_test` mit Dornen, Wasser und Raumrand.
+#### B2/B3 (Nachtrag): Schildchen und Eile
+- `mark_place.gd`: Die Geschwindigkeit für die Vorausrechnung kommt vom Knoten Inkys, nicht von der Mitte seines sichtbaren Bildes (das Laufbild folgt jetzt dem Weg, die Mitte spränge von Pose zu Pose). LOOK und HOLD wachsen mit INKY_TEMPO, und das Schildchen kehrt nur zurück, wenn Inky auch einen Schritt weiter nicht hineinliefe (`_calm_for_return`). Grund: `regen_anzeige_view_test` meldete Flackern, seit Inky langsamer geht.
+- `level_animator.gd`: Der Abgleich von Platten und Türen bei laufendem Wurf der vorigen Aktion geschieht vor dem Staffeln der neuen (sonst hielte die neue Warteschlange die Tür zurück). `echo_anim_test` "eilig" ist damit wieder grün.
+- Test `t7_ablauf_view_test` Teil 3 stellt "Bewegung reduzieren" am Ende über `set_setting` zurück, weil ein fertiges Level die Einstellung in den Spielstand des Laufs (APPDATA) schreibt; vorher steckte das `new_view_test` an (Wind: 0 Wellen).
+
+### Übergänge
+
+#### B5: Farbe der Tinten-Blende
+- Die Blende ist ein Tintenfleck (Shader `scene_ink.gdshader`), kein Schablonenkreis: Lappen am Rand, Feinrauschen, Tropfnasen nach unten, dunklerer Tintenrand, Spritzer davor. Er wächst vom letzten Berührpunkt aus (sonst unten Mitte) und zieht sich zum selben Punkt zurück. 0,24 s zu, 0,26 s auf, zusammen 0,5 s ohne Ladezeit.
+- Farbe nach der Welt, in die man geht (`WorldInk`): W1 Graphitblau, W2 Siena, W3 Blaugrün, W4 Regengrau, W5 gebrochene Tusche. Nie Schwarz (Helligkeit mindestens 0,17), kein Rot, kein Gelb. Menüs (Titel, Einstellungen, Skins, Bildfolgen, Weltkarte): Papier des Titels mit blaugrauem Tintenrand.
+- Level zur Karte: Farbe der Welt des Levels, das man verlässt (die Karte zeigt dieselbe Welt).
+- „Bewegung reduzieren“: keine Form, nur Überblendung in derselben Farbe (0,12 s zu, 0,16 s auf).
+- Die Raum-Wischer der Welten bleiben. `InkWipe` (W1, W5) war fast schwarz (0,078): jetzt die Tinte der Welt. `ScrollWipe.GROUND` (W2, Holz hinter der Rolle, 40/26/14) war fast schwarz: jetzt 104/72/42. FoldWipe (Papier) und RainWipe (Regengrau) waren nicht schwarz und sind unverändert.
+
+#### B5: Ladebildschirm
+- Kommt, wenn nach 0,25 s noch nicht alles geladen ist; einmal gezeigt mindestens 0,4 s. Papier in der Weltfarbe, Inky (getragener Skin) läuft klein auf der Stelle, fünf Tintentropfen füllen sich nach dem Lade-Fortschritt.
+- Szene und Beigaben laden im Hintergrund (`ResourceLoader.load_threaded_*`): bei Level und Karte zusätzlich das Thema der Welt samt Bildern und der Lauf-Streifen von Inky. Die Beigaben werden bis zum nächsten Wechsel gehalten, damit `load()` sie aus dem Zwischenspeicher bekommt. Schlägt das Laden fehl, lädt `change_scene_to_file` wie vorher; ein fehlender Pfad hängt nichts.
+- Doppel-Tipps: Das Overlay frisst Eingaben, ein zweiter `change_scene` während eines Wechsels zählt nicht.
+- Der Aufbau (`_ready`) einer Szene bleibt ein Block von 40 bis 120 ms im Moment des Wechsels; er liegt hinter der vollen Tinte. Ich habe `puzzle_level.gd` nicht zerlegt (Strang T und andere arbeiten daran), nur das Vorladen verkürzt ihn (Karte vorher 110 bis 160 ms, nachher 35 bis 75 ms).
+
+#### B5: Start und Rückkehr
+- `boot_splash`: Papierfarbe, kein Bild. Löschfarbe des Fensters ebenfalls Papier (vorher Godot-Grau, in der Messung Helligkeit 0,30 vor dem ersten Bild).
+- Rückkehr aus dem Hintergrund (nur Handy, `NOTIFICATION_APPLICATION_RESUMED`): ein Papierschleier in der Farbe der Welt deckt die ersten Bilder und blendet in 0,28 s aus. Auf dem Desktop nur simuliert; ob er auf dem Handy die schwarzen Bilder des Betriebssystems verdeckt, ist nicht geprüft.
+
+#### B5: Messung
+- `tools/dev/wechsel_mess.gd` (Fenster, echtes Tempo) liest nach jedem Zeichnen das Bild aus (36×64). Schwarzes Bild = mindestens 85 % der Fläche dunkler als 0,14. Der erste Aufruf je Prozess ist „kalt“ (Schrift und Theme der Vorbereitung sind schon geladen, die Szene des Wechsels nicht), die weiteren „warm“.
+- Die Messung bremst etwas (Auslesen jedes Bildes), vorher und nachher gleich.
+
+### Räume w01_06
+
+#### B1: Level Radiergummi (w01_06) neu, drei Gedanken
+- Raum 1: Auf der Seite, von der du kommst, klebt der Radiergummi dort, wo du stehen müsstest. Unter ihm hindurch, von drüben hinauf. Der Schacht am Start ist weg.
+- Raum 2: Die geschlossene Tür ist hier keine Stufe (Level 4 hat das Gegenteil gelehrt): Die Stufe führt in den Radiergummi. Das Gewicht kommt hinter Inky auf die Platte, er geht flach durch die Tür.
+- Raum 3 (zweite Fassung): Die Tür liegt im Boden. Erst ist sie das Loch, durch das Inky hinaufkommt, dann trägt sie seine letzte Stufe. Der Radiergummi verhindert, dass das Gewicht auf der Platte selbst als Stufe dient.
+- Raum 3, erste Fassung verworfen: Der Pflichtwurf flog im Bild durch den Radiergummi, und das Echo überlebte. Maßstab jetzt: Die gezeichnete Flugbahn kreuzt in keiner Minimallösung und keiner kürzesten Tropfenlösung eine Radiergummi-Zelle.
+- Der alte Gedanke „Falltür verklemmen“ ist nicht mehr dabei. „Die Tür schließt sich und trägt die Stufe“ ist in Raum 3 wieder da, jetzt nach dem Aufstieg durch dieselbe Tür.
+- Die neue Stufenregel ist in Raum 2 die Falle, nicht in Raum 1: Im Lehrraum stirbt man nur, wenn man sichtbar in den Radiergummi hineingeht, hineinsteigt oder hineinfällt.
+- Der Tropfen liegt jetzt in Raum 3 (vorher Raum 2).
+- Der Ausgang von Raum 1 hat Boden. Der Tipp `ausgang_luft` erscheint darum nicht mehr zusammen mit der Karte `radierer`, sondern erst in Raum 2.
+- Verworfen: Ausgangszellen, durch die der Weg einer Stufe führt. So war es im alten Raum 3 (Stufe von 4,2 über 4,1 = Ausgang). Beim neuen Raum 3 liegt der Ausgang darum bei (8,1) statt (7,1): Sonst führten 264 von 324 kürzesten Tropfenlösungen durch ihn hindurch.
+
+### Raum w01_13_03
+
+#### B1: w01_13_03, der Tropfen liegt jetzt über dem Schacht
+
+- Der Tropfen rückt von (3,1) nach (1,2). Sonst ist am Raster nichts geändert.
+- Grund: Nach (3,1) kam Inky nur über eine Stufe unter dem Radiergummi (4,1). Dort stirbt er seit Lauf T7.
+- Neuer Gedanke: Inky wirft ein zweites Echo in den Schacht. Vom Turm aus läuft er nach links über die Kante und holt den Tropfen im Fallen. Danach holt er das obere Echo zurück und löst den Raum wie gewohnt.
+- Hauptlösung, Merksatz, Falle und alle Texte im Bauplan bleiben.
+- Von allen leeren Zellen ist (1,2) die einzige, auf der der Tropfen bei unverändertem Raster erreichbar ist und nicht als bloßer Umweg gilt.
+
+### Raum w02_02_02
+
+#### B4: w02_02_02 neu um Kikis Tür-Idee
+
+- **Deutung:** Die Stelle ist die rissige Wand. Der Brocken wird von links über die Kante gestoßen, fällt, zerschlägt sie und fällt
+  weiter bis auf die geschlossene Tür darunter. Dort liegt er sichtbar. Inky springt ihm nach, landet auf ihm, steigt links hinunter
+  und stößt ihn von links auf die Platte. Die Tür geht auf, Inky fällt durch sie zum Ausgang. Der Brocken liegt am Ende auf der Platte.
+- **Die rissige Wand ist zugleich Boden eines Gangs**, den Inky zu früh erreichen kann (die Falle). Sie trägt ihn. Wäre dort Luft,
+  bräuchte der Raum weder Brocken noch Echo. Darum ist sie keine Kulisse.
+- **Die Platte liegt eine Zelle tiefer als die Tür-Oberseite, unter einer Decke.** So kann kein Wurf sie treffen, solange der Brocken auf
+  der Tür liegt. In der offenen Fassung stand der Brocken nach einem tödlichen letzten Wurf auf die Platte einen Moment über der offenen Tür.
+- **Art des Irrwegs:** „richtung“ statt „umdeutung“ (hinunter statt oben herum).
+- **G2:** Die rissige Wand wird hier zusammen mit Platte und Tür eingeführt (beide aus Welt 1 bekannt). Kikis Idee verlangt das.
+  `G2_REQUIRES["risswand"]` in `check_rooms.py` muss dafür `{"boulder", "platte", "tuer"}` heißen (macht der Haupt-Agent).
+
+### Raum w02_03_03
+
+#### B1: w02_03_03 „Dornen 3“
+
+- Der linke Boden liegt eine Zelle höher, die rechte Hälfte rückt eine Spalte nach rechts, der Ausgang steht in der Randspalte (wie in w02_04_02). Größe 10x5 und der Dorn auf (4,2) bleiben.
+- Idee gleich: Brocken liegen lassen und von der Leiter über ihn hinweggehen. Der Irrweg endet weiter im Dorn auf (4,2): Der gestoßene Brocken fällt hinter die Kante, wer über ihn geht, läuft auf Dornenhöhe.
+- Verworfen: nur den Gang um eine Zelle verlängern (`#H..^....E` / `#SO...#~~#`). Das wäre die kleinere Änderung, aber ohne den Dorn bleibt dort die Lösung Zug für Zug gleich (Kulisse). Das galt auch für den alten Raum.
+- Der Merksatz „Unter dem Dorn steigt niemand“ ist ersetzt: Der richtige Weg führt jetzt unter dem Dorn hindurch.
+
+### Raum w02_04_03
+
+#### B1: w02_04_03 (Wüstenwind 3), ein Dorn weniger
+- Geändert ist eine Zelle: Der Dorn direkt vor dem Ausgang, (7,1), entfällt. Der Dorn (6,1) bleibt.
+- Die Lösung ist Zug für Zug die alte. Der letzte Schritt, die Stufe von (7,2) zum Ausgang (8,1), führt jetzt durch freie Luft.
+- Die Falle hält durch die neue Regel: Rollt der Brocken ungebremst bis (7,2), müsste die Stufe auf (6,2) stehen, genau unter dem Dorn.
+- Im Bauplan sind `irrweg` und `strafe` an den einen Dorn angepasst. Merksatz, `gedanke` und `art` bleiben.
+- Verworfen: zwei Dornen um eine Zelle nach links, (5,1) und (6,1), oder ein Dorn auf (5,1). Beides ist lösbar, verlangt aber einen
+  Zug mehr: Die Bremse muss man dann von oben zurückholen. Das wäre ein zweiter Gedanke im Raum.
+
+### Raum w02_08_01
+
+#### B1: w02_08_01 „Gleichgewicht 1“, kein Anstieg mehr unter dem Dorn
+- Der alte Weg stieg von der eigenen Schale auf den Absatz (4,3), genau durch den Dorn (3,3). Jetzt führt ein ebener Schritt vom Rücken des Echos an eine Leiter (4,4), und erst von ihr geht es hinauf.
+- Unter der Leiter liegt ein zweiter Dorn (4,5). Ohne ihn (Wand oder Luft) käme Inky auch ohne Echo an die Leiter, und die Idee wäre weg.
+- Warum eine Leiter: Inky steht auf der Schale mit Echo bei y=4, ohne Echo bei y=5. Ein fester Boden auf y=4 ist von beiden aus zu erreichen. Höher geht es nur durch den Dorn. Es braucht also etwas, das ohne Boden trägt.
+- Suche über alle Änderungen von einer Zelle und fast alle von zwei Zellen (Zeichen . # ^ ~ H a): Nur Leiter (4,4) mit Dorn oder Pfütze (4,5) trägt die Idee. Gewählt ist der Dorn, er lässt sich nicht füllen.
+- Der Tropfen liegt jetzt in einer Nische oben rechts (4,1). In die alte Nische links führte nur eine Stufe unter dem Dorn. Sie ist zugemauert, damit sie nicht lockt.
+- Leiter und Dornen sind seit w02_01 und w02_03 bekannt, nichts Neues.
+
+### Raum w03_07_02
+
+#### B1: w03_07_02 (Seidenpapier 2), Deckendornen weg, Papier über der Grube
+- Beide Deckendornen (2,1) und (3,1) entfallen. (3,1) lag genau auf der Stufe von (3,2) nach (4,1). (2,1) war auch vorher ohne Aufgabe: Ohne ihn bleiben Lösung, Länge und par gleich, es entsteht keine Abkürzung.
+- Die Wand (4,2) über der Dornengrube ist jetzt Seidenpapier. Grund: Nähme man das alte Papier (6,2) weg, blieben Lösung, par und Länge gleich, es war also Kulisse. Jetzt trägt Papier den Weg: Ohne Papier ist der Raum unlösbar.
+- Die Lösung bleibt dieselbe wie vorher, Zug für Zug. Neu ist nur ein zweiter falscher Wurf: Wer das Papier über den Dornen zerreißt, kommt nicht mehr hinüber.
+- Merksatz: „hinter dem Ausgang“ statt „neben“, weil jetzt auf beiden Seiten Papier liegt. Und man landet eine Stufe unter der Tür, nicht auf ihrer Höhe (das stimmte schon vorher nicht).
+- Verworfen: nur (3,1) freimachen (eine Zelle, lösbar, aber Papier bleibt Kulisse); (2,1) als Dorn behalten (ohne Aufgabe, bläht nur die verlorenen Würfe auf); zusätzlich Papier über dem Ausgang (5,2) (Abkürzung: par 1, Länge 8).
+
+### Raum w03_08_02
+
+#### B1: w03_08_02 „Schnipp“, Dornen weg
+- Geändert ist eine Zelle: Die Dornen in (3,3) sind Luft. Sie hingen direkt über dem Start, und der zweite Zug (Stufe auf das eigene Echo) führt durch genau diese Zelle.
+- Die Dornen waren Kulisse: Auch nach den alten Regeln ändert ihr Wegfall weder Lösung noch Länge (11), par (2) oder Zahl der Minimallösungen (1). Es entsteht keine Abkürzung.
+- Die Falle bleibt: das Echo in die Schere, (4,4), ist eine Sackgasse; gleich in die Grube steigen ist der Tod.
+- Keine Dornen an anderer Stelle: Jede freie Zelle einzeln probiert. Der Raum wird entweder unlösbar, oder Lösung, Länge und par bleiben gleich (Kulisse).
+- Zwei Wörter im Bauplan stimmen jetzt genauer: Das erste Echo liegt „neben dir unter dem offenen Faltboden“ (dort ist keine Mulde), und es stirbt, wer „gleich“ in die Grube steigt (nach einem Wurf ist die Schere offen). Merksatz unverändert.
+
+### Raum w03_09_02
+
+#### B1: w03_09_02 (Gegenwind 2), die Lücke hinter den Dornen
+- Geändert sind drei Zellen: (5,4) Wand wird Lücke, (6,4) Grube wird Wand, (4,7) Wand wird Luft (die Kammer ist unter dem Papier eine Zelle tiefer). Größe, Start, Ausgang, Dornen, Schere, Papier und obere Hälfte bleiben.
+- Inky steigt erst hinter den Dornen hinauf, von (5,4) durch die freie Zelle (5,3) auf den Absatz (6,3). Vorher stieg er von (4,4) durch den Dorn (4,3).
+- „Ziel auf die Dornen“ bleibt und trägt jetzt beide Hälften: unten dreht der Wurf den Takt, oben stapeln zwei Würfe auf die Dornen die Treppe zum Ausgang.
+- Die neue Regel ist die zweite Falle: Wer unter den Dornen auf das Echo in der Lücke steigt, stirbt in ihnen.
+- Warum die tiefere Kammer: Mit der alten Kammer könnte man vom gefallenen Echo aus wieder in die Lücke steigen, der Irrweg wäre dann nur ein Umweg.
+- Verworfen: nur den rechten Dorn weglassen (lösbar, aber man zielt dann nicht mehr auf Dornen); ein Raum mit 9 Spalten, der die Grube rechts behält (Länge 14 bis 15, 694 bis 856 Zustände, vom Irrweg her noch lösbar).
