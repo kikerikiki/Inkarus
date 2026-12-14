@@ -53,20 +53,22 @@
 ##.#..#
 ##.#..#
 #######
--- Ein Brocken, der auf die rissige Wand fällt, zerschlägt sie und bleibt in der Lücke liegen: Stoß ihn ein zweites Mal, dann ist der Weg nach unten frei.
-! irrweg: Der Spieler springt dem Brocken in den Schacht hinterher und will durch das Loch fallen. Der Brocken steckt in der zerschlagenen Wand und trägt ihn: Hier geht es nicht weiter, er muss wieder hinauf.
-! gedanke: Die rissige Wand hält dich und dein Echo. Ein Brocken, der auf sie fällt, bricht sie, und er bleibt in der Lücke liegen, auch über dem Loch. Geh außen herum hinunter, stell dein Echo als Stufe in die Grube und stoß den Brocken aus der Lücke: Dann fällst du durch sie zum Ausgang.
-! strafe: Keine Gefahr, aber zwei Sackgassen: Wer zuerst links hinuntergeht, kommt nicht mehr hinauf zum Brocken. Wer ohne Stufe in die Grube tritt, kommt aus ihr nicht mehr heraus.
-! art: umdeutung
-@ par 1 ink 1 note risswand
-#########
-#.SO.####
-#.##.####
-#...%.###
-##.#.####
-##.#.####
-####.E###
-#########
+-- Ein fallender Brocken zerschlägt die rissige Wand und fällt weiter, bis auf die Tür: Stoß ihn von dort auf die Platte, dann geht sie auf.
+! irrweg: Der Spieler springt gleich in das Loch, weil der Gang darunter zur rissigen Wand führt, und will dort durch. Sie trägt ihn und sein Echo, und hinauf zum Brocken kommt er nicht mehr.
+! gedanke: Du zerschlägst die rissige Wand nicht, das kann nur der Brocken, und er muss von oben auf sie fallen. Stell dein Echo in das Loch und geh oben weiter. Stoß den Brocken: Er fällt durch die Wand und bleibt auf der Tür darunter liegen. Spring ihm nach, steig links von ihm hinunter und stoß ihn auf die Platte. Er hält die Tür offen, und du fällst durch sie zum Ausgang.
+! strafe: Keine Gefahr, aber eine Sackgasse: Der Gang unter dem Loch hat keinen Weg zurück nach oben.
+! art: richtung
+@ par 1 ink 1 note risswand trap m2,1
+########
+#S..O.##
+##.##.##
+##....##
+#####%##
+###...##
+###....#
+#####DP#
+####E.##
+########
 -- Im Wasser versinkt der Brocken: Füll die Pfütze über ihn hinweg, dann rollt er durch die rissige Wand und bleibt in der Mulde dahinter liegen.
 ! irrweg: Der Spieler stößt den Brocken sofort an, wie eben gelernt, und er versinkt in der Pfütze vor der rissigen Wand.
 ! gedanke: Den Weg öffnet nur der Brocken, und er muss heil über die Pfütze kommen. Wirf über ihn hinweg in die Pfütze, dann stoß ihn: Er rollt über sie, zerschlägt die rissige Wand, rollt durch die Lücke weiter und fällt in die Mulde dahinter. Dann ist der Weg zum Schacht frei. Das zweite Echo bleibt für die Stufe unten.
