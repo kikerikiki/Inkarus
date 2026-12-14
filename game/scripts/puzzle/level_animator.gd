@@ -242,12 +242,14 @@ func play(events: Array) -> Dictionary:
 	stop_slip()
 	_settle_carry()
 	var mute := _sound_plan(events)
+	# Fliegt noch ein Wurf der vorigen Aktion, zeigen Platten und Türen ab
+	# jetzt den echten Zustand (siehe RoomView._plate_state). Vor dem Staffeln dieser
+	# Aktion (Lauf T7), sonst hielte ihre Warteschlange die Tür wieder zurück.
+	if scene.current_room().has_holds():
+		scene.current_room().release_followers()
+		scene.current_room().refresh_elements(scene.state)
 	var barrier := _stage(events)
 	_prepare(events)
-	# Fliegt noch ein Wurf der vorigen Aktion, zeigen Platten und Türen ab
-	# jetzt den echten Zustand (siehe RoomView._plate_state).
-	if scene.current_room().has_holds():
-		scene.current_room().refresh_elements(scene.state)
 	# Was das Geschoss eines Wurfs bei seiner Ankunft selbst auslöst (Echo
 	# entsteht, Pfütze füllt sich, Echo geht verloren): Index -> true.
 	var owned: Dictionary = {}

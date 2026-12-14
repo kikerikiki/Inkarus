@@ -410,4 +410,6 @@ func _teil3() -> void:
 				and marks["plate"] <= marks[follow] + EPS and marks[follow] <= marks["fall_inky"] + EPS
 			check(ok, "%s: Reihenfolge Platte -> %s -> Fall bleibt (%s)" % [label, follow, fmt(marks)])
 			rm.trace_on = false
-	gs.settings["reduce_motion"] = false
+	# Ein Level, das im Test fertig wird, speichert die Einstellungen: zurück auf aus,
+	# damit der Spielstand dieses Laufs (APPDATA) die anderen Tests nicht ansteckt.
+	gs.set_setting("reduce_motion", false)
