@@ -1,17 +1,17 @@
 # name: Radiergummi
 # type: normal
-w01_06_01 | Unter dem Ausgang klebt der Radiergummi: Komm von oben und bau die Treppe von hinten.
-# irrweg w01_06_01: Der Spieler läuft gleich los und fällt in den Schacht. Oder er geht drüben weiter nach links und tritt direkt unter dem Ausgang in den Radiergummi, oder er will genau dort eine Stufe hinstellen.
-# gedanke w01_06_01: Was der Radiergummi berührt, ist weg. Die letzte Stufe gehört daneben, und dafür baust du von rechts: auf die erste Stufe steigen, die zweite nach links werfen. Das Echo aus dem Schacht holst du dir dafür zurück.
-# strafe w01_06_01: Im Schacht ohne Stufe: Sackgasse. Das Echo im Radiergummi ist gelöscht; wer hineintritt, auch.
+w01_06_01 | Auf dieser Seite klebt der Radiergummi an der Kante: Geh unter ihm durch und bau die Stufen drüben.
+# irrweg w01_06_01: Der Spieler sieht den Ausgang auf gleicher Höhe und will die Lücke davor füllen, wie er es kennt: Das Echo fällt auf den Radiergummi. Oder er stellt unten eine Stufe unter ihn und steigt darauf, mitten hinein.
+# gedanke w01_06_01: Wo du stehen müsstest, klebt er. Unter ihm ist Platz: Geh hindurch, auch unter dem Ausgang, und komm von der anderen Seite. Dort ist es eine Stufe tiefer, also baust du zwei: eine zum Daraufsteigen, eine daneben bis an die Kante.
+# strafe w01_06_01: Das Echo im Radiergummi ist gelöscht, und eines reicht drüben nicht: Sackgasse. Wer auf die Stufe unter ihm steigt, wird ausradiert.
 # art w01_06_01: richtung
-w01_06_02 | Über der Platte hängt der Radiergummi, unter ihr die Falltür: Lass die erste Stufe fallen, sie verklemmt die Falltür.
-# irrweg w01_06_02: Der Spieler ist endlich über die Platte hinweg, sieht den Ausgang vor sich und geht weiter: Er fällt in die Grube davor. Oder er wirft schon am Anfang ein Echo über die Platte, und der Radiergummi löscht es.
-# gedanke w01_06_02: Das erste Echo muss in die Falltür fallen: Dort steckt es fest, und die Falltür schließt nicht mehr. Erst das zweite trägt dich über die Platte. Bleib drüben auf der Kante stehen, hol es zurück und wirf es in die Grube: Es ist auch die Stufe zum Ausgang.
-# strafe w01_06_02: In der Grube ohne Stufe: Sackgasse. Das Echo im Radiergummi ist gelöscht, und eines reicht nicht für Falltür und Stufe; wer neben der Platte in ihn hineintritt, wird ausradiert.
-# art w01_06_02: gefahr_als_werkzeug
-w01_06_03 | Neben der Platte wartet der Radiergummi: Wirf das Gewicht an ihm vorbei, und hol es zurück, wenn du in der Tür stehst.
-# irrweg w01_06_03: Der Spieler steigt selbst auf die Platte, sie liegt ja gleich neben ihm. Die Tür geht auf, aber der Rückweg führt durch den Radiergummi.
-# gedanke w01_06_03: Das Echo drückt die Platte für dich. Von links steigst du in die offene Tür, und solange du darin stehst, fällt sie nicht zu: Hol das Gewicht zurück. Geh nach links wieder hinaus, die Tür schließt sich und ist die Stufe zum Ausgang.
-# strafe w01_06_03: Auf der Platte sitzt du fest: Sackgasse. Wer von dort zurückgeht, wird ausradiert; ein Echo, das über deinem Kopf landen soll, auch.
-# art w01_06_03: umdeutung
+w01_06_02 | Vor der Tür hängt der Radiergummi über deinem Kopf: Steig nicht über sie, geh durch sie hindurch.
+# irrweg w01_06_02: Die geschlossene Tür ist eine Stufe, das weiß der Spieler aus Level 4. Vor dieser Tür führt die Stufe nach oben in den Radiergummi. Oder er wirft das Gewicht gleich am Anfang auf die Platte, muss darüber hinweg und läuft oben in ihn hinein.
+# gedanke w01_06_02: Geh über die Platte, solange sie frei ist, und wirf das Gewicht hinter dich. Durch die offene Tür kommst du flach unter ihm weg. Im Rahmen hältst du sie selbst auf: Füll von dort das Loch und hol das Gewicht zurück. Es ist deine letzte Stufe.
+# strafe w01_06_02: Wer vor der Tür hinaufsteigt oder oben weitergeht, wird ausradiert. Ein Echo, das ihn trifft, ist weg: Sackgasse. Wer das Gewicht liegen lässt, steht drüben ohne Tinte vor der letzten Kante.
+# art w01_06_02: umdeutung
+w01_06_03 | Die Tür liegt im Boden: Erst ist sie das Loch, durch das du hinaufkommst, dann trägt sie deine letzte Stufe.
+# irrweg w01_06_03: Das Gewicht auf der Platte liegt genau vor der Kante und wäre die Stufe nach oben, wie in Level 4. Besteigen lässt es sich nur von links, und dort hängt der Radiergummi über deinem Kopf. Oder der Spieler wirft schon vom Start aus ein Echo hinüber, und es fällt auf ihn.
+# gedanke w01_06_03: Das Gewicht ist hier keine Stufe, es hält nur die Tür über dem Schacht offen. Stell das zweite Echo unter sie und steig darauf durch die Tür nach oben. Hol dann das Gewicht zurück: Die Tür schließt sich, und jetzt trägt sie es.
+# strafe w01_06_03: Wer links auf das Gewicht steigt, wird ausradiert. Ein Echo, das auf den Radiergummi fällt, ist weg, und eines reicht nicht für Platte und Schacht: Sackgasse.
+# art w01_06_03: stuetze
