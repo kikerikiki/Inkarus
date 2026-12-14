@@ -1444,8 +1444,10 @@ func _fling_path(n: Node2D, tw: Tween, from: Vector2i, jumps: Array, dest: Vecto
 		for c: Vector2i in j["path"]:
 			way.append(grid.cell_center(c))
 		if way.size() > 1:
+			# Lauf T8, B3: das Bild streift die Ecke einer tödlichen Zelle nicht
+			var dodge := _frog_dodge(way, j["path"], start)
 			tw.tween_method(func(t: float) -> void:
-				n.position = PaperArt.flight_point(way, t), 0.0, 1.0,
+				n.position = ShotArc.frog_point(way, t, dodge), 0.0, 1.0,
 				PaperArt.FLING_TIME * float(way.size() - 1) / 3.0)
 		var hit: Vector2i = j.get("hit", Vector2i(-1, -1))
 		if hit.x >= 0:
@@ -1459,6 +1461,23 @@ func _fling_path(n: Node2D, tw: Tween, from: Vector2i, jumps: Array, dest: Vecto
 		tw.tween_property(n, "position:y", grid.cell_center(dest).y,
 			clampf(0.05 * float(dest.y - cur.y), 0.06, 0.28)) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+## Lauf T8, B3: Ausweichbeule für den Flug eines Objekts (Echo, Block) über die Bahnzellen
+## `path`, nach dem Stand vor der Aktion. Leer = alte Bahn. Gestalt: ein Kasten von
+## 0,8 Zellen (ein Echo ist so hoch wie Inky, ein Block bis zur Zelle).
+func _frog_dodge(way: Array, path: Array, start: Vector2i) -> Dictionary:
+	if scene == null or scene.anim == null or scene.anim.play_before() == null or path.is_empty():
+		return {}
+	var cx := ShotArc.context(data, scene.anim.play_before(), grid.cell_top_left(Vector2i.ZERO), true)
+	var half := PuzzleGrid.CELL_SIZE * 0.4
+	var res := ShotArc.plan_frog(cx, ShotArc.shape(half, half, half, 2.0), way, 1.0,
+		[start, path[path.size() - 1]])
+	if str(res["status"]) == "ausgewichen":
+		ShotArc.dodged += 1
+		return res["dodge"]
+	if str(res["status"]) == "bleibt":
+		ShotArc.failed += 1
+	return {}
 
 func _stop_move(n: Node2D) -> void:
 	if n.has_meta("move"):
@@ -1904,8 +1923,16 @@ class Board:
 					cut = float(k + 1) / float(path.size())   # geht im Flug verloren
 			if path.size() > 0:
 				var steps := 4 * path.size()
+				# Lauf T8, B3: dieselbe Ausweichbeule wie im Flug (Stand jetzt = vor dem Wurf)
+				var dodge: Dictionary = {}
+				if scene.state != null:
+					var cx := ShotArc.context(room.data, scene.state, g.cell_top_left(Vector2i.ZERO), true)
+					var res := ShotArc.plan_frog(cx, ShotArc.shot_shape(), way, cut,
+						[f["from"], path[ShotArc.frog_end_index(cut, path.size())]])
+					if str(res["status"]) == "ausgewichen":
+						dodge = res["dodge"]
 				for i in range(1, steps + 1):
-					pts.append(PaperArt.flight_point(way, cut * float(i) / float(steps)))
+					pts.append(ShotArc.frog_point(way, cut * float(i) / float(steps), dodge))
 			if cut < 1.0:
 				return pts
 		pts.append(g.cell_center(final_cell))

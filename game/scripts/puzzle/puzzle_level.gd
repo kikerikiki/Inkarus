@@ -917,6 +917,7 @@ func _walk_async(moves: Array, slip_dir: int = 0) -> void:
 		acted = true
 		_moves.append(action.duplicate())
 		_tip_events(ev)
+		anim.before_state = before
 		var w: Dictionary = await anim.play(ev)
 		if my_run != anim.run_id:
 			return
@@ -955,10 +956,11 @@ func _run_events(snapshot: PuzzleState, events: Array, move: Array = []) -> void
 		_moves.append(move)
 	_busy = true
 	_tip_events(events)
-	_run_events_async(events)
+	_run_events_async(events, snapshot)
 
-func _run_events_async(events: Array) -> void:
+func _run_events_async(events: Array, before: PuzzleState = null) -> void:
 	var my_run := anim.run_id
+	anim.before_state = before
 	var won: Dictionary = await anim.play(events)
 	if my_run != anim.run_id:
 		return
