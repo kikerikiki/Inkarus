@@ -1,4 +1,4 @@
-# name: T4 Brocken steckt in der zerschlagenen Wand, weggeschoben faellt er
+# name: T4 Brocken liegt in der Luecke der zerschlagenen Wand, weggeschoben faellt er
 # par: 0
 # ink: 1
 #########
