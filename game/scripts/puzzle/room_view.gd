@@ -871,6 +871,31 @@ func begin_staging(state: PuzzleState, fall_to: Dictionary, scale_to: Dictionary
 	_plate_flipped = false
 	_door_moved = 0.0
 
+## Lauf T7, B4: Zielzelle des Brockens -> {"at": Wand, "from": Zelle darüber}.
+var _crack_stops: Dictionary = {}
+## Wände, die schon gebrochen gezeigt wurden (diese Aktion).
+var cracked_at: Dictionary = {}
+
+func set_crack_stops(stops: Dictionary) -> void:
+	_crack_stops = stops
+	cracked_at.clear()
+
+func _crack_hit(wall: Vector2i) -> void:
+	cracked_at[wall] = true
+	if scene != null and scene.current_room() == self:
+		EmberArt.crack(scene, self, wall)
+
+## Läuft noch ein Brocken (Fall, Rollen, gehaltener Sturz)?
+func objects_moving() -> bool:
+	for key: String in _obj_nodes:
+		var n: Node2D = _obj_nodes[key]
+		if n.has_meta("move"):
+			var mv: Variant = n.get_meta("move")
+			if mv is Tween and (mv as Tween).is_valid() \
+					and ((mv as Tween).is_running() or _gated_tweens.has(mv)):
+				return true
+	return false
+
 ## Wie lange die gerade gedrückte (oder gehobene) Platte noch läuft.
 func plate_settle_left() -> float:
 	if not _plate_flipped or _plate_flip_t < 0.0:
@@ -924,6 +949,7 @@ func _trace(what: String) -> void:
 const PLATE_TIME := 0.15
 
 func release_holds() -> void:
+	_crack_stops.clear()
 	_lift_holds.clear()
 	_staged = null
 	_scale_moves.clear()
@@ -1494,6 +1520,21 @@ func _move_objects(desired: Dictionary) -> void:
 			# Die Fracht einer Waage fährt mit Inky und der Schale im selben Takt.
 			tw.tween_property(n, "position:y", grid.cell_center(dest).y, float(_scale_moves[dest])) \
 				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		elif dy > 0 and _crack_stops.has(dest):
+			# Lauf T7, B4: Der Brocken fällt bis auf die rissige Wand, sie bricht,
+			# dann fällt er durch die Lücke weiter bis dorthin, wo er liegt.
+			var stop: Dictionary = _crack_stops[dest]
+			var above: Vector2i = stop["from"]
+			var wall: Vector2i = stop["at"]
+			_crack_stops.erase(dest)
+			tw.tween_property(n, "position:y", grid.cell_center(above).y,
+				clampf(0.05 * float(maxi(above.y - from.y, 1)), 0.06, 0.28)) \
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.tween_callback(_crack_hit.bind(wall))
+			tw.tween_interval(0.12)
+			tw.tween_property(n, "position:y", grid.cell_center(dest).y,
+				clampf(0.05 * float(maxi(dest.y - wall.y, 1)), 0.06, 0.28)) \
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		elif dy > 0:
 			tw.tween_property(n, "position:y", grid.cell_center(dest).y, clampf(0.05 * float(dy), 0.06, 0.28)) \
 				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

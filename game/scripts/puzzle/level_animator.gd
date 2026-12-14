@@ -359,9 +359,33 @@ func play(events: Array) -> Dictionary:
 		if my_run != run_id:
 			return {}
 		scene.sync_board()
+	if _has_crack_fall(events):
+		# Der Brocken fällt noch durch die Lücke: Erst wenn er liegt, geht es weiter
+		# (die stumme Szene `w2_risswand` kommt danach).
+		await _objects_settle()
+		if my_run != run_id:
+			return {}
 	scene.current_room().action_end(scene.state)
 	_unstage_later()
 	return won
+
+func _has_crack_fall(events: Array) -> bool:
+	for e: Dictionary in events:
+		if e["t"] == "crack" and bool(e.get("fall", false)):
+			return true
+	return false
+
+## Wartet (höchstens 2 s), bis kein Objekt der Szene mehr unterwegs ist.
+func _objects_settle() -> void:
+	var my_run := run_id
+	var room := scene.current_room()
+	var t := 0.0
+	await get_tree().process_frame
+	while room.objects_moving() and t < 2.0:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		if my_run != run_id:
+			return
 
 # ---------------------------------------------------------------- Reihenfolge (Lauf T7, B3)
 
@@ -381,6 +405,10 @@ const BARRIER_FOLLOW := ["fall", "obj_fall", "scale_ride", "ember"]
 ## Längste Zeit, die ein Warten auf die Landung dauern darf.
 const BARRIER_MAX := 2.0
 
+## Nur für Belegbilder „vorher“: schaltet die Reihenfolge nach der Landung ab
+## (alles startet wie vor Lauf T7). Im Spiel immer false.
+static var order_legacy := false
+
 ## Index des ersten Ereignisses, das auf einen Auslöser folgt und etwas fallen
 ## lässt (-1 = keins: dann bleibt alles, wie es war).
 static func find_barrier(events: Array) -> int:
@@ -398,6 +426,9 @@ static func find_barrier(events: Array) -> int:
 ## Rückgabe: der Index des Ereignisses, vor dem gewartet wird (-1 = keins).
 func _stage(events: Array) -> int:
 	var room := scene.current_room()
+	if order_legacy:
+		room.end_staging()
+		return -1
 	var barrier := find_barrier(events)
 	var fall_to: Dictionary = {}
 	var scale_to: Dictionary = {}
@@ -420,6 +451,11 @@ func _stage(events: Array) -> int:
 				if e["kind"] == "b" or e["kind"] == "w":
 					push = maxf(STEP_TIME_MIN, STEP_TIME - STEP_ACCEL * _streak)
 	room.begin_staging(scene.state.clone(), fall_to, scale_to, push)
+	var stops: Dictionary = {}
+	for e: Dictionary in events:
+		if e["t"] == "crack" and bool(e.get("fall", false)) and not bool(e.get("gone", false)):
+			stops[e["to"]] = {"at": e["at"], "from": e["from"]}
+	room.set_crack_stops(stops)
 	return barrier
 
 ## Vor dem ersten Ereignis, das etwas fallen lässt: die Landung abwarten, die
@@ -1604,6 +1640,18 @@ func _crack(e: Dictionary) -> void:
 	var room := scene.current_room()
 	var at: Vector2i = e["at"]
 	var from: Vector2i = e["from"]
+	if bool(e.get("fall", false)) and not bool(e.get("gone", false)):
+		# Lauf T7, B4: Der fallende Brocken bricht die Wand im Fall selbst
+		# (RoomView._crack_hit) und fällt dann weiter; hier wird nur gewartet.
+		var tt := 0.0
+		while not room.cracked_at.has(at) and tt < 1.5:
+			await get_tree().process_frame
+			tt += get_process_delta_time()
+			if my_run != run_id:
+				return
+		if not room.cracked_at.has(at):
+			EmberArt.crack(scene, room, at)   # der Brocken kam nicht an: trotzdem brechen
+		return
 	var dir := Vector2(at - from)
 	var goal := room.grid.cell_center(from)
 	var node: Node2D = null
