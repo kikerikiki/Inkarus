@@ -151,7 +151,7 @@ func change_scene(path: String) -> void:
 ## Bestellt die Szene und ihre schweren Ressourcen beim Hintergrund-Lader.
 func _request(path: String, world: int) -> PackedStringArray:
 	var wanted := PackedStringArray([path])
-	if path.ends_with("puzzle_level.tscn") and world >= 1:
+	if (path.ends_with("puzzle_level.tscn") or path.ends_with("world_map.tscn")) and world >= 1:
 		var theme := "res://themes/world_%d.tres" % world
 		if ResourceLoader.exists(theme):
 			wanted.append(theme)
@@ -214,7 +214,7 @@ func _cover() -> void:
 	_mat.set_shader_parameter("amount", 0.0)
 	var tw2 := create_tween()
 	tw2.tween_method(func(v: float) -> void: _mat.set_shader_parameter("amount", v),
-		0.0, 1.0, COVER_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		0.0, 1.0, COVER_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await tw2.finished
 
 func _reveal() -> void:
@@ -230,7 +230,7 @@ func _reveal() -> void:
 	_mat.set_shader_parameter("amount", 1.0)
 	var tw2 := create_tween()
 	tw2.tween_method(func(v: float) -> void: _mat.set_shader_parameter("amount", v),
-		1.0, 0.0, REVEAL_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		1.0, 0.0, REVEAL_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await tw2.finished
 
 # ---------------------------------------------------------------- Ladebildschirm

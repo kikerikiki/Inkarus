@@ -398,6 +398,7 @@ func measure(name: String, rep: int) -> void:
 		save_to = frames_dir
 		DirAccess.make_dir_recursive_absolute(save_to)
 	_t0 = Time.get_ticks_msec()
+	var mark_from := Engine.get_frames_drawn()
 	var t0 := Time.get_ticks_usec() / 1000.0
 	if name == "start" and rep == 0:
 		# Vor dem ersten Bild der Titelszene: leerer Baum, nur die Löschfarbe.
@@ -423,6 +424,7 @@ func measure(name: String, rep: int) -> void:
 			ok = false
 			done_ms = now - t0
 			break
+	print("MARK %s %d %d %d" % [name, rep, mark_from, Engine.get_frames_drawn()])   # für --write-movie
 	if save_to != "":
 		var tf := FileAccess.open(save_to + "/zeiten.txt", FileAccess.WRITE)
 		for tm in rec.times:
@@ -469,6 +471,9 @@ func _run() -> void:
 				frames_rep = int(args[i + 1])
 			"--tag":
 				tag = args[i + 1]
+			"--delay":
+				# Nur mit dem neuen SceneFade: künstlich langes Laden (Ladebildschirm).
+				root.get_node("SceneFade").set("test_delay", float(args[i + 1]))
 		i += 2
 	if out_path != "":
 		DirAccess.make_dir_recursive_absolute(out_path.get_base_dir())

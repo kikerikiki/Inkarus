@@ -44,10 +44,10 @@ void fragment() {
 		// Lappen: Rauschen entlang des Kreises (weiche Buchten und Zungen)
 		float lobes = vnoise(dir * 1.7 + seed) * 0.55 + vnoise(dir * 4.1 + seed * 2.3) * 0.30
 			+ vnoise(dir * 9.0 + seed * 3.1) * 0.15;
-		float reach = amount * maxr * 1.38 * (0.80 + 0.32 * lobes);
+		float reach = amount * maxr * 1.16 * (0.92 + 0.16 * lobes);
 		// Feinrauschen am Rand; zu Beginn und Ende ganz weg, damit bei 1 alles zu ist
 		float fine = vnoise(p / 40.0 + seed) * 0.6 + vnoise(p / 14.0 + seed * 1.7) * 0.4;
-		float fine_k = smoothstep(0.0, 0.18, amount) * (1.0 - smoothstep(0.80, 0.97, amount));
+		float fine_k = smoothstep(0.0, 0.18, amount) * (1.0 - smoothstep(0.84, 0.97, amount));
 		float edge = reach + (fine - 0.5) * 46.0 * fine_k;
 
 		// Tropfnasen: Spalten unterhalb des Fleckens laufen ein Stück weiter

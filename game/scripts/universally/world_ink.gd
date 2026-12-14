@@ -17,7 +17,7 @@ const INK := {
 	2: Color(0.470, 0.310, 0.170),   # Siena der Schriftrolle
 	3: Color(0.400, 0.500, 0.510),   # Blaugrün des gefalteten Papiers
 	4: Color(0.300, 0.330, 0.430),   # Regengrau (wie der Regenvorhang)
-	5: Color(0.250, 0.235, 0.240),   # Tusche des Pinsels, gebrochen
+	5: Color(0.320, 0.300, 0.305),   # Tusche des Pinsels, gebrochen
 }
 const PAPER := {
 	1: Color(0.917, 0.906, 0.879),
