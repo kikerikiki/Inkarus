@@ -1,0 +1,18 @@
+Messung 2026-12-14T16:10:58, Windows, Prozessor/Last unten je Lauf
+Gerät: NVIDIA GeForce RTX 4060 Laptop GPU, 16 Kerne, AMD Ryzen 7 8845HS w/ Radeon 780M Graphics
+Lauf | Fall | CPU-s je Videosekunde (Prozess, mehrere Kerne) | Frame-Zeit Mittel/p99/max ms | Hauptthread-Zeit Median/max ms | Arbeitsspeicher Δ MB (WS) | Textur-MB | Ladezeit bis erstes Bild ms | Last
+1 | Ruhe (Standbild, kein Video) | 0.08 | 16.7/23.0/24.0 | 22.61/2145.11 | +3 (WS 393) | 1 | 0 | 34% CPU gesamt, 1,877 MB frei, 5 Godot-Prozesse
+1 | 1 Video intro/04 (1,5 MB) | 0.15 | 16.7/27.0/28.0 | 24.96/27.60 | +17 (WS 410) | 7 | 11 | 35% CPU gesamt, 2,092 MB frei, 4 Godot-Prozesse
+1 | 1 Video welt3/02 (5,8 MB, größtes) | 0.24 | 16.7/25.0/26.0 | 22.83/1879.49 | +15 (WS 412) | 7 | 13 | 26% CPU gesamt, 1,784 MB frei, 5 Godot-Prozesse
+1 | 1 Video welt1/03 (3,2 MB) | 0.17 | 16.7/27.0/27.0 | 22.71/27.58 | +14 (WS 411) | 7 | 16 | 23% CPU gesamt, 1,880 MB frei, 5 Godot-Prozesse
+1 | 2 Player (Überblendung dauert an) welt3/02 + welt2/01 | 0.37 | 16.7/27.0/28.0 | 26.88/33.61 | +30 (WS 427) | 13 | 14 | 35% CPU gesamt, 1,332 MB frei, 6 Godot-Prozesse
+2 | Ruhe (Standbild, kein Video) | 0.07 | 16.7/22.0/23.0 | 21.53/2303.89 | +0 (WS 397) | 1 | 0 | 23% CPU gesamt, 1,868 MB frei, 5 Godot-Prozesse
+2 | 1 Video intro/04 (1,5 MB) | 0.17 | 16.7/26.0/31.0 | 25.59/1948.66 | +13 (WS 410) | 7 | 10 | 26% CPU gesamt, 1,415 MB frei, 6 Godot-Prozesse
+2 | 1 Video welt3/02 (5,8 MB, größtes) | 0.20 | 16.7/25.0/26.0 | 22.33/25.94 | +15 (WS 412) | 7 | 11 | 34% CPU gesamt, 1,449 MB frei, 6 Godot-Prozesse
+2 | 1 Video welt1/03 (3,2 MB) | 0.20 | 16.7/27.0/28.0 | 24.23/1992.00 | +14 (WS 411) | 7 | 11 | 18% CPU gesamt, 1,447 MB frei, 6 Godot-Prozesse
+2 | 2 Player (Überblendung dauert an) welt3/02 + welt2/01 | 0.36 | 16.7/30.0/31.0 | 29.44/30.74 | +33 (WS 430) | 13 | 11 | 24% CPU gesamt, 1,427 MB frei, 6 Godot-Prozesse
+3 | Ruhe (Standbild, kein Video) | 0.05 | 16.7/25.0/35.0 | 24.44/2271.24 | -0 (WS 394) | 1 | 0 | 29% CPU gesamt, 1,348 MB frei, 6 Godot-Prozesse
+3 | 1 Video intro/04 (1,5 MB) | 0.16 | 16.7/26.0/28.0 | 26.27/27.27 | +17 (WS 411) | 7 | 10 | 28% CPU gesamt, 1,276 MB frei, 6 Godot-Prozesse
+3 | 1 Video welt3/02 (5,8 MB, größtes) | 0.23 | 16.7/26.0/27.0 | 25.91/2000.96 | +16 (WS 413) | 7 | 10 | 16% CPU gesamt, 1,625 MB frei, 5 Godot-Prozesse
+3 | 1 Video welt1/03 (3,2 MB) | 0.22 | 16.7/28.0/31.0 | 28.12/31.02 | +15 (WS 413) | 7 | 11 | 37% CPU gesamt, 1,555 MB frei, 5 Godot-Prozesse
+3 | 2 Player (Überblendung dauert an) welt3/02 + welt2/01 | 0.31 | 16.7/27.0/28.0 | 26.88/28.58 | +30 (WS 429) | 13 | 11 | 34% CPU gesamt, 1,839 MB frei, 5 Godot-Prozesse
