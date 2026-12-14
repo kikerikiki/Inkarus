@@ -182,52 +182,41 @@ func _tempo() -> float:
 	var consts := anim_cls.get_script_constant_map()
 	return float(consts.get("INKY_TEMPO", 0.0))
 
-## Füße: Der Streifen `run` (10 Bilder, 14 fps) zeigt je Zyklus (zwei Schritte)
-## rund 60 px Weg (tools/dev/t7_fuesse.py). Verglichen wird der Weg, den Inky in
-## der Zeit eines Zyklus zurücklegt, vorher (Bildtempo fest, Schrittzeit 0,09 bis
-## 0,058 s) und nachher (gelesen am laufenden Sprite): Je kleiner das Verhältnis,
-## desto weniger rutschen die Füße; 1,0 wäre kein Rutschen.
+## Füße (Lauf T7, B2): Das Laufbild hängt am Weg. Gemessen wird am laufenden Sprite,
+## wie weit Inky zwischen zwei Durchläufen des Streifens (Bild 9 -> 0) kommt, im
+## Verhältnis zur Schrittlänge des Streifens (84 px im Streifen, tools/dev/t7_fuesse.py).
+## 1,0 wäre kein Rutschen; vor T7 lag es bei 9,6 (Schrittzeit 0,09 s) bis 14,8 (0,058 s).
 func _feet(tempo: float) -> void:
-	var anim_cls: GDScript = load("res://scripts/puzzle/level_animator.gd")
-	var c := anim_cls.get_script_constant_map()
-	var spr: AnimatedSprite2D = scene.player_sprite
-	var frames: SpriteFrames = spr.sprite_frames
-	var cycle := float(frames.get_frame_count("run")) / frames.get_animation_speed("run")
-	var stride_px := 84.0 * absf(spr.scale.x) * 0.0 + 84.0 * 72.0 * 0.8 / 81.0   # Streifen-Pixel in Szene
-	print("  FUESSE Streifen: Zyklus %.3f s, Weg je Zyklus %.1f px" % [cycle, stride_px])
-	var before := [0.09, 0.058]
-	for d: float in before:
-		var path := CS / d * cycle
-		print("  FUESSE vorher: Schrittzeit %.3f s, Bildtempo 1,00: Weg je Zyklus %.0f px = %.1f Zellen, Verhältnis %.1f"
-			% [d, path, path / CS, path / stride_px])
 	if tempo <= 0.0:
 		return
 	await load_room("fuesse", FLAT)
+	var spr: AnimatedSprite2D = scene.player_sprite
+	var stride_px := 84.0 * absf(spr.scale.x)
 	var steps: Array = []
 	for i in 6:
 		steps.append({"t": "step", "from": v(1 + i, 2), "to": v(2 + i, 2)})
-	var seen: Array = []
-	var run := func() -> void:
-		await scene.anim.play(steps)
-	run.call()
-	for i in 200:
+	scene.anim.play(steps)
+	var wraps: Array = []
+	var last := -1
+	var seen := 0
+	var frames_seen := {}
+	for i in 240:
 		await tick()
+		spr = scene.player_sprite
 		if spr.animation == &"run":
-			seen.append([spr.speed_scale, scene.anim._streak])
-		if not scene._busy and i > 5 and scene.anim._streak == 0:
-			pass
+			seen += 1
+			frames_seen[spr.frame] = true
+			if last > spr.frame + 3:
+				wraps.append(scene.player_node.position.x)
+			last = spr.frame
+		if i > 40:
+			break
 	var ratios: Array = []
-	for d: float in [float(c["STEP_TIME"]), float(c["STEP_TIME_MIN"])]:
-		var k := cycle / (float(c["RUN_CELLS"]) * d)
-		var path2 := CS / d * (cycle / k)
-		print("  FUESSE nachher: Schrittzeit %.3f s, Bildtempo %.2f (%.0f fps): Weg je Zyklus %.0f px = %.1f Zellen, Verhältnis %.1f"
-			% [d, k, k * frames.get_animation_speed("run"), path2, path2 / CS, path2 / stride_px])
-		ratios.append(path2 / stride_px)
-	check(seen.size() > 10, "Lauf: die Animation `run` spielt während der Schritte (%d Bilder gesehen)" % seen.size())
-	var max_scale := 0.0
-	var min_scale := 99.0
-	for sv: Array in seen:
-		max_scale = maxf(max_scale, sv[0])
-		min_scale = minf(min_scale, sv[0])
-	check(min_scale > 1.0, "Lauf: die Bilder laufen schneller als im Streifen, damit der Fuß weniger rutscht (kleinstes Tempo %.2f)" % min_scale)
-	check(ratios[0] < 6.0 and ratios[1] < 6.0, "Lauf: Weg je Zyklus höchstens das Sechsfache der Schrittlänge (%.1f und %.1f; vorher 9,6 und 14,8)" % ratios)
+	for k in range(1, wraps.size()):
+		ratios.append((wraps[k] - wraps[k - 1]) / stride_px)
+	var avg := 0.0
+	for r: float in ratios:
+		avg += r / ratios.size()
+	print("  FUESSE nachher: %d Durchläufe, Weg je Zyklus im Mittel %.2f der Streifen-Schrittlänge (%.1f px)" % [wraps.size(), avg, stride_px])
+	check(seen > 10, "Lauf: die Animation `run` spielt während der Schritte (%d Bilder gesehen)" % seen)
+	check(ratios.size() >= 2 and avg > 0.0 and avg < 1.6, "Lauf: Weg je Zyklus %.2f mal die Schrittlänge des Streifens (vorher 9,6 bis 14,8)" % avg)

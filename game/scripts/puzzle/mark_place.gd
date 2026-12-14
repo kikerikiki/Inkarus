@@ -229,7 +229,10 @@ static func _measure_inky(scene: PuzzleLevelScene, ctx: Ctx, delta: float) -> vo
 	var r := FigureBounds.inky(spr, Transform2D.IDENTITY)
 	if r.size == Vector2.ZERO:
 		return
-	var c := r.get_center()
+	# Lauf T7: Die Geschwindigkeit kommt vom Knoten, nicht von der Mitte des sichtbaren
+	# Bildes: Wechselt das Laufbild mit dem Weg (Füße am Boden), springt die Mitte
+	# von Pose zu Pose und ließe die Vorausrechnung und damit das Schildchen zappeln.
+	var c := pn.get_global_transform().origin
 	if ctx.has_prev and delta > 0.0001:
 		var raw := (c - ctx.prev) / delta
 		ctx.vel = ctx.vel.lerp(raw if raw.length() < 4000.0 else Vector2.ZERO, 0.5)

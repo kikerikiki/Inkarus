@@ -24,6 +24,7 @@ var anim_cls: GDScript
 var scene: Node
 var out_dir := ""
 var n := 0
+var every := 2   # jedes `every`-te Bild wird gespeichert (1 = alle)
 
 func _init() -> void:
 	_run()
@@ -31,11 +32,11 @@ func _init() -> void:
 func grab_frame(region: Rect2i) -> void:
 	await RenderingServer.frame_post_draw
 	n += 1
-	if n % 2 == 0:
+	if n % every != 0:
 		return
 	var img := root.get_texture().get_image()
 	img = img.get_region(region.intersection(Rect2i(Vector2i.ZERO, img.get_size())))
-	img.save_png("%s/%03d.png" % [out_dir, n / 2])
+	img.save_png("%s/%03d.png" % [out_dir, n / every])
 
 func load_text(name: String, text: String, extra := "", world := 0) -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
@@ -131,6 +132,26 @@ func _run() -> void:
 		anim_cls.order_legacy = name.ends_with("_alt")
 		var base := name.trim_suffix("_alt")
 		match base:
+			"fuesse_exakt", "fuesse_exakt_zeitlupe", "fuesse_zwei", "fuesse_zwei_zeitlupe":
+				# Sechs Schritte durch die Reihe; Weg-Variante: exakt (0) oder 2 Zellen je Zyklus.
+				anim_cls.foot_cells = 2.0 if name.begins_with("fuesse_zwei") else 0.0
+				Engine.time_scale = 0.2 if name.ends_with("zeitlupe") else 1.0
+				await load_text("fuesse", "##########\n#........#\n#S......E#\n##########")
+				var reg2 := region()
+				out_dir = ProjectSettings.globalize_path(OUT + name)
+				DirAccess.make_dir_recursive_absolute(out_dir)
+				n = 0
+				every = 1
+				for i in 6:
+					await grab_frame(reg2)
+				scene.act_walk(Rules.pathfind(scene.data, scene.state, Vector2i(7, 2)))
+				var frames_n := 300 if name.ends_with("zeitlupe") else 90
+				for i in frames_n:
+					await grab_frame(reg2)
+				Engine.time_scale = 1.0
+				every = 2
+				anim_cls.foot_cells = 0.0
+				print("Fall ", name, ": ", n, " Bilder")
 			"stufe":
 				await load_text("stufe", STUFE)
 				await record(name, ["m", 1])
@@ -175,7 +196,7 @@ func _run() -> void:
 					var hit := false
 					for e: Dictionary in ev:
 						hit = hit or e["t"] == want
-					if hit:
+					if hit and (base != "waage" or str(a[0]) == "t"):
 						await set_state(before)
 						await record(name, a, 1.0)
 						break

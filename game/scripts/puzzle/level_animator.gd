@@ -35,11 +35,6 @@ const FALL_TIME := 0.055 * INKY_TEMPO
 const FALL_MIN := 0.05 * INKY_TEMPO
 const FALL_MAX := 0.3 * INKY_TEMPO
 const SCALE_TIME := 0.12 * INKY_TEMPO
-## Füße: Der Streifen `run` zeigt je Zyklus (zwei Schritte) nur rund 60 px Weg
-## (tools/dev/t7_fuesse.py). Die Bilder laufen darum nicht mehr in festem
-## Takt, sondern mit der Schrittzeit: Ein Zyklus dauert RUN_CELLS Schritte, so
-## rutscht der Fuß je Zelle gleich viel, ob Inky schnell oder langsam geht.
-const RUN_CELLS := 3.0
 const HURRY_SCALE := 1.7
 ## Tempo eines Nachlaufs, sobald schon die nächste Aktion läuft.
 const RUSH := 3.0
@@ -86,6 +81,7 @@ var clock := 0.0
 
 func _process(delta: float) -> void:
 	clock += delta
+	_foot_phase()
 
 static var _blob_cache: Texture2D
 static func _blob_tex() -> Texture2D:
@@ -137,7 +133,7 @@ func _apply_gesture_speed() -> void:
 	if spr != null and PuzzleLevelScene.GESTURE_ANIMS.has(spr.animation):
 		spr.speed_scale = _speed
 	elif spr != null and spr.animation == &"run":
-		spr.speed_scale = _run_scale * _speed
+		spr.speed_scale = 0.0     # die Füße folgen dem Weg (_process), nicht der Zeit
 	elif spr != null and spr.animation == &"jump":
 		spr.speed_scale = _jump_scale * _speed
 
@@ -170,16 +166,44 @@ func shots() -> Array[ShotFx]:
 var _run_scale := 1.0
 var _jump_scale := 1.0
 
-## `run` läuft so schnell, dass ein Zyklus RUN_CELLS Schritte lang dauert.
-func _run_cadence(step_dur: float) -> void:
+## Füße am Weg: Das Laufbild hängt am zurückgelegten Weg, nicht an der Zeit.
+## Ein Zyklus des Streifens `run` (FOOT_STRIDE_PX Pixel im Streifen) deckt
+## FOOT_CELLS Zellen ab; 0 heißt genau die Schrittlänge des Streifens (kein
+## Rutschen). Die Bilder werden je gezeichnetem Bild aus dem Weg gewählt, schneller
+## als 60 Bilder/s zeigt also nichts: Bilder fallen von selbst weg.
+static var foot_cells := 0.0
+const FOOT_STRIDE_PX := 84.0
+var _foot_x := 0.0
+var _foot_dist := 0.0
+
+func _run_cadence(_step_dur: float) -> void:
 	var spr := scene.player_sprite
 	if not spr.sprite_frames.has_animation("run"):
 		return
-	var cycle := float(spr.sprite_frames.get_frame_count("run")) \
-		/ spr.sprite_frames.get_animation_speed("run")
-	_run_scale = cycle / (RUN_CELLS * step_dur)
-	if spr.animation == &"run":
-		spr.speed_scale = _run_scale * _speed
+	_foot_x = scene.player_node.position.x
+	spr.speed_scale = 0.0
+
+## Zellen je Zyklus, wie sie gerade gelten (für Tests und Bilder).
+func foot_cycle_cells() -> float:
+	if foot_cells > 0.0:
+		return foot_cells
+	return FOOT_STRIDE_PX * absf(scene.player_sprite.scale.x) / PuzzleGrid.CELL_SIZE
+
+func _foot_phase() -> void:
+	var spr := scene.player_sprite
+	if spr == null or scene.player_node == null:
+		return
+	var x: float = scene.player_node.position.x
+	if spr.animation != &"run":
+		_foot_dist = 0.0
+		_foot_x = x
+		return
+	_foot_dist += absf(x - _foot_x)
+	_foot_x = x
+	var n := spr.sprite_frames.get_frame_count("run")
+	var ph := fposmod(_foot_dist / (foot_cycle_cells() * PuzzleGrid.CELL_SIZE), 1.0)
+	spr.speed_scale = 0.0
+	spr.frame = mini(int(ph * n), n - 1)
 
 ## `jump` der Stufe und der Leiter: so schnell, dass der Streifen in der Dauer der
 ## Bewegung abläuft, höchstens doppelt so schnell wie im Streifen (sonst flimmert
@@ -456,6 +480,9 @@ func _stage(events: Array) -> int:
 		if e["t"] == "crack" and bool(e.get("fall", false)) and not bool(e.get("gone", false)):
 			stops[e["to"]] = {"at": e["at"], "from": e["from"]}
 	room.set_crack_stops(stops)
+	for e: Dictionary in events:
+		if e["t"] == "crack" and bool(e.get("fall", false)) and bool(e.get("gone", false)):
+			room.hold_boulders = true
 	return barrier
 
 ## Vor dem ersten Ereignis, das etwas fallen lässt: die Landung abwarten, die
@@ -1652,6 +1679,9 @@ func _crack(e: Dictionary) -> void:
 		if not room.cracked_at.has(at):
 			EmberArt.crack(scene, room, at)   # der Brocken kam nicht an: trotzdem brechen
 		return
+	if bool(e.get("fall", false)) and bool(e.get("gone", false)) and e.has("to"):
+		if await _crack_fall_gone(room, e, my_run):
+			return
 	var dir := Vector2(at - from)
 	var goal := room.grid.cell_center(from)
 	var node: Node2D = null
@@ -1677,6 +1707,45 @@ func _crack(e: Dictionary) -> void:
 			return
 	EmberArt.crack(scene, room, at)
 	await _wait(0.08)
+
+## Lauf T7, B4 (gone): Der fallende Brocken zerschlägt die Wand und fällt durch die
+## Lücke weiter bis `to`, dort ist er weg (Dunkel, Wasser, Dornen, unter dem Rand):
+## erst fällt er bis auf die Wand, sie bricht, er fällt weiter und löst sich auf. Sein
+## Knoten bleibt für das spätere `obj_gone` stehen (es blendet ihn nur noch aus).
+## Rückgabe false: kein Brocken gefunden, es bleibt beim alten Ablauf.
+func _crack_fall_gone(room: RoomView, e: Dictionary, my_run: int) -> bool:
+	var at: Vector2i = e["at"]
+	var from: Vector2i = e["from"]
+	var to: Vector2i = e["to"]
+	var node: Node2D = null
+	var best := INF
+	for key: String in room._obj_nodes:
+		if not key.begins_with("o:"):
+			continue
+		var n: Node2D = room._obj_nodes[key]
+		var d := (n.get_meta("cell", from) as Vector2i).distance_to(from)
+		if d < best:
+			best = d
+			node = n
+	if node == null or not is_instance_valid(node):
+		room.hold_boulders = false
+		return false
+	var snap := ObjectArt.reduced()
+	var tw := tween()
+	var fc := room.grid.cell_center(from)
+	if absf(node.position.x - fc.x) > 1.0:
+		tw.tween_property(node, "position:x", fc.x, STEP_TIME)   # er wird in die Kante geschoben
+	tw.tween_property(node, "position:y", fc.y,
+		clampf(0.05 * maxf(best, 1.0), 0.04, 0.25)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(EmberArt.crack.bind(scene, room, at))
+	tw.tween_interval(0.0 if snap else 0.12)
+	var below := float(maxi(to.y - at.y, 1))
+	tw.tween_property(node, "position:y", room.grid.cell_center(to).y,
+		clampf(0.05 * below, 0.04, 0.25)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(node, "modulate:a", 0.0, 0.12)
+	await tw.finished
+	room.hold_boulders = false
+	return true
 
 ## Hat der Raum das Thema von Welt 4 (Regen)? Dort bleibt es bei den Toden
 ## `rain` und `dark`; alles andere zeigt die allgemeine Animation.

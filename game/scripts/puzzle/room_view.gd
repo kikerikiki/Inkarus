@@ -876,6 +876,10 @@ var _crack_stops: Dictionary = {}
 ## Wände, die schon gebrochen gezeigt wurden (diese Aktion).
 var cracked_at: Dictionary = {}
 
+## Brocken, die diese Aktion verschwinden, bleiben stehen, bis `_crack_fall_gone` sie
+## durch die zerschlagene Wand fallen ließ.
+var hold_boulders := false
+
 func set_crack_stops(stops: Dictionary) -> void:
 	_crack_stops = stops
 	cracked_at.clear()
@@ -949,6 +953,8 @@ func _trace(what: String) -> void:
 const PLATE_TIME := 0.15
 
 func release_holds() -> void:
+	var had_followers := _follow_hold
+	hold_boulders = false
 	_crack_stops.clear()
 	_lift_holds.clear()
 	_staged = null
@@ -974,6 +980,10 @@ func release_holds() -> void:
 	for c: Vector2i in _papers:
 		if _papers[c] is PaperArt.FrogCell:
 			(_papers[c] as PaperArt.FrogCell).release()
+	# Lauf T7: Türen und Faltböden, die noch auf die Platte warteten, zeigen jetzt
+	# sofort den echten Zustand (nächster Zug, Undo, Neustart).
+	if had_followers and scene != null and scene.state != null and scene.current_room() == self:
+		refresh_elements(scene.state)
 
 ## Zustand für Platten und Türen: Solange ein Wurf DIESER Aktion noch fliegt,
 ## drückt sein Echo noch keine Platte — die Tür geht auf, wenn das Echo
@@ -1107,6 +1117,8 @@ func sync_objects(state: PuzzleState, animate: bool = true) -> void:
 			if animate and key.begins_with("e:") \
 					and _gone_holds.has((_obj_nodes[key] as Node2D).get_meta("cell")):
 				continue   # die Schere schneidet erst am Ende der Aktion
+			if animate and hold_boulders and key.begins_with("o:"):
+				continue   # Lauf T7, B4: er fällt erst noch durch die Lücke (_crack_fall_gone)
 			var n: Node2D = _obj_nodes[key]
 			_obj_nodes.erase(key)
 			if not animate:

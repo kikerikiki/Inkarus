@@ -278,6 +278,7 @@ func _run() -> void:
 	anim_cls = load("res://scripts/puzzle/level_animator.gd")
 	await _teil1()
 	await _teil2()
+	await _teil3()
 	print("Fehler: %d (%d Aktionen geprüft: %s)" % [failures, cases, JSON.stringify(kinds)])
 	quit(1 if failures > 0 else 0)
 
@@ -368,3 +369,45 @@ func _teil2() -> void:
 				cases += 1
 				kinds[c["kind"]] = int(kinds.get(c["kind"], 0)) + 1
 				print("  --   %s Zug %d: keine sichtbare Folge (%s)" % [id, c["index"] + 1, fmt(r)])
+
+## Teil 3 (Lauf T7): Eile, vorgemerkte Eingabe und „Bewegung reduzieren“ mit den neuen
+## Haltepunkten. Ein Wurf auf die Platte, dann sofort ein Tipp auf den Ausgang unten (wird
+## vorgemerkt, die Szene eilt). Erwartet: nichts hängt, die Eingabe wird nicht verschluckt,
+## die Reihenfolge Platte -> Tür -> Fall bleibt, am Ende steht Inky im Ausgang.
+func _teil3() -> void:
+	print("Teil 3: Eile, vorgemerkte Eingabe, Bewegung reduzieren")
+	var gs: Node = root.get_node("GameState")
+	for mode: String in ["normal", "reduziert"]:
+		gs.settings["reduce_motion"] = mode == "reduziert"
+		for room: Array in [["tuer", TUER, "", "Tür"], ["falt", FALT, "# fold: inverse\n", "Faltboden"]]:
+			await load_text(room[0], room[1], room[2])
+			var label := "%s/%s" % [room[3], mode]
+			var a := throw_to(v(4, 2))
+			var rm: Node = scene.current_room()
+			rm.trace_on = true
+			rm.trace_log.clear()
+			var t0: float = scene.anim.clock
+			scene.act_throw(Vector2i(int(a[1][0]), int(a[1][1])))
+			for i in 4:
+				await tick()
+			check(scene.is_busy(), "%s: nach dem Wurf läuft die Aktion" % label)
+			scene.input.tap(scene.cell_screen(v(4, 4)))
+			check(scene.input.has_buffered(), "%s: der Tipp während der Animation wird vorgemerkt" % label)
+			var ticks := 0
+			while ticks < 1200 and not scene.level_done:
+				await tick()
+				ticks += 1
+			var secs: float = scene.anim.clock - t0
+			check(scene.level_done or scene.state.player == v(4, 4),
+				"%s: die vorgemerkte Eingabe wurde ausgeführt, Inky ist im Ausgang (%.2f s)" % [label, secs])
+			check(not scene.input.has_buffered(), "%s: nichts bleibt im Puffer" % label)
+			var marks := {}
+			for m: Array in rm.trace_log:
+				if not marks.has(m[0]):
+					marks[m[0]] = float(m[1]) - t0
+			var follow := "door" if marks.has("door") else "fold"
+			var ok: bool = marks.has("plate") and marks.has(follow) and marks.has("fall_inky") \
+				and marks["plate"] <= marks[follow] + EPS and marks[follow] <= marks["fall_inky"] + EPS
+			check(ok, "%s: Reihenfolge Platte -> %s -> Fall bleibt (%s)" % [label, follow, fmt(marks)])
+			rm.trace_on = false
+	gs.settings["reduce_motion"] = false

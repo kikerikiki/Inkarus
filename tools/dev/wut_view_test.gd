@@ -293,6 +293,48 @@ func _crack() -> void:
 	check(l.cracks == 1 and l.shown(v(4, 3)) == Ember.OPEN and scene.state.boulders.has(v(4, 4))
 		and room().object_kind_at(v(4, 4)) == "o", "T7: fallender Brocken: Wand bricht, er fällt weiter und liegt auf dem Boden")
 	drawn_matches_state("fallend")
+	# Lauf T7, B4 (gone): Der Brocken zerschlägt die Wand und fällt weiter in Dornen,
+	# in Wasser oder unter den Rand: Er fällt sichtbar durch die Lücke, dann ist er weg.
+	var gone_rooms := {
+		"dornen": "##########\n#S.O.....#\n####.#####\n####%#####\n####^#####\n#..E.....#\n##########",
+		"wasser": "##########\n#S.O.....#\n####.#####\n####%#####\n####~#####\n#..E.....#\n##########",
+		"rand": "##########\n#S.O....E#\n####.#####\n####%#####",
+	}
+	for gname: String in gone_rooms:
+		await load_room("riss_gone_" + gname, gone_rooms[gname])
+		l = layer()
+		var node_y0 := -1.0
+		var start_y := -1.0
+		var crack_y := -1.0
+		var last_y := -1.0
+		var gap_seen := false
+		scene.act_walk([["m", 1]])
+		scene.act_walk([["m", 1]])
+		for i in 600:
+			await process_frame
+			var onode: Node2D = null
+			for key: String in room()._obj_nodes:
+				if key.begins_with("o:"):
+					onode = room()._obj_nodes[key]
+			if onode != null and is_instance_valid(onode):
+				if start_y < 0.0:
+					start_y = onode.position.y
+				last_y = onode.position.y
+				if l.cracks == 1 and crack_y < 0.0:
+					crack_y = onode.position.y
+			if i > 20 and not scene._busy:
+				break
+		await settle()
+		check(l.cracks == 1 and l.shown(v(4, 3)) == Ember.OPEN, "T7 gone/%s: die Wand bricht" % gname)
+		check(scene.state.boulders.is_empty(), "T7 gone/%s: der Brocken ist weg" % gname)
+		var left := 0
+		for key: String in room()._obj_nodes:
+			if key.begins_with("o:"):
+				left += 1
+		check(left == 0, "T7 gone/%s: kein Brocken-Bild bleibt stehen (%d)" % [gname, left])
+		var cell_h: float = scene.cell_pos(v(0, 1)).y - scene.cell_pos(v(0, 0)).y
+		check(crack_y > start_y + cell_h * 0.9, "T7 gone/%s: der Brocken ist beim Bruch schon bis zur Wand gefallen (%.0f -> %.0f px, Zelle %.0f)" % [gname, start_y, crack_y, cell_h])
+		check(not scene._busy, "T7 gone/%s: die Aktion ist zu Ende (kein Hängen)" % gname)
 	await fixture("riss_zwei")
 	l = layer()
 	await step(1)
