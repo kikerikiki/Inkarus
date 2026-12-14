@@ -1,7 +1,7 @@
 # Spieltest
 
-Alle offenen Fragen aus den Läufen T4, T5, T6, R1, S1, S2 und T7, sortiert nach Welt und Level.
-Mit **neu** markierte Räume sind in Lauf R1 neu gebaut oder geändert, mit **neu in T7** markierte im letzten Lauf.
+Alle offenen Fragen aus den Läufen T4, T5, T6, R1, S1, S2, T7 und T8, sortiert nach Welt und Level.
+Mit **neu** markierte Räume sind in Lauf R1 neu gebaut oder geändert, mit **neu in T7** markierte in Lauf T7. Lauf T8 hat keinen Raum geändert.
 In Klammern steht die Raum-ID. Dieselbe ID schreibt der Knopf „Notiz“ in die Datei.
 
 **So geht es am schnellsten**
@@ -289,7 +289,22 @@ Seit Lauf T7 haben die Skins neue Namen (nur die Anzeige): Erinnerung (Bleistift
 - [ ] **Welt 5, Level 12:** Dort gibt es keinen Stern „Sparsam“ und kein „Ziel“ mehr. Fällt dir auf,
   dass etwas fehlt?
 
+## Musik der Geschichte und Flugbögen, neu in Lauf T8
+
+- [ ] **Musik der Bildfolgen:** Startet sie auf deinem Handy zusammen mit dem ersten Bild?
+- [ ] **Intro, Bild 3:** Die Melodie bricht ab, wenn die Linie abbricht. Passt das noch, wenn du in deinem
+  eigenen Tempo tippst? Beim Finale ist es die Glocke im dritten Bild.
+- [ ] **Schleife:** Bleib auf dem letzten Bild einer Folge stehen. Stört dich die Stelle, an der das Stück von
+  vorn beginnt? Dort wird es etwas lauter.
+- [ ] **Ende der Folge:** Ist die Pause von 1,5 Sekunden, bis die Musik der Welt zurückkommt, angenehm?
+- [ ] **Lautstärke:** Passen die Stücke zur Musik der Welten, oder sind sie lauter oder leiser?
+- [ ] **Inkys Füße:** Trippelt Inky noch, oder rutscht er jetzt zu sehr?
+- [ ] **Echo unter den Dornen (w03_09_02, w03_11_01):** Sieht der Bogen nach unten natürlich aus?
+- [ ] **Froschsprung (w03_05_03, w03_13_03):** Inky streift dort noch die Dornen und die Schere. Fällt es dir auf?
+- [ ] **Werfen neben dem Radiergummi (Welt 1, Level 6):** Ruckelt es auf dem Handy beim Loslassen?
+- [ ] **Standbilder:** Sehen die Bilder der Geschichte auf dem Handy noch so gut aus wie vorher?
+
 ## Das ist noch Platzhalter
 
-Dazu brauchst du nichts aufzuschreiben: der Abspann-Text, der fehlende Ton der Bildfolgen und
+Dazu brauchst du nichts aufzuschreiben: der Abspann-Text, die fehlende Musik von Welt 4 und
 einige stumme Töne.

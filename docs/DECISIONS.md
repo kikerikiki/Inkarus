@@ -3352,3 +3352,63 @@ Nachzug zu S1. Keine Regel, kein Raum geändert.
 - Die neue Regel ist die zweite Falle: Wer unter den Dornen auf das Echo in der Lücke steigt, stirbt in ihnen.
 - Warum die tiefere Kammer: Mit der alten Kammer könnte man vom gefallenen Echo aus wieder in die Lücke steigen, der Irrweg wäre dann nur ein Umweg.
 - Verworfen: nur den rechten Dorn weglassen (lösbar, aber man zielt dann nicht mehr auf Dornen); ein Raum mit 9 Spalten, der die Grube rechts behält (Länge 14 bis 15, 694 bis 856 Zustände, vom Irrweg her noch lösbar).
+
+## Lauf T8
+
+Keine Regel und kein Raum geändert. Musik, gezeichnete Flugbögen, Füße, eine Karte, kleinere Standbilder.
+
+### Teil A: Musik der Bildfolgen
+- Stücke nach `game/audio/geschichte/<folge>.ogg`; Schleife und `loop_offset` stehen in den `.import`-Dateien (aus den json). `musik.py` und `vorschau/` nicht im Repo.
+- `Music` (Autoload) hat drei Rufe: `story_begin` (Folge öffnet: Stück threaded laden, Weltmusik in 0,3 s aus), `story_start` (erstes Bild steht: `picture_shown` des ersten Slots, auch Standbild bei Ausfall und „Bewegung reduzieren“), `story_end` (in 1,5 s ausblenden, danach die Weltmusik zurück). `hold_quiet` bleibt nur für den Abspann.
+- Was die Weltmusik danach spielt, merkt sich `Music` selbst (`_ctx`): `play_world`/`play_menu` während der Folge ändern nur diese Merkung; sie wirken erst nach der Ausblendung, genau einmal. Dadurch schneidet ein Szenenwechsel die Ausblendung nicht ab (der Tween gehört dem Autoload).
+- Zwei Folgen-Spieler: beginnt eine neue Folge in der Ausblendung, geht das alte Stück in 0,15 s aus.
+- Fällt eine Folge aus dem Baum, ohne dass „Überspringen“ lief, ruft `_exit_tree` `story_end`.
+- Das Stück ignoriert `Music.silence` (Stille der Räume): Im Finale ist der letzte Raum der Welt 5 still; die Folge darüber soll trotzdem klingen. Regler, Stummschaltung (Regler 0) und Ducken wirken am Bus. Pause im Hintergrund hält das Stück zusammen mit dem Video an.
+- Galerie: Einsatz bei `Story.music_offset` (Summe der `dauer` davor). Danach kehrt die Menümusik zurück.
+- Videoposition im Moment des ersten Bildes ist 0,000 s, darum startet das Stück bei genau dem Offset ohne Korrektur.
+### Teil B5: WebP
+- Alle 67 PNG-Importe unter `textures/geschichte/` (inkl. `_ende`, `_klein`, `_rand`): `compress/mode=1`, `lossy_quality=0.9`. Quellen und Pfade bleiben.
+- Importierte Dateien vorher 21,58 MB, nachher 2,51 MB (-19,07 MB, Ziel 12 MB erreicht). Die APK selbst habe ich nicht gebaut.
+
+### Bögen und Füße 1: Ausweichen nach unten als Rückfall
+Der Auftrag sagt "nach oben". Stacheln hängen aber von der Decke. Wo oben keine Bahn frei ist, wird nach unten gesucht. Wo beides nicht geht, bleibt die alte Bahn. Neu in Runde 2: erst alle senkrechten Beulen, dann (nur bei "bleibt") geneigte Beulen nach oben (15, 30, 45 Grad nach links und rechts), siehe A3.
+
+### Bögen und Füße 2: Gefahr = sichtbare Pixel (Runde 2, ersetzt Kasten und Kreis)
+Gemessen wird mit den sichtbaren Pixeln (Alpha >= FigureBounds.ALPHA) des Bildes, das an dieser Stelle der Bahn wirklich gezeichnet wird, gegen die sichtbaren Pixel der Gefahr (alle Bilder des Streifens vereinigt; Schere = die Schere, nicht die rote Schraffur). Je Bild eine Maske aus Spalten von 3 px mit oberstem und unterstem sichtbaren Pixel (`ArcMask`, Quellpixel im Abstand 2). Inky: Sprungbild nach Zeit (Bild = (0,03 s + u * Flugzeit) * fps, plus ein Bild davor und danach), gespiegelt nach Blick, an der Lage des Sprites im Flug (Ruhelage + FROG_DROP 23 px, weil Inky auf dem Frosch einsinkt). Geschoss: alle Bilder von `ink_shot`, in 15-Grad-Stufen gedreht, bei Flug nach links vertikal gespiegelt. Ganze Zelle gelten `f`, `z` (nur wenn kein Streifen), dunkel, Fresser. Eine Überlappung unter 1 px (Rasterrauschen der Spalten) zählt nicht als Berührung.
+
+### Bögen und Füße 3: Form der Bahn
+Alte Bahn plus glatte Beule h*u^p*(1-u)^q (13 Formen, Spitze 0,35 bis 0,65), an beiden Enden null; ist `sx` gesetzt, wandert die Beule seitlich um sx*Ausschlag mit (schräg). Start, Landung, Zeit, Ereignisse unverändert. Mit h = 0 bitgleich zur alten Bahn (Test). Geplant wird eindimensional: Die Beule verschiebt nur senkrecht, daraus ergeben sich je Probe gesperrte Verschiebungsintervalle; die kleinste freie Höhe je Form kommt aus einem Sweep, kein Probieren. Schräge Beulen werden Stück für Stück an der wirklichen Bahn geprüft (nur wenn senkrecht nichts geht).
+
+### Bögen und Füße 4: Wandregel (Runde 2)
+Keine neue Wandzelle (höchstens 1 px Rasterrauschen), eine schon berührte Zelle höchstens 5 px tiefer als die alte Bahn. Tiefe = kleinere der Überlappungen von Bild und Wandzelle (breit, hoch), je Zellspalte. Sonst gilt der Kandidat nicht.
+
+### Bögen und Füße 5: Fallen (Schere, Presse) bei Wurf und Rückflug
+Die alte Bahn darf sie streifen (das war schon so, sie sind bei Wurf kein Tod), die neue darf sie nicht NEU streifen (`trap_mode` 1). Froschflüge zählen sie wie Tödliches (`trap_mode` 0). Test: w03_09_02, `falle_neu` im Scan: 0 Fälle.
+
+### Bögen und Füße 6: Ausnahmen
+Tödliche Landezelle und eigene Zelle des Echos beim Rückflug zählen nicht. Gefüllte Wasserzellen sind nicht tödlich. Rückflüge aus dem Raumausgang (ohne `before_state`) und Tests, die `anim.play` direkt rufen, behalten die alte Bahn. Die ersten und letzten zwei von 64 Proben zählen bei der Gefahr nicht (dort lässt sich nichts verschieben).
+
+### Bögen und Füße 7: Froschflug (B3)
+`ShotArc.frog_point` = `PaperArt.flight_point` plus Beule auf den Teilstrecken, Landezelle und Zeiten gleich. Gilt für Inky, Echos (Phase 3), Objektflüge (`_frog_dodge`) und die Vorschau. Vorschau und Flug rechnen auf denselben Punkten (Zellboden), mit demselben Zustand und demselben Plan; die Vorschau zeichnet dieselbe Beule über den Zellmitten und plant einmal je Wurf (Zwischenspeicher), nie je Bild. Test: `t8_bogen_view_test` vergleicht die Beule von Vorschau und Flug in w03_13_03.
+
+### Bögen und Füße 8: B1
+`foot_cells = 2.0`, `INKY_TEMPO` bleibt 1,5. `t7_tempo_view_test` prüft das Verhältnis 2*CS / Schrittlänge auf **20 %** (nicht 10 %): Die Schritte laufen auf dem Bildraster der Lauf-Animation (20 fps), die Schrittlänge schwankt dadurch bis etwa 15 %. (Der Eintrag stand vorher irrtümlich auf 10 %.)
+
+### Bögen und Füße 9: B4
+`platte`: "Die Tür ist offen, solange Inky, Echo, Block oder Brocken daraufdrückt." (11 Wörter). Karte passt auf 360x640, 360x800, 540x960, 768x1024.
+
+### Bögen und Füße 10: Rechenzeit (Runde 2)
+Masken einmal je Bild und Skin (Cache), beim Betreten eines Raums vorgewärmt, ein Schritt je Bild (`_warm_arcs`). "Grob vor fein": Liegt keine Gefahrenzelle innerhalb 64 px der Bahn, ist der Plan sofort "frei". Plan je Wurf einmal. Nur Geschoss-Bahnen werden nach dem Fund an der wahren Drehung noch einmal geprüft (`_verify`). Zahlen im Bericht (boegen.md).
+
+### Bögen und Füße 11: Funde beim Nachmessen (Runde 2)
+- `ArcMask.box` lieferte leere Masken (Packed-Array-Kopie): `f`, dunkel, Fresser und Objektflüge zählten nicht. Behoben.
+- Der Zwischenspeicher der Szenen (`context`) hängt an der Nummer der Raumdaten, die neu vergeben wird; die Szene hält jetzt die Daten fest.
+- Der Scan hatte Inky mit dem Ruhe-Sprite gemessen (23 px zu hoch). Behoben: Lage = Ruhelage + FROG_DROP, Bilder nach Zeit.
+- Haupt-Agent: Schräge Beulen nur noch beim kleinen Geschoss. Für Inkys Figur fanden sie in keinem Raum etwas, kosteten aber bis 43 ms (jetzt höchstens 1,6 ms). Ergebnis über alle 30 939 Pläne gleich. Alle betroffenen Bahnen der Lösungen planen in höchstens 3 ms; teurer (bis 23 ms am PC) sind nur 59 mögliche Würfe außerhalb der Lösungen.
+
+### Zusammenführung (Haupt-Agent)
+- **Ausweichen nach unten:** Der Auftrag sagt „nach oben“. Wo Dornen an der Decke hängen, ist oben Wand, dort geht der Bogen unter den Spitzen durch (w03_09_02, w03_11_01). Das alte Bild zu behalten hätte das Echo sichtbar durch die Dornen fliegen lassen.
+- **Zwei Bögen bleiben:** Inkys Froschflug in w03_05_03 und w03_13_03. Ohne Wand geht es nicht, der Auftrag lässt den alten Bogen dann stehen.
+- **Galerie:** Die Musik setzt dort an der Stelle ein, die zum angetippten Bild gehört, nicht am Anfang des Stücks.
+- **Höhepunkte:** Die Bilder blättern weiter nur auf Tipp, die Musik wartet nicht auf sie.
+- **WebP:** Die PNG-Quellen bleiben im Repo, umgewandelt wird beim Import. Kein Pfad ändert sich.
