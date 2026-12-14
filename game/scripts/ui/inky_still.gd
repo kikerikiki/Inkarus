@@ -48,6 +48,9 @@ static func render(host: Node, skin_id: String, height := 240.0, box := DEFAULT_
 	if wait > 0.0:
 		await tree.create_timer(wait).timeout
 	await RenderingServer.frame_post_draw
+	if not is_instance_valid(vp):
+		# Der Bildschirm ist inzwischen zu (samt Wirt): ein leeres Bild.
+		return Image.create(box.x, box.y, false, Image.FORMAT_RGBA8)
 	var img := vp.get_texture().get_image()
 	vp.queue_free()
 	if img == null:

@@ -1018,18 +1018,19 @@ func _notes_story() -> void:
 		check(ResourceLoader.exists("res://textures/notes/%s.png" % id), "Karte %s hat ein Bild (Platzhalter)" % id)
 	var story: GDScript = load("res://scripts/universally/story.gd")
 	var places: Array = []
-	var empty := true
+	var filled := true
 	for l in range(1, 14):
 		var id := "w04_%02d" % l
 		if story.scrap_number(id) > 0:
 			places.append(l)
-		# Lauf T6, B6: jeder Platz trägt bis Kiki schreibt „[Fetzen 4.n]“
+		# Lauf T7, A2: jeder Platz trägt Kikis Text, kein Platzhalter mehr
 		var k: int = story.scrap_number(id)
-		empty = empty and (story.scrap_text(id) == "[Fetzen 4.%d]" % k if k > 0 else story.scrap_text(id) == "")
+		var text: String = story.scrap_text(id)
+		filled = filled and (text != "" and not text.begins_with("[Fetzen") if k > 0 else text == "")
 	check(places == [1, 3, 5, 7, 9, 12], "Plätze für sechs Fetzen in Level %s" % str(places))
-	check(empty, "alle Plätze tragen den Platzhalter „[Fetzen 4.n]“")
-	check(story.SEQUENCES.has("welt4") and story.frames("welt4").size() == 4 and story.sequence_after("w04_12") == "welt4",
-		"Bildfolge welt4: 4 Bilder (Platzhalter), spielt nach dem Abschlusslevel")
+	check(filled, "alle Plätze tragen einen Text, keiner den Platzhalter")
+	check(story.SEQUENCES.has("welt4") and story.frames("welt4").size() == 3 and story.sequence_after("w04_12") == "welt4",
+		"Bildfolge welt4: 3 Bilder, spielt nach dem Abschlusslevel")
 
 # ---------------------------------------------------------------- Lauf T3: nasse Gestalt
 

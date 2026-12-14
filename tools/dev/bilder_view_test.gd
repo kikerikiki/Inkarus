@@ -274,6 +274,7 @@ func _run() -> void:
 	var follow_ok := true
 	var hid_ok := true
 	var checked := 0
+	scene.anim.set_process(false)   # Lauf T7, B2: sonst setzt der Weg das Laufbild
 	for a: String in ["idle", "run", "jump", "fall", "land", "throw", "suck", "death"]:
 		var n := spr.sprite_frames.get_frame_count(a)
 		for dir in [1, -1]:
@@ -297,6 +298,7 @@ func _run() -> void:
 				if not tr.visible or tip_g.distance_to(down) > 0.05 or tip_g.y <= eye_g.y:
 					follow_ok = false
 	check(follow_ok and checked > 50, "Träne sitzt unter dem Auge in jedem Bild (%d Bilder, beide Richtungen)" % checked)
+	scene.anim.set_process(true)
 	check(hid_ok, "Träne weg, wo das Auge nicht zu sehen ist")
 	scene.set_facing(-1)
 	await process_frame
