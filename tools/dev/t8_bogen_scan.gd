@@ -12,6 +12,8 @@ extends SceneTree
 ## Zwei Mengen: "loesung" (Haupt, Tropfen, geheim) und "moeglich" (alle Würfe,
 ## Holzüge und Flüge aus jedem erreichbaren Zustand, bis `cap` Zustände je Raum).
 
+var AM: GDScript
+var MS: GDScript
 const LevelData := preload("res://scripts/puzzle/puzzle_level_data.gd")
 const Rules := preload("res://scripts/puzzle/puzzle_rules.gd")
 const CS := 72.0
@@ -21,13 +23,18 @@ var AN: GDScript
 var ES: GDScript
 var PL: GDScript
 const FINE := 400
+## Eine Überlappung unter 1 px gilt als Rasterrauschen der Spalten (3 px breit), nicht als Berührung.
+const TOUCH := 1.0
 const DANGER_CHARS := "^x~fdkLz"
 
 var out_records: Dictionary = {}
 var hand: Dictionary = {}       # facing -> Versatz der Hand zur Zellmitte
 var catch_off: Dictionary = {}
-var figure: Dictionary = {}
-var shot: Dictionary = {}
+var inky_spr: AnimatedSprite2D
+var jump_at := Vector2.ZERO
+var mirror_of: Dictionary = {}  # facing -> 1, wenn das Bild gespiegelt gezeichnet wird
+var PA: GDScript
+var time_by: Dictionary = {}    # Art|Status -> [Anzahl, Summe us, schlechtester us]
 var cap := 20000
 var memo: Dictionary = {}
 
@@ -57,11 +64,11 @@ func _measure() -> void:
 		scene.set_facing(f)
 		hand[f] = scene.player_art_point(AN.THROW_POINT) - c
 		catch_off[f] = scene.player_art_point(AN.CATCH_POINT) - c
-	figure = SA.figure_shape(scene.player_sprite, &"jump", 1)
-	if OS.get_environment("T8_FIG") != "":
-		figure = SA.shape(21.0, 28.0, 28.0, 2.0)
-	shot = SA.shot_shape()
-	print("Hand ", hand, " Fang ", catch_off, " Inky ", figure, " Geschoss ", shot)
+		mirror_of[f] = 1 if scene.player_sprite.scale.x < 0.0 else 0
+	# Wie im Flug: Die Sprungbahn steht tiefer als der Ruhe-Sprite (Position und Bilder von "jump").
+	inky_spr = scene.player_sprite
+	jump_at = SA.jump_pos(scene._sprite_rest)
+	print("Hand ", hand, " Fang ", catch_off, " gespiegelt ", mirror_of)
 
 func act(data: PuzzleLevelData, s: PuzzleState, a: Array) -> Array:
 	match a[0]:
@@ -81,28 +88,28 @@ func sink_of(s: PuzzleState) -> float:
 		return PL.BLOCK_DROP
 	return 0.0
 
-## Feine, vom Planen unabhängige Prüfung einer Bahn: berührte tödliche Zellen.
-func touched(cx: RefCounted, sh: Dictionary, pos: Callable, exempt: Array) -> Array:
-	var res = SA.scan(cx, sh, pos, FINE, 0.0, exempt)
-	return (res["danger"] as Dictionary).keys()
+## Unabhängige Messung einer Bahn (arc_measure.gd, eigene Rechnung, nicht die des Planers): an 400
+## Stellen die Überlappung der sichtbaren Pixel mit jeder Gefahrenzelle und die Wandtiefe je Wandzelle.
+func measure(cx: RefCounted, fig: Callable, pos: Callable, exempt: Array, walls_only: bool = false) -> Dictionary:
+	return MS.path(cx, fig, pos, exempt, AM.STEP, walls_only, FINE)
 
 func ctx_sig(cx: RefCounted) -> String:
 	var d: Array = cx.danger.keys()
 	d.sort()
 	return str(d).md5_text().substr(0, 8)
 
-func record(room: String, kind: String, key: String, sol: bool, vorher: Array, nachher: Array,
-		status: String, extra: Dictionary) -> void:
+func record(room: String, kind: String, key: String, sol: bool, rec: Dictionary) -> void:
 	var k := "%s|%s|%s" % [room, kind, key]
 	if out_records.has(k):
 		if sol:
 			out_records[k]["loesung"] = true
 		return
-	out_records[k] = {"raum": room, "art": kind, "bahn": key, "loesung": sol,
-		"vorher": vorher.size(), "nachher": nachher.size(), "status": status,
-		"zellen": str(vorher), "rest": str(nachher), "wand": bool(extra.get("wand", false))}
+	rec["raum"] = room
+	rec["art"] = kind
+	rec["bahn"] = key
+	rec["loesung"] = sol
+	out_records[k] = rec
 
-## Ein Flug als geplante Bahn: Vorher/Nachher fein gemessen.
 func known(room: String, kind: String, key: String, sol: bool) -> bool:
 	var k := "%s|%s|%s" % [room, kind, key]
 	if out_records.has(k):
@@ -111,20 +118,77 @@ func known(room: String, kind: String, key: String, sol: bool) -> bool:
 		return true
 	return false
 
+## Gefahrenzellen in der Nähe der Bahn? (grob, nur um das teure Messen zu sparen)
+func near_danger(cx: RefCounted, curve: Callable) -> bool:
+	if cx.danger.is_empty():
+		return false
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for i in 17:
+		var p: Vector2 = curve.call(float(i) / 16.0, {})
+		lo = lo.min(p)
+		hi = hi.max(p)
+	for c: Vector2i in cx.danger:
+		if Rect2(cx.origin + Vector2(c) * CS, Vector2(CS, CS)).grow(70.0).intersects(Rect2(lo, hi - lo), true):
+			return true
+	return false
+
+func lethal_cells(cx: RefCounted, hz: Dictionary, trap_mode: int) -> Array:
+	var out: Array = []
+	for c: Vector2i in hz:
+		var k: int = cx.kind[c]
+		if k == 1 or (k == 2 and trap_mode == 0):
+			out.append(c)
+	out.sort()
+	return out
+
+## Eine geplante Bahn: vorher und nachher unabhängig gemessen.
 func eval_curve(room: String, kind: String, key: String, sol: bool, cx: RefCounted,
-		sh: Dictionary, curve: Callable, res: Dictionary, exempt: Array) -> void:
+		fig: Callable, curve: Callable, res: Dictionary, exempt: Array, trap_mode: int) -> void:
 	var st := str(res["status"])
-	if st == "frei":
-		record(room, kind, key, sol, [], [], st, res)
+	if res.has("us"):
+		var tk := "%s|%s" % [kind, st]
+		var t: Array = time_by.get(tk, [0, 0, 0])
+		t[0] += 1
+		t[1] += int(res["us"])
+		t[2] = maxi(int(t[2]), int(res["us"]))
+		time_by[tk] = t
+	if st == "frei" and not near_danger(cx, curve):
+		record(room, kind, key, sol, {"status": st, "vorher": 0, "nachher": 0, "zellen": "[]", "rest": "[]",
+			"wand": false, "wand_verstoss": false, "falle_neu": false, "us": int(res.get("us", 0))})
 		return
-	var old := touched(cx, sh, func(u: float) -> Vector2: return curve.call(u, {}), exempt)
 	var dodge: Dictionary = res.get("dodge", {})
-	var now := touched(cx, sh, func(u: float) -> Vector2: return curve.call(u, dodge), exempt)
-	record(room, kind, key, sol, old, now, st, res)
+	var old: Dictionary = measure(cx, fig, func(u: float) -> Vector2: return curve.call(u, {}), exempt)
+	var old_l := lethal_cells(cx, old["hz"], trap_mode)
+	var now_l := old_l
+	var wall_bad := false
+	var trap_new := false
+	var wall_info := ""
+	if st == "ausgewichen":
+		var nw: Dictionary = measure(cx, fig, func(u: float) -> Vector2: return curve.call(u, dodge), exempt)
+		now_l = lethal_cells(cx, nw["hz"], trap_mode)
+		if trap_mode == 1:
+			for c: Vector2i in nw["hz"]:
+				if int(cx.kind[c]) == 2 and not (old["hz"] as Dictionary).has(c):
+					trap_new = true
+		# Wände: nicht in neue Zellen, in alte höchstens WALL_TOL tiefer (gemessen auf Spaltenraster: +1 px)
+		var ow := _walls_only(cx, fig, func(u: float) -> Vector2: return curve.call(u, {}), exempt)
+		var nwl := _walls_only(cx, fig, func(u: float) -> Vector2: return curve.call(u, dodge), exempt)
+		for c: Vector2i in nwl:
+			var d: float = nwl[c]
+			var lim: float = float(ow[c]) + SA.WALL_TOL + 1.0 if ow.has(c) else SA.WALL_NEW + 1.0
+			if d > lim:
+				wall_bad = true
+				wall_info += "%s %.1f>%.1f " % [c, d, lim]
+	record(room, kind, key, sol, {"status": st, "vorher": old_l.size(), "nachher": now_l.size(),
+		"zellen": str(old_l), "rest": str(now_l), "wand": bool(res.get("wand", false)),
+		"wand_verstoss": wall_bad, "wand_info": wall_info, "falle_neu": trap_new, "us": int(res.get("us", 0))})
+
+func _walls_only(cx: RefCounted, fig: Callable, pos: Callable, exempt: Array) -> Dictionary:
+	return (measure(cx, fig, pos, exempt, true) as Dictionary)["wall"]
 
 var _ctx_key := ""
-var _cx_shot: RefCounted
-var _cx_trap: RefCounted
+var _cx: RefCounted
 var _sg := ""
 
 func analyze(room: String, data: PuzzleLevelData, before: PuzzleState, a: Array, ev: Array, sol: bool) -> void:
@@ -134,19 +198,17 @@ func analyze(room: String, data: PuzzleLevelData, before: PuzzleState, a: Array,
 	var bk := before.key()
 	if bk != _ctx_key:
 		_ctx_key = bk
-		_cx_shot = SA.context(data, before, origin, false)
-		_cx_trap = SA.context(data, before, origin, true)
-		_sg = ctx_sig(_cx_trap)
-	var cx_shot := _cx_shot
-	var cx_trap := _cx_trap
-	if cx_shot.danger.is_empty() and cx_trap.danger.is_empty():
+		_cx = SA.context(data, before, origin)
+		_sg = ctx_sig(_cx)
+	var cx: RefCounted = _cx
+	if cx.danger.is_empty():
 		return
 	var sg := _sg
 	var p := before.player
 	var sink := sink_of(before)
 	match str(a[0]):
 		"t":
-			_throw(room, data, before, a, ev, cx_shot, cx_trap, origin, sink, sg, sol)
+			_throw(room, data, before, a, ev, cx, origin, sink, sg, sol)
 		"s":
 			var from := Vector2i(int(a[1][0]), int(a[1][1]))
 			var facings: Array = [1, -1] if from.x == p.x else [1 if from.x > p.x else -1]
@@ -157,23 +219,26 @@ func analyze(room: String, data: PuzzleLevelData, before: PuzzleState, a: Array,
 				var key := "%s von %s Holen %s f%d g%s" % [from, p, from, f, sg]
 				if known(room, "Rückflug", key, sol):
 					continue
-				var res = SA.plan_shot(cx_shot, aa, bb, lift, [from])
-				eval_curve(room, "Rückflug", key, sol, cx_shot, shot,
+				var res = SA.plan_shot(cx, aa, bb, lift, [from])
+				eval_curve(room, "Rückflug", key, sol, cx, SA.shot_fig(),
 					func(u: float, d: Dictionary) -> Vector2: return SA.throw_point(aa, bb, lift, d, u),
-					res, [from])
+					res, [from], 1)
 	# Inkys Froschflüge in jeder Aktion
 	for i in ev.size():
 		var e: Dictionary = ev[i]
 		if str(e["t"]) == "frog" and e["who"] == "player":
-			_inky_fling(room, data, before, a, ev, i, cx_trap, origin, sg, sol)
+			var fs: Array = [int(a[1])] if str(a[0]) == "m" else [1, -1]
+			for f: int in fs:
+				_inky_fling(room, data, before, a, ev, i, cx, origin, sg, sol, f)
 
 func _inky_fling(room: String, _data: PuzzleLevelData, before: PuzzleState, a: Array, ev: Array,
-		i: int, cx: RefCounted, origin: Vector2, sg: String, sol: bool) -> void:
+		i: int, cx: RefCounted, origin: Vector2, sg: String, sol: bool, facing: int) -> void:
 	var e: Dictionary = ev[i]
 	var path: Array = e["path"]
 	var n := path.size()
 	if n == 0:
 		return
+	# wie LevelAnimator._fling_player: Mitten der Zellen (cell_pos)
 	var pts: Array = [SA.center_of(origin, e["from"])]
 	for c: Vector2i in path:
 		pts.append(SA.center_of(origin, c))
@@ -188,20 +253,20 @@ func _inky_fling(room: String, _data: PuzzleLevelData, before: PuzzleState, a: A
 		if str(later["t"]) == "frog" and later["who"] == "player":
 			break
 	var ex: Array = [e["from"], path[SA.frog_end_index(cut, n)]]
-	var key := "Frosch %s Inky von %s %s g%s" % [e["from"], before.player, str(a), sg]
+	var key := "Frosch %s Inky von %s %s f%d g%s" % [e["from"], before.player, str(a), facing, sg]
 	if known(room, "Frosch Inky", key, sol):
 		return
-	var res = SA.plan_frog(cx, figure, pts, cut, ex)
-	eval_curve(room, "Frosch Inky", key, sol, cx, figure,
+	var fig: Callable = SA.figure_fig(inky_spr, &"jump", 0.03, PA.FLING_TIME * cut, int(mirror_of[facing]), true, jump_at)
+	var res = SA.plan_frog(cx, fig, pts, cut, ex)
+	eval_curve(room, "Frosch Inky", key, sol, cx, fig,
 		func(u: float, d: Dictionary) -> Vector2:
 			var dd := d.duplicate()
 			dd["cut"] = cut
 			return SA.frog_point(pts, u * cut, dd),
-		res, ex)
+		res, ex, 0)
 
 func _throw(room: String, _data: PuzzleLevelData, before: PuzzleState, a: Array, ev: Array,
-		cx_shot: RefCounted, cx_trap: RefCounted, origin: Vector2, sink: float, sg: String,
-		sol: bool) -> void:
+		cx: RefCounted, origin: Vector2, sink: float, sg: String, sol: bool) -> void:
 	var p := before.player
 	var entry := Vector2i(-1, -1)
 	var rest := Vector2i(-1, -1)
@@ -248,19 +313,21 @@ func _throw(room: String, _data: PuzzleLevelData, before: PuzzleState, a: Array,
 		var key := "%s von %s Wurf %s f%d g%s" % [tgt, p, entry, f, sg]
 		if known(room, "Wurf", key, sol):
 			continue
-		var res = SA.plan_shot(cx_shot, aa, bb, lift, [entry])
-		eval_curve(room, "Wurf", key, sol, cx_shot, shot,
+		var res = SA.plan_shot(cx, aa, bb, lift, [entry])
+		eval_curve(room, "Wurf", key, sol, cx, SA.shot_fig(),
 			func(u: float, d: Dictionary) -> Vector2: return SA.throw_point(aa, bb, lift, d, u),
-			res, [entry])
-		# Abschnitt danach: Fall (mit Wind schräg) vom Einwurf zur Ruhezelle
+			res, [entry], 1)
+		# Abschnitt danach: Fall (mit Wind schräg) vom Einwurf zur Ruhezelle: gerade Linie, nie ausgewichen
 		if first_stop != entry:
 			var stop := first_stop
 			var e2 = SA.center_of(origin, stop) if (outcome == "fill" and flings.is_empty()) else SA.floor_of(origin, stop)
 			var drop_cur = func(u: float) -> Vector2: return bb.lerp(e2, u * u)
 			var ex2: Array = [entry, stop]
-			var old := touched(cx_shot, shot, drop_cur, ex2)
-			record(room, "Fall/Wind", "%s von %s Fall %s->%s g%s" % [tgt, p, entry, stop, sg], sol, old, old,
-				"unveraendert", {})
+			var fall := measure(cx, SA.shot_fig(), drop_cur, ex2)
+			var fl := lethal_cells(cx, fall["hz"], 1)
+			record(room, "Fall/Wind", "%s von %s Fall %s->%s g%s" % [tgt, p, entry, stop, sg], sol,
+				{"status": "unveraendert", "vorher": fl.size(), "nachher": fl.size(), "zellen": str(fl),
+				"rest": str(fl), "wand": false, "wand_verstoss": false, "falle_neu": false, "us": 0})
 	# Froschsprünge des Echos
 	var cur := first_stop
 	for n in flings.size():
@@ -280,13 +347,13 @@ func _throw(room: String, _data: PuzzleLevelData, before: PuzzleState, a: Array,
 		var key := "Frosch %s Echo von %s Wurf %s g%s" % [fl["from"], p, tgt, sg]
 		if known(room, "Frosch Echo", key, sol):
 			continue
-		var res = SA.plan_frog(cx_trap, shot, pts, cut, ex)
-		eval_curve(room, "Frosch Echo", key, sol, cx_trap, shot,
+		var res = SA.plan_frog(cx, SA.shot_fig(), pts, cut, ex, true)
+		eval_curve(room, "Frosch Echo", key, sol, cx, SA.shot_fig(),
 			func(u: float, d: Dictionary) -> Vector2:
 				var dd := d.duplicate()
 				dd["cut"] = cut
 				return SA.frog_point(pts, u * cut, dd),
-			res, ex)
+			res, ex, 0)
 		cur = fl["to"]
 
 func has_danger_chars(data: PuzzleLevelData) -> bool:
@@ -301,12 +368,27 @@ func _run() -> void:
 	SA = load("res://scripts/puzzle/shot_arc.gd")
 	AN = load("res://scripts/puzzle/level_animator.gd")
 	ES = load("res://scripts/puzzle/echo_sprite.gd")
+	PA = load("res://scripts/puzzle/paper_art.gd")
+	AM = load("res://scripts/puzzle/arc_mask.gd")
+	MS = load("res://../tools/dev/arc_measure.gd")
 	PL = load("res://scripts/puzzle/puzzle_level.gd")
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 1:
 		cap = int(args[1])
 	var only: PackedStringArray = args[2].split(",") if args.size() > 2 else PackedStringArray()
 	await _measure()
+	# Masken vorbauen, damit die Zeitmessung nicht die einmalige Arbeit zählt
+	for k in range(-12, 13):
+		AM.shot(Vector2.from_angle(float(k) * PI / 12.0))
+	AM.figure_frames(inky_spr, &"jump", false, jump_at)
+	AM.figure_frames(inky_spr, &"jump", true, jump_at)
+	for strips: Array in [["stacheln"], ["radiergummi"], ["radiergummi", "gefahr_rand"], ["pfuetze_wasser"], ["schere"], ["presse_ruhe", "presse_schlag"]]:
+		for ang in [0.0, PI, PI * 0.5, -PI * 0.5]:
+			AM.strip_in_cell(strips, ang)
+	SA.plans = 0
+	SA.plan_us = 0
+	SA.plan_us_worst = 0
+	SA.plan_us_worst_stay = 0
 	var f := FileAccess.open("res://../tools/dev/solutions.json", FileAccess.READ)
 	var solutions: Dictionary = JSON.parse_string(f.get_as_text())
 	var rooms := _rooms()
@@ -367,6 +449,9 @@ func _run() -> void:
 		print(rid, " ", j, " ", "ganz" if order.size() < cap else "ABGESCHNITTEN", " ", Time.get_ticks_msec() - t0, " ms")
 	var fo := FileAccess.open(args[0], FileAccess.WRITE)
 	fo.store_string(JSON.stringify({"info": info, "records": out_records.values(),
-		"geplant": {"ausgewichen": SA.dodged, "bleibt": SA.failed}}, " "))
+		"geplant": {"ausgewichen": SA.dodged, "bleibt": SA.failed},
+		"zeit": {"plaene": SA.plans, "us_summe": SA.plan_us, "us_schlechtest": SA.plan_us_worst,
+			"us_schlechtest_bleibt": SA.plan_us_worst_stay, "je_art": time_by}}, " "))
+	print("Pläne ", SA.plans, " Mittel ", float(SA.plan_us) / maxf(1.0, float(SA.plans)), " us, schlechtester ", SA.plan_us_worst, " us, bleibt ", SA.plan_us_worst_stay)
 	print("fertig ", out_records.size(), " Bahnen, ", (Time.get_ticks_msec() - t_all) / 1000, " s")
 	quit(0)

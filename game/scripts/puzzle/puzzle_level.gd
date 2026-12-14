@@ -138,8 +138,21 @@ func _ready() -> void:
 	_enter_room(start)
 	_place_player()
 	SilentScene.on_enter(self)   # Lauf T6, B7: stumme Szene beim Betreten
+	_warm_arcs()
 	# iOS meldet den sicheren Bereich mitunter erst kurz nach dem Start.
 	SafeArea.watch(self, func() -> void: apply_camera(room_index))
+
+## Lauf T8, B2/B3: Die Masken der Ausweichbahnen (ShotArc) werden vorab gebaut, ein kleiner
+## Schritt je Bild, damit der erste Wurf nicht ruckelt.
+func _warm_arcs() -> void:
+	if not ShotArc.enabled or state == null or rooms.is_empty():
+		return
+	var room := current_room()
+	for step: Callable in ShotArc.warm_steps(room.data, state, ShotArc.origin_of(room), player_sprite, _sprite_rest):
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+		step.call()
 
 func _exit_tree() -> void:
 	Notes.world = 0

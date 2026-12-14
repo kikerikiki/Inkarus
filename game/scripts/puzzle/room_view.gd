@@ -1468,9 +1468,9 @@ func _fling_path(n: Node2D, tw: Tween, from: Vector2i, jumps: Array, dest: Vecto
 func _frog_dodge(way: Array, path: Array, start: Vector2i) -> Dictionary:
 	if scene == null or scene.anim == null or scene.anim.play_before() == null or path.is_empty():
 		return {}
-	var cx := ShotArc.context(data, scene.anim.play_before(), grid.cell_top_left(Vector2i.ZERO), true)
+	var cx := ShotArc.context(data, scene.anim.play_before(), grid.cell_top_left(Vector2i.ZERO))
 	var half := PuzzleGrid.CELL_SIZE * 0.4
-	var res := ShotArc.plan_frog(cx, ShotArc.shape(half, half, half, 2.0), way, 1.0,
+	var res := ShotArc.plan_frog(cx, ShotArc.box_fig(half, half, half), way, 1.0,
 		[start, path[path.size() - 1]])
 	if str(res["status"]) == "ausgewichen":
 		ShotArc.dodged += 1
@@ -1903,12 +1903,37 @@ class Board:
 				out["path"] = fling_path(entry, flings, out["outcome"]["cell"])
 		return out
 
+	var _leg_cache: Dictionary = {}
+	var _leg_state_key := ""
+
+	## Beule eines Froschbogens des Echos wie im Flug (LevelAnimator.ShotFx._leg_dodge). Zwischengespeichert:
+	## die Vorschau zeichnet jedes Bild, geplant wird nur einmal je Wurf und Stand.
+	func _leg_dodge(f: Dictionary, path: Array, cut: float) -> Dictionary:
+		var g := room.grid
+		var key := "%s|%s|%s|%s" % [_leg_state_key, f["from"], path, cut]
+		if _leg_cache.has(key):
+			return _leg_cache[key]
+		var drop := Vector2(0, PuzzleGrid.CELL_SIZE * 0.34)
+		var floor_pts: Array = [g.cell_center(f["from"]) + drop]
+		for c: Vector2i in path:
+			floor_pts.append(g.cell_center(c) + drop)
+		var cx := ShotArc.context(room.data, scene.state, g.cell_top_left(Vector2i.ZERO))
+		var res := ShotArc.plan_frog(cx, ShotArc.shot_fig(), floor_pts, cut,
+			[f["from"], path[ShotArc.frog_end_index(cut, path.size())]], true)
+		var out: Dictionary = res["dodge"] if str(res["status"]) == "ausgewichen" else {}
+		if _leg_cache.size() > 24:
+			_leg_cache.clear()
+		_leg_cache[key] = out
+		return out
+
 	## Der Weg eines Echos über die Frösche als Linienzug: fallen bis auf den
 	## Frosch, je Wurf den Bahnzellen entlang (Lauf D, 1.2: verkürzt bis vor
 	## das Hindernis, ein Hüpfer bleibt auf dem Frosch), am Ende fallen bis zur
 	## Endzelle.
 	func fling_path(entry: Vector2i, flings: Array, final_cell: Vector2i) -> PackedVector2Array:
 		var g := room.grid
+		if scene.state != null:
+			_leg_state_key = scene.state.key()
 		var pts := PackedVector2Array([g.cell_center(entry)])
 		for n in flings.size():
 			var f: Dictionary = flings[n]
@@ -1923,14 +1948,11 @@ class Board:
 					cut = float(k + 1) / float(path.size())   # geht im Flug verloren
 			if path.size() > 0:
 				var steps := 4 * path.size()
-				# Lauf T8, B3: dieselbe Ausweichbeule wie im Flug (Stand jetzt = vor dem Wurf)
+				# Lauf T8, B3: dieselbe Ausweichbeule wie im Flug (Stand jetzt = vor dem Wurf), gerechnet
+				# auf denselben Punkten wie der Flug (Boden der Zellen), nur gezeichnet über den Mitten.
 				var dodge: Dictionary = {}
 				if scene.state != null:
-					var cx := ShotArc.context(room.data, scene.state, g.cell_top_left(Vector2i.ZERO), true)
-					var res := ShotArc.plan_frog(cx, ShotArc.shot_shape(), way, cut,
-						[f["from"], path[ShotArc.frog_end_index(cut, path.size())]])
-					if str(res["status"]) == "ausgewichen":
-						dodge = res["dodge"]
+					dodge = _leg_dodge(f, path, cut)
 				for i in range(1, steps + 1):
 					pts.append(ShotArc.frog_point(way, cut * float(i) / float(steps), dodge))
 			if cut < 1.0:

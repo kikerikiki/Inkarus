@@ -924,8 +924,8 @@ func _fling_player(events: Array, i: int) -> void:
 	if _play_before != null and n > 0:
 		var room := scene.current_room()
 		var end_i := ShotArc.frog_end_index(cut, n)
-		var cx := ShotArc.context(room.data, _play_before, ShotArc.origin_of(room), true)
-		var res := ShotArc.plan_frog(cx, ShotArc.figure_shape(scene.player_sprite, &"jump", 1),
+		var cx := ShotArc.context(room.data, _play_before, ShotArc.origin_of(room))
+		var res := ShotArc.plan_frog(cx, ShotArc.figure_fig(scene.player_sprite, &"jump", 0.03, PaperArt.FLING_TIME * cut, -1, true, ShotArc.jump_pos(scene._sprite_rest)),
 			pts, cut, [e["from"], path[end_i]])
 		if str(res["status"]) == "ausgewichen":
 			dodge = res["dodge"]
@@ -1415,7 +1415,7 @@ class ShotFx:
 		plan_status = ""
 		if before == null or room == null:
 			return
-		var cx := ShotArc.context(room.data, before, ShotArc.origin_of(room), false)
+		var cx := ShotArc.context(room.data, before, ShotArc.origin_of(room))
 		var res := ShotArc.plan_shot(cx, _a, _b, _lift, exempt)
 		plan_status = str(res["status"])
 		if plan_status == "ausgewichen":
@@ -1428,8 +1428,8 @@ class ShotFx:
 	func _leg_dodge(pts: Array, cut: float, exempt: Array) -> Dictionary:
 		if before == null or room == null:
 			return {}
-		var cx := ShotArc.context(room.data, before, ShotArc.origin_of(room), true)
-		var res := ShotArc.plan_frog(cx, ShotArc.shot_shape(), pts, cut, exempt)
+		var cx := ShotArc.context(room.data, before, ShotArc.origin_of(room))
+		var res := ShotArc.plan_frog(cx, ShotArc.shot_fig(), pts, cut, exempt, true)
 		var st := str(res["status"])
 		if st == "ausgewichen":
 			ShotArc.dodged += 1
