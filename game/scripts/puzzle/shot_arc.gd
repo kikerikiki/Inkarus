@@ -615,7 +615,11 @@ static func _plan(cx: Ctx, curve: Callable, mask_at: Callable, down: bool, exemp
 		var dodge := {"h": cand[1], "p": cand[2], "q": cand[3]}
 		if not rot or _verify(cx, curve, mask_at, dodge, exempt, trap_mode, old_cells, wall["pen"]):
 			return {"status": "ausgewichen", "dodge": dodge}
-	# Senkrecht geht es nicht: schräge Beulen (seitlich versetzt), nur hier, selten
+	# Senkrecht geht es nicht: schräge Beulen (seitlich versetzt), nur hier, selten, und nur
+	# beim kleinen Geschoss. Für die ganze Figur fand die Suche in keinem Raum etwas
+	# (Scan über alle Räume), kostete aber bis 43 ms.
+	if not rot:
+		return {"status": "bleibt", "cells": old_cells.keys(), "wand": free_h}
 	var tilt := _tilt_search(cx, curve, mask_at, exempt, trap_mode, old_cells, wall["pen"], hit_lo, hit_hi, down)
 	if not tilt.is_empty():
 		return {"status": "ausgewichen", "dodge": tilt}
