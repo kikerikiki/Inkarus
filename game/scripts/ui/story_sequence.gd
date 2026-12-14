@@ -1,30 +1,65 @@
 class_name StorySequence
 extends Control
 
-## Eine Bildfolge der Geschichte: Bilder nacheinander, je eine optionale
-## Textzeile, Tap geht weiter, „Überspringen“ beendet alles. Das Tempo
-## bestimmt der Spieler. Läuft als Overlay über jeder Szene
-## (`StorySequence.play`) oder als eigene Szene (`story_sequence.tscn` mit
-## `pending` und `next_scene`).
+## Eine Bildfolge der Geschichte als Video (Lauf T7, A1). Jedes Bild ist ein
+## Theora-Video (`textures/geschichte/<folge>/NN.ogv`, 900×1560, 30 fps, ohne
+## Ton), dazu ein Standbild `NN.png`. Art und Dauer je Bild stehen in
+## story.json (`bildfolgen.<folge>.folge`).
 ##
-## Seit Lauf T6 (B6): Folgen ohne Text, je ein Bild (900×1560) pro
-## Bildschirm, die Zahl der Bilder steht in story.json (`bildfolgen`). Die
-## Bilder kommen später (`textures/geschichte/<folge>/NN.png`). Fehlt eine
-## Datei, steht dort ein leeres Blatt mit der Nummer, im Seitenverhältnis des
-## Bildes. Hier wird kein Bild erfunden.
+##   einmal    läuft durch und bleibt auf dem LETZTEN Bild stehen (das Bild
+##             wird beim Ende festgehalten, Godot leert es sonst).
+##   schleife  läuft nahtlos weiter, bis der Spieler tippt.
+##
+## Tipp: in einem laufenden Einmal-Video springt er ans Ende (echtes letztes
+## Bild `NN_ende.png`, weil das Standbild davon abweicht), sonst blättert er
+## weiter. In der ersten Sekunde eines Bildes tut ein Tipp nichts, kurz nach
+## einem Tipp auch nichts (Doppeltipp).
+##
+## Ein Bild liegt als `Slot` über dem vorigen; der neue blendet auf dem alten
+## ein (0,5 s), der alte bleibt dabei deckend: kein Schwarz, kein Durchscheinen.
+## Höchstens zwei Slots (und damit zwei Player) leben gleichzeitig. Das nächste
+## Bild wird geladen (Standbild, Rand, Videodatei), während das aktuelle läuft;
+## sein Player startet erst beim Übergang.
+##
+## Fehlt das Video oder liefert es nicht rechtzeitig ein Bild, steht das
+## Standbild da; fehlt auch das, ein leeres Blatt mit Nummer. Bei „Bewegung
+## reduzieren“ gibt es keine Videos, nur Standbilder mit Überblendung.
+##
+## Läuft als Overlay über jeder Szene (`StorySequence.play`), als einzelnes Bild
+## (`StorySequence.play_frame`, Geschichte-Reiter) oder als eigene Szene
+## (`story_sequence.tscn` mit `pending` und `next_scene`).
 
 signal finished
 
 static var pending := ""
 static var next_scene := "res://scenes/ui/world_map.tscn"
 
+const FADE := 0.5              ## Überblendung zwischen zwei Bildern
+const MIN_DWELL := 1.0         ## so lange tut ein Tipp nichts
+const TAP_GAP := 0.35          ## Doppeltipp
+const LOAD_LIMIT := 3.0        ## länger darf ein Video auf sein erstes Bild warten
+const STALL_LIMIT := 2.5       ## so lange darf ein laufendes Video stehen
+const END_JUMP := 0.3          ## Blende beim Sprung ans Ende
+
 var sequence := ""
 var index := -1
+## >= 0: nur dieses eine Bild (Galerie).
+var only := -1
 var _frames: Array = []
-var _picture: Control
-var _caption: Label
+var _own_scene := false
+var _reduced := false
+var _stage: Control
 var _counter: Label
+var _skip: Button
+var _cur: Slot
+var _next: Slot
 var _busy := false
+var _finishing := false
+var _clock := 0.0
+var _shown_at := -100.0
+var _last_tap := -100.0
+var _suspended := false
+var _prepare_token := 0
 
 static func play(parent: Node, name: String) -> StorySequence:
 	var seq := StorySequence.new()
@@ -33,72 +68,111 @@ static func play(parent: Node, name: String) -> StorySequence:
 	parent.add_child(seq)
 	return seq
 
+## Nur ein Bild einer Folge (Galerie): Tipp auf ein Einmal-Video springt ans
+## Ende, der nächste beendet. Zählt nicht als „Folge gesehen“.
+static func play_frame(parent: Node, name: String, number: int) -> StorySequence:
+	var seq := StorySequence.new()
+	seq.sequence = name
+	seq.only = number - 1
+	seq.z_index = 50
+	parent.add_child(seq)
+	return seq
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	Music.hold_quiet(self)   # Bildfolgen: Musik der Welt, 6 dB leiser
+	_reduced = bool(GameState.setting("reduce_motion"))
 	if sequence == "":
 		sequence = pending
 		pending = ""
+		_own_scene = true
 		finished.connect(func() -> void: SceneFade.change_scene(next_scene))
 	_frames = Story.frames(sequence)
-	var bg := UiKit.menu_background()
-	bg.mouse_filter = Control.MOUSE_FILTER_STOP
-	bg.gui_input.connect(_on_input)
-	add_child(bg)
+	if only >= 0:
+		_frames = [_frames[only]] if only < _frames.size() else []
+	if _own_scene:
+		var bg := UiKit.menu_background()   # Papier unter dem ersten Bild, nie Schwarz
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(bg)
 
-	_picture = Control.new()
-	_picture.name = "Picture"
-	_picture.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_picture.offset_top = 120
-	_picture.offset_bottom = -190   # ohne Text (T6): das Bild reicht bis über „Überspringen“
-	_picture.offset_left = 40
-	_picture.offset_right = -40
-	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_picture)
-
-	_caption = Label.new()
-	_caption.name = "Caption"
-	_caption.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_caption.offset_top = -350
-	_caption.offset_bottom = -236
-	_caption.offset_left = 50
-	_caption.offset_right = -50
-	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_caption.add_theme_font_size_override("font_size", 30)
-	_caption.add_theme_color_override("font_color", UiKit.COLOR_INK)
-	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_caption)
+	_stage = Control.new()
+	_stage.name = "Stage"
+	_stage.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_stage.mouse_filter = Control.MOUSE_FILTER_STOP
+	_stage.gui_input.connect(_on_input)
+	add_child(_stage)
 
 	_counter = Label.new()
-	_counter.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	_counter.offset_top = 70
-	_counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_counter.name = "Counter"
+	_counter.anchor_right = 0.0
+	_counter.offset_left = 28
+	_counter.offset_top = 34
 	_counter.add_theme_font_size_override("font_size", 20)
-	_counter.add_theme_color_override("font_color", Color(UiKit.COLOR_INK, 0.6))
+	_counter.add_theme_color_override("font_color", Color(UiKit.COLOR_PAPER, 0.85))
+	_counter.add_theme_color_override("font_outline_color", Color(UiKit.COLOR_INK, 0.7))
+	_counter.add_theme_constant_override("outline_size", 6)
 	_counter.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_counter)
 
-	var skip := UiKit.button("Überspringen", Vector2(260, 90), 26)
-	skip.name = "Skip"
-	skip.anchor_left = 0.5
-	skip.anchor_right = 0.5
-	skip.anchor_top = 1.0
-	skip.anchor_bottom = 1.0
-	skip.offset_left = -130
-	skip.offset_right = 130
-	skip.offset_top = -156
-	skip.offset_bottom = -66
-	skip.pressed.connect(_finish)
-	add_child(skip)
+	# „Überspringen“: klein, Papierpille mit Tintenschrift, lesbar auf hellem und
+	# dunklem Bild; oben rechts in der Safe Area (unten steht oft Inky).
+	_skip = Button.new()
+	_skip.name = "Skip"
+	_skip.text = "Überspringen"
+	_skip.focus_mode = Control.FOCUS_NONE
+	_skip.add_theme_font_size_override("font_size", 22)
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		_skip.add_theme_color_override(c, UiKit.COLOR_INK)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(UiKit.COLOR_PAPER, 0.88)
+	sb.set_corner_radius_all(26)
+	sb.border_color = Color(UiKit.COLOR_INK, 0.55)
+	sb.set_border_width_all(2)
+	sb.content_margin_left = 22
+	sb.content_margin_right = 22
+	sb.content_margin_top = 8
+	sb.content_margin_bottom = 8
+	for state in ["normal", "hover", "pressed", "focus"]:
+		_skip.add_theme_stylebox_override(state, sb)
+	_skip.custom_minimum_size = Vector2(190, 56)
+	_skip.anchor_left = 1.0
+	_skip.anchor_right = 1.0
+	_skip.offset_left = -218
+	_skip.offset_right = -28
+	_skip.offset_top = 26
+	_skip.offset_bottom = 82
+	_skip.pressed.connect(_finish)
+	add_child(_skip)
 	SafeArea.watch(self, func() -> void:
-		SafeArea.fit([_picture, _caption, _counter, skip],
-			SafeArea.push(SafeArea.view_of(self), Vector4(70, 66, 40, 40))))
+		SafeArea.fit([_skip, _counter],
+			SafeArea.push(SafeArea.view_of(self), Vector4(26, 0, 28, 28))))
 
-	modulate.a = 0.0
-	create_tween().tween_property(self, "modulate:a", 1.0, 0.25)
+	if not _own_scene:
+		modulate.a = 0.0
+		create_tween().tween_property(self, "modulate:a", 1.0, 0.4)
 	advance()
+
+func _process(delta: float) -> void:
+	if not _suspended:
+		_clock += delta
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_suspend(true)
+	elif what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_WM_WINDOW_FOCUS_IN:
+		if is_inside_tree():
+			# Zwei Bilder warten, bis die Zeitschritte wieder normal sind.
+			await get_tree().process_frame
+			await get_tree().process_frame
+			_suspend(false)
+
+## App im Hintergrund: Video anhalten (das Standbild bleibt stehen), danach
+## weiterlaufen lassen.
+func _suspend(on: bool) -> void:
+	_suspended = on
+	for s: Slot in [_cur, _next]:
+		if s != null and is_instance_valid(s):
+			s.suspend(on)
 
 func _on_input(event: InputEvent) -> void:
 	var tap := false
@@ -108,62 +182,363 @@ func _on_input(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton
 		tap = not mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT
 	if tap:
+		tap_screen()
+
+## Ein Tipp aufs Bild: nichts in der ersten Sekunde und kurz nach einem Tipp;
+## sonst im laufenden Einmal-Video ans Ende springen, sonst weiter.
+func tap_screen() -> void:
+	if _busy or _finishing or _cur == null:
+		return
+	if _clock - _shown_at < MIN_DWELL or _clock - _last_tap < TAP_GAP:
+		return
+	_last_tap = _clock
+	if _cur.can_jump():
+		_cur.jump_to_end()
+	elif _cur.jumping:
+		return
+	else:
 		advance()
 
-## Nächstes Bild, mit weicher Blende. Nach dem letzten endet die Folge.
+## Nächstes Bild, mit weicher Überblendung. Nach dem letzten endet die Folge.
 func advance() -> void:
-	if _busy:
+	if _busy or _finishing:
 		return
 	if index + 1 >= _frames.size():
 		_finish()
 		return
-	index += 1
 	_busy = true
-	var frame: Dictionary = _frames[index]
+	index += 1
+	_prepare_token += 1
+	var slot := _next
+	if slot == null or slot.get_index_in_sequence() != index:
+		if slot != null:
+			slot.release()
+		slot = _make_slot(index)
+	_next = null
+	if slot.get_parent() == null:
+		_stage.add_child(slot)
+	slot.modulate.a = 0.0
+	slot.begin()
+	var waited := 0.0
+	while not slot.picture_ready and waited < LOAD_LIMIT + 0.5:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+		waited += get_process_delta_time()
+	if not slot.picture_ready:
+		slot.fail()
+	var old := _cur
+	_cur = slot
+	_shown_at = _clock
+	_counter.text = "%d / %d" % [index + 1, _frames.size()] if _frames.size() > 1 else ""
 	var tw := create_tween()
-	if index > 0:
-		tw.tween_property(_picture, "modulate:a", 0.0, 0.18)
-		tw.parallel().tween_property(_caption, "modulate:a", 0.0, 0.18)
-	tw.tween_callback(func() -> void: _show(frame))
-	tw.tween_property(_picture, "modulate:a", 1.0, 0.28)
-	tw.parallel().tween_property(_caption, "modulate:a", 1.0, 0.28)
-	tw.tween_callback(func() -> void: _busy = false)
+	tw.tween_property(slot, "modulate:a", 1.0, FADE if old != null or not _own_scene else 0.4)
+	await tw.finished
+	if old != null and is_instance_valid(old):
+		old.release()
+	_busy = false
+	_prepare_next(_prepare_token)
 
-func _show(frame: Dictionary) -> void:
-	for child in _picture.get_children():
-		child.queue_free()
-	var path := str(frame.get("image", ""))
-	if path != "" and ResourceLoader.exists(path):
-		var rect := TextureRect.new()
-		rect.texture = load(path)
-		rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_picture.add_child(rect)
-	else:
-		var ph := Placeholder.new()
-		ph.number = int(frame.get("number", index + 1))
-		ph.set_anchors_preset(Control.PRESET_FULL_RECT)
-		ph.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_picture.add_child(ph)
-	_caption.text = str(frame.get("text", ""))
-	_counter.text = "%d / %d" % [index + 1, _frames.size()]
+func _make_slot(i: int) -> Slot:
+	var slot := Slot.new()
+	slot.frame = _frames[i]
+	slot.number = int(_frames[i].get("number", i + 1))
+	slot.seq_index = i
+	slot.reduced = _reduced
+	slot.set_anchors_preset(Control.PRESET_FULL_RECT)
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return slot
+
+## Lädt das nächste Bild vor (Standbild, Rand, Videodatei), kurz nachdem das
+## aktuelle steht. Der Player des nächsten startet erst beim Übergang.
+func _prepare_next(token: int) -> void:
+	if index + 1 >= _frames.size():
+		return
+	await get_tree().create_timer(0.6).timeout
+	if token != _prepare_token or not is_inside_tree() or _next != null or _finishing:
+		return
+	_next = _make_slot(index + 1)
+	_stage.add_child(_next)
+	_next.modulate.a = 0.0
+	_next.prepare()
 
 func is_placeholder() -> bool:
-	return _picture.get_child_count() > 0 and _picture.get_child(0) is Placeholder
+	return _cur != null and _cur.is_placeholder()
+
+## Das Bild, das gerade steht.
+func current_slot() -> Slot:
+	return _cur
 
 func _finish() -> void:
-	if is_queued_for_deletion():
+	if _finishing or is_queued_for_deletion():
 		return
-	Story.mark_seen(sequence)
+	_finishing = true
+	if only < 0:
+		Story.mark_seen(sequence)
 	var tw := create_tween()
-	tw.tween_property(self, "modulate:a", 0.0, 0.25)
+	if _own_scene:
+		tw.tween_property(_stage, "modulate:a", 0.0, 0.4)
+		tw.parallel().tween_property(_counter, "modulate:a", 0.0, 0.4)
+		tw.parallel().tween_property(_skip, "modulate:a", 0.0, 0.4)
+	else:
+		tw.tween_property(self, "modulate:a", 0.0, 0.4)
 	tw.tween_callback(func() -> void:
+		for s: Slot in [_cur, _next]:
+			if s != null and is_instance_valid(s):
+				s.release()
 		finished.emit()
 		queue_free())
 
-## Platzhalter für ein Bild, das noch fehlt (Lauf T6, B6): ein leeres Blatt
+# ------------------------------------------------------------------ Slot
+
+## Ein Bild: Rand (weichgezeichnetes Standbild), Standbild, Video, Endbild.
+class Slot:
+	extends Control
+	const BLUR_W := 54
+	var frame: Dictionary = {}
+	var number := 0
+	var seq_index := 0
+	var reduced := false
+	## Das Bild steht (erstes Videobild da, oder Standbild).
+	var picture_ready := false
+	var video_ok := false
+	var held := false         ## Einmal-Video steht am Ende
+	var jumping := false
+	var failed := false
+	var _prepared := false
+	var _begun := false
+	var _bg: TextureRect
+	var _poster: TextureRect
+	var _end: TextureRect
+	var _sheet: Control
+	var _player: VideoStreamPlayer
+	var _stream: VideoStream
+	var _waited := 0.0
+	var _stall := 0.0
+	var _last_pos := -1.0
+	var _paused := false
+
+	func get_index_in_sequence() -> int:
+		return seq_index
+
+	func is_einmal() -> bool:
+		return str(frame.get("art", "schleife")) == "einmal"
+
+	func is_placeholder() -> bool:
+		return _sheet != null
+
+	func has_video() -> bool:
+		return video_ok and _player != null and is_instance_valid(_player)
+
+	func can_jump() -> bool:
+		return is_einmal() and has_video() and not held and not jumping
+
+	## Standbild, Rand und Videodatei laden. Einmal je Bild.
+	func prepare() -> void:
+		if _prepared:
+			return
+		_prepared = true
+		var path := str(frame.get("image", ""))
+		var tex: Texture2D = null
+		if path != "" and ResourceLoader.exists(path):
+			tex = load(path) as Texture2D
+		_bg = TextureRect.new()
+		_bg.name = "Rand"
+		_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_bg)
+		_poster = _picture_rect("Standbild")
+		_end = _picture_rect("Ende")
+		_end.visible = false
+		if tex != null:
+			_bg.texture = blurred(tex)
+			_poster.texture = tex
+		else:
+			_bg.texture = null
+			var paper := ColorRect.new()
+			paper.color = UiKit.COLOR_PAPER
+			paper.set_anchors_preset(Control.PRESET_FULL_RECT)
+			paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(paper)
+			move_child(paper, 0)
+		var vpath := str(frame.get("video", ""))
+		if not reduced and vpath != "" and ResourceLoader.exists(vpath):
+			_stream = load(vpath) as VideoStream
+		if tex == null and _stream == null:
+			_sheet = Placeholder.new()
+			(_sheet as Placeholder).number = number
+			_sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
+			_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(_sheet)
+		_layout()
+		resized.connect(_layout)
+
+	func _picture_rect(nm: String) -> TextureRect:
+		var r := TextureRect.new()
+		r.name = nm
+		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.stretch_mode = TextureRect.STRETCH_SCALE
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(r)
+		return r
+
+	## 900×1560, zentriert, so groß wie möglich ohne Beschnitt.
+	func image_rect() -> Rect2:
+		var k := minf(size.x / Story.IMAGE_SIZE.x, size.y / Story.IMAGE_SIZE.y)
+		var s := Story.IMAGE_SIZE * k
+		return Rect2(((size - s) * 0.5).round(), s.round())
+
+	func _layout() -> void:
+		var r := image_rect()
+		for c: Control in [_poster, _end, _player]:
+			if c != null and is_instance_valid(c):
+				c.position = r.position
+				c.size = r.size
+
+	## Videobild starten. Bei Standbild-Folgen ist das Bild sofort da.
+	func begin() -> void:
+		if _begun:
+			return
+		_begun = true
+		prepare()
+		if _stream == null:
+			picture_ready = true
+			held = is_einmal()
+			return
+		_player = VideoStreamPlayer.new()
+		_player.name = "Video"
+		_player.stream = _stream
+		_player.expand = true
+		_player.loop = not is_einmal()
+		_player.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_player.finished.connect(_on_finished)
+		add_child(_player)
+		_layout()
+		_player.play()
+		_player.paused = _paused
+		set_process(true)
+
+	func _process(delta: float) -> void:
+		if _player == null or not is_instance_valid(_player) or _paused:
+			return
+		if not video_ok:
+			_waited += delta
+			var tex := _player.get_video_texture()
+			if tex != null and tex.get_width() > 0 and _player.is_playing():
+				video_ok = true
+				picture_ready = true
+				_poster.visible = false
+			elif _waited > LOAD_LIMIT:
+				fail()
+			return
+		if held or jumping:
+			return
+		var pos := _player.stream_position
+		if absf(pos - _last_pos) < 0.0005:
+			_stall += delta
+			if _stall > STALL_LIMIT:
+				fail()
+		else:
+			_stall = 0.0
+		_last_pos = pos
+
+	## Video fehlt, startet nicht oder steht: Standbild.
+	func fail() -> void:
+		failed = true
+		_drop_player()
+		video_ok = false
+		picture_ready = true
+		_poster.visible = true
+		_end.visible = false
+		held = is_einmal()
+
+	func _drop_player() -> void:
+		if _player != null and is_instance_valid(_player):
+			_player.stop()
+			_player.queue_free()
+		_player = null
+
+	## Einmal-Video am Ende: letztes Bild festhalten und den Player freigeben.
+	func _on_finished() -> void:
+		if not is_einmal() or held:
+			return
+		var kept: Texture2D = null
+		var tex := _player.get_video_texture() if _player != null else null
+		if tex != null and tex.get_width() > 0:
+			var img := tex.get_image()
+			if img != null and not img.is_empty():
+				kept = ImageTexture.create_from_image(img)
+		if kept == null:
+			kept = _end_texture()
+		_end.texture = kept
+		_end.modulate.a = 1.0
+		_end.visible = true
+		held = true
+		_drop_player()
+
+	func _end_texture() -> Texture2D:
+		var p := str(frame.get("end", ""))
+		if p != "" and ResourceLoader.exists(p):
+			return load(p) as Texture2D
+		return _poster.texture
+
+	## Tipp im laufenden Einmal-Video: weich ans echte letzte Bild.
+	func jump_to_end() -> void:
+		if not can_jump():
+			return
+		jumping = true
+		_end.texture = _end_texture()
+		_end.modulate.a = 0.0
+		_end.visible = true
+		var tw := create_tween()
+		tw.tween_property(_end, "modulate:a", 1.0, END_JUMP)
+		tw.tween_callback(func() -> void:
+			held = true
+			jumping = false
+			_drop_player())
+
+	func suspend(on: bool) -> void:
+		_paused = on
+		if _player != null and is_instance_valid(_player):
+			_player.paused = on
+
+	func release() -> void:
+		set_process(false)
+		_drop_player()
+		queue_free()
+
+	# --- Rand: stark weichgezeichnetes Standbild, einmal je Bild berechnet
+	static func blurred(tex: Texture2D) -> Texture2D:
+		var img := tex.get_image()
+		if img == null or img.is_empty():
+			return null
+		if img.is_compressed():
+			img.decompress()
+		img.convert(Image.FORMAT_RGB8)
+		img.resize(160, 277, Image.INTERPOLATE_BILINEAR)
+		img.resize(BLUR_W, 94, Image.INTERPOLATE_BILINEAR)
+		for pass_i in 3:
+			img = _box_blur(img, true)
+			img = _box_blur(img, false)
+		return ImageTexture.create_from_image(img)
+
+	static func _box_blur(src: Image, horizontal: bool) -> Image:
+		var w := src.get_width()
+		var h := src.get_height()
+		var dst := Image.create(w, h, false, Image.FORMAT_RGB8)
+		for y in h:
+			for x in w:
+				var c := Color(0, 0, 0)
+				for k in range(-2, 3):
+					var px := clampi(x + (k if horizontal else 0), 0, w - 1)
+					var py := clampi(y + (0 if horizontal else k), 0, h - 1)
+					c += src.get_pixel(px, py)
+				dst.set_pixel(x, y, c / 5.0)
+		return dst
+
+## Platzhalter für ein Bild, das ganz fehlt (Lauf T6, B6): ein leeres Blatt
 ## im Seitenverhältnis 900×1560, mittig, mit der Nummer des Bildes. Kein
 ## Motiv, keine Beschreibung.
 class Placeholder:

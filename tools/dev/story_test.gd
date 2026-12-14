@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Geschichte (Runde 5, seit Lauf T6 B6 nur die Plätze): Fetzen und Bildfolgen.
+## Geschichte (Runde 5, seit Lauf T6 B6 nur die Plätze, T7 mit Videos): Fetzen und Bildfolgen.
 ##   - jedes Level, das es gibt, hat genau einen Tropfen
 ##   - jede Welt hat 6 Fetzen, am Ende der Level 1, 3, 5, 7, 9 und 12, in
 ##     dieser Reihenfolge (Kennung welt.nummer), zusammen 30; jeder hat Text,
@@ -14,7 +14,7 @@ extends SceneTree
 ##   godot --headless --path game --script res://../tools/dev/story_test.gd
 
 ## Stand der Regie (Auftrag T6, B6): Bilder je Folge.
-const FRAMES := {"intro": 4, "welt1": 3, "welt2": 2, "welt3": 2, "welt4": 4, "finale": 5}
+const FRAMES := {"intro": 4, "welt1": 3, "welt2": 3, "welt3": 3, "welt4": 3, "finale": 4}
 ## Level mit Fetzen.
 const SCRAP_LEVELS := [1, 3, 5, 7, 9, 12]
 ## Fertige Welten (alle fünf haben ihre Plätze).
@@ -108,7 +108,8 @@ func _run() -> void:
 		check(with_text == 6 and bad == 0, "Welt %d: 6 Fetzen an Level 1, 3, 5, 7, 9, 12, Kennung %d.1 bis %d.6 (%d, %d falsch)"
 			% [w, w, w, with_text, bad])
 	check(total == 30 and story.total_count() == 30, "%d Level, 30 Fetzen; der Zähler nennt %d" % [levels, story.total_count()])
-	check(story.scrap_text("w02_05") == "[Fetzen 2.3]", "Platzhalter erkennbar: Welt 2, Level 5 zeigt „[Fetzen 2.3]“")
+	check(story.scrap_text("w02_05") == "Das ist nicht fair. Es war nie fair..." and not story.is_placeholder(story.scrap_text("w02_05")),
+		"Welt 2, Level 5 zeigt Kikis dritten Text, keinen Platzhalter (Lauf T7, A2)")
 	# Die alte Geschichte steht unverändert in der Datei.
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/story.json"))
 	check((raw["scraps"]["1"] as Array).size() == 13 and (raw["sequences"]["intro"]["frames"] as Array).size() == 4,
@@ -180,8 +181,7 @@ func _run() -> void:
 	check(seq.get_script().resource_path.ends_with("story_sequence.gd") and seq.sequence == "intro",
 		"intro startet vor dem ersten Level")
 	check(story.frames("intro").size() == 4, "intro hat 4 Bilder")
-	check(seq.is_placeholder() and seq._picture.get_child(0).number == 1 and seq._caption.text == "",
-		"Ohne Bild: ein leeres Blatt mit der Nummer, kein Text")
+	check(seq.current_slot() != null and not seq.is_placeholder(), "Mit Video und Standbild: kein leeres Blatt")
 	await tap(seq.find_child("Skip", true, false))
 	await wait(1.0)
 	check(current_scene.get_script().resource_path.ends_with("world_map.gd") and story.seen("intro"),
@@ -264,14 +264,14 @@ func _run() -> void:
 	check(played.has("welt1") and played.has("welt2") and played.has("welt3") and played.has("welt4")
 		and replay == played.size(),
 		"Alle %d gesehenen Folgen sind im Reiter wieder abspielbar" % played.size())
-	var again: Button = p3.find_child("Seq_welt2", true, false)
+	var again: Control = p3.find_child("Frame_welt2_1", true, false)
 	if again != null:
 		again.pressed.emit()
 		await wait(0.6)
 		var playing := false
 		for child in p3.get_children():
 			if child.get_script() != null and child.get_script().resource_path.ends_with("story_sequence.gd"):
-				playing = child.sequence == "welt2"
+				playing = child.sequence == "welt2" and child.only == 0
 		check(playing, "Eine gesehene Folge startet aus dem Reiter erneut")
 	print("== %d Fehler ==" % failures)
 	quit(1 if failures > 0 else 0)

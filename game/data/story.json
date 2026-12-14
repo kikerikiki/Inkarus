@@ -391,7 +391,7 @@
     }
   },
   "fetzen": {
-    "_hinweis": "Lauf T6, B6: die Plätze der neuen Fetzen, 6 je Welt, am Ende der Level in `level` (1, 3, 5, 7, 9, 12). Je Welt die Texte 1 bis 6 in dieser Reihenfolge; Kennung welt.nummer. Bis Kiki schreibt, steht dort der Platzhalter „[Fetzen welt.nummer]“. Ein Fetzen gilt als gefunden, sobald der Tropfen-Stern seines Levels verdient ist. Die alten Fetzen unter `scraps` bleiben unangetastet stehen und werden nicht mehr gezeigt.",
+    "_hinweis": "Lauf T7 (A2): die 30 Fetzen von Kiki, wörtlich aus fetzen.json. Je Welt die Texte 1 bis 6 in dieser Reihenfolge, Kennung welt.nummer, am Ende der Level in `level` (1, 3, 5, 7, 9, 12). Ein Fetzen gilt als gefunden, sobald der Tropfen-Stern seines Levels verdient ist. Die alten Fetzen unter `scraps` bleiben unangetastet stehen und werden nicht mehr gezeigt.",
     "level": [
       1,
       3,
@@ -401,71 +401,163 @@
       12
     ],
     "1": [
-      "[Fetzen 1.1]",
-      "[Fetzen 1.2]",
-      "[Fetzen 1.3]",
-      "[Fetzen 1.4]",
-      "[Fetzen 1.5]",
-      "[Fetzen 1.6]"
+      "Plötzlich war es so ungewohnt ruhig...",
+      "...man gibt ein Teil von sich selbst...",
+      "...man verliert sich....",
+      "...gibt es einen anderen Weg nach oben?",
+      "...es muss einen Grund haben, oder?",
+      "Das kann nicht wahr sein"
     ],
     "2": [
-      "[Fetzen 2.1]",
-      "[Fetzen 2.2]",
-      "[Fetzen 2.3]",
-      "[Fetzen 2.4]",
-      "[Fetzen 2.5]",
-      "[Fetzen 2.6]"
+      "...warum zieht mich alles nach unten?",
+      "...alles, was ich anfasse, tut weh.",
+      "Das ist nicht fair. Es war nie fair...",
+      "Es brennt leise. Aber es hört nicht auf...",
+      "...ich will, dass es irgendwer hört!",
+      "Warum ich? Warum jetzt?"
     ],
     "3": [
-      "[Fetzen 3.1]",
-      "[Fetzen 3.2]",
-      "[Fetzen 3.3]",
-      "[Fetzen 3.4]",
-      "[Fetzen 3.5]",
-      "[Fetzen 3.6]"
+      "...vielleicht, wenn ich es anders falte...",
+      "...wenn ich nur zurückfahren könnte. Nur einmal.",
+      "...bleib noch ein bisschen. Bitte.",
+      "...noch ein Versuch. Dann hör ich auf. Versprochen.",
+      "...ich geb alles her, wenn es nur wieder wie vorher wird.",
+      "Tausend Kraniche für einen Wunsch... und es war nie genug."
     ],
     "4": [
-      "[Fetzen 4.1]",
-      "[Fetzen 4.2]",
-      "[Fetzen 4.3]",
-      "[Fetzen 4.4]",
-      "[Fetzen 4.5]",
-      "[Fetzen 4.6]"
+      "...es ist egal.",
+      "...morgen. Oder übermorgen. Oder einfach nie.",
+      "...ich weiß nicht mehr, wo ich beginne oder aufhöre.",
+      "...ich halte es fern. Aber es ist trotzdem da.",
+      "Es fühlt sich überall so an, egal wohin ich geh...",
+      "...nur noch dieses eine Licht."
     ],
     "5": [
-      "[Fetzen 5.1]",
-      "[Fetzen 5.2]",
-      "[Fetzen 5.3]",
-      "[Fetzen 5.4]",
-      "[Fetzen 5.5]",
-      "[Fetzen 5.6]"
+      "...ein einziger Strich. Nicht perfekt. Aber meiner.",
+      "...man kann nicht alles Passierte wegwischen. Man muss es auch nicht.",
+      "...das Licht trage ich auch in mir.",
+      "Es kommt wieder...und es geht auch wieder.",
+      "...was war, bleibt. Was kommt, bestimme ich.",
+      "Es ist wieder ruhig. Aber anders als damals...es ist eine angenehme Ruhe."
     ]
   },
   "bildfolgen": {
-    "_hinweis": "Lauf T6, B6: die sechs Bildfolgen ohne Text. `bilder`: wie viele Bilder die Folge hat (das Spiel liest die Zahl von hier). Bilder 900×1560 unter textures/geschichte/<folge>/01.png, 02.png …, je eins pro Bildschirm, ein Tipp blättert weiter. Fehlt eine Datei, zeigt das Spiel ein leeres Blatt mit der Nummer. Die alten Folgen unter `sequences` bleiben unangetastet stehen und werden nicht mehr gezeigt.",
+    "_hinweis": "Lauf T7 (A1): die sechs Bildfolgen als Video. `bilder`: Zahl der Bilder (4/3/3/3/3/4, Masterplan). `folge`: je Bild `art` (einmal: läuft einmal durch und bleibt auf dem letzten Bild; schleife: nahtlos, bis weitergetippt wird) und `dauer` in Sekunden, aus ablauf.json von der Regie. Dateien unter textures/geschichte/<folge>/NN.ogv (Video, Theora 900×1560, 30 fps), NN.png (Standbild: Galerie, Ersatz) und bei `einmal` NN_ende.png (echtes letztes Bild des Videos, weil das Standbild davon abweicht). Die alten Folgen unter `sequences` bleiben unangetastet stehen und werden nicht mehr gezeigt.",
     "intro": {
       "wo": "vor Welt 1",
-      "bilder": 4
+      "bilder": 4,
+      "folge": [
+        {
+          "art": "einmal",
+          "dauer": 10
+        },
+        {
+          "art": "einmal",
+          "dauer": 10
+        },
+        {
+          "art": "einmal",
+          "dauer": 10
+        },
+        {
+          "art": "schleife",
+          "dauer": 8
+        }
+      ]
     },
     "welt1": {
       "wo": "Ende Welt 1",
-      "bilder": 3
+      "bilder": 3,
+      "folge": [
+        {
+          "art": "schleife",
+          "dauer": 8
+        },
+        {
+          "art": "schleife",
+          "dauer": 8
+        },
+        {
+          "art": "einmal",
+          "dauer": 10
+        }
+      ]
     },
     "welt2": {
       "wo": "Ende Welt 2",
-      "bilder": 2
+      "bilder": 3,
+      "folge": [
+        {
+          "art": "schleife",
+          "dauer": 8
+        },
+        {
+          "art": "schleife",
+          "dauer": 8
+        },
+        {
+          "art": "schleife",
+          "dauer": 8
+        }
+      ]
     },
     "welt3": {
       "wo": "Ende Welt 3",
-      "bilder": 2
+      "bilder": 3,
+      "folge": [
+        {
+          "art": "schleife",
+          "dauer": 8
+        },
+        {
+          "art": "schleife",
+          "dauer": 8
+        },
+        {
+          "art": "schleife",
+          "dauer": 8
+        }
+      ]
     },
     "welt4": {
       "wo": "Ende Welt 4",
-      "bilder": 4
+      "bilder": 3,
+      "folge": [
+        {
+          "art": "schleife",
+          "dauer": 8
+        },
+        {
+          "art": "schleife",
+          "dauer": 8
+        },
+        {
+          "art": "einmal",
+          "dauer": 10
+        }
+      ]
     },
     "finale": {
       "wo": "Ende Welt 5",
-      "bilder": 5
+      "bilder": 4,
+      "folge": [
+        {
+          "art": "schleife",
+          "dauer": 8
+        },
+        {
+          "art": "schleife",
+          "dauer": 8
+        },
+        {
+          "art": "einmal",
+          "dauer": 10
+        },
+        {
+          "art": "einmal",
+          "dauer": 14
+        }
+      ]
     }
   }
 }
