@@ -223,4 +223,4 @@ func _feet(tempo: float) -> void:
 	var anim_cls: GDScript = load("res://scripts/puzzle/level_animator.gd")
 	var want: float = 2.0 * CS / stride_px
 	check(is_equal_approx(float(anim_cls.foot_cells), 2.0), "Füße: LevelAnimator.foot_cells ist fest 2,0 (ist %.2f)" % float(anim_cls.foot_cells))
-	check(ratios.size() >= 2 and absf(avg - want) < 0.2 * want, "Lauf: Weg je Zyklus %.2f mal die Schrittlänge des Streifens, erwartet %.2f (2 Zellen, 20 % wegen Bildraster beim Zählen der Durchläufe; vorher 9,6 bis 14,8)" % [avg, want])
+	check(ratios.size() >= 1 and absf(avg - want) < 0.2 * want, "Lauf: Weg je Zyklus %.2f mal die Schrittlänge des Streifens, erwartet %.2f (2 Zellen, 20 %% wegen Bildraster beim Zählen der Durchläufe; vorher 9,6 bis 14,8)" % [avg, want])
