@@ -143,6 +143,15 @@ static func frames(sequence: String) -> Array:
 		})
 	return out
 
+## Sekunden, nach denen das Bild `number` (1-basiert) bei normaler Dauer beginnt
+## (Summe der `dauer` davor): dort setzt in der Galerie die Musik der Folge ein.
+static func music_offset(sequence: String, number: int) -> float:
+	var t := 0.0
+	var list := frames(sequence)
+	for i in mini(number - 1, list.size()):
+		t += float(list[i].get("dauer", 8.0))
+	return t
+
 static func seen(sequence: String) -> bool:
 	return GameState.note_seen("seq:" + sequence)
 

@@ -5,7 +5,7 @@ extends SceneTree
 ##   - Weltwechsel blendet 0,8 s über, dieselbe Welt startet nicht neu
 ##   - Raumwechsel und ein neues Level derselben Welt: kein Neustart
 ##   - Welt-Ordner vor dem allgemeinen Ordner (SoundBank.stream_for)
-##   - Menüs leiser (-6 dB), Bildfolgen leiser, neuer Spielstand: Welt 1
+##   - Menüs leiser (-6 dB), Bildfolgen: Weltmusik aus (T8), neuer Spielstand: Welt 1
 ##   - Mischung: Musik bei Vorgabe 8 dB unter den Effekten, Ducken bei
 ##     level_clear/world_done, Pause im Hintergrund, Regler "Musik"
 ##   - die 13 neuen Slots haben eine Datei, Vorrang, einmal je Aktion, leiser,
@@ -310,10 +310,14 @@ func _menus() -> void:
 	await frames(2)
 	var seq: Node = load("res://scripts/ui/story_sequence.gd").play(current_scene, "intro")
 	await frames(2)
-	check(music.world == 1 and music.is_quiet(), "Bildfolge über der Karte: Welt 1, leiser")
+	# Lauf T8, A: In der Bildfolge ist die Weltmusik ganz aus (kein hold_quiet mehr);
+	# danach (1,5 s Ausblendung) kommt die Musik der Karte zurück.
+	check(music.world == 0 and music.story_state() != 0 and not music.is_quiet(),
+		"Bildfolge über der Karte: Weltmusik aus, kein „leiser“")
 	seq.queue_free()
-	await frames(2)
-	check(not music.is_quiet(), "nach der Bildfolge wieder voll")
+	await wait(2.2)
+	check(music.story_state() == 0 and music.world == 1 and not music.is_quiet(),
+		"nach der Bildfolge wieder Welt 1, voll")
 	current_scene._show_credits()
 	await frames(2)
 	check(music.is_quiet(), "Abspann: leiser")

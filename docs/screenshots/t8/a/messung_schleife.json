@@ -1,0 +1,80 @@
+{
+ "intro": {
+  "frames": 167936,
+  "start_off": 66,
+  "verglichen_s": 3.5,
+  "max_abw_gesamt": 0.019626758992671967,
+  "max_abw_um_naht": 0.002827882766723633,
+  "rms_abw_dB": -52.47803497314453,
+  "signal_dB": -16.930381774902344,
+  "naht_min_rms10ms": -25.600000381469727,
+  "naht_max_rms10ms": -16.899999618530273,
+  "max_sample_schritt_naht": 0.003071241080760956,
+  "max_sample_schritt_sonst": 0.003926844336092472
+ },
+ "welt1": {
+  "frames": 168448,
+  "start_off": 66,
+  "verglichen_s": 3.51,
+  "max_abw_gesamt": 0.030417535454034805,
+  "max_abw_um_naht": 0.030417535454034805,
+  "rms_abw_dB": -48.705997467041016,
+  "signal_dB": -27.822547912597656,
+  "naht_min_rms10ms": -32.0,
+  "naht_max_rms10ms": -21.0,
+  "max_sample_schritt_naht": 0.0625467300415039,
+  "max_sample_schritt_sonst": 0.06587318331003189
+ },
+ "welt2": {
+  "frames": 168960,
+  "start_off": 578,
+  "verglichen_s": 3.51,
+  "max_abw_gesamt": 0.02626867964863777,
+  "max_abw_um_naht": 0.0019408240914344788,
+  "rms_abw_dB": -50.543792724609375,
+  "signal_dB": -27.054855346679688,
+  "naht_min_rms10ms": -36.70000076293945,
+  "naht_max_rms10ms": -22.799999237060547,
+  "max_sample_schritt_naht": 0.004399903118610382,
+  "max_sample_schritt_sonst": 0.007463410496711731
+ },
+ "welt3": {
+  "frames": 168960,
+  "start_off": 66,
+  "verglichen_s": 3.52,
+  "max_abw_gesamt": 0.05047719553112984,
+  "max_abw_um_naht": 0.023114025592803955,
+  "rms_abw_dB": -40.32947540283203,
+  "signal_dB": -12.366300582885742,
+  "naht_min_rms10ms": -21.0,
+  "naht_max_rms10ms": -9.800000190734863,
+  "max_sample_schritt_naht": 0.04387110471725464,
+  "max_sample_schritt_sonst": 0.12310978770256042
+ },
+ "welt4": {
+  "frames": 168448,
+  "start_off": 66,
+  "verglichen_s": 3.51,
+  "max_abw_gesamt": 0.017286553978919983,
+  "max_abw_um_naht": 0.01520451158285141,
+  "rms_abw_dB": -50.53804397583008,
+  "signal_dB": -23.812532424926758,
+  "naht_min_rms10ms": -29.899999618530273,
+  "naht_max_rms10ms": -17.0,
+  "max_sample_schritt_naht": 0.030370675027370453,
+  "max_sample_schritt_sonst": 0.0398239865899086
+ },
+ "finale": {
+  "frames": 168448,
+  "start_off": 66,
+  "verglichen_s": 3.51,
+  "max_abw_gesamt": 0.04639077186584473,
+  "max_abw_um_naht": 0.013083817437291145,
+  "rms_abw_dB": -43.31588363647461,
+  "signal_dB": -18.404823303222656,
+  "naht_min_rms10ms": -29.799999237060547,
+  "naht_max_rms10ms": -15.399999618530273,
+  "max_sample_schritt_naht": 0.03555616736412048,
+  "max_sample_schritt_sonst": 0.08054979890584946
+ }
+}

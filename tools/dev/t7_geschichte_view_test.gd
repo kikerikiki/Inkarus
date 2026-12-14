@@ -381,6 +381,7 @@ func _galerie() -> void:
 			playing = c
 	check(playing != null and playing.only == 1 and playing.sequence == "welt2", "Antippen spielt das Video dieses Bildes")
 	if playing != null:
+		await until(func() -> bool: return playing.current_slot() != null, 3.0)   # T8: Laden des Musikstücks läuft mit
 		check(playing.current_slot() != null and playing.current_slot().number == 2, "Es ist Bild 2 von welt2")
 		var fin := [false]
 		playing.finished.connect(func() -> void: fin[0] = true)

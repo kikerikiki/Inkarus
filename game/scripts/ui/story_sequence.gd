@@ -25,6 +25,14 @@ extends Control
 ## Standbild da; fehlt auch das, ein leeres Blatt mit Nummer. Bei „Bewegung
 ## reduzieren“ gibt es keine Videos, nur Standbilder mit Überblendung.
 ##
+## Musik (Lauf T8, A): Jede Folge hat ein Stück (`audio/geschichte/<folge>.ogg`, in
+## `Music`). `Music.story_begin` beim Öffnen (Weltmusik aus, Stück wird geladen),
+## `Music.story_start` genau dann, wenn das erste Bild steht (`picture_shown` des
+## ersten Slots; ohne Video mit dem Standbild), in der Galerie an der Stelle, an
+## der das Bild bei normaler Dauer beginnt (`Story.music_offset`). Tipps, Doppeltipp,
+## „Überspringen“ und der Sprung ans Ende ändern an der Musik nichts; `Music.story_end`
+## beim Schließen blendet sie in 1,5 s aus, danach kehrt die Weltmusik zurück.
+##
 ## Läuft als Overlay über jeder Szene (`StorySequence.play`), als einzelnes Bild
 ## (`StorySequence.play_frame`, Geschichte-Reiter) oder als eigene Szene
 ## (`story_sequence.tscn` mit `pending` und `next_scene`).
@@ -64,6 +72,11 @@ var _shown_at := -100.0
 var _last_tap := -100.0
 var _suspended := false
 var _prepare_token := 0
+var _music_offset := 0.0
+var _music_started := false
+## Messprotokoll (Tests): Ticks (µs), bei denen das erste Bild stand und die
+## Musik startete, und die Position des Videos in diesem Moment.
+var music_log := {}
 
 static func play(parent: Node, name: String) -> StorySequence:
 	var seq := StorySequence.new()
@@ -84,7 +97,6 @@ static func play_frame(parent: Node, name: String, number: int) -> StorySequence
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	Music.hold_quiet(self)   # Bildfolgen: Musik der Welt, 6 dB leiser
 	_reduced = bool(GameState.setting("reduce_motion"))
 	if sequence == "":
 		sequence = pending
@@ -92,6 +104,11 @@ func _ready() -> void:
 		_own_scene = true
 		finished.connect(func() -> void: SceneFade.change_scene(next_scene))
 	_frames = Story.frames(sequence)
+	# Lauf T8, A: Die Musik der Folge. Weltmusik aus, Stück laden; gestartet wird
+	# erst, wenn das erste Bild steht (`_start_music`). Galerie: an der Stelle,
+	# an der dieses Bild bei normaler Dauer beginnt.
+	_music_offset = Story.music_offset(sequence, only + 1) if only >= 0 else 0.0
+	Music.story_begin(self, sequence)
 	if only >= 0:
 		_frames = [_frames[only]] if only < _frames.size() else []
 	if _own_scene:
@@ -159,6 +176,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not _suspended:
 		_clock += delta
+
+func _exit_tree() -> void:
+	Music.story_end(self)   # fällt die Folge anders aus dem Baum: Musik nicht hängen lassen
 
 func _notification(what: int) -> void:
 	# Handy: App-Lebenszyklus. Am PC pausiert ein Fokusverlust das Video nicht
@@ -228,6 +248,8 @@ func advance() -> void:
 		_stage.add_child(slot)
 	slot.modulate.a = 0.0
 	slot.request()
+	if not _music_started:
+		slot.picture_shown.connect(_start_music.bind(slot), CONNECT_ONE_SHOT)
 	var waited := 0.0
 	while not slot.loaded() and waited < LOAD_LIMIT:
 		await get_tree().process_frame
@@ -254,6 +276,17 @@ func advance() -> void:
 		old.release()
 	_busy = false
 	_prepare_next(_prepare_token)
+
+## Das erste Bild steht: jetzt (und nur einmal) startet die Musik der Folge.
+func _start_music(slot: Slot) -> void:
+	if _music_started:
+		return
+	_music_started = true
+	var t_pic := Time.get_ticks_usec()
+	var pos := slot.video_position()
+	Music.story_start(self, _music_offset + pos)
+	music_log = {"picture_us": t_pic, "music_us": Time.get_ticks_usec(), "video_pos": pos,
+		"offset": _music_offset}
 
 func _make_slot(i: int) -> Slot:
 	var slot := Slot.new()
@@ -297,6 +330,7 @@ func _finish() -> void:
 	if _finishing or is_queued_for_deletion():
 		return
 	_finishing = true
+	Music.story_end(self)   # in 1,5 s aus, dann kommt die Weltmusik zurück
 	if only < 0:
 		Story.mark_seen(sequence)
 	var tw := create_tween()
@@ -318,6 +352,8 @@ func _finish() -> void:
 ## Ein Bild: Rand (weichgezeichnetes Standbild), Standbild, Video, Endbild.
 class Slot:
 	extends Control
+	## Das Bild steht (erstes Videobild da, oder Standbild): Startschuss der Musik.
+	signal picture_shown
 	const BLUR_W := 54
 	var frame: Dictionary = {}
 	var number := 0
@@ -353,6 +389,10 @@ class Slot:
 
 	func is_placeholder() -> bool:
 		return _sheet != null
+
+	## Wo das Video steht (Sekunden), 0 ohne Video.
+	func video_position() -> float:
+		return _player.stream_position if has_video() else 0.0
 
 	func has_video() -> bool:
 		return video_ok and _player != null and is_instance_valid(_player)
@@ -503,6 +543,7 @@ void fragment() {
 		if _stream == null:
 			picture_ready = true
 			held = is_einmal()
+			picture_shown.emit()
 			return
 		_player = VideoStreamPlayer.new()
 		_player.name = "Video"
@@ -527,6 +568,7 @@ void fragment() {
 				video_ok = true
 				picture_ready = true
 				_poster.visible = false
+				picture_shown.emit()
 			elif _waited > LOAD_LIMIT:
 				fail()
 			return
@@ -550,6 +592,7 @@ void fragment() {
 		_poster.visible = true
 		_end.visible = false
 		held = is_einmal()
+		picture_shown.emit()
 
 	func _drop_player() -> void:
 		if _player != null and is_instance_valid(_player):

@@ -1,0 +1,3 @@
+erstes Bild (Musik startet): Film-Sekunde 1.10, Musik-Offset 0.0, Videoposition 0.000
+Tipp 1 bei Film-Sekunde 9.13 (Bild 1 -> 2, Musik-Position 8.07 s)
+Ende der Aufnahme: Film-Sekunde 13.10, Musik-Position 12.05 s
