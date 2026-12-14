@@ -64,13 +64,16 @@ func _run() -> void:
 		"fade": await _fade()
 		"loop": await _loop()
 		"mess": await _mess()
+		"prepare": await _prepare()
 		"galerie": await _galerie()
 		"fetzen": await _fetzen()
 		"skins": await _skins()
+		"reveal": await _reveal()
 		"alles":
 			await _galerie()
 			await _fetzen()
 			await _skins()
+			await _reveal()
 			await _sheets("")
 	gs.wipe()
 	print("fertig")
@@ -469,11 +472,18 @@ func _run_case(c: Array) -> String:
 	for v in frame_ms:
 		fm += v
 	fm /= frame_ms.size()
+	var pmax_at := 0
+	for pi in proc_ms.size():
+		if proc_ms[pi] > proc_ms[pmax_at]:
+			pmax_at = pi
+	var wall_max := 0.0
+	for v in frame_ms:
+		wall_max = maxf(wall_max, v)
 	proc_ms.sort()
 	var pm: float = proc_ms[proc_ms.size() / 2]   # Median
 	var pmax: float = proc_ms[proc_ms.size() - 1]
-	var res := "%.2f | %.1f/%.1f/%.1f | %.2f/%.2f | %+.0f (WS %.0f) | %.0f | %.0f | %s" % [
-		(m1["cpu"] - m0["cpu"]) / el, fm, frame_ms[int(frame_ms.size() * 0.99)], frame_ms[frame_ms.size() - 1], pm, pmax,
+	var res := "%.2f | %.1f/%.1f/%.1f | %.2f/%.2f (Höchstwert bei Bild %d von %d) | %+.0f (WS %.0f) | %.0f | %.0f | %s" % [
+		(m1["cpu"] - m0["cpu"]) / el, fm, frame_ms[int(frame_ms.size() * 0.99)], frame_ms[frame_ms.size() - 1], pm, pmax, pmax_at, proc_ms.size(),
 		m1["ws"] - p0["ws"], m1["ws"], tex_mem, t_load * 1000.0, load_info()]
 	for pl: VideoStreamPlayer in players:
 		pl.stop()
@@ -492,6 +502,60 @@ func _first_frame(pl: VideoStreamPlayer, t1: float) -> float:
 	return 0.0
 
 # ---------------------------------------------------------------- Galerie, Fetzen, Skins
+
+## Wie lange blockiert prepare() des nächsten Bildes den Hauptthread? Alle 20 Bilder,
+## je 3 Durchläufe; die Folge läuft durch (Tipps), das nächste Bild wird 0,6 s nach
+## dem aktuellen vorbereitet.
+func _prepare() -> void:
+	root.size = Vector2i(360, 640)
+	await process_frame
+	var per: Dictionary = {}
+	var worst_frame := 0.0
+	for rep in 3:
+		SEQ.prepare_log.clear()
+		for folge: String in FOLGEN:
+			var host := new_host()
+			var seq = SEQ.play(host, folge)
+			var n: int = story.frame_count(folge)
+			var last := now()
+			for i in n:
+				await until(func() -> bool: return seq.index == i and not seq._busy, 10.0)
+				# 1,8 s zuschauen und dabei die größte Lücke zwischen zwei Bildern messen
+				var t0 := now()
+				last = now()
+				while now() - t0 < 2.0:
+					await process_frame
+					var tn := now()
+					worst_frame = maxf(worst_frame, (tn - last) * 1000.0)
+					last = tn
+				if i < n - 1:
+					var cur = seq.current_slot()
+					if cur.can_jump():
+						seq.tap_screen()
+						await wait(0.5)
+						seq._last_tap = -100.0
+					seq.tap_screen()
+			(seq.find_child("Skip", true, false) as Button).pressed.emit()
+			await wait(0.7)
+			host.queue_free()
+			await process_frame
+		for e: Array in SEQ.prepare_log:
+			var k := "%s/%02d" % [e[0], e[1]]
+			if not per.has(k):
+				per[k] = []
+			per[k].append(e[2])
+	var f := FileAccess.open(out + "/prepare.txt", FileAccess.WRITE)
+	var all: Array = []
+	f.store_line("Bild | prepare() ms je Lauf | Median")
+	for k: String in per:
+		var a: Array = per[k]
+		a.sort()
+		all.append_array(a)
+		f.store_line("%s | %s | %.1f" % [k, ", ".join(a.map(func(v: float) -> String: return "%.1f" % v)), a[a.size() / 2]])
+	all.sort()
+	f.store_line("alle Bilder: Median %.1f ms, schlechtester %.1f ms (n=%d); größte Lücke zwischen zwei Bildern beim Zuschauen %.1f ms" % [all[all.size() / 2], all[all.size() - 1], all.size(), worst_frame])
+	f.close()
+	print(FileAccess.get_file_as_string(out + "/prepare.txt"))
 
 func _galerie() -> void:
 	root.size = Vector2i(360, 640)
@@ -571,11 +635,42 @@ func _skins() -> void:
 		await wait(1.5)
 		var sel: Node = current_scene
 		var list: ScrollContainer = sel.list
-		list.scroll_vertical = 0
-		await wait(0.9)
-		await shot("%s/e/skins_%s_oben.png" % [shots, key])
-		list.scroll_vertical = int(list.get_v_scroll_bar().max_value)
-		await wait(1.2)
-		await shot("%s/e/skins_%s_unten.png" % [shots, key])
+		var maxv := int(list.get_v_scroll_bar().max_value - list.get_v_scroll_bar().page)
+		# so viele Bilder, dass jede Karte mindestens einmal sichtbar ist
+		var steps := maxi(2, int(ceil(float(maxv) / (list.size.y * 0.7))) + 1)
+		for k in steps:
+			list.scroll_vertical = int(float(maxv) * float(k) / float(steps - 1))
+			await wait(1.0)
+			var nm := "oben" if k == 0 else ("unten" if k == steps - 1 else "mitte" if steps == 3 else "mitte%d" % k)
+			await shot("%s/e/skins_%s_%s.png" % [shots, key, nm])
 	skins.set("all_free", false)
+	root.size = Vector2i(360, 640)
+
+## Skin-Wechsel mit „Neuer Skin: Name“ (Siegbildschirm-Karte) für die langen Namen.
+func _reveal() -> void:
+	var SR: GDScript = load("res://scripts/ui/skin_reveal.gd")
+	var UI: GDScript = load("res://scripts/ui/ui_kit.gd")
+	gs.settings["skin"] = "schwarz"
+	for key: String in ["9-16", "3-4"]:
+		root.size = ASPECTS[key]
+		await process_frame
+		for id: String in ["origami", "brief", "frosch"]:
+			var host := Control.new()
+			host.set_anchors_preset(Control.PRESET_FULL_RECT)
+			root.add_child(host)
+			host.add_child(UI.menu_background())
+			var cc := CenterContainer.new()
+			cc.set_anchors_preset(Control.PRESET_FULL_RECT)
+			host.add_child(cc)
+			var rv = SR.new()
+			rv.setup([id] as Array[String], "schwarz")
+			cc.add_child(rv)
+			rv.run(0.2)
+			await wait(3.6)
+			await RenderingServer.frame_post_draw
+			var img := root.get_texture().get_image()
+			img.save_png("%s/e/wechsel_%s_%s.png" % [shots, key, id])
+			print("Wechsel %s %s: %s" % [key, id, rv.name_label.text.replace("\n", " / ")])
+			host.queue_free()
+			await process_frame
 	root.size = Vector2i(360, 640)

@@ -417,6 +417,22 @@ func _layout() -> void:
 		var rim: TextureRect = s.get_node("Rand")
 		check(rim.texture != null and rim.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_COVERED
 			and rim.get_global_rect().encloses(Rect2(Vector2.ZERO, view)), "%s: der Rand füllt die ganze Bühne (weichgezeichnetes Standbild)" % key)
+		# Weicher Auslauf nur dort, wo der Rand sichtbar ist (nicht auf 9:16 ohne Rand)
+		var rim_x: bool = r.position.x >= 24.0
+		var rim_y: bool = r.position.y >= 24.0
+		var pm = null
+		var st = s.get_node("Standbild")
+		if st.material != null:
+			pm = st.material.get_shader_parameter("feather")
+		if rim_x or rim_y:
+			var want := Vector2(80.0 / r.size.x if rim_x else 0.0, 80.0 / r.size.y if rim_y else 0.0)
+			check(pm != null and (pm - want).length() < 0.001,
+				"%s: Bild läuft über 80 Szenenpixel in den Rand aus (%s)" % [key, str(pm)])
+			var pv = s._player
+			check(pv == null or (pv.material != null and pv.material.get_shader_parameter("feather") == pm),
+				"%s: Video, Standbild und Endbild haben denselben Auslauf" % key)
+		else:
+			check(st.material == null, "%s: ohne sichtbaren Rand kein Auslauf (kein Shader)" % key)
 		var skip: Button = seq.find_child("Skip", true, false)
 		var safe = SA.rect(view)
 		check(safe.encloses(skip.get_global_rect()) and skip.get_global_rect().size.y >= 50.0,

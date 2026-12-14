@@ -31,6 +31,8 @@ extends Control
 
 signal finished
 
+## Messprotokoll: je vorbereitetem Bild [Folge, Nummer, Dauer von prepare() in ms]. Nur für Messungen.
+static var prepare_log: Array = []
 static var pending := ""
 static var next_scene := "res://scenes/ui/world_map.tscn"
 
@@ -40,6 +42,8 @@ const TAP_GAP := 0.35          ## Doppeltipp
 const LOAD_LIMIT := 3.0        ## länger darf ein Video auf sein erstes Bild warten
 const STALL_LIMIT := 2.5       ## so lange darf ein laufendes Video stehen
 const END_JUMP := 0.3          ## Blende beim Sprung ans Ende
+const FEATHER := 80.0          ## so viele Szenenpixel läuft das Bild in den Rand aus
+const RIM_MIN := 24.0          ## schmalere Ränder bekommen keinen Auslauf (9:16: 16 px)
 
 var sequence := ""
 var index := -1
@@ -223,8 +227,15 @@ func advance() -> void:
 	if slot.get_parent() == null:
 		_stage.add_child(slot)
 	slot.modulate.a = 0.0
-	slot.begin()
+	slot.request()
 	var waited := 0.0
+	while not slot.loaded() and waited < LOAD_LIMIT:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+		waited += get_process_delta_time()
+	slot.begin()
+	waited = 0.0
 	while not slot.picture_ready and waited < LOAD_LIMIT + 0.5:
 		await get_tree().process_frame
 		if not is_inside_tree():
@@ -262,10 +273,18 @@ func _prepare_next(token: int) -> void:
 	await get_tree().create_timer(0.6).timeout
 	if token != _prepare_token or not is_inside_tree() or _next != null or _finishing:
 		return
-	_next = _make_slot(index + 1)
-	_stage.add_child(_next)
-	_next.modulate.a = 0.0
-	_next.prepare()
+	var nxt := _make_slot(index + 1)
+	_next = nxt
+	_stage.add_child(nxt)
+	nxt.modulate.a = 0.0
+	nxt.request()   # lädt in Hintergrundthreads
+	var waited := 0.0
+	while not nxt.loaded() and waited < 5.0:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+		if token != _prepare_token or not is_inside_tree() or _finishing or _next != nxt:
+			return
+	nxt.prepare()
 
 func is_placeholder() -> bool:
 	return _cur != null and _cur.is_placeholder()
@@ -311,6 +330,9 @@ class Slot:
 	var jumping := false
 	var failed := false
 	var _prepared := false
+	var _requested := false
+	var _paths: Dictionary = {}
+	var prepare_ms := 0.0
 	var _begun := false
 	var _bg: TextureRect
 	var _poster: TextureRect
@@ -338,15 +360,56 @@ class Slot:
 	func can_jump() -> bool:
 		return is_einmal() and has_video() and not held and not jumping
 
-	## Standbild, Rand und Videodatei laden. Einmal je Bild.
+	## Dateien dieses Bildes: [Schlüssel, Pfad]. Rand (`NN_rand.png`, 54×94,
+	## vorberechnet), Standbild, Endbild (nur Einmal-Videos), Video.
+	func _wanted() -> Array:
+		var out: Array = []
+		var path := str(frame.get("image", ""))
+		if path != "":
+			out.append(["rim", path.get_basename() + "_rand.png"])
+			out.append(["poster", path])
+		var e := str(frame.get("end", ""))
+		if e != "":
+			out.append(["end", e])
+		var v := str(frame.get("video", ""))
+		if not reduced and v != "":
+			out.append(["video", v])
+		return out
+
+	## Lädt die Dateien in Hintergrundthreads an; blockiert nicht.
+	func request() -> void:
+		if _requested:
+			return
+		_requested = true
+		for w: Array in _wanted():
+			var p: String = w[1]
+			if ResourceLoader.exists(p):
+				_paths[w[0]] = p
+				ResourceLoader.load_threaded_request(p)
+
+	## Alle angeforderten Dateien sind fertig (oder fehlgeschlagen).
+	func loaded() -> bool:
+		for k: String in _paths:
+			if ResourceLoader.load_threaded_get_status(_paths[k]) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				return false
+		return true
+
+	func _got(key: String) -> Resource:
+		if not _paths.has(key):
+			return null
+		return ResourceLoader.load_threaded_get(_paths[key])
+
+	## Knoten aufbauen. Ist alles geladen, kostet das kaum Zeit (nur Textur-Upload).
 	func prepare() -> void:
 		if _prepared:
 			return
 		_prepared = true
-		var path := str(frame.get("image", ""))
-		var tex: Texture2D = null
-		if path != "" and ResourceLoader.exists(path):
-			tex = load(path) as Texture2D
+		request()
+		var t_us := Time.get_ticks_usec()
+		var tex := _got("poster") as Texture2D
+		var rim := _got("rim") as Texture2D
+		if rim == null and tex != null:
+			rim = blurred(tex)   # Notlösung, falls die vorberechnete Datei fehlt
 		_bg = TextureRect.new()
 		_bg.name = "Rand"
 		_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -358,7 +421,7 @@ class Slot:
 		_end = _picture_rect("Ende")
 		_end.visible = false
 		if tex != null:
-			_bg.texture = blurred(tex)
+			_bg.texture = rim
 			_poster.texture = tex
 		else:
 			_bg.texture = null
@@ -368,9 +431,7 @@ class Slot:
 			paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			add_child(paper)
 			move_child(paper, 0)
-		var vpath := str(frame.get("video", ""))
-		if not reduced and vpath != "" and ResourceLoader.exists(vpath):
-			_stream = load(vpath) as VideoStream
+		_stream = _got("video") as VideoStream
 		if tex == null and _stream == null:
 			_sheet = Placeholder.new()
 			(_sheet as Placeholder).number = number
@@ -379,6 +440,8 @@ class Slot:
 			add_child(_sheet)
 		_layout()
 		resized.connect(_layout)
+		prepare_ms = (Time.get_ticks_usec() - t_us) / 1000.0
+		StorySequence.prepare_log.append([str(frame.get("image", "")).get_base_dir().get_file(), number, prepare_ms])
 
 	func _picture_rect(nm: String) -> TextureRect:
 		var r := TextureRect.new()
@@ -397,10 +460,39 @@ class Slot:
 
 	func _layout() -> void:
 		var r := image_rect()
+		# Wo der Rand sichtbar ist, läuft das Bild über FEATHER Szenenpixel weich aus.
+		var f := Vector2(
+			FEATHER / r.size.x if r.position.x >= RIM_MIN else 0.0,
+			FEATHER / r.size.y if r.position.y >= RIM_MIN else 0.0)
 		for c: Control in [_poster, _end, _player]:
 			if c != null and is_instance_valid(c):
 				c.position = r.position
 				c.size = r.size
+				var m := c.material as ShaderMaterial
+				if f == Vector2.ZERO:
+					c.material = null
+				else:
+					if m == null:
+						m = ShaderMaterial.new()
+						m.shader = _feather_shader()
+						c.material = m
+					m.set_shader_parameter("feather", f)
+
+	static var _shader: Shader
+	static func _feather_shader() -> Shader:
+		if _shader == null:
+			_shader = Shader.new()
+			_shader.code = """shader_type canvas_item;
+uniform vec2 feather = vec2(0.0);
+void fragment() {
+	vec4 c = texture(TEXTURE, UV);
+	float ax = feather.x > 0.0 ? smoothstep(0.0, feather.x, min(UV.x, 1.0 - UV.x)) : 1.0;
+	float ay = feather.y > 0.0 ? smoothstep(0.0, feather.y, min(UV.y, 1.0 - UV.y)) : 1.0;
+	c.a *= ax * ay;
+	COLOR = c;
+}
+"""
+		return _shader
 
 	## Videobild starten. Bei Standbild-Folgen ist das Bild sofort da.
 	func begin() -> void:
@@ -484,10 +576,8 @@ class Slot:
 		_drop_player()
 
 	func _end_texture() -> Texture2D:
-		var p := str(frame.get("end", ""))
-		if p != "" and ResourceLoader.exists(p):
-			return load(p) as Texture2D
-		return _poster.texture
+		var t := _got("end") as Texture2D
+		return t if t != null else _poster.texture
 
 	## Tipp im laufenden Einmal-Video: weich ans echte letzte Bild.
 	func jump_to_end() -> void:
