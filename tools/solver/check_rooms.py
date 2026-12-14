@@ -453,7 +453,9 @@ G2_REQUIRES = {"lampe": {"nass"}, "faltboden": {"platte"},
                # Lauf T2: Haken und Dunkelheit kommen ebenfalls mit dem Regen
                "haken": {"regen"}, "dunkel": {"regen"},
                # Lauf T3: Die rissige Wand bricht nur unter einem Brocken.
-               "risswand": {"boulder"}}
+               # Lauf T7: Kikis Idee fuer w02_02_02 legt eine Tuer unter die Wand,
+               # die der Brocken ueber eine Platte oeffnet (beide aus Welt 1 bekannt).
+               "risswand": {"boulder", "platte", "tuer"}}
 # Irrweg-Arten (Runde 6, Phase 4, Regel A). Neue Arten hier eintragen.
 ARTEN = {
     "reihenfolge": "Zwei Dinge sind zu tun, und nur eine Reihenfolge geht",
