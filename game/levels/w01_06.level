@@ -12,6 +12,6 @@ w01_06_02 | Vor der Tür hängt der Radiergummi über deinem Kopf: Steig nicht �
 # art w01_06_02: umdeutung
 w01_06_03 | Die Tür liegt im Boden: Erst ist sie das Loch, durch das du hinaufkommst, dann trägt sie deine letzte Stufe.
 # irrweg w01_06_03: Das Gewicht auf der Platte liegt genau vor der Kante und wäre die Stufe nach oben, wie in Level 4. Besteigen lässt es sich nur von links, und dort hängt der Radiergummi über deinem Kopf. Oder der Spieler wirft schon vom Start aus ein Echo hinüber, und es fällt auf ihn.
-# gedanke w01_06_03: Das Gewicht ist hier keine Stufe, es hält nur die Tür über dem Schacht offen. Wirf das zweite Echo durch sie hinunter und steig darauf durch die Tür nach oben. Hol dann das Gewicht zurück: Die Tür schließt sich, und jetzt trägt sie es.
+# gedanke w01_06_03: Das Gewicht ist hier keine Stufe, es hält nur die Tür über dem Schacht offen. Stell das zweite Echo unter sie und steig darauf durch die Tür nach oben. Hol dann das Gewicht zurück: Die Tür schließt sich, und jetzt trägt sie es.
 # strafe w01_06_03: Wer links auf das Gewicht steigt, wird ausradiert. Ein Echo, das auf den Radiergummi fällt, ist weg, und eines reicht nicht für Platte und Schacht: Sackgasse.
 # art w01_06_03: stuetze

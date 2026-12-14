@@ -180,7 +180,7 @@
 ##########
 -- Die Tür liegt im Boden: Erst ist sie das Loch, durch das du hinaufkommst, dann trägt sie deine letzte Stufe.
 ! irrweg: Das Gewicht auf der Platte liegt genau vor der Kante und wäre die Stufe nach oben, wie in Level 4. Besteigen lässt es sich nur von links, und dort hängt der Radiergummi über deinem Kopf. Oder der Spieler wirft schon vom Start aus ein Echo hinüber, und es fällt auf ihn.
-! gedanke: Das Gewicht ist hier keine Stufe, es hält nur die Tür über dem Schacht offen. Wirf das zweite Echo durch sie hinunter und steig darauf durch die Tür nach oben. Hol dann das Gewicht zurück: Die Tür schließt sich, und jetzt trägt sie es.
+! gedanke: Das Gewicht ist hier keine Stufe, es hält nur die Tür über dem Schacht offen. Stell das zweite Echo unter sie und steig darauf durch die Tür nach oben. Hol dann das Gewicht zurück: Die Tür schließt sich, und jetzt trägt sie es.
 ! strafe: Wer links auf das Gewicht steigt, wird ausradiert. Ein Echo, das auf den Radiergummi fällt, ist weg, und eines reicht nicht für Platte und Schacht: Sackgasse.
 ! art: stuetze
 @ par 2 ink 2 trap 4,2
