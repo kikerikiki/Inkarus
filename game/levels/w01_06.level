@@ -10,8 +10,8 @@ w01_06_02 | Vor der Tür hängt der Radiergummi über deinem Kopf: Steig nicht �
 # gedanke w01_06_02: Geh über die Platte, solange sie frei ist, und wirf das Gewicht hinter dich. Durch die offene Tür kommst du flach unter ihm weg. Im Rahmen hältst du sie selbst auf: Füll von dort das Loch und hol das Gewicht zurück. Es ist deine letzte Stufe.
 # strafe w01_06_02: Wer vor der Tür hinaufsteigt oder oben weitergeht, wird ausradiert. Ein Echo, das ihn trifft, ist weg: Sackgasse. Wer das Gewicht liegen lässt, steht drüben ohne Tinte vor der letzten Kante.
 # art w01_06_02: umdeutung
-w01_06_03 | Der Radiergummi hängt genau über der Platte: Wirf unter ihm hindurch, und fall durch die Tür, auf der du eben noch stehen konntest.
-# irrweg w01_06_03: Der Spieler wirft in hohem Bogen über die Platte, und das Echo fällt in den Radiergummi. Oder er geht oben weiter zum Ausgang, denn der liegt auf gleicher Höhe.
-# gedanke w01_06_03: Von oben kommt nichts auf diese Platte, auch du nicht. Von der Kante aus triffst du die Zelle unter dem Radiergummi. Dann öffnet sich hinter dir die Tür im Schacht: Lass dich hindurchfallen, geh unten zurück und nimm das Gewicht mit, denn am Ausgang brauchst du beide Echos.
-# strafe w01_06_03: Das Echo im Radiergummi ist gelöscht, und eines reicht nicht für Platte und Ausgang: Sackgasse. Wer oben weitergeht, wird ausradiert.
-# art w01_06_03: stoeren
+w01_06_03 | Die Tür liegt im Boden: Erst ist sie das Loch, durch das du hinaufkommst, dann trägt sie deine letzte Stufe.
+# irrweg w01_06_03: Das Gewicht auf der Platte liegt genau vor der Kante und wäre die Stufe nach oben, wie in Level 4. Besteigen lässt es sich nur von links, und dort hängt der Radiergummi über deinem Kopf. Oder der Spieler wirft schon vom Start aus ein Echo hinüber, und es fällt auf ihn.
+# gedanke w01_06_03: Das Gewicht ist hier keine Stufe, es hält nur die Tür über dem Schacht offen. Wirf das zweite Echo durch sie hinunter und steig darauf durch die Tür nach oben. Hol dann das Gewicht zurück: Die Tür schließt sich, und jetzt trägt sie es.
+# strafe w01_06_03: Wer links auf das Gewicht steigt, wird ausradiert. Ein Echo, das auf den Radiergummi fällt, ist weg, und eines reicht nicht für Platte und Schacht: Sackgasse.
+# art w01_06_03: stuetze
