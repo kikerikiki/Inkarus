@@ -1,0 +1,9 @@
+# name: T7 Stufe hinauf durch die Zelle ueber Inky: Radiergummi, Dornen, Wasser, Sperrzone
+# par: 0
+# ink: 2
+##########
+#.......H#
+#.x.^.~fH#
+#S.....H.#
+######.#E#
+##########

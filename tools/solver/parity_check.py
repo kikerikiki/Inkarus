@@ -117,7 +117,13 @@ FULL = ["par_fold_basic",
         "par_boulder_ground",
         "par_scale",
         "par_scale_load",
-        "par_wind_calm"]
+        "par_wind_calm",
+        # Lauf T7: Stufe durch die Zelle ueber Inky, Brocken faellt durch die rissige Wand
+        "par_step_over",
+        "par_step_dark",
+        "par_step_ride",
+        "par_crack_through",
+        "par_crack_land"]
 for par in FULL:
     LEVEL_DIRS[par] = os.path.join(ROOT, "tools", "solver", "parity", par + ".txt")
 FULL_CAP = 6000

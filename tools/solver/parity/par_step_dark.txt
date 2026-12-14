@@ -1,0 +1,9 @@
+# name: T7 Stufe hinauf unter dem Dunkel
+# par: 0
+# ink: 2
+# dark: 4
+#########
+#.d.....#
+#...#.x.#
+#S.##..E#
+#########

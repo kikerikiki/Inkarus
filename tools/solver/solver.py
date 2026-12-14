@@ -445,7 +445,7 @@ class W:
                  "used", "eaters", "tick", "spent", "dead", "won", "drop",
                  "ships", "koi", "bamboo", "strokes", "awake", "tops",
                  "rn", "rain_inky", "cloud_x", "dark", "dark_t", "act",
-                 "smashed", "fell", "pans")
+                 "smashed", "smashers", "fell", "pans")
 
     def __init__(self, state):
         (self.player, statues, wet, filled, blocks, boulders, used, eaters,
@@ -454,6 +454,9 @@ class W:
         self.rn = rn is not None
         self.act = ""       # Art der laufenden Aktion ("m", "t"), nicht im Zustand
         self.smashed = False  # rissige Wand: je Stoss und je Sturz eine (nicht im Zustand)
+        # Zellen der Brocken, die in dieser Aktion schon eine rissige Wand
+        # zerschlagen haben (Lauf T7; nicht im Zustand, siehe _fall_object)
+        self.smashers = set()
         self.fell = 0         # so viele Zellen fiel das letzte Objekt (nicht im Zustand)
         self.pans = None      # Waagschalen, waehrend etwas faellt (nicht im Zustand)
         if rn is None:
@@ -506,7 +509,7 @@ def scale_load(d: Level, w: W, home):
     untersten Ding in diesen drei Zellen und reicht bis zur ersten Luecke.
     Was sich selbst haelt, steht nicht auf der Schale, wiegt nicht und beendet
     die Last: Inky an einer Leiter, Tinte am Kaffeefleck, Pinselpunkt oder
-    Haken, ein Brocken in der zerschlagenen Wand."""
+    Haken."""
     x, y = home
     for r in (y, y - 1, y - 2):
         out = []
@@ -520,8 +523,7 @@ def scale_load(d: Level, w: W, home):
                 kind = _obj_at(w, cur)
                 if kind is None:
                     break
-                if (kind in INK_KINDS and (d.at(cur) in STICKY or d.at(cur) == "J")) \
-                        or (kind == "o" and lodged(w, cur)):
+                if kind in INK_KINDS and (d.at(cur) in STICKY or d.at(cur) == "J"):
                     return out
             out.append((cur, kind))
             cur = (x, cur[1] - 1)
@@ -1142,15 +1144,8 @@ def _remove_obj(w: W, cell):
         w.used.discard((cell, OLD))  # ein altes Echo nimmt seine Marke mit
     w.wet.pop(cell, None)
     w.blocks.discard(cell)
-    if cell in w.boulders:
-        w.boulders.discard(cell)
-        w.used.discard((cell, "ck"))  # steckt nicht mehr in der Wand (T4 A2.1)
-
-
-def lodged(w: W, cell):
-    """Lauf T4, A2.1: Ein Brocken, der fallend eine rissige Wand zerschlagen
-    hat, steckt in ihr fest und faellt nicht weiter, bis er die Zelle verlaesst."""
-    return (cell, "ck") in w.used
+    w.boulders.discard(cell)
+    w.smashers.discard(cell)
 
 
 def _obj_at(w: W, cell):
@@ -1213,8 +1208,10 @@ def _fall_object(d: Level, w: W, cell, kind):
     drop_object. Die Waagschalen bleiben stehen, wie sie mit ihm standen."""
     timer = w.wet.get(cell, 0)
     w.pans = scale_pans(d, w) if d.scale_l is not None else None
+    # Lauf T7, B4.1: Je Aktion zerschlaegt ein Brocken hoechstens eine rissige
+    # Wand, auch wenn ihm danach noch einmal der Boden wegbricht.
+    w.smashed = cell in w.smashers
     _remove_obj(w, cell)
-    w.smashed = False
     out = drop_object(d, w, (cell[0], cell[1] + 1), kind, timer, fell=1)
     w.pans = None
     return out
@@ -1283,14 +1280,14 @@ def _drop(d: Level, w: W, cell, kind, wet_timer, throw_probe, flings, fell):
             return ("gone", below)  # faellt ins Dunkel
         if kind == "o" and fell and d.has_crack and not w.smashed \
                 and d.at(below) == "%" and (below, "cr") not in w.used:
-            # Lauf T3, B1 / T4, A2.1: Ein fallender Brocken zerschlaegt die
-            # rissige Wand und bleibt in ihr liegen (Luft mit Brocken darin),
-            # auch wenn darunter Luft ist.
+            # Lauf T3, B1 / T7, B4.1: Ein fallender Brocken zerschlaegt die
+            # rissige Wand und faellt durch die Luecke weiter, bis er landet.
+            # Je Stoss und je Sturz eine: Eine zweite traegt ihn.
             w.used.add((below, "cr"))
-            w.used.add((below, "ck"))
             w.smashed = True
             pos = below
-            break
+            fell += 1
+            continue
         if is_solid(d, w, below) or (d.has_fold
                                      and own_plate_holds(d, pos, below, kind)):
             fd = frog_dir(cell_at(d, w, below)) if d.has_frog and kind != "o" else 0
@@ -1317,6 +1314,8 @@ def _drop(d: Level, w: W, cell, kind, wet_timer, throw_probe, flings, fell):
         fell += 1
     w.fell = fell
     _place_obj(w, pos, kind, wet_timer)
+    if kind == "o" and w.smashed:
+        w.smashers.add(pos)
     return ("rest", pos)
 
 
@@ -1722,16 +1721,19 @@ def _carry(d: Level, w: W, pieces, dx, dy=0):
     betreten: Inky wie bei einem Schritt (_passive_enter; stirbt er, ist
     Schluss), Fracht wie beim Hineinfallen (_cargo_enter)."""
     timers = [w.wet.get(cell, 0) for (cell, _k) in pieces]
+    smashers = [cell in w.smashers for (cell, _k) in pieces]
     for (cell, kind) in pieces:
         if kind != "p":
             _remove_obj(w, cell)
     moved = []
-    for (cell, kind), timer in zip(pieces, timers):
+    for (cell, kind), timer, smasher in zip(pieces, timers, smashers):
         to = (cell[0] + dx, cell[1] + dy)
         if kind == "p":
             w.player = to
         else:
             _place_obj(w, to, kind, timer)
+            if smasher:
+                w.smashers.add(to)
         moved.append((to, kind))
     for (to, kind) in moved:
         if kind == "p":
@@ -1776,8 +1778,6 @@ def _koi_land(d: Level, w: W):
                     if is_solid(d, w, cur):
                         break
                 elif kind in INK_KINDS and d.at(cur) in STICKY:
-                    break
-                elif kind == "o" and lodged(w, cur):
                     break
                 elif below != w.player and not is_solid(d, w, below):
                     _fall_object(d, w, cur, kind)
@@ -1918,6 +1918,7 @@ def _belt_step(d: Level, w: W):
                 or not d.in_bounds(target):
             continue
         timer = w.wet.get(cell, 0)
+        w.smashed = cell in w.smashers
         _remove_obj(w, cell)
         drop_object(d, w, target, kind, timer)  # Status egal: Band schiebt blind
 
@@ -2052,8 +2053,6 @@ def settle(d: Level, w: W):
             below = (cell[0], cell[1] + 1)
             if d.in_bounds(below) and (below == w.player or is_solid(d, w, below)):
                 continue
-            if kind == "o" and lodged(w, cell):
-                continue  # steckt in der zerschlagenen Wand (T4 A2.1)
             if d.scale_l is not None and _on_scale(d, w, cell):
                 continue  # faehrt mit der Waagschale (_scale_ride)
             if not d.in_bounds(below):
@@ -2272,13 +2271,26 @@ def apply_move(d: Level, state, dx):
             return None
         if t in w.wet:
             return None  # auf ein nasses Echo steigt man nicht
-        if w.dark and t_up in w.dark and not is_solid(d, w, above):
-            w.player = t_up     # Stufe ins Dunkel (2.4)
+        over_dark = bool(w.dark) and above in w.dark
+        up_dark = bool(w.dark) and t_up in w.dark
+        if (is_solid(d, w, above) and not over_dark) \
+                or (is_solid(d, w, t_up) and not up_dark):
+            return None
+        # Lauf T7, B1.1: Die Stufe fuehrt durch die Zelle direkt ueber Inky
+        # (erst hoch, dann seitlich). Ist sie toedlich, stirbt er dort, wie
+        # wenn er hineinliefe; sonst loest sie nichts aus.
+        if over_dark:
+            w.player = above
             _dark_touch(d, w)
             return w.freeze()
-        if is_solid(d, w, above) or is_solid(d, w, t_up):
-            return None
+        if walk_kills(d, w, above):
+            w.player = above
+            w.dead = True
+            return w.freeze()
         w.player = t_up
+        if up_dark:
+            _dark_touch(d, w)   # Stufe ins Dunkel (2.4)
+            return w.freeze()
         if walk_kills(d, w, t_up):
             w.dead = True
             return w.freeze()

@@ -118,12 +118,14 @@ static func _result(hit: Dictionary) -> Dictionary:
 	return hit
 
 ## Die Zelle, die Inky mit diesem Zug betreten hat (Schritt, Stufe, Leiter),
-## sonst (-1, -1).
+## sonst (-1, -1). Stirbt er auf halber Stufe in der Zelle über sich (Lauf T7,
+## B1.1), gilt die Zelle, in die die Stufe führen sollte ("goal"): Auch sie ist
+## antippbar, der Auftrag endet mit dem Tod auf dem Weg.
 static func _entered_cell(events: Array) -> Vector2i:
 	for e: Dictionary in events:
 		var t: String = e["t"]
 		if t == "step" or t == "step_up" or t == "climb":
-			return e["to"]
+			return e.get("goal", e["to"])
 	return Vector2i(-1, -1)
 
 static func _teleported(events: Array) -> bool:

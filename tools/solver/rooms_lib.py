@@ -177,7 +177,7 @@ import os  # noqa: E402
 _HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE_PATH = os.path.join(_HERE, ".rooms_cache.json")
 # Bei jeder Aenderung an Regeln oder Kennzahlen erhoehen: verwirft den Cache.
-CACHE_VERSION = 27  # Lauf R1: Brocken nur auf Boden, Last der Waage, Wind ohne Vorschau
+CACHE_VERSION = 28  # Lauf T7: Stufe durch Toedliches toetet, Brocken faellt durch die rissige Wand weiter
 _cache = None
 
 

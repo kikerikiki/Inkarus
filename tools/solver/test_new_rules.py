@@ -57,6 +57,21 @@ def run(d, actions, start=None):
     return s
 
 
+def reach(d, cap=3000):
+    """Alle erreichbaren, nicht beendeten Zustaende (hoechstens `cap`)."""
+    start = solver.start_state(d)
+    seen = {solver.key_of(start)}
+    todo = [start]
+    for q in todo:
+        if len(todo) > cap:
+            break
+        for _a, n in solver.all_actions(d, q):
+            if not n[DEAD] and not n[WON] and solver.key_of(n) not in seen:
+                seen.add(solver.key_of(n))
+                todo.append(n)
+    return todo
+
+
 def head(name):
     global section
     section = name
@@ -2944,8 +2959,8 @@ cw5 = lvl("""
 ########
 """)
 s = run(cw5, [R])
-check("T4 Riss: der fallende Brocken zerschlaegt sie und bleibt in ihr liegen, obwohl darunter Luft ist",
-      s is not None and ((3, 3), "cr") in s[6] and s[BOULDERS] == frozenset({(3, 3)}))
+check("T7 Riss: der fallende Brocken zerschlaegt sie und faellt weiter, bis er auf der zweiten liegt",
+      s is not None and ((3, 3), "cr") in s[6] and s[BOULDERS] == frozenset({(3, 4)}))
 check("T3 Riss: zwei uebereinander, ein Sturz zerschlaegt nur die obere", solid(cw5, s, (3, 5)))
 cw6 = lvl("""
 ########
@@ -2977,8 +2992,8 @@ cw8 = lvl("""
 ########
 """)
 s = run(cw8, [R, R])
-check("T4 Riss: unter der zerschlagenen Wand Wasser, der Brocken bleibt in der Wand und versinkt nicht",
-      s is not None and s[BOULDERS] == frozenset({(4, 3)}) and ((4, 3), "cr") in s[6])
+check("T7 Riss: unter der zerschlagenen Wand Wasser, der Brocken versinkt",
+      s is not None and s[BOULDERS] == frozenset() and s[FILLED] == frozenset() and ((4, 3), "cr") in s[6])
 cw9 = lvl("""
 ########
 #S.B..E#
@@ -2993,8 +3008,8 @@ check("T3 Riss: ein fallender Block zerschlaegt sie nicht",
 
 head("Lauf T4, A2: Brocken in der rissigen Wand, Ausgang ohne Boden")
 s = run(cw5, [R, R])
-check("T4 Riss: der Brocken bleibt auch in den naechsten Aktionen in der Wand, Inky steht auf ihm",
-      at(s, (3, 2)) and s[BOULDERS] == frozenset({(3, 3)}))
+check("T7 Riss: der Brocken liegt auch in den naechsten Aktionen auf der zweiten, Inky steht auf ihm in der Luecke",
+      at(s, (3, 3)) and s[BOULDERS] == frozenset({(3, 4)}) and solid(cw5, s, (3, 5)))
 k1 = lvl("""
 #########
 #.SO..E.#
@@ -3004,13 +3019,14 @@ k1 = lvl("""
 #########
 """)
 s = run(k1, [R])
-check("T4 Riss: Brocken steckt in der Wand ueber Luft", s is not None and s[BOULDERS] == frozenset({(4, 3)}))
+check("T7 Riss: der Brocken liegt unter der Luecke auf dem Boden", s is not None and s[BOULDERS] == frozenset({(4, 4)}))
 s = run(k1, [R, L, L, R, R])
-check("T4 Riss: Inky kommt neben den steckenden Brocken", at(s, (3, 3)) and s[BOULDERS] == frozenset({(4, 3)}))
+check("T7 Riss: Inky kommt neben die Luecke", at(s, (3, 3)) and s[BOULDERS] == frozenset({(4, 4)}))
 s = run(k1, [R, L, L, R, R, R])
-check("T4 Riss: weggeschoben gilt die normale Regel, er faellt",
-      s is not None and s[BOULDERS] == frozenset({(5, 4)}) and ((4, 3), "ck") not in s[6])
-check("T4 Riss: durch die Luecke faellt Inky danach hindurch", at(s, (4, 4)))
+check("T7 Riss: in der Luecke ist nichts mehr zu schieben, Inky geht ueber den Brocken",
+      at(s, (4, 3)) and s[BOULDERS] == frozenset({(4, 4)}))
+s = run(k1, [R, L, L, R, R, R, R])
+check("T7 Riss: und faellt dahinter hinunter", at(s, (5, 4)))
 k2 = lvl("""
 #########
 #SO.%..E#
@@ -3051,8 +3067,8 @@ k5 = lvl("""
 ##########
 """)
 s = run(k5, [R, R])
-check("T4 Riss: rollt von der Kante, faellt auf die erste (bricht, steckt), die zweite bleibt",
-      s is not None and s[BOULDERS] == frozenset({(4, 3)}) and solid(k5, s, (4, 5)))
+check("T7 Riss: rollt von der Kante, faellt durch die erste und liegt auf der zweiten",
+      s is not None and s[BOULDERS] == frozenset({(4, 4)}) and solid(k5, s, (4, 5)))
 ex1 = lvl("""
 #######
 #S.E..#
@@ -4377,6 +4393,494 @@ check("A10: ohne Wind sind Vorschau und Ergebnis dasselbe",
       all((solver.throw_outcome(far, solver.start_state(far), (x, y)) or (None, None))[1]
           == (solver.throw_preview(far, solver.start_state(far), (x, y)) or {"cell": None})["cell"]
           for y in range(far.rows) for x in range(far.cols)))
+
+# ====================================================================== Lauf T7
+head("Lauf T7, B1.1: Stufe hinauf durch die Zelle ueber Inky")
+
+
+def via(ch, right=".", extra="", ink=3):
+    """Inky steht in (1, 2), rechts eine Stufe, ueber ihm `ch`, ueber der Stufe
+    `right`."""
+    return lvl(f"""
+######
+#{ch}{right}.E#
+#S####
+######
+""", ink=ink, extra=extra)
+
+
+def killed(d, s, cell):
+    return dead(s) and s[PLAYER] == cell
+
+
+for ch, name in (("x", "Radiergummi"), ("^", "Dornen"), ("~", "offenes Wasser"), ("f", "Sperrzone")):
+    d = via(ch)
+    check(f"T7 Stufe: {name} ueber Inky toetet in dieser Zelle", killed(d, run(d, [R]), (1, 1)))
+d = via("d", extra="# dark: 9\n")
+check("T7 Stufe: Dunkel ueber Inky toetet (vorher kein Zug)", killed(d, run(d, [R]), (1, 1)))
+d = via("k")
+check("T7 Stufe: ein Fresser ueber Inky toetet", killed(d, run(d, [R]), (1, 1)))
+d = via(".")
+check("T7 Stufe: Grundfall, freie Zelle darueber, Inky steigt", at(run(d, [R]), (2, 1)))
+d = via("*")
+s = run(d, [R])
+check("T7 Stufe: der Tropfen in der Zwischenzelle wird nicht eingesammelt", at(s, (2, 1)) and not s[DROP])
+d = via("i", ink=1)
+s = run(d, [R])
+check("T7 Stufe: das Tintenfass in der Zwischenzelle wirkt nicht", at(s, (2, 1)) and s[6] == frozenset())
+d = via("V", ink=0)
+s = run(d, [R])
+check("T7 Stufe: der Tintensauger in der Zwischenzelle wirkt nicht, auch ohne Tinte", at(s, (2, 1)) and s[SPENT] == 0)
+d = lvl("""
+######
+#E..##
+#S####
+######
+""")
+s = run(d, [R])
+check("T7 Stufe: der Ausgang in der Zwischenzelle zaehlt nicht", at(s, (2, 1)) and not won(s))
+d = lvl("""
+#######
+#R..RE#
+#S#####
+#######
+""")
+check("T7 Stufe: ein Riss in der Zwischenzelle versetzt nicht", at(run(d, [R]), (2, 1)))
+d = lvl("""
+######
+#L..E#
+#S####
+######
+""")
+check("T7 Stufe: die Schere in der Zwischenzelle toetet nicht (nur der Stand am Ende zaehlt)", at(run(d, [R]), (2, 1)))
+d = lvl("""
+######
+#z..E#
+#S####
+######
+""")
+check("T7 Stufe: die offene Presse laesst durch", at(run(d, [R]), (2, 1)))
+d = lvl("""
+#######
+#.z..E#
+#S.####
+#######
+""")
+s = run(d, [R])
+check("T7 Stufe: die geschlossene Presse sperrt die Stufe weiter, kein Tod",
+      at(s, (2, 2)) and solver.apply_move(d, s, 1) is None)
+d = via("x", "#")
+check("T7 Stufe: ist oben kein Platz, gibt es keine Stufe und keinen Tod", run(d, [R]) is None)
+d = via("d", "#", extra="# dark: 9\n")
+check("T7 Stufe: dasselbe unter dem Dunkel", run(d, [R]) is None)
+d = via("#", "x")
+check("T7 Stufe: Wand ueber Inky, die Stufe bleibt zu, auch wenn oben etwas Toedliches liegt", run(d, [R]) is None)
+d = via("#", "d", extra="# dark: 9\n")
+check("T7 Stufe: Wand ueber Inky und Dunkel oben: kein Zug", run(d, [R]) is None)
+d = via("x", "d", extra="# dark: 9\n")
+check("T7 Stufe: Radiergummi auf dem Weg, Dunkel am Ziel: er stirbt am ersten", killed(d, run(d, [R]), (1, 1)))
+d = via(".", "d", extra="# dark: 9\n")
+check("T7 Stufe: ins Dunkel hinauf stirbt er wie bisher am Ziel", killed(d, run(d, [R]), (2, 1)))
+d = via(".", "x")
+check("T7 Stufe: in den Radiergummi hinauf stirbt er wie bisher am Ziel", killed(d, run(d, [R]), (2, 1)))
+d = via("d", "d", extra="# dark: 9\n")
+check("T7 Stufe: alles dunkel: er stirbt in der Zelle ueber sich", killed(d, run(d, [R]), (1, 1)))
+d = lvl("""
+#####
+#d..#
+#S###
+#####
+""", extra="# dark: 9\n# end: dark\n")
+s = run(d, [R])
+check("T7 Stufe: im Raum end: dark ist er damit geschafft", won(s) and not s[DEAD] and s[PLAYER] == (1, 1))
+d = lvl("""
+#######
+#.x...#
+#S..E.#
+#######
+""")
+s = run(d, [T(3, 2), R])
+check("T7 Stufe: auf das eigene Echo unter dem Radiergummi stirbt er", s is not None and (3, 2) in s[STATUES]
+      and killed(d, solver.apply_move(d, s, 1), (2, 1)))
+check("T7 Stufe: nach links ebenso", killed(d, run(lvl("""
+#######
+#E..x.#
+#.##S##
+#######
+"""), [L]), (4, 1)))
+d = lvl("""
+#######
+#.x...#
+#S..E.#
+#######
+""", extra="# wet: on\n")
+s = run(d, [T(3, 2), R])
+check("T7 Stufe: ein nasses Echo ist keine Stufe: Schieben, kein Tod", at(s, (2, 2)) and at(solver.apply_move(d, s, 1), (3, 2)))
+d = lvl("""
+#######
+#.x...#
+#S.B#E#
+#######
+""")
+check("T7 Stufe: ein Block, der klemmt, ist keine Stufe: kein Zug, kein Tod", run(d, [R, R]) is None)
+d = lvl("""
+########
+#x....E#
+#Sb~~~##
+########
+""")
+s = run(d, [R])
+check("T7 Stufe: aufs Schiff hinauf unter dem Radiergummi: tot, das Schiff faehrt nicht",
+      killed(d, s, (1, 1)) and s[SHIPS] == frozenset({(2, 2)}))
+d = lvl("""
+########
+#.....E#
+#Sb~~~##
+########
+""")
+check("T7 Stufe: ohne Radiergummi faehrt es wie bisher", won(run(d, [R])) or at(run(d, [R]), (5, 1)))
+d = lvl("""
+########
+#x...E##
+#S).####
+########
+""")
+s = run(d, [R])
+check("T7 Stufe: auf den Frosch hinauf unter dem Radiergummi: tot, er wirft nicht", killed(d, s, (1, 1)))
+d = lvl("""
+######
+#x...#
+#H#E##
+#S#.##
+######
+""")
+check("T7 Stufe: die Leiter hinauf in den Radiergummi toetet wie bisher", killed(d, run(d, [UP, UP]), (1, 1)))
+check("T7 Stufe: von der Leiter seitlich hinauf unter dem Radiergummi: tot", killed(d, run(d, [UP, R]), (1, 1)))
+d = lvl("""
+######
+#~..E#
+#S####
+######
+""")
+check("T7 Stufe: gefuelltes Wasser ueber Inky ist fest: kein Zug",
+      solver.apply_move(d, (lambda q: q[:3] + (frozenset({(1, 1)}),) + q[4:])(solver.start_state(d)), 1) is None)
+d = lvl("""
+########
+#(....E#
+#x######
+#S######
+########
+""")
+check("T7 Stufe: zwei Zellen ueber Inky zaehlt nicht mit", run(d, [R]) is None)
+d = lvl("""
+########
+#x....E#
+#.S#####
+########
+""")
+check("T7 Stufe: nur die Zelle direkt ueber Inky zaehlt, nicht die Nachbarn", at(run(d, [R]), (3, 1)))
+d = lvl("""
+#######
+#.d...#
+#...#E#
+#S#####
+#######
+""", extra="# dark: 1\n")
+s = run(d, [R])
+check("T7 Stufe: das Dunkel waechst erst nach der Stufe", s is not None and s[PLAYER] == (2, 2) and dead(s))
+d = lvl("""
+########
+#x.x...#
+#..#...#
+#S##..E#
+########
+""")
+s = run(d, [R])
+check("T7 Stufe: unter dem Radiergummi der zweiten Reihe steigt er frei", at(s, (2, 2)))
+check("T7 Stufe: Todeszug gilt als Zug (all_actions), aber nicht als Nachfolger der Suche",
+      any(a == R and n[DEAD] for a, n in solver.all_actions(via("x"), solver.start_state(via("x"))))
+      and all(a != R for a, _n in solver.successors(via("x"), solver.start_state(via("x")))))
+
+head("Lauf T7, B4.1: der Brocken faellt durch die rissige Wand weiter")
+
+
+def shaft(below, floor="#", extra="", ink=2):
+    """Brocken faellt in Spalte 3 eine Zelle tief auf die rissige Wand (3, 3);
+    darunter die Zeichen von `below`, dann `floor`."""
+    rows = "\n".join(f"###{ch}####" for ch in below)
+    return lvl(f"""
+########
+#SO...E#
+###.####
+###%####
+{rows}
+###{floor}####
+""", ink=ink, extra=extra)
+
+
+def broke(s, cell):
+    return s is not None and (cell, "cr") in s[6]
+
+
+d = shaft("..")
+s = run(d, [R])
+check("T7 Riss: er faellt weiter und liegt unten auf dem Boden", broke(s, (3, 3)) and s[BOULDERS] == frozenset({(3, 5)}))
+check("T7 Riss: im Zustand steht nur die zerschlagene Wand", s is not None and {t for (_c, t) in s[6]} == {"cr"})
+d = lvl("""
+########
+#SO...E#
+###.####
+###%####
+########
+""")
+check("T7 Riss: ist darunter Boden, liegt er in der Luecke wie bisher",
+      run(d, [R])[BOULDERS] == frozenset({(3, 3)}))
+check("T7 Riss: auf ihm geht Inky hinueber wie ueber jeden Brocken", at(run(d, [R, R]), (3, 2)))
+d = lvl("""
+########
+#SO...E#
+###%####
+###.####
+########
+""")
+s = run(d, [R])
+check("T7 Riss: ohne Sturz (er rollt darueber) haelt sie weiter", s is not None and solid(d, s, (3, 2))
+      and s[BOULDERS] == frozenset({(6, 1)}))
+for ch, name in (("~", "Wasser"), ("a", "Sand"), ("x", "Radiergummi"), ("^", "Dornen")):
+    d = shaft("." + ch)
+    s = run(d, [R])
+    check(f"T7 Riss: darunter {name}: er ist weg, gefuellt wird nichts",
+          broke(s, (3, 3)) and s[BOULDERS] == frozenset() and s[FILLED] == frozenset())
+d = shaft(".d", extra="# dark: 9\n")
+s = run(d, [R])
+check("T7 Riss: darunter Dunkel: er ist weg", broke(s, (3, 3)) and s[BOULDERS] == frozenset())
+d = lvl("""
+########
+#SO...E#
+###.####
+###%####
+###.####
+""")
+s = run(d, [R])
+check("T7 Riss: unter dem Raumrand ist er weg", broke(s, (3, 3)) and s[BOULDERS] == frozenset())
+d = shaft("...%..")
+s = run(d, [R])
+check("T7 Riss: eine zweite darunter haelt, er liegt auf ihr", s[BOULDERS] == frozenset({(3, 6)}) and solid(d, s, (3, 7)))
+d = lvl("""
+########
+#SO...E#
+###.####
+###%####
+###%####
+###.####
+########
+""")
+s = run(d, [R])
+check("T7 Riss: zwei direkt uebereinander: die obere bricht, er liegt in der Luecke auf der unteren",
+      s[BOULDERS] == frozenset({(3, 3)}) and solid(d, s, (3, 4)))
+d = lvl("""
+##########
+#SO.%...E#
+####.#####
+####%#####
+####.#####
+##########
+""")
+s = run(d, [R])
+check("T7 Riss: rollend eine zerschlagen, im Sturz danach haelt die zweite (je Stoss eine)",
+      s[BOULDERS] == frozenset({(4, 2)}) and broke(s, (4, 1)) and solid(d, s, (4, 3)))
+d = lvl("""
+#########
+#.SO...E#
+#.##.####
+#.##%####
+#.....#.#
+#########
+""")
+s = run(d, [R, L, L, R, R, R])
+check("T7 Riss: unten liegt er wie jeder Brocken, Inky schiebt ihn weiter",
+      at(s, (4, 4)) and s[BOULDERS] == frozenset({(5, 4)}))
+d = lvl("""
+########
+#.S.E.O#
+#P####D#
+######.#
+######%#
+######.#
+########
+""")
+s = run(d, [L])
+check("T7 Riss: auch ohne Stoss: die Tuer geht auf, er faellt, zerschlaegt sie und faellt weiter",
+      broke(s, (6, 4)) and s[BOULDERS] == frozenset({(6, 5)}))
+d = lvl("""
+########
+#.S.E.O#
+#P####D#
+######%#
+######.#
+########
+""")
+s = run(d, [L])
+check("T7 Riss: die Tuerzelle zaehlt als gefallene Zelle", broke(s, (6, 3)) and s[BOULDERS] == frozenset({(6, 4)}))
+d = lvl("""
+########
+#SO...E#
+###.####
+###%####
+###.####
+###P####
+####D###
+########
+""")
+s = run(d, [R])
+check("T7 Riss: er landet auf der Platte darunter und drueckt sie",
+      s[BOULDERS] == frozenset({(3, 5)}) and solver.plate_pressed(d, solver.W(s), 0))
+d = lvl("""
+########
+#SO...E#
+###.####
+###%####
+###.####
+###P####
+###U####
+###.####
+########
+""")
+check("T7 Riss: auf der eigenen Platte ueber dem Faltboden bleibt er liegen", run(d, [R])[BOULDERS] == frozenset({(3, 5)}))
+d = shaft(".D.")
+check("T7 Riss: eine geschlossene Tuer darunter haelt ihn", run(d, [R])[BOULDERS] == frozenset({(3, 4)}))
+d = shaft("..)")
+s = run(d, [R])
+check("T7 Riss: der Frosch wirft ihn nicht", s[BOULDERS] == frozenset({(3, 5)}))
+d = shaft("..b")
+check("T7 Riss: er landet auf dem Schiff", run(d, [R])[BOULDERS] == frozenset({(3, 5)}))
+d = shaft("..C")
+check("T7 Riss: er landet auf dem Koi", run(d, [R])[BOULDERS] == frozenset({(3, 5)}))
+d = lvl("""
+########
+#SO...E#
+###.####
+###%####
+##.....#
+#..C~~~#
+########
+""")
+s = run(d, [R])
+check("T7 Riss: er landet auf dem Koi, der unter ihm schwimmt, und faehrt mit",
+      broke(s, (3, 3)) and s[BOULDERS] == frozenset({(s[KOI][0][0][0], 4)}))
+d = shaft("..g")
+s = run(d, [R])
+check("T7 Riss: auf der Glut liegt er, sie brennt weiter", s[BOULDERS] == frozenset({(3, 5)}))
+d = shaft("..A")
+s = run(d, [R])
+check("T7 Riss: auf einem alten Echo bleibt er liegen", s[BOULDERS] == frozenset({(3, 5)}) and (3, 6) in s[STATUES])
+d = shaft("J.")
+check("T7 Riss: am Haken haengt kein Brocken", run(d, [R])[BOULDERS] == frozenset({(3, 5)}))
+d = shaft("H.")
+check("T7 Riss: die Leiter haelt ihn nicht", run(d, [R])[BOULDERS] == frozenset({(3, 5)}))
+d = lvl("""
+########
+#SO...E#
+###.####
+###%####
+###R##R#
+######.#
+######.#
+########
+""")
+check("T7 Riss: ein Riss R darunter versetzt ihn, er faellt dort weiter", run(d, [R])[BOULDERS] == frozenset({(6, 6)}))
+d = lvl("""
+########
+#SO...E#
+###.####
+###%####
+###.####
+###u####
+###.####
+###%####
+###.####
+########
+""")
+s = run(d, [R])
+check("T7 Riss: unter ihm reisst das Weichpapier, die zweite Wand haelt in derselben Aktion",
+      s[BOULDERS] == frozenset({(3, 6)}) and solid(d, s, (3, 7)) and ((3, 5), "ug") in s[6])
+check("T7 Riss: er bleibt auch danach auf ihr liegen", run(d, [R, L])[BOULDERS] == frozenset({(3, 6)}))
+d = lvl("""
+#########
+#P.SO..E#
+#####.###
+#####%###
+#####.###
+#####D###
+#####.###
+#####%###
+#####.###
+#########
+""")
+s = run(d, [R])
+check("T7 Riss: nach dem Sturz durch die erste haelt ihn die geschlossene Tuer",
+      s[BOULDERS] == frozenset({(5, 4)}) and solid(d, s, (5, 7)))
+s = run(d, [R, L, L, L])
+check("T7 Riss: geht sie spaeter auf, beginnt ein neuer Sturz, und er zerschlaegt auch die zweite",
+      broke(s, (5, 7)) and s[BOULDERS] == frozenset({(5, 8)}))
+d = lvl("""
+########
+#.....E#
+#SO.####
+###.####
+###%####
+###.####
+#...####
+########
+""")
+q = solver.start_state(d)
+q = ((3, 6),) + q[1:]
+w = solver.W(q)
+solver._remove_obj(w, (2, 2))
+solver._roll_boulder(d, w, (3, 2), 1)
+check("T7 Riss: steht Inky darunter, bleibt er auf seinem Kopf liegen", w.boulders == {(3, 5)} and not w.dead)
+d = lvl("""
+########
+#.....E#
+#.#####S
+#O######
+#.######
+#%######
+#.######
+#.######
+########
+""")
+check("T7 Riss: auch beim Start faellt er ganz hinunter", solver.start_state(d)[BOULDERS] == frozenset({(1, 7)}))
+d = lvl("""
+#########
+#SO....E#
+###.#####
+###%#####
+###.###.#
+###.###.#
+###<###>#
+###.###.#
+#########
+""")
+s = run(d, [R])
+check("T7 Waage: der Brocken faellt durch die Wand auf die Schale und wiegt",
+      s[BOULDERS] == frozenset({(3, 6)}) and solver.scale_pans(d, solver.W(s)) == ((3, 7), (7, 5)))
+d = lvl("""
+#########
+#SO....E#
+###.#####
+###%###.#
+###<###>#
+###.###.#
+#########
+""")
+s = run(d, [R])
+check("T7 Waage: in der Luecke direkt auf der Schale wiegt er (frueher steckte er und wog nicht) und sinkt mit ihr",
+      s[BOULDERS] == frozenset({(3, 4)}) and solver.scale_pans(d, solver.W(s)) == ((3, 5), (7, 3)))
+d = shaft(".")
+check("T7 Riss: kein Brocken liegt je in der Luft (ganzer Zustandsraum)", all(
+      all(solver.is_solid(d, solver.W(q), (c[0], c[1] + 1)) or q[PLAYER] == (c[0], c[1] + 1) for c in q[BOULDERS])
+      for q in reach(d)))
 
 if "--export" in sys.argv:
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "parity", "new_rule_cases.txt")

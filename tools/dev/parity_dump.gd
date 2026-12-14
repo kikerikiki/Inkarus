@@ -121,6 +121,12 @@ const LEVELS := [
 	"res://../tools/solver/parity/par_boulder_ground.txt",
 	"res://../tools/solver/parity/par_scale_load.txt",
 	"res://../tools/solver/parity/par_wind_calm.txt",
+	# Lauf T7: Stufe durch die Zelle über Inky, Brocken fällt durch die rissige Wand
+	"res://../tools/solver/parity/par_step_over.txt",
+	"res://../tools/solver/parity/par_step_dark.txt",
+	"res://../tools/solver/parity/par_step_ride.txt",
+	"res://../tools/solver/parity/par_crack_through.txt",
+	"res://../tools/solver/parity/par_crack_land.txt",
 ]
 const STEPS := 80
 ## Räume mit vollständigem Zustandsraum-Vergleich (Spur "<raum>#voll").
@@ -207,6 +213,12 @@ const FULL := [
 	"par_scale",
 	"par_scale_load",
 	"par_wind_calm",
+	# Lauf T7: Stufe durch die Zelle über Inky, Brocken fällt durch die rissige Wand
+	"par_step_over",
+	"par_step_dark",
+	"par_step_ride",
+	"par_crack_through",
+	"par_crack_land",
 ]
 ## Höchstzahl ausgewerteter Zustände je Raum (Breitensuche, feste Reihenfolge).
 const FULL_CAP := 6000

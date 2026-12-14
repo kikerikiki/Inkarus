@@ -121,13 +121,13 @@ beiden Zuständen.
 | `h` | Redacted | Fest wie Wand, aber erst sichtbar, wenn der Player angrenzt (reine Darstellung) |
 | `t` | Klebestreifen | Was auf der Zelle steht, lässt sich nicht zurücksaugen |
 | `k` | Ink Eater | Läuft pro Aktion einen Schritt auf seiner Pendelroute, frisst Tinte auf dem Weg, tötet den Player bei Berührung |
-| `<` `>` | Waage | Zwei feste Schalen. Die schwerere hängt eine Zelle tiefer als in Ruhe, die leichtere eine höher; **bei Gleichstand hängen beide in Ruhe**. **Gewicht (Lauf R1)** ist die Last: alles, was lückenlos übereinander auf der Schale steht, gleich ob sie gesenkt, in Ruhe oder **gehoben** ist. Inky, trockenes, nasses und altes Echo, Block und Brocken wiegen je eins. Steht Inky auf der gehobenen Schale, sinkt sie also, sobald seine Seite schwerer ist. Was sich selbst hält, wiegt nicht, und was darauf steht auch nicht: Inky an einer Leiter, Tinte an Kaffeefleck, Pinselpunkt oder Haken, ein Brocken in der zerschlagenen Wand. **Die Last fährt mit**, hinab und hinauf, als Ganzes; die neuen Zellen gelten als betreten (Tödliches tötet, ein Ausgang zählt). **Niemand wird zerdrückt:** Ist über der Last kein Platz, liegt etwas in der Zelle unter der Schale oder hält sich etwas in der Zelle über ihr selbst fest, bleiben beide Schalen stehen. Solange etwas fällt, stehen die Schalen still; erst wenn es liegt, gilt sein Gewicht. Wer in die Ruhezelle unter einer gehobenen Schale tritt, gilt als auf ihr |
+| `<` `>` | Waage | Zwei feste Schalen. Die schwerere hängt eine Zelle tiefer als in Ruhe, die leichtere eine höher; **bei Gleichstand hängen beide in Ruhe**. **Gewicht (Lauf R1)** ist die Last: alles, was lückenlos übereinander auf der Schale steht, gleich ob sie gesenkt, in Ruhe oder **gehoben** ist. Inky, trockenes, nasses und altes Echo, Block und Brocken wiegen je eins. Steht Inky auf der gehobenen Schale, sinkt sie also, sobald seine Seite schwerer ist. Was sich selbst hält, wiegt nicht, und was darauf steht auch nicht: Inky an einer Leiter, Tinte an Kaffeefleck, Pinselpunkt oder Haken. **Die Last fährt mit**, hinab und hinauf, als Ganzes; die neuen Zellen gelten als betreten (Tödliches tötet, ein Ausgang zählt). **Niemand wird zerdrückt:** Ist über der Last kein Platz, liegt etwas in der Zelle unter der Schale oder hält sich etwas in der Zelle über ihr selbst fest, bleiben beide Schalen stehen. Solange etwas fällt, stehen die Schalen still; erst wenn es liegt, gilt sein Gewicht. Wer in die Ruhezelle unter einer gehobenen Schale tritt, gilt als auf ihr |
 
 ## Zellzeichen — Welt 2: Wüste als Wut (Lauf T3)
 
 | Zeichen | Mechanik | Regel |
 |---|---|---|
-| `%` | Rissige Wand | Fest wie Wand (kein Wurfziel, sperrt die Sicht, trägt). Nur ein Brocken in Bewegung zerschlägt sie: Sie ist dann für immer Luft. **Rollend (Lauf T4):** Trifft der rollende Brocken seitlich auf sie, bricht sie, und er rollt in die Lücke und weiter, wie er es ohne Wand getan hätte. **Auch die Zelle der Lücke braucht Boden (Lauf R1):** Ohne Boden fällt er in ihr senkrecht und bleibt unten liegen. Ein Brocken, der direkt vor ihr liegt, lässt sich nicht gegen sie schieben (er rollt nicht, der Zug gilt nicht). **Fallend (Lauf T4):** Fällt er mindestens eine Zelle tief auf sie, bricht sie, und er bleibt in der zerschlagenen Wand liegen: Die Zelle ist Luft mit einem Brocken darin. Er sackt nicht weiter, auch wenn darunter Luft ist, in keiner späteren Aktion, solange er in dieser Zelle liegt. Verlässt er sie (geschoben, getragen), gilt für ihn wieder die normale Regel, und die Lücke ist Luft wie jede andere. **Je Stoß** (ein Schub mit allem Rollen und Fallen danach) und je Sturz zerschlägt ein Brocken höchstens eine: Trifft er rollend eine zweite, bleibt er davor liegen; fällt er danach auf eine zweite, bleibt er auf ihr liegen. Wer im Sturz eine zerschlägt, rollt nicht weiter. Wer über sie rollt oder auf ihr ruht, zerschlägt sie nicht. Inky, Echos und Blöcke zerschlagen sie nie. Glut frisst sich nicht hinein |
+| `%` | Rissige Wand | Fest wie Wand (kein Wurfziel, sperrt die Sicht, trägt). Nur ein Brocken in Bewegung zerschlägt sie: Sie ist dann für immer Luft. **Rollend (Lauf T4):** Trifft der rollende Brocken seitlich auf sie, bricht sie, und er rollt in die Lücke und weiter, wie er es ohne Wand getan hätte. **Auch die Zelle der Lücke braucht Boden (Lauf R1):** Ohne Boden fällt er in ihr senkrecht und bleibt unten liegen. Ein Brocken, der direkt vor ihr liegt, lässt sich nicht gegen sie schieben (er rollt nicht, der Zug gilt nicht). **Fallend (Lauf T7):** Fällt er mindestens eine Zelle tief auf sie, bricht sie, und er **fällt durch die Lücke weiter, bis er landet** (oder verschwindet, wie bei jedem Sturz: `~`, `a`, `x`, `^`, Dunkel, unter dem Raumrand). Er liegt nie in der Luft. Nur wenn direkt unter der Lücke etwas Festes ist, liegt er in ihr. Für ihn gilt keine Ausnahme mehr: Er wiegt auf der Waage, wird vom Koi getragen und fällt wie jeder Brocken. **Je Stoß** (ein Schub mit allem Rollen und Fallen danach) und je Sturz zerschlägt ein Brocken höchstens eine: Trifft er rollend eine zweite, bleibt er davor liegen; fällt er danach auf eine zweite, bleibt er auf ihr liegen, auch wenn ihm in derselben Aktion noch einmal der Boden wegbricht. Bricht ihm der Boden in einer späteren Aktion weg, ist das ein neuer Sturz. Wer im Sturz eine zerschlägt, rollt nicht weiter. Wer über sie rollt oder auf ihr ruht, zerschlägt sie nicht. Inky, Echos und Blöcke zerschlagen sie nie. Glut frisst sich nicht hinein |
 | `g` | Glut | Brennende Bodenzelle. **Fest** (trägt Block, Brocken, Echo). **Wer auf ihr steht, stirbt:** Beendet Inky eine Aktion in der Zelle direkt über einer Glut, verbrennt er (außer im Ausgang). **Sie frisst alle zwei Aktionen** (am Ende jeder Aktion mit geradem Takt, also nach der 2., 4., 6. Aktion des Raums): Jede Glut entzündet die Bodenzellen direkt links und rechts neben sich und ist selbst danach für immer Luft; was auf ihr stand, fällt. **Bodenzelle** ist nur Wand `#`, über der kein fester Grund liegt (Wand, Glut, Verkohltes, rissige Wand, gefüllter Sand, gefülltes Wasser). Dinge auf der Zelle (Echo, Block, Brocken) und Inky schützen sie nicht. Es brennen also nicht: Wand unter Wand, Sand (offen oder gefüllt), Wasser (offen oder gefüllt), rissige Wand, Türen, Platten, Verkohltes, Ausgebranntes. Eine Stufe hinauf oder hinab hält sie auf (sie frisst nur waagerecht). **Löschen:** Ein Echo, das am Ende einer Aktion direkt auf einer Glut liegt (geworfen, gefallen, oder die Zelle unter ihm hat gerade Feuer gefangen), löscht sie und ist verloren (die Tinte bleibt verbraucht). Die Zelle bleibt fester, verkohlter Boden, auf dem Inky gefahrlos geht und den keine Glut mehr nimmt. Block und Brocken verbrennen nicht und löschen nicht; brennt der Boden unter ihnen weg, fallen sie in die Lücke. Der Wind bewegt die Glut nicht (er trägt nur das Echo) |
 
 **Reihenfolge je Aktion mit Glut:** Zug, Takt+1, Pipeline mit Schwerkraft,
@@ -323,6 +323,22 @@ nicht in A3 (Median, schwerster Raum, slack 0), A4 gilt für ihn nicht.
 
 - Bewegung zellweise links/rechts, Stufen von genau 1 Zelle, Fallen beliebig
   tief ohne Schaden. Kein Sprung über Lücken — dafür gibt es Echos.
+- **Stufe hinauf (Lauf T7):** Der Weg führt durch die Zelle direkt über Inky,
+  erst hoch, dann seitlich. Reihenfolge: (1) Ist die Stufe möglich? Neben Inky
+  etwas Festes, kein nasses Echo; die Zelle über ihm und die Zelle über der
+  Stufe nicht fest (Dunkel zählt hier nicht als fest). Sonst ist es kein Zug.
+  (2) Ist die Zelle über ihm tödlich, stirbt Inky dort, wie wenn er
+  hineinliefe, mit demselben Todesgrund: Radiergummi `x`, Dornen `^`, offenes
+  Wasser `~` (auch über einem abgetauchten Frosch), Sperrzone `f`, Fresser,
+  Dunkel `d` (im Raum mit `end: dark` ist der Raum damit geschafft). Die Aktion
+  endet mit dem Tod. (3) Sonst steht er auf der Stufe, und deren Zelle gilt als
+  betreten. Die Zelle über ihm löst nichts aus: Tropfen, Ausgang, Riss,
+  Tintenfass und Tintensauger wirken nicht. Schere `L` und Presse `z` töten
+  nur am Ende einer Aktion, nicht auf dem Weg; die geschlossene Presse ist fest
+  und sperrt die Stufe. Gilt für jede Stufe hinauf, auch auf ein Echo, aufs
+  Schiff, auf den Koi, den Frosch und von der Leiter weg. Beim Schieben gibt es
+  keine Stufe. Nur die Stufe hinauf: Eine Stufe hinab ist ein Schritt und ein
+  Fall, beide Zellen gelten wie bisher als betreten.
 - Wurfziel: Zelle frei, Manhattan-Distanz ≤ radius, Sichtlinie frei; das Echo
   fällt vom (ggf. wind-versetzten) Ziel senkrecht. Ob ein Wurf gilt, entscheidet
   das Ziel ohne Wind (Lauf R1), ebenso, was die Vorschau zeigt. Ein Wurf, der nichts
@@ -349,3 +365,9 @@ nicht in A3 (Median, schwerster Raum, slack 0), A4 gilt für ihn nicht.
   einem Pinselpunkt zieht seinen Strich, ein altes Echo nie). Faltboden wird wie Türen bei jeder
   Abfrage aus dem Plattenstand bestimmt. Schiffsfahrt und Froschsprung laufen
   innerhalb der auslösenden Aktion, vor der Pipeline.
+- **Ereignisse für die Darstellung (Lauf T7):** Stirbt Inky auf dem Weg einer Stufe,
+  heißt es `{"t": "step_up", "from", "to": Zelle über ihm, "goal": Ziel der Stufe}`,
+  danach `death` in derselben Zelle (bei `end: dark` `dark_end` und `win`). `goal`
+  steht nur in diesem Fall. `crack` trägt `at` (die Wand), `from` (Zelle davor oder
+  darüber) und `fall`; bei `fall: true` auch `to` (Zelle, in der der Sturz endet) und
+  `gone` (true: dort ist der Brocken weg).

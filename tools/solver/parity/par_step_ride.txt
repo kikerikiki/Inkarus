@@ -1,0 +1,8 @@
+# name: T7 Stufe hinauf aufs Schiff und auf den Frosch, unter Radiergummi, Sperrzone und Fresser
+# par: 0
+# ink: 2
+##########
+#........#
+#..xkf...#
+#~b.S.).E#
+##########

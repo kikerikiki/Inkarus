@@ -1,0 +1,13 @@
+# name: T7 Brocken faellt durch die rissige Wand weiter: Platte, Tuer, zweite Wand
+# par: 0
+# ink: 2
+#########
+#P.SO..E#
+#.###.###
+#.###%###
+#.###.#.#
+#.###D#.#
+#.###.#.#
+#.###%#.#
+#.......#
+#########

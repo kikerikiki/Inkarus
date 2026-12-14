@@ -1,0 +1,12 @@
+# name: T7 Brocken faellt durch die rissige Wand auf die Waage, ins Wasser, aufs Papier
+# par: 0
+# ink: 2
+##########
+#.SO...OE#
+#.#.#.#.##
+#.#%#u#%##
+#.......##
+#.#<#.#>##
+#.#.#%#.##
+#...#~...#
+##########

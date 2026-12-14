@@ -126,14 +126,8 @@ static func _remove_obj(s: PuzzleState, cell: Vector2i) -> void:
 		s.used.erase(PuzzleState.used_key(cell, OLD))  # ein altes Echo nimmt seine Marke mit
 	s.wet.erase(cell)
 	s.blocks.erase(cell)
-	if s.boulders.has(cell):
-		s.boulders.erase(cell)
-		s.used.erase(PuzzleState.used_key(cell, "ck"))  # steckt nicht mehr in der Wand (T4 A2.1)
-
-## Lauf T4, A2.1: Ein Brocken, der fallend eine rissige Wand zerschlagen hat,
-## steckt in ihr fest und fällt nicht weiter, bis er die Zelle verlässt.
-static func lodged(s: PuzzleState, cell: Vector2i) -> bool:
-	return s.used.has(PuzzleState.used_key(cell, "ck"))
+	s.boulders.erase(cell)
+	s.smashers.erase(cell)
 
 static func _place_obj(s: PuzzleState, cell: Vector2i, kind: String, wet_timer: int = 0) -> void:
 	match kind:
@@ -173,8 +167,7 @@ static func old_echo_reject(data: PuzzleLevelData, s: PuzzleState, cell: Vector2
 ## (gesenkt), home-1 (Ruhe) oder home-2 (gehoben). Die Last beginnt beim untersten
 ## Ding in diesen drei Zellen und reicht bis zur ersten Lücke. Was sich selbst
 ## hält, steht nicht auf der Schale, wiegt nicht und beendet die Last: Inky an
-## einer Leiter, Tinte am Kaffeefleck, Pinselpunkt oder Haken, ein Brocken in der
-## zerschlagenen Wand.
+## einer Leiter, Tinte am Kaffeefleck, Pinselpunkt oder Haken.
 static func scale_load(data: PuzzleLevelData, s: PuzzleState, home: Vector2i) -> Array:
 	for up in 3:
 		var out: Array = []
@@ -188,8 +181,7 @@ static func scale_load(data: PuzzleLevelData, s: PuzzleState, home: Vector2i) ->
 				kind = obj_at(s, cur)
 				if kind == "":
 					break
-				if (_is_ink(kind) and (_is_sticky(data.at(cur)) or data.at(cur) == "J")) \
-						or (kind == "o" and lodged(s, cur)):
+				if _is_ink(kind) and (_is_sticky(data.at(cur)) or data.at(cur) == "J"):
 					return out
 			out.append([cur, kind])
 			cur += UP
@@ -859,16 +851,28 @@ static func own_plate_holds(data: PuzzleLevelData, pos: Vector2i, below: Vector2
 ## bis FROG_JUMPS). Ist schon die erste Bahnzelle belegt, hüpft es nur und
 ## bleibt liegen. Jeder Wurf steht als Ereignis "frog" in `events` ("path":
 ## die durchflogenen Zellen, "hit": wo er anstößt, sonst (-1, -1)).
+## Zerschlägt ein fallender Brocken eine rissige Wand, steht "crack" in `events`:
+## "at" (die Wand), "from" (Zelle darüber), "fall": true, "to" (Zelle, in der der
+## Sturz endet) und "gone" (true: dort ist er weg, sonst liegt er dort).
 static func drop_object(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 		kind: String, wet_timer: int = 0, throw_probe: bool = false,
 		events: Array = [], fell: int = 0) -> Dictionary:
 	# Die Waagschalen stehen still, solange es fällt: Erst wenn es liegt, gilt
 	# sein Gewicht (Lauf R1, B5).
+	var first := events.size()
+	var out: Dictionary
 	if data.scale_l.x < 0 or not s.pans.is_empty():
-		return _drop(data, s, cell, kind, wet_timer, throw_probe, events, fell)
-	s.pans = scale_pans(data, s)
-	var out := _drop(data, s, cell, kind, wet_timer, throw_probe, events, fell)
-	s.pans = []
+		out = _drop(data, s, cell, kind, wet_timer, throw_probe, events, fell)
+	else:
+		s.pans = scale_pans(data, s)
+		out = _drop(data, s, cell, kind, wet_timer, throw_probe, events, fell)
+		s.pans = []
+	if kind == "o" and data.has_crack:
+		# Lauf T7, B4.1: Wo endet der Sturz, der die rissige Wand zerschlug?
+		for i in range(first, events.size()):
+			if events[i]["t"] == "crack":
+				events[i]["to"] = out["cell"]
+				events[i]["gone"] = out["status"] == "gone"
 	return out
 
 static func _drop(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
@@ -922,15 +926,16 @@ static func _drop(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 		if kind == "o" and fell > 0 and data.has_crack and not s.smashed \
 				and data.at(below) == "%" \
 				and not s.used.has(PuzzleState.used_key(below, "cr")):
-			# Lauf T3, B1 / T4, A2.1: Ein fallender Brocken zerschlägt die
-			# rissige Wand und bleibt in ihr liegen (Luft mit Brocken darin),
-			# auch wenn darunter Luft ist.
+			# Lauf T3, B1 / T7, B4.1: Ein fallender Brocken zerschlägt die
+			# rissige Wand und fällt durch die Lücke weiter, bis er landet.
+			# Je Stoß und je Sturz eine: Eine zweite trägt ihn. "to" (wo der
+			# Sturz endet) und "gone" (dort ist er weg) trägt drop_object nach.
 			s.used[PuzzleState.used_key(below, "cr")] = true
-			s.used[PuzzleState.used_key(below, "ck")] = true
 			s.smashed = true
-			events.append({"t": "crack", "at": below, "from": pos})
+			events.append({"t": "crack", "at": below, "from": pos, "fall": true})
 			pos = below
-			break
+			fell += 1
+			continue
 		if is_solid(data, s, below) \
 				or (data.has_fold and own_plate_holds(data, pos, below, kind)):
 			var fd := frog_dir(cell_at(data, s, below)) if data.has_frog and kind != "o" else 0
@@ -961,6 +966,8 @@ static func _drop(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 		fell += 1
 	s.fell = fell
 	_place_obj(s, pos, kind, wet_timer)
+	if kind == "o" and s.smashed:
+		s.smashers[pos] = true
 	return {"status": "rest", "cell": pos}
 
 # ---------------------------------------------------------------- Pipeline
@@ -1356,8 +1363,10 @@ static func _cargo_list(pieces: Array, dx: int, dy: int = 0) -> Array:
 static func _carry(data: PuzzleLevelData, s: PuzzleState, pieces: Array, dx: int,
 		events: Array, dy: int = 0) -> void:
 	var timers: Array = []
+	var smashers: Array = []
 	for p: Array in pieces:
 		timers.append(int(s.wet.get(p[0], 0)))
+		smashers.append(s.smashers.has(p[0]))
 		if p[1] != "player":
 			_remove_obj(s, p[0])
 	for i in pieces.size():
@@ -1366,6 +1375,8 @@ static func _carry(data: PuzzleLevelData, s: PuzzleState, pieces: Array, dx: int
 			s.player = to
 		else:
 			_place_obj(s, to, pieces[i][1], timers[i])
+			if smashers[i]:
+				s.smashers[to] = true
 	for p: Array in pieces:
 		var to: Vector2i = (p[0] as Vector2i) + Vector2i(dx, dy)
 		if p[1] == "player":
@@ -1414,8 +1425,6 @@ static func _koi_land(data: PuzzleLevelData, s: PuzzleState, events: Array) -> v
 						break
 				elif _is_ink(kind) and _is_sticky(data.at(cur)):
 					break
-				elif kind == "o" and lodged(s, cur):
-					break
 				elif below != s.player and not is_solid(data, s, below):
 					_fall_object(data, s, cur, kind, events)
 			cur += UP
@@ -1426,8 +1435,10 @@ static func _fall_object(data: PuzzleLevelData, s: PuzzleState, cell: Vector2i,
 		kind: String, events: Array) -> bool:
 	var timer: int = s.wet.get(cell, 0)
 	s.pans = scale_pans(data, s)   # bleiben stehen, wie sie mit ihm standen
+	# Lauf T7, B4.1: Je Aktion zerschlägt ein Brocken höchstens eine rissige
+	# Wand, auch wenn ihm danach noch einmal der Boden wegbricht.
+	s.smashed = s.smashers.has(cell)
 	_remove_obj(s, cell)
-	s.smashed = false
 	var res := drop_object(data, s, cell + DOWN, kind, timer, false, events, 1)
 	s.pans = []
 	if res["status"] == "rest" and res.get("cell", cell) == cell:
@@ -1576,6 +1587,7 @@ static func _belt_step(data: PuzzleLevelData, s: PuzzleState, events: Array) -> 
 				or not data.in_bounds(target):
 			continue
 		var timer: int = s.wet.get(cell, 0)
+		s.smashed = s.smashers.has(cell)
 		_remove_obj(s, cell)
 		drop_object(data, s, target, kind, timer, false, events)
 
@@ -1722,8 +1734,6 @@ static func settle(data: PuzzleLevelData, s: PuzzleState, events: Array) -> void
 			var below := cell + DOWN
 			if data.in_bounds(below) and (below == s.player or is_solid(data, s, below)):
 				continue
-			if kind == "o" and lodged(s, cell):
-				continue  # steckt in der zerschlagenen Wand (T4 A2.1)
 			if _on_scale(data, s, cell):
 				continue  # fährt mit der Waagschale (_scale_ride)
 			if not data.in_bounds(below):
@@ -1997,7 +2007,7 @@ static func _roll_boulder(data: PuzzleLevelData, s: PuzzleState, start: Vector2i
 				return
 			s.used[PuzzleState.used_key(nxt, "cr")] = true
 			s.smashed = true
-			events.append({"t": "crack", "at": nxt, "from": rest})
+			events.append({"t": "crack", "at": nxt, "from": rest, "fall": false})
 		if not data.in_bounds(nxt) or is_solid(data, s, nxt) or nxt == s.player \
 				or obj_at(s, nxt) != "":
 			return
@@ -2026,6 +2036,7 @@ static func _move(data: PuzzleLevelData, s: PuzzleState, dx: int) -> Array:
 	if not data.in_bounds(t):
 		return []
 	s.act = "m"
+	s.smashers.clear()
 	if not s.dark.is_empty() and s.dark.has(t):
 		s.player = t            # Schritt ins Dunkel (2.4)
 		events.append({"t": "step", "from": from, "to": t})
@@ -2071,16 +2082,30 @@ static func _move(data: PuzzleLevelData, s: PuzzleState, dx: int) -> Array:
 			return []
 		if s.wet.has(t):
 			return []  # auf ein nasses Echo steigt man nicht
-		if not s.dark.is_empty() and s.dark.has(t_up) and not is_solid(data, s, above):
-			s.player = t_up     # Stufe ins Dunkel (2.4)
-			events.append({"t": "step_up", "from": from, "to": t_up})
-			_dark_enter(data, s, events)
-			return events
-		if is_solid(data, s, above) or is_solid(data, s, t_up):
+		var over_dark: bool = s.dark.has(above)
+		var up_dark: bool = s.dark.has(t_up)
+		if (is_solid(data, s, above) and not over_dark) \
+				or (is_solid(data, s, t_up) and not up_dark):
 			return []
+		# Lauf T7, B1.1: Die Stufe führt durch die Zelle direkt über Inky (erst
+		# hoch, dann seitlich). Ist sie tödlich, stirbt er dort, wie wenn er
+		# hineinliefe; sonst löst sie nichts aus. Das Ereignis endet dann in
+		# dieser Zelle ("to") und nennt in "goal", wohin die Stufe führen sollte.
+		if over_dark or walk_kills(data, s, above):
+			var why_over := cause_at(data, s, above)
+			s.player = above
+			events.append({"t": "step_up", "from": from, "to": above, "goal": t_up})
+			if over_dark:
+				_dark_enter(data, s, events)
+			else:
+				_die(s, events, why_over)
+			return events
 		var why_up := cause_at(data, s, t_up) if walk_kills(data, s, t_up) else ""
 		s.player = t_up
 		events.append({"t": "step_up", "from": from, "to": t_up})
+		if up_dark:
+			_dark_enter(data, s, events)   # Stufe ins Dunkel (2.4)
+			return events
 		if why_up != "":
 			_die(s, events, why_up)
 			return events
@@ -2114,6 +2139,7 @@ static func _climb(data: PuzzleLevelData, s: PuzzleState, dy: int) -> Array:
 	if not (is_ladder(data, s, from) or is_ladder(data, s, t)):
 		return []
 	s.act = "c"
+	s.smashers.clear()
 	if not s.dark.is_empty() and s.dark.has(t):
 		s.player = t            # Leiter ins Dunkel (2.4)
 		events.append({"t": "climb", "from": from, "to": t})
@@ -2275,6 +2301,7 @@ static func _throw(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> Array:
 	if outcome.is_empty():
 		return []
 	s.act = "t"
+	s.smashers.clear()
 	var events: Array = []
 	var tops := _bamboo_tops(data, s)
 	events.append({"t": "throw", "from": s.player, "to": outcome.get("entry", t)})
@@ -2350,6 +2377,7 @@ static func _suck(data: PuzzleLevelData, s: PuzzleState, t: Vector2i) -> Array:
 	if not can_suck(data, s, t):
 		return []
 	s.act = "s"
+	s.smashers.clear()
 	var events: Array = []
 	var tops := _bamboo_tops(data, s)
 	_remove_obj(s, t)
