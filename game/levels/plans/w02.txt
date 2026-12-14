@@ -286,16 +286,16 @@ E.D.OS..##
 == w02_08 | Gleichgewicht | normal
 -- Unter dem Dorn darf die Schale nicht steigen: Leg dein Echo auf die eigene.
 ! irrweg: Der Spieler legt sein Echo auf die linke Schale, wie er es gelernt hat. Die rechte hebt sich unter den Dorn, und wer auf sie steigt, steht in ihm.
-! gedanke: Hier gehört das Gewicht auf die Schale, über die du selbst gehst. Sie sinkt mit dem Echo, und sein Rücken liegt eben mit dem Boden: Von dort reicht ein Schritt auf den Absatz. Oben holst du es zurück, für Pfütze und Stufe.
-! strafe: Tod im Dorn. Ohne Echo sinkt die Schale unter dir, und aus der Mulde ist der Absatz zu hoch; wer oben in die offene Pfütze tritt, stirbt.
+! gedanke: Hier gehört das Gewicht auf die Schale, über die du selbst gehst. Sie sinkt mit dem Echo, und sein Rücken liegt eben mit dem Boden: Von dort reicht ein Schritt an die Leiter, die über dem zweiten Dorn hängt. An ihr holst du das Echo zurück, für Pfütze und Stufe.
+! strafe: Tod im Dorn. Ohne Echo sinkt die Schale unter dir: Neben dir ist dann nicht die Leiter, sondern der Dorn darunter. Wer oben in die offene Pfütze tritt, stirbt.
 ! art: umdeutung
 @ par 2 ink 2 trap 1,4
 ##########
-#..#....E#
-#*.#....##
+####*...E#
+#####...##
 ##.^....##
-#.S.##~###
-#<#>######
+#.S.H#~###
+#<#>^#####
 ##########
 -- Die gehobene Schale ist eine Wand: Sie hält den Brocken genau auf der Platte an.
 ! irrweg: Der Spieler stößt den Brocken an. Er rollt über die Platte und beide Schalen hinweg bis an die Wand und bleibt auf der hinteren Schale liegen.
