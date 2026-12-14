@@ -58,6 +58,12 @@ func press(control: Control, label: String) -> void:
 
 func wait(seconds: float) -> void:
 	await create_timer(seconds).timeout
+	# Lauf T7, B5: Die Tinten-Blende des Szenenwechsels frisst Eingaben, bis sie fertig ist.
+	var fade := root.get_node_or_null("SceneFade")
+	for i in 300:
+		if fade == null or not fade.is_busy():
+			break
+		await process_frame
 
 func button(text: String) -> Button:
 	for b: Button in current_scene.find_children("*", "Button", true, false):
