@@ -11,7 +11,7 @@ w02_04_02 | Der Wind füllt das Feld dahinter: Tritt zurück, wenn du den nahen 
 # strafe w02_04_02: Der gefüllte Sand ist für immer zu: Sackgasse. Wer auf den offenen Sand über dem Dorn tritt oder unten nach links geht, stirbt.
 # art w02_04_02: stoeren
 w02_04_03 | Mit Rückenwind fliegt die Bremse über den Brocken: Leg sie, bevor du schiebst.
-# irrweg w02_04_03: Der Spieler stößt den Brocken an. Er rollt bis unter die Dornen an die Stufe zum Ausgang und bleibt dort liegen.
+# irrweg w02_04_03: Der Spieler stößt den Brocken an. Er rollt unter dem Dorn hindurch bis an die Stufe zum Ausgang und bleibt dort liegen. Das Echo, über das man auf ihn steigen müsste, steht dann genau unter dem Dorn.
 # gedanke w02_04_03: Am Brocken vorbei wirfst du nicht, aber schräg über ihn hinweg, und der Wind trägt das Echo ein Feld weiter. Dort hält es den Brocken an, wo die Decke noch frei ist; mit dem zweiten Echo als Stufe gehst du über beide hinweg.
-# strafe w02_04_03: Unter den Dornen kommt niemand über den Brocken: Sackgasse, und wer es versucht, steigt in die Dornen. Ein Echo in die Dornen ist verloren.
+# strafe w02_04_03: Am Dorn vorbei kommt niemand auf den Brocken: Sackgasse, und wer es versucht, steigt in den Dorn. Ein Echo in den Dorn ist verloren.
 # art w02_04_03: reihenfolge

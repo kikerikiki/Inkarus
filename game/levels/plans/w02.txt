@@ -149,13 +149,13 @@
 ######^..#
 ##########
 -- Mit Rückenwind fliegt die Bremse über den Brocken: Leg sie, bevor du schiebst.
-! irrweg: Der Spieler stößt den Brocken an. Er rollt bis unter die Dornen an die Stufe zum Ausgang und bleibt dort liegen.
+! irrweg: Der Spieler stößt den Brocken an. Er rollt unter dem Dorn hindurch bis an die Stufe zum Ausgang und bleibt dort liegen. Das Echo, über das man auf ihn steigen müsste, steht dann genau unter dem Dorn.
 ! gedanke: Am Brocken vorbei wirfst du nicht, aber schräg über ihn hinweg, und der Wind trägt das Echo ein Feld weiter. Dort hält es den Brocken an, wo die Decke noch frei ist; mit dem zweiten Echo als Stufe gehst du über beide hinweg.
-! strafe: Unter den Dornen kommt niemand über den Brocken: Sackgasse, und wer es versucht, steigt in die Dornen. Ein Echo in die Dornen ist verloren.
+! strafe: Am Dorn vorbei kommt niemand auf den Brocken: Sackgasse, und wer es versucht, steigt in den Dorn. Ein Echo in den Dorn ist verloren.
 ! art: reihenfolge
 @ par 2 ink 2 wind 1 trap m2,3
 ##########
-#.....^^E#
+#.....^.E#
 #SO.....##
 ##########
 == w02_05 | Waage | normal
