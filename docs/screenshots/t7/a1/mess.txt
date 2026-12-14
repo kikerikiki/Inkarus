@@ -1,0 +1,25 @@
+Messung 2026-12-14T16:44:54, Windows, Prozessor/Last unten je Lauf
+Gerät: NVIDIA GeForce RTX 4060 Laptop GPU, 16 Kerne, AMD Ryzen 7 8845HS w/ Radeon 780M Graphics
+Lauf | Fall | CPU-s je Videosekunde (Prozess, mehrere Kerne) | Frame-Zeit Mittel/p99/max ms | Hauptthread-Zeit Median/max ms | Arbeitsspeicher Δ MB (WS) | Textur-MB | Ladezeit bis erstes Bild ms | Last
+1 | Ruhe (Standbild, kein Video) | 0.10 | 16.8/26.0/29.0 | 26.26/2597.42 (Höchstwert bei Bild 0 von 470) | +2 (WS 394) | 1 | 0 | 26% CPU gesamt, 2,349 MB frei, 5 Godot-Prozesse
+1 | 1 Video intro/04 (1,5 MB) | 0.15 | 16.8/30.0/33.0 | 30.17/32.84 (Höchstwert bei Bild 288 von 469) | +18 (WS 412) | 7 | 11 | 27% CPU gesamt, 2,306 MB frei, 5 Godot-Prozesse
+1 | 1 Video welt3/02 (5,8 MB, größtes) | 0.24 | 16.6/26.0/29.0 | 23.73/28.55 (Höchstwert bei Bild 115 von 473) | +15 (WS 412) | 7 | 10 | 12% CPU gesamt, 2,450 MB frei, 5 Godot-Prozesse
+1 | 1 Video welt1/03 (3,2 MB) | 0.19 | 16.7/28.0/35.0 | 25.90/2059.27 (Höchstwert bei Bild 0 von 473) | +15 (WS 412) | 7 | 16 | 19% CPU gesamt, 2,401 MB frei, 5 Godot-Prozesse
+1 | 2 Player (Überblendung dauert an) welt3/02 + welt2/01 | 0.43 | 16.7/29.0/31.0 | 25.54/2073.57 (Höchstwert bei Bild 0 von 472) | +32 (WS 430) | 13 | 11 | 29% CPU gesamt, 2,480 MB frei, 5 Godot-Prozesse
+2 | Ruhe (Standbild, kein Video) | 0.05 | 16.7/23.0/25.0 | 21.48/2374.40 (Höchstwert bei Bild 0 von 474) | +0 (WS 394) | 1 | 0 | 21% CPU gesamt, 2,865 MB frei, 4 Godot-Prozesse
+2 | 1 Video intro/04 (1,5 MB) | 0.25 | 16.7/25.0/29.0 | 23.94/29.04 (Höchstwert bei Bild 459 von 474) | +17 (WS 411) | 7 | 11 | 39% CPU gesamt, 3,007 MB frei, 4 Godot-Prozesse
+2 | 1 Video welt3/02 (5,8 MB, größtes) | 0.18 | 16.7/26.0/30.0 | 25.02/28.99 (Höchstwert bei Bild 345 von 473) | +15 (WS 413) | 7 | 10 | 21% CPU gesamt, 2,591 MB frei, 5 Godot-Prozesse
+2 | 1 Video welt1/03 (3,2 MB) | 0.22 | 16.7/27.0/28.0 | 26.06/28.12 (Höchstwert bei Bild 235 von 473) | +14 (WS 412) | 7 | 10 | 30% CPU gesamt, 2,663 MB frei, 5 Godot-Prozesse
+2 | 2 Player (Überblendung dauert an) welt3/02 + welt2/01 | 0.32 | 16.7/28.0/30.0 | 28.33/2037.72 (Höchstwert bei Bild 0 von 472) | +32 (WS 430) | 13 | 9 | 15% CPU gesamt, 2,590 MB frei, 5 Godot-Prozesse
+3 | Ruhe (Standbild, kein Video) | 0.07 | 16.7/23.0/24.0 | 21.93/2362.04 (Höchstwert bei Bild 0 von 473) | -0 (WS 394) | 1 | 0 | 20% CPU gesamt, 2,538 MB frei, 5 Godot-Prozesse
+3 | 1 Video intro/04 (1,5 MB) | 0.16 | 16.7/27.0/28.0 | 25.13/27.98 (Höchstwert bei Bild 461 von 473) | +17 (WS 412) | 7 | 11 | 29% CPU gesamt, 2,888 MB frei, 4 Godot-Prozesse
+3 | 1 Video welt3/02 (5,8 MB, größtes) | 0.26 | 16.7/25.0/28.0 | 25.29/27.69 (Höchstwert bei Bild 352 von 474) | +15 (WS 413) | 7 | 10 | 14% CPU gesamt, 2,675 MB frei, 5 Godot-Prozesse
+3 | 1 Video welt1/03 (3,2 MB) | 0.16 | 16.7/26.0/28.0 | 26.11/2025.94 (Höchstwert bei Bild 0 von 474) | +16 (WS 414) | 7 | 10 | 16% CPU gesamt, 2,554 MB frei, 5 Godot-Prozesse
+3 | 2 Player (Überblendung dauert an) welt3/02 + welt2/01 | 0.38 | 16.6/29.0/32.0 | 27.77/2046.07 (Höchstwert bei Bild 0 von 472) | +31 (WS 430) | 13 | 10 | 6% CPU gesamt, 2,575 MB frei, 5 Godot-Prozesse
+
+Zur Spalte „Hauptthread-Zeit“: Die Höchstwerte um 2000 bis 2600 ms stehen immer beim allerersten
+Messbild (Index 0), in 8 von 8 Fällen, auch bei „Ruhe“ ohne Video. Die Bildzeit nach Uhr (Spalte
+„Frame-Zeit“, selbe Bilder) hat dort höchstens 35 ms. Das ist ein Messfehler: der Monitor
+TIME_PROCESS meldet am Anfang noch den Wert des Bildes, in dem der Messaufruf (PowerShell,
+rund 2 s) den Hauptthread angehalten hat. Ein echter Aussetzer wäre auch in der Uhrzeit-Spalte zu sehen.
+Ohne diese Ausreißer liegt der Höchstwert bei 28 bis 35 ms.

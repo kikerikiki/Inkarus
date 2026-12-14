@@ -35,6 +35,8 @@ var from_id := ""
 var _waiting := false
 signal _tapped
 var _started := false
+## Breite, ab der „Neuer Skin: Name“ auf zwei Zeilen umbricht (Pixel der Bühne).
+const NAME_WIDE := 400.0
 
 ## Skins, die ein Siegbildschirm zeigt: frei, noch nicht gezeigt, und nicht der
 ## Frosch vor seiner Bildfolge (die läuft NACH dem Siegbildschirm; dort zeigt
@@ -91,6 +93,7 @@ func _ready() -> void:
 	name_label.add_theme_font_size_override("font_size", 28)
 	name_label.add_theme_color_override("font_color", UiKit.COLOR_INK)
 	name_label.text = " "
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	row.add_child(name_label)
 	_place()
 	change.hold(from_id if from_id != "" else Skins.current_id())
@@ -110,7 +113,7 @@ func run(delay := 0.0) -> void:
 		if not is_inside_tree():
 			return
 		var id := ids[i]
-		name_label.text = "Neuer Skin: %s" % str(Skins.get_skin(id)["name"])
+		name_label.text = name_text(id)
 		await change.change_to(id)
 		if not is_inside_tree():
 			return
@@ -118,6 +121,16 @@ func run(delay := 0.0) -> void:
 		if i < ids.size() - 1:
 			await _pause(1.6)
 	finished.emit()
+
+## „Neuer Skin: Name“. Ein langer Name (Gefaltete Hoffnung, Lauf T7) bricht auf
+## zwei Zeilen um, die Schrift bleibt gleich groß.
+func name_text(id: String) -> String:
+	var full := "Neuer Skin: %s" % str(Skins.get_skin(id)["name"])
+	var font := name_label.get_theme_font("font")
+	var fs := name_label.get_theme_font_size("font_size")
+	if font != null and font.get_string_size(full, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > NAME_WIDE:
+		return "Neuer Skin:\n%s" % str(Skins.get_skin(id)["name"])
+	return full
 
 ## Wartet `sec` Sekunden oder auf einen Tipp.
 func _pause(sec: float) -> void:

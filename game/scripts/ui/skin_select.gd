@@ -304,6 +304,13 @@ class SkinCard:
 				var w := font.get_string_size(cost, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
 				draw_texture_rect(WorldMap.star_tex(1, true), Rect2((size.x - w) * 0.5 - 38.0, 240.0, 36, 36), false)
 
+	## Passt der Name in Schrift `fs` ganz auf die Karte (mit Rand)? Der längste
+	## Name (Gefaltete Hoffnung) ist bei 26 etwa 248 breit, die Karte 280.
+	func name_fits(fs: int) -> bool:
+		var font := load(UiKit.BUTTON_FONT) as Font
+		var w := font.get_string_size(str(Skins.get_skin(skin_id)["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		return w <= custom_minimum_size.x - 12.0
+
 	func _text(font: Font, text: String, fs: int, y: float, color: Color) -> void:
 		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		draw_string(font, Vector2((size.x - w) * 0.5, y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)

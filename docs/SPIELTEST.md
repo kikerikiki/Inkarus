@@ -216,12 +216,17 @@ Jeder geschaffte Raum von Welt 5 malt ein Stück, egal wie du ihn gelöst hast.
 
 ## Skins, neu in Lauf S1 und S2
 
-- [ ] **Wiedererkennen:** Erkennst du jeden Skin in Spielgröße, auch Bleistift und Radiert in
-  Welt 4?
-- [ ] **Effekte:** Stören Rauch (Asche) oder Wolke (Regen) beim Rätseln, etwa in engen Räumen?
-- [ ] **Echos:** Weißt du bei Morgenlicht und Brief sofort, welches Echo zu dir gehört? Die Echos
+Seit Lauf T7 haben die Skins neue Namen (nur die Anzeige): Erinnerung (Bleistift), Verblasst
+(Radiert), Nachglut (Asche), Gefaltete Hoffnung (Origami), Nie abgeschickt (Brief), Die Wolke
+(Regen), Alter Gefährte (Frosch), Eigene Tinte (Tusche), Erstes Licht (Morgenlicht), Neubeginn
+(Erste Skizze). Inky bleibt Inky.
+
+- [ ] **Wiedererkennen:** Erkennst du jeden Skin in Spielgröße, auch Erinnerung (Bleistift) und
+  Verblasst (Radiert) in Welt 4?
+- [ ] **Effekte:** Stören Rauch (Nachglut) oder Wolke (Die Wolke) beim Rätseln, etwa in engen Räumen?
+- [ ] **Echos:** Weißt du bei Erstes Licht und Nie abgeschickt sofort, welches Echo zu dir gehört? Die Echos
   sind dort dunkler als Inky.
-- [ ] **Frosch:** Passt der Kopf beim Springen, Fallen und Sterben? Die Echos haben jetzt auch
+- [ ] **Alter Gefährte (Frosch):** Passt der Kopf beim Springen, Fallen und Sterben? Die Echos haben jetzt auch
   einen Froschkopf: Siehst du sofort, welcher Frosch du bist?
 - [ ] **Wechsel:** Sind 3 Sekunden zu lang, wenn du mehrere Skins ausprobierst?
 - [ ] **Nach einem Sieg:** Inky trägt den neuen Skin jetzt sofort. Fühlt sich das gut an, oder

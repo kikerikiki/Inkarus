@@ -13,6 +13,8 @@ var _scroll: ScrollContainer
 var _box: VBoxContainer
 var _count: Label
 var _tab_buttons: Dictionary = {}
+## Standbild in der Galerie (900×1560 im Verhältnis, klein).
+const GALLERY_THUMB := Vector2(136, 236)
 
 func _ready() -> void:
 	# Im Baum gesetzt: Anker UND Abstände, sonst bleibt die Größe 0.
@@ -138,11 +140,46 @@ func _fill_story() -> void:
 			head.add_theme_color_override("font_color", UiKit.COLOR_INK)
 			_box.add_child(head)
 			any = true
-		var b := UiKit.button(str(Story.SEQUENCE_TITLES.get(seq, seq)), Vector2(420, 92), 28, false, "Seq_" + seq)
-		b.name = "Seq_" + seq
-		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		b.pressed.connect(func() -> void: StorySequence.play(self, seq))
-		_box.add_child(b)
+		_box.add_child(_gallery(seq))
+
+## Eine gesehene Folge als Galerie: ein Standbild je Bild (kleine Fassung
+## `NN_klein.png`), Antippen spielt das Video dieses Bildes.
+func _gallery(seq: String) -> Control:
+	var col := VBoxContainer.new()
+	col.name = "Seq_" + seq
+	col.add_theme_constant_override("separation", 8)
+	var title := Label.new()
+	title.text = str(Story.SEQUENCE_TITLES.get(seq, seq))
+	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_color_override("font_color", Color(UiKit.COLOR_INK, 0.8))
+	col.add_child(title)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	col.add_child(row)
+	for f: Dictionary in Story.frames(seq):
+		var n := int(f.get("number", 1))
+		var b := TextureButton.new()
+		b.name = "Frame_%s_%d" % [seq, n]
+		b.custom_minimum_size = GALLERY_THUMB
+		b.ignore_texture_size = true
+		b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_COVERED
+		b.focus_mode = Control.FOCUS_NONE
+		var small := str(f.get("image", "")).replace(".png", "_klein.png")
+		var path := small if ResourceLoader.exists(small) else str(f.get("image", ""))
+		if ResourceLoader.exists(path):
+			b.texture_normal = load(path) as Texture2D
+		b.pressed.connect(func() -> void: StorySequence.play_frame(self, seq, n))
+		row.add_child(b)
+		var frame := Panel.new()   # dünner Tintenrand um das Bild
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0, 0, 0, 0)
+		sb.border_color = Color(UiKit.COLOR_INK, 0.55)
+		sb.set_border_width_all(2)
+		frame.add_theme_stylebox_override("panel", sb)
+		frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(frame)
+	return col
 
 ## Eine zerrissene Seite: 13 Zeilen, jede ein Fetzen oder eine Lücke.
 class TornPage:

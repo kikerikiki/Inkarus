@@ -9,9 +9,11 @@ extends RefCounted
 ##                steht dort der Platzhalter „[Fetzen 2.3]“. Ein Fetzen gehört zu
 ##                genau einem Level: Er ist gefunden, sobald der dritte Stern
 ##                (Tropfen) des Levels verdient ist. Ein leerer Platz zählt nicht.
-##   `bildfolgen` sechs Folgen ohne Text; die Zahl der Bilder steht dort
-##                (`bilder`). Bilder unter textures/geschichte/<folge>/NN.png;
-##                fehlt eins, zeigt StorySequence ein leeres Blatt mit Nummer.
+##   `bildfolgen` sechs Folgen ohne Text; die Zahl der Bilder (`bilder`) und je
+##                Bild Art und Dauer (`folge`) stehen dort. Seit T7 Videos:
+##                textures/geschichte/<folge>/NN.ogv, Standbild NN.png, bei
+##                `einmal` NN_ende.png. Fehlt das Video, zeigt StorySequence das
+##                Standbild, fehlt auch das, ein leeres Blatt mit Nummer.
 ## Die alte Geschichte (`scraps`, `order`, `sequences`) bleibt in der Datei
 ## stehen, wie sie ist, und wird nicht mehr gelesen. Gesehene Bildfolgen merkt
 ## sich GameState unter den Notizen (Schlüssel `seq:<name>`).
@@ -24,6 +26,8 @@ const SEQUENCE_TITLES := {
 	"welt3": "Ende von Welt 3", "welt4": "Ende von Welt 4", "finale": "Ende von Welt 5",
 }
 const IMAGE_PATH := "res://textures/geschichte/%s/%02d.png"
+const VIDEO_PATH := "res://textures/geschichte/%s/%02d.ogv"
+const END_PATH := "res://textures/geschichte/%s/%02d_ende.png"
 ## Bildgröße der Folgen (Platzhalter in diesem Seitenverhältnis).
 const IMAGE_SIZE := Vector2(900, 1560)
 
@@ -120,11 +124,23 @@ static func frame_count(sequence: String) -> int:
 	var entry: Variant = (_data.get("bildfolgen", {}) as Dictionary).get(sequence, {})
 	return int((entry as Dictionary).get("bilder", 0)) if typeof(entry) == TYPE_DICTIONARY else 0
 
-## Die Bilder einer Folge: je {"image": Pfad, "number": n}. Ohne Text.
+## Die Bilder einer Folge: je {"image": Standbild, "video": Video, "end": echtes
+## letztes Bild (nur `einmal`), "number": n, "art": "einmal"/"schleife",
+## "dauer": Sekunden}. Art und Dauer stehen in story.json (`folge`).
 static func frames(sequence: String) -> Array:
+	_load()
+	var entry: Variant = (_data.get("bildfolgen", {}) as Dictionary).get(sequence, {})
+	var list: Array = (entry as Dictionary).get("folge", []) if typeof(entry) == TYPE_DICTIONARY else []
 	var out: Array = []
 	for i in frame_count(sequence):
-		out.append({"image": IMAGE_PATH % [sequence, i + 1], "number": i + 1})
+		var info: Dictionary = list[i] if i < list.size() and typeof(list[i]) == TYPE_DICTIONARY else {}
+		var art := str(info.get("art", "schleife"))
+		out.append({
+			"image": IMAGE_PATH % [sequence, i + 1],
+			"video": VIDEO_PATH % [sequence, i + 1],
+			"end": END_PATH % [sequence, i + 1] if art == "einmal" else "",
+			"number": i + 1, "art": art, "dauer": float(info.get("dauer", 8.0)),
+		})
 	return out
 
 static func seen(sequence: String) -> bool:
