@@ -10,7 +10,7 @@ w02_03_02 | Am Fuß der Kante stehen Dornen: Der Weg führt oben über den Sand.
 # gedanke w02_03_02: Am Fuß der Kante ist kein Platz für eine Stufe. Bleib oben: Füll den Sand über den Dornen, geh hinüber und lass dich auf den Absatz fallen; dort steht die Stufe sicher.
 # strafe w02_03_02: Sackgasse am Grund; das Echo in den Dornen ist verloren, und wer hineintritt, stirbt. Wer oben auf den offenen Sand tritt oder vom Absatz zurücktritt, fällt in die Dornen.
 # art w02_03_02: richtung
-w02_03_03 | Der Brocken hebt dich auf die Höhe des Dorns: Lass ihn liegen, steig von der Leiter über ihn hinweg und geh unter dem Dorn hindurch.
+w02_03_03 | Stößt du den Brocken an, wird er zur Brücke in den Dorn: Lass ihn liegen, steig von der Leiter über ihn hinweg und geh unter dem Dorn hindurch.
 # irrweg w02_03_03: Der Spieler stößt den Brocken an. Er fällt gleich hinter der Kante und bleibt dort liegen, wie eine Brücke; wer über ihn weitergeht, läuft geradewegs in den Dorn.
 # gedanke w02_03_03: Der Brocken liegt gut, wo er ist. Von der Leiter aus trittst du auf seinen Rücken und lässt dich dahinter hinunterfallen: Unten kommst du unter dem Dorn hindurch. Beide Echos bleiben für die zwei Pfützen oben.
 # strafe w02_03_03: Der Brocken versperrt den Weg nach unten für immer: Sackgasse. Wer gegen den Dorn läuft, unter ihm eine Stufe hinaufsteigt oder in eine offene Pfütze tritt, stirbt.

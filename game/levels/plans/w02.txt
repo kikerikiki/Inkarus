@@ -109,7 +109,7 @@
 #.....####
 #....^####
 ##########
--- Der Brocken hebt dich auf die Höhe des Dorns: Lass ihn liegen, steig von der Leiter über ihn hinweg und geh unter dem Dorn hindurch.
+-- Stößt du den Brocken an, wird er zur Brücke in den Dorn: Lass ihn liegen, steig von der Leiter über ihn hinweg und geh unter dem Dorn hindurch.
 ! irrweg: Der Spieler stößt den Brocken an. Er fällt gleich hinter der Kante und bleibt dort liegen, wie eine Brücke; wer über ihn weitergeht, läuft geradewegs in den Dorn.
 ! gedanke: Der Brocken liegt gut, wo er ist. Von der Leiter aus trittst du auf seinen Rücken und lässt dich dahinter hinunterfallen: Unten kommst du unter dem Dorn hindurch. Beide Echos bleiben für die zwei Pfützen oben.
 ! strafe: Der Brocken versperrt den Weg nach unten für immer: Sackgasse. Wer gegen den Dorn läuft, unter ihm eine Stufe hinaufsteigt oder in eine offene Pfütze tritt, stirbt.
