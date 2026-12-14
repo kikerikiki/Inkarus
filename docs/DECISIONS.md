@@ -3135,3 +3135,4 @@ Nachzug zu S1. Keine Regel, kein Raum geändert.
   das ganze Level w05_12 den Stern verliert. Verworfen: Raum 5 zählt nur nicht mit (Summe bliebe 195).
 - Quelle ist die vorhandene Kopfzeile `free: true` des Raums. Deshalb ändert sich keine Raumdatei; `par`
   bleibt stehen, weil Solver und Prüfungen es brauchen.
+- Von Kiki am 14.12.2026 bestätigt: Das ganze Level w05_12 bleibt ohne „sparsam“, die volle Summe ist 194.
