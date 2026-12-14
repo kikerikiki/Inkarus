@@ -63,11 +63,11 @@ Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Unter dem Ausgang klebt der Radiergummi: Komm von oben und bau die Treppe von hinten. | 2 | 10 | mehrfach, radierer, saugen |
-| 2 | Über der Platte hängt der Radiergummi, unter ihr die Falltür: Lass die erste Stufe fallen, sie verklemmt die Falltür. | 2 | 11 | mehrfach, platte, radierer, saugen, tuer |
-| 3 | Neben der Platte wartet der Radiergummi: Wirf das Gewicht an ihm vorbei, und hol es zurück, wenn du in der Tür stehst. | 2 | 12 | mehrfach, platte, radierer, saugen, tuer |
+| 1 | Auf dieser Seite klebt der Radiergummi an der Kante: Geh unter ihm durch und bau die Stufen drüben. | 2 | 11 | mehrfach, radierer |
+| 2 | Vor der Tür hängt der Radiergummi über deinem Kopf: Steig nicht über sie, geh durch sie hindurch. | 2 | 11 | mehrfach, platte, radierer, saugen, tuer |
+| 3 | Die Tür liegt im Boden: Erst ist sie das Loch, durch das du hinaufkommst, dann trägt sie deine letzte Stufe. | 2 | 14 | mehrfach, platte, radierer, saugen, tuer |
 
-Tropfen: Raum 2 (kostet 4 Aktionen mehr).
+Tropfen: Raum 3 (kostet 6 Aktionen mehr).
 
 ### w01_07 — Leitern
 
@@ -139,7 +139,7 @@ Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 | 2 | Die geschlossene Tür trägt dein Echo: Bau den Turm darauf und drück die Platte zuletzt. | 2 | 11 | mehrfach, platte, saugen, tuer |
 | 3 | Auf diese Platte kommt kein Echo: Stell dich selbst darauf und lass die Falltür für dich arbeiten. | 2 | 8 | mehrfach, pfuetze, platte, radierer, tuer |
 
-Tropfen: Raum 3 (kostet 4 Aktionen mehr).
+Tropfen: Raum 3 (kostet 6 Aktionen mehr).
 
 ## Welt 2 — Wüste
 
@@ -160,7 +160,7 @@ Tropfen: Raum 2 (kostet 6 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | An der ersten Lücke fällt der Brocken senkrecht und bleibt liegen: Genau dort ist er deine Stufe. | 1 | 6 | boulder |
-| 2 | Ein Brocken, der auf die rissige Wand fällt, zerschlägt sie und bleibt in der Lücke liegen: Stoß ihn ein zweites Mal, dann ist der Weg nach unten frei. | 1 | 8 | boulder, risswand |
+| 2 | Ein fallender Brocken zerschlägt die rissige Wand und fällt weiter, bis auf die Tür: Stoß ihn von dort auf die Platte, dann geht sie auf. | 1 | 8 | boulder, platte, risswand, tuer |
 | 3 | Im Wasser versinkt der Brocken: Füll die Pfütze über ihn hinweg, dann rollt er durch die rissige Wand und bleibt in der Mulde dahinter liegen. | 2 | 10 | boulder, mehrfach, pfuetze, risswand |
 
 Tropfen: Raum 3 (kostet 2 Aktionen mehr).
@@ -171,7 +171,7 @@ Tropfen: Raum 3 (kostet 2 Aktionen mehr).
 |---|---|---|---|---|
 | 1 | Dornen töten, auch von der Seite, und fressen jedes Echo: Geh über sie hinweg. | 1 | 7 | spikes |
 | 2 | Am Fuß der Kante stehen Dornen: Der Weg führt oben über den Sand. | 2 | 8 | mehrfach, sand, spikes |
-| 3 | Unter dem Dorn steigt niemand: Lass den Brocken liegen und geh von der Leiter über ihn hinweg. | 2 | 10 | boulder, leiter, mehrfach, pfuetze, spikes |
+| 3 | Stößt du den Brocken an, wird er zur Brücke in den Dorn: Lass ihn liegen, steig von der Leiter über ihn hinweg und geh unter dem Dorn hindurch. | 2 | 11 | boulder, leiter, mehrfach, pfuetze, spikes |
 
 Tropfen: Raum 1 (kostet 1 Echo mehr).
 
@@ -219,7 +219,7 @@ Tropfen: Raum 1 (kostet 1 Echo mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Unter dem Dorn darf die Schale nicht steigen: Leg dein Echo auf die eigene. | 2 | 10 | mehrfach, pfuetze, saugen, spikes, waage |
+| 1 | Unter dem Dorn darf die Schale nicht steigen: Leg dein Echo auf die eigene. | 2 | 10 | leiter, mehrfach, pfuetze, saugen, spikes, waage |
 | 2 | Die gehobene Schale ist eine Wand: Sie hält den Brocken genau auf der Platte an. | 2 | 10 | boulder, mehrfach, pfuetze, platte, saugen, tuer, waage |
 | 3 | Zwei Fenster, zwei Echos und eine Schale, die mit dir steigt. | 2 | 9 | leiter, mehrfach, platte, spikes, tuer, waage |
 
@@ -346,7 +346,7 @@ Tropfen: Raum 1 (kostet 8 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Seidenpapier trägt dich, aber kein Echo: Reiß es dort auf, wo du hinunter willst. | 1 | 7 | papier |
-| 2 | Zerreiß das Papier neben dem Ausgang: Zwei Echos füllen den Schacht, bis du auf Höhe der Tür landest. | 2 | 10 | mehrfach, papier, saugen, spikes |
+| 2 | Zerreiß das Papier hinter dem Ausgang: Zwei Echos füllen den Schacht, bis du daraus zur Tür hinaufsteigen kannst. | 2 | 10 | mehrfach, papier, saugen, spikes |
 | 3 | Erst das Echo über den Frosch: Es zerreißt das Papier und füllt das Wasser darunter, dann fliegst du hinterher. | 1 | 7 | frosch, papier, pfuetze |
 
 Tropfen: Raum 3 (kostet 4 Aktionen mehr).
@@ -356,7 +356,7 @@ Tropfen: Raum 3 (kostet 4 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Zu Fuß kommst du im falschen Takt an der Schere an: Ein Wurf dreht den Takt. | 1 | 10 | lichtfalle, saugen |
-| 2 | Die Grube mit der Schere füllt kein Echo: Geh oben herum, über ein Echo unter dem offenen Faltboden. Den Block vor dem Ausgang trägt erst die freie Platte an seinen Platz. | 2 | 11 | block, faltboden, lichtfalle, mehrfach, platte, saugen, spikes |
+| 2 | Die Grube mit der Schere füllt kein Echo: Geh oben herum, über ein Echo unter dem offenen Faltboden. Den Block vor dem Ausgang trägt erst die freie Platte an seinen Platz. | 2 | 11 | block, faltboden, lichtfalle, mehrfach, platte, saugen |
 | 3 | Das Schiff fährt dich in die Schere: Stell vorher den Takt, dann leg dein Echo als Fracht darauf. | 2 | 9 | lichtfalle, mehrfach, pfuetze, schiff |
 
 Tropfen: Raum 3 (kostet 16 Aktionen mehr).
@@ -366,7 +366,7 @@ Tropfen: Raum 3 (kostet 16 Aktionen mehr).
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
 | 1 | Der Wind treibt jeden Wurf am Schacht vorbei, der Frosch nicht: Er wirft dein Echo an die geschlossene Tür, und es fällt davor auf ihre Platte. | 2 | 8 | frosch, mehrfach, platte, saugen, spikes, tuer, wind |
-| 2 | Ziel auf die Dornen: Der Fächer trägt dein Echo über sie hinweg auf den Absatz. | 2 | 13 | lichtfalle, mehrfach, papier, saugen, spikes, wind |
+| 2 | Ziel auf den hinteren Dorn: Der Fächer trägt dein Echo über ihn hinweg in die Lücke dahinter. | 2 | 13 | lichtfalle, mehrfach, papier, saugen, spikes, wind |
 | 3 | Die Platte liegt unter einer Decke, die kein Wurf durchdringt: Der Wind trägt dein Echo hin, und der Faltboden trägt dich über die Dornen. | 2 | 7 | faltboden, mehrfach, platte, spikes, wind |
 
 Tropfen: Raum 3 (kostet 2 Aktionen mehr).
@@ -535,7 +535,7 @@ Tropfen: Raum 3 (kostet 3 Aktionen mehr). Geheimer Ausgang: Raum 3.
 | 2 | Inky steht auf einem Sims. Vor ihm hängt ein leerer Haken über einer Grube, unten in der Grube liegt die Platte im Regen. Hinter dem Sims führt ein Schacht hinab zur Tür. | 2 | 10 | haken, mehrfach, platte, regen, tuer |
 | 3 | Vier Felder Regen bis zur hohen Stufe am Ausgang. Über dem Gang hängen zwei Haken, und neben dem Ausgang kriecht das Dunkel herab. | 2 | 9 | dunkel, haken, loeschblatt, mehrfach, regen |
 | 4 | Inky steht oben neben einem Brocken. Links fällt ein Schacht ab: erst ein Bogen Weichpapier, darunter ein Haken, ganz unten die Platte für die Tür. Rechts ist über einem zweiten Haken die Decke offen, dort regnet es. | 2 | 16 | boulder, haken, mehrfach, platte, regen, tuer, weichpapier |
-| 5 | Kein Regen mehr. Inky steht am Grund einer Mulde, Stufen führen nach beiden Seiten hinauf. Oben in beiden Ecken sitzt das Dunkel. | 0 | 4 | dunkel, laufen |
+| 5 | Kein Regen mehr. Inky steht am Grund einer Mulde, Stufen führen nach beiden Seiten hinauf. Oben in beiden Ecken sitzt das Dunkel. | 0 | 3 | dunkel, laufen |
 
 Tropfen: Raum 2 (kostet 5 Aktionen mehr).
 
