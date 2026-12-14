@@ -385,10 +385,10 @@ E.....####
 #####P#.##
 #######.##
 ##########
--- Ziel auf die Dornen: Der Fächer trägt dein Echo über sie hinweg in die Lücke dahinter.
+-- Ziel auf den hinteren Dorn: Der Fächer trägt dein Echo über ihn hinweg in die Lücke dahinter.
 ! irrweg: Der Spieler wirft sein Echo in den Gang unter den Dornen, um dort eine Stufe zu haben. Der Wind trägt es ein Feld weiter auf das Seidenpapier; es reißt, und das Echo fällt in die Kammer darunter.
-! gedanke: Der Wind trägt jedes Echo ein Feld nach rechts. Ziel auf die Dornen, und das Echo landet dahinter in der Lücke. Dieser Wurf dreht den Takt, so fällst du in die offene Schere. Als Stufe taugt das Echo dort noch nicht: Du müsstest unter den Dornen hinauf. Hol es zurück, geh durch die Lücke und steig rechts auf den Absatz. Von dort ziel zweimal auf die Dornen: Jetzt stapeln sich beide Echos in der Lücke zur Treppe nach oben.
-! strafe: Mit dem Echo in der Kammer ist auch das Papier fort, und niemand kommt mehr über das Loch: Sackgasse. Wer gleich losgeht, fällt im Schnapp-Takt in die Schere und stirbt. Wer unter den Dornen auf das Echo steigt, stirbt in ihnen.
+! gedanke: Der Wind trägt jedes Echo ein Feld nach rechts. Ziel auf den hinteren Dorn, und das Echo landet dahinter in der Lücke. Dieser Wurf dreht den Takt, so fällst du in die offene Schere. Als Stufe taugt das Echo dort noch nicht: Du müsstest unter den Dornen hinauf. Hol es zurück, geh durch die Lücke und steig rechts auf den Absatz. Von dort ziel zweimal auf denselben Dorn: Jetzt stapeln sich beide Echos in der Lücke zur Treppe nach oben.
+! strafe: Das Echo in der Kammer ist verloren, und die Treppe braucht beide: Sackgasse. Wer auf den vorderen Dorn zielt, verliert sein Echo im hinteren. Wer gleich losgeht, fällt im Schnapp-Takt in die Schere und stirbt. Wer unter den Dornen auf das Echo steigt, stirbt in ihnen.
 ! art: gefahr_als_werkzeug
 @ par 2 ink 2 wind 1 trap 3,4
 ########
