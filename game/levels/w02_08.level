@@ -2,8 +2,8 @@
 # type: normal
 w02_08_01 | Unter dem Dorn darf die Schale nicht steigen: Leg dein Echo auf die eigene.
 # irrweg w02_08_01: Der Spieler legt sein Echo auf die linke Schale, wie er es gelernt hat. Die rechte hebt sich unter den Dorn, und wer auf sie steigt, steht in ihm.
-# gedanke w02_08_01: Hier gehört das Gewicht auf die Schale, über die du selbst gehst. Sie sinkt mit dem Echo, und sein Rücken liegt eben mit dem Boden: Von dort reicht ein Schritt auf den Absatz. Oben holst du es zurück, für Pfütze und Stufe.
-# strafe w02_08_01: Tod im Dorn. Ohne Echo sinkt die Schale unter dir, und aus der Mulde ist der Absatz zu hoch; wer oben in die offene Pfütze tritt, stirbt.
+# gedanke w02_08_01: Hier gehört das Gewicht auf die Schale, über die du selbst gehst. Sie sinkt mit dem Echo, und sein Rücken liegt eben mit dem Boden: Von dort reicht ein Schritt an die Leiter, die über dem zweiten Dorn hängt. An ihr holst du das Echo zurück, für Pfütze und Stufe.
+# strafe w02_08_01: Tod im Dorn. Ohne Echo sinkt die Schale unter dir: Neben dir ist dann nicht die Leiter, sondern der Dorn darunter. Wer oben in die offene Pfütze tritt, stirbt.
 # art w02_08_01: umdeutung
 w02_08_02 | Die gehobene Schale ist eine Wand: Sie hält den Brocken genau auf der Platte an.
 # irrweg w02_08_02: Der Spieler stößt den Brocken an. Er rollt über die Platte und beide Schalen hinweg bis an die Wand und bleibt auf der hinteren Schale liegen.
