@@ -219,4 +219,8 @@ func _feet(tempo: float) -> void:
 		avg += r / ratios.size()
 	print("  FUESSE nachher: %d Durchläufe, Weg je Zyklus im Mittel %.2f der Streifen-Schrittlänge (%.1f px)" % [wraps.size(), avg, stride_px])
 	check(seen > 10, "Lauf: die Animation `run` spielt während der Schritte (%d Bilder gesehen)" % seen)
-	check(ratios.size() >= 2 and avg > 0.0 and avg < 1.6, "Lauf: Weg je Zyklus %.2f mal die Schrittlänge des Streifens (vorher 9,6 bis 14,8)" % avg)
+	# Lauf T8, B1: fest 2,0 Zellen je Zyklus (ruhigere Schrittfolge), Füße dürfen etwas rutschen.
+	var anim_cls: GDScript = load("res://scripts/puzzle/level_animator.gd")
+	var want: float = 2.0 * CS / stride_px
+	check(is_equal_approx(float(anim_cls.foot_cells), 2.0), "Füße: LevelAnimator.foot_cells ist fest 2,0 (ist %.2f)" % float(anim_cls.foot_cells))
+	check(ratios.size() >= 1 and absf(avg - want) < 0.2 * want, "Lauf: Weg je Zyklus %.2f mal die Schrittlänge des Streifens, erwartet %.2f (2 Zellen, 20 %% wegen Bildraster beim Zählen der Durchläufe; vorher 9,6 bis 14,8)" % [avg, want])

@@ -168,10 +168,10 @@ var _jump_scale := 1.0
 
 ## Füße am Weg: Das Laufbild hängt am zurückgelegten Weg, nicht an der Zeit.
 ## Ein Zyklus des Streifens `run` (FOOT_STRIDE_PX Pixel im Streifen) deckt
-## FOOT_CELLS Zellen ab; 0 heißt genau die Schrittlänge des Streifens (kein
+## foot_cells Zellen ab (fest 2,0: ruhigere Schrittfolge, Füße rutschen etwas); 0 heißt genau die Schrittlänge des Streifens (kein
 ## Rutschen). Die Bilder werden je gezeichnetem Bild aus dem Weg gewählt, schneller
 ## als 60 Bilder/s zeigt also nichts: Bilder fallen von selbst weg.
-static var foot_cells := 0.0
+static var foot_cells := 2.0
 const FOOT_STRIDE_PX := 84.0
 var _foot_x := 0.0
 var _foot_dist := 0.0
@@ -233,7 +233,20 @@ func _wait(seconds: float) -> void:
 # ---------------------------------------------------------------- Ereignisse
 
 ## Spielt die Liste sequenziell. Rückgabe: das "win"-Ereignis ({} = keins).
+## Lauf T8, B2/B3: Der Zustand VOR der Aktion, die gerade abgespielt wird. Der Regelzustand
+## steht beim Abspielen schon nach der Aktion; wo die Bahn eines Flugs zeichnen
+## muss, was beim Wurf tödlich war (Dornen, offenes Wasser, Dunkel ...), steht es
+## hier. Setzt der Aufrufer ihn nicht, bleibt jede Bahn, wie sie war.
+var before_state: PuzzleState = null
+var _play_before: PuzzleState = null
+
+## Der Stand vor der Aktion, die gerade läuft (null, wenn der Aufrufer keinen gesetzt hat).
+func play_before() -> PuzzleState:
+	return _play_before
+
 func play(events: Array) -> Dictionary:
+	_play_before = before_state
+	before_state = null
 	var my_run := run_id
 	var won: Dictionary = {}
 	PinselArt.finish_reform(scene)
@@ -906,11 +919,24 @@ func _fling_player(events: Array, i: int) -> void:
 	scene.play_anim("jump")
 	var node := scene.player_node
 	var hit: Vector2i = e.get("hit", Vector2i(-1, -1))
+	# Lauf T8, B3: Das Bild streift die Ecke einer tödlichen Zelle nicht (Stand vor der Aktion).
+	var dodge: Dictionary = {}
+	if _play_before != null and n > 0:
+		var room := scene.current_room()
+		var end_i := ShotArc.frog_end_index(cut, n)
+		var cx := ShotArc.context(room.data, _play_before, ShotArc.origin_of(room))
+		var res := ShotArc.plan_frog(cx, ShotArc.figure_fig(scene.player_sprite, &"jump", 0.03, PaperArt.FLING_TIME * cut, -1, true, ShotArc.jump_pos(scene._sprite_rest)),
+			pts, cut, [e["from"], path[end_i]])
+		if str(res["status"]) == "ausgewichen":
+			dodge = res["dodge"]
+			ShotArc.dodged += 1
+		elif str(res["status"]) == "bleibt":
+			ShotArc.failed += 1
 	var tw := tween()
 	tw.tween_interval(0.03)
 	if n > 0:
 		tw.tween_method(func(t: float) -> void:
-			node.position = PaperArt.flight_point(pts, t), 0.0, cut, PaperArt.FLING_TIME * cut)
+			node.position = ShotArc.frog_point(pts, t, dodge), 0.0, cut, PaperArt.FLING_TIME * cut)
 	if hit.x >= 0 and not dies:
 		var at: Vector2 = pts[n]
 		var hp := scene.cell_pos(hit)
@@ -922,7 +948,7 @@ func _fling_player(events: Array, i: int) -> void:
 	await tw.finished
 	if my_run != run_id:
 		return
-	node.position = PaperArt.flight_point(pts, cut) if n > 0 else pts[0]
+	node.position = ShotArc.frog_point(pts, cut, dodge) if n > 0 else pts[0]
 	if lands:
 		scene.play_anim("land")
 		_land_squash(1)
@@ -1033,6 +1059,7 @@ func _throw(events: Array, index: int, owned: Dictionary) -> void:
 	fx.room = room
 	fx.seq = action_seq
 	fx.kind = "throw"
+	fx.before = _play_before
 	fx.facing = scene.facing()
 	fx.entry = to
 	fx.rest = to
@@ -1135,6 +1162,7 @@ func _suck(from: Vector2i) -> void:
 	fx.room = room
 	fx.seq = action_seq
 	fx.kind = "return"
+	fx.before = _play_before
 	fx.entry = from
 	fx.rest = from
 	fx.echo = room.take_echo(from)
@@ -1161,6 +1189,11 @@ class ShotFx:
 	var scene: PuzzleLevelScene
 	var room: RoomView
 	var seq := 0
+	## Stand vor der Aktion (LevelAnimator.before_state), Grundlage fürs Ausweichen.
+	var before: PuzzleState
+	## Lauf T8: Ausweichbeule des ersten Bogens ({} = alter Bogen) und was die Planung sagte.
+	var dodge: Dictionary = {}
+	var plan_status := ""
 	var kind := "throw"       # "throw" oder "return"
 	var facing := 1
 	var entry := Vector2i.ZERO   # Zielzelle des Bogens (Wurf) / Echo-Zelle (Rückflug)
@@ -1250,9 +1283,8 @@ class ShotFx:
 					_b = _catch_point()
 				_t += delta * speed / _dur
 				var t := minf(_t, 1.0)
-				var mid := (_a + _b) * 0.5 + Vector2(0, -_lift)
-				_place(_a.lerp(mid, t).lerp(mid.lerp(_b, t), t),
-					2.0 * (1.0 - t) * (mid - _a) + 2.0 * t * (_b - mid))
+				_place(ShotArc.throw_point(_a, _b, _lift, dodge, t),
+					ShotArc.throw_tangent(_a, _b, _lift, dodge, t))
 				spr.modulate.a = lerpf(_alpha0, 1.0, minf(t * 3.0, 1.0))
 				if _t >= 1.0:
 					if kind == "throw" and first_stop() != entry:
@@ -1272,9 +1304,10 @@ class ShotFx:
 				if _leg.has("pts"):
 					var pts: Array = _leg["pts"]
 					var cut := float(_leg["cut"])
-					var p := PaperArt.flight_point(pts, t3 * cut)
-					_place(p, PaperArt.flight_point(pts, minf(t3 * cut + 0.02, 1.0)) - p
-						if t3 * cut < 0.98 else p - PaperArt.flight_point(pts, t3 * cut - 0.02))
+					var ld: Dictionary = _leg.get("dodge", {})
+					var p := ShotArc.frog_point(pts, t3 * cut, ld)
+					_place(p, ShotArc.frog_point(pts, minf(t3 * cut + 0.02, 1.0), ld) - p
+						if t3 * cut < 0.98 else p - ShotArc.frog_point(pts, t3 * cut - 0.02, ld))
 				elif _leg.has("hit"):
 					_place(PaperArt.impact_point(_b, _leg["hit"], t3), Vector2.ZERO)
 				elif lift > 0.0:
@@ -1331,9 +1364,11 @@ class ShotFx:
 					"hit": _floor_point(f["hit"]), "dur": PaperArt.IMPACT_TIME * 1.5 / LevelAnimator.INKY_TEMPO,
 					"left": int(f.get("left", -1))})
 			else:
+				var end_i := ShotArc.frog_end_index(cut, path.size())
 				_legs.append({"b": pts[pts.size() - 1], "pts": pts, "lift": 0.0, "cut": cut,
 					"dur": PaperArt.FLING_TIME * cut / LevelAnimator.INKY_TEMPO, "frog": f["frog"],
-					"left": int(f.get("left", -1))})
+					"left": int(f.get("left", -1)),
+					"dodge": _leg_dodge(pts, cut, [from, path[end_i]])})
 			if cut < 1.0:
 				return
 			var hit: Vector2i = f.get("hit", Vector2i(-1, -1))
@@ -1373,6 +1408,36 @@ class ShotFx:
 			# Die Grafik zeigt nach rechts; nach links gedreht stünde sie Kopf.
 			spr.flip_v = dir.x < 0.0
 
+	## Lauf T8, B2: Weicht der Bogen Tödlichem aus? Stand vor der Aktion, die Landezelle
+	## zählt nicht. Ohne Stand (Tests, die Ereignisse selbst abspielen) bleibt der alte Bogen.
+	func _plan_arc(exempt: Array) -> void:
+		dodge = {}
+		plan_status = ""
+		if before == null or room == null:
+			return
+		var cx := ShotArc.context(room.data, before, ShotArc.origin_of(room))
+		var res := ShotArc.plan_shot(cx, _a, _b, _lift, exempt)
+		plan_status = str(res["status"])
+		if plan_status == "ausgewichen":
+			dodge = res["dodge"]
+			ShotArc.dodged += 1
+		elif plan_status == "bleibt":
+			ShotArc.failed += 1
+
+	## Dasselbe für eine Strecke den Bahnzellen eines Frosches entlang.
+	func _leg_dodge(pts: Array, cut: float, exempt: Array) -> Dictionary:
+		if before == null or room == null:
+			return {}
+		var cx := ShotArc.context(room.data, before, ShotArc.origin_of(room))
+		var res := ShotArc.plan_frog(cx, ShotArc.shot_fig(), pts, cut, exempt, true)
+		var st := str(res["status"])
+		if st == "ausgewichen":
+			ShotArc.dodged += 1
+			return res["dodge"]
+		if st == "bleibt":
+			ShotArc.failed += 1
+		return {}
+
 	func _launch_throw() -> void:
 		_a = scene.player_art_point(LevelAnimator.THROW_POINT)
 		start_pos = _a
@@ -1392,6 +1457,7 @@ class ShotFx:
 		if pace != 1.0:
 			_dur /= pace
 		flight_time = _dur
+		_plan_arc([entry])
 		_begin_flight()
 
 	func _launch_return() -> void:
@@ -1401,13 +1467,13 @@ class ShotFx:
 		var cells := _a.distance_to(_b) / PuzzleGrid.CELL_SIZE
 		_lift = PuzzleGrid.CELL_SIZE * 0.25
 		_dur = 0.14 + 0.03 * cells
+		_plan_arc([entry])
 		_begin_flight()
 
 	func _begin_flight() -> void:
 		phase = 1
 		_t = 0.0
-		var mid := (_a + _b) * 0.5 + Vector2(0, -_lift)
-		_place(_a, mid - _a)
+		_place(_a, ShotArc.throw_tangent(_a, _b, _lift, dodge, 0.0))
 		spr.modulate.a = _alpha0
 		visible = true
 

@@ -138,8 +138,21 @@ func _ready() -> void:
 	_enter_room(start)
 	_place_player()
 	SilentScene.on_enter(self)   # Lauf T6, B7: stumme Szene beim Betreten
+	_warm_arcs()
 	# iOS meldet den sicheren Bereich mitunter erst kurz nach dem Start.
 	SafeArea.watch(self, func() -> void: apply_camera(room_index))
+
+## Lauf T8, B2/B3: Die Masken der Ausweichbahnen (ShotArc) werden vorab gebaut, ein kleiner
+## Schritt je Bild, damit der erste Wurf nicht ruckelt.
+func _warm_arcs() -> void:
+	if not ShotArc.enabled or state == null or rooms.is_empty():
+		return
+	var room := current_room()
+	for step: Callable in ShotArc.warm_steps(room.data, state, ShotArc.origin_of(room), player_sprite, _sprite_rest):
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+		step.call()
 
 func _exit_tree() -> void:
 	Notes.world = 0
@@ -917,6 +930,7 @@ func _walk_async(moves: Array, slip_dir: int = 0) -> void:
 		acted = true
 		_moves.append(action.duplicate())
 		_tip_events(ev)
+		anim.before_state = before
 		var w: Dictionary = await anim.play(ev)
 		if my_run != anim.run_id:
 			return
@@ -955,10 +969,11 @@ func _run_events(snapshot: PuzzleState, events: Array, move: Array = []) -> void
 		_moves.append(move)
 	_busy = true
 	_tip_events(events)
-	_run_events_async(events)
+	_run_events_async(events, snapshot)
 
-func _run_events_async(events: Array) -> void:
+func _run_events_async(events: Array, before: PuzzleState = null) -> void:
 	var my_run := anim.run_id
+	anim.before_state = before
 	var won: Dictionary = await anim.play(events)
 	if my_run != anim.run_id:
 		return
