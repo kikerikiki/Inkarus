@@ -31,7 +31,7 @@ const TAIL := 7.0
 ## Abstand zu Inky beim Wählen, Vorausrechnung seines Wegs in Sekunden und
 ## als Höchstweg in Pixeln.
 const MARGIN := 3.0
-const LOOK := 0.22
+const LOOK := 0.22 * LevelAnimator.INKY_TEMPO   # Lauf T7: Inky ist langsamer, der Weg voraus bleibt gleich lang
 const LOOK_MAX := 60.0
 const LOOK_Y := 6.0
 ## Weite Zone um Inky, in der ein gleitendes Schildchen sofort ans Ziel springt (Verzug
@@ -40,7 +40,7 @@ const GUARD := 18.0
 ## Zuschlag unter Inky für Lagen oberhalb des Echos (er fällt auf das Echo zu).
 const HALO_BELOW := 14.0
 ## So lange muss eine bessere Lage frei sein, bevor das Schildchen zurückkehrt.
-const HOLD := 0.25
+const HOLD := 0.25 * LevelAnimator.INKY_TEMPO
 ## Zeitkonstante des Gleitens.
 const GLIDE := 0.06
 ## Seitlich sitzt die Spitze so tief unter dem Scheitel des Echos (unter Inkys Füßen).
@@ -167,6 +167,15 @@ static func tick(d: Node2D, st: MarkSpot, delta: float, size: Vector2) -> void:
 		d.queue_redraw()
 
 ## Schildchen samt Zeiger als Rechteck (Raum des Drops-Nodes).
+## Lauf T7: Zur früheren Lage kehrt es nur zurück, wenn Inky auch einen Schritt weiter
+## nicht hineinliefe. Inky ist jetzt langsamer: Steht er zwischen zwei Zügen neben
+## dem Echo, wäre die Lage frei, bis der nächste Schritt sie wieder besetzt, und das
+## Schildchen sprang hin und zurück.
+static func _calm_for_return(rect: Rect2, inky_full: Rect2) -> bool:
+	if inky_full.size == Vector2.ZERO:
+		return true
+	return not rect.intersects(inky_full.grow_individual(CS, 0.0, CS, 0.0))
+
 static func _rect_of(tip_off: Vector2, body_off: Vector2, size: Vector2) -> Rect2:
 	var tip0 := Vector2(0.0, -EchoSprite.MARK_GAP)
 	var r := Rect2(tip0 + BODY_C + body_off - size * 0.5, size)
@@ -229,7 +238,10 @@ static func _measure_inky(scene: PuzzleLevelScene, ctx: Ctx, delta: float) -> vo
 	var r := FigureBounds.inky(spr, Transform2D.IDENTITY)
 	if r.size == Vector2.ZERO:
 		return
-	var c := r.get_center()
+	# Lauf T7: Die Geschwindigkeit kommt vom Knoten, nicht von der Mitte des sichtbaren
+	# Bildes: Wechselt das Laufbild mit dem Weg (Füße am Boden), springt die Mitte
+	# von Pose zu Pose und ließe die Vorausrechnung und damit das Schildchen zappeln.
+	var c := pn.get_global_transform().origin
 	if ctx.has_prev and delta > 0.0001:
 		var raw := (c - ctx.prev) / delta
 		ctx.vel = ctx.vel.lerp(raw if raw.length() < 4000.0 else Vector2.ZERO, 0.5)
@@ -315,6 +327,7 @@ static func _place(e: EchoSprite, ctx: Ctx, statics: Array[Rect2], allowed_g: Re
 	else:
 		cand.append_array([left, right, up_l, up_r, below])
 	var costs: Array[float] = []
+	var rects: Array[Rect2] = []
 	var best := 0
 	for i in cand.size():
 		var c: Array = cand[i]
@@ -334,6 +347,7 @@ static func _place(e: EchoSprite, ctx: Ctx, statics: Array[Rect2], allowed_g: Re
 			if rect.intersects(s):
 				cost += 5.0
 		costs.append(cost)
+		rects.append(rect)
 		if cost < costs[best]:
 			best = i
 	# Ruhig bleiben: Die jetzige Lage hält, solange sie nicht schlechter ist als die beste;
@@ -346,9 +360,18 @@ static func _place(e: EchoSprite, ctx: Ctx, statics: Array[Rect2], allowed_g: Re
 	var pick := cur
 	if costs[cur] >= 1.0:
 		if costs[best] < costs[cur]:
-			pick = best
-		st.better = 0.0
-	elif best < cur and costs[best] < 1.0:
+			# Lauf T7: Steht jemand im Weg (Inky: >= 100), wechselt es sofort. Stört
+			# die jetzige Lage nur Weiches (Schildchen, Zierrat), wechselt es erst,
+			# wenn die bessere kurz frei war: sonst sprang es bei einem Schritt Inkys
+			# hin und gleich wieder zurück.
+			if costs[cur] >= 100.0 or st.better >= HOLD:
+				pick = best
+				st.better = 0.0
+			else:
+				st.better += delta
+		else:
+			st.better = 0.0
+	elif best < cur and costs[best] < 1.0 and _calm_for_return(rects[best], inky_full):
 		st.better += delta
 		if st.better >= HOLD:
 			pick = best

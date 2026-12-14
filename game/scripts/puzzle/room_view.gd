@@ -112,6 +112,29 @@ var _carry_holds: Dictionary = {}
 var _flings: Array = []
 ## Tinte, die die Schere erst am Ende dieser Aktion zerschneidet: Zelle -> true.
 var _gone_holds: Dictionary = {}
+## Lauf T7, B3: Reihenfolge nach einer Landung. Platte, dann Tür/Faltboden/Waage,
+## dann das, was fällt. `_follow_hold`: Türen und Faltböden zeigen den Stand noch
+## nicht; `_gate`: die Fälle in `_gate_dests` (Zielzellen) und die Schalen warten;
+## `_lift_holds`: Zelle -> Aktion eines Echos, das gerade abhebt (die Platte
+## darunter bleibt gedrückt, bis es oben ist); `_scale_moves`: Zielzelle -> Dauer
+## der Fracht einer Waagefahrt (läuft mit Inky im selben Takt); `_push_dur`: Dauer
+## des Schiebens in dieser Aktion (Inkys Schritt).
+## Der Zustand am Ende der Aktion, deren Folgen noch warten: Er wird gezeigt,
+## auch wenn die nächste Aktion ihren Zustand schon gesetzt hat.
+var _staged: PuzzleState
+var _follow_hold := false
+var _gate := false
+var _gate_dests: Dictionary = {}
+var _gated_tweens: Array[Tween] = []
+var _lift_holds: Dictionary = {}
+var _scale_moves: Dictionary = {}
+var _push_dur := 0.0
+var _plate_flip_t := -1.0
+var _plate_flipped := false
+var _door_moved := 0.0
+## Zeitmarken für den Test (t7_ablauf_view_test): [Name, Zeit in Mikrosekunden].
+var trace_log: Array = []
+var trace_on := false
 var hint: GestureHint
 ## Welt 2 (Lauf T3): Glut und rissige Wand; Flecken an der Wand hinter einem
 ## gelandeten Echo und unter Inky nach einem Fall (EmberArt).
@@ -591,6 +614,10 @@ func refresh_elements(state: PuzzleState) -> void:
 	# PuzzleRules.plate_pressed: Player, Statue, Block, Brocken).
 	var ps := _plate_state(state)
 	var pending := _echo_pending()
+	# Lauf T7, B3: Folgt in dieser Aktion etwas auf eine Landung, zeigen Tür,
+	# Faltboden und Waage den Stand erst, wenn die Platte sichtbar gedrückt ist
+	# (`_follow_hold`) und was fallen muss, erst danach (`_gate`).
+	var hold_followers := _follow_hold and not snap
 	for run in _runs:
 		run.refresh(state, snap, _paper_hold if run.kind == "p" else _fill_hold, pending)
 	for cell: Vector2i in _plates:
@@ -601,19 +628,33 @@ func refresh_elements(state: PuzzleState) -> void:
 		plate.set_pressed(here and PuzzleRules.plate_pressed(data, ps, plate.group), snap)
 		if not snap and was != plate.is_pressed():
 			cue("plate")
+			_plate_flip_t = _clock()
+			_plate_flipped = true
+			_trace("plate")
 	for cell: Vector2i in _puddles:
 		if _fill_hold.has(cell) and state.filled.has(cell):
 			continue  # das Geschoss ist noch unterwegs
 		(_puddles[cell] as PuddleCell).set_filled(state.filled.has(cell))
 	for cell: Vector2i in _doors:
+		if hold_followers:
+			break   # die Tür wartet auf die Platte
 		var solid := not _door_open(ps, cell)
 		if not snap and _door_solid.has(cell) and _door_solid[cell] != solid:
 			cue("door")
+			_door_moved = maxf(_door_moved, DoorCell.OPEN_TIME)
+			_trace("door")
 		_door_solid[cell] = solid
 		(_doors[cell] as DoorCell).set_solid(solid, snap)
 	# Faltboden wie die Tür: nach dem Plattenstand, den man sieht.
 	for cell: Vector2i in _folds:
-		(_folds[cell] as PaperArt.FoldCell).refresh(ps, snap)
+		if hold_followers:
+			break
+		var fold := _folds[cell] as PaperArt.FoldCell
+		var was_fold := fold.shown_solid()
+		fold.refresh(ps, snap)
+		if not snap and fold.shown_solid() != was_fold:
+			_door_moved = maxf(_door_moved, PaperArt.FOLD_TIME)
+			_trace("fold")
 	for cell: Vector2i in _papers:
 		(_papers[cell] as PaperArt.Cell).refresh(state, snap)
 	if stroke_layer != null:
@@ -627,7 +668,9 @@ func refresh_elements(state: PuzzleState) -> void:
 	for cell: Vector2i in _mechs:
 		# Kaffeefleck und Licht merken ein Echo erst, wenn es angekommen ist.
 		var mech: MechCell = _mechs[cell]
-		mech.refresh(ps if mech.ch == "c" or mech.ch == "l" else state, snap)
+		if _gate and not snap and (mech.ch == "<" or mech.ch == ">"):
+			continue   # die Schalen fahren mit dem, was fällt
+		mech.refresh(ps if mech.ch == "c" or mech.ch == "l" or mech.ch == "<" or mech.ch == ">" else state, snap)
 	if drop_node != null:
 		drop_node.set_collected(state.drop, grid.cell_center(state.player))
 	if exit_node != null:
@@ -814,7 +857,116 @@ func release_paper(cell: Vector2i) -> void:
 func has_holds() -> bool:
 	return not _echo_holds.is_empty()
 
+## Lauf T7, B3: Die Aktion beginnt. `fall_to`: Zielzellen der Objekte, die erst
+## nach der Landung fallen; `scale_to`: Zielzelle -> Dauer der Waagefracht;
+## `push`: Dauer von Inkys Schritt, wenn er etwas schiebt (0 = nichts).
+func begin_staging(state: PuzzleState, fall_to: Dictionary, scale_to: Dictionary, push: float) -> void:
+	end_staging()
+	_staged = state
+	_follow_hold = true
+	_gate = not fall_to.is_empty() or not scale_to.is_empty()
+	_gate_dests = fall_to
+	_scale_moves = scale_to
+	_push_dur = push
+	_plate_flipped = false
+	_door_moved = 0.0
+
+## Lauf T7, B4: Zielzelle des Brockens -> {"at": Wand, "from": Zelle darüber}.
+var _crack_stops: Dictionary = {}
+## Wände, die schon gebrochen gezeigt wurden (diese Aktion).
+var cracked_at: Dictionary = {}
+
+## Brocken, die diese Aktion verschwinden, bleiben stehen, bis `_crack_fall_gone` sie
+## durch die zerschlagene Wand fallen ließ.
+var hold_boulders := false
+
+func set_crack_stops(stops: Dictionary) -> void:
+	_crack_stops = stops
+	cracked_at.clear()
+
+func _crack_hit(wall: Vector2i) -> void:
+	cracked_at[wall] = true
+	if scene != null and scene.current_room() == self:
+		EmberArt.crack(scene, self, wall)
+
+## Läuft noch ein Brocken (Fall, Rollen, gehaltener Sturz)?
+func objects_moving() -> bool:
+	for key: String in _obj_nodes:
+		var n: Node2D = _obj_nodes[key]
+		if n.has_meta("move"):
+			var mv: Variant = n.get_meta("move")
+			if mv is Tween and (mv as Tween).is_valid() \
+					and ((mv as Tween).is_running() or _gated_tweens.has(mv)):
+				return true
+	return false
+
+## Wie lange die gerade gedrückte (oder gehobene) Platte noch läuft.
+func plate_settle_left() -> float:
+	if not _plate_flipped or _plate_flip_t < 0.0:
+		return 0.0
+	return maxf(0.0, PLATE_TIME - (_clock() - _plate_flip_t))
+
+## Die Uhr der Darstellung (Sekunden, vom Animator gezählt).
+func _clock() -> float:
+	return scene.anim.clock if scene != null and scene.anim != null else 0.0
+
+## Türen und Faltböden zeigen jetzt den Stand. Rückgabe: wie lange sie brauchen
+## (0 = nichts bewegt sich).
+func release_followers() -> float:
+	if not _follow_hold:
+		return 0.0
+	_follow_hold = false
+	_door_moved = 0.0
+	var st := _staged if _staged != null else (scene.state if scene != null else null)
+	if st != null and scene.current_room() == self:
+		refresh_elements(st)
+	return _door_moved
+
+## Was fallen muss, fällt jetzt: die gehaltenen Objekte und die Waagschalen.
+func release_gate() -> void:
+	if not _gate:
+		return
+	_gate = false
+	_gate_dests.clear()
+	_trace("fall")
+	for tw in _gated_tweens:
+		if tw.is_valid():
+			tw.play()
+	_gated_tweens.clear()
+	var st := _staged if _staged != null else (scene.state if scene != null else null)
+	if st != null and scene.current_room() == self:
+		refresh_elements(st)
+
+## Alles frei: Ende der Aktion, Abbruch oder nächste Aktion.
+func end_staging() -> void:
+	release_followers()
+	release_gate()
+	_staged = null
+	_scale_moves.clear()
+	_push_dur = 0.0
+
+func _trace(what: String) -> void:
+	if trace_on:
+		trace_log.append([what, _clock()])
+
+## So lange läuft das Drücken einer Platte (3 Bilder, `PlateCell.set_pressed`).
+const PLATE_TIME := 0.15
+
 func release_holds() -> void:
+	var had_followers := _follow_hold
+	hold_boulders = false
+	_crack_stops.clear()
+	_lift_holds.clear()
+	_staged = null
+	_scale_moves.clear()
+	_push_dur = 0.0
+	_follow_hold = false
+	_gate = false
+	_gate_dests.clear()
+	for tw in _gated_tweens:
+		if tw.is_valid():
+			tw.play()
+	_gated_tweens.clear()
 	_echo_holds.clear()
 	_fill_hold.clear()
 	_paper_hold.clear()
@@ -828,15 +980,25 @@ func release_holds() -> void:
 	for c: Vector2i in _papers:
 		if _papers[c] is PaperArt.FrogCell:
 			(_papers[c] as PaperArt.FrogCell).release()
+	# Lauf T7: Türen und Faltböden, die noch auf die Platte warteten, zeigen jetzt
+	# sofort den echten Zustand (nächster Zug, Undo, Neustart).
+	if had_followers and scene != null and scene.state != null and scene.current_room() == self:
+		refresh_elements(scene.state)
 
 ## Zustand für Platten und Türen: Solange ein Wurf DIESER Aktion noch fliegt,
 ## drückt sein Echo noch keine Platte — die Tür geht auf, wenn das Echo
 ## steht, nicht 0,3 s vorher. Sobald die nächste Aktion läuft, gilt sofort
 ## der echte Zustand (Inky darf durch die Tür, also ist sie offen).
 func _plate_state(state: PuzzleState) -> PuzzleState:
-	if _echo_holds.is_empty() or scene == null or scene.anim == null:
+	if (_echo_holds.is_empty() and _lift_holds.is_empty()) or scene == null or scene.anim == null:
 		return state
 	var shown: PuzzleState = null
+	for cell: Vector2i in _lift_holds:
+		if int(_lift_holds[cell]) != scene.anim.action_seq:
+			return state
+		if shown == null:
+			shown = state.clone()
+		shown.statues[cell] = true   # das Echo hebt erst ab: die Platte bleibt unten
 	for cell: Vector2i in _echo_holds:
 		if int(_echo_holds[cell]) != scene.anim.action_seq:
 			return state
@@ -846,6 +1008,26 @@ func _plate_state(state: PuzzleState) -> PuzzleState:
 			shown.statues.erase(cell)
 			shown.wet.erase(cell)
 	return shown if shown != null else state
+
+## Lauf T7, B3: Wartet etwas auf eine Landung dieser Aktion (ein Echo fliegt
+## noch, eine Füllung, ein reißendes Papier) oder auf das Abheben eines Echos?
+func landing_pending() -> bool:
+	if scene == null or scene.anim == null:
+		return false
+	return _echo_pending() or not _fill_hold.is_empty() or not _paper_hold.is_empty() \
+		or not _lift_holds.is_empty()
+
+## Ein Echo wird zurückgeholt: Die Platte unter ihm bleibt gedrückt, bis es
+## abgehoben hat (`release_lift`).
+func hold_lift(cell: Vector2i) -> void:
+	_lift_holds[cell] = scene.anim.action_seq
+
+func release_lift(cell: Vector2i) -> void:
+	if not _lift_holds.erase(cell):
+		return
+	_trace("lift")
+	if scene != null and scene.state != null and scene.current_room() == self:
+		scene.sync_board()
 
 ## Fliegt ein Wurf der laufenden Aktion noch?
 func _echo_pending() -> bool:
@@ -935,6 +1117,8 @@ func sync_objects(state: PuzzleState, animate: bool = true) -> void:
 			if animate and key.begins_with("e:") \
 					and _gone_holds.has((_obj_nodes[key] as Node2D).get_meta("cell")):
 				continue   # die Schere schneidet erst am Ende der Aktion
+			if animate and hold_boulders and key.begins_with("o:"):
+				continue   # Lauf T7, B4: er fällt erst noch durch die Lücke (_crack_fall_gone)
 			var n: Node2D = _obj_nodes[key]
 			_obj_nodes.erase(key)
 			if not animate:
@@ -1339,9 +1523,33 @@ func _move_objects(desired: Dictionary) -> void:
 		if kind == "o" and dx > 0:
 			_roll(n, from.x, dest.x)
 		if dx > 0:
-			tw.tween_property(n, "position:x", grid.cell_center(dest).x, clampf(0.05 * float(dx), 0.05, 0.2))
-		if dy > 0:
-			tw.tween_property(n, "position:y", grid.cell_center(dest).y, clampf(0.05 * float(dy), 0.06, 0.28)) 				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			# Lauf T7, B2: Was Inky schiebt, gleitet in seinem Schritt mit.
+			var slide := clampf(0.05 * float(dx), 0.05, 0.2)
+			if _push_dur > 0.0 and kind != "o" and dx == 1:
+				slide = _push_dur
+			tw.tween_property(n, "position:x", grid.cell_center(dest).x, slide)
+		if _scale_moves.has(dest) and dx == 0 and dy != 0:
+			# Die Fracht einer Waage fährt mit Inky und der Schale im selben Takt.
+			tw.tween_property(n, "position:y", grid.cell_center(dest).y, float(_scale_moves[dest])) \
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		elif dy > 0 and _crack_stops.has(dest):
+			# Lauf T7, B4: Der Brocken fällt bis auf die rissige Wand, sie bricht,
+			# dann fällt er durch die Lücke weiter bis dorthin, wo er liegt.
+			var stop: Dictionary = _crack_stops[dest]
+			var above: Vector2i = stop["from"]
+			var wall: Vector2i = stop["at"]
+			_crack_stops.erase(dest)
+			tw.tween_property(n, "position:y", grid.cell_center(above).y,
+				clampf(0.05 * float(maxi(above.y - from.y, 1)), 0.06, 0.28)) \
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.tween_callback(_crack_hit.bind(wall))
+			tw.tween_interval(0.12)
+			tw.tween_property(n, "position:y", grid.cell_center(dest).y,
+				clampf(0.05 * float(maxi(dest.y - wall.y, 1)), 0.06, 0.28)) \
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		elif dy > 0:
+			tw.tween_property(n, "position:y", grid.cell_center(dest).y, clampf(0.05 * float(dy), 0.06, 0.28)) \
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		elif dy < 0:
 			tw.tween_property(n, "position:y", grid.cell_center(dest).y, clampf(0.05 * float(-dy), 0.05, 0.2))
 		tw.tween_property(n, "position", grid.cell_center(dest), 0.0)
@@ -1354,6 +1562,9 @@ func _move_objects(desired: Dictionary) -> void:
 		tw.finished.connect(func() -> void:
 			if is_instance_valid(n) and n.has_meta("move") and n.get_meta("move") == tw:
 				n.remove_meta("move"))
+		if _gate and _gate_dests.has(dest):
+			tw.pause()   # Lauf T7, B3: fällt erst nach der Landung (release_gate)
+			_gated_tweens.append(tw)
 
 ## Nach oben kommt ein Block oder Brocken nur mit einer steigenden Waagschale:
 ## ein, zwei Zellen in derselben Spalte (Lauf R1, B5).

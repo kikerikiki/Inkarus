@@ -18,9 +18,23 @@ extends Node
 
 const BLOB_TEX := "res://textures/quirks/ink.png"
 
-const STEP_TIME := 0.09
-const STEP_TIME_MIN := 0.058
-const STEP_ACCEL := 0.007      # pro weiterem Schritt eines Laufwegs
+## Lauf T7, B2: Inkys Tempo. EIN Wert für alle seine Bewegungen (Gehen, Stufe,
+## Leiter, Fallen, Gleiten auf Schiff, Koi und Waage, Froschflug, Abrutschen):
+## Jede Dauer ist ihr Wert aus Lauf S2 mal INKY_TEMPO. 1,5 heißt: die Dauer wird
+## anderthalbmal so lang, Inky ist also ein Drittel langsamer. Hier nachjustieren
+## (größer = langsamer), alles andere leitet sich ab. Nicht davon betroffen sind
+## Würfe, Wind und alles, was nicht Inky selbst bewegt.
+const INKY_TEMPO := 1.5
+
+const STEP_TIME := 0.09 * INKY_TEMPO
+const STEP_TIME_MIN := 0.058 * INKY_TEMPO
+const STEP_ACCEL := 0.007 * INKY_TEMPO      # pro weiterem Schritt eines Laufwegs
+## Leiter, Fall (je Zelle, Mindest- und Höchstdauer), Fahrt auf der Waage.
+const LADDER_TIME := 0.11 * INKY_TEMPO
+const FALL_TIME := 0.055 * INKY_TEMPO
+const FALL_MIN := 0.05 * INKY_TEMPO
+const FALL_MAX := 0.3 * INKY_TEMPO
+const SCALE_TIME := 0.12 * INKY_TEMPO
 const HURRY_SCALE := 1.7
 ## Tempo eines Nachlaufs, sobald schon die nächste Aktion läuft.
 const RUSH := 3.0
@@ -30,6 +44,9 @@ const RUSH := 3.0
 ## Erst dann erscheint das Geschoss, es gibt nie zwei Kugeln.
 const THROW_POINT := Vector2(86, 36)
 const THROW_RELEASE_FRAME := 7
+## Lauf T7, B3: Ab diesem Stand des Zerfließens (0 bis 1) hat ein zurückgeholtes
+## Echo abgehoben: Erst dann geht die Platte unter ihm hoch.
+const LIFT_AT := 0.4
 ## Hier zeichnet `suck` (Bild 2) die ankommende Kugel: Dort endet der Rückflug.
 const CATCH_POINT := Vector2(80, 51)
 ## Größe des Geschosses gegenüber Inkys Maßstab: so dick wie die Kugel in
@@ -58,6 +75,13 @@ var _koi_cue: Dictionary = {}
 ## Zählt die abgespielten Ereignislisten: Ein Nachlauf merkt daran, dass
 ## schon die nächste Aktion läuft.
 var action_seq := 0
+## Zählt die Zeit der Darstellung in Sekunden (nicht an der Uhr, sondern an den
+## Bildern): Grundlage der Wartezeiten nach einer Landung und der Zeitmarken im Test.
+var clock := 0.0
+
+func _process(delta: float) -> void:
+	clock += delta
+	_foot_phase()
 
 static var _blob_cache: Texture2D
 static func _blob_tex() -> Texture2D:
@@ -108,6 +132,10 @@ func _apply_gesture_speed() -> void:
 	var spr := scene.player_sprite
 	if spr != null and PuzzleLevelScene.GESTURE_ANIMS.has(spr.animation):
 		spr.speed_scale = _speed
+	elif spr != null and spr.animation == &"run":
+		spr.speed_scale = 0.0     # die Füße folgen dem Weg (_process), nicht der Zeit
+	elif spr != null and spr.animation == &"jump":
+		spr.speed_scale = _jump_scale * _speed
 
 ## Tempo eines Nachlaufs, der in Aktion `seq` begonnen hat.
 func tail_speed(seq: int) -> float:
@@ -133,6 +161,63 @@ func shots() -> Array[ShotFx]:
 			out.append(effect)
 	return out
 
+## Lauf T7, B2: Bildtempo von `run` und `jump` der laufenden Bewegung (Faktor zum
+## Streifen). `_speed` (Eile) kommt dazu.
+var _run_scale := 1.0
+var _jump_scale := 1.0
+
+## Füße am Weg: Das Laufbild hängt am zurückgelegten Weg, nicht an der Zeit.
+## Ein Zyklus des Streifens `run` (FOOT_STRIDE_PX Pixel im Streifen) deckt
+## FOOT_CELLS Zellen ab; 0 heißt genau die Schrittlänge des Streifens (kein
+## Rutschen). Die Bilder werden je gezeichnetem Bild aus dem Weg gewählt, schneller
+## als 60 Bilder/s zeigt also nichts: Bilder fallen von selbst weg.
+static var foot_cells := 0.0
+const FOOT_STRIDE_PX := 84.0
+var _foot_x := 0.0
+var _foot_dist := 0.0
+
+func _run_cadence(_step_dur: float) -> void:
+	var spr := scene.player_sprite
+	if not spr.sprite_frames.has_animation("run"):
+		return
+	_foot_x = scene.player_node.position.x
+	spr.speed_scale = 0.0
+
+## Zellen je Zyklus, wie sie gerade gelten (für Tests und Bilder).
+func foot_cycle_cells() -> float:
+	if foot_cells > 0.0:
+		return foot_cells
+	return FOOT_STRIDE_PX * absf(scene.player_sprite.scale.x) / PuzzleGrid.CELL_SIZE
+
+func _foot_phase() -> void:
+	var spr := scene.player_sprite
+	if spr == null or scene.player_node == null:
+		return
+	var x: float = scene.player_node.position.x
+	if spr.animation != &"run":
+		_foot_dist = 0.0
+		_foot_x = x
+		return
+	_foot_dist += absf(x - _foot_x)
+	_foot_x = x
+	var n := spr.sprite_frames.get_frame_count("run")
+	var ph := fposmod(_foot_dist / (foot_cycle_cells() * PuzzleGrid.CELL_SIZE), 1.0)
+	spr.speed_scale = 0.0
+	spr.frame = mini(int(ph * n), n - 1)
+
+## `jump` der Stufe und der Leiter: so schnell, dass der Streifen in der Dauer der
+## Bewegung abläuft, höchstens doppelt so schnell wie im Streifen (sonst flimmert
+## die Leiter), mindestens im alten Verhältnis (1 / INKY_TEMPO).
+func _jump_cadence(dur: float) -> void:
+	var spr := scene.player_sprite
+	if not spr.sprite_frames.has_animation("jump"):
+		return
+	var length := float(spr.sprite_frames.get_frame_count("jump")) \
+		/ spr.sprite_frames.get_animation_speed("jump")
+	_jump_scale = clampf(length / dur, 1.0 / INKY_TEMPO, 2.0)
+	if spr.animation == &"jump":
+		spr.speed_scale = _jump_scale * _speed
+
 func tween() -> Tween:
 	_tweens = _tweens.filter(func(t: Tween) -> bool: return t.is_valid())
 	var tw := create_tween()
@@ -157,11 +242,14 @@ func play(events: Array) -> Dictionary:
 	stop_slip()
 	_settle_carry()
 	var mute := _sound_plan(events)
-	_prepare(events)
 	# Fliegt noch ein Wurf der vorigen Aktion, zeigen Platten und Türen ab
-	# jetzt den echten Zustand (siehe RoomView._plate_state).
+	# jetzt den echten Zustand (siehe RoomView._plate_state). Vor dem Staffeln dieser
+	# Aktion (Lauf T7), sonst hielte ihre Warteschlange die Tür wieder zurück.
 	if scene.current_room().has_holds():
+		scene.current_room().release_followers()
 		scene.current_room().refresh_elements(scene.state)
+	var barrier := _stage(events)
+	_prepare(events)
 	# Was das Geschoss eines Wurfs bei seiner Ankunft selbst auslöst (Echo
 	# entsteht, Pfütze füllt sich, Echo geht verloren): Index -> true.
 	var owned: Dictionary = {}
@@ -170,6 +258,10 @@ func play(events: Array) -> Dictionary:
 		if my_run != run_id:
 			return {}
 		var type: String = e["t"]
+		if i == barrier:
+			await _barrier()
+			if my_run != run_id:
+				return {}
 		if type != "step" and type != "ship_step":
 			_streak = 0
 		if not owned.has(i) and not mute.has(i):
@@ -182,24 +274,27 @@ func play(events: Array) -> Dictionary:
 			"face":
 				scene.set_facing(e["dir"])
 			"step":
+				var dur := maxf(STEP_TIME_MIN, STEP_TIME - STEP_ACCEL * _streak)
 				scene.play_anim("run")
-				await _player_to(e["to"], maxf(STEP_TIME_MIN, STEP_TIME - STEP_ACCEL * _streak))
+				_run_cadence(dur)
+				await _player_to(e["to"], dur)
 				_streak += 1
 				if my_run == run_id:
 					scene.fx.on_step(e["from"], e["to"])
 			"step_up":
-				scene.play_anim("jump")
 				await _climb(e["to"])
 			"climb":
 				scene.play_anim("jump")
-				await _player_to(e["to"], 0.11)
+				_jump_cadence(LADDER_TIME)
+				await _player_to(e["to"], LADDER_TIME)
 			"teleport":
 				scene.player_node.position = scene.cell_pos(e["to"])
 				await _wait(0.06)
 			"fall":
+				scene.current_room()._trace("fall_inky")
 				scene.play_anim("fall")
 				var cells: int = e["to"].y - e["from"].y
-				await _player_to(e["to"], clampf(0.055 * maxi(cells, 1), 0.05, 0.3),
+				await _player_to(e["to"], clampf(FALL_TIME * maxi(cells, 1), FALL_MIN, FALL_MAX),
 					Tween.TRANS_QUAD, Tween.EASE_IN)
 				if my_run != run_id:
 					return {}
@@ -256,7 +351,7 @@ func play(events: Array) -> Dictionary:
 				# und Brocken bewegt der Objekt-Abgleich).
 				for c: Dictionary in e["cargo"]:
 					if c["kind"] == "player":
-						await _player_to(c["to"], 0.12, Tween.TRANS_SINE)
+						await _player_to(c["to"], SCALE_TIME, Tween.TRANS_SINE)
 			"death":
 				scene.current_room().action_end(scene.state)
 				await _death(str(e.get("cause", "")))
@@ -290,8 +385,151 @@ func play(events: Array) -> Dictionary:
 		if my_run != run_id:
 			return {}
 		scene.sync_board()
+	if _has_crack_fall(events):
+		# Der Brocken fällt noch durch die Lücke: Erst wenn er liegt, geht es weiter
+		# (die stumme Szene `w2_risswand` kommt danach).
+		await _objects_settle()
+		if my_run != run_id:
+			return {}
 	scene.current_room().action_end(scene.state)
+	_unstage_later()
 	return won
+
+func _has_crack_fall(events: Array) -> bool:
+	for e: Dictionary in events:
+		if e["t"] == "crack" and bool(e.get("fall", false)):
+			return true
+	return false
+
+## Wartet (höchstens 2 s), bis kein Objekt der Szene mehr unterwegs ist.
+func _objects_settle() -> void:
+	var my_run := run_id
+	var room := scene.current_room()
+	var t := 0.0
+	await get_tree().process_frame
+	while room.objects_moving() and t < 2.0:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		if my_run != run_id:
+			return
+
+# ---------------------------------------------------------------- Reihenfolge (Lauf T7, B3)
+
+## Was auf eine Landung (oder einen Schritt auf eine Platte) folgt, wartet auf
+## sie. Die Ereignisliste nennt zuerst den Auslöser, danach die Folgen der
+## Regeln; die Darstellung hält die Folgen zurück, bis alles davor zu sehen war:
+##   1. Das Echo fliegt und landet (oder hebt ab), Inky kommt an.
+##   2. Die Platte wird sichtbar gedrückt (oder geht hoch).
+##   3. Tür, Faltboden und Waagschale bewegen sich.
+##   4. Erst dann fällt, was fallen muss: Inky (Ereignis `fall`), Echos, Blöcke
+##      und Brocken (der Abgleich der Objekte, `RoomView._gate`).
+## Die Regeln, ihre Ereignisse und der Zustand bleiben, wie sie sind.
+## Auslöser und Folgen, nach Ereignisart:
+const BARRIER_TRIGGER := ["statue", "fill", "suck", "step", "step_up", "climb", "teleport",
+	"ship_step", "koi_move", "echo_lost", "jam"]
+const BARRIER_FOLLOW := ["fall", "obj_fall", "scale_ride", "ember"]
+## Längste Zeit, die ein Warten auf die Landung dauern darf.
+const BARRIER_MAX := 2.0
+
+## Nur für Belegbilder „vorher“: schaltet die Reihenfolge nach der Landung ab
+## (alles startet wie vor Lauf T7). Im Spiel immer false.
+static var order_legacy := false
+
+## Index des ersten Ereignisses, das auf einen Auslöser folgt und etwas fallen
+## lässt (-1 = keins: dann bleibt alles, wie es war).
+static func find_barrier(events: Array) -> int:
+	var seen := false
+	for i in events.size():
+		var t: String = events[i]["t"]
+		if seen and BARRIER_FOLLOW.has(t):
+			return i
+		if BARRIER_TRIGGER.has(t):
+			seen = true
+	return -1
+
+## Beginn der Aktion: Türen, Faltböden und Waage warten auf die Platte, die
+## Objekte, die nach der Landung fallen, auf die Folgen (siehe oben).
+## Rückgabe: der Index des Ereignisses, vor dem gewartet wird (-1 = keins).
+func _stage(events: Array) -> int:
+	var room := scene.current_room()
+	if order_legacy:
+		room.end_staging()
+		return -1
+	var barrier := find_barrier(events)
+	var fall_to: Dictionary = {}
+	var scale_to: Dictionary = {}
+	var push := 0.0
+	for i in events.size():
+		var e: Dictionary = events[i]
+		match str(e["t"]):
+			"obj_fall":
+				if barrier >= 0 and i >= barrier:
+					fall_to.erase(e["from"])
+					fall_to[e["to"]] = true
+			"scale_ride":
+				for c: Dictionary in e["cargo"]:
+					if c["kind"] == "player":
+						continue
+					scale_to[c["to"]] = SCALE_TIME
+					if barrier >= 0 and i >= barrier:
+						fall_to[c["to"]] = true
+			"push":
+				if e["kind"] == "b" or e["kind"] == "w":
+					push = maxf(STEP_TIME_MIN, STEP_TIME - STEP_ACCEL * _streak)
+	room.begin_staging(scene.state.clone(), fall_to, scale_to, push)
+	var stops: Dictionary = {}
+	for e: Dictionary in events:
+		if e["t"] == "crack" and bool(e.get("fall", false)) and not bool(e.get("gone", false)):
+			stops[e["to"]] = {"at": e["at"], "from": e["from"]}
+	room.set_crack_stops(stops)
+	for e: Dictionary in events:
+		if e["t"] == "crack" and bool(e.get("fall", false)) and bool(e.get("gone", false)):
+			room.hold_boulders = true
+	return barrier
+
+## Vor dem ersten Ereignis, das etwas fallen lässt: die Landung abwarten, die
+## Platte, dann Tür und Faltboden, dann geht es los. Kostet nur Zeit, wenn wirklich
+## etwas wartet.
+func _barrier() -> void:
+	var my_run := run_id
+	var room := scene.current_room()
+	var t0 := clock
+	var t := 0.0
+	while room.landing_pending() and t < BARRIER_MAX:
+		await get_tree().process_frame
+		if my_run != run_id:
+			return
+		t += get_process_delta_time()
+	var plate := room.plate_settle_left()
+	if plate > 0.0:
+		await _wait(plate)
+		if my_run != run_id:
+			return
+	var moving := room.release_followers()
+	if moving > 0.0:
+		await _wait(moving)
+		if my_run != run_id:
+			return
+	room.release_gate()
+	waited += clock - t0
+
+## Wie lange die Aktionen insgesamt vor einem Wartepunkt gewartet haben (Tests).
+var waited := 0.0
+
+## Ende der Liste ohne Wartepunkt: Die Platte hat sich eben erst bewegt, Tür und
+## Faltboden folgen gleich danach, ohne die Eingabe aufzuhalten. Die nächste
+## Aktion räumt alles Übrige ab (`RoomView.begin_staging`).
+func _unstage_later() -> void:
+	var room := scene.current_room()
+	var wait := room.plate_settle_left()
+	if wait <= 0.0:
+		room.end_staging()
+		return
+	var tw := tween()
+	tw.tween_interval(wait)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(room):
+			room.end_staging())
 
 ## Ton-Auftrag: Was die Ereignisliste für den Ton bedeutet, ohne die Regeln zu
 ## fragen. Rückgabe: Indizes, deren Regelton entfällt (`obj_gone` eines Blocks
@@ -347,11 +585,15 @@ func _player_to(cell: Vector2i, dur: float, trans := Tween.TRANS_LINEAR,
 		.set_trans(trans).set_ease(ease)
 	await tw.finished
 
-## Eine Stufe hinauf (Runde 5, F3). Keine Diagonale mehr: Inky greift an die
-## Kante, zieht sich hoch und richtet sich oben auf. Auf ein eigenes Echo
-## fließt er als Tintenstrang hinauf — es ist ein Teil von ihm. Höchstens
-## 0.25 s; die Regeln stehen längst fest, der Input-Puffer gilt weiter.
-const CLIMB_TIME := 0.23
+## Eine Stufe hinauf (Runde 5, F3). Keine Diagonale: Inky greift an die Kante,
+## zieht sich hoch und richtet sich oben auf. Auf ein eigenes Echo fließt er als
+## Tintenstrang hinauf — es ist ein Teil von ihm. Lauf T7, B1: Der gezeichnete
+## Weg ist genau der der Regel: erst senkrecht in die Zelle über Inky (x bleibt
+## stehen), dann seitlich auf die Stufe. Stirbt er in der Zelle über sich
+## (`to` ist diese Zelle, die Stufe selbst steht in `goal`), endet die Bewegung
+## dort, und der Tod spielt an dieser Stelle. Dauer CLIMB_TIME (mit INKY_TEMPO);
+## die Regeln stehen längst fest, der Input-Puffer gilt weiter.
+const CLIMB_TIME := 0.23 * INKY_TEMPO
 
 func _climb(to: Vector2i) -> void:
 	var my_run := run_id
@@ -359,7 +601,7 @@ func _climb(to: Vector2i) -> void:
 	var spr := scene.player_sprite
 	var start := node.position
 	var end := scene.cell_pos(to)
-	var dir := signf(end.x - start.x)
+	var up := Vector2(start.x, end.y)     # die Zelle über Inky, senkrecht darüber
 	var cs := PuzzleGrid.CELL_SIZE
 	var base := scene.player_scale
 	var sx := signf(spr.scale.x) if spr.scale.x != 0.0 else 1.0
@@ -367,34 +609,38 @@ func _climb(to: Vector2i) -> void:
 	var on_echo: bool = scene.state != null \
 		and (scene.state.statues.has(below) or scene.state.wet.has(below))
 	var tw := tween()
+	var T := INKY_TEMPO
+	var sideways := absf(end.x - start.x) > 0.5   # nicht, wenn er über sich stirbt
+	scene.play_anim("jump")
+	_jump_cadence(CLIMB_TIME)
+	var trail: CPUParticles2D = null
 	if on_echo:
 		# zerfließen, an der Tinte hinauf, oben wieder formen
-		var trail := _make_trail(Color(Skins.color(), 0.55), 0.06, 0.12)
+		trail = _make_trail(Color(Skins.color(), 0.55), 0.06, 0.12)
 		node.add_child(trail)
-		tw.tween_property(spr, "scale", Vector2(absf(base.x) * 0.5 * sx, absf(base.y) * 1.3), 0.06)
-		tw.parallel().tween_property(node, "position", start + Vector2(dir * cs * 0.3, -cs * 0.25), 0.06)
-		tw.tween_property(node, "position", Vector2(start.x + dir * cs * 0.55, end.y), 0.09) \
+		tw.tween_property(spr, "scale", Vector2(absf(base.x) * 0.5 * sx, absf(base.y) * 1.3), 0.06 * T)
+		tw.tween_property(node, "position", up, 0.09 * T) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-		tw.tween_property(node, "position", end, 0.06)
-		tw.parallel().tween_property(spr, "scale", Vector2(absf(base.x) * sx, absf(base.y)), 0.08) \
+		if sideways:
+			tw.tween_property(node, "position", end, 0.06 * T)
+		tw.parallel().tween_property(spr, "scale", Vector2(absf(base.x) * sx, absf(base.y)), 0.08 * T) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		await tw.finished
-		if is_instance_valid(trail):
-			_release_trail(trail)
 	else:
-		# greifen: an die Wand, Arme nach oben (strecken)
-		tw.tween_property(node, "position", start + Vector2(dir * cs * 0.2, 0), 0.05)
-		tw.parallel().tween_property(spr, "scale", Vector2(absf(base.x) * 0.9 * sx, absf(base.y) * 1.2), 0.05)
-		# hochziehen: senkrecht an der Kante entlang, kurz gestaucht
-		tw.tween_property(node, "position", Vector2(start.x + dir * cs * 0.3, end.y + cs * 0.12), 0.1) \
+		# greifen: strecken, ohne die Zelle zu verlassen
+		tw.tween_property(spr, "scale", Vector2(absf(base.x) * 0.9 * sx, absf(base.y) * 1.2), 0.05 * T)
+		# hochziehen: senkrecht in die Zelle über sich, kurz gestaucht
+		tw.tween_property(node, "position", up, 0.1 * T) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tw.parallel().tween_property(spr, "scale", Vector2(absf(base.x) * 1.08 * sx, absf(base.y) * 0.82), 0.1)
-		# aufrichten: auf die Fläche, zurück in die Form
-		tw.tween_property(node, "position", end, 0.08) \
-			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-		tw.parallel().tween_property(spr, "scale", Vector2(absf(base.x) * sx, absf(base.y)), 0.08) \
+		tw.parallel().tween_property(spr, "scale", Vector2(absf(base.x) * 1.08 * sx, absf(base.y) * 0.82), 0.1 * T)
+		# aufrichten: seitlich auf die Fläche, zurück in die Form
+		if sideways:
+			tw.tween_property(node, "position", end, 0.08 * T) \
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(spr, "scale", Vector2(absf(base.x) * sx, absf(base.y)), 0.08 * T) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		await tw.finished
+	await tw.finished
+	if is_instance_valid(trail):
+		_release_trail(trail)
 	if my_run != run_id:
 		return
 	node.position = end
@@ -433,7 +679,7 @@ func strain(dir: int) -> void:
 
 ## Am Brocken: Inky springt an, greift ins Runde und rutscht zurück. Bewegt
 ## wird nur das Sprite; die nächste Aktion beendet es sofort (`stop_slip`).
-const SLIP_TIME := 0.34
+const SLIP_TIME := 0.34 * INKY_TEMPO
 var _slip_tween: Tween
 
 func slip(dir: int) -> void:
@@ -892,6 +1138,8 @@ func _suck(from: Vector2i) -> void:
 	fx.entry = from
 	fx.rest = from
 	fx.echo = room.take_echo(from)
+	if fx.echo != null:
+		room.hold_lift(from)   # die Platte darunter geht erst hoch, wenn es oben ist
 	scene.effects.add_child(fx)
 
 ## Tinte trifft in eine Pfütze: Sie breitet sich von der Aufschlagstelle aus.
@@ -922,6 +1170,8 @@ class ShotFx:
 	var echo: EchoSprite         # das zerfließende Echo (Rückflug)
 	var catch_anim := true       # Rückflug endet mit `suck`
 	## Froschsprünge des Echos (frog-Ereignisse), in der Reihenfolge der Regeln.
+	## Lauf T7, B2: Ein Wurf bleibt, wie er war; die Bögen rechnen darum die
+	## Verlangsamung von Inkys Flug wieder heraus.
 	var flings: Array = []
 	## Ein Koi trägt das gelandete Echo in derselben Aktion hierhin.
 	var carry_to := Vector2i(-1, -1)
@@ -942,6 +1192,8 @@ class ShotFx:
 	## 0 wartet (Ausholen / Zerfließen), 1 Bogen, 2 Fall, 3 Strecke danach
 	## (Froschbogen, Fall dazwischen, vom Koi getragen)
 	var phase := 0
+	## Rückflug: Das Echo ist abgehoben, die Platte unter ihm darf hoch.
+	var _lifted := false
 	var _legs: Array = []
 	var _leg: Dictionary = {}
 	## Wo das Geschoss erschienen ist (Tests).
@@ -984,9 +1236,15 @@ class ShotFx:
 					if not _has_windup or ps.animation != &"throw" \
 							or ps.frame >= LevelAnimator.THROW_RELEASE_FRAME or speed >= LevelAnimator.RUSH:
 						_launch_throw()
-				elif not is_instance_valid(echo) or echo.dissolve_progress() >= 0.7 \
-						or speed >= LevelAnimator.RUSH:
-					_launch_return()
+				else:
+					if not _lifted and (not is_instance_valid(echo) \
+							or echo.dissolve_progress() >= LevelAnimator.LIFT_AT \
+							or speed >= LevelAnimator.RUSH):
+						_lifted = true
+						room.release_lift(entry)
+					if not is_instance_valid(echo) or echo.dissolve_progress() >= 0.7 \
+							or speed >= LevelAnimator.RUSH:
+						_launch_return()
 			1:
 				if kind == "return":
 					_b = _catch_point()
@@ -1070,18 +1328,18 @@ class ShotFx:
 						cut = float(k + 1) / float(path.size())
 			if path.is_empty():
 				_legs.append({"b": pts[0], "lift": 0.0, "cut": 1.0, "frog": f["frog"],
-					"hit": _floor_point(f["hit"]), "dur": PaperArt.IMPACT_TIME * 1.5,
+					"hit": _floor_point(f["hit"]), "dur": PaperArt.IMPACT_TIME * 1.5 / LevelAnimator.INKY_TEMPO,
 					"left": int(f.get("left", -1))})
 			else:
 				_legs.append({"b": pts[pts.size() - 1], "pts": pts, "lift": 0.0, "cut": cut,
-					"dur": PaperArt.FLING_TIME * cut, "frog": f["frog"],
+					"dur": PaperArt.FLING_TIME * cut / LevelAnimator.INKY_TEMPO, "frog": f["frog"],
 					"left": int(f.get("left", -1))})
 			if cut < 1.0:
 				return
 			var hit: Vector2i = f.get("hit", Vector2i(-1, -1))
 			if hit.x >= 0 and not path.is_empty():
 				_legs.append({"b": pts[pts.size() - 1], "lift": 0.0, "cut": 1.0,
-					"hit": _floor_point(hit), "dur": PaperArt.IMPACT_TIME})
+					"hit": _floor_point(hit), "dur": PaperArt.IMPACT_TIME / LevelAnimator.INKY_TEMPO})
 			cur = to
 		if not flings.is_empty() and rest != cur:
 			_legs.append({"b": room.cell_center(rest) if outcome == "fill" else _floor_point(rest),
@@ -1178,6 +1436,7 @@ class ShotFx:
 			return
 		set_process(false)
 		queue_free()
+		room._trace("land")
 		var boost := LevelAnimator.RUSH if speed >= LevelAnimator.RUSH else 1.0
 		if kind == "return":
 			if catch_anim and _can_catch() and not scene.state.dead:
@@ -1410,6 +1669,21 @@ func _crack(e: Dictionary) -> void:
 	var room := scene.current_room()
 	var at: Vector2i = e["at"]
 	var from: Vector2i = e["from"]
+	if bool(e.get("fall", false)) and not bool(e.get("gone", false)):
+		# Lauf T7, B4: Der fallende Brocken bricht die Wand im Fall selbst
+		# (RoomView._crack_hit) und fällt dann weiter; hier wird nur gewartet.
+		var tt := 0.0
+		while not room.cracked_at.has(at) and tt < 1.5:
+			await get_tree().process_frame
+			tt += get_process_delta_time()
+			if my_run != run_id:
+				return
+		if not room.cracked_at.has(at):
+			EmberArt.crack(scene, room, at)   # der Brocken kam nicht an: trotzdem brechen
+		return
+	if bool(e.get("fall", false)) and bool(e.get("gone", false)) and e.has("to"):
+		if await _crack_fall_gone(room, e, my_run):
+			return
 	var dir := Vector2(at - from)
 	var goal := room.grid.cell_center(from)
 	var node: Node2D = null
@@ -1435,6 +1709,45 @@ func _crack(e: Dictionary) -> void:
 			return
 	EmberArt.crack(scene, room, at)
 	await _wait(0.08)
+
+## Lauf T7, B4 (gone): Der fallende Brocken zerschlägt die Wand und fällt durch die
+## Lücke weiter bis `to`, dort ist er weg (Dunkel, Wasser, Dornen, unter dem Rand):
+## erst fällt er bis auf die Wand, sie bricht, er fällt weiter und löst sich auf. Sein
+## Knoten bleibt für das spätere `obj_gone` stehen (es blendet ihn nur noch aus).
+## Rückgabe false: kein Brocken gefunden, es bleibt beim alten Ablauf.
+func _crack_fall_gone(room: RoomView, e: Dictionary, my_run: int) -> bool:
+	var at: Vector2i = e["at"]
+	var from: Vector2i = e["from"]
+	var to: Vector2i = e["to"]
+	var node: Node2D = null
+	var best := INF
+	for key: String in room._obj_nodes:
+		if not key.begins_with("o:"):
+			continue
+		var n: Node2D = room._obj_nodes[key]
+		var d := (n.get_meta("cell", from) as Vector2i).distance_to(from)
+		if d < best:
+			best = d
+			node = n
+	if node == null or not is_instance_valid(node):
+		room.hold_boulders = false
+		return false
+	var snap := ObjectArt.reduced()
+	var tw := tween()
+	var fc := room.grid.cell_center(from)
+	if absf(node.position.x - fc.x) > 1.0:
+		tw.tween_property(node, "position:x", fc.x, STEP_TIME)   # er wird in die Kante geschoben
+	tw.tween_property(node, "position:y", fc.y,
+		clampf(0.05 * maxf(best, 1.0), 0.04, 0.25)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(EmberArt.crack.bind(scene, room, at))
+	tw.tween_interval(0.0 if snap else 0.12)
+	var below := float(maxi(to.y - at.y, 1))
+	tw.tween_property(node, "position:y", room.grid.cell_center(to).y,
+		clampf(0.05 * below, 0.04, 0.25)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(node, "modulate:a", 0.0, 0.12)
+	await tw.finished
+	room.hold_boulders = false
+	return true
 
 ## Hat der Raum das Thema von Welt 4 (Regen)? Dort bleibt es bei den Toden
 ## `rain` und `dark`; alles andere zeigt die allgemeine Animation.

@@ -3,7 +3,8 @@ extends SceneTree
 ## Bilder zu Lauf T4, Teil A4: die rissige Wand in Welt 2 (nur mit Fenster).
 ##   export APPDATA="C:\dev\Inkarus\build\t1\appdata"   (immer davor)
 ##   godot --path game --script res://../tools/dev/t4a4_shot.gd [-- doc]
-## Zeigt w02_02_02: Wand ganz, Mitte des Bruchs (Bild 3 von 6), danach leer.
+## Zeigt w02_02_02 (Lauf T7, neuer Raum): Wand ganz, Mitte des Bruchs (Bild 3 von
+## 6) beim 4. Zug (der Brocken fällt aus dem Schacht), danach liegt er auf der Tür.
 ## Ergebnis: build/t4a4_shot/<name>.png; mit `doc` nach docs/screenshots/t4/welt2/.
 
 const OUT := "res://../build/t4a4_shot/"
@@ -197,6 +198,7 @@ func _run() -> void:
 	await process_frame
 	await real("w02_02_02")
 	await snap("risswand_ganz", field())
+	await play([["t", [2, 1]], ["m", 1], ["m", 1]])
 	act(["m", 1])
 	var mid := false
 	for i in 900:

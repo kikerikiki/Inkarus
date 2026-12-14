@@ -355,9 +355,13 @@ func _run() -> void:
 		if await until_node("Geloescht_3_3", 1):
 			await card("glut_loeschen", Vector2(3.0, 2.9), 5.0)
 		await settle()
-		# Rissige Wand: Inky am Brocken, darunter die rissige Wand
+		# Rissige Wand (Lauf T7, neuer Raum w02_02_02: der Brocken fällt aus dem
+		# Schacht, bricht die Wand in (5,4), fällt durch die Lücke und liegt auf der
+		# Tür): das Bild zeigt den Brocken nach dem Fall in der Lücke darunter.
 		await real("w02_02_02")
-		await card("risswand", Vector2(3.6, 2.4), 5.4)
+		await play([["t", [2, 1]], ["m", 1], ["m", 1], ["m", 1]])
+		await wait(0.3)
+		await card("risswand", Vector2(4.5, 5.5), 6.0)
 	if all or args.has("echt"):
 		# Die echten Räume von Welt 2 (redo/rooms 0279571)
 		wear("schwarz")

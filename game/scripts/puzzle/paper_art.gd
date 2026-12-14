@@ -52,7 +52,9 @@ const BAMBOO_NECK := 46.0 / 144.0
 
 ## Dauer der kurzen Bewegungen. Nichts davon hält eine Aktion auf.
 const FOLD_TIME := 0.19
-const KOI_TIME := 0.16
+## Lauf T7, B2: Koi, Froschflug und Anstoßen tragen Inky: sie laufen im Tempo
+## von LevelAnimator.INKY_TEMPO.
+const KOI_TIME := 0.16 * LevelAnimator.INKY_TEMPO
 const STROKE_DRAW := 0.25
 const STROKE_BACK := 0.15
 const WAKE_TIME := 0.22
@@ -60,7 +62,7 @@ const WAKE_TIME := 0.22
 const SLEEP_TILT := 0.17
 const SLEEP_TONE := Color(0.82, 0.87, 0.82, 0.72)
 ## Froschwurf: Dauer des vollen Flugs über drei Bahnzellen.
-const FLING_TIME := 0.2
+const FLING_TIME := 0.2 * LevelAnimator.INKY_TEMPO
 
 ## Lauf D, 1.2: Der Flug folgt den Bahnzellen. `pts` sind die Mitten von Start
 ## und durchflogenen Bahnzellen (mindestens zwei Punkte). Bei t = i/n steht
@@ -86,7 +88,7 @@ static func flight_point(pts: Array, t: float) -> Vector2:
 	return a.lerp(c, u).lerp(c.lerp(b, u), u)
 
 ## Anstoßen am Hindernis: von `at` ein Stück auf `hit` zu und zurück (t 0..1).
-const IMPACT_TIME := 0.09
+const IMPACT_TIME := 0.09 * LevelAnimator.INKY_TEMPO
 static func impact_point(at: Vector2, hit: Vector2, t: float) -> Vector2:
 	return at.lerp(hit, 0.28 * sin(PI * clampf(t, 0.0, 1.0)))
 
