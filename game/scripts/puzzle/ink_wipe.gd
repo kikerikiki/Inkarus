@@ -10,7 +10,8 @@ extends CanvasLayer
 const COVER_TIME := 0.3
 const REVEAL_TIME := 0.3
 const FADE_TIME := 0.18
-const INK := Color(0.078, 0.078, 0.086)
+## Lauf T7, B5: nicht mehr Schwarz, sondern die Tinte der Welt (WorldInk).
+const INK := Color(0.27, 0.30, 0.38)
 
 var _rect := ColorRect.new()
 ## Bleibt zwischen den Leveln geladen: Das Laden kostete sonst bei jedem
@@ -19,6 +20,13 @@ static var _shader: Shader
 static var _map: Texture2D
 var _mat := ShaderMaterial.new()
 var _reveal: Tween
+
+## Tinte dieses Wischers: die der Welt des Levels, in dem er liegt.
+func ink_color() -> Color:
+	var level := get_parent()
+	if level != null and level.get("manifest") != null:
+		return WorldInk.ink(LevelCatalog.world_of(str(level.manifest.id)))
+	return INK
 
 func _ready() -> void:
 	layer = 60   # über dem HUD, unter SceneFade (100)
@@ -46,7 +54,7 @@ func cover(tw: Tween) -> void:
 		return
 	tw.tween_callback(func() -> void:
 		_rect.material = _mat
-		_rect.color = INK
+		_rect.color = ink_color()
 		_rect.modulate.a = 1.0
 		_mat.set_shader_parameter("mirror", false)
 		_set_amount(0.0)
@@ -65,7 +73,7 @@ func reveal() -> void:
 		_reveal.tween_property(_rect, "modulate:a", 0.0, FADE_TIME)
 	else:
 		_rect.material = _mat
-		_rect.color = INK
+		_rect.color = ink_color()
 		_mat.set_shader_parameter("mirror", true)
 		_set_amount(1.0)
 		_reveal.tween_method(_set_amount, 1.0, 0.0, REVEAL_TIME)
