@@ -102,6 +102,13 @@ var pieces: Dictionary = {}
 ## ("w1_anfang" -> true). Neuer Schlüssel ohne Versionssprung: Ein Stand ohne
 ## ihn hat noch keine gesehen.
 var scenes: Dictionary = {}
+## Lauf N1, Teil 1D: gefundene Heftseiten von Welt 1, je Level ("w01_04" -> true).
+## Neuer Schlüssel ohne Versionssprung: Ein Stand ohne ihn hat noch keine gefunden.
+var pages: Dictionary = {}
+## Lauf N1, Teil 2A: Welten, deren Freischaltung die Weltkarte schon gezeigt hat
+## ("3" -> true). Fehlt der Schlüssel (alter Stand), gelten alle beim Laden schon
+## freien Welten als gezeigt, damit ein alter Stand keine Reihe Blenden bekommt.
+var unlocks_seen: Dictionary = {}
 
 func _ready() -> void:
 	# Der Merker liegt in einer eigenen Datei; in einem Release-Build ist er wirkungslos.
@@ -148,6 +155,7 @@ func _write_test_seed() -> void:
 	f.store_string(JSON.stringify({
 		"version": SAVE_VERSION, "levels": {}, "secrets": {}, "settings": seeded,
 		"notes": {}, "map": {}, "skins_shown": {}, "skins_kept": {}, "pieces": {}, "scenes": {},
+		"pages": {}, "unlocks_seen": {},
 	}))
 
 # ---------------------------------------------------------------- Sterne
@@ -294,6 +302,31 @@ static func _cell_of(v: Variant) -> Vector2i:
 		return Vector2i(int(v[0]), int(v[1]))
 	return Vector2i(-1, -1)
 
+# ---------------------------------------------------------------- Heftseiten (Lauf N1)
+
+func page_found(level_id: String) -> bool:
+	return pages.has(level_id)
+
+## Beim ersten Antippen des Zettels im Raum. Rückgabe: ob sie neu ist.
+func mark_page(level_id: String) -> bool:
+	if pages.has(level_id):
+		return false
+	pages[level_id] = true
+	_save()
+	changed.emit()
+	return true
+
+# ---------------------------------------------------------------- Freischaltungen (Lauf N1)
+
+func unlock_seen(world: int) -> bool:
+	return unlocks_seen.has(str(world))
+
+func mark_unlock_seen(world: int) -> void:
+	if unlocks_seen.has(str(world)):
+		return
+	unlocks_seen[str(world)] = true
+	_save()
+
 # ---------------------------------------------------------------- Stumme Szenen
 
 func scene_seen(id: String) -> bool:
@@ -399,6 +432,8 @@ func wipe() -> void:
 	skins_kept = {}
 	pieces = {}
 	scenes = {}
+	pages = {}
+	unlocks_seen = {}
 	_save()
 	changed.emit()
 
@@ -414,7 +449,7 @@ func _save() -> void:
 		"version": SAVE_VERSION, "levels": progress, "secrets": secrets,
 		"settings": settings, "notes": notes, "map": map_pos,
 		"skins_shown": skins_shown, "skins_kept": skins_kept, "pieces": pieces,
-		"scenes": scenes,
+		"scenes": scenes, "pages": pages, "unlocks_seen": unlocks_seen,
 	}))
 
 ## `write_back`: Eine Umstellung alter Stände darf gleich zurückgeschrieben
@@ -428,6 +463,8 @@ func _load(write_back := true) -> void:
 	skins_kept = {}
 	pieces = {}
 	scenes = {}
+	pages = {}
+	unlocks_seen = {}
 	settings = DEFAULT_SETTINGS.duplicate()
 	if not FileAccess.file_exists(save_path):
 		return
@@ -488,6 +525,15 @@ func _load(write_back := true) -> void:
 	if typeof(seen_scenes) == TYPE_DICTIONARY:
 		for key: Variant in (seen_scenes as Dictionary).keys():
 			scenes[str(key)] = true
+	var found_pages: Variant = root.get("pages")
+	if typeof(found_pages) == TYPE_DICTIONARY:
+		for key: Variant in (found_pages as Dictionary).keys():
+			pages[str(key)] = true
+	var seen_unlocks: Variant = root.get("unlocks_seen")
+	var seed_unlocks := typeof(seen_unlocks) != TYPE_DICTIONARY
+	if not seed_unlocks:
+		for key: Variant in (seen_unlocks as Dictionary).keys():
+			unlocks_seen[str(key)] = true
 	var shown: Variant = root.get("skins_shown")
 	if typeof(shown) == TYPE_DICTIONARY:
 		for key: Variant in (shown as Dictionary).keys():
@@ -498,6 +544,10 @@ func _load(write_back := true) -> void:
 			skins_kept[str(key)] = true
 	if version == 2:
 		_migrate_v2()
+	if seed_unlocks:
+		for w in range(1, LevelCatalog.WORLD_COUNT + 1):
+			if LevelCatalog.world_unlocked(w):
+				unlocks_seen[str(w)] = true
 	var skin_before := str(settings.get("skin", ""))
 	_check_skin()
 	if write_back and (version != SAVE_VERSION or skin_before != str(settings["skin"])):
