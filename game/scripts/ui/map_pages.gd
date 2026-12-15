@@ -16,25 +16,29 @@ extends Node2D
 
 const DIR := "res://textures/map/heftseiten/"
 const COUNT := 13
-## Seite 13 (herausgerissen) ist ein schmaler Streifen. Auf der Karte kommt ein Ausschnitt mit
-## weich auslaufendem Rand oben und unten zum Einsatz (`heftseite_13_karte.webp`).
-const KARTE_PAGE := 12
+## Die "3." oben links auf Seite 13 im Bild (x, y, Breite, Höhe): bleibt auf der Karte frei
+## (tools/dev/n1_heftseiten_lage.py rechnet die Lage mit 14 Bildpunkten Luft darum).
+const NUMBER_13 := Rect2(153, 168, 24, 22)
+## Seite 13 (herausgerissen, mit der "3." oben links) hat seit Lauf N2 dieselbe Bildgröße wie die
+## anderen; ihre deckende Fläche ist nur 271 Bildpunkte breit (der gerissene Rand beginnt dort).
+## Einen Ausschnitt für die Karte gibt es nicht mehr.
+const TORN_PAGE := 12
 ## Bildgröße der Seiten (Karten-Fassung).
 const SIZES := [
 	Vector2(860, 1100), Vector2(860, 1100), Vector2(860, 1100), Vector2(860, 1100),
 	Vector2(860, 1100), Vector2(860, 1100), Vector2(860, 1100), Vector2(860, 1100),
 	Vector2(860, 1100), Vector2(860, 1100), Vector2(860, 1100), Vector2(860, 1100),
-	Vector2(340, 262),
+	Vector2(860, 1100),
 ]
 ## Opake Fläche jeder Seite in Bildpixeln (Alpha >= 250, größtes Rechteck ohne Schattenrand und
-## ohne den gerissenen Rand; Seite 13: der deckende Kern des Ausschnitts): w1_karte_view_test.gd
+## ohne den gerissenen Rand; Seite 13: die 271 Bildpunkte bis zur engsten Stelle des Risses): w1_karte_view_test.gd
 ## prüft die Zahlen gegen die Bilder.
 const BODY := [
 	Rect2(102, 102, 656, 876), Rect2(102, 102, 656, 876), Rect2(102, 102, 656, 876),
 	Rect2(102, 102, 656, 876), Rect2(102, 102, 656, 876), Rect2(102, 102, 656, 876),
 	Rect2(102, 102, 656, 876), Rect2(102, 102, 656, 876), Rect2(102, 102, 656, 876),
 	Rect2(102, 102, 656, 876), Rect2(102, 102, 656, 876), Rect2(102, 102, 656, 876),
-	Rect2(102, 46, 122, 170),
+	Rect2(102, 102, 271, 876),
 ]
 ## Breite der opaken Fläche als Anteil der Bildschirmbreite (Auftrag: etwa 35 bis 40 %).
 const FRACTION := 0.37
@@ -57,11 +61,9 @@ var bonus_shown := false
 # ---------------------------------------------------------------- Rechnen (ohne Szene)
 
 ## Bild einer Seite. "voll" (860 x 1100): nur, solange eine Seite groß offen ist. "klein" (0,7):
-## Zettel im Raum und Vorschau in den Notizen. "karte": wie klein, nur Seite 13 als der
-## Ausschnitt mit auslaufendem Rand (siehe KARTE_PAGE). Die Geometrie (BODY, SIZES) gilt für "voll".
+## Zettel im Raum und Vorschau in den Notizen. "karte": wie klein (die Karte zeigt die ganze Seite).
+## Die Geometrie (BODY, SIZES) gilt für "voll"; die kleine Fassung ist 0,7 davon.
 static func tex_path(page: int, kind: String = "voll") -> String:
-	if kind == "karte" and page == KARTE_PAGE:
-		return DIR + "heftseite_13_karte.webp"
 	if kind == "voll":
 		return DIR + "heftseite_%02d.webp" % (page + 1)
 	return DIR + "heftseite_%02d_klein.webp" % (page + 1)

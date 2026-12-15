@@ -131,7 +131,7 @@ func _run() -> void:
 						min_k_at = "%s%s %s %s" % ["sim " if sim else "", asp[0], id, rp.get_file()]
 					if not sim:
 						var bw := (lay["body"] as Vector2).x
-						if MP.page_of(id) != MP.KARTE_PAGE:
+						if MP.page_of(id) != MP.TORN_PAGE:
 							check_quiet(absf(bw / view.x - PS.FRACTION * float(lay["k"])) < 0.003, "Breite")
 			rooms_total += rows_n
 			check(all_ok, "%s%s: alle %d Räume: Zettel ganz im Bild, frei von Raum, Knöpfen und Kopfzeile" % [

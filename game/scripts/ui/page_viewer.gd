@@ -24,7 +24,7 @@ const TURN_IN := 0.20
 const GRACE_MS := 300
 ## Seitengröße im Bild und ihre Mitte (Mitte der opaken Fläche; Seite 13: Mitte des Streifens).
 const SHEET := Vector2(860, 1100)
-const CENTERS := {12: Vector2(186, 540)}
+const CENTERS := {12: Vector2(237.5, 540)}
 const CENTER_DEFAULT := Vector2(430, 540)
 ## Die Seite füllt höchstens so viel von Breite und Höhe (bezogen auf die opake Fläche 656 x 876).
 const FIT_W := 0.86
