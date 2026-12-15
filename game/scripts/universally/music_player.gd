@@ -261,7 +261,7 @@ func story_start(owner_node: Object, offset: float = 0.0) -> void:
 
 ## Die Folge ist zu (auch „Überspringen“, auch wenn sie vorher aus dem Baum
 ## fällt): in 1,5 s ausblenden, danach die Weltmusik zurück.
-func story_end(owner_node: Object) -> void:
+func story_end(owner_node: Object, fade: float = STORY_OUT) -> void:
 	if owner_node != _story_owner:
 		return
 	_story_owner = null
@@ -277,10 +277,40 @@ func story_end(owner_node: Object) -> void:
 	var tw := create_tween()
 	var from := db_to_linear(sp.volume_db)
 	tw.tween_method(func(v: float) -> void: sp.volume_db = linear_to_db(maxf(v, 0.001)),
-		from, 0.001, STORY_OUT)
+		from, 0.001, fade)
 	tw.tween_callback(func() -> void:
 		sp.stop()
 		_story_finish())
+	_story_tweens[i] = tw
+
+## Lauf N1 (Titel): Zeit des Stücks in Sekunden, so wie sie jetzt zu hören ist
+## (Abspielstand plus Zeit seit dem letzten Mischen minus Ausgabelatenz). -1 = läuft nicht.
+func story_time() -> float:
+	if _story_state != StoryState.PLAYING or _story_i < 0:
+		return -1.0
+	var sp := _story_players[_story_i]
+	if not sp.playing:
+		return -1.0
+	var t := sp.get_playback_position()
+	if not sp.stream_paused:
+		t += AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency()
+	return t
+
+## Lauf N1 (Titel): springt im laufenden Stück an die Stelle `pos`. `fade_in` > 0:
+## danach blendet es in dieser Zeit aus der Stille wieder ein.
+func story_seek(owner_node: Object, pos: float, fade_in: float = 0.0) -> void:
+	if owner_node != _story_owner or _story_state != StoryState.PLAYING or _story_i < 0:
+		return
+	var i := _story_i
+	var sp := _story_players[i]
+	_story_kill_tween(i)
+	sp.seek(pos)
+	if fade_in <= 0.0:
+		return
+	sp.volume_db = SILENT_DB
+	var tw := create_tween()
+	tw.tween_method(func(v: float) -> void: sp.volume_db = linear_to_db(maxf(v, 0.001)),
+		0.001, 1.0, fade_in)
 	_story_tweens[i] = tw
 
 func _story_finish() -> void:

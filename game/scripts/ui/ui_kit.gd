@@ -287,7 +287,8 @@ class Pill:
 ## Runder Tintenknopf mit einem Icon. `glyph` ist die Aufgabe des Knopfs.
 class IconButton:
 	extends Button
-	const ICONS := {"menu": "pause", "undo": "zurueck", "restart": "neustart", "map": "karte"}
+	const ICONS := {"menu": "pause", "undo": "zurueck", "restart": "neustart", "map": "karte",
+		"settings": "einstellungen"}
 	## Optische Mitte des Zeichens im 128er-Bild, gemessen; sonst die Bildmitte.
 	const ICON_CENTERS := {"zurueck": Vector2(65, 62), "neustart": Vector2(66, 65.7)}
 	var glyph := "menu"

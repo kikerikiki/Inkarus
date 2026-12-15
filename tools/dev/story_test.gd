@@ -171,11 +171,11 @@ func _run() -> void:
 	print("== Bildfolgen ==")
 	gs.progress = {}
 	gs.notes = {}
-	# Die Titelanimation ist hier nicht Thema (flow_test prüft sie): Endzustand.
+	# Das Titelvideo ist hier nicht Thema (titel_view_test prüft es): Schleife sofort.
 	(load("res://scripts/ui/title_screen.gd") as GDScript).set("intro_played", true)
 	change_scene_to_file("res://scenes/ui/title_screen.tscn")
 	await wait(0.3)
-	await tap(button("Spielen"))
+	current_scene.tap()   # Titel (Lauf N1): Antippen irgendwo = Spielen
 	await wait(0.8)
 	var seq: Node = current_scene
 	check(seq.get_script().resource_path.ends_with("story_sequence.gd") and seq.sequence == "intro",
@@ -188,7 +188,7 @@ func _run() -> void:
 		"Überspringen führt auf die Karte und merkt sich die Folge")
 	change_scene_to_file("res://scenes/ui/title_screen.tscn")
 	await wait(0.3)
-	await tap(button("Spielen"))
+	current_scene.tap()   # Titel (Lauf N1): Antippen irgendwo = Spielen
 	await wait(0.8)
 	check(current_scene.get_script().resource_path.ends_with("world_map.gd"), "intro kommt kein zweites Mal von selbst")
 	# Nach dem Abschlusslevel von Welt N kommt `weltN`, nach dem der LETZTEN
