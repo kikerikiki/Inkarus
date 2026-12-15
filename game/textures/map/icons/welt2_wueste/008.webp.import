@@ -2,25 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dext8pgyt8v2m"
-path.bptc="res://.godot/imported/008.webp-e3132446d61df603ea02ca37b6e86bba.bptc.ctex"
-path.astc="res://.godot/imported/008.webp-e3132446d61df603ea02ca37b6e86bba.astc.ctex"
+uid="uid://mrprq7244igl"
+path="res://.godot/imported/008.webp-e3132446d61df603ea02ca37b6e86bba.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://textures/map/icons/welt2_wueste/008.webp"
-dest_files=["res://.godot/imported/008.webp-e3132446d61df603ea02ca37b6e86bba.bptc.ctex", "res://.godot/imported/008.webp-e3132446d61df603ea02ca37b6e86bba.astc.ctex"]
+dest_files=["res://.godot/imported/008.webp-e3132446d61df603ea02ca37b6e86bba.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
+compress/uastc_level=2
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0

@@ -2,25 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://tgbwuel7rj2h"
-path.bptc="res://.godot/imported/102.webp-a90a01bf686a1f871ce4c9d7d7445c23.bptc.ctex"
-path.astc="res://.godot/imported/102.webp-a90a01bf686a1f871ce4c9d7d7445c23.astc.ctex"
+uid="uid://8sf8r0m8lr21"
+path="res://.godot/imported/102.webp-a90a01bf686a1f871ce4c9d7d7445c23.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://textures/map/icons/welt5_tusche/102.webp"
-dest_files=["res://.godot/imported/102.webp-a90a01bf686a1f871ce4c9d7d7445c23.bptc.ctex", "res://.godot/imported/102.webp-a90a01bf686a1f871ce4c9d7d7445c23.astc.ctex"]
+dest_files=["res://.godot/imported/102.webp-a90a01bf686a1f871ce4c9d7d7445c23.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
+compress/uastc_level=2
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0

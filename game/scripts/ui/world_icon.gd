@@ -2,12 +2,14 @@ class_name WorldIcon
 extends Node2D
 
 ## Lauf N1, Strang K: Das Bild einer Welt auf der Weltkarte.
-## Freie Welt: Bildfolge (360×440, 15 Bilder/s, Schleife), Bild für Bild geladen,
+## Freie Welt: Bildfolge (zugeschnitten, 15 Bilder/s, Schleife), Bild für Bild geladen,
 ## ohne Atlas. Die Bilder kommen erst beim Öffnen der Weltkarte (im Hintergrund,
 ## das erste Bild steht sofort da) und gehen mit dem Knoten wieder weg.
 ## Gesperrte Welt: die Bleistiftskizze, unbewegt.
 ## „Bewegung reduzieren“: nur das erste Bild, nichts wird nachgeladen.
-## Der Knoten sitzt auf der Icon-Mitte; Bildkoordinaten (180, 210) im Bild.
+## Lauf N2: Jede Folge ist auf ihren sichtbaren Bereich zugeschnitten. Größe und der Punkt im Bild,
+## der auf die Icon-Mitte gehört, stehen je Welt in WorldIconRuns (SIZE, ORIGIN; Skizzen: SKETCH_*).
+## Der Knoten sitzt auf der Icon-Mitte.
 
 const ROOT := "res://textures/map/icons/"
 const DIRS := {1: "welt1_notizbuch", 2: "welt2_wueste", 3: "welt3_origami",
@@ -16,8 +18,6 @@ const DIRS := {1: "welt1_notizbuch", 2: "welt2_wueste", 3: "welt3_origami",
 ## nur einmal als Datei da und stehen mehrere Bilder lang (WorldIconRuns).
 const COUNT := {1: 135, 2: 45, 3: 135, 4: 30, 5: 120}
 const FPS := 15.0
-const FRAME := Vector2(360.0, 440.0)
-const ORIGIN := Vector2(180.0, 210.0)
 
 signal ready_to_play
 
@@ -49,6 +49,10 @@ static func files_of(w: int) -> Array:
 static func frame_path(w: int, i: int) -> String:
 	return "%s%s/%03d.webp" % [ROOT, DIRS[w], i]
 
+## Icon-Mitte im Bild (Folge oder Skizze).
+static func origin_of(w: int, open: bool) -> Vector2:
+	return WorldIconRuns.ORIGIN[w] if open else WorldIconRuns.SKETCH_ORIGIN[w]
+
 static func sketch_path(w: int) -> String:
 	return "%sgesperrt/welt%d_skizze.webp" % [ROOT, w]
 
@@ -62,14 +66,14 @@ func setup(w: int, open: bool, with_sketch: bool, animate: bool) -> void:
 		sketch.name = "Sketch"
 		sketch.texture = load(sketch_path(w)) as Texture2D
 		sketch.centered = false
-		sketch.offset = -ORIGIN
+		sketch.offset = -(WorldIconRuns.SKETCH_ORIGIN[w] as Vector2)
 		add_child(sketch)
 	if not open:
 		return
 	live = AnimatedSprite2D.new()
 	live.name = "Live"
 	live.centered = false
-	live.offset = -ORIGIN
+	live.offset = -origin_of(w, true)
 	_files = files_of(w)
 	var first := int(_files[0])
 	_tex[first] = load(frame_path(w, first)) as Texture2D

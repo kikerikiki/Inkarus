@@ -1,6 +1,11 @@
-"""Lauf N1, Strang K: Welt-Icons der Weltkarte aus dem Auftragsordner ins Spiel.
+"""Lauf N1/N2, Strang K: Welt-Icons der Weltkarte aus dem Auftragsordner ins Spiel.
 
-    python -I tools/dev/n1_icon_runs.py <Quelle: .../weltkarte/icons> <Ziel: game/textures/map/icons>
+    python -I tools/dev/n1_icon_runs.py <Quelle: .../weltkarte_icons> <Ziel: game/textures/map/icons>
+
+Lauf N2: Jede Folge ist auf ihren sichtbaren Bereich zugeschnitten; Größe und Icon-Mitte je Folge
+(und je Skizze) stehen in <Quelle>/icons.json und landen als SIZE/ORIGIN in world_icon_runs.gd.
+Die .webp-Dateien der Quelle werden mit `compress/...` importiert; die .import-Dateien schreibt
+tools/dev/n2_icon_import.py (Kompression einheitlich).
 
 Gleiche Bilder (Pixel für Pixel) liegen nur einmal im Spiel; `game/scripts/ui/world_icon_runs.gd`
 sagt, welche Datei wie viele Bilder lang steht: RUNS[Welt] = [[Datei, Länge], ...]
@@ -23,7 +28,10 @@ def union(a, b):
 table = {}
 bodies = {}
 sketches = {}
+meta = json.load(open(os.path.join(src, "icons.json"), encoding="utf-8"))
 for d in sorted(os.listdir(src)):
+    if not os.path.isdir(os.path.join(src, d)):
+        continue
     if d == "gesperrt":
         os.makedirs(os.path.join(dst, d), exist_ok=True)
         for f in sorted(glob.glob(os.path.join(src, d, "*.webp"))):
@@ -61,7 +69,25 @@ with open(gd, "w", encoding="utf-8", newline="\n") as fh:
     for w in sorted(table):
         fh.write("\t%d: %s,\n" % (w, json.dumps(table[w]).replace(" ", "")))
     fh.write("}\n")
-    fh.write("## Sichtbarer Teil (Alpha >= 48) der ganzen Folge, als Rect2(x, y, Breite, Höhe) im Bild 360x440.\n")
+    fh.write("## Bildgröße je Folge und der Punkt im Bild, der auf die Icon-Mitte der Karte gehört (icons.json).\n")
+    fh.write("const SIZE := {\n")
+    for w in sorted(table):
+        g = meta[[k for k in meta if k.startswith("welt%d_" % w) and not k.endswith("skizze")][0]]["groesse"]
+        fh.write("\t%d: Vector2(%d, %d),\n" % (w, g[0], g[1]))
+    fh.write("}\nconst ORIGIN := {\n")
+    for w in sorted(table):
+        g = meta[[k for k in meta if k.startswith("welt%d_" % w) and not k.endswith("skizze")][0]]["icon_mitte_im_bild"]
+        fh.write("\t%d: Vector2(%d, %d),\n" % (w, g[0], g[1]))
+    fh.write("}\nconst SKETCH_SIZE := {\n")
+    for w in sorted(sketches):
+        g = meta["welt%d_skizze" % w]["groesse"]
+        fh.write("\t%d: Vector2(%d, %d),\n" % (w, g[0], g[1]))
+    fh.write("}\nconst SKETCH_ORIGIN := {\n")
+    for w in sorted(sketches):
+        g = meta["welt%d_skizze" % w]["icon_mitte_im_bild"]
+        fh.write("\t%d: Vector2(%d, %d),\n" % (w, g[0], g[1]))
+    fh.write("}\n")
+    fh.write("## Sichtbarer Teil (Alpha >= 48) der ganzen Folge, als Rect2(x, y, Breite, Höhe) im Bild der Folge.\n")
     fh.write("const BODY := {\n")
     for w in sorted(bodies):
         b = bodies[w]

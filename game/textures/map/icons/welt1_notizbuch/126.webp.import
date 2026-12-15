@@ -2,25 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b1cobw1a7nkoj"
-path.bptc="res://.godot/imported/126.webp-cbb7d8c1a5a75c49efafb0a4871097aa.bptc.ctex"
-path.astc="res://.godot/imported/126.webp-cbb7d8c1a5a75c49efafb0a4871097aa.astc.ctex"
+uid="uid://bmnm047j3wbwl"
+path="res://.godot/imported/126.webp-cbb7d8c1a5a75c49efafb0a4871097aa.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://textures/map/icons/welt1_notizbuch/126.webp"
-dest_files=["res://.godot/imported/126.webp-cbb7d8c1a5a75c49efafb0a4871097aa.bptc.ctex", "res://.godot/imported/126.webp-cbb7d8c1a5a75c49efafb0a4871097aa.astc.ctex"]
+dest_files=["res://.godot/imported/126.webp-cbb7d8c1a5a75c49efafb0a4871097aa.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
+compress/uastc_level=2
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0

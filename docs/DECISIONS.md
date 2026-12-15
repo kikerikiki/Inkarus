@@ -3564,3 +3564,22 @@ der Bildfolgen, Ausweichbögen im Voraus geplant. Keine Regel und kein Raum geä
 
 #### Start-Rauchtest (Teil 3A)
 - `tools/dev/start_rauchtest.gd`: Titel (Intro antippen, zweites Antippen) -> Bildfolge intro -> Titel zweiter Besuch -> Weltkarte -> Levelkarte Welt 1 -> Raum w01_01. Fehler zählt ein Logger (`OS.add_logger`); `-- selftest` löst absichtlich einen Fehler aus. Ausgabe "Start-Rauchtest: 0 Fehler". Läuft headless in rund 9 s.
+
+## Lauf N2
+
+### Strang K: Welt-Icons kleiner, neue Skizzen, Welt 5 tiefer
+
+- **Bilder:** Die zugeschnittenen Folgen und Skizzen aus `weltkarte_icons/` ersetzen die N1-Bilder (alte Dateien
+  gelöscht). Größe und Icon-Mitte je Folge/Skizze stehen jetzt in `world_icon_runs.gd` (`SIZE`, `ORIGIN`,
+  `SKETCH_SIZE`, `SKETCH_ORIGIN`, aus `icons.json`; `WorldIcon.origin_of`). `tools/dev/n1_icon_runs.py` liest `icons.json`;
+  gleiche Bilder liegen weiter nur einmal da (346 Dateien + 5 Skizzen, wie in N1).
+- **Kompression:** Godot 4.6.1 bietet für ASTC nur 4x4 (`high_quality=true`) an. 5x5/6x6 stecken nur im Basis-Universal-
+  Code, nicht in den Import-Optionen; `high_quality=false` heißt nicht ASTC 8x8, sondern DXT5/ETC2 (gleich groß wie 4x4).
+  Gewählt: **Basis Universal** (`compress/mode=4`, `uastc_level=2`, `rdo_quality_loss=0`; die Zahl 3 im Auftrag wäre
+  „VRAM unkomprimiert“, 92 MB). Die Datei ist halb so groß wie ASTC 4x4 (12,3 statt 23,3 MB), Godot wandelt sie beim
+  Laden in ASTC (Handy) bzw. BPTC (PC) um, im Speicher also dasselbe wie 4x4. Stufe 0: 11,7 MB, 39,5 dB; Stufe 2: 12,3 MB,
+  41 dB; Stufe 4: 12,4 MB, 41,2 dB, aber 4,6 min Import statt 32 s. Darum Stufe 2. Zum Vergleich ASTC 4x4/BPTC: 23,3 MB, 43,5 dB.
+  Die Dateien werden mit `tools/dev/n2_icon_import.py basis` (Umgebung `BASIS_LEVEL=2`) geschrieben.
+- **Vergleich:** `tools/dev/n2_icon_vergleich.gd` (Belege `docs/screenshots/n2/k/vergleich_weltN.png`).
+- **Welt 5:** `OverviewCanvas.FRAC[5].y` 0,175 -> 0,195; Name, Zeile, Standplatz und Weg hängen an der Icon-Mitte und
+  wandern mit.

@@ -8,7 +8,7 @@ extends SceneTree
 ##     Scrollbereich; 9:16 füllt, 9:22 beschneidet die Seiten gleich, 3:4 scrollt und startet mit der
 ##     aktuellen Welt in der Mitte; Kopfzeile und Leiste verdecken nichts
 ##   - Tippfläche: Kreis r = 150 Bildpunkte
-##   - Bildfolgen: nur freie Welten laufen (15 B/s, Schleife, 360x440, keine Atlanten), gesperrte
+##   - Bildfolgen: nur freie Welten laufen (15 B/s, Schleife, zugeschnittene Größe je Welt laut icons.json, keine Atlanten), gesperrte
 ##     zeigen die Skizze; beim Verlassen sind alle Bilder frei; „Bewegung reduzieren“ lädt nichts
 ##   - Freischalten: altes Bild, dann Überblendung; Icon Skizze -> gemalt, Weg blass -> Tinte;
 ##     nur einmal je Welt (Spielstand merkt es)
@@ -70,6 +70,7 @@ func _run() -> void:
 	WM = load("res://scripts/ui/world_map.gd")
 	var OC: GDScript = load("res://scripts/ui/overview_canvas.gd")
 	var WI: GDScript = load("res://scripts/ui/world_icon.gd")
+	var WIR: GDScript = load("res://scripts/ui/world_icon_runs.gd")
 	IS = load("res://scripts/ui/inky_sprite.gd")
 
 	print("== Dateien und Tabellen ==")
@@ -82,11 +83,12 @@ func _run() -> void:
 			files_ok = files_ok and ResourceLoader.exists(WI.frame_path(w, f))
 			if f == WI.files_of(w)[0]:
 				var t := load(WI.frame_path(w, f)) as Texture2D
-				files_ok = files_ok and t.get_size() == Vector2(360, 440)
+				files_ok = files_ok and t.get_size() == (WIR.SIZE[w] as Vector2)
 				max_px = maxi(max_px, int(maxf(t.get_width(), t.get_height())))
+		files_ok = files_ok and (load(WI.sketch_path(w)) as Texture2D).get_size() == (WIR.SKETCH_SIZE[w] as Vector2)
 		files_ok = files_ok and ResourceLoader.exists(WI.sketch_path(w)) and ResourceLoader.exists("res://textures/map/weltkarte/weltkarte_%d.webp" % w)
 	check(counts_ok, "Bilder je Welt: 135, 45, 135, 30, 120 (Läufe der Tabelle ergeben dieselbe Zahl)")
-	check(files_ok, "alle Bilddateien, Skizzen und Hintergründe sind da; ein Bild ist 360x440")
+	check(files_ok, "alle Bilddateien, Skizzen und Hintergründe sind da; Größe je Folge und Skizze wie in icons.json (219x251, 240x233, 254x344, 245x232, 242x284)")
 	check(max_px <= 4096, "kein Bild größer als 4096 px (kein Atlas)")
 	var bg := load("res://textures/map/weltkarte/weltkarte_1.webp") as Texture2D
 	check(bg.get_size() == Vector2(1080, 1920), "Hintergrund 1080x1920")
@@ -178,8 +180,14 @@ func _run() -> void:
 		map.scroll.scroll_vertical = 0.0
 		var head_end: float = map.head_paper.get_global_rect().end.y
 		var body_top: float = wc.body_rect(5).position.y
-		check(body_top >= head_end - 25.0 and wc.center_of(5).y >= head_end + 20.0,
-			"%s: ganz oben ragt Welt 5 höchstens 25 Punkte unter die Kopfzeile (sichtbarer Teil ab %.0f, Kopfzeile bis %.0f)" % [what, body_top, head_end])
+		var lab5: Rect2 = wc.label_rect(5)
+		var route5: PackedVector2Array = wc._routes[5]
+		check(body_top >= head_end and wc.center_of(5).y >= head_end + 20.0,
+			"%s: ganz oben liegt nichts von Welt 5 unter der Kopfzeile (sichtbarer Teil ab %.1f, Kopfzeile bis %.1f, Abstand %.1f)" % [what, body_top, head_end, body_top - head_end])
+		check(absf(((wc.center_of(5).y) / s) / IMG.y - 0.195) < 0.0005 and absf(lab5.position.y + 26.0 - (wc.center_of(5).y + 150.0 * s)) < 0.5,
+			"%s: Welt 5 bei y = 0,195, Name 150 Bildpunkte darunter (wandert mit)" % what)
+		check(route5[route5.size() - 1].distance_to(wc.stand_point(5)) < 0.5 and wc.stand_point(5).y - wc.center_of(5).y > 149.0 * s,
+			"%s: der Weg 4 -> 5 endet am Standplatz von Welt 5 (mitgewandert)" % what)
 		map.scroll.scroll_vertical = limit
 		var bar_top: float = (map.bar as Control).get_global_rect().position.y
 		var low: Rect2 = wc.label_rect(1)
@@ -220,15 +228,15 @@ func _run() -> void:
 		for i in sf.get_frame_count("default"):
 			total += sf.get_frame_duration("default", i)
 		sprites_ok = sprites_ok and sf.get_animation_speed("default") == 15.0 and sf.get_animation_loop("default") \
-			and int(round(total)) == int(WI.COUNT[w]) and live.offset == Vector2(-180, -210) and not live.centered
+			and int(round(total)) == int(WI.COUNT[w]) and live.offset == -(WIR.ORIGIN[w] as Vector2) and not live.centered
 		all_playing = all_playing and live.is_playing() and ic[w].is_complete()
-	check(sprites_ok, "Welt 1 und 2: 15 Bilder/s, Schleife, Länge 135 und 45 Bilder, Mitte (180, 210)")
+	check(sprites_ok, "Welt 1 und 2: 15 Bilder/s, Schleife, Länge 135 und 45 Bilder, Mitte laut icons.json")
 	check(all_playing, "Welt 1 und 2 laufen (geladen und gespielt)")
 	check(not ic[3].playing and not ic[4].playing and not ic[5].playing, "gesperrte Welten laufen nicht")
 	var pos_ok: bool = true
 	for w in range(1, 6):
 		pos_ok = pos_ok and (ic[w] as Node2D).position.distance_to(wc2.center_of(w)) < 0.01 and absf((ic[w] as Node2D).scale.x - wc2.s) < 0.0001
-	check(pos_ok, "Icons sitzen mit Mitte (180, 210) auf den Bildkoordinaten, im Maßstab des Bilds")
+	check(pos_ok, "Icons sitzen mit ihrer Mitte (icons.json) auf den Bildkoordinaten, im Maßstab des Bilds")
 	var probe: Texture2D = (ic[1].live.sprite_frames as SpriteFrames).get_frame_texture("default", 40)
 	var probe_ref: WeakRef = weakref(probe)
 	var probe_path: String = WI.frame_path(1, int(WI.files_of(1)[10]))
