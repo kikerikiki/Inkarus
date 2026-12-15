@@ -1052,6 +1052,7 @@ class MapCanvas:
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		if pages != null:
 			pages.set_bonus_shown(bonus_visible())
+			pages.refresh_locks()
 		if is_picture():
 			for id: String in points:
 				if id == bonus_id and not bonus_visible():

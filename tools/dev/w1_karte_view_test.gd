@@ -1,15 +1,17 @@
 extends SceneTree
 
 ## Lauf W1, Strang K: Heftseiten der Levelkarte von Welt 1 und neuer Raum-Hintergrund.
+## Lauf N1, Strang H: 13 Heftseiten (Level N = Seite N), feste Lage aus MapPagesLage (gerechnet von
+## tools/dev/n1_heftseiten_lage.py), gesperrte Level blass.
 ##   export APPDATA="C:\dev\Inkarus\build\w1\k\appdata"
 ##   godot --headless --path game --script res://../tools/dev/w1_karte_view_test.gd
 ## (auch im Fenster, ohne --headless). Mit W1_TABLE=<datei> wird die Randtabelle als
 ## Markdown dorthin geschrieben.
 ## Geprüft: für alle Level von Welt 1 (samt Abschluss und Bonus) auf 9:16, 9:22 und 3:4 liegt der
 ## ganze sichtbare Inhalt in der opaken Fläche seiner Seite, mit mindestens 24 px Rand (bei
-## 720 px Breite); Versatz <= 12 %, Drehung <= 8 Grad, Seitenbreite etwa 35 bis 40 %; Nachbarn
-## nie dieselbe Seite; Wahl und Lage fest an der Kennung; Tabellen gegen die Bilder; Seiten
-## unter allem Gezeichneten; andere Welten ohne Seiten; Raum-Hintergrund ohne Ebenen.
+## 720 px Breite); Versatz <= 12 %, Drehung <= 8 Grad, Seitenbreite etwa 35 bis 40 %; Level N hat
+## Seite N, Lage fest aus der Tabelle; Tabellen gegen die Bilder; Seiten unter allem Gezeichneten;
+## gesperrte Level blass; andere Welten ohne Seiten; Raum-Hintergrund ohne Ebenen.
 
 const ASPECTS := [["9:16", Vector2i(360, 640)], ["9:22", Vector2i(360, 880)], ["3:4", Vector2i(480, 640)]]
 const BY := Vector4(52, 54, 14, 14)
@@ -62,33 +64,32 @@ func _run() -> void:
 			and tw.layer_middle != null, "Welt %d: Thema unberührt (keine neuen Felder gesetzt)" % w)
 	var mem := float(t1.room_background.get_width() * t1.room_background.get_height()) * 4.0 \
 		+ float(t1.map_ground.get_width() * t1.map_ground.get_height()) * 4.0
-	for i in range(1, 7):
-		check(ResourceLoader.exists(MP.TEX % i), "Seite %d ist da" % i)
-		var pt := load(MP.TEX % i) as Texture2D
+	for i in range(MP.COUNT):
+		var tp: String = MP.tex_path(i, true)
+		check(ResourceLoader.exists(tp), "Seite %d ist da (%s)" % [i + 1, tp.get_file()])
+		var pt := load(tp) as Texture2D
 		mem += float(pt.get_width() * pt.get_height()) * 4.0 * 4.0 / 3.0
 	print("  Speicher (RGBA8, Seiten mit Mipmaps): Raum %s, Untergrund %s, Seite %s; zusammen %.1f MB" % [
-		t1.room_background.get_size(), t1.map_ground.get_size(), (load(MP.TEX % 1) as Texture2D).get_size(), mem / 1048576.0])
+		t1.room_background.get_size(), t1.map_ground.get_size(), (load(MP.tex_path(0, true)) as Texture2D).get_size(), mem / 1048576.0])
 
 	print("== Wahl und Lage fest an der Kennung ==")
 	var path = LC.path_ids(1)
 	var bonus = LC.bonus_of(1)
 	check(path.size() >= 10 and bonus != "", "Welt 1: %d Level im Pfad, Bonus %s" % [path.size(), bonus])
-	var a = MP.assign(path, bonus, "w01_%02d" % 6)
-	var b = MP.assign(path, bonus, "w01_%02d" % 6)
-	check(a == b, "Seitenwahl: zwei Läufe gleich")
-	var same_unit := true
-	for id in path:
-		same_unit = same_unit and MP.unit(id, "ox") == MP.unit(id, "ox") \
-			and MP.unit(id, "ox") != MP.unit(id, "oy")
-	check(same_unit, "Zufall zu (Kennung, Zweck) ist fest und je Zweck verschieden")
-	var neigh_ok := true
-	for i in range(1, path.size()):
-		neigh_ok = neigh_ok and a[path[i]] != a[path[i - 1]]
-	check(neigh_ok, "Nachbarn im Pfad: nie dieselbe Seite (%s)" % str(path.size()))
+	check(path.size() == 12 and bonus == "w01_13", "Welt 1: 12 Level im Pfad (11 normale und Abschluss), Bonus w01_13")
 	var pages_used := {}
 	for id in path:
-		pages_used[a[id]] = true
-	check(pages_used.size() >= 4, "Mindestens vier der sechs Seiten kommen vor (%d)" % pages_used.size())
+		pages_used[MP.page_of(id)] = true
+	pages_used[MP.page_of(bonus)] = true
+	check(pages_used.size() == 13 and MP.page_of("w01_01") == 0 and MP.page_of("w01_08") == 7
+		and MP.page_of("w01_12") == 11 and MP.page_of(bonus) == 12, "Level N hat Seite N (13 verschiedene, Abschluss = 12, Bonus = 13)")
+	var lage_ok := true
+	for id in path + PackedStringArray([bonus]):
+		var l: Array = MapPagesLage.LAGE.get(id, [])
+		lage_ok = lage_ok and l.size() == 4 and absf(l[0]) <= MP.OFFSET_MAX + 1e-9 and absf(l[1]) <= MP.OFFSET_MAX + 1e-9 \
+			and absf(l[2]) <= MP.ROT_MAX + 1e-9 and l[3] >= 0.35 and l[3] <= 0.5
+	check(lage_ok, "Feste Lage zu allen 13 Leveln: Versatz <= 12 %, Drehung <= 8 Grad, Breite 35 bis 50 %")
+	check(MP.hash32("a") == 0xE40C292C, "Kennungs-Hash bleibt FNV-1a (Ausweichweg)")
 
 	print("== Alle Level, drei Seitenverhältnisse ==")
 	var worst := INF
@@ -143,6 +144,14 @@ func _run() -> void:
 			max_off = maxf(max_off, off_max_axis)
 			max_rot = maxf(max_rot, absf(float(plan["rot"])))
 		check(count == path.size() + 1, "%s: eine Seite je Level samt Bonus (%d)" % [asp[0], count])
+		var fixed_all := true
+		var pale_ok := true
+		for plan: Dictionary in canvas.pages.plans:
+			fixed_all = fixed_all and bool(plan.get("fixed", false))
+			var want: bool = LC.is_unlocked(str(plan["id"]))
+			pale_ok = pale_ok and bool(plan["unlocked"]) == want
+		check(fixed_all, "%s: jede Seite liegt in ihrer festen, vorgerechneten Lage (kein Ausweichen)" % asp[0])
+		check(pale_ok, "%s: Seite blass genau bei gesperrten Leveln (Deckkraft %.2f)" % [asp[0], MP.LOCKED_ALPHA])
 		check(all_ok, "%s: jeder Klecks liegt mit mindestens 24 px Rand auf seiner Seite (kleinster Rand %.1f px bei %s)"
 			% [asp[0], smallest, small_id])
 		table_lines.append("")
@@ -168,8 +177,8 @@ func _run() -> void:
 		canvas.queue_free()
 		await process_frame
 	check(worst >= MP.MARGIN - 0.001, "Kleinster Rand über alles: %.1f px (%s)" % [worst, worst_where])
-	check(min_fraction >= 0.35 and max_fraction <= 0.40 + 0.0001,
-		"Seitenbreite %.0f bis %.0f %% der Bildschirmbreite (Auftrag: etwa 35 bis 40 %%)" % [min_fraction * 100.0, max_fraction * 100.0])
+	check(min_fraction >= 0.35 and max_fraction <= 0.50 + 0.0001,
+		"Seitenbreite %.0f bis %.0f %% der Bildschirmbreite (Auftrag: etwa 35 bis 40 %%, schmale Seite 13 bis 50 %%)" % [min_fraction * 100.0, max_fraction * 100.0])
 	check(max_off <= 0.12 + 0.0001 and max_rot <= 8.0 + 0.0001, "Versatz höchstens %.1f %%, Drehung höchstens %.1f Grad" % [max_off * 100.0, max_rot])
 
 	print("== Andere Welten: keine Seiten, kein neuer Untergrund ==")
@@ -226,7 +235,7 @@ func _run() -> void:
 func _tables_vs_images() -> void:
 	var bad := 0
 	for i in MP.COUNT:
-		var img := Image.load_from_file(ProjectSettings.globalize_path(MP.TEX % (i + 1)))
+		var img := Image.load_from_file(ProjectSettings.globalize_path(MP.tex_path(i, true)))
 		if img == null:
 			bad += 1
 			continue
@@ -245,13 +254,21 @@ func _tables_vs_images() -> void:
 			y += step
 		# eine Reihe weiter in jede Richtung ist nicht mehr durchgehend deckend
 		var grown_all_opaque := true
-		for x in range(int(body.position.x), int(body.end.x)):
-			if img.get_pixel(x, int(body.position.y) - 1).a8 < 250 or img.get_pixel(x, int(body.end.y)).a8 < 250:
-				grown_all_opaque = false
+		if i == MP.KARTE_PAGE:
+			# Streifen: oben und unten läuft der Rand aus, rechts ist der Riss (nicht in jeder Zeile deckend)
+			grown_all_opaque = true
+			for yy in range(int(body.position.y), int(body.end.y)):
+				if img.get_pixel(int(body.end.x), yy).a8 < 250:
+					grown_all_opaque = false
+					break
+		else:
+			for x in range(int(body.position.x), int(body.end.x)):
+				if img.get_pixel(x, int(body.position.y) - 1).a8 < 250 or img.get_pixel(x, int(body.end.y)).a8 < 250:
+					grown_all_opaque = false
 		if not full:
 			bad += 1
-		check(full and img.get_size() == Vector2i(MP.SPRITE), "Seite %d: opake Fläche %s ist ganz deckend (Alpha >= 250)" % [i + 1, body])
-		check(not grown_all_opaque, "Seite %d: die Fläche ist an der Ober- oder Unterkante ausgereizt" % [i + 1])
+		check(full and img.get_size() == Vector2i(MP.SIZES[i]), "Seite %d: opake Fläche %s ist ganz deckend (Alpha >= 250), Bild %s" % [i + 1, body, img.get_size()])
+		check(not grown_all_opaque, "Seite %d: die Fläche ist am Rand ausgereizt" % [i + 1])
 	for key: String in WM.NODE_BBOX:
 		var img := Image.load_from_file(ProjectSettings.globalize_path(WM.MAP_TEX + key + ".png"))
 		img.convert(Image.FORMAT_RGBA8)
