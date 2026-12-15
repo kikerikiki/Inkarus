@@ -21,7 +21,7 @@ signal finished
 
 const CREDITS := "res://data/credits.txt"
 ## Lauf N3: englischer Abspann (Platzhalter, bis Kiki schreibt); fehlt er, gilt der deutsche.
-const CREDITS_EN := "res://data/credits_en.txt"
+const CREDITS_EN := "res://data/credits_en.json"
 const STROKE := "res://textures/ende/erster_strich.png"
 const STROKE_META := Vector2(1200, 360)
 const STROKE_FRAMES := 12
@@ -96,8 +96,11 @@ func start(p_view: Vector2) -> void:
 	sheet.load_all_now()
 	_set_pan(0.0)
 	# der Abspann über dem Bild
-	var credits_path := CREDITS_EN if not Lang.is_german() and FileAccess.file_exists(CREDITS_EN) else CREDITS
-	credits_text = FileAccess.get_file_as_string(credits_path) if FileAccess.file_exists(credits_path) else ""
+	credits_text = FileAccess.get_file_as_string(CREDITS) if FileAccess.file_exists(CREDITS) else ""
+	if not Lang.is_german() and FileAccess.file_exists(CREDITS_EN):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CREDITS_EN))
+		if typeof(parsed) == TYPE_DICTIONARY and str((parsed as Dictionary).get("text", "")) != "":
+			credits_text = str((parsed as Dictionary)["text"])
 	credits = Label.new()
 	credits.name = "Abspann"
 	credits.text = credits_text
