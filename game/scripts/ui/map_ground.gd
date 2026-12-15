@@ -38,12 +38,26 @@ func setup(p_world: int, p_theme: WorldTheme, p_extent: Vector2, p_middle_alpha:
 func _draw() -> void:
 	var top := -OVERHANG
 	var height := extent.y + OVERHANG * 2.0
+	if theme_res.map_ground != null:
+		_draw_tiled(theme_res.map_ground, top, height)
+		return
 	if theme_res.background != null:
 		_draw_back(theme_res.background, top, height, theme_res.background_modulate)
 	else:
 		draw_rect(Rect2(0, top, extent.x, height), theme_res.background_modulate)
 	if theme_res.layer_middle != null:
 		_draw_middle(theme_res.layer_middle, top, height, Color(1, 1, 1, middle_alpha))
+
+## Lauf W1 (Welt 1): ein senkrecht nahtlos kachelbares Bild in Schirmbreite, so oft
+## wiederholt, wie die Karte lang ist. Ein einziger Zeichenbefehl: Die Textur
+## wiederholt sich im Sampler (Quellfläche über das Bild hinaus), also kein Spalt
+## an der Naht und keine Neuberechnung beim Scrollen.
+func _draw_tiled(tex: Texture2D, top: float, height: float) -> void:
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	var ts := tex.get_size()
+	var unit := _unit(tex)
+	draw_texture_rect_region(tex, Rect2(0, top, extent.x, height),
+		Rect2(0, 0, ts.x, ts.y * height / unit), theme_res.background_modulate)
 
 ## Höhe des ganzen Bildes auf der Karte.
 func _unit(tex: Texture2D) -> float:

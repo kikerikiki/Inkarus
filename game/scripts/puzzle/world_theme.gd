@@ -14,6 +14,15 @@ extends Resource
 ## Ebene 1 hängt an der Oberkante, statt mittig zu sitzen: Was dort gemalt ist
 ## (das Leuchten der Lampe in Welt 5), bleibt auf jedem Schirm im Bild.
 @export var background_top: bool = false
+## Lauf W1 (Welt 1): Hintergrund hinter jedem Raum, ein einziges Bild. Wenn gesetzt,
+## deckt es den Schirm (cover, mittig, nie verzerrt) ohne Parallaxe, und die
+## Ebenen 1 bis 3 und die Boss-Ebene des Themas gibt es im Raum nicht.
+@export var room_background: Texture2D
+## Lauf W1: Untergrund der Levelkarte, senkrecht nahtlos kachelbar, auf Schirmbreite
+## skaliert und mit der Karte gescrollt (statt Weltbild und Mittelebene).
+@export var map_ground: Texture2D
+## Lauf W1: Heftseiten unter den Level-Klecksen der Levelkarte (MapPages).
+@export var map_pages: bool = false
 ## Ebenen 2 und 3 über dem Hintergrund (Parallaxe, siehe LevelBackdrop).
 @export var layer_middle: Texture2D
 @export var layer_front: Texture2D
