@@ -18,6 +18,9 @@ extends Resource
 ## deckt es den Schirm (cover, mittig, nie verzerrt) ohne Parallaxe, und die
 ## Ebenen 1 bis 3 und die Boss-Ebene des Themas gibt es im Raum nicht.
 @export var room_background: Texture2D
+## Lauf N1 (Teil 5): eigener Grund für alle Räume des Abschluss-Levels (BOSS_NUMBER) dieser
+## Welt, gleiche Einpassung wie `room_background`. Leer = kein eigener Grund.
+@export var room_background_boss: Texture2D
 ## Lauf W1: Untergrund der Levelkarte, senkrecht nahtlos kachelbar, auf Schirmbreite
 ## skaliert und mit der Karte gescrollt (statt Weltbild und Mittelebene).
 @export var map_ground: Texture2D
