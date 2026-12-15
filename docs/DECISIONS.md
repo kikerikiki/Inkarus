@@ -3452,3 +3452,39 @@ der Bildfolgen, Ausweichbögen im Voraus geplant. Keine Regel und kein Raum geä
 - Geplant wird von Inkys Hand in Ruhe, geflogen von der wirklichen Hand (bis etwa 2 px Unterschied am Anfang).
 - Speicher leer bei Raumwechsel, Neustart, Rückgängig, Tod, Verlassen. Skin-Wechsel braucht es nicht: ein Skin
   tauscht nur das Material, die Figur-Bilder und damit die Masken bleiben gleich.
+
+## Lauf N1
+
+### Strang K: Neue Weltkarte
+- Die Übersicht ist jetzt `OverviewCanvas` in `game/scripts/ui/overview_canvas.gd` (vorher innere Klasse in
+  `world_map.gd`; `world_map.gd` verliert sie samt `WORLD_PX`, `_cover`, `draw_glow` bleibt für die Levelkarte).
+  Sie liegt als Inhalt in einem `MapScroll` (ganzer Schirm, nicht mehr im sicheren Bereich; der Hintergrund läuft
+  bis zum Rand). Alles hängt an Bildkoordinaten 1080x1920: `s = max(Breite/1080, Höhe/1920)` (füllt die Breite;
+  ist der Schirm schmaler als 9:16, füllt es die Höhe und `ox` beschneidet beide Seiten gleich). Auf 3:4 (Bühne
+  960x1280) ist der Inhalt höher als der Schirm und scrollt; Start mit der aktuellen Welt in der Mitte (bei einer
+  neu freien Welt mit dieser, damit man die Überblendung sieht; auf 9:16 und 9:22 gibt es nichts zu scrollen).
+- Hintergrund je höchster freier Welt: `weltkarte_N.webp`. Frisch frei: altes Bild, nach 0,6 s 1,4 s Überblendung
+  (Sinus), gleichzeitig Icon Skizze -> gemalt, Weg Bleistift -> Tinte, Zeile „nach Abschluss…“ -> Sterne in der
+  Mitte der Blende. `mark_unlock_seen` beim Beginn der Blende; Welt 1 überblendet nie; im Test-Modus (alles frei)
+  auch nicht. „Bewegung reduzieren“: 0,3 s warten, 0,5 s blenden, Icons zeigen nur ihr erstes Bild.
+- Bildfolgen (`WorldIcon`): `SpriteFrames` aus Einzelbildern, 15 B/s, Schleife, Mitte (180, 210). Das erste Bild steht
+  sofort da, der Rest lädt im Hintergrund (`ResourceLoader.load_threaded_request`, ein paar Hundert ms); erst wenn
+  alle da sind, läuft die Folge. Beim Verlassen (`_exit_tree`) gibt jedes Icon alles frei.
+- Speicher: gleiche Bilder liegen nur einmal als Datei da und stehen mehrere Bilder lang
+  (`tools/dev/n1_icon_runs.py` -> `scripts/ui/world_icon_runs.gd`; Welt 1 hält 5 s lang dasselbe Bild). 346 statt 465
+  Dateien. Die Bilder der Folgen sind VRAM-komprimiert importiert (`compress/mode=2`, `high_quality=true`, ASTC am
+  Handy, BPTC am PC): 158 KB statt 634 KB je Bild im Speicher. Kosten: größere Dateien im Export (siehe Bericht).
+  Die Gegenprobe (verlustfrei, ohne Dedup) brauchte 322 MB Videospeicher bei geöffneter Karte.
+- Die Tabelle steht in einer .gd-Datei, nicht als Json: Der Export nähme Json unter `textures/` nicht mit.
+- Weg: Kurve (kubisch, S-Form) von Standplatz zu Standplatz, Tupfer im Abstand von 36 Bildpunkten (`pfad_punkt_*`),
+  keiner auf einem Icon-Kreis (172 Bildpunkte) oder Namen; zu einer gesperrten Welt Bleistiftkreise. Inky läuft
+  auf derselben Kurve (über mehrere Welten über deren Standplätze), Dauer wie bisher (0,5 s je Welt, höchstens 1,2 s).
+- Standplatz = Icon-Mitte + (150 zur Bildmitte hin, 150 tiefer). Inky bekommt einen weichen Schatten (`InkyShadow`)
+  und schaut im Stand zum Icon.
+- Name bei +150, Zeile bei +200 Bildpunkten (Grundlinien), Schrift 30 und 20 Punkte (nicht mit dem Bild skaliert),
+  heller Papierrand 6 und 5 px. Die Namen liegen über den Icons (eigene Ebene).
+- Auf 9:16 läge die Zeile unter Welt 1 (Grundlinie bei 1157 von 1280) hinter den Knöpfen unten. Darum sind die Knöpfe in
+  der Weltkarte 64 statt 96 hoch und 6 px tiefer (`_compact_bar`); in der Levelkarte unverändert.
+- Alte Weltbilder `textures/map/welt_1..5.png` nach `game/textures/_archive/weltkarte_alt/` (der Ordner hat
+  `.gdignore`, geht also nicht in den Export). `w1_1_hinten.jpg` bleibt, weil `world_1.tres` es als `background`
+  führt; die Übersicht nutzt es nicht mehr.

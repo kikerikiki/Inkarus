@@ -22,7 +22,6 @@ const NODE_PX_BOSS := 262.0
 const NODE_PX_BONUS := 212.0
 const DOT_PX := 36.0
 const DOT_STEP := 27.0
-const WORLD_PX := 340.0
 const MAP_TEX := "res://textures/map/"
 const WALK_MAX := 1.2
 const WALK_PER_NODE := 0.24
@@ -93,9 +92,11 @@ func _apply_safe_area() -> void:
 	var by := safe_push()
 	SafeArea.fit([head, start_panel, hint, bar], by)
 	if world_canvas != null:
-		SafeArea.fit([world_canvas], by)
-		if not is_walking():
-			world_canvas.place.call_deferred(inky, world)
+		# Lauf N1: Die Weltkarte füllt den Schirm (Bild bis zum Rand) und liegt in
+		# Bildkoordinaten; nur eine andere Schirmgröße baut sie um.
+		if world_canvas.layout(get_viewport_rect().size) and not is_walking():
+			world_canvas.place(inky, world)
+			scroll.scroll_vertical = clampf(scroll.scroll_vertical, 0.0, scroll.limit())
 	if canvas != null:
 		_relayout()
 
@@ -304,6 +305,15 @@ func _build_chrome() -> void:
 		b.pressed.connect(entry[1])
 		bar.add_child(b)
 
+## Lauf N1: Auf der Weltkarte steht die Zeile unter dem Namen von Welt 1 dicht über
+## der Leiste; dort ist sie niedriger (Tippfläche 58 px, mehr als die 44 px, die es braucht).
+func _compact_bar(on: bool) -> void:
+	var push: Vector4 = bar.get_meta("safe_push", Vector4.ZERO)   # was SafeArea.fit schon verschoben hat
+	bar.offset_top = (-112.0 if on else -150.0) - push.y
+	bar.offset_bottom = -54.0 - push.y
+	for b in bar.get_children():
+		(b as Control).custom_minimum_size.y = 58.0 if on else 96.0
+
 func _clear_views() -> void:
 	if _walk != null:
 		_walk.kill()
@@ -315,11 +325,6 @@ func _clear_views() -> void:
 	world_canvas = null
 	inky = null
 
-static func _cover(tex_res: Texture2D, tint: Color) -> TextureRect:
-	var r := UiKit.cover_background(tex_res, tint)
-	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE   # das Bild ist größer als der Schirm
-	return r
-
 func _set_background(w: int) -> void:
 	var old := get_node_or_null("Background")
 	if old != null:
@@ -327,15 +332,13 @@ func _set_background(w: int) -> void:
 		old.queue_free()
 	var theme_res := load("res://themes/world_%d.tres" % w) as WorldTheme
 	var bg: Control
-	# Auf der Levelkarte liegt das Weltbild im Inhalt und scrollt mit (MapGround).
-	if overview and theme_res != null and theme_res.background != null:
-		bg = _cover(theme_res.background, theme_res.background_modulate)
-	else:
-		var solid := ColorRect.new()
-		solid.color = theme_res.background_modulate if theme_res != null else UiKit.COLOR_PAPER
-		solid.set_anchors_preset(Control.PRESET_FULL_RECT)
-		solid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bg = solid
+	# Auf der Levelkarte liegt das Weltbild im Inhalt und scrollt mit (MapGround);
+	# auf der Weltkarte das Bild der Übersicht (Lauf N1, OverviewCanvas).
+	var solid := ColorRect.new()
+	solid.color = theme_res.background_modulate if theme_res != null else UiKit.COLOR_PAPER
+	solid.set_anchors_preset(Control.PRESET_FULL_RECT)
+	solid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg = solid
 	bg.name = "Background"
 	add_child(bg)
 	move_child(bg, 0)
@@ -385,6 +388,7 @@ func _show_world(w: int) -> void:
 	Music.play_world(w)
 	SoundBank.set_world(w)
 	_set_background(w)
+	_compact_bar(false)
 	worlds_button.visible = true
 	for l: Label in [header, star_label]:
 		l.offset_left = 180.0      # neben dem Knopf „Welten“
@@ -720,6 +724,7 @@ func _show_overview(from_world: bool) -> void:
 	overview = true
 	Music.play_menu()
 	_set_background(1)
+	_compact_bar(true)
 	worlds_button.visible = false
 	for l: Label in [header, star_label]:
 		l.offset_left = 0.0
@@ -729,21 +734,40 @@ func _show_overview(from_world: bool) -> void:
 	header.text = "Weltkarte"
 	star_label.text = "%d Sterne" % GameState.total_stars()
 	hint.text = ""
+	var view := get_viewport_rect().size
+	scroll = MapScroll.new()
+	scroll.name = "MapScroll"
+	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
+	scroll.clip_contents = true
+	add_child(scroll)
+	move_child(scroll, 1)
 	world_canvas = OverviewCanvas.new()
-	world_canvas.name = "Overview"
 	world_canvas.map = self
-	world_canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
-	SafeArea.fit([world_canvas], safe_push())
-	add_child(world_canvas)
-	move_child(world_canvas, 1)
+	world_canvas.setup(view)
+	scroll.set_content(world_canvas)
+	scroll.tapped.connect(world_canvas.tap)
 	world_canvas.world_tapped.connect(_on_world_tapped)
-	inky = InkySprite.build(84.0)
+	inky = InkySprite.build(OverviewCanvas.INKY_PX)
 	_outline(inky)
+	var shadow := OverviewCanvas.InkyShadow.new()
+	shadow.show_behind_parent = true
+	inky.add_child(shadow)
+	inky.move_child(shadow, 0)
 	inky.z_index = 3
 	world_canvas.add_child(inky)
-	world_canvas.place.call_deferred(inky, world)
+	world_canvas.place(inky, world)
+	InkySprite.face(inky, -1 if world % 2 == 1 else 1)   # schaut zum Icon
+	# Start: die aktuelle Welt (bei einer neu freien Welt diese) in der Mitte.
+	_start_overview_scroll.call_deferred()
+	world_canvas.play_unlock()
 	if from_world:
 		SoundBank.play("ui_tap")
+
+func _start_overview_scroll() -> void:
+	if scroll == null or world_canvas == null:
+		return
+	var w := int(world_canvas.fresh.max()) if not world_canvas.fresh.is_empty() else world
+	scroll.scroll_vertical = world_canvas.scroll_for(w)
 
 func _on_world_tapped(w: int) -> void:
 	if is_walking():
@@ -760,13 +784,19 @@ func _on_world_tapped(w: int) -> void:
 	if w == world:
 		_enter_world(w)
 		return
-	# Inky läuft zur Welt, dann fährt die Ansicht in deren Levelkarte.
-	var from := inky.position
-	var to := world_canvas.stand_point(w)
+	# Inky läuft auf dem Weg zur Welt (nicht gerade), dann fährt die Ansicht in
+	# deren Levelkarte. Dauer wie bisher.
+	var pts := world_canvas.route(world, w)
+	var secs := minf(WALK_MAX, 0.5 * absf(float(w - world)))
 	InkySprite.play(inky, "run")
-	InkySprite.face(inky, signi(int(to.x - from.x)))
+	scroll.glide_to(world_canvas.scroll_for(w), secs)
 	_walk = create_tween()
-	_walk.tween_property(inky, "position", to, minf(WALK_MAX, 0.5 * absf(float(w - world))))
+	_walk.tween_method(func(t: float) -> void:
+		var at := OverviewCanvas.along(pts, t)
+		inky.position = at["pos"]
+		var dx: float = (at["dir"] as Vector2).x
+		if absf(dx) > 0.2:
+			InkySprite.face(inky, 1 if dx > 0.0 else -1), 0.0, 1.0, secs)
 	_walk.tween_callback(func() -> void: _enter_world(w))
 
 func _enter_world(w: int) -> void:
@@ -1212,198 +1242,3 @@ class MapCanvas:
 			WorldMap.draw_star(self, Vector2.ZERO, px, slot, true)
 
 # ================================================================ Weltkarte
-
-## Übersicht über alle Welten als eine zusammenhängende Karte: Welt 1 unten,
-## der Weg führt nach oben. Gesperrte Welten sind blass und nennen ihre
-## Bedingung.
-class OverviewCanvas:
-	extends Control
-
-	signal world_tapped(world: int)
-
-	var map: WorldMap
-	var _press := Vector2.ZERO
-	var _pressed := false
-
-	## Oberste Welt so weit unter der Kopfzeile, unterste so weit über der Leiste.
-	const TOP := 322.0
-	const BOTTOM := 426.0
-	## Abstand zweier Welten, ab dem alles in voller Größe steht. Auf kurzen
-	## Schirmen (16:9) liegen fünf Welten enger: Dann werden Bilder, Abstände und
-	## Trefferflächen gemeinsam kleiner (`zoom`), die Schrift bleibt gleich groß.
-	const ROW_GAP := 266.0
-	const MIN_ZOOM := 0.55
-	## Fünf Welten in zwei Spalten: Größer darf ein Bild nicht werden, sonst
-	## reicht es unter den Namen der Welt in der anderen Spalte.
-	const MAX_ZOOM := 0.92
-	const COLUMN := 150.0         # so weit stehen die Welten links und rechts der Mitte
-
-	func zoom() -> float:
-		var n := maxi(LevelCatalog.WORLD_COUNT - 1, 1)
-		return clampf((size.y - BOTTOM - TOP) / float(n) / ROW_GAP, MIN_ZOOM, MAX_ZOOM)
-
-	func center_of(w: int) -> Vector2:
-		var n := LevelCatalog.WORLD_COUNT
-		var top := TOP
-		var bottom := size.y - BOTTOM
-		var t := float(w - 1) / float(maxi(n - 1, 1))
-		var x := size.x * 0.5 + (-COLUMN if w % 2 == 1 else COLUMN)
-		return Vector2(x, lerpf(bottom, top, t))
-
-	func stand_point(w: int) -> Vector2:
-		# neben dem Bild, zur Schirmmitte hin: unter dem Bild steht der Name
-		return center_of(w) + Vector2(138.0 if w % 2 == 1 else -138.0, 78.0) * zoom()
-
-	## Wo das Gemalte einer Welt liegt (Bild samt Klecksen).
-	func picture_rect(w: int) -> Rect2:
-		var z := zoom()
-		return Rect2(center_of(w) - Vector2(170.0, 170.0) * z, Vector2(340.0, 306.0) * z)
-
-	## Grundlinie des Weltnamens unter der Mitte: unter dem tiefsten Klecks.
-	func label_y() -> float:
-		var z := zoom()
-		return LABEL_Y * z + (1.0 - z) * 22.0
-
-	func name_of(w: int) -> String:
-		return WorldInfo.name_of(w)
-
-	## Zeile unter dem Namen: Sterne, Bedingung oder „noch nicht gebaut“.
-	func sub_of(w: int) -> String:
-		if LevelCatalog.ids_for_world(w).is_empty():
-			return "noch nicht gebaut"
-		if not LevelCatalog.world_unlocked(w):
-			return "nach Abschluss von Welt %d" % LevelCatalog.blocking_world(w)
-		var stars := WorldInfo.stars_of(w)
-		return "%d von %d Sternen" % [stars.x, stars.y]
-
-	## Fläche von Name und Zeile darunter (samt Stern davor).
-	func label_rect(w: int) -> Rect2:
-		var c := center_of(w)
-		var bold := load(UiKit.BUTTON_FONT) as Font
-		var ts := bold.get_string_size(name_of(w), HORIZONTAL_ALIGNMENT_CENTER, -1, 30)
-		var ss := get_theme_default_font().get_string_size(sub_of(w), HORIZONTAL_ALIGNMENT_CENTER, -1, 20)
-		var open := not LevelCatalog.ids_for_world(w).is_empty() and LevelCatalog.world_unlocked(w)
-		var half := maxf(ts.x * 0.5, ss.x * 0.5 + (36.0 if open else 0.0))
-		return Rect2(c.x - half, c.y + label_y() - 26.0, half * 2.0, 62.0)
-
-	func place(inky: AnimatedSprite2D, w: int) -> void:
-		inky.position = stand_point(w)
-		queue_redraw()
-
-	func _gui_input(event: InputEvent) -> void:
-		if event is InputEventScreenTouch:
-			if event.pressed:
-				_press = event.position
-				_pressed = true
-			elif _pressed:
-				_pressed = false
-				if _press.distance_to(event.position) < 24.0:
-					for w in range(1, LevelCatalog.WORLD_COUNT + 1):
-						if event.position.distance_to(center_of(w)) < 150.0 * zoom():
-							world_tapped.emit(w)
-							return
-
-	func _draw() -> void:
-		var z := zoom()
-		var solved := 0
-		var all := 0
-		for w0 in range(1, LevelCatalog.WORLD_COUNT + 1):
-			for id0 in LevelCatalog.path_ids(w0):
-				all += 1
-				if GameState.is_solved(id0):
-					solved += 1
-		var t0 := float(solved) / maxf(1.0, float(all))
-		if _glow == null:
-			_glow = Glow.new()
-			_glow.show_behind_parent = true
-			add_child(_glow)
-			move_child(_glow, 0)
-		# Das Licht liegt über der letzten Welt: Dort endet das Spiel.
-		_glow.at = center_of(LevelCatalog.WORLD_COUNT) + Vector2(0, -150.0 * z)
-		_glow.t = t0
-		_glow.k = z
-		_glow.queue_redraw()
-		var ink := UiKit.COLOR_INK
-		var font := get_theme_default_font()
-		var px := Vector2(DOT_PX, DOT_PX) * 1.2 * lerpf(0.8, 1.0, z)
-		# Weg zwischen den Welten, vom Rand eines Bildes zum nächsten
-		for w in range(2, LevelCatalog.WORLD_COUNT + 1):
-			var a := center_of(w - 1)
-			var b := center_of(w)
-			var open := LevelCatalog.world_unlocked(w)
-			var bend := 60.0 * z * (1.0 if w % 2 == 0 else -1.0)
-			var n := maxi(4, int(a.distance_to(b) / 30.0))
-			for k in range(1, n):
-				var t := float(k) / float(n)
-				var p := a.lerp(b, t) + Vector2(sin(t * PI) * bend, 0)
-				if p.distance_to(a) < 124.0 * z or p.distance_to(b) < 124.0 * z or _on_label(p, a) or _on_label(p, b):
-					continue
-				p += Vector2(WallPainter._hs(w, k, 21), WallPainter._hs(k, w, 23)) * 5.0
-				draw_texture_rect(WorldMap.dot_tex(w + k), Rect2(p - px * 0.5, px), false,
-					Color(1, 1, 1, 0.95 if open else 0.3))
-		for w in range(1, LevelCatalog.WORLD_COUNT + 1):
-			var c := center_of(w)
-			var built := not LevelCatalog.ids_for_world(w).is_empty()
-			var open := built and LevelCatalog.world_unlocked(w)
-			_picture(w, open)
-			var name := name_of(w)
-			var bold := load(UiKit.BUTTON_FONT) as Font
-			var ts := bold.get_string_size(name, HORIZONTAL_ALIGNMENT_CENTER, -1, 30)
-			var ly := label_y()
-			WorldMap.draw_text(self, bold, c + Vector2(-ts.x * 0.5, ly), name, 30, Color(ink, 1.0 if open else 0.7))
-			var sub := sub_of(w)
-			var ss := font.get_string_size(sub, HORIZONTAL_ALIGNMENT_CENTER, -1, 20)
-			WorldMap.draw_text(self, font, c + Vector2(-ss.x * 0.5, ly + 28.0), sub, 20, Color(ink, 0.9))
-			if open:
-				draw_texture_rect(WorldMap.star_tex(1, true),
-					Rect2(c + Vector2(-ss.x * 0.5 - 36.0, ly + 4.0), Vector2(34, 34)), false)
-
-	func _on_label(p: Vector2, c: Vector2) -> bool:
-		var ly := label_y()
-		return absf(p.x - c.x) < 135.0 and p.y > c.y + ly - 60.0 and p.y < c.y + ly + 44.0
-
-	const LABEL_Y := 168.0        # unter dem tiefsten Klecks
-	## Mitte des Gemalten (samt Klecksen) in jedem Weltbild, gemessen.
-	const PICTURE_CENTER := {1: Vector2(465, 439), 2: Vector2(453, 430),
-		3: Vector2(430, 455), 4: Vector2(430, 449), 5: Vector2(390, 420)}
-	const LOCKED_SHADER := "
-shader_type canvas_item;
-void fragment() {
-	float g = dot(COLOR.rgb, vec3(0.3, 0.59, 0.11));
-	COLOR.rgb = vec3(g) * 0.62;
-}
-"
-	var _pictures: Dictionary = {}
-	var _glow: Glow
-
-	class Glow:
-		extends Node2D
-		var at := Vector2.ZERO
-		var t := 0.0
-		var k := 1.0
-		func _draw() -> void:
-			WorldMap.draw_glow(self, at, (110.0 + 200.0 * t) * k, 0.18 + 0.36 * t)
-
-	## Weltbild als eigener Knoten (hält seine Textur, kann grau sein), unter
-	## Weg und Schrift. Nur die Weltkarte lädt die Bilder.
-	func _picture(w: int, open: bool) -> void:
-		var z := zoom()
-		var r: Control = _pictures.get(w)
-		if r == null:
-			r = UiKit.picture(load(MAP_TEX + "welt_%d.png" % w) as Texture2D, WORLD_PX)
-			r.name = "Picture%d" % w
-			r.show_behind_parent = true
-			_pictures[w] = r
-			add_child(r)
-		r.custom_minimum_size = Vector2(WORLD_PX, WORLD_PX) * z
-		r.size = r.custom_minimum_size
-		var middle: Vector2 = PICTURE_CENTER.get(w, Vector2(450, 450))
-		r.position = center_of(w) - middle * WORLD_PX * z / 900.0
-		if open:
-			r.material = null
-		elif r.material == null:
-			var sh := Shader.new()
-			sh.code = LOCKED_SHADER
-			var mat := ShaderMaterial.new()
-			mat.shader = sh
-			r.material = mat
