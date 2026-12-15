@@ -1445,10 +1445,7 @@ class ShotFx:
 		return {}
 
 	func _launch_throw() -> void:
-		# Lauf W1, D: Der Bogen beginnt an Inkys Hand, wie sie in Ruhe steht (rest_art_point). So ist er
-		# im Voraus planbar; er unterscheidet sich von der Hand mitten im Umdrehen um höchstens zwei Pixel.
-		_a = scene.rest_art_point(LevelAnimator.THROW_POINT, before.player, before, facing) if before != null \
-			else scene.player_art_point(LevelAnimator.THROW_POINT)
+		_a = scene.player_art_point(LevelAnimator.THROW_POINT)
 		start_pos = _a
 		if _has_windup:
 			_alpha0 = scene.player_sprite.modulate.a
@@ -1466,7 +1463,14 @@ class ShotFx:
 		if pace != 1.0:
 			_dur /= pace
 		flight_time = _dur
+		# Lauf W1, D: Geplant wird von Inkys Hand, wie sie in Ruhe steht (rest_art_point), damit der Plan im
+		# Voraus bereitliegt. Mitten im Umdrehen sitzt die Hand bis zu etwa 2 px anders; geflogen wird ab der
+		# wirklichen Hand, die Beule fängt an ihrem Anfang bei null an.
+		var live_a := _a
+		if before != null:
+			_a = scene.rest_art_point(LevelAnimator.THROW_POINT, before.player, before, facing)
 		_plan_arc([entry])
+		_a = live_a
 		_begin_flight()
 
 	func _launch_return() -> void:
