@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/intro.ogg-180f4c5d2804b561b5458446c957e04e.og
 [params]
 
 loop=true
-loop_offset=30.0
+loop_offset=46.0
 bpm=0
 beat_count=0
 bar_beats=4

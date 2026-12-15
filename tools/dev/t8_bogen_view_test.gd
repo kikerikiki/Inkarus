@@ -196,6 +196,15 @@ func load_room(id: String) -> void:
 	await process_frame
 	scene = current_scene
 	scene.hud.hide_notes()
+	await plans_ready()
+
+## Lauf W1, D: Die Bögen werden im Voraus geplant (ArcPrefetch), nicht beim Wurf. Dieser Test prüft
+## die fertigen Pläne: erst warten, bis alle da sind (w1_bogen_vorplan_test prüft den Wurf ohne Warten).
+func plans_ready() -> void:
+	for i in 1800:
+		if not SA.enabled or scene.arcs.idle():
+			return
+		await process_frame
 
 func settle() -> void:
 	for i in 900:
@@ -207,6 +216,7 @@ func walk(dirs: Array) -> void:
 	for dr: int in dirs:
 		scene.act_walk([["m", dr]])
 		await settle()
+		await plans_ready()
 
 ## Spielt eine Aktion und liefert alle Bilder lang die Orte der ShotFx (Phase 1), Inkys und die Beulen der Beine.
 func play(action: Array) -> Dictionary:
@@ -326,6 +336,11 @@ func room_tests() -> void:
 	board._leg_state_key = scene.state.key()
 	var fl: Dictionary = flings[0]
 	var pdodge: Dictionary = board._leg_dodge(fl, fl["path"], 1.0)
+	for i in 600:
+		if not pdodge.is_empty():
+			break
+		await process_frame
+		pdodge = board._leg_dodge(fl, fl["path"], 1.0)
 	var r4: Dictionary = await play(["t", [1, 2]])
 	var fdodge: Dictionary = {}
 	if not r4["legs"].is_empty():

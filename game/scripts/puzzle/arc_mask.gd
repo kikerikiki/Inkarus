@@ -45,32 +45,222 @@ static func is_empty(m: Dictionary) -> bool:
 ## Zeilen und Spalten sichtbarer Pixel von `tex` (ein Bild oder ein Atlas-Ausschnitt), in Pixeln ab
 ## der linken oberen Ecke des Bildes, Mitte des Pixels. Einmal je Bild.
 static func visible_points(tex: Texture2D) -> PackedVector2Array:
-	var atlas: Texture2D = tex
-	var region := Rect2i(Vector2i.ZERO, Vector2i(tex.get_size()))
-	if tex is AtlasTexture:
-		atlas = (tex as AtlasTexture).atlas
-		region = Rect2i((tex as AtlasTexture).region)
-	var key := "%d|%s" % [atlas.get_instance_id(), region]
-	if _pts.has(key):
-		return _pts[key]
+	var job := PointsJob.new(tex)
+	while not job.done:
+		job.step()
+	return job.out
+
+## Lauf W1, Strang D: Zeilen je Schritt beim Einlesen der Bildpixel in kleinen Schritten.
+const SCAN_ROWS := 12
+## Größte Zeit eines Ladeteilschritts (Messung).
+static var load_worst_us := 0
+static var load_by_phase := {}
+## Nur während `ArcPlans.tick` an: dort darf das Lesen aus der Grafikkarte im Hintergrund laufen.
+static var allow_thread := false
+
+## `visible_points` in Schritten (Bild entpacken, dann je SCAN_ROWS Zeilen), damit die Vorplanung ihre
+## Zeit je Bild halten kann. Gleiche Punkte in gleicher Reihenfolge wie die Rechnung am Stück.
+class PointsJob:
+	extends RefCounted
 	var out := PackedVector2Array()
-	var d := _data(atlas)
-	if not d.is_empty():
-		var w: int = d[0]
+	var done := false
+	var _atlas: Texture2D
+	var _region := Rect2i()
+	var _key := ""
+	var _phase := 0
+	var _y := 0
+	var _w := 0
+	var _bytes := PackedByteArray()
+	var _r := Rect2i()
+	var _lim := 0
+
+	func _init(tex: Texture2D) -> void:
+		_atlas = tex
+		_region = Rect2i(Vector2i.ZERO, Vector2i(tex.get_size()))
+		if tex is AtlasTexture:
+			_atlas = (tex as AtlasTexture).atlas
+			_region = Rect2i((tex as AtlasTexture).region)
+		_key = "%d|%s" % [_atlas.get_instance_id(), _region]
+		if ArcMask._pts.has(_key):
+			out = ArcMask._pts[_key]
+			done = true
+
+	var _img: Image
+	var _got: Image
+	var _task := -1
+	var _t0 := 0
+
+	func step() -> void:
+		if done:
+			return
+		if _phase < 5 or _phase >= 6:
+			_t0 = Time.get_ticks_usec()
+			_load_step()
+			var dt := Time.get_ticks_usec() - _t0
+			ArcMask.load_worst_us = maxi(ArcMask.load_worst_us, dt)
+			ArcMask.load_by_phase[_phase] = maxi(int(ArcMask.load_by_phase.get(_phase, 0)), dt)
+			return
+		var y_end := mini(_y + ArcMask.SCAN_ROWS * ArcMask.PIXEL_STRIDE, _r.end.y)
+		while _y < y_end:
+			var x := _r.position.x
+			while x < _r.end.x:
+				if _bytes[(_y * _w + x) * 4 + 3] >= _lim:
+					out.append(Vector2(float(x - _region.position.x) + 0.5, float(_y - _region.position.y) + 0.5))
+				x += ArcMask.PIXEL_STRIDE
+			_y += ArcMask.PIXEL_STRIDE
+		if _y >= _r.end.y:
+			_finish()
+
+	## Das Bild laden und aufbereiten in fünf Teilschritten (aus der Grafikkarte holen, kopieren,
+	## entpacken, umwandeln, Bytes nehmen), damit kein Schritt eine ganze große Bildfläche am Stück macht.
+	func _load_step() -> void:
+		if ArcMask._img.has(_atlas.get_instance_id()):
+			_phase = 5
+		else:
+			match _phase:
+				0:
+					# Das Zurücklesen aus der Grafikkarte (`get_image`) hält im Fenster bis zu etwa 35 ms an, und das
+					# lässt sich nicht in Schritte teilen. Es läuft darum als Aufgabe im Hintergrund; der Hauptfaden
+					# fragt nur nach, ob sie fertig ist. Nur dieses eine Lesen läuft außerhalb des Hauptfadens.
+					if not ArcMask.allow_thread:
+						# Wer am Stück rechnet (Tests, Werkzeuge), blockiert den Hauptfaden; der Hintergrund
+						# bräuchte ihn zum Lesen. Dann wird gleich hier gelesen.
+						_img = FigureBounds._image_of(_atlas)
+						_phase = 1 if _img != null and not _img.is_empty() else 6
+					elif FigureBounds._images.has(_atlas.get_instance_id()):
+						_img = FigureBounds._images[_atlas.get_instance_id()]
+						_phase = 1 if _img != null and not _img.is_empty() else 6
+					else:
+						var tex := _atlas
+						_task = WorkerThreadPool.add_task(func() -> void: _got = tex.get_image())
+						_phase = 10
+				10:
+					if not WorkerThreadPool.is_task_completed(_task):
+						return
+					WorkerThreadPool.wait_for_task_completion(_task)
+					var im: Image = _got
+					_got = null
+					if im == null or im.is_empty() or im.get_size() != Vector2i(_atlas.get_size()):
+						im = null
+						if _atlas.resource_path != "" and FileAccess.file_exists(_atlas.resource_path):
+							im = Image.load_from_file(ProjectSettings.globalize_path(_atlas.resource_path))
+					if im != null and im.is_compressed():
+						im.decompress()
+					FigureBounds._images[_atlas.get_instance_id()] = im
+					_img = im
+					_phase = 1 if im != null and not im.is_empty() else 6
+				6:
+					ArcMask._img[_atlas.get_instance_id()] = []
+					_phase = 5
+				1:
+					_img = _img.duplicate() as Image
+					_phase = 2
+				2:
+					if _img.is_compressed():
+						_img.decompress()
+					_phase = 3
+				3:
+					if _img.get_format() != Image.FORMAT_RGBA8:
+						_img.convert(Image.FORMAT_RGBA8)
+					_phase = 4
+				4:
+					ArcMask._img[_atlas.get_instance_id()] = [_img.get_width(), _img.get_height(), _img.get_data()]
+					_img = null
+					_phase = 5
+		if _phase != 5:
+			return
+		var d := ArcMask._data(_atlas)
+		if d.is_empty():
+			_finish()
+			return
+		_w = d[0]
 		var h: int = d[1]
-		var bytes: PackedByteArray = d[2]
-		var lim := int(FigureBounds.ALPHA * 255.0)
-		var r := region.intersection(Rect2i(0, 0, w, h))
-		var y := r.position.y
-		while y < r.end.y:
-			var x := r.position.x
-			while x < r.end.x:
-				if bytes[(y * w + x) * 4 + 3] >= lim:
-					out.append(Vector2(float(x - region.position.x) + 0.5, float(y - region.position.y) + 0.5))
-				x += PIXEL_STRIDE
-			y += PIXEL_STRIDE
-	_pts[key] = out
-	return out
+		_bytes = d[2]
+		_lim = int(FigureBounds.ALPHA * 255.0)
+		_r = _region.intersection(Rect2i(0, 0, _w, h))
+		_y = _r.position.y
+		if _y >= _r.end.y:
+			_finish()
+
+	func _finish() -> void:
+		ArcMask._pts[_key] = out
+		done = true
+
+## Eine Maske aus mehreren Bildern in Schritten: je Eintrag [Bild, Abbildung, halbe Pixelgröße] erst die
+## Punkte einlesen (PointsJob), dann einzeichnen. `store`/`store_key`: wohin das Ergebnis kommt.
+class MaskJob:
+	extends RefCounted
+	var m: Dictionary
+	var done := false
+	var items: Array = []
+	var store: Dictionary
+	var store_key: Variant = null
+	var fallback_box := false
+	var _i := 0
+	var _pj: PointsJob
+
+	func _init(x0: float, n: int, items_: Array) -> void:
+		m = ArcMask.new_mask(x0, n)
+		items = items_
+		if items.is_empty():
+			_finish()
+
+	func step() -> void:
+		if done:
+			return
+		var it: Array = items[_i]
+		if _pj == null:
+			_pj = PointsJob.new(it[0])
+			if not _pj.done:
+				_pj.step()
+				return
+		elif not _pj.done:
+			_pj.step()
+			return
+		ArcMask.add_points(m, _pj.out, it[1], it[2])
+		_pj = null
+		_i += 1
+		if _i >= items.size():
+			_finish()
+
+	func _finish() -> void:
+		done = true
+		if fallback_box and ArcMask.is_empty(m):
+			var cs := PuzzleGrid.CELL_SIZE
+			m = ArcMask.box(0.0, cs, 0.0, cs)
+		if store_key != null:
+			store[store_key] = m
+
+## Mehrere Masken nacheinander (die Bilder einer Animation); das Ergebnis geht als Liste in `_cache`.
+class FigureJob:
+	extends RefCounted
+	var jobs: Array = []
+	var done := false
+	var _i := 0
+	var _key := ""
+
+	func _init(key: String, jobs_: Array) -> void:
+		_key = key
+		jobs = jobs_
+		if jobs.is_empty():
+			_finish()
+
+	func step() -> void:
+		if done:
+			return
+		var j: MaskJob = jobs[_i]
+		j.step()
+		if j.done:
+			_i += 1
+			if _i >= jobs.size():
+				_finish()
+
+	func _finish() -> void:
+		done = true
+		var out: Array = []
+		for j: MaskJob in jobs:
+			out.append(j.m)
+		ArcMask._cache[_key] = out
 
 static func _data(atlas: Texture2D) -> Array:
 	var id := atlas.get_instance_id()
@@ -132,11 +322,22 @@ static func of_textures(texs: Array, x0: float, n: int, xf: Transform2D, half: f
 ## Streifen der Objekte (144 px je Bild, Zelle 72 px): Vereinigung aller Bilder, in der Zelle
 ## ab der linken oberen Ecke, um die Zellmitte um `angle` gedreht (Stacheln an Decke und Wand).
 static func strip_in_cell(strips: Array, angle: float) -> Dictionary:
+	var job := strip_job(strips, angle)
+	if job != null:
+		while not job.done:
+			job.step()
+	return _cache["strip|%s|%.3f" % [strips, angle]]
+
+static func strip_cached(strips: Array, angle: float) -> bool:
+	return _cache.has("strip|%s|%.3f" % [strips, angle])
+
+## Der Bau von `strip_in_cell` in Schritten (null, wenn schon im Speicher).
+static func strip_job(strips: Array, angle: float) -> MaskJob:
 	var key := "strip|%s|%.3f" % [strips, angle]
 	if _cache.has(key):
-		return _cache[key]
+		return null
 	var cs := PuzzleGrid.CELL_SIZE
-	var m := new_mask(0.0, int(ceil(cs / STEP)))
+	var items: Array = []
 	for strip: String in strips:
 		var tex := ObjectArt.tex(strip)
 		if tex == null:
@@ -149,11 +350,16 @@ static func strip_in_cell(strips: Array, angle: float) -> Dictionary:
 			var at := AtlasTexture.new()
 			at.atlas = tex
 			at.region = Rect2(fw * float(f), 0.0, fw, float(tex.get_height()))
-			add_points(m, visible_points(at), xf, 0.5 * k * float(PIXEL_STRIDE))
-	if is_empty(m):
-		m = box(0.0, cs, 0.0, cs)
-	_cache[key] = m
-	return m
+			items.append([at, xf, 0.5 * k * float(PIXEL_STRIDE)])
+	var job := MaskJob.new(0.0, int(ceil(cs / STEP)), items)
+	job.fallback_box = true
+	job.store = _cache
+	job.store_key = key
+	if job.done:
+		# keine Bilder: ganze Zelle (wie früher), `_finish` lief schon im Aufbau
+		job.m = box(0.0, cs, 0.0, cs) if is_empty(job.m) else job.m
+		_cache[key] = job.m
+	return job
 
 static func full_cell() -> Dictionary:
 	if not _cache.has("full"):
@@ -168,21 +374,36 @@ static func figure_frames(spr: AnimatedSprite2D, anim: StringName, mirrored: boo
 	var sf := spr.sprite_frames
 	if sf == null or not sf.has_animation(anim):
 		return []
+	var job := figure_job(spr, anim, mirrored, pos)
+	if job != null:
+		while not job.done:
+			job.step()
+	return _cache[_figure_key(spr, anim, mirrored, pos)]
+
+static func _figure_key(spr: AnimatedSprite2D, anim: StringName, mirrored: bool, pos: Vector2) -> String:
 	var at_pos := spr.position if pos.x == INF else pos
-	var key := "fig|%d|%s|%s|%s|%s|%s" % [sf.get_instance_id(), anim, mirrored, spr.scale, spr.offset, at_pos]
+	return "fig|%d|%s|%s|%s|%s|%s" % [spr.sprite_frames.get_instance_id(), anim, mirrored, spr.scale, spr.offset, at_pos]
+
+## Der Bau von `figure_frames` in Schritten (null, wenn schon im Speicher oder ohne die Animation).
+static func figure_job(spr: AnimatedSprite2D, anim: StringName, mirrored: bool,
+		pos: Vector2 = Vector2(INF, INF)) -> FigureJob:
+	var sf := spr.sprite_frames
+	if sf == null or not sf.has_animation(anim):
+		return null
+	var key := _figure_key(spr, anim, mirrored, pos)
 	if _cache.has(key):
-		return _cache[key]
-	var out: Array = []
+		return null
+	var at_pos := spr.position if pos.x == INF else pos
 	var sx := absf(spr.scale.x) * (-1.0 if mirrored else 1.0)
 	var sy := absf(spr.scale.y)
+	var jobs: Array = []
 	for i in sf.get_frame_count(anim):
 		var tex := sf.get_frame_texture(anim, i)
 		var c := tex.get_size() * 0.5
 		var org := at_pos + Vector2(sx, sy) * (spr.offset - c)
 		var xf := Transform2D(Vector2(sx, 0), Vector2(0, sy), org)
-		out.append(of_textures([tex], -64.0, int(128.0 / STEP), xf, 0.5 * sy * float(PIXEL_STRIDE)))
-	_cache[key] = out
-	return out
+		jobs.append(MaskJob.new(-64.0, int(128.0 / STEP), [[tex, xf, 0.5 * sy * float(PIXEL_STRIDE)]]))
+	return FigureJob.new(key, jobs)
 
 ## Das Geschoss (ink_shot, alle Bilder vereinigt) in Richtung `dir`, nach EchoSprite/ShotFx
 ## gezeichnet: Maßstab art_scale * SHOT_SCALE, gedreht in Flugrichtung, bei Richtung nach links
@@ -203,24 +424,37 @@ static func shot_in(tbl: Dictionary, dir: Vector2) -> Dictionary:
 	var key := bin * 2 + (1 if flip else 0)
 	if tbl.has(key):
 		return tbl[key]
-	var m := _build_shot(bin, flip)
-	tbl[key] = m
-	return m
+	var job := shot_job(tbl, dir)
+	while not job.done:
+		job.step()
+	return tbl[key]
+
+## Der Bau einer Geschoss-Maske in Schritten (null, wenn schon in `tbl`).
+static func shot_job(tbl: Dictionary, dir: Vector2) -> MaskJob:
+	var bin := roundi(dir.angle() / (PI / 12.0))
+	var flip := dir.x < 0.0
+	var key := bin * 2 + (1 if flip else 0)
+	if tbl.has(key):
+		return null
+	var job := _build_shot(bin, flip)
+	job.store = tbl
+	job.store_key = key
+	return job
 
 static var _shots: Dictionary = {}
 
-static func _build_shot(bin: int, flip: bool) -> Dictionary:
+static func _build_shot(bin: int, flip: bool) -> MaskJob:
 	var sf := EchoSprite.frames()
 	var sc := EchoSprite.art_scale() * LevelAnimator.SHOT_SCALE
-	var m := new_mask(-24.0, int(48.0 / STEP))
 	var fy := -sc if flip else sc
 	var xf := Transform2D(float(bin) * (PI / 12.0), Vector2.ZERO) * Transform2D(Vector2(sc, 0), Vector2(0, fy), Vector2.ZERO)
+	var items: Array = []
 	for i in sf.get_frame_count(EchoSprite.A_SHOT):
 		var tex := sf.get_frame_texture(EchoSprite.A_SHOT, i)
 		var c := tex.get_size() * 0.5
 		var shifted := Transform2D(Vector2(1, 0), Vector2(0, 1), -c)
-		add_points(m, visible_points(tex), xf * shifted, 0.5 * sc * float(PIXEL_STRIDE))
-	return m
+		items.append([tex, xf * shifted, 0.5 * sc * float(PIXEL_STRIDE)])
+	return MaskJob.new(-24.0, int(48.0 / STEP), items)
 
 # ---------------------------------------------------------------- Pixel (Diagnose)
 

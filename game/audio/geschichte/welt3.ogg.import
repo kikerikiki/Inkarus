@@ -13,7 +13,7 @@ dest_files=["res://.godot/imported/welt3.ogg-091210a2cb1a99c320ee09c741629a3b.og
 [params]
 
 loop=true
-loop_offset=16.0
+loop_offset=32.0
 bpm=0
 beat_count=0
 bar_beats=4

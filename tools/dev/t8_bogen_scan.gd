@@ -181,7 +181,7 @@ func eval_curve(room: String, kind: String, key: String, sol: bool, cx: RefCount
 				wall_bad = true
 				wall_info += "%s %.1f>%.1f " % [c, d, lim]
 	record(room, kind, key, sol, {"status": st, "vorher": old_l.size(), "nachher": now_l.size(),
-		"zellen": str(old_l), "rest": str(now_l), "wand": bool(res.get("wand", false)),
+		"dodge": var_to_str(res.get("dodge", {})), "zellen": str(old_l), "rest": str(now_l), "wand": bool(res.get("wand", false)),
 		"wand_verstoss": wall_bad, "wand_info": wall_info, "falle_neu": trap_new, "us": int(res.get("us", 0))})
 
 func _walls_only(cx: RefCounted, fig: Callable, pos: Callable, exempt: Array) -> Dictionary:

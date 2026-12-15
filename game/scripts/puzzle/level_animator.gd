@@ -924,13 +924,14 @@ func _fling_player(events: Array, i: int) -> void:
 	if _play_before != null and n > 0:
 		var room := scene.current_room()
 		var end_i := ShotArc.frog_end_index(cut, n)
-		var cx := ShotArc.context(room.data, _play_before, ShotArc.origin_of(room))
-		var res := ShotArc.plan_frog(cx, ShotArc.figure_fig(scene.player_sprite, &"jump", 0.03, PaperArt.FLING_TIME * cut, -1, true, ShotArc.jump_pos(scene._sprite_rest)),
-			pts, cut, [e["from"], path[end_i]])
-		if str(res["status"]) == "ausgewichen":
+		var mirror := 1 if scene.player_sprite.scale.x < 0.0 else 0
+		var res := ArcPlans.frog_get(room.data, _play_before, ShotArc.origin_of(room), ArcPrefetch.inky_tag(mirror),
+			ArcPrefetch.inky_fig(scene, mirror, cut), pts, cut, [e["from"], path[end_i]], false, "inky", "",
+			ArcPrefetch.inky_prep(scene, mirror))
+		if str(res.get("status", "")) == "ausgewichen":
 			dodge = res["dodge"]
 			ShotArc.dodged += 1
-		elif str(res["status"]) == "bleibt":
+		elif str(res.get("status", "")) == "bleibt":
 			ShotArc.failed += 1
 	var tw := tween()
 	tw.tween_interval(0.03)
@@ -1415,8 +1416,12 @@ class ShotFx:
 		plan_status = ""
 		if before == null or room == null:
 			return
-		var cx := ShotArc.context(room.data, before, ShotArc.origin_of(room))
-		var res := ShotArc.plan_shot(cx, _a, _b, _lift, exempt)
+		# Lauf W1, D: Der Plan liegt im Voraus bereit (ArcPlans). Ist er es nicht, fliegt der alte Bogen.
+		var res := ArcPlans.shot_get(room.data, before, ShotArc.origin_of(room), _a, _b, _lift, exempt,
+			"wurf" if kind == "throw" else "rueck")
+		if res.is_empty():
+			plan_status = "offen"
+			return
 		plan_status = str(res["status"])
 		if plan_status == "ausgewichen":
 			dodge = res["dodge"]
@@ -1424,13 +1429,14 @@ class ShotFx:
 		elif plan_status == "bleibt":
 			ShotArc.failed += 1
 
-	## Dasselbe für eine Strecke den Bahnzellen eines Frosches entlang.
+	## Dasselbe für eine Strecke den Bahnzellen eines Frosches entlang. Zeigte die Vorschau für diese
+	## Strecke zuletzt noch den alten Bogen, bleibt auch der Flug dabei (derselbe Bogen wie gezeigt).
 	func _leg_dodge(pts: Array, cut: float, exempt: Array) -> Dictionary:
 		if before == null or room == null:
 			return {}
-		var cx := ShotArc.context(room.data, before, ShotArc.origin_of(room))
-		var res := ShotArc.plan_frog(cx, ShotArc.shot_fig(), pts, cut, exempt, true)
-		var st := str(res["status"])
+		var res := ArcPlans.frog_get(room.data, before, ShotArc.origin_of(room), "shot", ArcPrefetch.shot_fig_make(),
+			pts, cut, exempt, true, "bein", ArcPlans.pin_key(room.data, before, exempt, cut))
+		var st := str(res.get("status", ""))
 		if st == "ausgewichen":
 			ShotArc.dodged += 1
 			return res["dodge"]
@@ -1457,7 +1463,14 @@ class ShotFx:
 		if pace != 1.0:
 			_dur /= pace
 		flight_time = _dur
+		# Lauf W1, D: Geplant wird von Inkys Hand, wie sie in Ruhe steht (rest_art_point), damit der Plan im
+		# Voraus bereitliegt. Mitten im Umdrehen sitzt die Hand bis zu etwa 2 px anders; geflogen wird ab der
+		# wirklichen Hand, die Beule fängt an ihrem Anfang bei null an.
+		var live_a := _a
+		if before != null:
+			_a = scene.rest_art_point(LevelAnimator.THROW_POINT, before.player, before, facing)
 		_plan_arc([entry])
+		_a = live_a
 		_begin_flight()
 
 	func _launch_return() -> void:
@@ -1467,7 +1480,12 @@ class ShotFx:
 		var cells := _a.distance_to(_b) / PuzzleGrid.CELL_SIZE
 		_lift = PuzzleGrid.CELL_SIZE * 0.25
 		_dur = 0.14 + 0.03 * cells
+		# Lauf W1, D: Geplant wird auf Inkys Fangpunkt in Ruhe (im Flug folgt `_b` ihm jedes Bild).
+		var live_b := _b
+		if before != null:
+			_b = scene.rest_art_point(LevelAnimator.CATCH_POINT, before.player, before, scene.facing())
 		_plan_arc([entry])
+		_b = live_b
 		_begin_flight()
 
 	func _begin_flight() -> void:
