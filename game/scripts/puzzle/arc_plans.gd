@@ -365,6 +365,7 @@ static func clear() -> void:
 	_by_prefix.clear()
 	_groups.clear()
 	_shown.clear()
+	ArcMask.drain_tasks()
 
 ## Der Zustand hat gewechselt: Aufträge, die noch nicht fertig sind und zu einem anderen als dem
 ## neuen Zustand gehören, entfallen (nichts zu holen, der Spieler ist weiter). Fertige Pläne der

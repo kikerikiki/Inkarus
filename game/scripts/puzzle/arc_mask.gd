@@ -57,6 +57,15 @@ static var load_worst_us := 0
 static var load_by_phase := {}
 ## Nur während `ArcPlans.tick` an: dort darf das Lesen aus der Grafikkarte im Hintergrund laufen.
 static var allow_thread := false
+## Laufende Lese-Aufgaben im Hintergrund. Jede muss abgewartet werden, auch wenn ihr Auftrag verworfen
+## wurde (Raumwechsel, Tod, Verlassen); sonst kann Godot beim Beenden abstürzen.
+static var _open_tasks: Array[int] = []
+
+## Alle offenen Lese-Aufgaben abwarten (beim Leeren des Speichers und beim Verlassen der Szene).
+static func drain_tasks() -> void:
+	for t: int in _open_tasks:
+		WorkerThreadPool.wait_for_task_completion(t)
+	_open_tasks.clear()
 
 ## `visible_points` in Schritten (Bild entpacken, dann je SCAN_ROWS Zeilen), damit die Vorplanung ihre
 ## Zeit je Bild halten kann. Gleiche Punkte in gleicher Reihenfolge wie die Rechnung am Stück.
@@ -133,11 +142,13 @@ class PointsJob:
 					else:
 						var tex := _atlas
 						_task = WorkerThreadPool.add_task(func() -> void: _got = tex.get_image())
+						ArcMask._open_tasks.append(_task)
 						_phase = 10
 				10:
 					if not WorkerThreadPool.is_task_completed(_task):
 						return
 					WorkerThreadPool.wait_for_task_completion(_task)
+					ArcMask._open_tasks.erase(_task)
 					var im: Image = _got
 					_got = null
 					if im == null or im.is_empty() or im.get_size() != Vector2i(_atlas.get_size()):
