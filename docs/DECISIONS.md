@@ -3452,3 +3452,56 @@ der Bildfolgen, Ausweichbögen im Voraus geplant. Keine Regel und kein Raum geä
 - Geplant wird von Inkys Hand in Ruhe, geflogen von der wirklichen Hand (bis etwa 2 px Unterschied am Anfang).
 - Speicher leer bei Raumwechsel, Neustart, Rückgängig, Tod, Verlassen. Skin-Wechsel braucht es nicht: ein Skin
   tauscht nur das Material, die Figur-Bilder und damit die Masken bleiben gleich.
+
+## Lauf N1
+
+### Strang H: Heftseiten in Welt 1 (Teil 1)
+
+- **Seiten und Bilder.** 13 Seiten als WebP (Qualität 90, Alpha verlustfrei) in `game/textures/map/heftseiten/`:
+  `heftseite_NN.webp` (860 x 1100, nur geladen, solange eine Seite groß offen ist) und `heftseite_NN_klein.webp`
+  (0,7: Levelkarte, Zettel im Raum, Vorschau in den Notizen; Speicher). Die Masken `_inhalt.png` gehen nicht
+  ins Spiel. Die alten Seiten `seite_1..6.png` liegen in `game/textures/_archive/welt1_seiten_w1/`.
+  Erzeugt von `tools/dev/n1_heftseiten_lage.py webp`.
+- **Seite 13 (herausgerissen) ist ein Streifen**, deckend nur etwa 137 x 876 Bildpixel. Der Klecks des Bonus braucht
+  mit Rand 24 px etwa 213 px Breite, also müsste die Seite etwa 1,9fach größer sein als die anderen (Streifen 1650
+  px hoch, würde die halbe Karte verdecken). Darum zeigt die **Karte** einen Ausschnitt (`heftseite_13_karte.webp`,
+  deckender Kern 122 x 170 Bildpixel um die meiste Zeichnung, oben und unten weich auslaufend); Zettel im Raum und
+  Notizen zeigen den ganzen Streifen. Der Streifen steht auf der Karte bei 37 % Breite (wie die anderen), das
+  heißt gut doppelt so groß gezeichnet wie die anderen Seiten.
+- **Lage (1A.2).** `tools/dev/n1_heftseiten_lage.py lage` rechnet einmal je Level (Versatz <= 12 %, Drehung <= 8
+  Grad, Breite 37 %, Rand >= 24 px bei 720 für Klecks, Zahl, Haken, Sterne, Inky in allen Zuständen, auf den Breiten
+  720 und 960) die Lage, bei der am wenigsten Zeichnung verdeckt ist. Kosten: Zeichnung unter dem eigenen Inhalt (Gewicht
+  1) plus unter den Klecksen der Nachbarn und den Seiten höherer Level (Gewicht 0,6), Breite 720 doppelt, 960 einfach;
+  von oben nach unten, damit die höheren Seiten feststehen. Ergebnis fest in `game/scripts/ui/map_pages_lage.gd`
+  (erzeugt). Tabelle: `docs/screenshots/n1/h/heftseiten_lage_tabelle.md`. Eingabe des Skripts: Punkte aus
+  `tools/dev/n1_lage_dump.gd`. Fehlt eine Lage oder reicht sie nicht, sucht `MapPages.plan_for` wie in Lauf W1.
+- **Gesperrt:** Seite mit 35 % Deckkraft (`MapPages.LOCKED_ALPHA`), gelesen aus `LevelCatalog.is_unlocked`, bei jedem
+  Zeichnen der Karte neu abgeglichen.
+- **Zettel im Raum (1B).** `PageSlip` (`game/scripts/puzzle/page_slip.gd`) in der Anzeige (hinter Kopfzeile-Rest,
+  Knöpfen und Meldungen). 22 % der Bildschirmbreite (opake Fläche), 3 bis 6 Grad gedreht (je Level fest), unten
+  links oder rechts (Seite je Level bevorzugt, es gilt die, auf der er größer bleibt), 70 % Deckkraft, ohne Material.
+  Lage rechnet `PageSlip.layout` ohne Szene aus Raumgröße und Ansicht: Raum und Knöpfe plus 16 px Luft sind Sperrzone.
+  Wo der Raum den Platz braucht, schrumpft der Zettel bis auf 55 % (kleinster Wert im Test: 60 %, 3:4). Die
+  Tippfläche ist das gedrehte Umschlagrechteck, mindestens 44 x 44 px (die schmale Seite 13 ist nur 33 px breit, die
+  Fläche 44).
+- **„Halb unter dem Rand des großen Blatts“ ist nicht wörtlich umgesetzt:** Der Zettel liegt ganz im Bild und über dem
+  Hintergrund; die Ränder des Blatts im Hintergrund sind je nach Format verschieden (bei 9:22 geht das Blatt bis zum
+  Bildrand), ein Darunterschieben hätte den Hintergrund zerschnitten. Der Zettel sitzt dicht am Rand, mit dem
+  weichen Schatten der Seite.
+- **Antippen:** `PageViewer` (`game/scripts/ui/page_viewer.gd`, auch für die Notizen): gleitet in 0,36 s aus dem
+  Zettel in die Mitte (86 % der Breite, höchstens 74 % der Höhe), dahinter ein dunkler Schleier (62 %). Ein Tipp
+  schließt (0,26 s zurück), im Raum und in den Notizen. Mit „Bewegung reduzieren“ steht die Seite sofort da und ist
+  sofort weg. Der Viewer nimmt jede Eingabe an; die Raum-Eingabe ignoriert zusätzlich Tipps auf dem Zettel und
+  bleibt 0,3 s nach dem Schließen gesperrt (der schließende Tipp kommt als Maus- und Touch-Ereignis). Kein Zug,
+  kein Neustart; der „Kein Zug mehr“-Hinweis wartet, solange die Seite offen ist.
+- **Ton:** Neuer Slot `page` (`SoundBank.SLOTS`, `docs/SOUND_SLOTS.md`). Ohne eigene Datei spielt er `fold.ogg` mit
+  −9 dB (`SoundBank.ALIASES`, `SLOT_DB`); legt Kiki `page.ogg` ab, gilt die. Spielt beim Öffnen, Blättern und
+  Schließen. Keine Tondatei angelegt.
+- **Notizen (1C):** dritter Reiter „Heftseiten“ (die drei Reiter sind 200 statt 250 px breit). 3 Spalten, 13
+  Plätze in Level-Reihenfolge; gefunden: kleine Seite, Antippen öffnet groß, Wischen (>= 70 px waagerecht) blättert zur
+  nächsten gefundenen (nicht über die Enden); nicht gefunden: blasse leere Seite mit der Levelnummer. Kein Zähler,
+  kein Text.
+- **Spielstand (1D):** Format nicht angefasst (`pages` und `mark_page` gab es schon). Erstes Antippen im Raum ruft
+  `GameState.mark_page(level_id)`; die Seiten in den Notizen sind genau die gefundenen.
+- **Rot:** Die Seiten (Auftrag der Regie) tragen Rot und Rosa (roter Schal auf Seite 8, rote Krümel auf Seite 6,
+  rosa Herzen auf 1 und 8). Das sind Bilder des Zeichners, kein Zeichen der Oberfläche; ich habe nichts umgefärbt.
