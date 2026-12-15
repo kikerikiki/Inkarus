@@ -2,25 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bxmowmygktwcq"
-path.bptc="res://.godot/imported/043.webp-4dc3d152ed9ef6411af8e5ac3629b78e.bptc.ctex"
-path.astc="res://.godot/imported/043.webp-4dc3d152ed9ef6411af8e5ac3629b78e.astc.ctex"
+uid="uid://b5xn8g6xfgmq4"
+path="res://.godot/imported/043.webp-4dc3d152ed9ef6411af8e5ac3629b78e.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://textures/map/icons/welt3_origami/043.webp"
-dest_files=["res://.godot/imported/043.webp-4dc3d152ed9ef6411af8e5ac3629b78e.bptc.ctex", "res://.godot/imported/043.webp-4dc3d152ed9ef6411af8e5ac3629b78e.astc.ctex"]
+dest_files=["res://.godot/imported/043.webp-4dc3d152ed9ef6411af8e5ac3629b78e.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=true
 compress/lossy_quality=0.7
-compress/uastc_level=0
+compress/uastc_level=2
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0

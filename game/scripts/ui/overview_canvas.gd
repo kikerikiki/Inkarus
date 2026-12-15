@@ -18,7 +18,7 @@ signal unlock_finished
 const IMG := Vector2(1080.0, 1920.0)
 ## Icon-Mitten, Anteile von Breite und Höhe des Bilds.
 const FRAC := {1: Vector2(0.30, 0.800), 2: Vector2(0.70, 0.645), 3: Vector2(0.30, 0.490),
-	4: Vector2(0.70, 0.335), 5: Vector2(0.32, 0.175)}
+	4: Vector2(0.70, 0.335), 5: Vector2(0.32, 0.195)}   # Lauf N2: Welt 5 von 0,175 auf 0,195 (Kopfzeile)
 const TAP_R := 150.0          # Tippfläche: Kreis um die Icon-Mitte (Bildpunkte)
 const NAME_DY := 150.0        # Grundlinie des Namens unter der Mitte
 const SUB_DY := 200.0         # Grundlinie der Zeile darunter
@@ -155,7 +155,7 @@ func picture_rect(w: int) -> Rect2:
 ## Sichtbarer Teil des Icons (freie Welt: die ganze Folge, gesperrte: die Skizze), in Inhaltskoordinaten.
 func body_rect(w: int) -> Rect2:
 	var b: Rect2 = WorldIconRuns.BODY[w] if is_open(w) else WorldIconRuns.SKETCH_BODY[w]
-	return Rect2(center_of(w) + (b.position - WorldIcon.ORIGIN) * s, b.size * s)
+	return Rect2(center_of(w) + (b.position - WorldIcon.origin_of(w, is_open(w))) * s, b.size * s)
 
 func tap_radius() -> float:
 	return TAP_R * s
