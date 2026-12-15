@@ -31,7 +31,12 @@ const END_PATH := "res://textures/geschichte/%s/%02d_ende.png"
 ## Bildgröße der Folgen (Platzhalter in diesem Seitenverhältnis).
 const IMAGE_SIZE := Vector2(900, 1560)
 
+## Lauf N3: Die englischen Fetzen (wörtlich von der Regie), gleicher Aufbau wie `fetzen`
+## in story.json: Welt -> sechs Texte. story.json selbst bleibt, wie sie ist.
+const PATH_EN := "res://data/fetzen_en.json"
+
 static var _data: Dictionary = {}
+static var _en: Dictionary = {}
 
 static func _load() -> void:
 	if not _data.is_empty():
@@ -72,10 +77,22 @@ static func scrap_id(level_id: String) -> String:
 	var k := scrap_number(level_id)
 	return "%d.%d" % [LevelCatalog.world_of(level_id), k] if k > 0 else ""
 
+static func _load_en() -> void:
+	if not _en.is_empty():
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH_EN))
+	if typeof(parsed) == TYPE_DICTIONARY:
+		_en = parsed
+
 static func scrap_text(level_id: String) -> String:
 	_load()
 	var world := LevelCatalog.world_of(level_id)
 	var texts: Array = (_data.get("fetzen", {}) as Dictionary).get(str(world), [])
+	if not Lang.is_german():
+		_load_en()
+		var en_texts: Array = _en.get(str(world), [])
+		if not en_texts.is_empty():
+			texts = en_texts
 	var k := scrap_number(level_id)
 	if k >= 1 and k <= texts.size():
 		return str(texts[k - 1])

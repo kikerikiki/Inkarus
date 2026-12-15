@@ -139,7 +139,7 @@ func _ready() -> void:
 	# dunklem Bild; oben rechts in der Safe Area (unten steht oft Inky).
 	_skip = Button.new()
 	_skip.name = "Skip"
-	_skip.text = "Überspringen"
+	_skip.text = Lang.t("BTN_SKIP")
 	_skip.focus_mode = Control.FOCUS_NONE
 	_skip.add_theme_font_size_override("font_size", 22)
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:

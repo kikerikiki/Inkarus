@@ -234,7 +234,7 @@ func _build_chrome() -> void:
 	UiKit.star_before(star_label)
 	head.add_child(star_label)
 
-	worlds_button = UiKit.button("Welten", Vector2(170, 76), 26)
+	worlds_button = UiKit.button("BTN_WORLDS", Vector2(170, 76), 26)
 	worlds_button.name = "Worlds"
 	worlds_button.position = Vector2(14, 52)
 	worlds_button.pressed.connect(func() -> void: _show_overview(true))
@@ -271,7 +271,7 @@ func _build_chrome() -> void:
 	start_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	start_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(start_title)
-	start_button = UiKit.button("Start", Vector2(230, 100), 36, true)
+	start_button = UiKit.button("BTN_START", Vector2(230, 100), 36, true)
 	start_button.name = "Start"
 	start_button.pressed.connect(_start_level)
 	row.add_child(start_button)
@@ -298,11 +298,11 @@ func _build_chrome() -> void:
 	bar.offset_bottom = -54
 	bar.z_index = 6
 	add_child(bar)
-	for entry: Array in [["Skins", _open_skins], ["Notizen", _open_notes],
-			["Einstellungen", _open_settings]]:
-		var b := UiKit.button(entry[0], Vector2(224, 96), 28)
+	for entry: Array in [["Skins", "BTN_SKINS", _open_skins], ["Notizen", "BTN_NOTES", _open_notes],
+			["Einstellungen", "BTN_SETTINGS", _open_settings]]:
+		var b := UiKit.button(entry[1], Vector2(224, 96), 28)
 		b.name = entry[0]
-		b.pressed.connect(entry[1])
+		b.pressed.connect(entry[2])
 		bar.add_child(b)
 
 ## Lauf N1: Auf der Weltkarte steht die Zeile unter dem Namen von Welt 1 dicht über
@@ -394,9 +394,9 @@ func _show_world(w: int) -> void:
 		l.offset_left = 180.0      # neben dem Knopf „Welten“
 	head_paper.offset_left = 206.0
 	head_paper.offset_right = -26.0
-	header.text = "Welt %d — %s" % [w, WorldInfo.name_of(w)]
+	header.text = Lang.t("WORLD_HEADER") % [w, WorldInfo.name_of(w)]
 	var stars := WorldInfo.stars_of(w)
-	star_label.text = "%d von %d Sternen" % [stars.x, stars.y]
+	star_label.text = Lang.t("STARS_OF") % [stars.x, stars.y]
 	hint.text = ""
 
 	scroll = MapScroll.new()
@@ -446,7 +446,7 @@ func _on_node_tapped(id: String) -> void:
 	if id == "":
 		return
 	if not LevelCatalog.is_unlocked(id):
-		hint.text = "Erst das Level davor schaffen."
+		hint.text = Lang.t("MAP_NEED_PREV")
 		SoundBank.play("reject")
 		return
 	hint.text = ""
@@ -490,9 +490,9 @@ func _arrive(id: String, remember: bool) -> void:
 		GameState.set_map_pos(world, id)
 	start_title.text = "%d  %s" % [LevelCatalog.number_of(id), LevelCatalog.name_of(id)]
 	if LevelCatalog.type_of(id) == "boss":
-		start_title.text = "Abschluss: " + LevelCatalog.name_of(id)
+		start_title.text = Lang.t("MAP_FINALE") % LevelCatalog.name_of(id)
 	elif LevelCatalog.type_of(id) == "bonus":
-		start_title.text = "Bonus: " + LevelCatalog.name_of(id)
+		start_title.text = Lang.t("MAP_BONUS") % LevelCatalog.name_of(id)
 	start_panel.visible = true
 	canvas.queue_redraw()
 
@@ -566,7 +566,7 @@ func _play_result() -> void:
 			canvas.queue_redraw()
 	canvas.star_override.erase(id)
 	var stars := WorldInfo.stars_of(world)
-	star_label.text = "%d von %d Sternen" % [stars.x, stars.y]
+	star_label.text = Lang.t("STARS_OF") % [stars.x, stars.y]
 	if newly_open:
 		var tw := create_tween()
 		tw.tween_method(func(v: float) -> void:
@@ -592,7 +592,7 @@ func _play_result() -> void:
 	if nxt != "" and LevelCatalog.is_unlocked(nxt):
 		walk_to(nxt)
 	elif LevelCatalog.type_of(id) == "boss":
-		hint.text = "Welt geschafft!"
+		hint.text = Lang.t("MAP_WORLD_DONE")
 		if not bool(before[0]):
 			_show_world_done(world)
 
@@ -669,18 +669,18 @@ func _show_credits() -> void:
 	var all_scraps := Story.total_count()
 	var missing := PackedStringArray()
 	if scraps < all_scraps:
-		missing.append("%d Fetzen der Seite fehlen noch." % (all_scraps - scraps))
+		missing.append(Lang.n("CRED_SCRAPS_MISSING", all_scraps - scraps))
 	if bonus_open < bonus_all:
-		missing.append("%d geheime Ausgänge sind unentdeckt." % (bonus_all - bonus_open))
+		missing.append(Lang.n("CRED_SECRETS_OPEN", bonus_all - bonus_open))
 	if GameState.total_stars() < total:
-		missing.append("%d Sterne sind noch offen." % (total - GameState.total_stars()))
+		missing.append(Lang.n("CRED_STARS_OPEN", total - GameState.total_stars()))
 	if missing.is_empty():
-		missing.append("Die Seite ist vollständig.")
+		missing.append(Lang.t("CRED_COMPLETE"))
 	var lines: Array = [
 		["Inkarus", 46, 1.0],
-		["Ende. Diesmal von ihm selbst.", 26, 0.8],
-		["%d von %d Sternen" % [GameState.total_stars(), total], 26, 0.9],
-		["%d von %d Fetzen" % [scraps, all_scraps], 26, 0.9],
+		[Lang.t("CRED_END"), 26, 0.8],
+		[Lang.t("STARS_OF") % [GameState.total_stars(), total], 26, 0.9],
+		[Lang.t("CRED_SCRAPS_OF") % [scraps, all_scraps], 26, 0.9],
 		["
 ".join(missing), 22, 0.65],
 	]
@@ -692,7 +692,7 @@ func _show_credits() -> void:
 		label.add_theme_font_size_override("font_size", int(line[1]))
 		label.add_theme_color_override("font_color", Color(UiKit.COLOR_INK, float(line[2])))
 		col.add_child(label)
-	var ok := UiKit.button("Zur Karte", Vector2(380, 100), 32, true)
+	var ok := UiKit.button("BTN_TO_MAP", Vector2(380, 100), 32, true)
 	ok.name = "CreditsOk"
 	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(ok)
@@ -731,8 +731,8 @@ func _show_overview(from_world: bool) -> void:
 	head_paper.offset_left = 190.0
 	head_paper.offset_right = -190.0
 	start_panel.visible = false
-	header.text = "Weltkarte"
-	star_label.text = "%d Sterne" % GameState.total_stars()
+	header.text = Lang.t("MAP_TITLE")
+	star_label.text = Lang.n("STARS_COUNT", GameState.total_stars())
 	hint.text = ""
 	var view := get_viewport_rect().size
 	scroll = MapScroll.new()
@@ -773,12 +773,12 @@ func _on_world_tapped(w: int) -> void:
 	if is_walking():
 		return
 	if LevelCatalog.ids_for_world(w).is_empty():
-		hint.text = "Welt %d ist noch nicht gebaut." % w
+		hint.text = Lang.t("MAP_NOT_BUILT") % w
 		SoundBank.play("reject")
 		return
 	if not LevelCatalog.world_unlocked(w):
 		var block := LevelCatalog.blocking_world(w)
-		hint.text = "Schaffe erst das Abschlusslevel von Welt %d." % block
+		hint.text = Lang.t("MAP_NEED_FINALE") % block
 		SoundBank.play("reject")
 		return
 	if w == world:

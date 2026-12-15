@@ -56,7 +56,7 @@ const V2_LAPSED_SEQUENCES := ["finale"]
 const V2_LAPSED_NOTES := ["nass", "lampe", "papier", "presse", "kaffee",
 	"zahnluecke", "dauernass", "nassplatte"]
 const DEFAULT_SETTINGS := {"haptics": true, "volume": 0.8, "music_volume": 0.6, "skin": "schwarz",
-	"reduce_motion": false}
+	"reduce_motion": false, "language": ""}   # language: "" = Systemsprache (Lauf N3)
 
 ## Ein anderer Pfad ist ein anderer Spielstand (Tests lenken hierher um und
 ## setzen die Felder von Hand): Was nur zum alten gehörte und kein Test kennt,
@@ -116,6 +116,7 @@ func _ready() -> void:
 		test_mode = true
 		save_path = TEST_SAVE_PATH
 	_load()
+	Lang.apply()   # Lauf N3: Sprache aus dem Spielstand (sonst Systemsprache)
 
 ## Gilt der Test-Modus gerade (an UND Debug-Build)? Die eine Frage, die
 ## LevelCatalog und die Karte stellen.

@@ -19,6 +19,13 @@ var volume_icon: TextureRect
 var music_slider: HSlider
 var music_icon: TextureRect
 var stars_label: Label
+## Lauf N3: Beschriftungen, die beim Sprachwechsel neu gesetzt werden, und die beiden Knöpfe DE / EN.
+var title_label: Label
+var effects_label: Label
+var music_label: Label
+var language_label: Label
+var back_btn: Button
+var lang_btns: Dictionary = {}
 ## Lauf Playtest: nur im Debug-Build (TestMode.available), sonst null.
 var test_btn: Button
 
@@ -30,7 +37,11 @@ func _refresh_volume() -> void:
 ## Zeile über einem Regler: Lautsprecher und Name.
 func _slider_label(text: String, effects: bool) -> HBoxContainer:
 	var label := Label.new()
-	label.text = text
+	label.text = Lang.t(text)
+	if effects:
+		effects_label = label
+	else:
+		music_label = label
 	label.add_theme_font_size_override("font_size", 24)
 	label.add_theme_color_override("font_color", COLOR_INK)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -58,10 +69,45 @@ func _slider(node_name: String, value: float) -> HSlider:
 	return slider
 
 func _refresh_haptics() -> void:
-	haptics_btn.text = "Vibration: an" if bool(GameState.setting("haptics")) else "Vibration: aus"
+	haptics_btn.text = Lang.t("SET_HAPTICS_ON") if bool(GameState.setting("haptics")) else Lang.t("SET_HAPTICS_OFF")
 
 func _refresh_motion() -> void:
-	motion_btn.text = "Bewegung reduzieren: an" if bool(GameState.setting("reduce_motion")) 		else "Bewegung reduzieren: aus"
+	motion_btn.text = Lang.t("SET_MOTION_ON") if bool(GameState.setting("reduce_motion")) else Lang.t("SET_MOTION_OFF")
+
+## Lauf N3: DE / EN. Die gewählte Sprache ist die gefüllte Pille.
+func _refresh_language() -> void:
+	var cur := Lang.current()
+	for code: String in lang_btns:
+		UiKit.set_filled(lang_btns[code], code == cur)
+	language_label.text = Lang.t("SET_LANGUAGE")
+
+func _choose_language(code: String) -> void:
+	if code == Lang.current():
+		return
+	Lang.set_language(code)       # speichert und setzt die Sprache in Godot
+	_retranslate()
+	SoundBank.play("ui_tap")
+
+## Alle Texte dieser Seite in der gewählten Sprache; sofort, ohne die Seite neu zu bauen.
+func _retranslate() -> void:
+	title_label.text = Lang.t("SET_TITLE")
+	effects_label.text = Lang.t("SET_EFFECTS")
+	music_label.text = Lang.t("SET_MUSIC")
+	back_btn.text = Lang.t("BTN_BACK")
+	_refresh_language()
+	_refresh_haptics()
+	_refresh_motion()
+	_refresh_stars()
+	if test_btn != null:
+		_refresh_test()
+	wipe_btn.text = Lang.t("SET_WIPE_CONFIRM") if _confirm_armed else Lang.t("BTN_WIPE")
+	if wipe_btn.disabled:
+		wipe_btn.text = Lang.t("SET_WIPE_DONE")
+	for b: Button in [haptics_btn, motion_btn, wipe_btn, back_btn, test_btn]:
+		if b != null:
+			var pill := b.get_node_or_null("Pill") as Control
+			if pill != null:
+				pill.call("refresh")
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -69,7 +115,8 @@ func _ready() -> void:
 	Music.play_menu()
 
 	var title := Label.new()
-	title.text = "Einstellungen"
+	title.text = Lang.t("SET_TITLE")
+	title_label = title
 	title.add_theme_font_size_override("font_size", 40)
 	title.add_theme_color_override("font_color", COLOR_INK)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -97,7 +144,7 @@ func _ready() -> void:
 	stars_label = stars
 	_refresh_stars()
 
-	haptics_btn = UiKit.button("", Vector2(364, 96), 28, false, "Vibration")
+	haptics_btn = UiKit.button("", Vector2(364, 96), 28, false, "PILL_VIBRATION")
 	haptics_btn.pressed.connect(func() -> void:
 		GameState.set_setting("haptics", not bool(GameState.setting("haptics")))
 		_refresh_haptics()
@@ -107,7 +154,7 @@ func _ready() -> void:
 
 	# Weniger Bewegung: auf dem Titel kein Kamerastoß, keine Parallaxe, das
 	# Leuchten des Schriftzugs steht still.
-	motion_btn = UiKit.button("", Vector2(364, 96), 28, false, "Bewegung")
+	motion_btn = UiKit.button("", Vector2(364, 96), 28, false, "PILL_MOTION")
 	motion_btn.name = "ReduceMotion"
 	motion_btn.pressed.connect(func() -> void:
 		GameState.set_setting("reduce_motion", not bool(GameState.setting("reduce_motion")))
@@ -119,7 +166,7 @@ func _ready() -> void:
 	# Ton-Auftrag: Der Lautstärkeregler gilt den Effekten, der zweite der
 	# Musik (settings.music_volume, Vorgabe 0,6). Sein Probeton ist die Musik,
 	# die gerade läuft: Der Regler zieht beim Schieben live am Bus "Musik".
-	box.add_child(_slider_label("Effekte", true))
+	box.add_child(_slider_label("SET_EFFECTS", true))
 	volume_slider = _slider("Volume", float(GameState.setting("volume")))
 	volume_slider.value_changed.connect(func(_v: float) -> void: _refresh_volume())
 	_refresh_volume()
@@ -129,7 +176,7 @@ func _ready() -> void:
 		SoundBank.play("ui_tap"))
 	box.add_child(volume_slider)
 
-	box.add_child(_slider_label("Musik", false))
+	box.add_child(_slider_label("SET_MUSIC", false))
 	music_slider = _slider("Music", float(GameState.setting("music_volume")))
 	music_slider.value_changed.connect(func(v: float) -> void:
 		Music.preview_volume(v)
@@ -139,7 +186,26 @@ func _ready() -> void:
 	box.add_child(music_slider)
 	_refresh_volume()
 
-	wipe_btn = UiKit.button("Fortschritt löschen", Vector2(364, 96), 28)
+	# Lauf N3: Sprache DE / EN, im Spielstand gespeichert, wirkt sofort.
+	language_label = Label.new()
+	language_label.add_theme_font_size_override("font_size", 24)
+	language_label.add_theme_color_override("font_color", COLOR_INK)
+	language_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(language_label)
+	var lang_row := HBoxContainer.new()
+	lang_row.name = "LanguageRow"
+	lang_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	lang_row.add_theme_constant_override("separation", 12)
+	box.add_child(lang_row)
+	for code: String in Lang.CODES:
+		var lb := UiKit.button(code.to_upper(), Vector2(176, 84), 30, code == Lang.current(), "PILL_LANG_" + code.to_upper())
+		lb.name = "Lang_" + code
+		lb.pressed.connect(_choose_language.bind(code))
+		lang_row.add_child(lb)
+		lang_btns[code] = lb
+	_refresh_language()
+
+	wipe_btn = UiKit.button("BTN_WIPE", Vector2(364, 96), 28)
 	wipe_btn.pressed.connect(_on_wipe)
 	box.add_child(wipe_btn)
 
@@ -155,7 +221,8 @@ func _ready() -> void:
 		box.add_child(test_btn)
 		_refresh_test()
 
-	var back := UiKit.button("Zurück", Vector2(360, 96), 30, true)
+	var back := UiKit.button("BTN_BACK", Vector2(360, 96), 30, true)
+	back_btn = back
 	back.pressed.connect(func() -> void:
 		SceneFade.change_scene(return_scene))
 	box.add_child(back)
@@ -165,19 +232,19 @@ func _ready() -> void:
 func _on_wipe() -> void:
 	if not _confirm_armed:
 		_confirm_armed = true
-		wipe_btn.text = "Wirklich? Nochmal tippen"
+		wipe_btn.text = Lang.t("SET_WIPE_CONFIRM")
 		return
 	GameState.wipe()
 	_confirm_armed = false
-	wipe_btn.text = "Fortschritt gelöscht"
+	wipe_btn.text = Lang.t("SET_WIPE_DONE")
 	wipe_btn.disabled = true
 
 func _refresh_stars() -> void:
-	stars_label.text = "Gesammelte Sterne: %d" % GameState.total_stars()
+	stars_label.text = Lang.t("SET_STARS") % GameState.total_stars()
 
 func _refresh_test() -> void:
 	var on := GameState.test_active()
-	test_btn.text = "Testmodus: an" if on else "Testmodus: aus"
+	test_btn.text = Lang.t("SET_TEST_ON") if on else Lang.t("SET_TEST_OFF")
 
 ## Nach dem Umschalten stimmt alles, was auf der Seite steht, mit dem geladenen
 ## Stand überein: Regler, Knöpfe, Sterne, Löschen-Knopf. Die Musik folgt dem
@@ -191,7 +258,7 @@ func _refresh_all() -> void:
 	_refresh_stars()
 	_refresh_test()
 	_confirm_armed = false
-	wipe_btn.text = "Fortschritt löschen"
+	wipe_btn.text = Lang.t("BTN_WIPE")
 	wipe_btn.disabled = false
 
 func _on_test_mode() -> void:

@@ -73,7 +73,7 @@ pointing/emulate_touch_from_mouse=true
 
 [internationalization]
 
-locale/translations=["res://addons/coldrock-toolbox/translations/common_words.de.translation", "res://addons/coldrock-toolbox/translations/common_words.en.translation"]
+locale/translations=["res://i18n/texte.de.translation", "res://i18n/texte.en.translation", "res://addons/coldrock-toolbox/translations/common_words.de.translation", "res://addons/coldrock-toolbox/translations/common_words.en.translation"]
 
 [layer_names]
 

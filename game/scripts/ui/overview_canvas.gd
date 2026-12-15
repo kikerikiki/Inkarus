@@ -170,12 +170,12 @@ func shown_open(w: int) -> bool:
 ## Zeile unter dem Namen: Sterne, Bedingung oder „noch nicht gebaut“.
 func sub_of(w: int) -> String:
 	if not built(w):
-		return "noch nicht gebaut"
+		return Lang.t("OV_NOT_BUILT")
 	if not shown_open(w):
 		var block := LevelCatalog.blocking_world(w)
-		return "nach Abschluss von Welt %d" % (block if block > 0 else w - 1)
+		return Lang.t("OV_AFTER_WORLD") % (block if block > 0 else w - 1)
 	var stars := WorldInfo.stars_of(w)
-	return "%d von %d Sternen" % [stars.x, stars.y]
+	return Lang.t("STARS_OF") % [stars.x, stars.y]
 
 func _fonts() -> Array:
 	return [load(UiKit.BUTTON_FONT) as Font, get_theme_default_font()]

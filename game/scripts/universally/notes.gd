@@ -52,19 +52,20 @@ static func title(id: String) -> String:
 	_load()
 	var named: Dictionary = WORLD_TITLES.get(world, {})
 	if named.has(id):
-		return str(named[id])
-	return str((_by_id.get(id, {}) as Dictionary).get("title", id))
+		return Lang.t_or("NOTE_%s_TITLE_W%d" % [id.to_upper(), world], str(named[id]))
+	return Lang.t_or("NOTE_%s_TITLE" % id.to_upper(), str((_by_id.get(id, {}) as Dictionary).get("title", id)))
 
 static func text(id: String) -> String:
 	_load()
-	return str((_by_id.get(id, {}) as Dictionary).get("text", ""))
+	return Lang.t_or("NOTE_%s_TEXT" % id.to_upper(), str((_by_id.get(id, {}) as Dictionary).get("text", "")))
 
 ## Lauf T3, A2.1: Tipp einer Karte (Feld `tip`, höchstens MAX_WORDS Wörter;
 ## "" = keiner). Er steht beim ersten Betreten eines Raums mit dieser Karte
 ## oben in der Mitte (PuzzleLevelScene._offer_tip).
 static func tip(id: String) -> String:
 	_load()
-	return str((_by_id.get(id, {}) as Dictionary).get("tip", ""))
+	var german := str((_by_id.get(id, {}) as Dictionary).get("tip", ""))
+	return Lang.t_or("NOTE_%s_TIP" % id.to_upper(), german) if german != "" else ""
 
 ## Wann der Tipp erledigt ist (Feld `tip_done`): "push_wet" = der Spieler hat
 ## ein nasses Echo geschoben. "" = er bleibt, bis der Raum verlassen ist.

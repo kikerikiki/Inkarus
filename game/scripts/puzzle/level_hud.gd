@@ -73,7 +73,7 @@ var rules_label: Label
 ## Lauf R1, B7: der ruhige Hinweis, wenn kein Zug mehr geht (Neustart oder zurück).
 var stuck_label: Label
 var _stuck_tween: Tween
-const STUCK_TEXT := "Kein Zug mehr: Geh zurück oder starte neu."
+const STUCK_KEY := "HUD_STUCK"
 var ink_row: InkRow
 var pause_overlay: Control
 var _card_tween: Tween
@@ -194,7 +194,7 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 
 	stuck_label = Label.new()
 	stuck_label.name = "Stuck"
-	stuck_label.text = STUCK_TEXT
+	stuck_label.text = Lang.t(STUCK_KEY)
 	stuck_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stuck_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stuck_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -252,7 +252,7 @@ func _bottom_button(glyph: String, left: float) -> UiKit.IconButton:
 func set_par(par: int, thrifty_star: bool = true) -> void:
 	has_thrifty_star = thrifty_star
 	budget_label.visible = thrifty_star
-	budget_label.text = "Ziel: %d" % par if thrifty_star else ""
+	budget_label.text = Lang.t("HUD_GOAL") % par if thrifty_star else ""
 	var lift := 0.0 if thrifty_star else TITLE_DROP
 	title.offset_top += lift - _title_lift
 	_title_lift = lift
@@ -591,13 +591,13 @@ func open_pause() -> void:
 	box.add_theme_constant_override("separation", 30)   # Luft für die Rinner
 	card.add_child(box)
 	var head := Label.new()
-	head.text = "Pause"
+	head.text = Lang.t("HUD_PAUSE")
 	head.add_theme_font_override("font", load(UiKit.BUTTON_FONT) as Font)
 	head.add_theme_font_size_override("font_size", 44)
 	head.add_theme_color_override("font_color", UiKit.COLOR_INK)
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(head)
-	var resume := UiKit.button("Weiter", Vector2(400, 106), 34, true)
+	var resume := UiKit.button("BTN_CONTINUE", Vector2(400, 106), 34, true)
 	resume.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	resume.pressed.connect(close_pause)
 	box.add_child(resume)
@@ -605,7 +605,7 @@ func open_pause() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 6)
 	box.add_child(gap)
-	var notes := UiKit.button("Notizen", Vector2(364, 96), 28)
+	var notes := UiKit.button("BTN_NOTES", Vector2(364, 96), 28)
 	notes.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	notes.pressed.connect(func() -> void: add_child(NotesPanel.new()))
 	box.add_child(notes)
@@ -615,7 +615,7 @@ func open_pause() -> void:
 		note.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		note.pressed.connect(func() -> void: note_pressed.emit())
 		box.add_child(note)
-	var leave := UiKit.button("Zur Karte", Vector2(364, 96), 28)
+	var leave := UiKit.button("BTN_TO_MAP", Vector2(364, 96), 28)
 	leave.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	leave.pressed.connect(func() -> void: leave_pressed.emit())
 	box.add_child(leave)
