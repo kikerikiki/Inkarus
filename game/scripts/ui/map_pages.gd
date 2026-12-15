@@ -66,6 +66,10 @@ static func tex_path(page: int, kind: String = "voll") -> String:
 		return DIR + "heftseite_%02d.webp" % (page + 1)
 	return DIR + "heftseite_%02d_klein.webp" % (page + 1)
 
+## Kennung des Levels von Welt 1 zu einer Seite (0-basiert).
+static func level_id(page: int) -> String:
+	return "w01_%02d" % (page + 1)
+
 ## Heftseite (0-basiert) zu einem Level: Level N hat Seite N (Abschluss 12, Bonus 13).
 static func page_of(id: String) -> int:
 	return clampi(LevelCatalog.number_of(id) - 1, 0, COUNT - 1)

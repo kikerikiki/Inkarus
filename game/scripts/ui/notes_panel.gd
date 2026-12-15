@@ -7,7 +7,8 @@ extends Control
 
 signal closed
 
-## Reiter: "karten" (Erklärkarten) oder "geschichte" (Fetzen und Bildfolgen).
+## Reiter: "karten" (Erklärkarten), "geschichte" (Fetzen und Bildfolgen) oder "heftseiten"
+## (Lauf N1, Strang H: die 13 Heftseiten des Zeichners aus Welt 1).
 var tab := "karten"
 var _scroll: ScrollContainer
 var _box: VBoxContainer
@@ -35,13 +36,13 @@ func _ready() -> void:
 	var tabs := HBoxContainer.new()
 	tabs.name = "Tabs"
 	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
-	tabs.add_theme_constant_override("separation", 18)
+	tabs.add_theme_constant_override("separation", 12)
 	tabs.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	tabs.offset_top = 134
 	tabs.offset_bottom = 212
 	add_child(tabs)
-	for entry: Array in [["karten", "Karten"], ["geschichte", "Geschichte"]]:
-		var b := UiKit.button(entry[1], Vector2(250, 78), 26)
+	for entry: Array in [["karten", "Karten"], ["geschichte", "Geschichte"], ["heftseiten", "Heftseiten"]]:
+		var b := UiKit.button(entry[1], Vector2(200, 78), 24)
 		b.name = "Tab_" + str(entry[0])
 		b.pressed.connect(show_tab.bind(str(entry[0])))
 		tabs.add_child(b)
@@ -92,13 +93,15 @@ func show_tab(name: String) -> void:
 		_scroll.remove_child(_box)
 		_box.queue_free()
 	_box = VBoxContainer.new()
-	_box.name = "Cards" if tab == "karten" else "Story"
+	_box.name = "Cards" if tab == "karten" else ("Pages" if tab == "heftseiten" else "Story")
 	_box.add_theme_constant_override("separation", 14)
 	_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(_box)
 	_scroll.scroll_vertical = 0
 	if tab == "karten":
 		_fill_cards()
+	elif tab == "heftseiten":
+		_fill_pages()
 	else:
 		_fill_story()
 
@@ -114,6 +117,30 @@ func _fill_cards() -> void:
 			_box.add_child(NoteCard.new(id))
 	if seen < Notes.ids().size():
 		_box.add_child(NoteCard.new("", true))
+
+## Lauf N1, Strang H, Teil 1C: Die 13 Heftseiten in Level-Reihenfolge. Gefunden: die Seite klein,
+## Antippen öffnet sie groß (PageViewer), dort blättert ein Wischen zur nächsten gefundenen.
+## Nicht gefunden: eine leere, blasse Seite mit der Levelnummer. Kein Zähler, kein Erklärtext.
+func _fill_pages() -> void:
+	_count.text = ""
+	var found: Array[int] = []
+	for p in MapPages.COUNT:
+		if GameState.page_found(MapPages.level_id(p)):
+			found.append(p)
+	var grid := GridContainer.new()
+	grid.name = "PageGrid"
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 18)
+	_box.add_child(grid)
+	for p in MapPages.COUNT:
+		var slot := PageSlot.new()
+		slot.name = "Page_%02d" % (p + 1)
+		slot.page = p
+		slot.found = found.has(p)
+		slot.opened.connect(func() -> void:
+			PageViewer.open(self, found, found.find(p), slot.origin()))
+		grid.add_child(slot)
 
 ## Die herausgerissene Seite, pro Welt eine: Gefundene Fetzen stehen an ihrer
 ## Stelle, fehlende sind eine Risslücke mit der Levelnummer. Darunter die
@@ -239,3 +266,63 @@ class TornPage:
 		pts.append(Vector2(size.x, 0))
 		pts.append(Vector2(0, 0))
 		draw_colored_polygon(pts, Color(0.93, 0.91, 0.86))
+
+## Ein Platz für eine Heftseite in den Notizen.
+class PageSlot:
+	extends Control
+
+	signal opened
+
+	const SLOT := Vector2(190, 254)
+	## Ausschnitt der Seite im Bild (die opake Fläche der Seiten 1 bis 12) und seine Größe im Platz.
+	const REGION := Rect2(102, 102, 656, 876)
+
+	var page := 0
+	var found := false
+	var _tex: Texture2D
+	var _press_at := Vector2.ZERO
+	var _pressing := false
+
+	func _ready() -> void:
+		custom_minimum_size = SLOT
+		mouse_filter = Control.MOUSE_FILTER_STOP if found else Control.MOUSE_FILTER_IGNORE
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		if found:
+			_tex = load(MapPages.tex_path(page, "klein")) as Texture2D
+
+	func _scale() -> float:
+		return SLOT.x / REGION.size.x
+
+	## Wohin die große Ansicht zurückgleitet: Schirmort der Seitenmitte, ungedreht, Maßstab des Platzes.
+	func origin() -> Dictionary:
+		var s := _scale()
+		var c := get_global_rect().position + (PageViewer.center_of(page) - REGION.position) * s
+		return {"center": c, "rot": 0.0, "scale": s}
+
+	func _draw() -> void:
+		var r := Rect2(Vector2.ZERO, SLOT)
+		if found and _tex != null:
+			var k := 0.7   # die kleine Fassung ist 0,7 der großen
+			draw_texture_rect_region(_tex, r, Rect2(REGION.position * k, REGION.size * k))
+			return
+		# Nicht gefunden: leere, blasse Seite mit der Levelnummer.
+		draw_rect(r, Color(0.965, 0.945, 0.905, 0.42))
+		draw_rect(r, Color(UiKit.COLOR_INK, 0.14), false, 2.0)
+		var font := ThemeDB.fallback_font
+		var text := str(page + 1)
+		var fs := 52
+		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
+		draw_string(font, Vector2((SLOT.x - w) * 0.5, SLOT.y * 0.5 + fs * 0.35), text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(UiKit.COLOR_INK, 0.26))
+
+	func _gui_input(event: InputEvent) -> void:
+		if not found:
+			return
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				_pressing = true
+				_press_at = event.position
+			elif _pressing:
+				_pressing = false
+				if (event.position - _press_at).length() <= 22.0:
+					opened.emit()
