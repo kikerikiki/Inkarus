@@ -79,6 +79,7 @@ func _run() -> void:
 	await _assets()
 	await _layout()
 	await _first_start()
+	await _intro_end()
 	await _second_visit()
 	await _text()
 	await _reduced()
@@ -116,6 +117,12 @@ func _layout() -> void:
 		var fs: int = title.label.get_theme_font_size("font_size")
 		check(float(fs) / view.x >= 0.05 and float(fs) / view.x <= 0.0705, "%s: Schrift %.1f %% der Breite" % [a[0], 100.0 * fs / view.x])
 		check(title.label.get_theme_color("font_color").is_equal_approx(Color("ececf0")), "%s: Textfarbe #ececf0" % a[0])
+		# Lauf N2: die Schrift Reenie Beanie, 7 % der Breite, "ü" ist ein echtes Zeichen der Schrift
+		var tf: Font = title.label.get_theme_font("font")
+		check(tf.resource_path.ends_with("fonts/ReenieBeanie-Regular.ttf"), "%s: Schrift ist Reenie Beanie (%s)" % [a[0], tf.resource_path.get_file()])
+		check(tf.has_char(0xFC) and tf.get_char_size(0xFC, fs).x > 1.0, "%s: das \"ü\" hat ein Zeichen in der Schrift (Breite %.1f px)" % [a[0], tf.get_char_size(0xFC, fs).x])
+		check(absf(float(fs) / view.x - 0.07) < 0.002, "%s: Schrift 7 %% der Breite (%d px)" % [a[0], fs])
+		check(FileAccess.file_exists("res://fonts/OFL_ReenieBeanie.txt"), "Lizenztext liegt neben der Schrift")
 		var gr: Rect2 = title.gear.get_global_rect()
 		check(gr.size.x >= 44.0 and gr.size.y >= 44.0, "%s: Zahnrad Tippfläche %.0f x %.0f px (mind. 44)" % [a[0], gr.size.x, gr.size.y])
 		check(gr.end.x <= view.x - 16.0 and gr.position.y >= 16.0 and gr.position.x > view.x * 0.7 and gr.position.y < view.y * 0.2, "%s: Zahnrad oben rechts im Bild (%s)" % [a[0], gr])
@@ -187,6 +194,34 @@ func _first_start() -> void:
 	check(is_scene("world_map.gd"), "... und führt zur Weltkarte")
 	await wait(1.0)
 	check(music.story_state() == 0, "Titelmusik ist nach der Ausblendung weg (Zustand IDLE)")
+
+## Lauf N2: Das Intro (26,2 s) läuft bis zum Schleifenbeginn durch. Zwischen dem Ende des Videos und der
+## Übernahme durch die Schleife (Musikzeit 26,2 s) liegt höchstens ein Bild (0,05 s; vorher 0,17 s Standbild).
+func _intro_end() -> void:
+	print("== Intro bis zum Ende (Lauf N2) ==")
+	var title := await open_title(true)
+	var ended := -1.0
+	var switched := -1.0
+	var last_vt := 0.0
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 40000 and switched < 0.0:
+		await process_frame
+		var mt: float = music.story_time()
+		if mt < 0.0:
+			continue
+		if title.state == 0 and title.intro_player != null:
+			if title.intro_player.is_playing():
+				last_vt = title.intro_player.stream_position
+			elif ended < 0.0:
+				ended = mt
+		elif title.state == 1:
+			switched = mt
+	check(switched >= 26.15 and switched < 26.6, "Die Schleife übernimmt bei Musikzeit %.3f s (Sollwert 26,2)" % switched)
+	check(last_vt > 26.0 and last_vt <= 26.21, "Das Intro-Video läuft bis %.3f s (Länge 26,2 s)" % last_vt)
+	var gap := (switched - ended) if ended >= 0.0 else 0.0
+	var gap_limit := 0.1 if DisplayServer.get_name() != "headless" else 0.2
+	check(gap <= gap_limit, "Standbild am Ende des Intros höchstens %.3f s (Grenze %.2f s, vorher 0,17 s)" % [gap, gap_limit])
+	await settle()
 
 func _second_visit() -> void:
 	print("== Zweiter Besuch ==")

@@ -85,8 +85,10 @@ func _ready() -> void:
 		# Lauf W1 (Welt 1): ein einziges Bild, cover, ohne Parallaxe. Mittel-, Vorder- und
 		# Boss-Ebene gibt es nicht (sie werden nicht gebaut, nicht nur überdeckt).
 		# Lauf N1: im Abschluss-Level (w01_12) mit eigenem Grund und dem Tintenfresser.
-		back = _add(room_background_for(theme_res, scene.manifest.id if scene.manifest != null else ""),
-			"cover", 1.0, 0.0)
+		# Lauf N2: der Abschluss-Grund sitzt oben bündig (der Tintenfresser steht am oberen Rand; auf
+		# 3:4 wird sonst oben die Augen abgeschnitten), beschnitten wird nur unten.
+		var bg_tex := room_background_for(theme_res, scene.manifest.id if scene.manifest != null else "")
+		back = _add(bg_tex, "cover_top" if bg_tex != theme_res.room_background else "cover", 1.0, 0.0)
 	elif theme_res.background != null:
 		back = _add(theme_res.background, "top" if theme_res.background_top else "cover",
 			OVERSIZE_BACK, FACTOR_BACK)
@@ -193,6 +195,7 @@ func _process(delta: float) -> void:
 
 ## Eine Ebene. Sie hält ihre Textur selbst fest (`_draw` tut das nicht).
 ##   cover  deckt den Schirm, mittig; bewegt sich in beide Richtungen
+##   cover_top  wie cover, aber oben bündig (beschnitten wird nur unten); nur der Abschluss-Grund von Welt 1
 ##   top    hängt an der Oberkante (Auge, Lampe, das Leuchten über Welt 5); bewegt sich nur waagerecht
 ##   split  obere Hälfte an der Oberkante, untere an der Unterkante (Rollen,
 ##          Spiralbindung): auf kurzen Schirmen fällt die Mitte weg, nicht
@@ -229,6 +232,8 @@ class Layer:
 		match fit:
 			"cover":
 				draw_texture_rect(tex, Rect2(x, (view.y - ts.y * k) * 0.5, w, ts.y * k), false)
+			"cover_top":
+				draw_texture_rect(tex, Rect2(x, 0.0, w, ts.y * k), false)
 			"top":
 				draw_texture_rect(tex, Rect2(x, drop, w, ts.y * k), false)
 			_:

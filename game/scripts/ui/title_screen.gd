@@ -36,7 +36,8 @@ const TEXT_FADE := 0.8
 const TEXT_MIN := 0.5
 const TEXT_MAX := 0.75
 const TEXT_PERIOD := 4.0
-const TEXT_SIZE := 0.07         ## Schrifthöhe in Anteilen der Bildschirmbreite
+const TEXT_SIZE := 0.07         ## Schrifthöhe in Anteilen der Bildschirmbreite (Reenie Beanie, dünn)
+const TEXT_SIZE_FALLBACK := 0.06  ## nur die Ersatzschrift (playful.ttf) ist dicker und kleiner gesetzt
 const TEXT_Y := 0.935           ## Mitte des Textes in Anteilen der Höhe
 const LEAVE_FADE := 0.8
 const PREWARM := 1.2            ## so früh vor dem Ende wartet die Schleife angehalten
@@ -143,8 +144,12 @@ func _build() -> void:
 	gear.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(gear)
 
+## Gibt es die Schrift des Titels (Reenie Beanie, Lauf N2 in game/fonts/)?
+static func has_title_font() -> bool:
+	return ResourceLoader.exists(FONT_PATH)
+
 static func _font() -> Font:
-	if ResourceLoader.exists(FONT_PATH):
+	if has_title_font():
 		return load(FONT_PATH) as Font
 	return load(FONT_FALLBACK) as Font
 
@@ -173,7 +178,7 @@ func _layout() -> void:
 			c.position = r.position
 			c.size = r.size
 	# Text: Mitte bei 93,5 % der Höhe, nie unter den sicheren Bereich
-	var fs := roundi(view.x * TEXT_SIZE)
+	var fs := roundi(view.x * (TEXT_SIZE if has_title_font() else TEXT_SIZE_FALLBACK))
 	var font := label.get_theme_font("font")
 	while fs > 12 and font.get_string_size(TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > view.x * 0.92:
 		fs -= 1
