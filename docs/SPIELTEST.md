@@ -304,6 +304,22 @@ Seit Lauf T7 haben die Skins neue Namen (nur die Anzeige): Erinnerung (Bleistift
 - [ ] **Werfen neben dem Radiergummi (Welt 1, Level 6):** Ruckelt es auf dem Handy beim Loslassen?
 - [ ] **Standbilder:** Sehen die Bilder der Geschichte auf dem Handy noch so gut aus wie vorher?
 
+## Welt 1 auf Heftseiten, neu in Lauf W1
+
+- [ ] **Raum in Welt 1:** Gefällt dir die Wasserfarbe statt des Karopapiers? Siehst du Wände, Inky, Echos und den
+  Radiergummi so gut wie vorher?
+- [ ] **Blässe und Tod in Welt 1:** Wirkt das Verblassen auf dem neuen Grund noch?
+- [ ] **Abschluss von Welt 1 (w01_12):** Die Silhouette des Tintenfressers im Hintergrund ist weg. Fehlt sie dir?
+- [ ] **Halbe Zeichnungen:** Die Bleistiftskizzen unten im Raum sind geblieben. Passen sie zum neuen Grund?
+- [ ] **Levelauswahl Welt 1:** Liegt jeder Klecks schön auf seiner Seite? Gefällt dir die Größe der Seiten?
+- [ ] **Scrollen durch Welt 1:** Läuft es auf dem Handy flüssig? Siehst du irgendwo eine Naht im Untergrund?
+- [ ] **Weltkarte und Weltenwahl:** Dort ist noch das alte Notizbuch mit den blauen Kritzeln. Stört das jetzt?
+- [ ] **Schleife der Musik:** Bleib auf dem letzten Bild einer Folge stehen. Hörst du noch, wo das Stück von vorn
+  beginnt?
+- [ ] **Werfen gleich nach dem Betreten:** Wirf sofort, wenn ein Raum aufgeht (etwa w03_12_03). Ruckelt es oder
+  springt der Bogen?
+- [ ] **Werfen im Spiel:** Ruckelt es auf dem Handy noch irgendwo beim Loslassen?
+
 ## Das ist noch Platzhalter
 
 Dazu brauchst du nichts aufzuschreiben: der Abspann-Text, die fehlende Musik von Welt 4 und

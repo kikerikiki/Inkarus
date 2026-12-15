@@ -3412,3 +3412,43 @@ Masken einmal je Bild und Skin (Cache), beim Betreten eines Raums vorgewärmt, e
 - **Galerie:** Die Musik setzt dort an der Stelle ein, die zum angetippten Bild gehört, nicht am Anfang des Stücks.
 - **Höhepunkte:** Die Bilder blättern weiter nur auf Tipp, die Musik wartet nicht auf sie.
 - **WebP:** Die PNG-Quellen bleiben im Repo, umgewandelt wird beim Import. Kein Pfad ändert sich.
+
+## Lauf W1
+
+Auftrag `AUFTRAG_WELT1.md`: neuer Hintergrund für Welt 1, Levelauswahl auf Heftseiten, korrigierte Musik
+der Bildfolgen, Ausweichbögen im Voraus geplant. Keine Regel und kein Raum geändert.
+
+### W1-K1: Raum-Hintergrund als eine Ebene
+- `WorldTheme.room_background` (neu), in `world_1.tres` gesetzt. `LevelBackdrop` baut dann nur dieses Bild:
+  cover, mittig, ohne Parallaxe. Mittel-, Vorder- und Boss-Ebene von Welt 1 werden nicht mehr gebaut.
+- Die alten Ebenen liegen in `game/textures/_archive/welt1_alt/`. Damit fehlt im Abschlussraum w01_12 auch die
+  Silhouette des Tintenfressers (sie war Teil der Boss-Ebene mit den Ecken-Klecksen).
+- Die halben Zeichnungen (`HalfDrawing`, Lauf T6) bleiben über dem neuen Grund, mit ihrer leichten Parallaxe.
+- `w02_13_01` (`look: 1`) bekommt das neue Bild mit, weil es das Thema von Welt 1 nimmt.
+- `background` bleibt in `world_1.tres`: die Weltkarte (Übersicht) nimmt ihn noch. Nicht geändert, nur gemeldet.
+
+### W1-K2: Seiten der Levelauswahl
+- `MapPages` zeichnet eine Seite je Level (auch Abschluss, Bonus, gesperrt) in einem Knoten über dem Untergrund und
+  unter allem anderen. Alle Seiten liegen unter allen Klecksen, darum verdeckt nie eine Seite einen Klecks.
+- Seite, Versatz und Drehung aus einem Hash der Level-Kennung (FNV-1a). Nachbarn im Pfad bekommen nie dieselbe Seite.
+- „35 bis 40 % der Bildschirmbreite“ gilt für die deckende Fläche der Seite (ohne Schattenrand): fest 37 %.
+- Die Prüfung rechnet mit dem größten möglichen Inhalt (alle drei Klecksbilder, drei Sterne, Inky), damit die
+  Seite nicht mit dem Spielstand wandert. Rand gegen die deckende Fläche (Alpha ≥ 250), ≥ 24 px bei 720 Breite.
+- Die Bonus-Seite erscheint erst mit dem Bonus, damit sie ihn nicht verrät.
+
+### W1-D1: Musik
+- Sechs Dateien unverändert aus dem Auftrag, `loop_offset` 46/36/32/32/38/50.
+- Befund für die Regie: Nur `intro` ist im Bildteil Probe für Probe gleich. welt1 bis welt3 weichen ab 20/15/15 s,
+  welt4 und finale von Anfang an in der Wellenform ab, die Lautstärkekurve stimmt überall (0,992 bis 1,0). Abbruch
+  und Glocke liegen an derselben Stelle. Trotzdem wie verlangt eingebaut.
+
+### W1-D2: Ausweichbögen im Voraus
+- Planung in Schritten auf dem Hauptfaden (`ShotArc.PlanJob`, `ArcMask.*Job`), kein Thread: Szene, Sprites und
+  Masken-Speicher sind nicht gesperrt. Nur `Texture2D.get_image()` (im Fenster beim ersten Mal bis 35 ms, nicht
+  teilbar) läuft im `WorkerThreadPool`, und nur innerhalb von `ArcPlans.tick`.
+- `ArcPrefetch` spielt nach Betreten und nach jedem Zug alle Aktionen auf Kopien durch und fragt die Pläne an.
+  Durchspielen und Planen teilen sich 2 ms je Bild.
+- Fehlt beim Wurf der Plan, fliegt sofort der alte Bogen. Zeigte die Vorschau den alten Bogen, fliegt auch der alte.
+- Geplant wird von Inkys Hand in Ruhe, geflogen von der wirklichen Hand (bis etwa 2 px Unterschied am Anfang).
+- Speicher leer bei Raumwechsel, Neustart, Rückgängig, Tod, Verlassen. Skin-Wechsel braucht es nicht: ein Skin
+  tauscht nur das Material, die Figur-Bilder und damit die Masken bleiben gleich.

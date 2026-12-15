@@ -24,3 +24,7 @@ als Zeichnung enthalten.
 
 Ebenfalls noch da, aber bewusst: `HalfDrawing` (halbe Zeichnungen, Bleistiftskizzen von Berg, Geist, Linien) liegt weiter
 über dem Raumhintergrund von Welt 1 (Lauf T6, A1); sie haben noch ihre leichte Parallaxe (`HalfDrawing.FACTOR`).
+
+Nachgeprüft (Haupt-Agent): Titelbilder (`textures/title/*`, 9 Bilder) und alle Erklärkarten (`textures/notes/*.png`,
+65 Bilder) einzeln angesehen. Keines zeigt das blaue Gekritzel oder das Karopapier von Welt 1. Die Karten haben
+cremefarbenes Papier mit rosa schraffiertem Boden, das Titelbild Linienpapier, Logo und Kleckse.
