@@ -324,3 +324,16 @@ Seit Lauf T7 haben die Skins neue Namen (nur die Anzeige): Erinnerung (Bleistift
 
 Dazu brauchst du nichts aufzuschreiben: der Abspann-Text, die fehlende Musik von Welt 4 und
 einige stumme Töne.
+
+## Heftseiten, Weltkarte, Titel (neu in Lauf N1)
+
+1. Titel beim ersten Start: Wirken Intro und Musik zusammen? Kommt der Sprung in die Schleife unbemerkt?
+2. Tippen im Intro: Springt es in die Schleife, ohne das Spiel zu starten?
+3. Ist der Text unten lesbar, und stört die Ersatzschrift?
+4. Weltkarte: Laufen die Icons flüssig, und ruckelt das Öffnen der Karte am Handy?
+5. Nach dem Abschluss von Welt 2: Sieht man die Freischaltung von Welt 3 gut, und kommt sie nur einmal?
+6. Ist auf 9:16 die Rolle von Welt 5 unter der Kopfzeile zu stark verdeckt?
+7. Levelauswahl Welt 1: Erkennt man die Zeichnungen der Heftseiten unter den Klecksen?
+8. Im Raum: Findet man den Zettel, ohne dass er sich aufdrängt? Lässt er sich mit dem Daumen gut treffen?
+9. Notizen → Heftseiten: Funktionieren Blättern und Schließen von selbst, ohne Erklärung?
+10. w01_12: Wirkt der Tintenfresser oben rechts, und bleiben die Knöpfe gut lesbar?
