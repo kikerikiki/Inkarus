@@ -43,6 +43,22 @@ Regeln dazu:
 - Der Bericht enthält die **Spieltest-Liste** des Prüfers (höchstens zehn Punkte).
 - Kikis Spielstand wird nie angefasst: jede Godot-Instanz mit eigenem `APPDATA`.
 
+## Teststufen (ab Lauf N1)
+
+Der test-laeufer läuft ohne andere Angabe in Stufe 1.
+
+- **Stufe 1 (Standard in jedem Lauf):** nur die Tests für die geänderten Teile, dazu der
+  `git diff`-Schutz und der kurze Start-Rauchtest. Schutz:
+  `git diff --stat <Commit vor dem Lauf> -- game/levels/rooms tools/solver tools/dev/solutions.json`
+  muss leer sein. Rauchtest: Titel → Weltkarte → Welt 1 → ein Raum, ohne Fehler im Log
+  (`tools/dev/start_rauchtest.gd`).
+- **Stufe 2 (nur wenn nötig):** voller Solver über alle Räume (`verify_all`, `check_rooms`,
+  `replay_all`), nur wenn sich Räume, Regeln, Solver oder Lösungen ändern, und dann nur für die
+  betroffenen Welten. `migrate_test` komplett nur, wenn sich das Spielstandformat ändert.
+- **Stufe 3 (nur auf ausdrücklichen Wunsch):** die volle Testreihe mit allem
+  (`/pruefe-welt alle`, `run_all_tests.sh`).
+- Im Bericht steht, welche Stufe lief und wie lange sie gedauert hat.
+
 ## Prüfbefehle
 
 Alle aus dem Repo-Wurzelordner, in Git Bash. `G` ist
