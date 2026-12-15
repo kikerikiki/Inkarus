@@ -184,22 +184,15 @@ func _case(view: Vector2) -> void:
 	current_scene.hint.text = "Schaffe erst das Abschlusslevel von Welt 1."
 	await screen("Weltkarte", current_scene)
 	var wc: Control = current_scene.world_canvas
+	# Lauf N1: Die Weltkarte liegt in Bildkoordinaten und füllt den Schirm; Namen und
+	# Tippkreise liegen im sicheren Bereich, kein Name auf einem anderen.
 	for w in range(1, catalog.WORLD_COUNT + 1):
-		var c: Vector2 = wc.get_global_transform_with_canvas() * wc.center_of(w)
-		inside(Rect2(c - Vector2(110, 110), Vector2(220, 220)), "Welt %d" % w)
-		check(c.y + 210.0 < rect_of(current_scene.hint).position.y + 1.0, "Der Name von Welt %d liegt über dem Hinweis" % w)
-		# Vier Welten: Bild und Name im sicheren Bereich, kein Name unter einem
-		# fremden Bild (Klecks) oder auf einem anderen Namen.
 		var to_screen: Transform2D = wc.get_global_transform_with_canvas()
 		var lab: Rect2 = to_screen * wc.label_rect(w)
 		inside(lab, "Name von Welt %d" % w)
-		inside(to_screen * wc.picture_rect(w), "Bild von Welt %d" % w)
-		check(lab.position.y >= (to_screen * wc.picture_rect(w)).end.y - 2.0, "Der Name von Welt %d steht unter seinem Bild" % w)
-		check((to_screen * wc.picture_rect(w)).position.y >= rect_of(current_scene.head_paper).end.y - 1.0,
-			"Das Bild von Welt %d liegt unter der Kopfzeile" % w)
+		inside(to_screen * wc.picture_rect(w), "Tippkreis von Welt %d" % w)
 		for v in range(1, catalog.WORLD_COUNT + 1):
 			if v != w:
-				check(not lab.intersects(to_screen * wc.picture_rect(v)), "Der Name von Welt %d liegt nicht unter dem Bild von Welt %d" % [w, v])
 				check(not lab.intersects(to_screen * wc.label_rect(v)), "Die Namen von Welt %d und %d überdecken sich nicht" % [w, v])
 
 	# --- Bildfolge

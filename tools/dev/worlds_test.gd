@@ -253,7 +253,10 @@ func _run() -> void:
 			else:
 				check(theme.background != null and theme.layer_middle != null and theme.layer_front != null
 					and theme.wall_fill_texture != null, "Welt %d: Hintergrund in drei Ebenen und Wandfüllung" % w)
-			check(ResourceLoader.exists("res://textures/map/welt_%d.png" % w), "Welt %d hat ein Weltkartenbild" % w)
+			# Lauf N1: Die Weltkarte zeigt Bildfolge (frei) und Skizze (gesperrt) statt eines Weltbilds.
+			check(ResourceLoader.exists("res://textures/map/icons/gesperrt/welt%d_skizze.webp" % w)
+				and ResourceLoader.exists(WorldIcon.frame_path(w, int(WorldIcon.files_of(w)[0])))
+				and ResourceLoader.exists("res://textures/map/weltkarte/weltkarte_%d.webp" % w), "Welt %d hat Icon, Skizze und Weltkarten-Hintergrund" % w)
 	check(WorldTheme.for_level("w04_01") == load("res://themes/world_4.tres")
 		and WorldTheme.for_level("w05_12") == load("res://themes/world_5.tres"), "Level von Welt 4 und 5 bekommen ihr eigenes Thema")
 	check((load("res://themes/world_4.tres") as WorldTheme).look == 0 and (load("res://themes/world_5.tres") as WorldTheme).look == 4
@@ -270,6 +273,8 @@ func _run() -> void:
 		set_catalog([] if state == "leer" else [4])
 		gs.progress = {}
 		gs.map_pos = {}
+		for k in range(1, WORLDS + 1):
+			gs.unlocks_seen[str(k)] = true      # Lauf N1: keine Überblendung beim Freischalten
 		solve_world(1)
 		if state == "offen":
 			solve_world(2)
@@ -283,25 +288,19 @@ func _run() -> void:
 			var ok_pic := true
 			var ok_label := true
 			var ok_gap := true
+			var rect_of_canvas := Rect2(Vector2.ZERO, wc.size)
 			for w in range(1, WORLDS + 1):
-				var pic: Rect2 = wc.get_global_transform_with_canvas() * wc.picture_rect(w)
-				var lab: Rect2 = wc.get_global_transform_with_canvas() * wc.label_rect(w)
-				ok_pic = (ok_pic and pic.position.x >= 0.0 and pic.end.x <= view.x
-					and pic.position.y >= map.head_paper.get_global_rect().end.y - 1.0)
-				ok_label = (ok_label and lab.position.x >= 14.0 and lab.end.x <= view.x - 14.0
-					and lab.end.y <= map.hint.get_global_rect().position.y + 1.0
-					and lab.position.y >= pic.end.y - 2.0)
+				# Lauf N1: Bildkoordinaten; Tippkreis und Name liegen im Inhalt (bei 16:9 bis 21:9 im Bild)
+				var pic: Rect2 = wc.picture_rect(w)
+				var lab: Rect2 = wc.label_rect(w)
+				ok_pic = ok_pic and rect_of_canvas.encloses(pic)
+				ok_label = ok_label and rect_of_canvas.encloses(lab) and lab.position.x >= 14.0 and lab.end.x <= view.x - 14.0
 				for v in range(1, WORLDS + 1):
-					if v == w:
-						continue
-					var other_pic: Rect2 = wc.get_global_transform_with_canvas() * wc.picture_rect(v)
-					var other_lab: Rect2 = wc.get_global_transform_with_canvas() * wc.label_rect(v)
-					ok_gap = ok_gap and not lab.intersects(other_pic) and not lab.intersects(other_lab)
-			check(ok_pic, "%s: alle fünf Weltbilder liegen zwischen Kopfzeile und Rand" % what)
-			check(ok_label, "%s: jeder Name steht unter seinem Bild, im Schirm und über dem Hinweis" % what)
-			check(ok_gap, "%s: kein Name liegt unter einem fremden Bild oder auf einem anderen Namen" % what)
-			check(wc._glow != null and wc._glow.at.distance_to(wc.center_of(WORLDS)) < 160.0
-				and wc._glow.at.y < wc.center_of(WORLDS).y, "%s: das Licht liegt über Welt 5" % what)
+					if v != w:
+						ok_gap = ok_gap and not lab.intersects(wc.label_rect(v)) and not lab.intersects(wc.picture_rect(v))
+			check(ok_pic, "%s: alle fünf Tippkreise liegen im Inhalt" % what)
+			check(ok_label, "%s: jeder Name liegt im Schirm" % what)
+			check(ok_gap, "%s: kein Name liegt auf einem anderen Namen oder Tippkreis" % what)
 			for w in [4, 5]:
 				var built: bool = not catalog.ids_for_world(w).is_empty()
 				var want := "noch nicht gebaut"
