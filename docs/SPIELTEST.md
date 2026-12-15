@@ -337,3 +337,16 @@ einige stumme Töne.
 8. Im Raum: Findet man den Zettel, ohne dass er sich aufdrängt? Lässt er sich mit dem Daumen gut treffen?
 9. Notizen → Heftseiten: Funktionieren Blättern und Schließen von selbst, ohne Erklärung?
 10. w01_12: Wirkt der Tintenfresser oben rechts, und bleiben die Knöpfe gut lesbar?
+
+## Nacharbeit N1 (neu in Lauf N2)
+
+1. Weltkarte am Handy: Sehen die Icons so gut aus wie in N1? Achte auf Streifen und Kanten.
+2. Öffnet die Weltkarte am Handy so schnell wie vorher?
+3. Erkennt man die gesperrten Welten auf Faltlinien und Regen?
+4. Steht Welt 5 auf deinem Handy frei unter der Kopfzeile?
+5. Bonus-Seite auf der Karte: Ist die „3.“ gut zu sehen?
+6. Titel: Gefällt dir der Text in Reenie Beanie, und ist er hell genug?
+7. Hört man das Rascheln beim Öffnen eines Zettels, ohne dass es aufdringlich ist?
+8. Merkt man am Ende des Intros noch einen Halt?
+9. w01_12 auf einem Tablet: Sieht man die Augen des Tintenfressers?
+10. w01_12 auf einem langen Handy (9:22): Stört das angeschnittene rechte Auge?
