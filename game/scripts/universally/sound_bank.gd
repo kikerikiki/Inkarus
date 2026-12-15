@@ -90,7 +90,14 @@ const SLOTS := {
 	# Skin-Wechsel (Lauf S1, Strang 4). Noch ohne Datei, also stumm.
 	"erase": "Skin-Wechsel: Der Radiergummi fährt über Inky und radiert ihn weg (0,8 s)",
 	"draw": "Skin-Wechsel: Der Bleistift zieht den Umriss und schraffiert die Figur (je 0,7 bis 0,8 s)",
+	# Heftseiten (Lauf N1, Strang H). Ohne eigene Datei spielt der Slot vorerst `fold` (siehe ALIASES).
+	"page": "Heftseite: Zettel gleitet groß in die Mitte, blättert oder gleitet zurück (leises Papierrascheln)",
 }
+
+## Slots ohne eigene Datei nehmen vorerst den Klang eines vorhandenen (nur wenn der Slot selbst
+## keine hat; legt Kiki eine Datei `page.ogg` ab, gilt sie). SLOT_DB: Pegel-Abzug je Slot.
+const ALIASES := {"page": "fold"}
+const SLOT_DB := {"page": -9.0}
 
 ## Regel-Ereignis -> Slot. Alles andere bleibt stumm. `obj_gone` eines Blocks
 ## oder Brockens spielt der Animator nicht als `echo_lost` (er löst sich auf).
@@ -204,7 +211,10 @@ func stream_for(slot: String, w: int = -1) -> AudioStream:
 	var own: Dictionary = _by_world.get(at, {})
 	if own.has(slot):
 		return own[slot]
-	return _general.get(slot)
+	var general: AudioStream = _general.get(slot)
+	if general == null and ALIASES.has(slot):
+		return stream_for(str(ALIASES[slot]), w)
+	return general
 
 func path_for(slot: String, w: int = -1) -> String:
 	var s := stream_for(slot, w)
@@ -302,6 +312,7 @@ func play(slot: String) -> void:
 	var db := linear_to_db(volume)
 	if ONCE_PER_ACTION.has(slot):
 		db += QUIET_DB
+	db += float(SLOT_DB.get(slot, 0.0))
 	var pitch := 1.0
 	if PITCH_JITTER.has(slot):
 		var j: float = PITCH_JITTER[slot]

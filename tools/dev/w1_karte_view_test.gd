@@ -65,12 +65,12 @@ func _run() -> void:
 	var mem := float(t1.room_background.get_width() * t1.room_background.get_height()) * 4.0 \
 		+ float(t1.map_ground.get_width() * t1.map_ground.get_height()) * 4.0
 	for i in range(MP.COUNT):
-		var tp: String = MP.tex_path(i, true)
+		var tp: String = MP.tex_path(i, "karte")
 		check(ResourceLoader.exists(tp), "Seite %d ist da (%s)" % [i + 1, tp.get_file()])
 		var pt := load(tp) as Texture2D
 		mem += float(pt.get_width() * pt.get_height()) * 4.0 * 4.0 / 3.0
 	print("  Speicher (RGBA8, Seiten mit Mipmaps): Raum %s, Untergrund %s, Seite %s; zusammen %.1f MB" % [
-		t1.room_background.get_size(), t1.map_ground.get_size(), (load(MP.tex_path(0, true)) as Texture2D).get_size(), mem / 1048576.0])
+		t1.room_background.get_size(), t1.map_ground.get_size(), (load(MP.tex_path(0, "karte")) as Texture2D).get_size(), mem / 1048576.0])
 
 	print("== Wahl und Lage fest an der Kennung ==")
 	var path = LC.path_ids(1)
@@ -235,7 +235,7 @@ func _run() -> void:
 func _tables_vs_images() -> void:
 	var bad := 0
 	for i in MP.COUNT:
-		var img := Image.load_from_file(ProjectSettings.globalize_path(MP.tex_path(i, true)))
+		var img := Image.load_from_file(ProjectSettings.globalize_path(MP.tex_path(i, "karte" if i == MP.KARTE_PAGE else "voll")))
 		if img == null:
 			bad += 1
 			continue
@@ -269,6 +269,10 @@ func _tables_vs_images() -> void:
 			bad += 1
 		check(full and img.get_size() == Vector2i(MP.SIZES[i]), "Seite %d: opake Fläche %s ist ganz deckend (Alpha >= 250), Bild %s" % [i + 1, body, img.get_size()])
 		check(not grown_all_opaque, "Seite %d: die Fläche ist am Rand ausgereizt" % [i + 1])
+		var small := load(MP.tex_path(i, "klein")) as Texture2D
+		var full_size: Vector2 = MP.SIZES[i] if i != MP.KARTE_PAGE else Vector2(860, 1100)
+		check(small != null and absf(small.get_width() / full_size.x - 0.7) < 0.01 and absf(small.get_height() / full_size.y - 0.7) < 0.01,
+			"Seite %d: kleine Fassung ist 0,7 der großen" % [i + 1])
 	for key: String in WM.NODE_BBOX:
 		var img := Image.load_from_file(ProjectSettings.globalize_path(WM.MAP_TEX + key + ".png"))
 		img.convert(Image.FORMAT_RGBA8)

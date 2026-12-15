@@ -56,10 +56,15 @@ var bonus_shown := false
 
 # ---------------------------------------------------------------- Rechnen (ohne Szene)
 
-static func tex_path(page: int, karte: bool = false) -> String:
-	if karte and page == KARTE_PAGE:
+## Bild einer Seite. "voll" (860 x 1100): nur, solange eine Seite groß offen ist. "klein" (0,7):
+## Zettel im Raum und Vorschau in den Notizen. "karte": wie klein, nur Seite 13 als der
+## Ausschnitt mit auslaufendem Rand (siehe KARTE_PAGE). Die Geometrie (BODY, SIZES) gilt für "voll".
+static func tex_path(page: int, kind: String = "voll") -> String:
+	if kind == "karte" and page == KARTE_PAGE:
 		return DIR + "heftseite_13_karte.webp"
-	return DIR + "heftseite_%02d.webp" % (page + 1)
+	if kind == "voll":
+		return DIR + "heftseite_%02d.webp" % (page + 1)
+	return DIR + "heftseite_%02d_klein.webp" % (page + 1)
 
 ## Heftseite (0-basiert) zu einem Level: Level N hat Seite N (Abschluss 12, Bonus 13).
 static func page_of(id: String) -> int:
@@ -204,6 +209,6 @@ func _draw() -> void:
 		var size: Vector2 = SIZES[page]
 		draw_set_transform(p["center"], deg_to_rad(float(p["rot"])))
 		var tint := Color(1, 1, 1, 1.0 if bool(p.get("unlocked", true)) else LOCKED_ALPHA)
-		draw_texture_rect(WorldMap.tex(tex_path(page, true)),
+		draw_texture_rect(WorldMap.tex(tex_path(page, "karte")),
 			Rect2(-(b.position + b.size * 0.5) * s, size * s), false, tint)
 	draw_set_transform(Vector2.ZERO)

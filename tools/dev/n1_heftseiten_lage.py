@@ -48,6 +48,7 @@ W_OTHER = 0.6
 # Seite 13 auf der Karte: Ausschnitt (Kern = deckend, davor und danach läuft der Rand weich aus).
 K13_CORE_H = 170
 K13_FADE = 46
+KLEIN = 0.7
 K13_X1 = 340          # Ausschnitt von x = 0 bis hier
 GEO_PATH = "build/n1/h/seiten_geometrie.json"
 
@@ -83,6 +84,10 @@ def cmd_webp(src_dir, game_dir):
         im = Image.open(os.path.join(src_dir, name + ".png")).convert("RGBA")
         assert im.size == SPRITE, (name, im.size)
         im.save(os.path.join(out_dir, "heftseite_%02d.webp" % i), "WEBP", quality=90, method=6)
+        # Kleine Fassung (0,7): Levelkarte, Zettel im Raum und Vorschau in den Notizen. Die große
+        # Fassung wird nur geladen, solange eine Seite groß geöffnet ist (Speicher).
+        small = im.resize((round(im.width * KLEIN), round(im.height * KLEIN)), Image.LANCZOS)
+        small.save(os.path.join(out_dir, "heftseite_%02d_klein.webp" % i), "WEBP", quality=90, method=6)
     g = karte13(src_dir)
     x0, y0, x1, y1 = g["crop"]
     im = Image.open(os.path.join(src_dir, NAMES[12] + ".png")).convert("RGBA").crop(g["crop"])

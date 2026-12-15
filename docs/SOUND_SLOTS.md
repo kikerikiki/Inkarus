@@ -98,6 +98,7 @@ zeichnen ohne Animation und bleiben stumm.
 | `kick` | Stumme Szene Welt 2, Level 1, Raum 1: Inky tritt einen Kiesel weg (Lauf T6, B7). **Noch ohne Datei, stumm** | `SilentScene._pebble` |
 | `erase` | Skin-Wechsel: Der Radiergummi radiert den alten Inky weg (0,8 s, beim Start des Wechsels). **Noch ohne Datei, stumm** | `SkinChange` (Skin-Auswahl, Siegbildschirm) |
 | `draw` | Skin-Wechsel: Der Bleistift zieht den Umriss (0,8 s) und schraffiert danach die Figur (0,7 s); der Slot spielt zweimal, beim Start jedes Schritts. **Noch ohne Datei, stumm** | `SkinChange` |
+| `page` | Heftseite (Welt 1): der Zettel gleitet groß in die Mitte, blättert (Notizen) oder gleitet zurück; leises Papierrascheln. **Ohne eigene Datei spielt er vorerst `fold` mit −9 dB** (`SoundBank.ALIASES`); legt Kiki `page.ogg` ab, gilt sie | `PageViewer` (Zettel im Raum, Notizen) |
 
 Dazu: `step` und `step_up` mit zufälliger Tonhöhe ±6 % je Schritt.
 
