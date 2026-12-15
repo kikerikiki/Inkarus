@@ -106,6 +106,7 @@ var _secret_new := false
 const INKY_HEIGHT := 0.8
 
 func _ready() -> void:
+	arcs = ArcPrefetch.new(self)
 	var path := next_level_path if next_level_path != "" else fallback_level_path
 	manifest = LevelManifest.load_from_file(path)
 	if manifest.error != "":
@@ -138,23 +139,20 @@ func _ready() -> void:
 	_enter_room(start)
 	_place_player()
 	SilentScene.on_enter(self)   # Lauf T6, B7: stumme Szene beim Betreten
-	_warm_arcs()
 	# iOS meldet den sicheren Bereich mitunter erst kurz nach dem Start.
 	SafeArea.watch(self, func() -> void: apply_camera(room_index))
 
-## Lauf T8, B2/B3: Die Masken der Ausweichbahnen (ShotArc) werden vorab gebaut, ein kleiner
-## Schritt je Bild, damit der erste Wurf nicht ruckelt.
-func _warm_arcs() -> void:
-	if not ShotArc.enabled or state == null or rooms.is_empty():
-		return
-	var room := current_room()
-	for step: Callable in ShotArc.warm_steps(room.data, state, ShotArc.origin_of(room), player_sprite, _sprite_rest):
-		await get_tree().process_frame
-		if not is_inside_tree():
-			return
-		step.call()
+## Lauf W1, Strang D: Die Ausweichbögen aller möglichen Würfe, Rückflüge und Froschflüge werden im
+## Voraus geplant (ArcPrefetch, ArcPlans), je Bild höchstens ArcPlans.BUDGET_US. Beim Wurf wird nur
+## nachgeschlagen. Aufrufe von `arcs.mark()` melden jeden neuen Zustand.
+var arcs: ArcPrefetch
+
+func is_transitioning() -> bool:
+	return _transitioning
 
 func _exit_tree() -> void:
+	if arcs != null:
+		arcs.clear()
 	Notes.world = 0
 	SoundBank.hush = false
 	Music.silence(false)   # Lauf T6, B8: Stille endet mit der Szene
@@ -183,6 +181,8 @@ var _stuck_result := -1
 
 func _process(delta: float) -> void:
 	_stuck_tick(delta)
+	if arcs != null:
+		arcs.tick()
 
 ## Zeigt den Hinweis erst, wenn die Animationen stehen, und nimmt ihn mit der
 ## nächsten Aktion, mit Zurück und mit Neustart wieder weg (der Zustand ändert
@@ -516,6 +516,15 @@ func player_art_point(px: Vector2) -> Vector2:
 	var off := (px - Vector2(48, 48)) * player_sprite.scale
 	return player_node.position + player_sprite.position + off
 
+## Lauf W1, D: Wo `player_art_point(px)` liegt, wenn Inky in `cell` im Stand `s` ruht und nach `dir`
+## schaut (Vorplanung: gleiche Rechnung, ohne die laufende Animation abzuwarten).
+func rest_art_point(px: Vector2, cell: Vector2i, s: PuzzleState, dir: int) -> Vector2:
+	var at := cell_pos(cell)
+	var sink := _sink_goal(0.0, at, s)
+	var sc := Vector2(absf(player_scale.x) * InkySprite.scale_sign(dir), player_scale.y)
+	var off := (px - Vector2(48, 48)) * sc
+	return at + (_sprite_rest + Vector2(0, sink) + Vector2.ZERO) + off
+
 ## Inky schaut in Richtung `dir` (+1 rechts, -1 links; 0 = bleibt). Wie
 ## herum die Quellgrafik steht, weiß nur InkySprite.
 func set_facing(dir: int) -> void:
@@ -542,6 +551,8 @@ func _enter_room(index: int) -> void:
 	_moves = []
 	state = PuzzleRules.initial_state(data)
 	_initial_key = state.key()
+	if arcs != null:
+		arcs.clear()
 	room.clear_objects()
 	_show_backdrop()
 	# Ein anderer Raum: Die Knitterfalten sind weg.
@@ -720,6 +731,7 @@ func _reset_room() -> void:
 	_busy = false
 	current_room().clear_objects()
 	state = PuzzleRules.initial_state(data)
+	arcs.clear()
 	_moves = []
 	_facing = 1
 	Ink.set_budget(data.ink)
@@ -810,6 +822,7 @@ func undo() -> void:
 	anim.cancel()
 	_busy = false
 	state = _undo.pop_back()
+	arcs.mark()
 	_moves = (state.get_meta("mv", []) as Array).duplicate()
 	SoundBank.play("undo")
 	current_room().sync_objects(state, false)
@@ -928,6 +941,7 @@ func _walk_async(moves: Array, slip_dir: int = 0) -> void:
 		if ev.is_empty():
 			break
 		acted = true
+		arcs.mark()
 		_moves.append(action.duplicate())
 		_tip_events(ev)
 		anim.before_state = before
@@ -950,6 +964,7 @@ func act_throw(cell: Vector2i) -> void:
 	var snapshot := state.clone()
 	var events := PuzzleRules.apply_throw(data, state, cell)
 	if not events.is_empty():
+		arcs.mark()
 		_hint_done("throw")
 	_run_events(snapshot, events, ["t", cell])
 
@@ -958,6 +973,7 @@ func act_suck(cell: Vector2i) -> void:
 	set_facing(signi(cell.x - state.player.x))
 	var events := PuzzleRules.apply_suck(data, state, cell)
 	if not events.is_empty():
+		arcs.mark()
 		_hint_done("suck")
 	_run_events(snapshot, events, ["s", cell])
 
@@ -1270,23 +1286,25 @@ const BOULDER_DROP := PuzzleGrid.CELL_SIZE * 17.0 / 144.0
 const BLOCK_DROP := PuzzleGrid.CELL_SIZE * 12.0 / 144.0
 
 ## Versatz für jemanden, der auf der Zelle `cell` steht.
-func support_drop(cell: Vector2i) -> float:
+func support_drop(cell: Vector2i, as_state: PuzzleState = null) -> float:
+	var state := as_state if as_state != null else self.state
 	if state == null:
 		return 0.0
 	if PuzzleRules.is_old_echo(data, state, cell):
-		return PinselArt.OLD_TOP * PuzzleGrid.CELL_SIZE + 2.0 + FroschEcho.old_drop() + cargo_drop(cell)
+		return PinselArt.OLD_TOP * PuzzleGrid.CELL_SIZE + 2.0 + FroschEcho.old_drop() + cargo_drop(cell, as_state)
 	if state.statues.has(cell) or state.wet.has(cell):
-		return EchoSprite.head_drop() + cargo_drop(cell)
+		return EchoSprite.head_drop() + cargo_drop(cell, as_state)
 	if state.boulders.has(cell):
-		return BOULDER_DROP + cargo_drop(cell)
+		return BOULDER_DROP + cargo_drop(cell, as_state)
 	if state.blocks.has(cell):
-		return BLOCK_DROP + cargo_drop(cell)
-	return _carrier_drop(cell)
+		return BLOCK_DROP + cargo_drop(cell, as_state)
+	return _carrier_drop(cell, as_state)
 
 ## Um so viel tiefer ist das Objekt auf `cell` gezeichnet (Lauf B, Teil 1): so
 ## viel, wie Schiff, Koi oder Frosch unter seinem Stapel kleiner sind als ihre
 ## Zelle. Sonst schwebte Fracht über dem Deck.
-func cargo_drop(cell: Vector2i) -> float:
+func cargo_drop(cell: Vector2i, as_state: PuzzleState = null) -> float:
+	var state := as_state if as_state != null else self.state
 	if state == null:
 		return 0.0
 	# Lauf T2, 2.1: Ein Echo am Haken hängt 6 px (im 144er-Bild) tiefer, und
@@ -1308,9 +1326,10 @@ func cargo_drop(cell: Vector2i) -> float:
 		if PuzzleRules.is_brush(data.at(at)):
 			return PaperArt.BRUSH_DROP
 		at += Vector2i.DOWN
-	return _carrier_drop(at)
+	return _carrier_drop(at, as_state)
 
-func _carrier_drop(cell: Vector2i) -> float:
+func _carrier_drop(cell: Vector2i, as_state: PuzzleState = null) -> float:
+	var state := as_state if as_state != null else self.state
 	# Welt 3 und 4: Schiff, Koi und Frosch sind kleiner als ihre Zelle
 	# (gemessen an den Streifen, PaperArt). Faltboden, Strich und Bambus
 	# sind oben bündig mit der Zelle.
@@ -1325,7 +1344,8 @@ func _carrier_drop(cell: Vector2i) -> float:
 
 ## Erlaubter Versatz [von, bis] über der Spalte `col`, wenn Inky auf `pos`
 ## (Feldkoordinate) ist.
-func _sink_window(col: int, pos: Vector2) -> Vector2:
+func _sink_window(col: int, pos: Vector2, as_state: PuzzleState = null) -> Vector2:
+	var state := as_state if as_state != null else self.state
 	var cs := PuzzleGrid.CELL_SIZE
 	var cell := Vector2i(col, grid.world_to_cell(pos).y)
 	var stand_y := INF
@@ -1333,9 +1353,9 @@ func _sink_window(col: int, pos: Vector2) -> Vector2:
 	while data.in_bounds(cell):
 		if PuzzleRules.is_solid(data, state, cell):
 			stand_y = grid.cell_center(cell).y - cs
-			drop = support_drop(cell)
+			drop = support_drop(cell, as_state)
 			break
-		if PuzzleRules.is_ladder(data, state, cell) and support_drop(cell + Vector2i.DOWN) == 0.0:
+		if PuzzleRules.is_ladder(data, state, cell) and support_drop(cell + Vector2i.DOWN, as_state) == 0.0:
 			stand_y = grid.cell_center(cell).y   # an der Leiter steht er überall
 			break
 		cell.y += 1
@@ -1344,14 +1364,14 @@ func _sink_window(col: int, pos: Vector2) -> Vector2:
 	var slack := absf(stand_y - pos.y) * 0.5
 	return Vector2(drop - slack, drop + slack)
 
-func _sink_goal(from: float) -> float:
-	var pos := player_node.position - current_room().position
+func _sink_goal(from: float, at: Vector2 = Vector2.INF, as_state: PuzzleState = null) -> float:
+	var pos := (player_node.position if at.x == INF else at) - current_room().position
 	var x := (pos.x - grid.origin.x) / PuzzleGrid.CELL_SIZE - 0.5
 	var col := floori(x + 0.001)
 	var part := x - float(col)
-	var win := _sink_window(col, pos)
+	var win := _sink_window(col, pos, as_state)
 	if part > 0.002:
-		win = win.lerp(_sink_window(col + 1, pos), part)
+		win = win.lerp(_sink_window(col + 1, pos, as_state), part)
 	return clampf(from, win.x, win.y)
 
 ## Inky hat sich bewegt (PlayerBody) oder steht (`delta` > 0: gemächlich).

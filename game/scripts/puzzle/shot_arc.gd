@@ -44,6 +44,8 @@ static var plans := 0
 static var plan_us := 0
 static var plan_us_worst := 0
 static var plan_us_worst_stay := 0
+## Längster Schritt je Stufe des PlanJob (us), Messung.
+static var stage_worst_us: Dictionary = {}
 static var _ctx_cache: Dictionary = {}
 static var _bumps: Dictionary = {}
 
@@ -61,6 +63,8 @@ class Ctx:
 	## Hält die Raumdaten, solange die Szene im Zwischenspeicher liegt: Die Nummer eines freigegebenen
 	## Objekts wird neu vergeben und würde sonst eine fremde Szene treffen.
 	var keep: RefCounted
+	## Schlüssel der Szene (Raum, Ursprung, Zustand), derselbe wie im Zwischenspeicher.
+	var key := ""
 
 	func blocked(c: Vector2i) -> bool:
 		if c.x < 0 or c.y < 0 or c.x >= cols or c.y >= rows:
@@ -258,32 +262,90 @@ static func _spike_side(data: PuzzleLevelData, c: Vector2i) -> int:
 			return 3
 	return 0
 
+## Schlüssel der Szene zum Stand `s`, ohne sie zu bauen.
+static func ctx_key(data: PuzzleLevelData, s: PuzzleState, origin: Vector2) -> String:
+	return "%d|%s|%s" % [data.get_instance_id(), origin, s.key()]
+
 ## Die Szene zum Stand `s` (zwischengespeichert: derselbe Stand und Raum gibt dieselbe Beschreibung).
 static func context(data: PuzzleLevelData, s: PuzzleState, origin: Vector2) -> Ctx:
-	var key := "%d|%s|%s" % [data.get_instance_id(), origin, s.key()]
-	if _ctx_cache.has(key):
-		return _ctx_cache[key]
-	var cx := Ctx.new()
-	cx.origin = origin
-	cx.keep = data
-	cx.cols = data.cols
-	cx.rows = data.rows
-	for y in data.rows:
+	var job := CtxJob.new(data, s, origin)
+	job.run(-1)
+	return job.cx
+
+## Lauf W1, Strang D: Der Bau der Szene in Schritten (eine Zeile des Raums je Schritt), damit die
+## Vorplanung ihre Zeit je Bild halten kann. `context` ruft ihn ohne Grenze auf.
+class CtxJob:
+	extends RefCounted
+	var data: PuzzleLevelData
+	var s: PuzzleState
+	var cx: Ctx
+	var done := false
+	var worst_step_us := 0
+	var _y := 0
+	var _mjob: ArcMask.MaskJob
+
+	func _init(data_: PuzzleLevelData, s_: PuzzleState, origin: Vector2) -> void:
+		data = data_
+		s = s_
+		var key := ShotArc.ctx_key(data_, s_, origin)
+		if ShotArc._ctx_cache.has(key):
+			cx = ShotArc._ctx_cache[key]
+			done = true
+			return
+		cx = Ctx.new()
+		cx.key = key
+		cx.origin = origin
+		cx.keep = data_
+		cx.cols = data_.cols
+		cx.rows = data_.rows
+
+	func run(budget_us: int = -1, force_one: bool = false) -> bool:
+		var t_start := Time.get_ticks_usec()
+		var did := 0
+		while not done:
+			var s0 := Time.get_ticks_usec()
+			if budget_us >= 0 and (did > 0 or not force_one) and (s0 - t_start) + worst_step_us > budget_us:
+				break
+			if _mjob != null:
+				_mjob.step()   # eine kalte Gefahren-Maske, ein kleiner Schritt
+				if _mjob.done:
+					_mjob = null
+			else:
+				_row()
+			did += 1
+			worst_step_us = maxi(worst_step_us, Time.get_ticks_usec() - s0)
+		return done
+
+	## Eine Zeile. Fehlt für eine Gefahr in ihr noch die Maske, wird erst diese gebaut (in Schritten) und
+	## die Zeile danach gemacht; `_row` ändert nichts, bevor alle Masken da sind.
+	func _row() -> void:
+		var kinds: Dictionary = {}
 		for x in data.cols:
-			var c := Vector2i(x, y)
-			var k := danger_kind(data, s, c)
+			var c := Vector2i(x, _y)
+			var k := ShotArc.danger_kind(data, s, c)
 			if k > 0:
-				cx.danger[c] = art_mask(data, s, c)
+				var spec := ShotArc.art_spec(data, s, c)
+				if not spec.is_empty() and not ArcMask.strip_cached(spec["strips"], spec["angle"]):
+					_mjob = ArcMask.strip_job(spec["strips"], spec["angle"])
+					return
+			kinds[x] = k
+		for x in data.cols:
+			var c := Vector2i(x, _y)
+			var k: int = kinds[x]
+			if k > 0:
+				cx.danger[c] = ShotArc.art_mask(data, s, c)
 				cx.kind[c] = k
 				if not cx.by_col.has(x):
 					cx.by_col[x] = []
 				(cx.by_col[x] as Array).append(c)
-			elif is_wall(data, s, c):
+			elif ShotArc.is_wall(data, s, c):
 				cx.solid[c] = true
-	if _ctx_cache.size() > 12:
-		_ctx_cache.clear()
-	_ctx_cache[key] = cx
-	return cx
+		_y += 1
+		if _y >= data.rows:
+			done = true
+			if ShotArc._ctx_cache.size() > 12:
+				ShotArc._ctx_cache.clear()
+			ShotArc._ctx_cache[cx.key] = cx
 
 # ---------------------------------------------------------------- Messen
 
@@ -508,150 +570,248 @@ const H_STEP_MIN := 2.0
 ##   {"status": "frei"}                         die alte Bahn berührt nichts Tödliches
 ##   {"status": "ausgewichen", "dodge": …}      neue Bahn gefunden
 ##   {"status": "bleibt", "cells": [...], "wand": bool, ...}  keine saubere Bahn, alte bleibt
+## Rechnet alles auf einmal (Tests, Scan, Messung). Im Spiel läuft dieselbe Arbeit als `PlanJob`
+## in kleinen Schritten (ArcPlans), nie beim Wurf.
 static func plan(cx: Ctx, curve: Callable, mask_at: Callable, down: bool = true,
 		exempt: Array = [], trap_mode: int = 0, rot: bool = false) -> Dictionary:
 	if not enabled or cx.danger.is_empty():
 		return {"status": "frei"}
-	var t0 := Time.get_ticks_usec()
-	var res := _plan(cx, curve, mask_at, down, exempt, trap_mode, rot)
-	var us := Time.get_ticks_usec() - t0
-	plans += 1
-	plan_us += us
-	plan_us_worst = maxi(plan_us_worst, us)
-	if res["status"] == "bleibt":
-		plan_us_worst_stay = maxi(plan_us_worst_stay, us)
-	res["us"] = us
-	return res
+	var job := PlanJob.new(cx, curve, mask_at, down, exempt, trap_mode, rot)
+	job.run(-1)
+	return job.result
 
-static func _plan(cx: Ctx, curve: Callable, mask_at: Callable, down: bool, exempt: Array,
-		trap_mode: int, rot: bool) -> Dictionary:
-	var n := SAMPLES
-	var pos: Array = []
-	var lo_b := Vector2(INF, INF)
-	var hi_b := Vector2(-INF, -INF)
-	for i in n + 1:
-		var p: Vector2 = curve.call(float(i) / float(n), {})
-		pos.append(p)
-		lo_b = lo_b.min(p)
-		hi_b = hi_b.max(p)
-	# grob vor fein: liegt keine Gefahrenzelle auch nur in der Nähe der Bahn?
-	var cs := PuzzleGrid.CELL_SIZE
-	var near := false
-	for c: Vector2i in cx.danger:
-		var r := Rect2(cx.origin + Vector2(c) * cs, Vector2(cs, cs)).grow(64.0)
-		if r.intersects(Rect2(lo_b, hi_b - lo_b), true):
-			near = true
-			break
-	if not near:
-		return {"status": "frei"}
-	var masks: Array = []
-	for i in n + 1:
-		var dir: Vector2 = (pos[mini(i + 1, n)] as Vector2) - (pos[maxi(i - 1, 0)] as Vector2)
-		masks.append(mask_at.call(float(i) / float(n), dir))
-	# Wo überlappt die alte Bahn die Gefahr? (Die zwei ersten und letzten Proben bleiben außen vor.)
-	var raw: Array = []
-	var old_cells: Dictionary = {}
-	var old_hit := false
-	var hit_lo := n
-	var hit_hi := 0
-	for i in n + 1:
-		if i < 2 or i > n - 2:
-			raw.append([])
-			continue
-		var iv := hazard_intervals(cx, pos[i], masks[i], exempt)
-		raw.append(iv)
-		for e: Array in iv:
-			var ivs: PackedFloat32Array = e[1]
-			for j in range(0, ivs.size(), 2):
-				if ivs[j] < 0.0 and 0.0 < ivs[j + 1]:
-					old_cells[e[0]] = true
-					var k: int = cx.kind[e[0]]
-					if k == 1 or (k == 2 and trap_mode == 0):
-						old_hit = true
-						hit_lo = mini(hit_lo, i)
-						hit_hi = maxi(hit_hi, i)
-	if not old_hit:
-		return {"status": "frei"}
-	# Sperrintervalle je Probe: tödliche Zellen, Fallen nach `trap_mode`
-	var avoid: Array = []
-	for i in n + 1:
-		var flat := PackedFloat32Array()
-		for e: Array in raw[i]:
-			var k: int = cx.kind[e[0]]
-			if k == 2 and (trap_mode == 2 or (trap_mode == 1 and old_cells.has(e[0]))):
-				continue
-			var ivs: PackedFloat32Array = e[1]
-			for v in ivs:
-				flat.append(v)
-		avoid.append(flat)
-	var wall := wall_scan(cx, pos, masks)
-	var up: PackedFloat32Array = wall["up"]
-	var dn: PackedFloat32Array = wall["dn"]
-	var none := PackedFloat32Array()
-	var best: Array = []   # [Wertung, h mit Vorzeichen, p, q]
-	var free_h := false    # gäbe es ohne die Wände eine Bahn?
-	var signs: Array = [1.0, -1.0] if down else [1.0]
-	for sg: float in signs:
-		for si in SHAPES.size():
-			var sp: Array = SHAPES[si]
-			var pp := maxf(1.0, float(sp[1]) * float(sp[0]))
-			var qq := maxf(1.0, float(sp[1]) * (1.0 - float(sp[0])))
-			var b := _bump_table(pp, qq)
-			var h := _min_h(b, avoid, up if sg > 0.0 else dn, sg)
-			if h == INF:
-				if not free_h and _min_h(b, avoid, none, sg) != INF:
-					free_h = true
-				continue
-			var score := h * (1.0 + 0.04 * float(si)) + (0.0 if sg > 0.0 else 400.0)
-			best.append([score, h * sg, pp, qq])
-		if not best.is_empty() and sg > 0.0:
-			break   # nach oben geht es: nach unten wird nicht gesucht
-	best.sort_custom(func(a: Array, c: Array) -> bool: return a[0] < c[0])
-	var tries := 0
-	for cand: Array in best:
-		if tries >= 3:
-			break
-		tries += 1
-		var dodge := {"h": cand[1], "p": cand[2], "q": cand[3]}
-		if not rot or _verify(cx, curve, mask_at, dodge, exempt, trap_mode, old_cells, wall["pen"]):
-			return {"status": "ausgewichen", "dodge": dodge}
-	# Senkrecht geht es nicht: schräge Beulen (seitlich versetzt), nur hier, selten, und nur
-	# beim kleinen Geschoss. Für die ganze Figur fand die Suche in keinem Raum etwas
-	# (Scan über alle Räume), kostete aber bis 43 ms.
-	if not rot:
-		return {"status": "bleibt", "cells": old_cells.keys(), "wand": free_h}
-	var tilt := _tilt_search(cx, curve, mask_at, exempt, trap_mode, old_cells, wall["pen"], hit_lo, hit_hi, down)
-	if not tilt.is_empty():
-		return {"status": "ausgewichen", "dodge": tilt}
-	return {"status": "bleibt", "cells": old_cells.keys(), "wand": free_h}
+## Lauf W1, Strang D: Ein Plan als teilbare Arbeit. Dieselbe Rechnung wie früher in einem Stück
+## (`plan` ruft sie ohne Zeitgrenze auf, das Ergebnis ist darum bitgleich), nur in Schritten, die
+## je einige hundert Mikrosekunden dauern: Positionen, Masken, Überlappungen, Wandsuche, je eine
+## Form der Beule, je eine Probe der schrägen Beulen. Der Zustand bleibt im Objekt; `run(budget_us)`
+## macht Schritte, bis die Zeit um ist, und gibt zurück, ob der Plan fertig ist.
+class PlanJob:
+	extends RefCounted
+	var cx: Ctx
+	var curve: Callable
+	var mask_at: Callable
+	var down := true
+	var exempt: Array = []
+	var trap_mode := 0
+	var rot := false
+	var result: Dictionary = {}
+	## Wird bei "ausgewichen" in die Beule gemischt (Froschflug: "cut").
+	var extra: Dictionary = {}
+	var done := false
+	## Rechenzeit aller Schritte (us), der längste Schritt, Anzahl Schritte.
+	var spent_us := 0
+	var worst_step_us := 0
+	var steps := 0
+	var _stage := 0
+	var _i := 0
+	var _pos: Array = []
+	var _lo_b := Vector2(INF, INF)
+	var _hi_b := Vector2(-INF, -INF)
+	var _masks: Array = []
+	var _raw: Array = []
+	var _old_cells: Dictionary = {}
+	var _old_hit := false
+	var _hit_lo := 0
+	var _hit_hi := 0
+	var _wall: Dictionary = {}
+	var _avoid: Array = []
+	var _up := PackedFloat32Array()
+	var _dn := PackedFloat32Array()
+	var _best: Array = []
+	var _free_h := false
+	var _signs: Array = []
+	var _sg_i := 0
+	var _si := 0
+	var _tries := 0
+	var _order: Array = []
+	var _tilt_i := 0
+
+	func _init(cx_: Ctx, curve_: Callable, mask_at_: Callable, down_: bool, exempt_: Array,
+			trap_mode_: int, rot_: bool) -> void:
+		cx = cx_
+		curve = curve_
+		mask_at = mask_at_
+		down = down_
+		exempt = exempt_
+		trap_mode = trap_mode_
+		rot = rot_
+		_signs = [1.0, -1.0] if down else [1.0]
+		_pos.resize(ShotArc.SAMPLES + 1)
+		_masks.resize(ShotArc.SAMPLES + 1)
+		_raw.resize(ShotArc.SAMPLES + 1)
+
+	## Schritte, bis fertig oder `budget_us` verbraucht ist (-1: ohne Grenze). Ein Schritt wird nur
+	## begonnen, wenn er nach dem längsten bisherigen noch in die Zeit passt (außer dem ersten).
+	func run(budget_us: int = -1, force_one: bool = false) -> bool:
+		var t_start := Time.get_ticks_usec()
+		var did := 0
+		while not done:
+			var s0 := Time.get_ticks_usec()
+			if budget_us >= 0 and (did > 0 or not force_one) and (s0 - t_start) + worst_step_us > budget_us:
+				break
+			var stage_was := _stage
+			_step()
+			var s1 := Time.get_ticks_usec()
+			spent_us += s1 - s0
+			worst_step_us = maxi(worst_step_us, s1 - s0)
+			ShotArc.stage_worst_us[stage_was] = maxi(int(ShotArc.stage_worst_us.get(stage_was, 0)), s1 - s0)
+			steps += 1
+			did += 1
+			if done:
+				_stats()
+		return done
+
+	func _finish(res: Dictionary) -> void:
+		done = true
+		result = res
+		if not extra.is_empty() and str(res.get("status", "")) == "ausgewichen":
+			(res["dodge"] as Dictionary).merge(extra, true)
+
+	## Nach dem letzten Schritt (Zeit und Zähler wie früher in `plan`).
+	func _stats() -> void:
+		ShotArc.plans += 1
+		ShotArc.plan_us += spent_us
+		ShotArc.plan_us_worst = maxi(ShotArc.plan_us_worst, spent_us)
+		if str(result.get("status", "")) == "bleibt":
+			ShotArc.plan_us_worst_stay = maxi(ShotArc.plan_us_worst_stay, spent_us)
+		result["us"] = spent_us
+
+	func _step() -> void:
+		var n := ShotArc.SAMPLES
+		match _stage:
+			0:   # Probepunkte der alten Bahn
+				var hi := mini(_i + 22, n + 1)
+				while _i < hi:
+					var p: Vector2 = curve.call(float(_i) / float(n), {})
+					_pos[_i] = p
+					_lo_b = _lo_b.min(p)
+					_hi_b = _hi_b.max(p)
+					_i += 1
+				if _i > n:
+					# grob vor fein: liegt keine Gefahrenzelle auch nur in der Nähe der Bahn?
+					var cs := PuzzleGrid.CELL_SIZE
+					var near := false
+					for c: Vector2i in cx.danger:
+						var r := Rect2(cx.origin + Vector2(c) * cs, Vector2(cs, cs)).grow(64.0)
+						if r.intersects(Rect2(_lo_b, _hi_b - _lo_b), true):
+							near = true
+							break
+					if not near:
+						_finish({"status": "frei"})
+						return
+					_stage = 1
+					_i = 0
+			1:   # Masken
+				var hi := mini(_i + 16, n + 1)
+				while _i < hi:
+					var dir: Vector2 = (_pos[mini(_i + 1, n)] as Vector2) - (_pos[maxi(_i - 1, 0)] as Vector2)
+					_masks[_i] = mask_at.call(float(_i) / float(n), dir)
+					_i += 1
+				if _i > n:
+					_stage = 2
+					_i = 0
+					_hit_lo = n
+					_hit_hi = 0
+			2:   # Wo überlappt die alte Bahn die Gefahr? (Die zwei ersten und letzten Proben bleiben außen vor.)
+				var hi := mini(_i + 8, n + 1)
+				while _i < hi:
+					if _i < 2 or _i > n - 2:
+						_raw[_i] = []
+					else:
+						var iv := ShotArc.hazard_intervals(cx, _pos[_i], _masks[_i], exempt)
+						_raw[_i] = iv
+						for e: Array in iv:
+							var ivs: PackedFloat32Array = e[1]
+							for j in range(0, ivs.size(), 2):
+								if ivs[j] < 0.0 and 0.0 < ivs[j + 1]:
+									_old_cells[e[0]] = true
+									var k: int = cx.kind[e[0]]
+									if k == 1 or (k == 2 and trap_mode == 0):
+										_old_hit = true
+										_hit_lo = mini(_hit_lo, _i)
+										_hit_hi = maxi(_hit_hi, _i)
+					_i += 1
+				if _i > n:
+					if not _old_hit:
+						_finish({"status": "frei"})
+						return
+					# Sperrintervalle je Probe: tödliche Zellen, Fallen nach `trap_mode`
+					for i in n + 1:
+						var flat := PackedFloat32Array()
+						for e: Array in _raw[i]:
+							var k: int = cx.kind[e[0]]
+							if k == 2 and (trap_mode == 2 or (trap_mode == 1 and _old_cells.has(e[0]))):
+								continue
+							var ivs: PackedFloat32Array = e[1]
+							for v in ivs:
+								flat.append(v)
+						_avoid.append(flat)
+					_stage = 3
+			3:   # Wände
+				_wall = ShotArc.wall_scan(cx, _pos, _masks)
+				_up = _wall["up"]
+				_dn = _wall["dn"]
+				_stage = 4
+			4:   # Suche: eine Form der Beule je Schritt
+				var sg: float = _signs[_sg_i]
+				if _si < ShotArc.SHAPES.size():
+					var sp: Array = ShotArc.SHAPES[_si]
+					var pp := maxf(1.0, float(sp[1]) * float(sp[0]))
+					var qq := maxf(1.0, float(sp[1]) * (1.0 - float(sp[0])))
+					var b := ShotArc._bump_table(pp, qq)
+					var h := ShotArc._min_h(b, _avoid, _up if sg > 0.0 else _dn, sg)
+					if h == INF:
+						if not _free_h and ShotArc._min_h(b, _avoid, PackedFloat32Array(), sg) != INF:
+							_free_h = true
+					else:
+						var score := h * (1.0 + 0.04 * float(_si)) + (0.0 if sg > 0.0 else 400.0)
+						_best.append([score, h * sg, pp, qq])
+					_si += 1
+					return
+				var stop := not _best.is_empty() and sg > 0.0   # nach oben geht es: nach unten wird nicht gesucht
+				_sg_i += 1
+				_si = 0
+				if stop or _sg_i >= _signs.size():
+					_best.sort_custom(func(a: Array, c: Array) -> bool: return a[0] < c[0])
+					_stage = 5
+			5:   # die besten drei Kandidaten, je einer je Schritt
+				if _tries < _best.size() and _tries < 3:
+					var cand: Array = _best[_tries]
+					_tries += 1
+					var dodge := {"h": cand[1], "p": cand[2], "q": cand[3]}
+					if not rot or ShotArc._verify(cx, curve, mask_at, dodge, exempt, trap_mode, _old_cells, _wall["pen"]):
+						_finish({"status": "ausgewichen", "dodge": dodge})
+					return
+				# Senkrecht geht es nicht: schräge Beulen (seitlich versetzt), nur selten und nur
+				# beim kleinen Geschoss. Für die ganze Figur fand die Suche in keinem Raum etwas
+				# (Scan über alle Räume), kostete aber bis 43 ms.
+				if not rot:
+					_finish({"status": "bleibt", "cells": _old_cells.keys(), "wand": _free_h})
+					return
+				for i in range(maxi(2, _hit_lo - 6), mini(n - 1, _hit_hi + 7)):
+					_order.append(i)
+				for i in range(2, n - 1):
+					if i < _hit_lo - 6 or i > _hit_hi + 6:
+						_order.append(i)
+				_stage = 6
+			6:   # schräge Beulen: Ausschlag h, Neigung sx, Form; je eine Probe je Schritt
+				var per_h := ShotArc.TILTS.size() * ShotArc.TILT_SHAPES.size()
+				if _tilt_i >= ShotArc.TILT_H.size() * per_h:
+					_finish({"status": "bleibt", "cells": _old_cells.keys(), "wand": _free_h})
+					return
+				var hh: float = ShotArc.TILT_H[_tilt_i / per_h]
+				var rem := _tilt_i % per_h
+				var sx: float = ShotArc.TILTS[rem / ShotArc.TILT_SHAPES.size()]
+				var sp2: Array = ShotArc.SHAPES[ShotArc.TILT_SHAPES[rem % ShotArc.TILT_SHAPES.size()]]
+				_tilt_i += 1
+				var dodge2 := {"h": hh, "p": maxf(1.0, float(sp2[1]) * float(sp2[0])),
+					"q": maxf(1.0, float(sp2[1]) * (1.0 - float(sp2[0]))), "sx": sx}
+				if ShotArc._check(cx, curve, mask_at, dodge2, exempt, trap_mode, _old_cells, _wall["pen"], _order):
+					_finish({"status": "ausgewichen", "dodge": dodge2})
 
 const TILTS: Array = [0.27, -0.27, 0.58, -0.58, 1.0, -1.0]
 const TILT_H: Array = [6.0, 10.0, 15.0, 22.0, 32.0, 46.0]
 const TILT_SHAPES: Array = [0, 6, 3, 1]
-
-## Letzter Versuch, wenn keine senkrechte Beule passt: Beulen, die um 15, 30, 45 Grad nach links
-## oder rechts geneigt sind (Ausschlag h senkrecht, seitlich sx * h), erst die kleinen. Start, Landung
-## und Zeiten bleiben. Wand und Gefahr werden an der wirklichen Bahn geprüft (64 Proben).
-static func _tilt_search(cx: Ctx, curve: Callable, mask_at: Callable, exempt: Array, trap_mode: int,
-		old_cells: Dictionary, pen: Dictionary, hit_lo: int, hit_hi: int, down: bool) -> Dictionary:
-	var n := SAMPLES
-	var order: Array = []
-	for i in range(maxi(2, hit_lo - 6), mini(n - 1, hit_hi + 7)):
-		order.append(i)
-	for i in range(2, n - 1):
-		if i < hit_lo - 6 or i > hit_hi + 6:
-			order.append(i)
-	var signs: Array = [1.0]   # nach unten geht es schräg nicht besser als senkrecht (schon versucht)
-	for h: float in TILT_H:
-		for sg: float in signs:
-			for sx: float in TILTS:
-				for si: int in TILT_SHAPES:
-					var sp: Array = SHAPES[si]
-					var dodge := {"h": sg * h, "p": maxf(1.0, float(sp[1]) * float(sp[0])),
-						"q": maxf(1.0, float(sp[1]) * (1.0 - float(sp[0]))), "sx": sx}
-					if _check(cx, curve, mask_at, dodge, exempt, trap_mode, old_cells, pen, order):
-						return dodge
-	return {}
 
 static func _check(cx: Ctx, curve: Callable, mask_at: Callable, dodge: Dictionary, exempt: Array,
 		trap_mode: int, old_cells: Dictionary, pen: Dictionary, order: Array) -> bool:

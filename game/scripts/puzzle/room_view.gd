@@ -1468,14 +1468,14 @@ func _fling_path(n: Node2D, tw: Tween, from: Vector2i, jumps: Array, dest: Vecto
 func _frog_dodge(way: Array, path: Array, start: Vector2i) -> Dictionary:
 	if scene == null or scene.anim == null or scene.anim.play_before() == null or path.is_empty():
 		return {}
-	var cx := ShotArc.context(data, scene.anim.play_before(), grid.cell_top_left(Vector2i.ZERO))
-	var half := PuzzleGrid.CELL_SIZE * 0.4
-	var res := ShotArc.plan_frog(cx, ShotArc.box_fig(half, half, half), way, 1.0,
-		[start, path[path.size() - 1]])
-	if str(res["status"]) == "ausgewichen":
+	# Lauf W1, D: Der Plan liegt im Voraus bereit (ArcPlans); ist er es nicht, bleibt der alte Bogen.
+	var res := ArcPlans.frog_get(data, scene.anim.play_before(), grid.cell_top_left(Vector2i.ZERO), ArcPrefetch.box_tag(),
+		ArcPrefetch.box_fig_make(), way, 1.0, [start, path[path.size() - 1]], false, "objekt")
+	var st := str(res.get("status", ""))
+	if st == "ausgewichen":
 		ShotArc.dodged += 1
 		return res["dodge"]
-	if str(res["status"]) == "bleibt":
+	if st == "bleibt":
 		ShotArc.failed += 1
 	return {}
 
@@ -1911,20 +1911,38 @@ class Board:
 	func _leg_dodge(f: Dictionary, path: Array, cut: float) -> Dictionary:
 		var g := room.grid
 		var key := "%s|%s|%s|%s" % [_leg_state_key, f["from"], path, cut]
+		var c: Dictionary
 		if _leg_cache.has(key):
-			return _leg_cache[key]
-		var drop := Vector2(0, PuzzleGrid.CELL_SIZE * 0.34)
-		var floor_pts: Array = [g.cell_center(f["from"]) + drop]
-		for c: Vector2i in path:
-			floor_pts.append(g.cell_center(c) + drop)
-		var cx := ShotArc.context(room.data, scene.state, g.cell_top_left(Vector2i.ZERO))
-		var res := ShotArc.plan_frog(cx, ShotArc.shot_fig(), floor_pts, cut,
-			[f["from"], path[ShotArc.frog_end_index(cut, path.size())]], true)
-		var out: Dictionary = res["dodge"] if str(res["status"]) == "ausgewichen" else {}
-		if _leg_cache.size() > 24:
-			_leg_cache.clear()
-		_leg_cache[key] = out
-		return out
+			c = _leg_cache[key]
+		else:
+			var drop := Vector2(0, PuzzleGrid.CELL_SIZE * 0.34)
+			var floor_pts: Array = [g.cell_center(f["from"]) + drop]
+			for cell: Vector2i in path:
+				floor_pts.append(g.cell_center(cell) + drop)
+			var ex: Array = [f["from"], path[ShotArc.frog_end_index(cut, path.size())]]
+			var origin := g.cell_top_left(Vector2i.ZERO)
+			var prefix := ArcPlans.frog_key(room.data, scene.state, origin, "shot", ex, true)
+			var nums := ArcPlans.frog_nums(floor_pts, cut)
+			c = {"prefix": prefix, "nums": nums, "pin": ArcPlans.pin_key(room.data, scene.state, ex, cut),
+				"done": false, "dodge": {}}
+			if ShotArc.enabled:
+				# Der Spieler zeigt gerade darauf: vor allen anderen Aufträgen planen.
+				ArcPlans.request(prefix, nums, "bein_v", room.data, scene.state.clone(), origin,
+					ArcPlans.frog_make(ArcPrefetch.shot_fig_make(), floor_pts, cut, ex, true), true)
+			else:
+				c["done"] = true
+			if _leg_cache.size() > 24:
+				_leg_cache.clear()
+			_leg_cache[key] = c
+		# Lauf W1, D: Ist der Plan noch nicht fertig, zeigt die Vorschau den alten Bogen und wechselt,
+		# sobald er fertig ist. Welchen sie zuletzt zeigte, merkt sich ArcPlans: Der Flug bleibt dabei.
+		if not c["done"]:
+			var res := ArcPlans.peek(c["prefix"], c["nums"])
+			if not res.is_empty():
+				c["done"] = true
+				c["dodge"] = res["dodge"] if str(res["status"]) == "ausgewichen" else {}
+		ArcPlans.note_shown(c["pin"], c["done"])
+		return c["dodge"]
 
 	## Der Weg eines Echos über die Frösche als Linienzug: fallen bis auf den
 	## Frosch, je Wurf den Bahnzellen entlang (Lauf D, 1.2: verkürzt bis vor
