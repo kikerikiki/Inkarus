@@ -3,7 +3,7 @@ extends Control
 
 ## Titelbildschirm "Die Skizze" (Lauf N1, Teil 4).
 ##
-## Eine kurze Szene als Video (Theora, 720x1280, 30 fps) mit der Titelmusik:
+## Eine kurze Szene als Video (Theora, 960x1760, 30 fps; sicherer Bereich 720x1280) mit der Titelmusik:
 ##   erster Titel der Sitzung  Intro (titel_intro.ogv) und Musik ab 0 zugleich,
 ##                             danach die Schleife (titel_schleife.ogv, 8 s)
 ##   später in der Sitzung     sofort die Schleife ab Bild 0, Musik ab 34,2 s
@@ -26,7 +26,10 @@ const FONT_FALLBACK := "res://addons/coldrock-theme/assets/fonts/playful.ttf"
 const EDGE := Color("7d849c")
 const TEXT_COLOR := Color("ececf0")
 const TEXT := "berühre das Blatt, um weiterzumachen"
-const VIDEO := Vector2(720, 1280)
+## Lauf N3: Leinwand 960x1760 mit dem sicheren Bereich 720x1280 bei (120, 240).
+## Alles Wichtige liegt im sicheren Bereich, der Rand ist nur Papier und darf beschnitten werden.
+const VIDEO := Vector2(960, 1760)
+const SAFE := Rect2(120, 240, 720, 1280)
 
 const LOOP_AT := 26.2           ## Musikzeit, ab der die Schleife läuft
 const LOOP_LEN := 8.0
@@ -36,9 +39,9 @@ const TEXT_FADE := 0.8
 const TEXT_MIN := 0.5
 const TEXT_MAX := 0.75
 const TEXT_PERIOD := 4.0
-const TEXT_SIZE := 0.07         ## Schrifthöhe in Anteilen der Bildschirmbreite (Reenie Beanie, dünn)
+const TEXT_SIZE := 0.07         ## Schrifthöhe in Anteilen der Breite des sicheren Bereichs (Reenie Beanie, dünn)
 const TEXT_SIZE_FALLBACK := 0.06  ## nur die Ersatzschrift (playful.ttf) ist dicker und kleiner gesetzt
-const TEXT_Y := 0.935           ## Mitte des Textes in Anteilen der Höhe
+const TEXT_Y := 0.935           ## Mitte des Textes in Anteilen der Höhe des sicheren Bereichs
 const LEAVE_FADE := 0.8
 const PREWARM := 1.2            ## so früh vor dem Ende wartet die Schleife angehalten
 const MAX_DRIFT := 0.06         ## ab so viel Abweichung wird nachgeführt
@@ -162,11 +165,20 @@ func _make_player(path: String, loop: bool) -> VideoStreamPlayer:
 	p.name = "Loop" if loop else "Intro"
 	return p
 
-## Video deckt den Bildschirm (cover), mittig; der Rest wird beschnitten.
+## Maßstab so, dass der sichere Bereich (720x1280) ganz in den Bildschirm passt.
+static func fit_scale(view: Vector2) -> float:
+	return minf(view.x / SAFE.size.x, view.y / SAFE.size.y)
+
+## Das ganze Video mit diesem Maßstab, mittig. Der Rand füllt den Rest des Bildschirms.
 func video_rect(view: Vector2) -> Rect2:
-	var k := maxf(view.x / VIDEO.x, view.y / VIDEO.y)
-	var s := VIDEO * k
+	var s := VIDEO * fit_scale(view)
 	return Rect2((view - s) * 0.5, s)
+
+## Wo der sichere Bereich auf dem Bildschirm liegt (Bildschirmpixel).
+func safe_rect(view: Vector2) -> Rect2:
+	var r := video_rect(view)
+	var k := fit_scale(view)
+	return Rect2(r.position + SAFE.position * k, SAFE.size * k)
 
 func _layout() -> void:
 	var view := size
@@ -177,8 +189,10 @@ func _layout() -> void:
 		if c != null:
 			c.position = r.position
 			c.size = r.size
-	# Text: Mitte bei 93,5 % der Höhe, nie unter den sicheren Bereich
-	var fs := roundi(view.x * (TEXT_SIZE if has_title_font() else TEXT_SIZE_FALLBACK))
+	# Text: Mitte bei 93,5 % der Höhe des sicheren Bereichs, 7 % seiner Breite;
+	# liegt das außerhalb der Safe Area des Geräts, rückt er nach oben.
+	var sr := safe_rect(view)
+	var fs := roundi(sr.size.x * (TEXT_SIZE if has_title_font() else TEXT_SIZE_FALLBACK))
 	var font := label.get_theme_font("font")
 	while fs > 12 and font.get_string_size(TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > view.x * 0.92:
 		fs -= 1
@@ -186,9 +200,9 @@ func _layout() -> void:
 	var ls := font.get_string_size(TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
 	var h := font.get_height(fs)
 	var safe := SafeArea.insets(view)
-	var cy := minf(view.y * TEXT_Y, view.y - safe.y - h * 0.5 - 4.0)
+	var cy := minf(sr.position.y + sr.size.y * TEXT_Y, view.y - safe.y - h * 0.5 - 4.0)
 	label.size = Vector2(ls.x + 8.0, h)
-	label.position = Vector2((view.x - label.size.x) * 0.5, cy - h * 0.5)
+	label.position = Vector2(sr.position.x + (sr.size.x - label.size.x) * 0.5, cy - h * 0.5)
 	# Zahnrad oben rechts, im sicheren Bereich
 	var margin := 24.0
 	gear.size = gear.custom_minimum_size

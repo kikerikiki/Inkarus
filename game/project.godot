@@ -19,6 +19,11 @@ boot_splash/bg_color=Color(0.957, 0.933, 0.867, 1)
 boot_splash/show_image=false
 config/icon="res://textures/icon/inkarus_icon_1024.png"
 
+[audio]
+
+general/ios/session_category=0
+general/ios/mix_with_others=true
+
 [autoload]
 
 GameState="*res://scripts/universally/game_state.gd"

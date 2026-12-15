@@ -3611,3 +3611,27 @@ der Bildfolgen, Ausweichbögen im Voraus geplant. Keine Regel und kein Raum geä
   Auf 9:22 liegt das rechte Auge zum Teil außerhalb des Bildes (cover beschneidet links und rechts je 135 Pixel); das war
   schon in N1 so und wurde nicht angefasst.
 - Belege: `docs/screenshots/n2/r/`. Belegskript `tools/dev/n2_r_shot.gd` (karte, zettel, ende).
+
+## Lauf N3
+
+### Strang A
+
+- **Feedback-Knopf raus:** entfernt sind der Knopf im Abschluss-Bildschirm, das Signal `feedback_pressed`, `_open_feedback`,
+  `feedback_menu.tscn/.gd` (samt `.uid`), `InkarusFeedbackBild.png` und die Knopfform-Einträge „Absenden/Auslassen“.
+  Das Label `LevelHud.feedback` bleibt: es ist die Text-Einblendung („Zu weit“, „Raumanfang“), Tests lesen es. Der
+  Abschluss-Bildschirm ist ein Papier, das sich um den Inhalt legt; ohne den Knopf waren keine Abstände nachzuziehen.
+  Test: `tools/dev/abschluss_view_test.gd`.
+- **Titel auf 960×1760:** `title_screen.gd`: Maßstab = min(B/720, H/1280), ganzes Video mittig, sicherer Bereich 720×1280
+  bei (120, 240) (`SAFE`, `safe_rect()`). Text mittig bei 93,5 % der Höhe des sicheren Bereichs, Größe 7 % seiner Breite,
+  nach oben gerückt, wenn er in die Geräte-Safe-Area ragt. Zahnrad wie bisher oben rechts in der Safe Area des Schirms.
+  `#7d849c` füllt weiter den Hintergrund, wird aber nie sichtbar (auch 9:22 und 3:4 füllt das Video ohne Streifen).
+- **Standbild:** `titel_standbild.png` wurde als WebP (Qualität 90, 122 kB) abgelegt, wie die anderen Bilder seit T8.
+- **Intro ist 26,07 s statt 26,2 s** (782 Bilder bei 30 fps; Ogg meldet 26,067 s). Der Code wartet bis Musikzeit 26,2 s und
+  schaltet dann hart auf die Schleife; in den letzten 0,13 s steht das letzte Introbild. Schleife genau 8,000 s.
+- **Ton am iPhone:** `audio/general/ios/session_category=0` (Ambient) und `mix_with_others=true` in `project.godot`
+  (Schlüssel gegen Godot 4.6.1 geprüft: Ambient hat dort den Wert 0 und war auch Vorgabe; jetzt ausdrücklich gesetzt).
+  Ambient folgt dem Lautlos-Schalter, das ist gewollt. Sonst gefunden: kein stummer Bus (`default_bus_layout.tres`),
+  Vorgabelautstärken 0,8/0,6, Bus „Musik“ stumm nur bei Regler ≤ 0,001, kein Warten auf eine erste Berührung im Code,
+  `.ogg` im Export (iOS-Preset in `export_presets.ci.cfg`, `all_resources`, kein Audiofilter). Kikis `export_presets.cfg`
+  hat nur ein Android-Preset (nicht geändert).
+- Belege: `docs/screenshots/n3/a/` (`tools/dev/n3_a_shot.gd`).

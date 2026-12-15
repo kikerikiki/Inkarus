@@ -386,7 +386,6 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 	hud.restart_pressed.connect(restart_level)
 	hud.again_pressed.connect(replay_level)
 	hud.skin_worn.connect(sync_player_skin)
-	hud.feedback_pressed.connect(_open_feedback)
 	Ink.changed.connect(_on_ink_changed)
 	GameState.changed.connect(_update_tremble)   # „Bewegung reduzieren“ umgestellt
 
@@ -1125,11 +1124,6 @@ func _continue_to_map() -> void:
 	WorldMap.pending_result = {"id": manifest.id, "before": _stars_before,
 		"secret_new": _secret_new}
 	SceneFade.change_scene(WorldMap.SCENE)
-
-func _open_feedback() -> void:
-	var menu: Control = load("res://scenes/ui/feedback_menu.tscn").instantiate()
-	menu.set_context(manifest.id, state.peak, data.par)
-	hud.add_child(menu)
 
 # ---------------------------------------------------------------- Darstellung
 

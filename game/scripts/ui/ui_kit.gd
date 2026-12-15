@@ -40,7 +40,6 @@ const PILL_FORMS := {
 	"Karten": 1, "Geschichte": 3,                            # Notizen, Reiter
 	"Seq_intro": 1, "Seq_welt1": 2, "Seq_welt2": 3, "Seq_welt3": 4, "Seq_finale": 1,
 	"Überspringen": 2,
-	"Absenden": 1, "Auslassen": 2,                           # Feedback
 	"Notiz": 2, "Testmodus": 2,                              # Lauf Playtest (Debug-Build)
 	"Speichern": 3, "Teilen": 1, "Abbrechen": 2,
 }

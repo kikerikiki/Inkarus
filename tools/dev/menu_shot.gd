@@ -87,7 +87,4 @@ func _run() -> void:
 		await snap("levelende_%d" % stars)
 		lv.hud.close_win_overlay()
 		await process_frame
-	lv._open_feedback()
-	await create_timer(0.3).timeout
-	await snap("feedback")
 	quit()
