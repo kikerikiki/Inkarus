@@ -245,8 +245,14 @@ func _run() -> void:
 		check(theme != null, "Welt %d hat ein Thema" % w)
 		if theme != null:
 			check(theme.scroll_wipe == (w == 2), "Welt %d: Raumwechsel %s" % [w, "Schriftrolle" if w == 2 else "Tintenwisch"])
-			check(theme.background != null and theme.layer_middle != null and theme.layer_front != null
-				and theme.wall_fill_texture != null, "Welt %d: Hintergrund in drei Ebenen und Wandfüllung" % w)
+			if w == 1:
+				# Lauf W1: Welt 1 hat ein einziges Raum-Hintergrundbild (keine Ebenen), einen Karten-Untergrund und Seiten.
+				check(theme.room_background != null and theme.map_ground != null and theme.map_pages
+					and theme.layer_middle == null and theme.layer_front == null
+					and theme.wall_fill_texture != null, "Welt 1: Raum-Hintergrund, Karten-Untergrund, Seiten und Wandfüllung")
+			else:
+				check(theme.background != null and theme.layer_middle != null and theme.layer_front != null
+					and theme.wall_fill_texture != null, "Welt %d: Hintergrund in drei Ebenen und Wandfüllung" % w)
 			check(ResourceLoader.exists("res://textures/map/welt_%d.png" % w), "Welt %d hat ein Weltkartenbild" % w)
 	check(WorldTheme.for_level("w04_01") == load("res://themes/world_4.tres")
 		and WorldTheme.for_level("w05_12") == load("res://themes/world_5.tres"), "Level von Welt 4 und 5 bekommen ihr eigenes Thema")

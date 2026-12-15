@@ -137,6 +137,37 @@ static func star_tex(slot: int, full: bool) -> Texture2D:
 static func dot_tex(i: int) -> Texture2D:
 	return node_tex("pfad_punkt_%d" % (posmod(i, 4) + 1))
 
+## Lauf W1: Sichtbarer Teil (Alpha > 16 von 255) jedes Klecksbilds in seinem 200-px-Bild,
+## für MapPages. tools/dev/w1_karte_view_test.gd prüft die Zahlen gegen die Bilder.
+const NODE_BBOX := {
+	"knoten_bonus_1": Rect2(53, 22, 128, 147),
+	"knoten_bonus_2": Rect2(39, 23, 161, 148),
+	"knoten_bonus_3": Rect2(25, 28, 148, 152),
+	"knoten_bonus_5": Rect2(35, 28, 156, 122),
+	"knoten_boss_1": Rect2(46, 45, 128, 127),
+	"knoten_boss_2": Rect2(30, 48, 161, 144),
+	"knoten_boss_3": Rect2(42, 29, 124, 140),
+	"knoten_boss_5": Rect2(28, 40, 136, 121),
+	"knoten_geschafft_1": Rect2(43, 20, 114, 174),
+	"knoten_geschafft_2": Rect2(16, 59, 165, 130),
+	"knoten_geschafft_3": Rect2(10, 49, 174, 124),
+	"knoten_geschafft_4": Rect2(29, 16, 167, 134),
+	"knoten_geschafft_5": Rect2(46, 6, 137, 161),
+	"knoten_geschafft_6": Rect2(24, 16, 131, 166),
+	"knoten_gesperrt_1": Rect2(43, 20, 114, 174),
+	"knoten_gesperrt_2": Rect2(16, 59, 165, 130),
+	"knoten_gesperrt_3": Rect2(10, 49, 174, 124),
+	"knoten_gesperrt_4": Rect2(29, 16, 167, 131),
+	"knoten_gesperrt_5": Rect2(46, 6, 137, 161),
+	"knoten_gesperrt_6": Rect2(24, 16, 122, 166),
+	"knoten_offen_1": Rect2(43, 20, 114, 174),
+	"knoten_offen_2": Rect2(16, 59, 165, 130),
+	"knoten_offen_3": Rect2(10, 49, 174, 124),
+	"knoten_offen_4": Rect2(29, 16, 167, 131),
+	"knoten_offen_5": Rect2(46, 6, 137, 161),
+	"knoten_offen_6": Rect2(24, 16, 122, 166),
+}
+
 ## Klecksform eines Levels: fest, in allen Zuständen dieselbe.
 static func node_form(world: int, level: int) -> int:
 	return (world * 5 + level * 7) % 6 + 1
@@ -779,6 +810,8 @@ class MapCanvas:
 	var ink_progress := 1.0
 	var bonus_progress := 1.0           # Abzweig zum Bonuslevel zeichnet sich nach
 	var ground: MapGround
+	## Lauf W1: die Heftseiten unter den Klecksen (nur Welten mit `map_pages`).
+	var pages: MapPages
 	## Welt 3 (Lauf T4 B3): die Leine mit einem Kranich je geschafftem Raum.
 	var crane_line: CraneLine
 	## Welt 5 (Lauf T5, 4.1): das Blatt mit dem Bild aus den Strichen statt des
@@ -825,6 +858,12 @@ class MapCanvas:
 				ground.show_behind_parent = true
 				add_child(ground)
 			ground.setup(world, theme_res, custom_minimum_size, MIDDLE_ALPHA)
+			# Lauf W1: Heftseiten unter den Klecksen (über dem Untergrund, unter allem Gezeichneten).
+			if theme_res.map_pages and pages == null:
+				pages = MapPages.new()
+				pages.name = "Pages"
+				pages.show_behind_parent = true
+				add_child(pages)
 		for i in ids.size():
 			var y := height - below - NODE_GAP * float(i)
 			var x := view.x * 0.5 + sin(float(i) * 1.05 + float(world)) * view.x * 0.27
@@ -838,6 +877,11 @@ class MapCanvas:
 				var side := -1.0 if base.x > view.x * 0.5 else 1.0
 				points[bonus_id] = Vector2(clampf(base.x + side * 230.0, 90.0, view.x - 90.0),
 					base.y - 70.0)
+		if pages != null:
+			var contents := {}
+			for id: String in points:
+				contents[id] = content_points(id)
+			pages.setup(ids, bonus_id, bonus_from, points, contents, view.x)
 		if world == CraneLine.WORLD:
 			if crane_line == null:
 				crane_line = CraneLine.new()
@@ -919,6 +963,49 @@ class MapCanvas:
 		var drop: float = {"boss": 112.0, "bonus": 88.0}.get(LevelCatalog.type_of(id), 70.0)   # unter den Tropfen
 		return points[id] + Vector2(dx * 32.0, drop)
 
+	## Lauf W1: Eckpunkte alles Sichtbaren eines Levels (relativ zur Mitte des Klecks), im
+	## größten möglichen Zustand: der Klecks in allen drei Bildern (offen, geschafft,
+	## gesperrt) mit der vollen Drehung, die Zahl, alle drei Sterne und Inky. Der
+	## Haken und das Schloss sind im Bild des Klecks.
+	func content_points(id: String) -> PackedVector2Array:
+		var out := PackedVector2Array()
+		var number := LevelCatalog.number_of(id)
+		var kind := LevelCatalog.type_of(id)
+		var form := WorldMap.node_form(world, number)
+		var px := NODE_PX
+		var files: Array[String] = ["knoten_gesperrt", "knoten_offen", "knoten_geschafft"]
+		match kind:
+			"boss":
+				files = ["knoten_boss"]
+				form = WorldMap.special_form(world)
+				px = NODE_PX_BOSS
+			"bonus":
+				files = ["knoten_bonus"]
+				form = WorldMap.special_form(world)
+				px = NODE_PX_BONUS
+		var turn := deg_to_rad(WorldMap.node_turn(world, number))
+		for file in files:
+			var bb: Rect2 = WorldMap.NODE_BBOX.get("%s_%d" % [file, form], Rect2(0, 0, 200, 200))
+			var k := px / 200.0
+			_add_rect(out, Rect2((bb.position - Vector2(100, 100)) * k, bb.size * k), turn)
+		if kind == "normal":
+			_add_rect(out, Rect2(-24, -20, 48, 40), 0.0)      # die Zahl
+		var p: Vector2 = points[id]
+		for s in [0, 1, 2]:
+			_add_rect(out, Rect2(star_point(id, s) - p - Vector2(21, 21), Vector2(42, 42)), 0.0)
+		# Inky samt Papierrand (4 px): Bild 96 px, Figur 78 px hoch, Füße auf dem Standpunkt.
+		var meta := InkySprite.read_meta(Skins.DEFAULT_ANIM_DIR)
+		var sc := 78.0 / float(meta.get("char_h", 96))
+		var fw := float(meta.get("frame_w", 96)) * sc
+		var fh := float(meta.get("frame_h", 96)) * sc
+		var feet := stand_point(id) - p
+		_add_rect(out, Rect2(feet.x - fw * 0.5 - 4.0, feet.y - fh - 4.0, fw + 8.0, fh + 8.0), 0.0)
+		return out
+
+	static func _add_rect(into: PackedVector2Array, r: Rect2, rot: float) -> void:
+		for c in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
+			into.append((c as Vector2).rotated(rot))
+
 	func _radius(id: String) -> float:
 		if is_picture():
 			return (PIC_NODE_BOSS if LevelCatalog.type_of(id) == "boss" else PIC_NODE) * 0.5
@@ -963,6 +1050,8 @@ class MapCanvas:
 
 	func _draw() -> void:
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		if pages != null:
+			pages.set_bonus_shown(bonus_visible())
 		if is_picture():
 			for id: String in points:
 				if id == bonus_id and not bonus_visible():

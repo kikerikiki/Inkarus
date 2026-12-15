@@ -81,7 +81,11 @@ var _t := 0.0
 
 func _ready() -> void:
 	layer = -1
-	if theme_res.background != null:
+	if theme_res.room_background != null:
+		# Lauf W1 (Welt 1): ein einziges Bild, cover, ohne Parallaxe. Mittel-, Vorder- und
+		# Boss-Ebene gibt es nicht (sie werden nicht gebaut, nicht nur überdeckt).
+		back = _add(theme_res.room_background, "cover", 1.0, 0.0)
+	elif theme_res.background != null:
 		back = _add(theme_res.background, "top" if theme_res.background_top else "cover",
 			OVERSIZE_BACK, FACTOR_BACK)
 		back.modulate = theme_res.background_modulate

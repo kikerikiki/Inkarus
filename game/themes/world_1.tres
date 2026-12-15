@@ -2,17 +2,17 @@
 
 [ext_resource type="Script" path="res://scripts/puzzle/world_theme.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://textures/worlds/w1_1_hinten.jpg" id="2_bg"]
-[ext_resource type="Texture2D" path="res://textures/worlds/w1_2_mitte.png" id="3_mid"]
-[ext_resource type="Texture2D" path="res://textures/worlds/w1_3_vorne.png" id="4_front"]
 [ext_resource type="Texture2D" path="res://textures/walls/w1_schraffur_voll.png" id="5_wall"]
+[ext_resource type="Texture2D" path="res://textures/worlds/w1_raum_hintergrund.png" id="6_room"]
+[ext_resource type="Texture2D" path="res://textures/map/w1_karte_grund.png" id="7_ground"]
 
 [resource]
 script = ExtResource("1_script")
 background = ExtResource("2_bg")
 background_modulate = Color(1, 1, 1, 1)
-layer_middle = ExtResource("3_mid")
-layer_front = ExtResource("4_front")
-boss_layer = "res://textures/worlds/boss_w1_tintenfresser.png"
+room_background = ExtResource("6_room")
+map_ground = ExtResource("7_ground")
+map_pages = true
 wall_ink = Color(0.1, 0.09, 0.08, 1)
 wall_line_width = 3.0
 wall_wobble = 1.4
