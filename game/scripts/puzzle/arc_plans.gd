@@ -278,6 +278,7 @@ static func tick(budget_us: int = BUDGET_US) -> int:
 		return 0
 	var t0 := Time.get_ticks_usec()
 	var steps := 0
+	ArcMask.allow_thread = true
 	while not _queue.is_empty():
 		var used := Time.get_ticks_usec() - t0
 		if used >= budget_us:
@@ -293,6 +294,7 @@ static func tick(budget_us: int = BUDGET_US) -> int:
 		e.worst_step_us = maxi(e.worst_step_us, cost)
 		step_worst_us = maxi(step_worst_us, cost)
 		steps += 1
+	ArcMask.allow_thread = false
 	var total := Time.get_ticks_usec() - t0
 	if steps > 0:
 		tick_calls += 1

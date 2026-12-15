@@ -52,6 +52,11 @@ static func visible_points(tex: Texture2D) -> PackedVector2Array:
 
 ## Lauf W1, Strang D: Zeilen je Schritt beim Einlesen der Bildpixel in kleinen Schritten.
 const SCAN_ROWS := 12
+## Größte Zeit eines Ladeteilschritts (Messung).
+static var load_worst_us := 0
+static var load_by_phase := {}
+## Nur während `ArcPlans.tick` an: dort darf das Lesen aus der Grafikkarte im Hintergrund laufen.
+static var allow_thread := false
 
 ## `visible_points` in Schritten (Bild entpacken, dann je SCAN_ROWS Zeilen), damit die Vorplanung ihre
 ## Zeit je Bild halten kann. Gleiche Punkte in gleicher Reihenfolge wie die Rechnung am Stück.
@@ -80,23 +85,20 @@ class PointsJob:
 			out = ArcMask._pts[_key]
 			done = true
 
+	var _img: Image
+	var _got: Image
+	var _task := -1
+	var _t0 := 0
+
 	func step() -> void:
 		if done:
 			return
-		if _phase == 0:
-			var d := ArcMask._data(_atlas)
-			if d.is_empty():
-				_finish()
-				return
-			_w = d[0]
-			var h: int = d[1]
-			_bytes = d[2]
-			_lim = int(FigureBounds.ALPHA * 255.0)
-			_r = _region.intersection(Rect2i(0, 0, _w, h))
-			_y = _r.position.y
-			_phase = 1
-			if _y >= _r.end.y:
-				_finish()
+		if _phase < 5 or _phase >= 6:
+			_t0 = Time.get_ticks_usec()
+			_load_step()
+			var dt := Time.get_ticks_usec() - _t0
+			ArcMask.load_worst_us = maxi(ArcMask.load_worst_us, dt)
+			ArcMask.load_by_phase[_phase] = maxi(int(ArcMask.load_by_phase.get(_phase, 0)), dt)
 			return
 		var y_end := mini(_y + ArcMask.SCAN_ROWS * ArcMask.PIXEL_STRIDE, _r.end.y)
 		while _y < y_end:
@@ -106,6 +108,77 @@ class PointsJob:
 					out.append(Vector2(float(x - _region.position.x) + 0.5, float(_y - _region.position.y) + 0.5))
 				x += ArcMask.PIXEL_STRIDE
 			_y += ArcMask.PIXEL_STRIDE
+		if _y >= _r.end.y:
+			_finish()
+
+	## Das Bild laden und aufbereiten in fünf Teilschritten (aus der Grafikkarte holen, kopieren,
+	## entpacken, umwandeln, Bytes nehmen), damit kein Schritt eine ganze große Bildfläche am Stück macht.
+	func _load_step() -> void:
+		if ArcMask._img.has(_atlas.get_instance_id()):
+			_phase = 5
+		else:
+			match _phase:
+				0:
+					# Das Zurücklesen aus der Grafikkarte (`get_image`) hält im Fenster bis zu etwa 35 ms an, und das
+					# lässt sich nicht in Schritte teilen. Es läuft darum als Aufgabe im Hintergrund; der Hauptfaden
+					# fragt nur nach, ob sie fertig ist. Nur dieses eine Lesen läuft außerhalb des Hauptfadens.
+					if not ArcMask.allow_thread:
+						# Wer am Stück rechnet (Tests, Werkzeuge), blockiert den Hauptfaden; der Hintergrund
+						# bräuchte ihn zum Lesen. Dann wird gleich hier gelesen.
+						_img = FigureBounds._image_of(_atlas)
+						_phase = 1 if _img != null and not _img.is_empty() else 6
+					elif FigureBounds._images.has(_atlas.get_instance_id()):
+						_img = FigureBounds._images[_atlas.get_instance_id()]
+						_phase = 1 if _img != null and not _img.is_empty() else 6
+					else:
+						var tex := _atlas
+						_task = WorkerThreadPool.add_task(func() -> void: _got = tex.get_image())
+						_phase = 10
+				10:
+					if not WorkerThreadPool.is_task_completed(_task):
+						return
+					WorkerThreadPool.wait_for_task_completion(_task)
+					var im: Image = _got
+					_got = null
+					if im == null or im.is_empty() or im.get_size() != Vector2i(_atlas.get_size()):
+						im = null
+						if _atlas.resource_path != "" and FileAccess.file_exists(_atlas.resource_path):
+							im = Image.load_from_file(ProjectSettings.globalize_path(_atlas.resource_path))
+					if im != null and im.is_compressed():
+						im.decompress()
+					FigureBounds._images[_atlas.get_instance_id()] = im
+					_img = im
+					_phase = 1 if im != null and not im.is_empty() else 6
+				6:
+					ArcMask._img[_atlas.get_instance_id()] = []
+					_phase = 5
+				1:
+					_img = _img.duplicate() as Image
+					_phase = 2
+				2:
+					if _img.is_compressed():
+						_img.decompress()
+					_phase = 3
+				3:
+					if _img.get_format() != Image.FORMAT_RGBA8:
+						_img.convert(Image.FORMAT_RGBA8)
+					_phase = 4
+				4:
+					ArcMask._img[_atlas.get_instance_id()] = [_img.get_width(), _img.get_height(), _img.get_data()]
+					_img = null
+					_phase = 5
+		if _phase != 5:
+			return
+		var d := ArcMask._data(_atlas)
+		if d.is_empty():
+			_finish()
+			return
+		_w = d[0]
+		var h: int = d[1]
+		_bytes = d[2]
+		_lim = int(FigureBounds.ALPHA * 255.0)
+		_r = _region.intersection(Rect2i(0, 0, _w, h))
+		_y = _r.position.y
 		if _y >= _r.end.y:
 			_finish()
 

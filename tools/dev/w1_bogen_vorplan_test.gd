@@ -171,7 +171,7 @@ func room_tests() -> void:
 	await settle()
 	var frames: int = await plans_ready()
 	check(scene.arcs.idle(), "Pläne fertig nach %d Bildern (%.1f s bei 60 Bildern), %d Pläne im Speicher" % [frames, frames / 60.0, AP.entries()])
-	check(AP.tick_worst_us <= TICK_LIMIT_US, "Rechenzeit je Bild höchstens %d us (Budget %d; längster Schritt %d us, Arbeit %s)" % [AP.tick_worst_us, AP.BUDGET_US, AP.step_worst_us, str(AP.work_worst_us)])
+	check(AP.tick_worst_us <= TICK_LIMIT_US, "Rechenzeit je Bild höchstens %d us (Budget %d; längster Schritt %d us, Arbeit %s, größter Ladeteil eines Bildes %d us, je Teil %s)" % [AP.tick_worst_us, AP.BUDGET_US, AP.step_worst_us, str(AP.work_worst_us), AM.load_worst_us, str(AM.load_by_phase)])
 	# jeder fertige Plan = Nachrechnung am Stück
 	var bad := 0
 	var total := 0
