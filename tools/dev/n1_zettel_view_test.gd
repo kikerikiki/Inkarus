@@ -254,6 +254,30 @@ func _run() -> void:
 	gs.settings["reduce_motion"] = false
 	await wait(0.4)
 
+	print("== C2: Ton (Lauf N2) ==")
+	var sb: Node = root.get_node("SoundBank")
+	check(sb.path_for("page", 1).ends_with("audio/sfx/page.ogg") and sb.path_for("page", 2).ends_with("audio/sfx/page.ogg"),
+		"Slot page spielt page.ogg (nicht mehr fold)")
+	var stream: AudioStream = sb.stream_for("page", 1)
+	check(stream != null and absf(stream.get_length() - 0.75) < 0.02, "page.ogg ist 0,75 s lang (%.2f s)" % stream.get_length())
+	sb.log_enabled = true
+	sb.played.clear()
+	var vol_before = gs.settings.get("volume", 1.0)
+	gs.settings["volume"] = 1.0
+	sb.play("page")
+	sb.play("throw")
+	await process_frame
+	var db_page := -99.0
+	var db_throw := -99.0
+	for pl: Dictionary in sb.played:
+		if pl["slot"] == "page":
+			db_page = float(pl["db"])
+		elif pl["slot"] == "throw":
+			db_throw = float(pl["db"])
+	check(absf(db_page - -6.0) < 0.01 and db_page < db_throw, "page spielt mit %.1f dB, leiser als throw (%.1f dB)" % [db_page, db_throw])
+	sb.log_enabled = false
+	gs.settings["volume"] = vol_before
+
 	print("== D: andere Welten ==")
 	check(not PS.applies_to("w02_03") and not PS.applies_to("w05_12") and PS.applies_to("w01_13")
 		and PS.applies_to("w01_01"), "nur Welt 1 hat Zettel")

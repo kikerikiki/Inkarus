@@ -90,14 +90,16 @@ const SLOTS := {
 	# Skin-Wechsel (Lauf S1, Strang 4). Noch ohne Datei, also stumm.
 	"erase": "Skin-Wechsel: Der Radiergummi fährt über Inky und radiert ihn weg (0,8 s)",
 	"draw": "Skin-Wechsel: Der Bleistift zieht den Umriss und schraffiert die Figur (je 0,7 bis 0,8 s)",
-	# Heftseiten (Lauf N1, Strang H). Ohne eigene Datei spielt der Slot vorerst `fold` (siehe ALIASES).
+	# Heftseiten (Lauf N1, Strang H; Lauf N2: Datei page.ogg, 0,75 s, SLOT_DB -6 dB).
 	"page": "Heftseite: Zettel gleitet groß in die Mitte, blättert oder gleitet zurück (leises Papierrascheln)",
 }
 
 ## Slots ohne eigene Datei nehmen vorerst den Klang eines vorhandenen (nur wenn der Slot selbst
-## keine hat; legt Kiki eine Datei `page.ogg` ab, gilt sie). SLOT_DB: Pegel-Abzug je Slot.
-const ALIASES := {"page": "fold"}
-const SLOT_DB := {"page": -9.0}
+## keine hat). Seit Lauf N2 hat `page` seine eigene Datei, ALIASES ist leer. SLOT_DB: Pegel-Abzug je Slot
+## (page: Spitze -6,7 dBFS wie ein Wurf, aber Effektivpegel 4,7 dB leiser; mit -6 dB liegt es 6,3 dB
+## (Spitze) und 10,7 dB (Effektiv) unter `throw`).
+const ALIASES := {}
+const SLOT_DB := {"page": -6.0}
 
 ## Regel-Ereignis -> Slot. Alles andere bleibt stumm. `obj_gone` eines Blocks
 ## oder Brockens spielt der Animator nicht als `echo_lost` (er löst sich auf).
