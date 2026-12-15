@@ -107,3 +107,15 @@ je einer); alle anderen sind „frei“ und sehen mit altem und neuem Bogen glei
 es nach dem Betreten 26 bis 40 Bilder (0,4 bis 0,7 s bei 60 Bildern; im Fenster 1,0 bis 2,2 s), nach einem Zug 6 bis 25
 Bilder (im Fenster 1,1 bis 1,6 s). Bei einem Zug im Lauf ist es meist schneller, weil die Pläne der letzten drei
 Zustände im Speicher bleiben.
+
+## 4. Gleiches Ergebnis wie T8
+
+`tools/dev/t8_bogen_scan.gd` (jetzt mit der Beule je Bahn im Datensatz) lief auf c938fa1 und auf diesem Stand mit
+Obergrenze 150 Zuständen je Raum in w03_12_03, w01_06_01, w01_06_03, w02_03_01, w03_09_02, w03_11_01: 876 Bahnen
+(625 frei, 197 unverändert, 37 ausgewichen, 17 bleibt). Alle Datensätze sind Zeichen für Zeichen gleich, auch die 37
+Beulen mit allen Kommazahlen (nur die Rechenzeit `us` ist ausgenommen). `w1_bogen_vorplan_test.gd` prüft zusätzlich,
+dass jeder Plan aus dem Speicher dem am Stück neu gerechneten gleicht und dass Zeitscheiben (100 bis 250 us) dasselbe
+ergeben wie `plan` am Stück.
+
+Nicht gleich ist nur der Anfang eines Wurfs: geplant wird von der Hand Inkys in Ruhe (bis etwa 2 px neben der Hand
+mitten im Umdrehen). Gegen T8 ist das bewusst anders (siehe decisions.md A2).
