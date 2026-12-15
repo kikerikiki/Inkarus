@@ -20,12 +20,12 @@ extends SceneTree
 ##   godot --path game --script res://../tools/dev/t8_musik_view_test.gd
 
 const FOLGEN := {
-	"intro": {"loop": 30.0, "laenge": 46.0, "dauer": [10, 10, 10, 8]},
-	"welt1": {"loop": 20.0, "laenge": 36.0, "dauer": [8, 8, 10]},
-	"welt2": {"loop": 16.0, "laenge": 32.0, "dauer": [8, 8, 8]},
-	"welt3": {"loop": 16.0, "laenge": 32.0, "dauer": [8, 8, 8]},
-	"welt4": {"loop": 22.0, "laenge": 38.0, "dauer": [8, 8, 10]},
-	"finale": {"loop": 34.0, "laenge": 50.0, "dauer": [8, 8, 10, 14]},
+	"intro": {"loop": 46.0, "laenge": 62.0, "dauer": [10, 10, 10, 8]},
+	"welt1": {"loop": 36.0, "laenge": 52.0, "dauer": [8, 8, 10]},
+	"welt2": {"loop": 32.0, "laenge": 48.0, "dauer": [8, 8, 8]},
+	"welt3": {"loop": 32.0, "laenge": 48.0, "dauer": [8, 8, 8]},
+	"welt4": {"loop": 38.0, "laenge": 54.0, "dauer": [8, 8, 10]},
+	"finale": {"loop": 50.0, "laenge": 66.0, "dauer": [8, 8, 10, 14]},
 }
 const SAVE := "user://t8_musik_view_test.save"
 const SOLUTIONS := "res://../tools/dev/solutions.json"
