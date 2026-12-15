@@ -24,10 +24,10 @@ const EDGE_X := 10.0
 const EDGE_Y := 24.0
 const PAD := 8.0
 const MIN_TAP := 44.0
-## Opake Fläche der Seiten im Bild (BODY der Seiten 1 bis 12; Seite 13 ist ein schmaler Streifen,
-## ihre Mitte liegt links).
+## Opake Fläche der Seiten im Bild (BODY der Seiten 1 bis 12; Seite 13 ist seit Lauf N2 ein
+## 271 Bildpunkte breiter Streifen mit der "3.", ihre Mitte liegt links).
 const BODY_SIZE := Vector2(656, 876)
-const STRIP_BODY := Vector2(137, 876)
+const STRIP_BODY := Vector2(271, 876)
 ## Geometrie der Knöpfe unten (LevelHud._bottom_button) und der Kopfzeile (HEAD_BOTTOM).
 const BUTTON_REACH := 116.0
 const BUTTON_TOP := 152.0
@@ -67,7 +67,7 @@ static func keep_out(view: Vector2, push: Vector4) -> Array[Rect2]:
 	return out
 
 static func body_of(page_index: int) -> Vector2:
-	return STRIP_BODY if page_index == MapPages.KARTE_PAGE else BODY_SIZE
+	return STRIP_BODY if page_index == MapPages.TORN_PAGE else BODY_SIZE
 
 ## Lage des Zettels. `room`: Raum auf dem Schirm. Liefert {fits, side, k, center, rot, bbox, body, scale}.
 ## Bevorzugte Seite aus der Kennung; es gilt die Seite, auf der der Zettel am größten bleiben kann.

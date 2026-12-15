@@ -3,7 +3,8 @@ extends SceneTree
 ## Lauf N1, Strang T, Teil 5: Abschlussraum von Welt 1 (w01_12) mit eigenem Grund (Tintenfresser).
 ##   godot --headless --path game --script res://../tools/dev/n1_abschluss_view_test.gd
 ## Geprüft: das Bild (1080x1920) nur im Abschluss-Level von Welt 1, in allen seinen Räumen,
-## gleiche Einpassung (cover, mittig, ohne Parallaxe); alle anderen Level nehmen den normalen
+## Einpassung (Lauf N2: cover, aber oben bündig, ohne Parallaxe; die Augen des Tintenfressers sind auf
+## 9:16, 9:22 und 3:4 im Bild und frei von Kopfzeile und Knöpfen); alle anderen Level nehmen den normalen
 ## Grund; Kopfzeile (Pause, Levelkarte) und Knöpfe unten liegen auf 9:16, 9:22, 3:4 nicht
 ## auf dem dunklen Bereich des Tintenfressers (Messung am Bild, Deckung wie im Spiel).
 
@@ -22,10 +23,18 @@ func wait(t: float) -> void:
 	await create_timer(t).timeout
 
 ## Anteil dunkler Bildpunkte (Helligkeit < 0,3) des Bildes unter dem Rechteck `r` (Schirmpunkte),
-## bei Einpassung "cover" und mittig auf einem Schirm der Größe `view`.
-static func dark_share(img: Image, view: Vector2, r: Rect2) -> float:
+## bei Einpassung "cover", oben bündig (Lauf N2), auf einem Schirm der Größe `view`.
+const EYES := Rect2(848, 124, 174, 46)          # beide Augen im Bild (1080 x 1920)
+
+## Lage des Bildes auf dem Schirm: Maßstab und linke obere Ecke (oben bündig, waagerecht mittig).
+static func place_of(img: Image, view: Vector2) -> Array:
 	var k := maxf(view.x / img.get_width(), view.y / img.get_height())
-	var off := (view - Vector2(img.get_size()) * k) * 0.5
+	return [k, Vector2((view.x - img.get_width() * k) * 0.5, 0.0)]
+
+static func dark_share(img: Image, view: Vector2, r: Rect2) -> float:
+	var pl := place_of(img, view)
+	var k: float = pl[0]
+	var off: Vector2 = pl[1]
 	var dark := 0
 	var n := 0
 	for y in range(int(r.position.y), int(r.end.y), 3):
@@ -103,7 +112,8 @@ func _run() -> void:
 		var b = sc.backdrop.back
 		var expect: Texture2D = boss_tex if id == boss_id else t1.room_background
 		check(b != null and b.tex == expect, "%s: Grund ist %s" % [id, "der Abschluss-Grund" if id == boss_id else "der normale Grund"])
-		check(b != null and b.fit == "cover" and b.scale_f == 1.0 and b.factor == 0.0, "%s: cover, mittig, ohne Parallaxe" % id)
+		var want_fit := "cover_top" if id == boss_id else "cover"
+		check(b != null and b.fit == want_fit and b.scale_f == 1.0 and b.factor == 0.0, "%s: %s, ohne Parallaxe" % [id, "cover, oben bündig" if id == boss_id else "cover, mittig"])
 		check(sc.backdrop.middle == null and sc.backdrop.boss == null, "%s: keine Mittel- und Boss-Ebene" % id)
 
 	print("== Lesbarkeit (Messung am Bild) ==")
@@ -123,5 +133,24 @@ func _run() -> void:
 			var limit := 0.1 if z == "Levelkarte" else 0.15
 			check(share <= limit, "%s %s: %.0f %% dunkler Grund darunter (Grenze %.0f %%, Rechteck %s)" % [a[0], z, share * 100.0, limit * 100.0, r])
 		check(Rect2(Vector2.ZERO, view).encloses(_card_rect(hud)), "%s: Levelkarte im Bild" % a[0])
+		# Augen: im Bild, nicht von Kopfzeile oder Knöpfen bedeckt; das Bild sitzt wirklich oben bündig
+		var pl := place_of(img, view)
+		var ek: float = pl[0]
+		var er := Rect2((pl[1] as Vector2) + EYES.position * ek, EYES.size * ek)
+		if a[0] == "9:22":
+			# unverändert (der Auftrag lässt 9:22 wie es ist): cover beschneidet links und rechts je 135 px; das
+			# linke Auge (x 848..900 im Bild) bleibt im Bild, das rechte (x 967..1022) liegt zum Teil draußen.
+			var left_eye := Rect2((pl[1] as Vector2) + Vector2(848, 124) * ek, Vector2(54, 46) * ek)
+			check(Rect2(Vector2.ZERO, view).encloses(left_eye), "9:22: linkes Auge im Bild; das rechte wird wie bisher seitlich beschnitten (Augen-Rechteck %s)" % er)
+		else:
+			check(Rect2(Vector2.ZERO, view).encloses(er), "%s: beide Augen im Bild (Rechteck %s)" % [a[0], er])
+		var free_eyes := true
+		for z: String in zones:
+			free_eyes = free_eyes and not er.intersects(zones[z])
+		check(free_eyes, "%s: Augen frei von Pause, Levelkarte, Rückgängig, Neustart" % a[0])
+		var lay: Node2D = current_scene.backdrop.back
+		check(absf(lay.position.y) < 0.01 and absf(float(lay.tex.get_height()) * ek - view.y) >= -0.01, "%s: Bild sitzt oben bündig (Versatz y %.1f, Bild %.0f hoch)" % [a[0], lay.position.y, lay.tex.get_height() * ek])
+		if a[0] == "3:4":
+			check(lay.tex.get_height() * ek > view.y + 100.0, "3:4: unten wird beschnitten (%.0f von %.0f px sichtbar)" % [view.y, lay.tex.get_height() * ek])
 	print("== %d Fehler ==" % failures)
 	quit(1 if failures > 0 else 0)

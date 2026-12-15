@@ -5,16 +5,19 @@ Zwei Schritte, beide nur Vorberechnung (nichts davon läuft im Spiel):
 
   python -I tools/dev/n1_heftseiten_lage.py webp  <Quellordner> <Spielordner>
       Wandelt die 13 Seiten in WebP (Qualität 90, mit Alpha) nach
-      game/textures/map/heftseiten/heftseite_NN.webp. Seite 13 (die herausgerissene) ist ein
-      schmaler Streifen: Für die Levelkarte entsteht zusätzlich heftseite_13_karte.webp, ein
-      Ausschnitt, dessen Ränder oben und unten weich auslaufen (siehe docs/DECISIONS.md).
-      Schreibt außerdem build/n1/h/seiten_geometrie.json (Maße für den zweiten Schritt).
+      game/textures/map/heftseiten/heftseite_NN.webp (und die kleine Fassung). Optional als
+      weitere Argumente die Seitennummern, die neu erzeugt werden sollen (Lauf N2: nur 13).
+      Seite 13 hat seit Lauf N2 dieselbe Bildgröße wie die anderen, ihre deckende Fläche ist
+      nur 271 Bildpunkte breit (BODY_13); einen Ausschnitt gibt es nicht mehr.
 
   python -I tools/dev/n1_heftseiten_lage.py lage <Quellordner> <lage_dump.json> <Ausgabe.gd> [Tabelle.md]
       Rechnet je Level EINMAL die feste Lage der Seite (Versatz, Drehung, Seitenbreite):
       Erlaubt sind Versatz <= 12 % der Seitenbreite, Drehung <= 8 Grad, und die Bedingung aus
       Lauf W1 (Klecks, Zahl, Haken, Sterne, Inky mit >= 24 px Rand ganz auf der opaken Fläche,
-      gerechnet für alle drei Seitenverhältnisse mit dem größten möglichen Inhalt). Unter diesen
+      gerechnet für alle drei Seitenverhältnisse mit dem größten möglichen Inhalt). Lauf N2:
+      Die "3." oben links auf Seite 13 (FREI_13) bleibt frei von Klecks, Zahl, Haken, Sternen und
+      Inky (eigene und Nachbarn), sonst ist die Lage unzulässig. Mit `nur=w01_13` (als letztes
+      Argument) wird nur dieses Level gerechnet und die Zeile in der .gd ersetzt. Unter diesen
       Lagen gewinnt die, bei der am wenigsten Zeichnung (`NN_name_inhalt.png`) verdeckt ist: vom
       eigenen Inhalt des Levels (Gewicht 1) und, mit Gewicht 0,6, von den Klecksen der
       Nachbarn und den Seiten der höheren Level (die liegen obenauf). Von oben nach unten
@@ -45,42 +48,21 @@ REF_WIDTH = 720.0
 START_FRACTION = 0.37
 MAX_FRACTION = 0.40
 W_OTHER = 0.6
-# Seite 13 auf der Karte: Ausschnitt (Kern = deckend, davor und danach läuft der Rand weich aus).
-K13_CORE_H = 170
-K13_FADE = 46
 KLEIN = 0.7
-K13_X1 = 340          # Ausschnitt von x = 0 bis hier
-GEO_PATH = "build/n1/h/seiten_geometrie.json"
+# Seite 13 (Lauf N2): deckende Fläche an der engsten Stelle 271 breit (x 102..372, y 102..977).
+BODY_13 = (102, 102, 271, 876)
+# Die "3." im Bild (Rechteck x0, y0, x1, y1), mit Luft: dieses Rechteck muss frei bleiben.
+FREI_13 = (153 - 14, 168 - 14, 176 + 14, 189 + 14)
 
 
 # ------------------------------------------------------------------ Schritt 1: WebP
 
-def karte13(src_dir):
-    """Ausschnitt und Maße der Karten-Fassung von Seite 13."""
-    rgba = np.array(Image.open(os.path.join(src_dir, NAMES[12] + ".png")).convert("RGBA"))
-    ink = np.array(Image.open(os.path.join(src_dir, NAMES[12] + "_inhalt.png")).convert("L")).astype(float)
-    alpha = rgba[..., 3]
-    # Kern: die Zeilenreihe (Höhe K13_CORE_H) mit der meisten Zeichnung, in der die Fläche
-    # von x = 102 bis zum rechten Rand durchgehend deckend ist.
-    best = None
-    for y0 in range(102 + K13_FADE, 977 - K13_CORE_H - K13_FADE, 2):
-        rows = alpha[y0:y0 + K13_CORE_H]
-        width = 10 ** 9
-        for r in rows:
-            xs = np.where(r[102:] < 250)[0]
-            width = min(width, int(xs[0]) if len(xs) else 10 ** 9)
-        score = ink[y0:y0 + K13_CORE_H, 102:102 + width].sum()
-        if best is None or score > best[0]:
-            best = (score, y0, width)
-    _, y0, width = best
-    return {"y0": y0, "width": int(width), "core_h": K13_CORE_H, "fade": K13_FADE,
-            "crop": [0, y0 - K13_FADE, K13_X1, y0 + K13_CORE_H + K13_FADE]}
-
-
-def cmd_webp(src_dir, game_dir):
+def cmd_webp(src_dir, game_dir, only=None):
     out_dir = os.path.join(game_dir, "textures", "map", "heftseiten")
     os.makedirs(out_dir, exist_ok=True)
     for i, name in enumerate(NAMES, 1):
+        if only and i not in only:
+            continue
         im = Image.open(os.path.join(src_dir, name + ".png")).convert("RGBA")
         assert im.size == SPRITE, (name, im.size)
         im.save(os.path.join(out_dir, "heftseite_%02d.webp" % i), "WEBP", quality=90, method=6)
@@ -88,31 +70,9 @@ def cmd_webp(src_dir, game_dir):
         # Fassung wird nur geladen, solange eine Seite groß geöffnet ist (Speicher).
         small = im.resize((round(im.width * KLEIN), round(im.height * KLEIN)), Image.LANCZOS)
         small.save(os.path.join(out_dir, "heftseite_%02d_klein.webp" % i), "WEBP", quality=90, method=6)
-    g = karte13(src_dir)
-    x0, y0, x1, y1 = g["crop"]
-    im = Image.open(os.path.join(src_dir, NAMES[12] + ".png")).convert("RGBA").crop(g["crop"])
-    a = np.array(im).astype(float)
-    h = a.shape[0]
-    ramp = np.ones(h)
-    f = g["fade"]
-    for y in range(f):
-        t = y / float(f)
-        s = t * t * (3 - 2 * t)
-        ramp[y] = s
-        ramp[h - 1 - y] = s
-    a[..., 3] *= ramp[:, None]
-    Image.fromarray(a.astype(np.uint8), "RGBA").save(
-        os.path.join(out_dir, "heftseite_13_karte.webp"), "WEBP", quality=90, method=6)
-    g["size"] = [x1 - x0, y1 - y0]
-    # Körper der Karten-Fassung in ihren eigenen Bildpixeln: Kern, so breit wie die Fläche reicht.
-    g["body"] = [102, f, g["width"], g["core_h"]]
-    os.makedirs(os.path.dirname(GEO_PATH), exist_ok=True)
-    json.dump(g, open(GEO_PATH, "w"))
-    print("Seite 13, Karte:", g)
     for i in range(1, 14):
         p = os.path.join(out_dir, "heftseite_%02d.webp" % i)
         print(os.path.basename(p), os.path.getsize(p) // 1024, "KB")
-    print(os.path.getsize(os.path.join(out_dir, "heftseite_13_karte.webp")) // 1024, "KB karte")
 
 
 # ------------------------------------------------------------------ Schritt 2: Lage
@@ -177,12 +137,8 @@ class Page:
         self.total = float(self.w.sum())
 
 
-def load_ink(src_dir, page_no, geo):
-    im = Image.open(os.path.join(src_dir, NAMES[page_no - 1] + "_inhalt.png")).convert("L")
-    if page_no == 13:
-        x0, y0, x1, y1 = geo["crop"]
-        im = im.crop((x0, y0, x1, y1))
-    return np.array(im)
+def load_ink(src_dir, page_no):
+    return np.array(Image.open(os.path.join(src_dir, NAMES[page_no - 1] + "_inhalt.png")).convert("L"))
 
 
 def cost_of(page, scale, offset, rot, own, others, above, width_scale_unused=None):
@@ -199,25 +155,36 @@ def cost_of(page, scale, offset, rot, own, others, above, width_scale_unused=Non
         1.0 - (page.w[m_own | m_oth].sum() / max(page.total, 1e-9))
 
 
-def cmd_lage(src_dir, dump_path, out_gd, table_md=None):
+def frei_points(body, step=3):
+    """Raster über dem freizuhaltenden Rechteck (FREI_13), Bildpixel relativ zur Mitte der deckenden Fläche."""
+    x0, y0, x1, y1 = FREI_13
+    cx, cy = body[0] + body[2] / 2.0, body[1] + body[3] / 2.0
+    xs = np.arange(x0, x1 + 0.1, step)
+    ys = np.arange(y0, y1 + 0.1, step)
+    return np.array([[x - cx, y - cy] for y in ys for x in xs])
+
+
+def cmd_lage(src_dir, dump_path, out_gd, table_md=None, nur=None):
     dump = json.load(open(dump_path))
-    geo = json.load(open(GEO_PATH))
     path = dump["path"]
     bonus = dump["bonus"]
     widths = [720, 960]
     wweight = {720: 2.0, 960: 1.0}          # 9:16 und 9:22 haben die Breite 720, 3:4 die Breite 960
     views = {int(k): v for k, v in dump["views"].items()}
     order = list(reversed(path)) + [bonus]    # von oben (höchstes Level) nach unten
+    if nur:
+        order = [nur]
     pages = {}
     bodies = {}
     for lid in path + [bonus]:
         no = int(lid.split("_")[1])
         if no == 13:
-            body = tuple(geo["body"])
+            body = BODY_13
         else:
             body = BODY_NORMAL
         bodies[lid] = body
-        pages[lid] = Page(load_ink(src_dir, no, geo), body)
+        if not nur or lid == nur:
+            pages[lid] = Page(load_ink(src_dir, no), body)
     chosen = {}
     report = []
 
@@ -228,9 +195,10 @@ def cmd_lage(src_dir, dump_path, out_gd, table_md=None):
     for lid in order:
         body = bodies[lid]
         pg = pages[lid]
+        frei = frei_points(body)
         best = None
         # Die schmale Seite 13 darf breiter werden (bis 0,5, siehe DECISIONS), die anderen bis 0,40.
-        top_fraction = 0.5 if lid == bonus else MAX_FRACTION
+        top_fraction = MAX_FRACTION
         for fraction in np.arange(START_FRACTION, top_fraction + 1e-9, 0.01):
             fraction = round(float(fraction), 2)
             per_w = {}
@@ -248,6 +216,14 @@ def cmd_lage(src_dir, dump_path, out_gd, table_md=None):
                     if np.abs(c_j - c_i).max() < 420:
                         others.append(q_j + (c_j - c_i))
                 others = np.concatenate(others) if others else np.zeros((0, 4, 2))
+                # Für die freie "3." zählen alle Level in Reichweite der ganzen (hohen) Seite.
+                far = []
+                for oid in path:
+                    if oid != lid:
+                        c_j, q_j = level_data(w, oid)
+                        if np.abs(c_j - c_i).max() < 1000:
+                            far.append(q_j + (c_j - c_i))
+                far = np.concatenate(far) if far else np.zeros((0, 4, 2))
                 above = []
                 if lid != bonus:
                     for oid in path:
@@ -262,17 +238,22 @@ def cmd_lage(src_dir, dump_path, out_gd, table_md=None):
                         off_j = np.array([ox, oy]) * bw_j
                         above.append((c_j - c_i + off_j, rot_j,
                                       bodies[oid][2] * s_j * 0.5, bodies[oid][3] * s_j * 0.5))
-                per_w[w] = (own_pts, q_own, others, above, bw, s)
+                per_w[w] = (own_pts, q_own, others, above, bw, s, far)
 
             def evaluate(ox, oy, rot):
                 total = 0.0
                 detail = {}
                 for w in widths:
-                    own_pts, q_own, others, above, bw, s = per_w[w]
+                    own_pts, q_own, others, above, bw, s, far = per_w[w]
                     off = np.array([ox, oy]) * bw
                     m = margin_of(own_pts, body[2:], off, rot, fraction, w)
                     if m < MARGIN:
                         return None
+                    if lid == bonus:
+                        # Die "3." oben links muss frei bleiben (eigener Inhalt und Nachbarn).
+                        fp = (frei * s) @ rot_mat(rot).T + off
+                        if inside_quads(fp, q_own).any() or inside_quads(fp, far).any():
+                            return None
                     cst, own_cov, vis = cost_of(pg, s, off, rot, q_own, others, above)
                     total += wweight[w] * cst
                     detail[w] = (m, own_cov, vis)
@@ -329,6 +310,16 @@ def cmd_lage(src_dir, dump_path, out_gd, table_md=None):
             "/".join("%.0f" % (detail[w][2] * 100) for w in widths)))
 
     ids = path + [bonus]
+    if nur:
+        ox, oy, rot, fr = chosen[nur]
+        txt = open(out_gd, encoding="utf-8").read()
+        import re as _re
+        new = '\t"%s": [%s, %s, %s, %s],' % (nur, repr(ox), repr(oy), repr(rot), repr(fr))
+        txt, n = _re.subn(r'\t"%s": \[[^\]]*\],' % nur, new.replace("\\", "\\\\"), txt)
+        assert n == 1
+        open(out_gd, "w", encoding="utf-8", newline="\n").write(txt)
+        print("Zeile ersetzt in", out_gd)
+        return report
     with open(out_gd, "w", encoding="utf-8", newline="\n") as f:
         f.write("class_name MapPagesLage\nextends RefCounted\n\n")
         f.write("## ERZEUGT von tools/dev/n1_heftseiten_lage.py (Lauf N1, Strang H): feste Lage der Heftseite\n")
@@ -356,9 +347,13 @@ def cmd_lage(src_dir, dump_path, out_gd, table_md=None):
 
 if __name__ == "__main__":
     if len(sys.argv) >= 4 and sys.argv[1] == "webp":
-        cmd_webp(sys.argv[2], sys.argv[3])
+        cmd_webp(sys.argv[2], sys.argv[3], [int(x) for x in sys.argv[4:]] or None)
     elif len(sys.argv) >= 5 and sys.argv[1] == "lage":
-        cmd_lage(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5] if len(sys.argv) > 5 else None)
+        extra = sys.argv[5:]
+        nur = None
+        if extra and extra[-1].startswith("nur="):
+            nur = extra.pop().split("=", 1)[1]
+        cmd_lage(sys.argv[2], sys.argv[3], sys.argv[4], extra[0] if extra else None, nur)
     else:
         print(__doc__)
         sys.exit(2)

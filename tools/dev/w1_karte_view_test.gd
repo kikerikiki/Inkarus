@@ -151,6 +151,37 @@ func _run() -> void:
 			var want: bool = LC.is_unlocked(str(plan["id"]))
 			pale_ok = pale_ok and bool(plan["unlocked"]) == want
 		check(fixed_all, "%s: jede Seite liegt in ihrer festen, vorgerechneten Lage (kein Ausweichen)" % asp[0])
+		# Lauf N2: die "3." oben links auf Seite 13 bleibt frei (kein Klecks, keine Zahl, kein Stern, kein Inky)
+		var p13: Dictionary = canvas.pages.plan_of(bonus)
+		var s13: float = MP.scale_for(12, float(p13["fraction"]), view.x)
+		var b13: Rect2 = MP.BODY[12]
+		var rot13 := deg_to_rad(float(p13["rot"]))
+		var hits := 0
+		var nearest := INF
+		var pad := 6.0
+		var n13: Rect2 = MP.NUMBER_13
+		var nr: Rect2 = n13.grow(pad)
+		for oid: String in path + PackedStringArray([bonus]):
+			var quads: PackedVector2Array = canvas.content_points(oid)
+			var oc: Vector2 = canvas.points[oid]
+			for q in range(0, quads.size(), 4):
+				var poly := PackedVector2Array([quads[q] + oc, quads[q + 1] + oc, quads[q + 2] + oc, quads[q + 3] + oc])
+				var gy := nr.position.y
+				while gy <= nr.end.y:
+					var gx := nr.position.x
+					while gx <= nr.end.x:
+						var pt: Vector2 = (p13["center"] as Vector2) + (Vector2(gx, gy) - (b13.position + b13.size * 0.5)).rotated(rot13) * s13
+						if Geometry2D.is_point_in_polygon(pt, poly):
+							hits += 1
+							if hits == 1:
+								print("    Treffer: ", oid, " Viereck ", poly, " Punkt ", pt)
+						gx += 3.0
+					gy += 3.0
+				# kleinster Abstand der Ecken zur Mitte der "3." (Bildschirmpixel)
+				var c3: Vector2 = (p13["center"] as Vector2) + (n13.get_center() - (b13.position + b13.size * 0.5)).rotated(rot13) * s13
+				for v in poly:
+					nearest = minf(nearest, v.distance_to(c3))
+		check(hits == 0, "%s: Seite 13: die \"3.\" bleibt frei (Treffer %d; Mitte der \"3.\" zu nächstem Inhaltspunkt %.0f px)" % [asp[0], hits, nearest])
 		check(pale_ok, "%s: Seite blass genau bei gesperrten Leveln (Deckkraft %.2f)" % [asp[0], MP.LOCKED_ALPHA])
 		check(all_ok, "%s: jeder Klecks liegt mit mindestens 24 px Rand auf seiner Seite (kleinster Rand %.1f px bei %s)"
 			% [asp[0], smallest, small_id])
@@ -235,7 +266,7 @@ func _run() -> void:
 func _tables_vs_images() -> void:
 	var bad := 0
 	for i in MP.COUNT:
-		var img := Image.load_from_file(ProjectSettings.globalize_path(MP.tex_path(i, "karte" if i == MP.KARTE_PAGE else "voll")))
+		var img := Image.load_from_file(ProjectSettings.globalize_path(MP.tex_path(i, "voll")))
 		if img == null:
 			bad += 1
 			continue
@@ -254,8 +285,8 @@ func _tables_vs_images() -> void:
 			y += step
 		# eine Reihe weiter in jede Richtung ist nicht mehr durchgehend deckend
 		var grown_all_opaque := true
-		if i == MP.KARTE_PAGE:
-			# Streifen: oben und unten läuft der Rand aus, rechts ist der Riss (nicht in jeder Zeile deckend)
+		if i == MP.TORN_PAGE:
+			# Seite 13: rechts ist der Riss, an der engsten Stelle (271 Bildpunkte) endet die Fläche
 			grown_all_opaque = true
 			for yy in range(int(body.position.y), int(body.end.y)):
 				if img.get_pixel(int(body.end.x), yy).a8 < 250:
@@ -270,7 +301,7 @@ func _tables_vs_images() -> void:
 		check(full and img.get_size() == Vector2i(MP.SIZES[i]), "Seite %d: opake Fläche %s ist ganz deckend (Alpha >= 250), Bild %s" % [i + 1, body, img.get_size()])
 		check(not grown_all_opaque, "Seite %d: die Fläche ist am Rand ausgereizt" % [i + 1])
 		var small := load(MP.tex_path(i, "klein")) as Texture2D
-		var full_size: Vector2 = MP.SIZES[i] if i != MP.KARTE_PAGE else Vector2(860, 1100)
+		var full_size: Vector2 = MP.SIZES[i]
 		check(small != null and absf(small.get_width() / full_size.x - 0.7) < 0.01 and absf(small.get_height() / full_size.y - 0.7) < 0.01,
 			"Seite %d: kleine Fassung ist 0,7 der großen" % [i + 1])
 	for key: String in WM.NODE_BBOX:

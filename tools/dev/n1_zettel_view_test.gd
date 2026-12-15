@@ -131,7 +131,7 @@ func _run() -> void:
 						min_k_at = "%s%s %s %s" % ["sim " if sim else "", asp[0], id, rp.get_file()]
 					if not sim:
 						var bw := (lay["body"] as Vector2).x
-						if MP.page_of(id) != MP.KARTE_PAGE:
+						if MP.page_of(id) != MP.TORN_PAGE:
 							check_quiet(absf(bw / view.x - PS.FRACTION * float(lay["k"])) < 0.003, "Breite")
 			rooms_total += rows_n
 			check(all_ok, "%s%s: alle %d Räume: Zettel ganz im Bild, frei von Raum, Knöpfen und Kopfzeile" % [
@@ -253,6 +253,30 @@ func _run() -> void:
 	check(sc.state.key() == key_before and sc._undo.size() == undo_before, "auch mit reduzierter Bewegung kein Zug")
 	gs.settings["reduce_motion"] = false
 	await wait(0.4)
+
+	print("== C2: Ton (Lauf N2) ==")
+	var sb: Node = root.get_node("SoundBank")
+	check(sb.path_for("page", 1).ends_with("audio/sfx/page.ogg") and sb.path_for("page", 2).ends_with("audio/sfx/page.ogg"),
+		"Slot page spielt page.ogg (nicht mehr fold)")
+	var stream: AudioStream = sb.stream_for("page", 1)
+	check(stream != null and absf(stream.get_length() - 0.75) < 0.02, "page.ogg ist 0,75 s lang (%.2f s)" % stream.get_length())
+	sb.log_enabled = true
+	sb.played.clear()
+	var vol_before = gs.settings.get("volume", 1.0)
+	gs.settings["volume"] = 1.0
+	sb.play("page")
+	sb.play("throw")
+	await process_frame
+	var db_page := -99.0
+	var db_throw := -99.0
+	for pl: Dictionary in sb.played:
+		if pl["slot"] == "page":
+			db_page = float(pl["db"])
+		elif pl["slot"] == "throw":
+			db_throw = float(pl["db"])
+	check(absf(db_page - -6.0) < 0.01 and db_page < db_throw, "page spielt mit %.1f dB, leiser als throw (%.1f dB)" % [db_page, db_throw])
+	sb.log_enabled = false
+	gs.settings["volume"] = vol_before
 
 	print("== D: andere Welten ==")
 	check(not PS.applies_to("w02_03") and not PS.applies_to("w05_12") and PS.applies_to("w01_13")

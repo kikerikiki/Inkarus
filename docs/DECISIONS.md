@@ -3583,3 +3583,31 @@ der Bildfolgen, Ausweichbögen im Voraus geplant. Keine Regel und kein Raum geä
 - **Vergleich:** `tools/dev/n2_icon_vergleich.gd` (Belege `docs/screenshots/n2/k/vergleich_weltN.png`).
 - **Welt 5:** `OverviewCanvas.FRAC[5].y` 0,175 -> 0,195; Name, Zeile, Standplatz und Weg hängen an der Icon-Mitte und
   wandern mit.
+
+### Strang R
+
+- **Seite 13 mit der "3."** (`heftseite_13.webp` und `_klein`, 860 x 1100 wie die anderen): deckende Fläche an der engsten
+  Stelle des Risses 271 Bildpunkte breit (`MapPages.BODY[12]` = Rect2(102, 102, 271, 876)). Kein Ausschnitt mehr
+  (`heftseite_13_karte.webp` entfernt, `KARTE_PAGE` heißt jetzt `TORN_PAGE`, `tex_path(.., "karte")` ist die kleine
+  Fassung). Zettel (`PageSlip.STRIP_BODY` 271 x 876) und Viewer (Mitte (237,5; 540)) haben die neuen Maße.
+- **Lage Level 13** neu gerechnet (`n1_heftseiten_lage.py lage ... nur=w01_13`, ersetzt nur diese Zeile in
+  `map_pages_lage.gd`): Versatz (-0,010; +0,025) der Seitenbreite, Drehung +8,0 Grad, Breite 37 %. Neue harte Bedingung nur
+  für Seite 13: das Rechteck der "3." (`MapPages.NUMBER_13`, 14 Bildpunkte Luft) darf von keinem Klecks, keiner Zahl,
+  keinem Stern und keinem Inky (eigene und alle Level in 1000 Punkten Reichweite, die Seite ist hoch) getroffen werden,
+  in allen Zuständen und auf den Breiten 720 und 960. Der Test `w1_karte_view_test` prüft das an der echten Karte.
+- **Schrift:** `game/fonts/ReenieBeanie-Regular.ttf` und `OFL_ReenieBeanie.txt` unverändert aus dem Auftrag. Titel 7 % der
+  Breite mit Reenie Beanie, nur die Ersatzschrift (`playful.ttf`) 6 % (`TEXT_SIZE_FALLBACK`). Das "ü" ist in der Schrift
+  vorhanden (Glyph `udieresis`).
+- **Export-Filter:** `.ttf` kommt als Ressource mit. Die Lizenzdatei `.txt` nimmt der Filter in `export_presets.cfg`
+  NICHT mit (nur `data/*.json,data/credits.txt,levels/*.txt,...`): es fehlt `fonts/OFL_ReenieBeanie.txt` im `include_filter`.
+  Die Datei wurde nicht geändert.
+- **Ton:** `game/audio/sfx/page.ogg` (0,75 s) ist der Slot `page`; Pegel in `SoundBank.SLOT_DB` -6 dB, kein Alias mehr.
+  Spitze -6,7 dBFS (Wurf -6,4), Effektivpegel -24,3 dBFS (Wurf -19,6): mit -6 dB 6,3 dB (Spitze) und 10,7 dB (Effektiv) leiser.
+- **Titel-Intro:** neues `titel_intro.ogv` (26,2 s, 30 fps, 774 Pakete). Das Video läuft bis Musikzeit 26,15 s, die Schleife
+  übernimmt bei 26,20 s: Standbild am Ende 0,05 s statt 0,17 s (ein Bild lang, nicht ganz null möglich, weil das letzte
+  Bild bei 26,167 s beginnt). Die Umschaltung hängt weiter an der Musikzeit.
+- **Tintenfresser auf 3:4:** neue Einpassung `cover_top` (nur Layer des Abschluss-Grunds, `LevelBackdrop.Layer`): wie cover,
+  aber oben bündig, ohne Parallaxe. 9:16 ist unverändert (kein Überstand), 9:22 auch (Überstand nur seitlich).
+  Auf 9:22 liegt das rechte Auge zum Teil außerhalb des Bildes (cover beschneidet links und rechts je 135 Pixel); das war
+  schon in N1 so und wurde nicht angefasst.
+- Belege: `docs/screenshots/n2/r/`. Belegskript `tools/dev/n2_r_shot.gd` (karte, zettel, ende).
