@@ -12,7 +12,6 @@ signal undo_pressed
 signal restart_pressed
 signal again_pressed
 signal continue_pressed
-signal feedback_pressed
 signal help_pressed
 signal leave_pressed
 ## Lauf Playtest: der Notiz-Knopf im Pausenmenü (nur Debug-Build).
@@ -773,20 +772,6 @@ func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
 	map_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	map_btn.pressed.connect(func() -> void: continue_pressed.emit())
 	buttons.add_child(map_btn)
-
-	# Kikis Playtest-Werkzeug: Feedback direkt vom Erfolgserlebnis aus.
-	var fb := Button.new()
-	fb.text = "Feedback geben"
-	UiKit._strip(fb)
-	fb.add_theme_font_size_override("font_size", 20)
-	for st in ["font_color", "font_hover_color", "font_pressed_color"]:
-		fb.add_theme_color_override(st, Color(UiKit.COLOR_INK, 0.7))
-	fb.custom_minimum_size = Vector2(0, 56)
-	fb.focus_mode = Control.FOCUS_NONE
-	fb.pressed.connect(func() -> void:
-		fb.disabled = true
-		feedback_pressed.emit())
-	vbox.add_child(fb)
 
 ## Ein verdienter Stern ploppt nach `delay` in seinen Platz (stern_N_plopp), mit
 ## Ton; danach steht das volle Bild. "Bewegung reduzieren": nur das volle Bild.

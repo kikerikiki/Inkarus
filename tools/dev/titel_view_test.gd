@@ -4,7 +4,7 @@ extends SceneTree
 ##   godot --headless --path game --script res://../tools/dev/titel_view_test.gd
 ## Geprüft: Ablauf (Intro, Sprung in die Schleife, zweiter Besuch), Antippen (Zahnrad
 ## ausgenommen), Text (Schrift, Farbe, Lage, Einblenden, Atmen), Zahnrad (Größe, sicherer
-## Bereich), Bildformat (cover, mittig), "Bewegung reduzieren", Musik (Schleife ab 34,2 s,
+## Bereich), Bildformat (ganzes Video, Maßstab min(B/720, H/1280), mittig), "Bewegung reduzieren", Musik (Schleife ab 34,2 s,
 ## gleiche Lautstärke wie die Bildfolgen), Bild und Ton im Takt (kurze Messung; die lange
 ## Messung ist n1_t_shot.gd -- sync), die alten Knöpfe fehlen.
 
@@ -101,27 +101,37 @@ func _assets() -> void:
 
 func _layout() -> void:
 	print("== Bildformat, Text, Zahnrad ==")
-	for a: Array in [["9:16", Vector2i(720, 1280)], ["9:22", Vector2i(720, 1760)], ["3:4", Vector2i(960, 1280)]]:
+	for a: Array in [["9:16", Vector2i(1080, 1920)], ["9:19,5", Vector2i(1179, 2556)], ["9:22", Vector2i(1080, 2640)], ["3:4", Vector2i(1536, 2048)]]:
 		root.size = a[1]
 		var title := await open_title(false)
 		await wait(0.3)
-		var view := Vector2(a[1])
+		var view: Vector2 = title.size   # Zeichenfläche (Stretch canvas_items/expand: 720 breit oder 1280 hoch)
+		check(absf(view.x / view.y - float(a[1].x) / a[1].y) < 0.002, "%s: Zeichenfläche hat das Seitenverhältnis des Fensters (%s)" % [a[0], view])
 		var r: Rect2 = title.video_rect(view)
+		var sr: Rect2 = title.safe_rect(view)
+		# Lauf N3: ganzes 960x1760-Video, Maßstab min(B/720, H/1280), mittig; der sichere Bereich liegt ganz im Bild
+		var k := minf(view.x / 720.0, view.y / 1280.0)
+		check(absf(r.size.x - 960.0 * k) < 0.01 and absf(r.size.y - 1760.0 * k) < 0.01, "%s: Maßstab %.4f = min(B/720, H/1280)" % [a[0], k])
 		check(r.position.x <= 0.01 and r.position.y <= 0.01 and r.end.x >= view.x - 0.01 and r.end.y >= view.y - 0.01,
-			"%s: das Video deckt den Schirm (%s)" % [a[0], r])
+			"%s: kein leerer Streifen, das Video füllt den Schirm (%s)" % [a[0], r])
+		check(Rect2(Vector2.ZERO, view).grow(0.01).encloses(sr), "%s: der sichere Bereich liegt ganz im Bild (%s von %s)" % [a[0], sr, view])
+		check(absf(sr.size.x / sr.size.y - 720.0 / 1280.0) < 0.001 and (absf(sr.size.x - view.x) < 0.5 or absf(sr.size.y - view.y) < 0.5),
+			"%s: sicherer Bereich 9:16 und an einer Seite bündig (%s)" % [a[0], sr])
 		check(absf((r.position.x + r.end.x) * 0.5 - view.x * 0.5) < 0.01 and absf((r.position.y + r.end.y) * 0.5 - view.y * 0.5) < 0.01,
 			"%s: mittig" % a[0])
+		check(absf(sr.get_center().x - view.x * 0.5) < 0.01 and absf(sr.get_center().y - view.y * 0.5) < 0.01, "%s: sicherer Bereich in der Bildmitte" % a[0])
 		var lr: Rect2 = title.label.get_global_rect()
 		check(Rect2(Vector2.ZERO, view).encloses(lr), "%s: Text liegt im Bild (%s)" % [a[0], lr])
-		check(absf((lr.position.y + lr.size.y * 0.5) / view.y - 0.935) < 0.01, "%s: Text bei 93,5 %% der Höhe (%.3f)" % [a[0], (lr.position.y + lr.size.y * 0.5) / view.y])
+		check(absf((lr.position.y + lr.size.y * 0.5 - sr.position.y) / sr.size.y - 0.935) < 0.01, "%s: Text bei 93,5 %% der Höhe des sicheren Bereichs (%.3f)" % [a[0], (lr.position.y + lr.size.y * 0.5 - sr.position.y) / sr.size.y])
+		check(sr.grow(0.5).encloses(lr) and absf(lr.get_center().x - view.x * 0.5) < 1.0, "%s: Text mittig und im sicheren Bereich" % a[0])
 		var fs: int = title.label.get_theme_font_size("font_size")
-		check(float(fs) / view.x >= 0.05 and float(fs) / view.x <= 0.0705, "%s: Schrift %.1f %% der Breite" % [a[0], 100.0 * fs / view.x])
+		check(float(fs) / sr.size.x >= 0.05 and float(fs) / sr.size.x <= 0.0705, "%s: Schrift %.1f %% der Breite des sicheren Bereichs" % [a[0], 100.0 * fs / sr.size.x])
 		check(title.label.get_theme_color("font_color").is_equal_approx(Color("ececf0")), "%s: Textfarbe #ececf0" % a[0])
 		# Lauf N2: die Schrift Reenie Beanie, 7 % der Breite, "ü" ist ein echtes Zeichen der Schrift
 		var tf: Font = title.label.get_theme_font("font")
 		check(tf.resource_path.ends_with("fonts/ReenieBeanie-Regular.ttf"), "%s: Schrift ist Reenie Beanie (%s)" % [a[0], tf.resource_path.get_file()])
 		check(tf.has_char(0xFC) and tf.get_char_size(0xFC, fs).x > 1.0, "%s: das \"ü\" hat ein Zeichen in der Schrift (Breite %.1f px)" % [a[0], tf.get_char_size(0xFC, fs).x])
-		check(absf(float(fs) / view.x - 0.07) < 0.002, "%s: Schrift 7 %% der Breite (%d px)" % [a[0], fs])
+		check(absf(float(fs) / sr.size.x - 0.07) < 0.002, "%s: Schrift 7 %% der Breite des sicheren Bereichs (%d px)" % [a[0], fs])
 		check(FileAccess.file_exists("res://fonts/OFL_ReenieBeanie.txt"), "Lizenztext liegt neben der Schrift")
 		var gr: Rect2 = title.gear.get_global_rect()
 		check(gr.size.x >= 44.0 and gr.size.y >= 44.0, "%s: Zahnrad Tippfläche %.0f x %.0f px (mind. 44)" % [a[0], gr.size.x, gr.size.y])

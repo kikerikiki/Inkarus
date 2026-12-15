@@ -265,11 +265,6 @@ func _case(view: Vector2) -> void:
 		await screen("Levelende", hud.win_overlay)
 		hud.close_win_overlay()
 		await process_frame
-	current_scene._open_feedback()
-	await wait(0.2)
-	var fb: Node = current_scene.hud.get_child(current_scene.hud.get_child_count() - 1)
-	fb.get_node("VBoxContainer/NameInput").visible = true
-	await screen("Feedback", fb)
 	paused = false
 
 ## Der Raum sitzt zwischen Kopfzeile und Knöpfen. Das setzt die Kamera der
