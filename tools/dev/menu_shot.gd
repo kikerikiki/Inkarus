@@ -33,7 +33,7 @@ func _run() -> void:
 	title.set("intro_played", true)
 	await go("res://scenes/ui/title_screen.tscn", 1.0)
 	await snap("titel")
-	current_scene.play_btn.button_pressed = true
+	current_scene.gear.pressed.emit()
 	await go("res://scenes/ui/settings_menu.tscn")
 	await snap("einstellungen")
 	await go("res://scenes/ui/skin_select.tscn")

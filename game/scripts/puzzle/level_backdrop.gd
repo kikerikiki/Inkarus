@@ -84,7 +84,9 @@ func _ready() -> void:
 	if theme_res.room_background != null:
 		# Lauf W1 (Welt 1): ein einziges Bild, cover, ohne Parallaxe. Mittel-, Vorder- und
 		# Boss-Ebene gibt es nicht (sie werden nicht gebaut, nicht nur überdeckt).
-		back = _add(theme_res.room_background, "cover", 1.0, 0.0)
+		# Lauf N1: im Abschluss-Level (w01_12) mit eigenem Grund und dem Tintenfresser.
+		back = _add(room_background_for(theme_res, scene.manifest.id if scene.manifest != null else ""),
+			"cover", 1.0, 0.0)
 	elif theme_res.background != null:
 		back = _add(theme_res.background, "top" if theme_res.background_top else "cover",
 			OVERSIZE_BACK, FACTOR_BACK)
@@ -114,6 +116,14 @@ func _ready() -> void:
 		dark.visible = dark.modulate.a > 0.0
 	get_viewport().size_changed.connect(_resize)
 	_resize()
+
+## Der Raumgrund für ein Level: im Abschluss-Level (BOSS_NUMBER) `room_background_boss`, wenn das
+## Thema einen hat, sonst `room_background`.
+static func room_background_for(t: WorldTheme, level_id: String) -> Texture2D:
+	if t.room_background_boss != null and LevelCatalog.number_of(level_id) == LevelCatalog.BOSS_NUMBER \
+			and LevelCatalog.world_of(level_id) > 0:
+		return t.room_background_boss
+	return t.room_background
 
 func _add(tex: Texture2D, fit: String, scale_f: float, factor: float, inside := 1.0,
 		feather := 34.0) -> Layer:

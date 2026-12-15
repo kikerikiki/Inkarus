@@ -3539,3 +3539,28 @@ der Bildfolgen, Ausweichbögen im Voraus geplant. Keine Regel und kein Raum geä
   `GameState.mark_page(level_id)`; die Seiten in den Notizen sind genau die gefundenen.
 - **Rot:** Die Seiten (Auftrag der Regie) tragen Rot und Rosa (roter Schal auf Seite 8, rote Krümel auf Seite 6,
   rosa Herzen auf 1 und 8). Das sind Bilder des Zeichners, kein Zeichen der Oberfläche; ich habe nichts umgefärbt.
+
+### Strang T
+
+#### Titel "Die Skizze" (Teil 4)
+- `title_screen.gd` ist neu geschrieben: Video (`VideoStreamPlayer`, `expand`, cover, mittig, Rand `#7d849c`), Text, Zahnrad. Die alte Szene mit Shader, Tintenpillen und Knöpfen "Spielen"/"Einstellungen" ist weg. Ihre Bilder (`textures/title/`) und `backgroundInky.png` (liegt in `textures/_archive/`) bleiben als Dateien liegen, werden aber nicht mehr geladen.
+- Dateien: `game/textures/titel/` (`titel_intro.ogv`, `titel_schleife.ogv` unverändert, `titel_standbild.webp` verlustbehaftet 0,9), `game/audio/geschichte/titel.ogg` unverändert, `.import` mit `loop_offset=34.2`.
+- Musik über `Music.story_begin/story_start/story_end` (Name "titel"): gleicher Spieler, 0 dB, gleicher Bus wie die Bildfolgen-Stücke; gemessen -15,4 LUFS (titel.ogg) gegen -15,7 LUFS (intro.ogg). Neu in `Music`: `story_end(owner, fade)` (Titel: 0,8 s statt 1,5 s), `story_time()` (hörbare Zeit mit Mischlatenz) und `story_seek(owner, pos, fade_in)`.
+- Takt: Intro und Musik starten, wenn das erste Videobild steht. Jedes Bild wird die Sollzeit gegen die Musikzeit gehalten (Schleife: `(t - 26,2) mod 8`). Weicht das Bild um mehr als 0,06 s ab, wird es nachgeführt (`stream_position`), höchstens alle 1,5 s. Ohne Nachführen drifteten Bild und Ton in Runde 5 auf 0,11 s auseinander, mit Nachführen bleiben alle Werte unter 0,06 s.
+- Das Intro-Video ist 26,03 s lang, die Schleife beginnt bei Musikzeit 26,2 s: Das letzte Intro-Bild bleibt bis dahin stehen. Die Schleife wird 1,2 s vorher angelegt und angehalten (vorgewärmt), damit der Wechsel nicht ruckelt.
+- Antippen im Intro: 0,4 s Blende (Intro-Alpha 1 -> 0 über der Schleife ab Bild 0), Musik springt auf 34,2 s und blendet in 0,4 s aus der Stille ein (sonst hörbarer Schnitt). 0,3 s Schonzeit, danach startet das nächste Antippen das Spiel.
+- Zahnrad: `UiKit.IconButton` mit neuem Glyph `settings` (Icon `einstellungen`, vorhanden). Es erscheint zusammen mit dem Text (in der Schleife); im Intro nimmt es keine Taps an, damit das Intro ungestört bleibt. Tippfläche 84 px (Bühne 720 breit), in der Safe Area.
+- Text: Schrift 7 % der Breite, schrumpft nur, wenn der Satz breiter als 92 % wird. Die Schrift Reenie Beanie liegt weder im Projekt noch auf dem Rechner und wurde nicht heruntergeladen (Download braucht Freigabe). Platzhalter: `playful.ttf` aus dem Theme-Paket. Sobald `game/fonts/ReenieBeanie-Regular.ttf` existiert, nimmt `TitleScreen._font()` sie von selbst.
+- Standbild: nur in der Schleife (spätere Besuche) und bei "Bewegung reduzieren" zu sehen. Beim ersten Start steht bis zum ersten Videobild die Randfarbe, weil das erste Intro-Bild leeres Papier ist.
+- "Bewegung reduzieren": keine Videos, Standbild, Musik ab 34,2 s, Text sofort mit fester Deckkraft 0,65 (kein Einblenden, kein Atmen).
+- Fällt das Video aus (kein Bild nach 4 s): Standbild und Musik, wie bei den Bildfolgen.
+- Export: `.ogv` kommen mit (Probe `--export-pack` mit dem Filter aus dem Hauptordner: beide Videos vollständig im Pack). Der Filter braucht keine Ergänzung.
+- Geänderte alte Tests: `flow_test` (Titel-Teil neu), `story_test`, `sound_test` (Titel spielt jetzt sein eigenes Stück statt der Menümusik der zuletzt gespielten Welt), `safe_area_test`, `menu_shot`. Die vier `title_*`-Töne (SoundBank) werden vom Titel nicht mehr gerufen; die Slots bleiben.
+
+#### Abschlussraum w01_12 (Teil 5)
+- Neues Feld `WorldTheme.room_background_boss` (in `world_1.tres` gesetzt). `LevelBackdrop.room_background_for(theme, level_id)` nimmt es im Abschluss-Level (Nummer `BOSS_NUMBER`), sonst `room_background`. Einpassung unverändert (cover, mittig, ohne Parallaxe). Alle fünf Räume von w01_12 teilen den Grund des Levels. Andere Welten haben das Feld leer.
+- Bild `game/textures/worlds/w1_raum_abschluss.webp` unverändert aus dem Auftrag, Import verlustbehaftet 0,9 wie der normale Grund.
+- Lesbarkeit gemessen am Bild: Pause, Rückgängig, Neustart und das Papier der Levelkarte liegen auf 9:16, 9:22 und 3:4 auf höchstens 0 % dunklem Grund.
+
+#### Start-Rauchtest (Teil 3A)
+- `tools/dev/start_rauchtest.gd`: Titel (Intro antippen, zweites Antippen) -> Bildfolge intro -> Titel zweiter Besuch -> Weltkarte -> Levelkarte Welt 1 -> Raum w01_01. Fehler zählt ein Logger (`OS.add_logger`); `-- selftest` löst absichtlich einen Fehler aus. Ausgabe "Start-Rauchtest: 0 Fehler". Läuft headless in rund 9 s.

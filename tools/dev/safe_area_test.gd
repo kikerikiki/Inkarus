@@ -124,8 +124,8 @@ func _case(view: Vector2) -> void:
 	# --- Titel
 	await go("res://scenes/ui/title_screen.tscn")
 	await screen("Titel", current_scene)
-	for s: Sprite2D in [current_scene.logo, current_scene.subline]:
-		inside(s.get_global_transform_with_canvas() * s.get_rect(), "Schriftzug " + str(s.name))
+	for c: Control in [current_scene.label, current_scene.gear]:
+		inside(c.get_global_rect(), "Titel " + str(c.name))
 
 	# --- Einstellungen, Skins
 	await go("res://scenes/ui/settings_menu.tscn")

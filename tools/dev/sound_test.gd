@@ -239,8 +239,9 @@ func _silent_world() -> void:
 	# Menü danach: Welt 3, leiser
 	change_scene_to_file("res://scenes/ui/title_screen.tscn")
 	await frames(3)
-	check(music.world == 3 and music.active_player() != null and music.active_player().playing
-		and music.target_db(music._active) == -6.0, "Titel nach Welt 4: Welt 3, -6 dB")
+	# Lauf N1: der Titel spielt seine eigene Musik (titel.ogg) über den Bildfolgen-Spieler.
+	check(music.story_state() == music.StoryState.PLAYING or music.story_state() == music.StoryState.LOADING,
+		"Titel nach Welt 4: Titelmusik (eigenes Stück)")
 	# Levelkarte der Welt 4: still. Hat die Welt noch keine Level, bekommt sie
 	# für diesen Test welche (nur im Speicher).
 	var cat: GDScript = load("res://scripts/puzzle/level_catalog.gd")
@@ -282,8 +283,8 @@ func _menus() -> void:
 	print("Menüs, Bildfolgen")
 	change_scene_to_file("res://scenes/ui/title_screen.tscn")
 	await frames(3)
-	check(music.world == 3 and music.target_db(music._active) == -6.0,
-		"Titel: zuletzt gespielte Welt (3), -6 dB")
+	check(music.story_state() == music.StoryState.PLAYING or music.story_state() == music.StoryState.LOADING,
+		"Titel: Titelmusik (eigenes Stück, Lauf N1)")
 	change_scene_to_file("res://scenes/ui/settings_menu.tscn")
 	await frames(3)
 	check(music.world == 3 and music.is_quiet(), "Einstellungen: Welt 3, leiser")

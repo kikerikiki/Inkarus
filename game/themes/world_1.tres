@@ -1,16 +1,18 @@
-[gd_resource type="Resource" script_class="WorldTheme" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="WorldTheme" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/puzzle/world_theme.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://textures/worlds/w1_1_hinten.jpg" id="2_bg"]
 [ext_resource type="Texture2D" path="res://textures/walls/w1_schraffur_voll.png" id="5_wall"]
 [ext_resource type="Texture2D" path="res://textures/worlds/w1_raum_hintergrund.png" id="6_room"]
 [ext_resource type="Texture2D" path="res://textures/map/w1_karte_grund.png" id="7_ground"]
+[ext_resource type="Texture2D" path="res://textures/worlds/w1_raum_abschluss.webp" id="8_boss"]
 
 [resource]
 script = ExtResource("1_script")
 background = ExtResource("2_bg")
 background_modulate = Color(1, 1, 1, 1)
 room_background = ExtResource("6_room")
+room_background_boss = ExtResource("8_boss")
 map_ground = ExtResource("7_ground")
 map_pages = true
 wall_ink = Color(0.1, 0.09, 0.08, 1)

@@ -1,0 +1,127 @@
+extends SceneTree
+
+## Lauf N1, Strang T, Teil 5: Abschlussraum von Welt 1 (w01_12) mit eigenem Grund (Tintenfresser).
+##   godot --headless --path game --script res://../tools/dev/n1_abschluss_view_test.gd
+## Geprüft: das Bild (1080x1920) nur im Abschluss-Level von Welt 1, in allen seinen Räumen,
+## gleiche Einpassung (cover, mittig, ohne Parallaxe); alle anderen Level nehmen den normalen
+## Grund; Kopfzeile (Pause, Levelkarte) und Knöpfe unten liegen auf 9:16, 9:22, 3:4 nicht
+## auf dem dunklen Bereich des Tintenfressers (Messung am Bild, Deckung wie im Spiel).
+
+var failures := 0
+var gs: Node
+
+func _init() -> void:
+	_run()
+
+func check(ok: bool, message: String) -> void:
+	print("  OK   " if ok else "  FAIL ", message)
+	if not ok:
+		failures += 1
+
+func wait(t: float) -> void:
+	await create_timer(t).timeout
+
+## Anteil dunkler Bildpunkte (Helligkeit < 0,3) des Bildes unter dem Rechteck `r` (Schirmpunkte),
+## bei Einpassung "cover" und mittig auf einem Schirm der Größe `view`.
+static func dark_share(img: Image, view: Vector2, r: Rect2) -> float:
+	var k := maxf(view.x / img.get_width(), view.y / img.get_height())
+	var off := (view - Vector2(img.get_size()) * k) * 0.5
+	var dark := 0
+	var n := 0
+	for y in range(int(r.position.y), int(r.end.y), 3):
+		for x in range(int(r.position.x), int(r.end.x), 3):
+			var p := (Vector2(x, y) - off) / k
+			if p.x < 0 or p.y < 0 or p.x >= img.get_width() or p.y >= img.get_height():
+				continue
+			var c := img.get_pixel(int(p.x), int(p.y))
+			n += 1
+			if 0.299 * c.r + 0.587 * c.g + 0.114 * c.b < 0.3:
+				dark += 1
+	return float(dark) / maxf(n, 1.0)
+
+## Das Papier der Levelkarte oben in der Mitte, gerechnet wie `HeadPaper._draw`.
+func _card_rect(hud: Node) -> Rect2:
+	var hp = hud.head_paper
+	var w := maxf(hp._width_of(hud.title), hp._width_of(hud.rules_label))
+	w = maxf(w, (float(hp.budget) * 22.0 + 26.0))
+	w = maxf(w, float(hud.dots.room_count) * 30.0 + 40.0)
+	w = clampf(w + 56.0, 260.0, hp.size.x - 236.0)
+	var x: float = hp.global_position.x + (hp.size.x - w) * 0.5
+	return Rect2(x, hp.global_position.y + 54.0, w, float(hud.HEAD_BOTTOM) - 54.0)
+
+func _run() -> void:
+	await process_frame
+	create_timer(120).timeout.connect(func() -> void:
+		print("  FAIL Zeitlimit")
+		quit(1))
+	gs = root.get_node("GameState")
+	gs.save_path = "res://../build/n1-t-abschluss.save"
+	gs.progress = {}
+	gs.notes = {}
+	gs.map_pos = {}
+	var cat: GDScript = load("res://scripts/puzzle/level_catalog.gd")
+	var level_cls: GDScript = load("res://scripts/puzzle/puzzle_level.gd")
+	var backdrop_cls: GDScript = load("res://scripts/puzzle/level_backdrop.gd")
+
+	print("== Thema ==")
+	var t1 := load("res://themes/world_1.tres") as WorldTheme
+	var boss_tex := t1.room_background_boss
+	check(boss_tex != null and boss_tex.get_size() == Vector2(1080, 1920), "Abschluss-Grund 1080x1920 in world_1.tres")
+	check(boss_tex != t1.room_background, "ein anderes Bild als der normale Grund")
+	var boss_id: String = cat.boss_of(1)
+	check(boss_id == "w01_12", "Abschluss von Welt 1 ist w01_12")
+	var others := 0
+	for id: String in cat.all_ids():
+		var w: int = cat.world_of(id)
+		var th := load("res://themes/world_%d.tres" % w) as WorldTheme if ResourceLoader.exists("res://themes/world_%d.tres" % w) else null
+		if th == null:
+			continue
+		var want: Texture2D = boss_tex if id == boss_id else th.room_background
+		if backdrop_cls.call("room_background_for", th, id) != want:
+			others += 1
+			print("   falscher Grund für ", id)
+	check(others == 0, "Nur w01_12 nimmt den Abschluss-Grund, jedes andere Level seinen eigenen")
+	for w in range(2, 6):
+		var tw := load("res://themes/world_%d.tres" % w) as WorldTheme
+		check(tw.room_background_boss == null, "Welt %d hat keinen eigenen Abschluss-Grund" % w)
+
+	print("== Räume ==")
+	var rooms := 0
+	var d := DirAccess.open("res://levels/rooms")
+	for f in d.get_files():
+		if f.begins_with("w01_12_") and f.ends_with(".txt"):
+			rooms += 1
+	check(rooms >= 1, "w01_12 hat %d Räume (alle teilen den Grund des Levels)" % rooms)
+	var img: Image = boss_tex.get_image()
+	root.size = Vector2i(720, 1280)
+	for id: String in [boss_id, "w01_11", "w01_01", cat.bonus_of(1)]:
+		gs.save_run(id, 0, true, false)
+		level_cls.set("next_level_path", cat.path_for(id))
+		change_scene_to_file("res://scenes/puzzle/puzzle_level.tscn")
+		await wait(1.2)
+		var sc: Node = current_scene
+		var b = sc.backdrop.back
+		var expect: Texture2D = boss_tex if id == boss_id else t1.room_background
+		check(b != null and b.tex == expect, "%s: Grund ist %s" % [id, "der Abschluss-Grund" if id == boss_id else "der normale Grund"])
+		check(b != null and b.fit == "cover" and b.scale_f == 1.0 and b.factor == 0.0, "%s: cover, mittig, ohne Parallaxe" % id)
+		check(sc.backdrop.middle == null and sc.backdrop.boss == null, "%s: keine Mittel- und Boss-Ebene" % id)
+
+	print("== Lesbarkeit (Messung am Bild) ==")
+	for a: Array in [["9:16", Vector2i(720, 1280)], ["9:22", Vector2i(720, 1760)], ["3:4", Vector2i(960, 1280)]]:
+		root.size = a[1]
+		gs.save_run(boss_id, 0, true, false)
+		level_cls.set("next_level_path", cat.path_for(boss_id))
+		change_scene_to_file("res://scenes/puzzle/puzzle_level.tscn")
+		await wait(1.2)
+		var hud = current_scene.hud
+		var view := Vector2(a[1])
+		var zones := {"Pause": hud.back_button.get_global_rect(), "Levelkarte": _card_rect(hud),
+			"Rückgängig": hud.undo_button.get_global_rect(), "Neustart": hud.restart_button.get_global_rect()}
+		for z: String in zones:
+			var r: Rect2 = zones[z]
+			var share := dark_share(img, view, r)
+			var limit := 0.1 if z == "Levelkarte" else 0.15
+			check(share <= limit, "%s %s: %.0f %% dunkler Grund darunter (Grenze %.0f %%, Rechteck %s)" % [a[0], z, share * 100.0, limit * 100.0, r])
+		check(Rect2(Vector2.ZERO, view).encloses(_card_rect(hud)), "%s: Levelkarte im Bild" % a[0])
+	print("== %d Fehler ==" % failures)
+	quit(1 if failures > 0 else 0)
