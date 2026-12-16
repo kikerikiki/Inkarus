@@ -76,24 +76,6 @@ func _run() -> void:
 				sc.scroll_vertical = int(bp.y - root.get_visible_rect().size.y * 0.5)
 				await wait(0.5)
 				await snap("seite13_karte_bonus_%s" % a[0])
-		"zettel":
-			for a: Array in ASPECTS:
-				progress()
-				size_for(a)
-				var id := "w01_13"
-				gs.save_run(id, 0, true, false)
-				cls.next_level_path = cat.path_for(id)
-				change_scene_to_file("res://scenes/puzzle/puzzle_level.tscn")
-				await wait(1.8)
-				current_scene.hud.set_tip("")
-				await wait(0.3)
-				await snap("seite13_raum_%s" % a[0])
-				var slip: Control = current_scene.hud.page_slip
-				var at: Vector2 = slip.screen_rect().get_center()
-				await touch(at, true)
-				await touch(at, false)
-				await wait(0.8)
-				await snap("seite13_gross_%s" % a[0])
 		"ende":
 			await _ende()
 	quit(0)

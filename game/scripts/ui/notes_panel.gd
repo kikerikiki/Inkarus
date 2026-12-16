@@ -144,7 +144,7 @@ func _fill_pages() -> void:
 
 ## Die herausgerissene Seite, pro Welt eine: Gefundene Fetzen stehen an ihrer
 ## Stelle, fehlende sind eine Risslücke mit der Levelnummer. Darunter die
-## Bildfolgen, die schon zu sehen waren.
+## Bildfolgen, die schon zu sehen waren (ohne Überschriften).
 func _fill_story() -> void:
 	_count.text = "%d von %d Fetzen gefunden" % [Story.found_count(), Story.total_count()]
 	for w in range(1, LevelCatalog.WORLD_COUNT + 1):
@@ -156,17 +156,11 @@ func _fill_story() -> void:
 		page.world = w
 		page.level_ids = ids
 		_box.add_child(page)
-	var any := false
+	# Lauf N3 (B, Teil 4): keine Zwischenüberschriften („Bildfolgen“, „Vor Welt 1“, „Ende von Welt 1“ ...),
+	# nur die gesehenen Bildfolgen selbst in der Reihenfolge von Story.SEQUENCES.
 	for seq: String in Story.SEQUENCES:
 		if not Story.seen(seq):
 			continue
-		if not any:
-			var head := Label.new()
-			head.text = "Bildfolgen"
-			head.add_theme_font_size_override("font_size", 26)
-			head.add_theme_color_override("font_color", UiKit.COLOR_INK)
-			_box.add_child(head)
-			any = true
 		_box.add_child(_gallery(seq))
 
 ## Eine gesehene Folge als Galerie: ein Standbild je Bild (kleine Fassung
@@ -175,11 +169,6 @@ func _gallery(seq: String) -> Control:
 	var col := VBoxContainer.new()
 	col.name = "Seq_" + seq
 	col.add_theme_constant_override("separation", 8)
-	var title := Label.new()
-	title.text = str(Story.SEQUENCE_TITLES.get(seq, seq))
-	title.add_theme_font_size_override("font_size", 24)
-	title.add_theme_color_override("font_color", Color(UiKit.COLOR_INK, 0.8))
-	col.add_child(title)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	col.add_child(row)

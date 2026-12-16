@@ -79,7 +79,8 @@ func _run() -> void:
 	write_save(JSON.stringify({"version": 8, "levels": {"w01_01": {"stars": [true, false, false], "solved": true}},
 		"secrets": {}, "settings": {}, "notes": {"lampe": true}, "map": {}, "skins_shown": {}, "skins_kept": {}, "pieces": {}, "scenes": {}}))
 	gs._load(false)
-	check(gs.pages.is_empty() and not gs.page_found("w01_01"), "alter Stand ohne Schlüssel lädt mit 0 gefundenen Seiten")
+	# Lauf N3 (B, Teil 4): ein Eintrag in levels von Welt 1 gilt als betreten, seine Seite als gefunden.
+	check(gs.pages.size() == 1 and gs.page_found("w01_01"), "alter Stand ohne Schlüssel lädt mit der Seite des einen betretenen Levels (N3)")
 	check(gs.notes.has("lampe") and gs.progress.has("w01_01"), "der übrige alte Stand bleibt da")
 	check(gs.mark_page("w01_03") == true, "mark_page: neue Seite meldet true")
 	check(gs.mark_page("w01_03") == false, "mark_page: dieselbe Seite noch einmal meldet false")
@@ -88,11 +89,11 @@ func _run() -> void:
 	var f := FileAccess.open(SAVE, FileAccess.READ)
 	var parsed: Variant = JSON.parse_string(f.get_as_text())
 	f.close()
-	check(typeof(parsed) == TYPE_DICTIONARY and (parsed as Dictionary).has("pages") and (parsed["pages"] as Dictionary).size() == 2
-		and int(parsed["version"]) == gs.SAVE_VERSION, "gespeichert: Schlüssel pages mit 2 Seiten (Version unverändert %d)" % gs.SAVE_VERSION)
+	check(typeof(parsed) == TYPE_DICTIONARY and (parsed as Dictionary).has("pages") and (parsed["pages"] as Dictionary).size() == 3
+		and int(parsed["version"]) == gs.SAVE_VERSION, "gespeichert: Schlüssel pages mit 3 Seiten (Version unverändert %d)" % gs.SAVE_VERSION)
 	gs.pages = {}
 	gs._load(false)
-	check(gs.page_found("w01_03") and gs.page_found("w01_13") and gs.pages.size() == 2, "neu geladen: beide Seiten sind wieder da")
+	check(gs.page_found("w01_03") and gs.page_found("w01_13") and gs.pages.size() == 3, "neu geladen: alle Seiten sind wieder da")
 	# kaputte Einträge
 	write_save(JSON.stringify({"version": 9, "levels": {}, "pages": {"w01_02": true, 5: false, "x": null}}))
 	gs._load(false)

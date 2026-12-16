@@ -3611,3 +3611,59 @@ der Bildfolgen, Ausweichbögen im Voraus geplant. Keine Regel und kein Raum geä
   Auf 9:22 liegt das rechte Auge zum Teil außerhalb des Bildes (cover beschneidet links und rechts je 135 Pixel); das war
   schon in N1 so und wurde nicht angefasst.
 - Belege: `docs/screenshots/n2/r/`. Belegskript `tools/dev/n2_r_shot.gd` (karte, zettel, ende).
+
+## Lauf N3
+
+### Strang B
+
+**Teil 3: Heftseiten im Raum**
+- **Dateien:** 13 Zeichnungen (`heftseiten/zeichnung/NN_name_zeichnung.webp` aus dem Auftrag) liegen als
+  `game/textures/map/heftseiten/zeichnung/zeichnung_NN.webp`, dazu `zeichnung_06_en.webp` und `zeichnung_12_en.webp`. Die
+  englischen Heftseiten 6 und 12 (`heftseiten/englisch/*_en.png`) sind als `heftseiten/en/heftseite_06.webp`, `_klein`
+  (602 x 770, wie die deutschen) und `heftseite_12*.webp` abgelegt (WebP Qualität 90, Import verlustfrei wie die anderen).
+  `MapPages.tex_path(page, kind, lang := "de")` nimmt für `lang == "en"` und die Seiten 6 und 12 die englische Fassung
+  (`MapPages.EN_PAGES`), `MapPages.drawing_path(page, lang)` und `MapPages.page_drawing_path(level, lang := "de")` geben den
+  Pfad der Zeichnung. `SheetDrawing.lang` ("de"/"en") ist die Sprache der Ebene im Raum; Strang D bindet beide an seine
+  Sprachwahl (Karte und Notizen rufen `tex_path` noch ohne Sprache).
+- **Lage:** Die Seite im Bild (Mitte (430, 540), halbe Breite 330, halbe Höhe 440) wird gleichmäßig skaliert, bis ihre
+  **Breite** die Breite des großen Blatts im Hintergrundbild füllt, und auf die Mitte des Blatts gelegt. Das Blatt ist im
+  Bild 929 x 1662 (`SheetDrawing.SHEET` = Rect2(85, 108, 929, 1662), gemessen an `w1_raum_hintergrund.png`; links 75 bis
+  95, rechts 1003 bis 1025, oben 108, unten 1770; `w1_raum_abschluss.webp` hat dasselbe Blatt). Seitenverhältnis Blatt 0,56,
+  Seite 0,75: Nach der Höhe passend (Faktor 1,89 statt 1,41) würde die Zeichnung links und rechts über das Blatt
+  hinausragen und Seite 8 (Inhalt bis 20 Bildpunkte an den Seitenrand) und 13 würden beschnitten. **Gewählt: Breite.** Folge: Oben
+  und unten bleiben je gut 200 Bildpunkte des Blatts ohne Zeichnung. Die Ebene hängt fest am Bildschirm wie der Grund
+  (cover, Faktor 0, ohne Parallaxe), im Abschlusslevel mit `cover_top` wie der Tintenfresser-Grund. Die Seite 13 hat den
+  Auftragsmittelpunkt (430, 540) wie alle (ihr Inhalt liegt links davon, auf der linken Blatthälfte).
+- **Ebene:** `LevelBackdrop.DrawingLayer` (Ebene `drawing`), gleich über dem Grund (`back`), unter der halben Zeichnung
+  (`pencil`), im Hintergrund (CanvasLayer -1). Alles im Raum (Wände, Schraffur, Objekte, Echos, Inky) liegt in Ebene 0 und
+  damit darüber; die leeren Felder von Welt 1 haben keinen eigenen Boden (`field_sheet` ist durchsichtig), die
+  Zeichnung liegt also auf dem Blatt über dem Boden. Deckkraft: Ebene 80 % (`modulate.a`), im Feld des Raums 35 %
+  (die Maske von `LevelBackdrop` mit `inside` = 0,35/0,8, Rand 6 Pixel, folgt dem Raum wie die anderen Masken). Das Feld
+  ist das ganze Rechteck des Raums, also auch unter den Wandzellen; die decken die Zeichnung ganz zu.
+- **Bonus (w01_13):** Das Feld ist dort ein deckendes gerissenes Blatt (`RoomView.TornSheet`), die Ebene im Hintergrund wäre
+  darunter unsichtbar. Darum gibt es in den Räumen von Level 13 zusätzlich `SheetDrawing.Inline` (Knoten `SheetDrawing`
+  im Raum, direkt nach dem Blatt und vor der Wand), 35 %, nur im Rechteck des Blatts, fest am Bildschirm
+  (`global_transform` jedes Bild auf Identität), die Kamera des Raums verschiebt nur das Rechteck. Nur dort.
+- **Zettel:** `PageSlip` (`page_slip.gd`), `LevelHud.add_page_slip/page_blocks/page_open` und die Sperre in `LevelInput` sind
+  entfernt, ebenso der Test `n1_zettel_view_test` (ersetzt durch `n3_b_view_test`) und die Zettel-Modi in den Belegskripten.
+  `PageViewer` bleibt (Notizen). Der Ton `page` bleibt (Notizen).
+- **Messung:** `tools/dev/n3_b_shot.gd messung` rendert alle 41 Räume von Welt 1 auf 9:16 (1080 x 1920) und 9:19,5
+  (1179 x 2556) in einem SubViewport (Breite 720 Basis, Höhe nach Seitenverhältnis wie im Spiel), je mit und ohne Ebene;
+  `tools/dev/n3_b_messung.py` zählt die deckenden Strichpixel der Zeichnung (Alpha >= 128) und davon die, an denen sich das
+  Bild unterscheidet (nicht von Wand, Objekt, Kopfzeile verdeckt). Erklärkarten sind für die Messung als gesehen markiert.
+  Ergebnis: `docs/screenshots/n3/b/messung_sichtbarkeit.md`.
+
+**Teil 4: Notizen**
+- Die Bildfolgen im Reiter Geschichte haben keine Überschriften mehr (weder „Bildfolgen“ noch „Vor Welt 1“ / „Ende von Welt N“),
+  nur die gesehenen Folgen in der Reihenfolge von `Story.SEQUENCES`. `Story.SEQUENCE_TITLES` bleibt als Konstante stehen
+  (nichts liest sie mehr). Die Fetzen-Seiten oben („Welt 1 — Notizbuch“) sind unverändert.
+- **Heftseite beim Betreten:** `PuzzleLevelScene._enter_room` ruft `GameState.mark_page(level)`, in Welt 1 (Level 1 bis 13) bei jedem
+  Betreten eines Raums (nach dem ersten Mal ohne Wirkung und ohne Speichern). Feld `pages` und `mark_page` bleiben.
+- **Alte Spielstände:** Der Spielstand kennt „Level betreten“ nicht (nur `progress` je Level: `room` = höchster erreichter Raum,
+  `done`; ein Eintrag entsteht erst bei `save_run` nach einem geschafften Raum oder bei `complete_level`). **Gewählt:** Jedes Level
+  von Welt 1 (Kennung `w01_NN`, 1 bis 13) mit einem Eintrag in `progress` zählt als betreten, seine Seite gilt als gefunden
+  (`GameState._pages_from_progress`, bei jedem Laden, ergänzt nur `pages`, eine Stelle in `_load`). Ein Level, in dem nur der erste Raum
+  offen war und nichts geschafft wurde, bekommt seine Seite beim nächsten Betreten. Kein neues Spielstandformat
+  (`SAVE_VERSION` bleibt 9, `migrate_test` grün).
+- `n1_heftseiten_view_test` angepasst (der alte Stand mit einem Level-Eintrag hat jetzt eine Seite).
+- Belegskript `tools/dev/n3_b_shot.gd` (belege, messung), Test `tools/dev/n3_b_view_test.gd`.

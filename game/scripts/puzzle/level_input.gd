@@ -57,10 +57,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if scene.hud != null and scene.hud.note_open():
 		return   # Lauf Playtest: das Notizfeld schluckt jede Eingabe
-	if scene.hud != null and (event is InputEventScreenTouch or event is InputEventScreenDrag):
-		# Lauf N1: Heftseite offen oder Tipp auf dem Zettel: kein Zug, nichts im Raum rührt sich.
-		if scene.hud.page_open() or (event.index != gesture.finger and scene.hud.page_blocks(event.position)):
-			return
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			var at := scene.to_field(event.position)

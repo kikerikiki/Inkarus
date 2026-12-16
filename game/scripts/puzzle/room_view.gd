@@ -254,6 +254,9 @@ func _build_paper() -> void:
 		torn.rect = Rect2(grid.cell_top_left(Vector2i.ZERO) - Vector2(m, m),
 			Vector2(data.cols, data.rows) * PuzzleGrid.CELL_SIZE + Vector2(m, m) * 2.0)
 		add_child(torn)
+		# Lauf N3 (B): Die Zeichnung der Heftseite liegt auch hier über dem Blatt (35 %), unter der Wand.
+		if scene != null and scene.manifest != null and SheetDrawing.applies_to(scene.manifest.id):
+			SheetDrawing.add_inline(self, scene.manifest.id, torn.rect)
 		return
 	if theme_res.field_sheet.a <= 0.0:
 		return

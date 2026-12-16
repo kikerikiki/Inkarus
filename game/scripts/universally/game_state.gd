@@ -307,7 +307,8 @@ static func _cell_of(v: Variant) -> Vector2i:
 func page_found(level_id: String) -> bool:
 	return pages.has(level_id)
 
-## Beim ersten Antippen des Zettels im Raum. Rückgabe: ob sie neu ist.
+## Lauf N3 (B, Teil 4): Beim ersten Betreten des Levels (erster Raum geöffnet), ohne Antippen.
+## Rückgabe: ob sie neu ist.
 func mark_page(level_id: String) -> bool:
 	if pages.has(level_id):
 		return false
@@ -315,6 +316,19 @@ func mark_page(level_id: String) -> bool:
 	_save()
 	changed.emit()
 	return true
+
+## Lauf N3 (B, Teil 4), alte Spielstände: Der Spielstand hat kein „betreten“ je Level. Ein Eintrag in
+## `progress` entsteht erst beim ersten Zwischenstand (Raum geschafft) oder bei `complete_level`
+## (beides setzt voraus, dass das Level betreten wurde). Darum gilt: Hat Level N von Welt 1 einen
+## Eintrag (Raum geschafft, Level geschafft oder aktuell geöffnet mit Zwischenstand), ist seine
+## Heftseite gefunden. Ein Level, in dem nur der erste Raum geöffnet und nichts geschafft wurde,
+## bekommt die Seite beim nächsten Betreten (mark_page im Raum). Läuft bei jedem Laden, ändert nur `pages`.
+func _pages_from_progress() -> void:
+	for key: String in progress.keys():
+		if key.length() == 6 and key.begins_with("w01_") and key.substr(4).is_valid_int():
+			var n := int(key.substr(4))
+			if n >= 1 and n <= 13:
+				pages[key] = true
 
 # ---------------------------------------------------------------- Freischaltungen (Lauf N1)
 
@@ -529,6 +543,7 @@ func _load(write_back := true) -> void:
 	if typeof(found_pages) == TYPE_DICTIONARY:
 		for key: Variant in (found_pages as Dictionary).keys():
 			pages[str(key)] = true
+	_pages_from_progress()
 	var seen_unlocks: Variant = root.get("unlocks_seen")
 	var seed_unlocks := typeof(seen_unlocks) != TYPE_DICTIONARY
 	if not seed_unlocks:

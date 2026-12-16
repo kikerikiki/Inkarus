@@ -73,6 +73,8 @@ var front: Layer
 var dark: Layer
 ## Lauf T6, A1: halbe Zeichnung (Welt 1), über allen Ebenen des Papiers, unter dem Spielfeld.
 var pencil: Layer
+## Lauf N3 (B): Zeichnung der Heftseite des Levels auf dem großen Blatt (Welt 1), gleich über `back`.
+var drawing: Layer
 var _shift := Vector2.ZERO      # geglätteter Abstand Inkys zur Raummitte
 var _field := Vector2.ZERO      # geglättete halbe Feldgröße
 var _mid := Vector2.ZERO
@@ -88,7 +90,10 @@ func _ready() -> void:
 		# Lauf N2: der Abschluss-Grund sitzt oben bündig (der Tintenfresser steht am oberen Rand; auf
 		# 3:4 wird sonst oben die Augen abgeschnitten), beschnitten wird nur unten.
 		var bg_tex := room_background_for(theme_res, scene.manifest.id if scene.manifest != null else "")
-		back = _add(bg_tex, "cover_top" if bg_tex != theme_res.room_background else "cover", 1.0, 0.0)
+		var bg_fit := "cover_top" if bg_tex != theme_res.room_background else "cover"
+		back = _add(bg_tex, bg_fit, 1.0, 0.0)
+		if not plain and scene.manifest != null and SheetDrawing.applies_to(scene.manifest.id):
+			drawing = _add_drawing(SheetDrawing.texture(scene.manifest.id), bg_fit)
 	elif theme_res.background != null:
 		back = _add(theme_res.background, "top" if theme_res.background_top else "cover",
 			OVERSIZE_BACK, FACTOR_BACK)
@@ -147,11 +152,31 @@ func _add(tex: Texture2D, fit: String, scale_f: float, factor: float, inside := 
 	add_child(l)
 	return l
 
+## Lauf N3 (B): Die Zeichnung der Heftseite (SheetDrawing). 80 % auf dem Blatt, im Feld des Raums 35 %
+## (die Maske von `_add` blendet das Feld auf 35/80 ab, `field` folgt dem Raum wie bei den anderen Ebenen).
+func _add_drawing(tex: Texture2D, fit: String) -> Layer:
+	if tex == null:
+		return null
+	var l := DrawingLayer.new()
+	l.name = "SheetDrawing"
+	l.tex = tex
+	l.fit = fit
+	var sh := Shader.new()
+	sh.code = MASK_SHADER
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.set_shader_parameter("inside", SheetDrawing.ALPHA_FIELD / SheetDrawing.ALPHA_OUT)
+	mat.set_shader_parameter("feather", SheetDrawing.FEATHER)
+	l.material = mat
+	l.modulate.a = SheetDrawing.ALPHA_OUT
+	add_child(l)
+	return l
+
 func _resize() -> void:
 	# Das Signal kann beim Szenenwechsel nach dem Entfernen noch kommen.
 	if not is_inside_tree():
 		return
-	for l: Layer in [back, middle, boss, front, pencil, dark]:
+	for l: Layer in [back, drawing, middle, boss, front, pencil, dark]:
 		if l != null:
 			l.view = get_viewport().get_visible_rect().size
 			l.queue_redraw()
@@ -185,7 +210,7 @@ func _process(delta: float) -> void:
 	_mid = mid
 	_shift = _shift.lerp(want, k)
 	_field = _field.lerp(half, k)
-	for l: Layer in [back, middle, boss, front, pencil, dark]:
+	for l: Layer in [back, drawing, middle, boss, front, pencil, dark]:
 		if l == null:
 			continue
 		l.place(_shift)
@@ -241,3 +266,14 @@ class Layer:
 				draw_texture_rect_region(tex, Rect2(x, 0.0, w, h), Rect2(0, 0, ts.x, h / k))
 				draw_texture_rect_region(tex, Rect2(x, view.y - h, w, h),
 					Rect2(0, ts.y - h / k, ts.x, h / k))
+
+## Lauf N3 (B): die Zeichnung der Heftseite, fest am Bildschirm wie der Grund (keine Parallaxe).
+## `fit` ist die Einpassung des Grunds dahinter ("cover" oder "cover_top").
+class DrawingLayer:
+	extends Layer
+
+	func place(_distance: Vector2) -> void:
+		position = Vector2.ZERO
+
+	func _draw() -> void:
+		draw_texture_rect(tex, SheetDrawing.screen_rect(view, fit, tex.get_size()), false)
