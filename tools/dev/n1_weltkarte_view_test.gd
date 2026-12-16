@@ -232,6 +232,12 @@ func _run() -> void:
 		all_playing = all_playing and live.is_playing() and ic[w].is_complete()
 	check(sprites_ok, "Welt 1 und 2: 15 Bilder/s, Schleife, Länge 135 und 45 Bilder, Mitte laut icons.json")
 	check(all_playing, "Welt 1 und 2 laufen (geladen und gespielt)")
+	var scale_ok := true
+	for w in [1, 2]:   # Lauf N6: halbe Auflösung, im Spiel mit im_spiel_skalieren gezeichnet
+		scale_ok = scale_ok and (ic[w].live as AnimatedSprite2D).scale == Vector2(2, 2) and WI.scale_of(w, true) == 2.0
+	for w in [3, 4, 5]:
+		scale_ok = scale_ok and (ic[w].sketch as Sprite2D).scale == Vector2(2, 2)
+	check(scale_ok, "Bildfolgen und Skizzen: im_spiel_skalieren 2,0 (Dateien in halber Auflösung)")
 	check(not ic[3].playing and not ic[4].playing and not ic[5].playing, "gesperrte Welten laufen nicht")
 	var pos_ok: bool = true
 	for w in range(1, 6):

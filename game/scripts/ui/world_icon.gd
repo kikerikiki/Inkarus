@@ -49,7 +49,12 @@ static func files_of(w: int) -> Array:
 static func frame_path(w: int, i: int) -> String:
 	return "%s%s/%03d.webp" % [ROOT, DIRS[w], i]
 
-## Icon-Mitte im Bild (Folge oder Skizze).
+## Lauf N6: Die Dateien haben halbe Auflösung; im Spiel werden sie so viel größer gezeichnet
+## (icons.json: im_spiel_skalieren, WorldIconRuns.SCALE/SKETCH_SCALE).
+static func scale_of(w: int, open: bool) -> float:
+	return float(WorldIconRuns.SCALE[w] if open else WorldIconRuns.SKETCH_SCALE[w])
+
+## Icon-Mitte im Bild (Folge oder Skizze), in Bildpunkten der Datei.
 static func origin_of(w: int, open: bool) -> Vector2:
 	return WorldIconRuns.ORIGIN[w] if open else WorldIconRuns.SKETCH_ORIGIN[w]
 
@@ -67,6 +72,7 @@ func setup(w: int, open: bool, with_sketch: bool, animate: bool) -> void:
 		sketch.texture = load(sketch_path(w)) as Texture2D
 		sketch.centered = false
 		sketch.offset = -(WorldIconRuns.SKETCH_ORIGIN[w] as Vector2)
+		sketch.scale = Vector2.ONE * scale_of(w, false)
 		add_child(sketch)
 	if not open:
 		return
@@ -74,6 +80,7 @@ func setup(w: int, open: bool, with_sketch: bool, animate: bool) -> void:
 	live.name = "Live"
 	live.centered = false
 	live.offset = -origin_of(w, true)
+	live.scale = Vector2.ONE * scale_of(w, true)
 	_files = files_of(w)
 	var first := int(_files[0])
 	_tex[first] = load(frame_path(w, first)) as Texture2D

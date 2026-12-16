@@ -155,7 +155,8 @@ func picture_rect(w: int) -> Rect2:
 ## Sichtbarer Teil des Icons (freie Welt: die ganze Folge, gesperrte: die Skizze), in Inhaltskoordinaten.
 func body_rect(w: int) -> Rect2:
 	var b: Rect2 = WorldIconRuns.BODY[w] if is_open(w) else WorldIconRuns.SKETCH_BODY[w]
-	return Rect2(center_of(w) + (b.position - WorldIcon.origin_of(w, is_open(w))) * s, b.size * s)
+	var k := s * WorldIcon.scale_of(w, is_open(w))   # Lauf N6: Dateien in halber Auflösung, im Spiel größer
+	return Rect2(center_of(w) + (b.position - WorldIcon.origin_of(w, is_open(w))) * k, b.size * k)
 
 func tap_radius() -> float:
 	return TAP_R * s

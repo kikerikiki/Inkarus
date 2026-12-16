@@ -11,7 +11,11 @@ Gleiche Bilder (Pixel für Pixel) liegen nur einmal im Spiel; `game/scripts/ui/w
 sagt, welche Datei wie viele Bilder lang steht: RUNS[Welt] = [[Datei, Länge], ...]
 (eine .gd-Datei, damit der Export sie ohne Filter mitnimmt; Json unter textures/ nähme er nicht mit).
 Das spart Speicher (die Haltezeit von Welt 1 wären 78 gleiche Bilder) und APK-Größe.
-Die Quelle wird nur gelesen."""
+Die Quelle wird nur gelesen.
+
+Lauf N6 (Strang G): Die Bildfolgen kommen in halber Auflösung. icons.json nennt je Folge/Skizze
+`im_spiel_skalieren` (2,0): SIZE, ORIGIN, BODY stehen in Bildpunkten der Dateien, SCALE/SKETCH_SCALE
+sagt, wie groß das Bild im Spiel gezeichnet wird (WorldIcon, OverviewCanvas.body_rect)."""
 import glob, hashlib, json, os, shutil, sys
 from PIL import Image
 
@@ -73,19 +77,28 @@ with open(gd, "w", encoding="utf-8", newline="\n") as fh:
     fh.write("const SIZE := {\n")
     for w in sorted(table):
         g = meta[[k for k in meta if k.startswith("welt%d_" % w) and not k.endswith("skizze")][0]]["groesse"]
-        fh.write("\t%d: Vector2(%d, %d),\n" % (w, g[0], g[1]))
+        fh.write("\t%d: Vector2(%s, %s),\n" % (w, g[0], g[1]))
     fh.write("}\nconst ORIGIN := {\n")
     for w in sorted(table):
         g = meta[[k for k in meta if k.startswith("welt%d_" % w) and not k.endswith("skizze")][0]]["icon_mitte_im_bild"]
-        fh.write("\t%d: Vector2(%d, %d),\n" % (w, g[0], g[1]))
+        fh.write("\t%d: Vector2(%s, %s),\n" % (w, g[0], g[1]))
     fh.write("}\nconst SKETCH_SIZE := {\n")
     for w in sorted(sketches):
         g = meta["welt%d_skizze" % w]["groesse"]
-        fh.write("\t%d: Vector2(%d, %d),\n" % (w, g[0], g[1]))
+        fh.write("\t%d: Vector2(%s, %s),\n" % (w, g[0], g[1]))
     fh.write("}\nconst SKETCH_ORIGIN := {\n")
     for w in sorted(sketches):
         g = meta["welt%d_skizze" % w]["icon_mitte_im_bild"]
-        fh.write("\t%d: Vector2(%d, %d),\n" % (w, g[0], g[1]))
+        fh.write("\t%d: Vector2(%s, %s),\n" % (w, g[0], g[1]))
+    fh.write("}\n")
+    fh.write("## Wie groß die Bilder im Spiel gezeichnet werden (icons.json, im_spiel_skalieren; Lauf N6: Dateien in halber Auflösung).\n")
+    fh.write("const SCALE := {\n")
+    for w in sorted(table):
+        k = [k for k in meta if k.startswith("welt%d_" % w) and not k.endswith("skizze")][0]
+        fh.write("\t%d: %s,\n" % (w, float(meta[k].get("im_spiel_skalieren", 1.0))))
+    fh.write("}\nconst SKETCH_SCALE := {\n")
+    for w in sorted(sketches):
+        fh.write("\t%d: %s,\n" % (w, float(meta["welt%d_skizze" % w].get("im_spiel_skalieren", 1.0))))
     fh.write("}\n")
     fh.write("## Sichtbarer Teil (Alpha >= 48) der ganzen Folge, als Rect2(x, y, Breite, Höhe) im Bild der Folge.\n")
     fh.write("const BODY := {\n")
