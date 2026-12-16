@@ -103,7 +103,7 @@ func _view() -> Vector2:
 
 func _load(i: int) -> void:
 	var p := pages[i]
-	_sheet.texture = load(MapPages.tex_path(p, "voll")) as Texture2D
+	_sheet.texture = load(MapPages.tex_path(p, "voll", Lang.current())) as Texture2D
 	_sheet.pivot_offset = center_of(p)
 
 func _target_pos() -> Vector2:

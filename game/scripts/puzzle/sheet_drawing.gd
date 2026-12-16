@@ -23,7 +23,8 @@ extends RefCounted
 ## (`RoomView.TornSheet`). Dort liegt zusätzlich eine `Inline` im Raum, gleich über dem Blatt und
 ## unter der Wand, mit 35 % und nur im Feld.
 ##
-## Sprache: `lang` ("de"/"en") wählt die Zeichnung von Seite 6 und 12 (Handschrift); Strang D bindet an.
+## Sprache: `lang` ("de"/"en") wählt die Zeichnung von Seite 6 und 12 (Handschrift). Leer (Standard) heißt: die
+## aktuelle Sprache des Spiels (`Lang.current()`); Tests können sie festsetzen.
 
 ## Größe des Hintergrundbilds, in dem `SHEET` gemessen ist (w1_raum_hintergrund.png, w1_raum_abschluss.webp).
 const BG_SIZE := Vector2(1080, 1920)
@@ -35,7 +36,7 @@ const ALPHA_OUT := 0.8
 const ALPHA_FIELD := 0.35
 const FEATHER := 6.0
 
-static var lang := "de"
+static var lang := ""
 
 const CLIP_SHADER := "
 shader_type canvas_item;
@@ -57,7 +58,7 @@ static func applies_to(level_id: String) -> bool:
 	return MapPages.applies_to(level_id)
 
 static func texture(level_id: String) -> Texture2D:
-	var path := MapPages.page_drawing_path(level_id, lang)
+	var path := MapPages.page_drawing_path(level_id, lang if lang != "" else Lang.current())
 	if path == "" or not ResourceLoader.exists(path):
 		return null
 	return load(path) as Texture2D
@@ -95,6 +96,7 @@ static func add_inline(parent: Node2D, level_id: String, rect: Rect2) -> Inline:
 	var n := Inline.new()
 	n.name = "SheetDrawing"
 	n.tex = tex
+	n.level_id = level_id
 	n.field_local = rect
 	parent.add_child(n)
 	return n
@@ -102,6 +104,7 @@ static func add_inline(parent: Node2D, level_id: String, rect: Rect2) -> Inline:
 class Inline:
 	extends Node2D
 	var tex: Texture2D
+	var level_id := ""
 	var field_local := Rect2()
 	var _mat: ShaderMaterial
 	var _view := Vector2.ZERO
@@ -114,6 +117,13 @@ class Inline:
 		_mat.set_shader_parameter("feather", SheetDrawing.FEATHER)
 		material = _mat
 		modulate.a = SheetDrawing.ALPHA_FIELD
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_TRANSLATION_CHANGED and level_id != "":
+			var t := SheetDrawing.texture(level_id)   # Sprache gewechselt: Seite 6 und 12 anders
+			if t != null and t != tex:
+				tex = t
+				queue_redraw()
 
 	func _process(_delta: float) -> void:
 		var room := get_parent() as Node2D

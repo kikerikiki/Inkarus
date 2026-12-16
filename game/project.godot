@@ -21,7 +21,6 @@ config/icon="res://textures/icon/inkarus_icon_1024.png"
 
 [audio]
 
-general/ios/session_category=0
 general/ios/mix_with_others=true
 
 [autoload]

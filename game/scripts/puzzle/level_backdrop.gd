@@ -93,7 +93,7 @@ func _ready() -> void:
 		var bg_fit := "cover_top" if bg_tex != theme_res.room_background else "cover"
 		back = _add(bg_tex, bg_fit, 1.0, 0.0)
 		if not plain and scene.manifest != null and SheetDrawing.applies_to(scene.manifest.id):
-			drawing = _add_drawing(SheetDrawing.texture(scene.manifest.id), bg_fit)
+			drawing = _add_drawing(SheetDrawing.texture(scene.manifest.id), bg_fit, scene.manifest.id)
 	elif theme_res.background != null:
 		back = _add(theme_res.background, "top" if theme_res.background_top else "cover",
 			OVERSIZE_BACK, FACTOR_BACK)
@@ -154,13 +154,14 @@ func _add(tex: Texture2D, fit: String, scale_f: float, factor: float, inside := 
 
 ## Lauf N3 (B): Die Zeichnung der Heftseite (SheetDrawing). 80 % auf dem Blatt, im Feld des Raums 35 %
 ## (die Maske von `_add` blendet das Feld auf 35/80 ab, `field` folgt dem Raum wie bei den anderen Ebenen).
-func _add_drawing(tex: Texture2D, fit: String) -> Layer:
+func _add_drawing(tex: Texture2D, fit: String, level_id: String = "") -> Layer:
 	if tex == null:
 		return null
 	var l := DrawingLayer.new()
 	l.name = "SheetDrawing"
 	l.tex = tex
 	l.fit = fit
+	l.level_id = level_id
 	var sh := Shader.new()
 	sh.code = MASK_SHADER
 	var mat := ShaderMaterial.new()
@@ -271,6 +272,14 @@ class Layer:
 ## `fit` ist die Einpassung des Grunds dahinter ("cover" oder "cover_top").
 class DrawingLayer:
 	extends Layer
+	var level_id := ""
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_TRANSLATION_CHANGED and level_id != "":
+			var t := SheetDrawing.texture(level_id)   # Sprache gewechselt: Seite 6 und 12 anders
+			if t != null and t != tex:
+				tex = t
+				queue_redraw()
 
 	func place(_distance: Vector2) -> void:
 		position = Vector2.ZERO

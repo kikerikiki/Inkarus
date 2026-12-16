@@ -25,7 +25,7 @@ func _ready() -> void:
 	add_child(bg)
 
 	var title := Label.new()
-	title.text = "Notizen"
+	title.text = Lang.t("NOTES_TITLE")
 	title.add_theme_font_size_override("font_size", 40)
 	title.add_theme_color_override("font_color", UiKit.COLOR_INK)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -41,8 +41,8 @@ func _ready() -> void:
 	tabs.offset_top = 134
 	tabs.offset_bottom = 212
 	add_child(tabs)
-	for entry: Array in [["karten", "Karten"], ["geschichte", "Geschichte"], ["heftseiten", "Heftseiten"]]:
-		var b := UiKit.button(entry[1], Vector2(200, 78), 24)
+	for entry: Array in [["karten", "TAB_CARDS"], ["geschichte", "TAB_STORY"], ["heftseiten", "TAB_PAGES"]]:
+		var b := UiKit.button(str(entry[1]), Vector2(200, 78), 24)
 		b.name = "Tab_" + str(entry[0])
 		b.pressed.connect(show_tab.bind(str(entry[0])))
 		tabs.add_child(b)
@@ -67,7 +67,7 @@ func _ready() -> void:
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(_scroll)
 
-	var back := UiKit.button("Zurück", Vector2(276, 96), 30)   # Umriss: daneben liegt Tinte
+	var back := UiKit.button("BTN_BACK", Vector2(276, 96), 30)   # Umriss: daneben liegt Tinte
 	back.anchor_left = 0.5
 	back.anchor_right = 0.5
 	back.anchor_top = 1.0
@@ -110,7 +110,7 @@ func _fill_cards() -> void:
 	for id in Notes.ids():
 		if GameState.note_seen(id):
 			seen += 1
-	_count.text = "%d von %d entdeckt" % [seen, Notes.ids().size()]
+	_count.text = Lang.t("NOTES_COUNT_CARDS") % [seen, Notes.ids().size()]
 	# Gesehene Karten zuerst in Lernreihenfolge; Unbekanntes nur als Platzhalter.
 	for id in Notes.ids():
 		if GameState.note_seen(id):
@@ -146,7 +146,7 @@ func _fill_pages() -> void:
 ## Stelle, fehlende sind eine Risslücke mit der Levelnummer. Darunter die
 ## Bildfolgen, die schon zu sehen waren (ohne Überschriften).
 func _fill_story() -> void:
-	_count.text = "%d von %d Fetzen gefunden" % [Story.found_count(), Story.total_count()]
+	_count.text = Lang.t("NOTES_COUNT_SCRAPS") % [Story.found_count(), Story.total_count()]
 	for w in range(1, LevelCatalog.WORLD_COUNT + 1):
 		var ids := Story.levels_in_text_order(w)
 		if ids.is_empty():
@@ -216,7 +216,7 @@ class TornPage:
 		col.add_theme_constant_override("separation", 10)
 		add_child(col)
 		var head := Label.new()
-		head.text = "Welt %d — %s" % [world, WorldInfo.name_of(world)]
+		head.text = Lang.t("WORLD_HEADER") % [world, WorldInfo.name_of(world)]
 		head.add_theme_font_size_override("font_size", 24)
 		head.add_theme_color_override("font_color", Color(UiKit.COLOR_INK, 0.7))
 		col.add_child(head)
@@ -232,11 +232,11 @@ class TornPage:
 			else:
 				line.name = "Gap_" + id
 				var n := LevelCatalog.number_of(id)
-				var where := "Level %d" % n
+				var where: String = Lang.t("NOTES_GAP_LEVEL") % n
 				if LevelCatalog.type_of(id) == "boss":
-					where = "Abschlusslevel"
+					where = Lang.t("NOTES_GAP_FINALE")
 				elif LevelCatalog.type_of(id) == "bonus":
-					where = "Bonuslevel"
+					where = Lang.t("NOTES_GAP_BONUS")
 				line.text = "~ ~ ~ ~ ~   %s   ~ ~ ~ ~ ~" % where
 				line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 				line.add_theme_font_size_override("font_size", 20)
@@ -277,7 +277,12 @@ class PageSlot:
 		mouse_filter = Control.MOUSE_FILTER_STOP if found else Control.MOUSE_FILTER_IGNORE
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		if found:
-			_tex = load(MapPages.tex_path(page, "klein")) as Texture2D
+			_tex = load(MapPages.tex_path(page, "klein", Lang.current())) as Texture2D
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_TRANSLATION_CHANGED and found:
+			_tex = load(MapPages.tex_path(page, "klein", Lang.current())) as Texture2D
+			queue_redraw()
 
 	func _scale() -> float:
 		return SLOT.x / REGION.size.x

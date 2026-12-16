@@ -25,7 +25,6 @@ const FONT_FALLBACK := "res://addons/coldrock-theme/assets/fonts/playful.ttf"
 
 const EDGE := Color("7d849c")
 const TEXT_COLOR := Color("ececf0")
-const TEXT := "berühre das Blatt, um weiterzumachen"
 ## Lauf N3: Leinwand 960x1760 mit dem sicheren Bereich 720x1280 bei (120, 240).
 ## Alles Wichtige liegt im sicheren Bereich, der Rand ist nur Papier und darf beschnitten werden.
 const VIDEO := Vector2(960, 1760)
@@ -129,7 +128,7 @@ func _build() -> void:
 
 	label = Label.new()
 	label.name = "Hint"
-	label.text = TEXT
+	label.text = Lang.t("TITLE_HINT")
 	label.add_theme_font_override("font", _font())
 	label.add_theme_color_override("font_color", TEXT_COLOR)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -194,10 +193,10 @@ func _layout() -> void:
 	var sr := safe_rect(view)
 	var fs := roundi(sr.size.x * (TEXT_SIZE if has_title_font() else TEXT_SIZE_FALLBACK))
 	var font := label.get_theme_font("font")
-	while fs > 12 and font.get_string_size(TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > view.x * 0.92:
+	while fs > 12 and font.get_string_size(Lang.t("TITLE_HINT"), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > view.x * 0.92:
 		fs -= 1
 	label.add_theme_font_size_override("font_size", fs)
-	var ls := font.get_string_size(TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
+	var ls := font.get_string_size(Lang.t("TITLE_HINT"), HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
 	var h := font.get_height(fs)
 	var safe := SafeArea.insets(view)
 	var cy := minf(sr.position.y + sr.size.y * TEXT_Y, view.y - safe.y - h * 0.5 - 4.0)
