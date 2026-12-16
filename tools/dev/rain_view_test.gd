@@ -259,21 +259,14 @@ func _rain() -> void:
 	await throw_at(v(3, 2))
 	check(echo(v(3, 2)).drops.rain == 5 and echo(v(3, 2)).drops.count == 5, "rain 5: Echo 5 von 5")
 
-	# Karte: kein Regen darunter
+	# Karte: Lauf N5 R 1.2: Der Regen steht auch unter der Erklärkarte (sie liegt davor), vom ersten Bild an
 	await load_room("hoch", TALL, "# rain: 3\n")
 	rl = room().rain_layer
 	var free: int = rl.drawn_screen_rects().size()
 	scene.hud.show_notes(PackedStringArray(["letztes"]))
 	await create_timer(0.5).timeout
-	var card: Rect2 = scene.hud.card_box.get_global_rect()
-	var under := 0
-	for r: Rect2 in rl.drawn_screen_rects():
-		if r.grow(-2.0).intersects(card):
-			under += 1
-	check(scene.hud.notes_visible() and under == 0, "liegt eine Erklärkarte, regnet es nicht unter ihr")
-	check(rl.drawn_screen_rects().size() < free or not card.intersects(
-		room().get_global_transform_with_canvas() * room().grid.cell_rect(v(4, 0)).merge(room().grid.cell_rect(v(4, 9)))),
-		"die Karte nimmt Regenzellen weg, wenn sie über dem Feld liegt (%d statt %d)" % [rl.drawn_screen_rects().size(), free])
+	check(scene.hud.notes_visible() and rl.drawn_screen_rects().size() == free,
+		"liegt eine Erklärkarte, bleibt der Regen darunter gezeichnet (%d von %d)" % [rl.drawn_screen_rects().size(), free])
 	scene.hud.hide_notes()
 
 	# Raum ohne Regen

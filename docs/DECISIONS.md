@@ -3869,3 +3869,24 @@ gemessen. Speicher: etwa 1,4 MB je besuchtem Skin (Texturen), nichts wird freige
 - **Tests:** neu `tools/dev/koi_view_test.gd` (liest `tools/dev/koi_solver.json`, erzeugt mit
   `python tools/dev/koi_solver_dump.py` aus dem Solver; ändert sich ein Koi-Raum oder der Solver, neu erzeugen).
   `gesture_test.gd` angepasst (kein Text mehr statt „Zu weit“).
+
+### Strang R
+
+- **1.2 Oberste Regenfelder (Ursache):** `RainLayer._blocked()` nahm neben der Kopfzeile auch das ganze Rechteck der
+  Erklärkarte (`hud.card_box`) aus dem Regen. Liegt beim Laden eine Karte (Räume mit `# note:`), fehlten alle
+  Regenzellen unter ihr samt dem Rand der Karte; erst nach dem ersten Zug, der die Karte ausblendet, kamen sie
+  dazu. Die Zellen selbst (`rain_cells`) stimmten von Anfang an mit `PuzzleRules.in_rain` überein. Jetzt blockt nur
+  noch die Kopfzeile; die Karte liegt ohnehin davor. `regen_start_view_test` prüft für alle Regenräume von Welt 4:
+  Zellen beim Laden = Zustand, und gezeichnete Flächen vor dem ersten Zug = alle Regenzellen, auch mit liegender Karte.
+- **1.3 Löschblatt:** Ein Echo auf `v` bleibt trocken und fest (Regel unverändert, `puzzle_rules.gd` unberührt).
+  `RainLayer` führt dafür `_back`: Echos auf `v` mit `in_rain`-Spalte. Schleier und Streifen laufen in diesen Zellen
+  auf einem Kind `RainBack` (`z_index -3`, also hinter den Echos) weiter. Die Teilfläche, die das Dach darüber in die
+  Echo-Zelle zeichnete, entfällt dann (kein doppelter Schleier). Aufprall bleibt.
+- **1.4 Wolke:** Die erste Regenzeile unter der Wolke blendet in neun Streifen (smoothstep, über 55 % der Zelle) von oben
+  ein, Schleier und Streifen gleich. Das Ende auf Boden oder erstem Dach bleibt der Aufprall; die Streifen sind je
+  Spalte nahtlos übereinander, ohne Zellkante.
+- **1.5 Handtücher:** Sie steckten in der mittleren Hintergrundebene `textures/worlds/w4_2_mitte.png` (drei Wäscheleinen
+  mit zwei Tüchern und Tropfen, neben dem Regen). Entfernt: die drei Stellen wurden mit Regenstreifen derselben Ebene
+  aus einer freien Nachbarstelle gefüllt, der Rest der Ebene ist byte-gleich. Das Original liegt in
+  `textures/_archive/w4_2_mitte_mit_handtuechern.png`.
+- Belege: `docs/screenshots/n5/r/` (vorher/nachher, 720x1280).
