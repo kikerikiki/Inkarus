@@ -31,6 +31,7 @@ var head: AnimatedSprite2D
 var _anchor_tex := Vector2(110.5, 199.0)
 var _head_k := 0.205
 var _ebene: ShaderMaterial
+var _cut: Dictionary = {"hals_an": 0.0}
 var _next_blink := 3.0
 var _blink := -1.0
 var _rng := RandomNumberGenerator.new()
@@ -103,6 +104,7 @@ func _unit() -> float:
 	return _frame_size.y / FRAME
 
 func _set_cut(on: float, p := Vector2.ZERO, n := Vector2(0.0, -1.0), t := Vector2(-60.0, 60.0), k := Vector2.ZERO) -> void:
+	_cut = {"hals_an": on, "hals_p": p, "hals_n": n, "hals_t": t, "hals_k": k}
 	for m: ShaderMaterial in [_own, _ebene]:
 		if m == null:
 			continue
@@ -183,6 +185,14 @@ func tear_point(anim_name: StringName, src_frame: int) -> Variant:
 	var e := (EYE - _anchor_tex) * k
 	var p := neck + e.rotated(rot)
 	return Vector3(p.x, p.y, EYE_R * k)
+
+## Lauf N5 (Teil 1.6): Der Papierrand auf den Karten (InkyRim) folgt der Form des Frosches: Er rechnet
+## dieselbe Halslinie mit (Uniforms hals_*) und umrandet den Froschkopf für sich.
+func cut_params() -> Dictionary:
+	return _cut
+
+func head_sprite() -> AnimatedSprite2D:
+	return head
 
 ## Für InkyStill (Skin-Wechsel): der Teil des Effekts, der zur Figur gehört. Alles andere am
 ## Effekt wird für den Umriss ausgeblendet. Der Kopf bleibt dafür ein Kind-Knoten des Effekts.

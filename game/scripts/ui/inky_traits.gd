@@ -168,7 +168,8 @@ func setup(menu: bool) -> void:
 		m.set_shader_parameter("fig_top", 1.0 - 81.0 / 96.0 * _frame_h / _frame_h)
 		overlay.material = m
 		add_child(overlay)
-	if (menu and has_tear()) or (not menu and tear_in_world(world)):
+	# Lauf N5, Teil 1.7: Die Träne trägt nur der normale Inky, in keinem Skin (auch nicht der Frosch).
+	if skin_id == Skins.DEFAULT_ID and ((menu and has_tear()) or (not menu and tear_in_world(world))):
 		tear = AnimatedSprite2D.new()
 		tear.name = "Traene"
 		tear.sprite_frames = _strip("traene_inky")

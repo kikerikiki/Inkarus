@@ -343,41 +343,9 @@ func _set_background(w: int) -> void:
 	add_child(bg)
 	move_child(bg, 0)
 
-const OUTLINE_SHADER := "
-shader_type canvas_item;
-uniform vec4 paper : source_color;
-void fragment() {
-	float a = 0.0;
-	for (int i = 0; i < 16; i++) {
-		float w = 6.2831853 * float(i) / 16.0;
-		a = max(a, texture(TEXTURE, UV + vec2(cos(w), sin(w)) * 4.0 * TEXTURE_PIXEL_SIZE).a);
-	}
-	COLOR = vec4(paper.rgb, a);
-}
-"
-
-## Papierrand um Inky: Die Knoten sind schwarz wie er.
+## Papierrand um Inky: Die Knoten sind schwarz wie er. Folgt der Form des Skins (Lauf N5, Teil 1.6: InkyRim).
 static func _outline(spr: AnimatedSprite2D) -> void:
-	var rim := AnimatedSprite2D.new()
-	rim.name = "Rim"
-	rim.sprite_frames = spr.sprite_frames
-	rim.show_behind_parent = true
-	rim.offset = spr.offset
-	rim.centered = spr.centered
-	var sh := Shader.new()
-	sh.code = OUTLINE_SHADER
-	var mat := ShaderMaterial.new()
-	mat.shader = sh
-	mat.set_shader_parameter("paper", UiKit.COLOR_PAPER)
-	rim.material = mat
-	spr.add_child(rim)
-	var sync := func() -> void:
-		rim.animation = spr.animation
-		rim.frame = spr.frame
-		rim.flip_h = spr.flip_h
-	spr.frame_changed.connect(sync)
-	spr.animation_changed.connect(sync)
-	sync.call()
+	InkyRim.attach(spr)
 
 # ---------------------------------------------------------------- Levelkarte
 
