@@ -26,7 +26,7 @@ const ABLAUF := {
 	"welt1": [["schleife", 8], ["schleife", 8], ["einmal", 10]],
 	"welt2": [["schleife", 8], ["schleife", 8], ["schleife", 8]],
 	"welt3": [["schleife", 8], ["schleife", 8], ["schleife", 8]],
-	"welt4": [["schleife", 8], ["schleife", 8], ["einmal", 10]],
+	"welt4": [["schleife", 8], ["einmal", 15], ["einmal", 10]],
 	"finale": [["schleife", 8], ["schleife", 8], ["einmal", 10], ["einmal", 14]],
 }
 const SKIN_NAMES := {
