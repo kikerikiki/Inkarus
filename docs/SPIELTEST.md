@@ -363,3 +363,12 @@ einige stumme Töne.
 8. Skins: Wird Inky bei wenig Tinte mit jedem Skin sichtbar blasser?
 9. Englisch: Lies die Übersetzungen in `docs/uebersetzung.csv` gegen, vor allem Levelnamen und Erklärkarten.
 10. Sprache: Wechsle in den Einstellungen zwischen DE und EN. Ändert sich alles sofort, auch die Heftseiten 6 und 12?
+
+## App kleiner, Übersetzung (neu in Lauf N4)
+
+1. Siehst du in den Bildfolgen am Handy einen Qualitätsunterschied zu vorher (die Videos sind jetzt 720 breit)?
+2. Weltkarte, Heftseiten und Raum-Hintergründe: Sieht man irgendwo Blockränder oder Farbstreifen?
+3. Titel: Steht das Bild am Ende des Intros sichtbar still, bevor die Schleife kommt?
+4. Startet die Release-APK auf deinem Handy, und läuft alles wie in der Debug-Fassung?
+5. Englisch: Passen „Crack“, „Keepsakes“, „Pulling Back“ und „Note“?
+6. Deutsch: Lesen sich die Hinweise „Von Inky wegziehen“ und „Zu Inky zurückziehen“ richtig?
