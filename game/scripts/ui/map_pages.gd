@@ -66,7 +66,7 @@ var bonus_shown := false
 ## Vorschau in den Notizen. "karte": wie klein (die Karte zeigt die ganze Seite).
 ## Die Geometrie (BODY, SIZES) gilt für "voll"; die kleine Fassung ist 0,7 davon.
 ## Lauf N3 (B): `lang` "en" nimmt für die Seiten mit Handschrift (6 und 12) die englische Fassung
-## (`en/`); alle anderen Seiten sind in beiden Sprachen dieselben. Die Sprachwahl bindet Strang D an.
+## (`en/`); alle anderen Seiten sind in beiden Sprachen dieselben. Die Aufrufer übergeben `Lang.current()`.
 static func tex_path(page: int, kind: String = "voll", lang: String = "de") -> String:
 	var dir := DIR + "en/" if lang == "en" and EN_PAGES.has(page) else DIR
 	if kind == "voll":
@@ -200,6 +200,10 @@ func setup(path: PackedStringArray, p_bonus: String, _bonus_from: String, points
 		return LevelCatalog.number_of(str(a["id"])) < LevelCatalog.number_of(str(b["id"])))
 	queue_redraw()
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		queue_redraw()   # Seite 6 und 12 wechseln die Sprache
+
 func set_bonus_shown(on: bool) -> void:
 	if on != bonus_shown:
 		bonus_shown = on
@@ -237,6 +241,6 @@ func _draw() -> void:
 		var size: Vector2 = SIZES[page]
 		draw_set_transform(p["center"], deg_to_rad(float(p["rot"])))
 		var tint := Color(1, 1, 1, 1.0 if bool(p.get("unlocked", true)) else LOCKED_ALPHA)
-		draw_texture_rect(WorldMap.tex(tex_path(page, "karte")),
+		draw_texture_rect(WorldMap.tex(tex_path(page, "karte", Lang.current())),
 			Rect2(-(b.position + b.size * 0.5) * s, size * s), false, tint)
 	draw_set_transform(Vector2.ZERO)

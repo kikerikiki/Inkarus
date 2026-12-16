@@ -32,26 +32,14 @@ DEV_FILES = {
 }
 # Zweiter Durchgang (nach dem Zusammenführen): diese Dateien tragen noch deutsche Literale.
 # Jeder Eintrag verschwindet, sobald der Text über `tr()`/`Lang.t()` läuft.
-PASS2 = {
-    'scripts/ui/title_screen.gd', 'scripts/ui/notes_panel.gd', 'scripts/ui/page_viewer.gd',
-    'scripts/puzzle/page_slip.gd', 'scripts/universally/story.gd',
-}
-# In level_hud.gd: der Abschluss-Bildschirm (EndCard) ist zweiter Durchgang.
-# Schlüssel, die erst der zweite Durchgang benutzt.
-PASS2_KEYS = {'END_STAR_DONE', 'END_STAR_THRIFTY', 'END_STAR_DROP', 'END_NONE_HERE', 'END_ALREADY',
-              'END_FEWER_ECHOES', 'END_SECRET', 'NOTES_TITLE', 'NOTES_COUNT_CARDS', 'NOTES_COUNT_SCRAPS',
-              'NOTES_SEQUENCES', 'TAB_CARDS', 'TAB_STORY', 'NOTES_GAP_LEVEL', 'NOTES_GAP_FINALE', 'NOTES_GAP_BONUS', 'TAB_PAGES',
-              'TITLE_HINT'}
+PASS2: set = set()   # zweiter Durchgang erledigt (N3 D2)
+PASS2_KEYS: set = set()
 # Deutsche Rückfalltexte im Code, deren Übersetzung in der Tabelle steht (NOTE_*_TITLE_W*).
 FALLBACKS = {('scripts/universally/notes.gd', s) for s in ('Seidenpapier', 'Fächer', 'Frische Tusche',
                                                            'Papierlaterne', 'Siegel')}
 # Umgebungsvariable, Spielstandfeld: keine Texte.
 NOT_TEXT = {'INKARUS_LANG'}
-PASS2_LITERALS = {
-    'scripts/puzzle/level_hud.gd': {'Geschafft', 'Sparsam', 'Tropfen', 'hier keiner', 'schon geschafft',
-                                    'nie mehr Echos\\nals das Ziel', 'Geheimen Weg entdeckt!', 'Weiter',
-                                    'Feedback geben', 'Continue'},
-}
+PASS2_LITERALS: dict = {}
 TEXT_SINK = re.compile(r'\.text\s*=|\btext\s*=|\.text\s*\+=|message\(|tooltip_text|placeholder_text|set_text\(|title\s*=|draw_string')
 SAFE_CALL = re.compile(r'(Lang\.(?:t|n|has|t_or)|\btr|UiKit\.button|_slider_label|push_error|push_warning|print|printerr|assert)\(\s*$')
 LIT = re.compile(r'"((?:[^"\\\n]|\\.)*)"')

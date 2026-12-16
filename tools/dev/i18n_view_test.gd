@@ -275,6 +275,45 @@ func run_surfaces(size_name: String, win: Vector2i) -> void:
 			tall += 1
 			card.queue_free()
 		check(tall == notes_ids.size(), "%s: %d Erklärkarten geprüft" % [tag, tall])
+		# Abschluss-Bildschirm (echt): drei Stände, alle Unterzeilen und der Geheimweg-Text
+		var ends := 0
+		for variant: Array in [[[true, false, false], [false, false, false], false, false],
+				[[true, true, false], [true, false, false], false, true], [[true, true, true], [true, true, false], true, true]]:
+			var fl: Array[bool] = [variant[0][0], variant[0][1], variant[0][2]]
+			var kp: Array[bool] = [variant[1][0], variant[1][1], variant[1][2]]
+			hud.show_level_end(LC.name_of("w01_03"), fl, kp, variant[2], variant[3],
+				"He jumped, and the paper gave way beneath him like snow in March.", true)
+			await create_timer(0.5).timeout
+			seen += scan(hud.win_overlay, tag + " Abschluss")
+			if ends == 1:
+				await shot("abschluss_en_" + size_name.replace(":", "x"))
+			hud.close_win_overlay()
+			await process_frame
+			ends += 1
+		check(ends == 3, "%s: Abschluss-Bildschirm in drei Ständen geprüft" % tag)
+		# Notizen (echt): drei Reiter
+		gs.notes = {}
+		for id in NotesC.ids():
+			gs.notes[id] = true
+		for id: String in LC.ids_for_world(1):
+			gs.pages[id] = true
+		var sc := 0
+		for w in range(1, 6):
+			for id: String in LC.ids_for_world(w):
+				sc += 1
+				if sc % 3 != 0:   # jeder dritte Fetzen fehlt: Lücken sichtbar
+					gs.progress[id] = {"done": true, "thrifty": true, "drop": true}
+		await open_scene("res://scenes/ui/settings_menu.tscn", 0.5)   # leerer Grund: kein Level-HUD hinter den Notizen
+		var panel: Control = load("res://scripts/ui/notes_panel.gd").new()
+		root.add_child(panel)
+		await create_timer(0.4).timeout
+		for tb in ["karten", "geschichte", "heftseiten"]:
+			panel.call("show_tab", tb)
+			await create_timer(0.4).timeout
+			seen += scan(panel, tag + " Notizen " + tb)
+			await shot("notizen_%s_en_%s" % [tb, size_name.replace(":", "x")])
+		panel.queue_free()
+		await process_frame
 	else:
 		overflow.append(tag + ": Level w01_03 ließ sich nicht öffnen")
 	check(seen > 60, "%s: %d Texte der Oberflächen geprüft" % [tag, seen])
@@ -502,6 +541,35 @@ func _run() -> void:
 	menu.back_btn.pressed.emit()
 	await create_timer(1.5).timeout
 	check(not is_scene("settings_menu.gd") and LangC.current() == "en", "nach Zurück bleibt die Sprache Englisch")
+
+	# --- 4b. Heftseiten nach Sprache (Seite 6 und 12), auch beim Umschalten ohne Neustart
+	print("== Heftseiten nach Sprache ==")
+	var MPc: GDScript = load("res://scripts/ui/map_pages.gd")
+	var SDc: GDScript = load("res://scripts/puzzle/sheet_drawing.gd")
+	var pnl: Control = load("res://scripts/ui/notes_panel.gd").new()
+	gs.pages["w01_06"] = true
+	gs.pages["w01_03"] = true
+	set_lang("de")
+	root.add_child(pnl)
+	await process_frame
+	pnl.call("show_tab", "heftseiten")
+	await process_frame
+	var slot6: Control = pnl.find_child("Page_06", true, false)
+	var slot3: Control = pnl.find_child("Page_03", true, false)
+	check(slot6 != null and not (slot6.get("_tex") as Texture2D).resource_path.contains("/en/"), "Notizen, Deutsch: Seite 6 deutsch")
+	check(SDc.call("texture", "w01_06").resource_path.ends_with("zeichnung_06.webp"), "Raum, Deutsch: Zeichnung 6 deutsch")
+	set_lang("en")
+	await process_frame
+	check((slot6.get("_tex") as Texture2D).resource_path.contains("/en/"), "Notizen: Seite 6 wird beim Umschalten englisch (ohne Neustart)")
+	check((slot3.get("_tex") as Texture2D).resource_path == (MPc.call("tex_path", 2, "klein") as String), "Notizen: Seite 3 bleibt dieselbe Datei")
+	check(SDc.call("texture", "w01_06").resource_path.ends_with("zeichnung_06_en.webp")
+		and SDc.call("texture", "w01_12").resource_path.ends_with("zeichnung_12_en.webp"), "Raum, Englisch: Zeichnung 6 und 12 englisch")
+	set_lang("de")
+	await process_frame
+	check(not (slot6.get("_tex") as Texture2D).resource_path.contains("/en/"), "Notizen: zurück auf Deutsch, Seite 6 deutsch")
+	pnl.queue_free()
+	await process_frame
+	set_lang("en")
 
 	# --- 5. Überlauf in Englisch
 	print("== Überlauf (Englisch) ==")

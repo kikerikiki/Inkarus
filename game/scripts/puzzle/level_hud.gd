@@ -17,7 +17,7 @@ signal leave_pressed
 ## Lauf Playtest: der Notiz-Knopf im Pausenmenü (nur Debug-Build).
 signal note_pressed
 
-const STAR_LABELS := ["Geschafft", "Sparsam", "Tropfen"]
+const STAR_LABELS := ["END_STAR_DONE", "END_STAR_THRIFTY", "END_STAR_DROP"]
 const STAR_PX := 150.0
 ## Level-Ende: Beginn des ersten Plopps und Abstand der nächsten.
 const PLOPP_START := 0.12
@@ -672,7 +672,7 @@ func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
 		if not earned:
 			star.modulate.a = 0.4          # früher verdient: blass
 		var label := Label.new()
-		label.text = STAR_LABELS[i]
+		label.text = Lang.t(STAR_LABELS[i])
 		label.add_theme_font_override("font", load(UiKit.BUTTON_FONT) as Font)
 		label.add_theme_font_size_override("font_size", 24)
 		label.add_theme_color_override("font_color", Color(UiKit.COLOR_INK, 1.0 if earned else 0.6))
@@ -681,11 +681,11 @@ func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
 		var sub := Label.new()
 		sub.text = ""
 		if i == 2 and not has_drop:
-			sub.text = "hier keiner"
+			sub.text = Lang.t("END_NONE_HERE")
 		elif not earned and before:
-			sub.text = "schon geschafft"
+			sub.text = Lang.t("END_ALREADY")
 		elif i == 1 and not earned:
-			sub.text = "nie mehr Echos\nals das Ziel"
+			sub.text = Lang.t("END_FEWER_ECHOES")
 		sub.add_theme_font_size_override("font_size", 18)
 		sub.add_theme_color_override("font_color", Color(UiKit.COLOR_INK, 0.65))
 		sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -710,7 +710,7 @@ func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
 
 	if secret_found:
 		var secret := Label.new()
-		secret.text = "Geheimen Weg entdeckt!"
+		secret.text = Lang.t("END_SECRET")
 		secret.add_theme_font_size_override("font_size", 24)
 		secret.add_theme_color_override("font_color", UiKit.COLOR_ACCENT)
 		secret.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -742,7 +742,7 @@ func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
 	again.pressed.connect(func() -> void: again_pressed.emit())
 	buttons.add_child(again)
 
-	var next_btn := UiKit.button("Weiter", Vector2(290, 92), 36, true)
+	var next_btn := UiKit.button("BTN_CONTINUE", Vector2(290, 92), 36, true)
 	next_btn.name = "Continue"
 	next_btn.pressed.connect(func() -> void: continue_pressed.emit())
 	buttons.add_child(next_btn)

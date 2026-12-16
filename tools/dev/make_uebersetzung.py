@@ -34,12 +34,7 @@ WHERE = {
     'scripts/puzzle/puzzle_level.gd': 'Raum (Hinweise, Regelzeile)',
 }
 # Texte, die noch im zweiten Durchgang umziehen (Datei -> Schlüsselpräfixe)
-PASS2 = {
-    'END_': 'Abschluss-Bildschirm eines Levels (level_hud.gd, zweiter Durchgang)',
-    'NOTES_': 'Notizen (notes_panel.gd)',
-    'TAB_': 'Notizen, Reiter (notes_panel.gd)',
-    'TITLE_HINT': 'Titelbild, Text unten (title_screen.gd)',
-}
+PASS2 = {}   # zweiter Durchgang erledigt: die Schlüssel stehen im Code
 NOTES_ANMERKUNG = {
     'MSG_DRAG_AWAY': 'Deutsch sagt „Ritter“ (alter Name der Figur); Englisch sagt „Inky“.',
     'MSG_DRAG_BACK': 'Deutsch sagt „Ritter“ (alter Name der Figur); Englisch sagt „Inky“.',

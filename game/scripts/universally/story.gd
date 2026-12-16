@@ -20,11 +20,6 @@ extends RefCounted
 
 const PATH := "res://data/story.json"
 const SEQUENCES := ["intro", "welt1", "welt2", "welt3", "welt4", "finale"]
-## Namen der Folgen im Reiter „Geschichte“: nur wo sie liegen, keine Erzählung.
-const SEQUENCE_TITLES := {
-	"intro": "Vor Welt 1", "welt1": "Ende von Welt 1", "welt2": "Ende von Welt 2",
-	"welt3": "Ende von Welt 3", "welt4": "Ende von Welt 4", "finale": "Ende von Welt 5",
-}
 const IMAGE_PATH := "res://textures/geschichte/%s/%02d.png"
 const VIDEO_PATH := "res://textures/geschichte/%s/%02d.ogv"
 const END_PATH := "res://textures/geschichte/%s/%02d_ende.png"

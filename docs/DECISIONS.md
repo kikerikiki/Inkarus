@@ -3750,3 +3750,19 @@ gemessen. Speicher: etwa 1,4 MB je besuchtem Skin (Texturen), nichts wird freige
 **Tests.** `n3_echo_stil_view_test.gd`: Aufbau für alle Skins (auch headless) und Bildpunkte (nur mit Fenster; in
 `run_all_tests.sh` läuft nur dieser Test mit Fenster). Angepasst an das neue Verhalten: `echo_anim_test`,
 `frosch_echo_view_test`, `rain_view_test` (gebackene Bilder statt Echo-Material). Belege: `docs/screenshots/n3/c/`.
+
+### Strang D, zweiter Durchgang (N3 D2)
+- **Texte umgezogen:** `title_screen.gd` (TITLE_HINT, Konstante `TEXT` entfällt), `notes_panel.gd` (Titel, Reiter über
+  `TAB_*`-Schlüssel an `UiKit.button`, Zähler, Lücken, Kopfzeile, Zurück), Abschluss-Bildschirm in `level_hud.gd`
+  (`STAR_LABELS` hält jetzt Schlüssel, Unterzeilen, Geheimweg, Weiter). `NOTES_SEQUENCES` und `Story.SEQUENCE_TITLES`
+  waren seit B überflüssig und sind raus. `PASS2`, `PASS2_KEYS`, `PASS2_LITERALS` in `i18n_check.py` sind leer.
+- **Heftseiten nach Sprache:** Alle Aufrufer geben `Lang.current()` an B's Pfadfunktionen (`MapPages.tex_path` in Karte,
+  Notizen und Großansicht). `SheetDrawing.lang` steht jetzt auf "" und heißt dann "Sprache des Spiels"; Tests können
+  "de"/"en" festsetzen. Beim Umschalten laden `PageSlot`, `MapPages` (zeichnet neu), `DrawingLayer` und `Inline`
+  über `NOTIFICATION_TRANSLATION_CHANGED` neu. Die große Ansicht (`PageViewer`) lädt beim Blättern; man kann nicht
+  umschalten, solange sie offen ist.
+- **Export:** `export_presets.cfg` nur gelesen: `export_filter="all_resources"`, die `.webp` unter `heftseiten/en/` und
+  `zeichnung/` werden als Ressourcen mitgenommen.
+- **Prüfung:** `i18n_view_test` scannt jetzt den echten Abschluss-Bildschirm (drei Stände), die drei Notizen-Reiter
+  und die Heftseiten nach Sprache (Umschalten bei offenem Notizen-Panel). Notizen-Bilder auf leerem Grund, damit
+  das Level-HUD nicht hineinragt.
