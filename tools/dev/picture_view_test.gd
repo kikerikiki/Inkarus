@@ -170,8 +170,8 @@ func _run() -> void:
 	print("== Levelauswahl Welt 5: Kartenbild statt Blatt (Lauf N5, Strang M) ==")
 	await open_map(5, "w05_01")
 	var canvas = scene.canvas
-	check(canvas.is_picture() and canvas.sheet == null and canvas.tusche != null,
-		"Levelauswahl Welt 5 zeigt das Kartenbild (das Blatt aus Strichen steht nur noch im Ende)")
+	check(canvas.is_picture() and canvas.sheet != null and canvas.tusche != null,
+		"Levelauswahl Welt 5 zeigt das Kartenbild mit den Stücken darüber (Lauf N6, E)")
 	var vw: float = scene.get_viewport_rect().size.x
 	var sep_ok := true
 	var edge_ok := true
@@ -231,7 +231,7 @@ func _run() -> void:
 	await create_timer(1.2).timeout
 	check(gs.pieces == before_pieces, "nochmal gespielt: Stücke und Merker unverändert (nicht wieder neu)")
 
-	print("== Rückkehr in die Levelauswahl von Welt 5: kein Einmalen mehr (Lauf N5, Strang M) ==")
+	print("== Rückkehr in die Levelauswahl von Welt 5: Einmalen über dem Kartenbild (Lauf N6, E) ==")
 	gs.wipe()
 	gs.mark_piece("w05_01_01")
 	gs.mark_piece("w05_01_02")
@@ -249,7 +249,8 @@ func _run() -> void:
 		await process_frame
 		if not scene._busy_intro:
 			break
-	check(not scene._busy_intro and canvas.sheet == null and canvas.tusche != null, "frisch geschafftes Level: die Karte läuft ohne Einmalen weiter")
+	check(not scene._busy_intro and canvas.sheet != null and gs.unpainted_pieces().is_empty(),
+		"frisch geschafftes Level: die Stücke sind eingemalt, der Merker steht (Lauf N6, E)")
 	gs.wipe()
 
 	print("== Ende zeigt das Bild, wie es gemalt ist (Lauf S2, B1) ==")

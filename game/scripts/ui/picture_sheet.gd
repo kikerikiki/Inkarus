@@ -219,6 +219,13 @@ var hold_unpainted := false
 var hold_lights := PackedStringArray()
 ## Die Vorzeichnung zeigen (ein Test auch ohne).
 var show_base := true
+## Papier unter dem Blatt zeichnen (die Levelkarte von Welt 5 zeigt die Stücke über dem Kartenbild
+## ohne Papier, Lauf N6, E).
+var show_paper := true
+## Lichter der Tränen zeigen (auf der Kartenansicht aus, Lauf N6, E).
+var show_lights := true
+## Einzelne Stücke an einen anderen Ort schieben (Raum-ID -> Versatz in Blatteinheiten).
+var offsets: Dictionary = {}
 ## Deckkraft der Vorzeichnung.
 var base_alpha := 1.0
 
@@ -251,10 +258,13 @@ func _ensure_layers() -> void:
 	_light_layer.name = "Lichter"
 	add_child(_light_layer)
 
-func setup(p_width: float) -> void:
+func setup(p_width: float, p_height := -1.0) -> void:
 	_ensure_layers()
 	width = p_width
 	scale = Vector2.ONE * width / sheet_size().x
+	# Lauf N6, E: Wer eine Höhe vorgibt, streckt das Blatt dorthin (Kartenbild).
+	if p_height > 0.0:
+		scale.y = p_height / sheet_size().y
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	refresh()
 	for sp: Sprite2D in _sprites.values():
@@ -283,6 +293,8 @@ func piece_set() -> PackedStringArray:
 ## Bild stehen (`piece_set`), ohne die, die noch auf das Einmalen warten.
 func light_set() -> PackedStringArray:
 	var out := PackedStringArray()
+	if not show_lights:
+		return out
 	if use_override:
 		for lv in level_ids():
 			if override_lights.has(lv):
@@ -398,7 +410,7 @@ func _make_sprite(id: String, material: ShaderMaterial = null) -> Sprite2D:
 	sp.name = id
 	sp.texture = tex
 	sp.centered = false
-	sp.position = piece_rect(id).position
+	sp.position = piece_rect(id).position + Vector2(offsets.get(id, Vector2.ZERO))
 	sp.material = material
 	_layer.add_child(sp)
 	if EDGE_PIECES.has(id):
@@ -557,7 +569,8 @@ func base_texture() -> Texture2D:
 
 func _draw() -> void:
 	var sz := sheet_size()
-	draw_rect(Rect2(Vector2(0, -margin_top), Vector2(sz.x, sz.y + margin_top + margin_bottom)), SHEET_PAPER)
+	if show_paper:
+		draw_rect(Rect2(Vector2(0, -margin_top), Vector2(sz.x, sz.y + margin_top + margin_bottom)), SHEET_PAPER)
 	if show_base and base_texture() != null:
 		var tex := base_texture()
 		var tint := Color(1, 1, 1, base_alpha)

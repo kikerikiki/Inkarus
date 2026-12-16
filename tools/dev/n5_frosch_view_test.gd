@@ -75,9 +75,9 @@ func _run() -> void:
 	mimg = null
 
 	print("== Einpassung auf drei Seitenverhältnissen ==")
-	var sound_slot_ok: bool = sb.has_sound("frog_quak") and sb.path_for("frog_quak").ends_with("frog.ogg")
-	check(sound_slot_ok, "Quak-Slot klingt vorerst wie `frog` (%s)" % sb.path_for("frog_quak"))
-	check(float(sb.SLOT_DB.get("frog_quak", 0.0)) <= -6.0, "leise: Pegelabzug %.0f dB" % float(sb.SLOT_DB.get("frog_quak", 0.0)))
+	var sound_slot_ok: bool = sb.has_sound("frog_quak") and sb.path_for("frog_quak").ends_with("frog_quak.ogg")
+	check(sound_slot_ok, "Quak-Slot hat seine eigene Datei frog_quak.ogg (%s)" % sb.path_for("frog_quak"))
+	check(float(sb.SLOT_DB.get("frog_quak", 0.0)) <= -3.0 and sb.ALIASES.is_empty(), "leise: Pegelabzug %.0f dB, keine Ersatzlösung mehr" % float(sb.SLOT_DB.get("frog_quak", 0.0)))
 	for asp: Array in ASPECTS:
 		root.size = asp[1]
 		for i in 3:
@@ -88,8 +88,10 @@ func _run() -> void:
 		cv.setup(5, view, BY)
 		var tu = cv.tusche
 		var k: float = view.x / 1080.0
-		check(tu != null and cv.sheet == null and cv.get_node_or_null("Sheet") == null,
-			"%s: das alte Blatt (Striche, Vögel, Wolke, Sonne) ist weg" % asp[0])
+		# Lauf N6, E: Die Stücke von „Neuer Morgen“ liegen wieder über dem Kartenbild (ohne Papier,
+		# ohne Vorzeichnung, ohne Lichter); das alte Blatt aus Strichen mit Papier ist weiter weg.
+		check(tu != null and cv.sheet != null and not cv.sheet.show_paper and not cv.sheet.show_base and not cv.sheet.show_lights,
+			"%s: Stücke über dem Kartenbild, kein Papier, keine Vorzeichnung, keine Lichter" % asp[0])
 		check(absf(tu.k - k) < 0.0001 and absf(MT.image_height(view.x) - 3840.0 * k) < 0.01, "%s: Bild auf Breite %.0f eingepasst (Faktor %.3f)" % [asp[0], view.x, k])
 		var below: float = WM.MARGIN_BOTTOM + BY.y
 		check(absf(tu.image_top + MT.image_height(view.x) + below - cv.size.y) < 0.5,

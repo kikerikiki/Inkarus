@@ -3999,3 +3999,14 @@ gemessen. Speicher: etwa 1,4 MB je besuchtem Skin (Texturen), nichts wird freige
   `ink_shot` ohne Blatt). Neu in `Skins`: `hood_tip`, `NO_TIP`. Die Skin-Farbe für „schwarz“ (Spritzer, Tropfen,
   Echo-Rand) ist `281e4a` statt `0e0c12` (dunkles Nachtviolett, bleibt auf Papier lesbar).
 - **Abweichung vom Vorschlagsbild:** Das Auge dort ist lila; es ist hier hell wie beim normalen Inky (Auftrag).
+
+## Lauf N6
+
+### Strang E
+
+- **Einmalen Welt 5 (Teil 2):** Das Kartenbild bleibt der Grund. Neue Klasse `MapPieces` (Kind von `MapTusche`, unter dem Frosch) legt das `PictureSheet` (41 Stücke, Vögel, Wolke, Sonne) darüber, ohne Papier, Vorzeichnung und Lichter (neue Schalter `show_paper`, `show_lights`, `offsets`). Das Blatt (1290 x 4400) wird auf Breite und Höhe des Kartenbilds (1080 x 3840) gestreckt (Höhe +4 % gegenüber der Breite), damit die Stücke eines Levels bei seinem Knoten liegen. `canvas.sheet` zeigt wieder auf das Blatt; `_paint_world5`, `_paint_pending`, `_play_result` laufen unverändert, der Merker „eingemalt“ (`GameState.mark_painted`) wird wieder vor dem Malen gesetzt. Reduziert: sofort da.
+- **Frei bleiben:** Kleckse samt Sternen und Inky, Weg zwischen den Knoten (auch zum Bonuslevel) und Frosch samt Seerosenblatt. Kein Verschieben der Stücke (sie füllen das ganze Bild), sondern eine weiche Maske (`MapPieces.mask_image`, 1 Punkt je 6 Bildpunkte, einmal gerechnet): Über den Stücken liegt das Kartenbild noch einmal, nur dort sichtbar, wo die Maske 1 ist. Test an Punkten (`n6_einmalen_view_test`), mit Fenster zusätzlich Pixelvergleich Karte ohne und mit allen Stücken (Kleckse, Weg, Frosch gleich, weit weg anders). Beim Klecks mit Inky weicht der Pixelvergleich ab (Inky bewegt sich), er ist dort ausgenommen.
+- **Sonne:** Das Gegenstück liegt im Himmelsstück `w05_12_05`. Dieses Stück wird um (-43,9 / -577,3) Blatteinheiten verschoben, sodass die Sonne des Bilds (Mitte 880 / 1219) genau auf der Kartensonne (700 / 560) liegt (Abstand 0 px, getestet in beiden Seitenverhältnissen). Weglassen ging nicht, weil die Sonne mit Himmel in einem Stück steckt; ohne Verschiebung hätte die Karte zwei Sonnen. Ihr Hof ist etwas größer als der der Kartensonne.
+- **Lichter der Tränen:** auf der Karte nicht gezeigt (sie säßen an Lichtpunkten des Blatts, nicht an den Knoten); im Ende unverändert.
+- **Quaken (4.1):** `frog_quak.ogg` (0,6 s, Effektivpegel -26,3 dB gegen -17,9 dB bei `frog`) in `audio/sfx`; `ALIASES` leer, `SLOT_DB` -3 dB (statt -9 dB des Ersatzes): etwa 11 dB leiser als der Froschwurf.
+- **Kraniche (4.2):** volle Deckkraft, Größe 0,6 bis 1,1, Schatten in drei wachsenden Schichten (1,0 / 1,07 / 1,15 Größe) in dunklem Blaugrau (0,16 / 0,22 / 0,30), zusammen 25 %, um (12 / 18) * Größe nach rechts unten versetzt (bei gespiegeltem Kranich nach links).

@@ -76,7 +76,7 @@ zeichnen ohne Animation und bleiben stumm.
 | `press` | Presse oder Siegel schlägt zu (ungerader Takt) | `MechCell._refresh_press`, `PaperArt.SealCell.refresh` |
 | `frog` | Ein Frosch schleudert Inky, ein Echo, einen Block | `RoomView.frog_spring` (Inky, Geschoss, Objekt) |
 | `frog_bonk` | Ein Froschflug endet am Hindernis (Ereignis `frog` mit `hit`) | Aufprall in `LevelAnimator._fling_player`, `ShotFx._next`, `RoomView._fling_path` |
-| `frog_quak` | Levelkarte Welt 5: Antippen des glücklichen Frosches auf dem Seerosenblatt, leises Quaken (Lauf N5, M). **Noch ohne eigene Datei:** klingt vorerst wie `frog`, 9 dB leiser (`SoundBank.ALIASES`, `SLOT_DB`); eine Datei `frog_quak.ogg` in `audio/sfx` ersetzt das | `MapFrog.hop` |
+| `frog_quak` | Levelkarte Welt 5: Antippen des glücklichen Frosches auf dem Seerosenblatt, leises Quaken (Lauf N5, M). Eigene Datei `audio/sfx/frog_quak.ogg` seit Lauf N6 (0,6 s), `SLOT_DB` -3 dB: etwa 11 dB leiser als `frog` | `MapFrog.hop` |
 | `scissors` | Die Schere schnappt (Ende jeder ungeraden Aktion) | `PaperArt.ScissorCell.action_end`; höchstens einmal je Aktion, 6 dB leiser |
 | `fold` | Faltboden faltet auf oder zu | `PaperArt.FoldCell.set_solid` |
 | `ship` | Ein Schiff fährt los (erstes `ship_step` einer Fahrt) | `LevelAnimator.play` |
