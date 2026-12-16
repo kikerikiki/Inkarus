@@ -1,0 +1,57 @@
+{
+ "frame_w": 96,
+ "frame_h": 96,
+ "char_h": 81,
+ "cell_w": 120,
+ "cell_h": 120,
+ "pad": 12,
+ "anims": {
+  "idle": {
+   "frames": 10,
+   "fps": 6,
+   "loop": true
+  },
+  "run": {
+   "frames": 10,
+   "fps": 14,
+   "loop": true
+  },
+  "jump": {
+   "frames": 8,
+   "fps": 20,
+   "loop": false
+  },
+  "fall": {
+   "frames": 8,
+   "fps": 14,
+   "loop": true
+  },
+  "land": {
+   "frames": 6,
+   "fps": 20,
+   "loop": false
+  },
+  "death": {
+   "frames": 8,
+   "fps": 16,
+   "loop": false
+  }
+ },
+ "echo": {
+  "echo_spawn": {
+   "frames": 12,
+   "fps": 20,
+   "loop": false
+  },
+  "echo_dry": {
+   "frames": 1,
+   "fps": 1,
+   "loop": false
+  },
+  "echo_dissolve": {
+   "frames": 8,
+   "fps": 16,
+   "loop": false
+  }
+ }
+}

@@ -429,13 +429,12 @@ func _show_backdrop() -> void:
 ## verzögert eine Animation die Aktion. Ohne Strips: ein Frame inky_idle.
 func _build_player_sprite() -> AnimatedSprite2D:
 	var spr := AnimatedSprite2D.new()
-	var anim_dir := Skins.DEFAULT_ANIM_DIR
-	var meta := InkySprite.read_meta(anim_dir)
+	# Lauf N6: Neun Leben hat eigene Streifen (InkySprite.fill_frames); Figur, Fußlinie und Maßstab bleiben die von Inky.
+	spr.sprite_frames = SpriteFrames.new()
+	var meta := InkySprite.fill_frames(spr.sprite_frames, Skins.current_id())
+	spr.set_meta("pad", int(meta.get("pad", 0)))
 	var frame_h := float(meta.get("frame_h", 0))
 	var char_h := float(meta.get("char_h", frame_h))
-	if frame_h > 0.0:
-		spr.sprite_frames = SpriteFrames.new()
-		InkySprite.add_strips(spr.sprite_frames, anim_dir, meta)
 	if frame_h == 0.0 or not spr.sprite_frames.has_animation("idle"):
 		# Fallback ohne Anim-Strips: ein Frame inky_idle
 		var sf2 := SpriteFrames.new()
@@ -488,6 +487,14 @@ func sync_player_skin() -> void:
 			player_sprite.remove_child(old)
 			old.queue_free()
 	player_sprite.remove_meta("skin_fx")
+	# Lauf N6: Eigene Streifen (Neun Leben) kommen und gehen mit dem Skin; Mittelpunkt, Fußlinie und Maßstab bleiben.
+	var was := str(player_sprite.get_meta("skin_id", ""))
+	if Skins.strips_dir(was) != Skins.strips_dir(id):
+		var frames := SpriteFrames.new()
+		var meta := InkySprite.fill_frames(frames, id)
+		player_sprite.sprite_frames = frames
+		player_sprite.set_meta("pad", int(meta.get("pad", 0)))
+		player_sprite.play("idle")
 	_dress_player(player_sprite)
 
 ## Kosmetik-Umschalter — existiert die Animation nicht, bleibt die aktuelle.

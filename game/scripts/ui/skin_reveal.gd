@@ -29,6 +29,8 @@ var ids: Array[String] = []
 
 var change: SkinChange
 var name_label: Label
+## Lauf N6: „Wähle ihn in der Skin-Auswahl.“ unter dem Namen, wenn der Skin nicht von selbst angezogen wird.
+var pick_label: Label
 var hero_box: Control
 ## Der Skin, bei dem die Vorführung beginnt (der bisher getragene).
 var from_id := ""
@@ -56,14 +58,19 @@ static func _waits_for_sequence(id: String) -> bool:
 	var seq := str(d["bildfolge"])
 	return not Story.seen(seq) and not Story.frames(seq).is_empty()
 
-## Trägt die Skins `list` sofort: alle gelten als gezeigt, der letzte ist angezogen,
+## Trägt die Skins `list` sofort: alle gelten als gezeigt, der letzte (der sich anlegen lässt) ist angezogen,
 ## alles gespeichert. Gibt den bisher getragenen Skin zurück (Anfang der Vorführung).
 static func claim(list: Array[String]) -> String:
 	var before := Skins.current_id()
 	for id: String in list:
 		GameState.mark_skin_shown(id)
-	if not list.is_empty():
-		Skins.select(list[list.size() - 1])
+	# Lauf N6: Neun Leben (`anlegen: false`) wird gezeigt, aber nicht angezogen: Man wählt ihn selbst.
+	var wear := ""
+	for id: String in list:
+		if Skins.wear_on_unlock(id):
+			wear = id
+	if wear != "":
+		Skins.select(wear)
 	return before
 
 func setup(skin_ids: Array[String], from := "") -> void:
@@ -95,6 +102,13 @@ func _ready() -> void:
 	name_label.text = " "
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	row.add_child(name_label)
+	pick_label = Label.new()
+	pick_label.name = "Wahl"
+	pick_label.add_theme_font_size_override("font_size", 22)
+	pick_label.add_theme_color_override("font_color", Color(UiKit.COLOR_INK, 0.75))
+	pick_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pick_label.visible = false
+	add_child(pick_label)
 	_place()
 	change.hold(from_id if from_id != "" else Skins.current_id())
 
@@ -114,6 +128,8 @@ func run(delay := 0.0) -> void:
 			return
 		var id := ids[i]
 		name_label.text = name_text(id)
+		pick_label.visible = not Skins.wear_on_unlock(id)
+		pick_label.text = Lang.t("SKIN_PICK_HINT") if pick_label.visible else " "
 		await change.change_to(id)
 		if not is_inside_tree():
 			return

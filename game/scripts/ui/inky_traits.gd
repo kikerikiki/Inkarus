@@ -148,6 +148,9 @@ func setup(menu: bool) -> void:
 	elif tex0 != null:
 		_frame_w = float(tex0.get_width())
 		_frame_h = float(tex0.get_height())
+	# Lauf N6: Eigene Streifen (Neun Leben) haben Rand um das 96er Bild: gerechnet wird mit diesem.
+	_frame_w -= 2.0 * float(spr.get_meta("pad", 0))
+	_frame_h -= 2.0 * float(spr.get_meta("pad", 0))
 	# Das Merkmal ist 144-px-Grafik: in die Bilder der Figur umgerechnet.
 	var char_h := _frame_h * (81.0 / 96.0)
 	var k := char_h / ART_HEIGHT

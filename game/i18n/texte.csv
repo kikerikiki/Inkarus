@@ -85,6 +85,8 @@ SKIN_YOU_HAVE_1,Du hast %d Stern.,You have %d star.
 SKIN_MORE_STARS,Noch %d Sterne,%d more stars
 SKIN_MORE_STARS_1,Noch %d Stern,%d more star
 SKIN_AT_WORLD_END,Ende von Welt %d,End of World %d
+SKIN_AT_DROP,Tropfen-Stern in Welt %d,Drop star in World %d
+SKIN_PICK_HINT,Wähle ihn in der Skin-Auswahl.,Pick it in the skin menu.
 SKIN_LOCKED_WORLD,%s: %s.,%s: %s.
 SKIN_LOCKED_STARS,%s bis %s.,%s to unlock %s.
 SKIN_CHOSEN,%s gewählt.,%s chosen.
@@ -103,6 +105,7 @@ SKIN_FROSCH,Alter Gefährte,Old Companion
 SKIN_TUSCHE,Eigene Tinte,Ink of My Own
 SKIN_MORGENLICHT,Erstes Licht,First Light
 SKIN_ERSTE_SKIZZE,Neubeginn,New Beginning
+SKIN_KATZE,Neun Leben,Nine Lives
 NOTES_TITLE,Notizen,Notes
 NOTES_COUNT_CARDS,%d von %d entdeckt,%d of %d discovered
 NOTES_COUNT_SCRAPS,%d von %d Fetzen gefunden,%d of %d scraps found

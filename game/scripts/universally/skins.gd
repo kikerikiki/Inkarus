@@ -9,7 +9,8 @@ extends RefCounted
 ## der die drei Töne des Sprites (schwarz, dunkel, hell) neu setzt, dazu
 ## optional eine Effektklasse (scripts/ui/skins/<id>_fx.gd, Basis SkinFx).
 ## Alle Skins benutzen dieselben Strips (textures/player/anim); es gibt keine
-## fertigen Bilder je Skin mehr.
+## fertigen Bilder je Skin mehr. Ausnahme (Lauf N6): Neun Leben (`katze`) hat eigene Bilder
+## (textures/player/skins/katze, `strips_dir`) statt eines Shaders.
 ##
 ## `color` (Skins.color) ist die Farbe für „schwarz“: Echos (nass wie trocken),
 ## Spritzer, Tropfen und alle Tinten-Effekte tragen sie. Das Rätsel muss in
@@ -89,7 +90,7 @@ static func is_unlocked(id: String) -> bool:
 ## Sterne, die der Skin verlangt; -1 = keine Sternschwelle (Bildfolge).
 static func stars_needed(id: String) -> int:
 	var s := get_skin(id)
-	return -1 if s.has("bildfolge") else int(s.get("stars", 0))
+	return -1 if s.has("bildfolge") or s.has("tropfen_welt") else int(s.get("stars", 0))
 
 ## Wie viele Sterne noch fehlen (0 = frei oder keine Sternschwelle).
 static func stars_missing(id: String) -> int:
@@ -103,6 +104,8 @@ static func missing_text(id: String) -> String:
 	if is_unlocked(id):
 		return ""
 	var s := get_skin(id)
+	if s.has("tropfen_welt"):
+		return Lang.t("SKIN_AT_DROP") % int(s["tropfen_welt"])
 	if s.has("bildfolge"):
 		return Lang.t("SKIN_AT_WORLD_END") % GameState.sequence_world(str(s["bildfolge"]))
 	return Lang.n("SKIN_MORE_STARS", stars_missing(id))
@@ -110,9 +113,15 @@ static func missing_text(id: String) -> String:
 ## Die Bedingung als Text auf der Karte: „110 Sterne“, „Ende von Welt 3“.
 static func condition_text(id: String) -> String:
 	var s := get_skin(id)
+	if s.has("tropfen_welt"):
+		return Lang.t("SKIN_AT_DROP") % int(s["tropfen_welt"])
 	if s.has("bildfolge"):
 		return Lang.t("SKIN_AT_WORLD_END") % GameState.sequence_world(str(s["bildfolge"]))
 	return Lang.n("STARS_COUNT", int(s.get("stars", 0)))
+
+## Lauf N6: Wird der Skin beim Freischalten von selbst angelegt? (Neun Leben nicht: Man wählt ihn selbst.)
+static func wear_on_unlock(id: String) -> bool:
+	return bool(get_skin(id).get("anlegen", true))
 
 static func select(id: String) -> bool:
 	if not is_unlocked(id):
@@ -131,6 +140,14 @@ static func newly_unlocked() -> Array[String]:
 	return out
 
 # ---------------------------------------------------------------- Aussehen
+
+## Lauf N6: Ordner mit eigenen Streifen des Skins (Neun Leben, make_katze_anim.py), "" = die Streifen
+## von Inky (DEFAULT_ANIM_DIR) mit dem Shader des Skins. Gelesen wird er nur, wenn der Skin gebaut wird.
+static func strips_dir(id: String) -> String:
+	return str(get_skin(id).get("streifen", ""))
+
+static func has_own_strips(id: String) -> bool:
+	return strips_dir(id) != ""
 
 static func uses_shader(id: String) -> bool:
 	return id != DEFAULT_ID and ResourceLoader.exists(SKIN_SHADER % id)
