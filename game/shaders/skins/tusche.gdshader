@@ -70,7 +70,7 @@ void fragment() {
 	float edge_a = c.a * mix(bite, 1.0, smoothstep(0.9, 1.9, ed));
 	vec4 col = sk_out(TEXTURE, c, rgb, edge_a, vec3(0.0), 0.0, 0.0);
 	// Spritzer: nur außerhalb des Körpers.
-	if (c.tex.a < 0.5) {
+	if (c.tex.a < 0.5 && echo < 0.5) {   // Echos haben keine Spritzer (N3)
 		float sp = splat_at(c.fp);
 		if (sp > 0.0) {
 			col = vec4(ink * c.md.rgb, sp * c.md.a);

@@ -92,7 +92,8 @@ func _strips() -> void:
 # ---------------------------------------------------------------- Auswahl je Skin
 
 func _tex_path(e: Node) -> String:
-	var at := e.fig.sprite_frames.get_frame_texture(ES.A_DRY, 0) as AtlasTexture
+	# Lauf N3: gezeichnet wird mit Skin ein gebackenes Bild (EchoSkin); die Vorlage liefert frames()
+	var at := ES.frames().get_frame_texture(ES.A_DRY, 0) as AtlasTexture
 	return at.atlas.resource_path
 
 func _selection() -> void:
@@ -102,10 +103,10 @@ func _selection() -> void:
 	var e = ES.make(1)
 	root.add_child(e)
 	check(_tex_path(e).contains("skins/frosch/echo"), "Frosch: echo_dry aus skins/frosch/echo (%s)" % _tex_path(e))
-	var at := e.fig.sprite_frames.get_frame_texture(ES.A_SPAWN, 3) as AtlasTexture
+	var at := ES.frames().get_frame_texture(ES.A_SPAWN, 3) as AtlasTexture
 	check(at.atlas.resource_path.contains("skins/frosch/echo"), "Frosch: echo_spawn aus skins/frosch/echo")
-	check(e.wet_form.strip == "echo_nass_form_frosch", "Frosch: Regenform echo_nass_form_frosch")
-	check(e.old_art.strip == "altes_echo_frosch", "Frosch: altes_echo_frosch")
+	check(str(e.wet_form.strip).get_slice("@", 0) == "echo_nass_form_frosch", "Frosch: Regenform echo_nass_form_frosch")
+	check(str(e.old_art.strip).get_slice("@", 0) == "altes_echo_frosch", "Frosch: altes_echo_frosch")
 	var drop_frog: float = ES.head_drop()
 	var old_frog: float = FE.call("old_drop")
 	e.queue_free()
@@ -117,7 +118,7 @@ func _selection() -> void:
 		var o = ES.make(1)
 		root.add_child(o)
 		check(_tex_path(o) == "res://textures/player/anim/echo_dry.png", "%s: echo_dry unverändert (%s)" % [id, _tex_path(o)])
-		check(o.wet_form.strip == "echo_nass_form" and o.old_art.strip == "altes_echo", "%s: Regenform und altes Echo unverändert" % id)
+		check(str(o.wet_form.strip).get_slice("@", 0) == "echo_nass_form" and str(o.old_art.strip).get_slice("@", 0) == "altes_echo", "%s: Regenform und altes Echo unverändert" % id)
 		check(is_equal_approx(float(FE.call("head_rows")), 0.0) and is_equal_approx(float(FE.call("old_drop")), 0.0), "%s: kein Versatz für Inky auf dem Echo" % id)
 		o.queue_free()
 	_set_skin("schwarz")

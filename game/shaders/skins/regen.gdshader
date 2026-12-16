@@ -26,5 +26,13 @@ void fragment() {
 	float ed = sk_edge_dist(TEXTURE, c, 3.0);
 	float wash = 1.0 - smoothstep(0.0, 2.6, ed);
 	rgb = mix(rgb, wasch_rgb, wash * wasch_stark * (1.0 - c.w.z));
-	COLOR = sk_out(TEXTURE, c, rgb, c.a * mix(1.0, 0.90, wash), vec3(0.0), 0.0, 0.0);
+	float body_a = c.a * mix(1.0, 0.90, wash);
+	if (echo > 0.5) {
+		// Echo (N3): wolkig. Helle Wolkenballen im Körper, ein weicher, ausgewaschener Rand, teils durchscheinend.
+		float puff = smoothstep(0.30, 0.72, sk_noise(c.fp * 0.22 + vec2(5.0, 2.0)));
+		rgb = mix(rgb, vec3(0.80, 0.86, 0.94), (0.08 + 0.27 * puff));
+		rgb = mix(rgb, wasch_rgb, wash * 0.35);
+		body_a *= mix(0.80, 1.0, puff) * mix(1.0, 0.8, wash);
+	}
+	COLOR = sk_out(TEXTURE, c, rgb, body_a, vec3(0.0), 0.0, 0.0);
 }

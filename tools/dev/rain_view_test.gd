@@ -1055,7 +1055,9 @@ func _t3_wet_form() -> void:
 			continue
 		check(wet_e.rain_wet() and wet_e.wet_form.visible and not wet_e.fig.visible and wet_e.gloss.visible,
 			"%s: das nasse zeigt `echo_nass_form` und die Auflage, nicht das Echo-Bild" % id)
-		check(wet_e.wet_form.modulate.is_equal_approx(Color(ink.r, ink.g, ink.b, 1.0))
+		# Lauf N3: mit Skin ist die Form im Stil des Skins gebacken (Farbe steckt im Bild), Modulate Weiß
+		var tone := Color.WHITE if id != "schwarz" else Color(ink.r, ink.g, ink.b, 1.0)
+		check(wet_e.wet_form.modulate.is_equal_approx(tone)
 			and wet_e.wet_form.modulate.is_equal_approx(es.wet_tone()) and wet_e.wet_form.material == null,
 			"%s: die Form trägt die Skin-Farbe (%s)" % [id, wet_e.wet_form.modulate.to_html(false)])
 		check(wet_e.gloss.modulate == Color.WHITE and wet_e.gloss.material == null,

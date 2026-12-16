@@ -34,7 +34,7 @@ void fragment() {
 	// Zwei Stufen wie in der Vorschau: Glanz und Falten (mittlerer Ton) nur ein Hauch
 	// Grau; die früheren hellen Flächen (Braue, Brustfleck) ein klares Mittelgrau mit
 	// scharfer Form. Nur die Pupille an der gemessenen Augenlage ist dunkel.
-	float pupil = 1.0 - smoothstep(eye.z + 0.2, eye.z + 0.9, length(c.px - eye.xy));
+	float pupil = (1.0 - smoothstep(eye.z + 0.2, eye.z + 0.9, length(c.px - eye.xy))) * (1.0 - echo);   // Echos sind blind (N3)
 	vec3 haze = mix(paper, MID, 0.16);
 	vec3 clear_grey = mix(paper, MID, 0.9);
 	vec3 rgb = mix(sk_tones(c, paper, haze, clear_grey), vec3(0.157, 0.157, 0.227), pupil);

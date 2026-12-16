@@ -41,6 +41,22 @@ uniform float soft = 0.0;
 uniform vec4 rim : source_color = vec4(0.957, 0.933, 0.867, 1.0);
 uniform float rim_px = 0.0;
 
+// Lauf N3: Echo-Bilder. Dieselben Skin-Shader zeichnen auch die Echos (Streifen echo_spawn, echo_dry,
+// echo_dissolve, ink_shot, altes_echo, echo_nass_form), und zwar einmal je Skin in eine Textur
+// (scripts/puzzle/echo_skin.gd), nicht laufend im Spiel. Die Streifen sind Inkys Bilder in anderen
+// Tönen: nass wie Inky (Körper schwarz), trocken grau mit Rissen und hellem Rand.
+//   echo        1 = Bild eines Echos
+//   echo_dry    0 = nass .. 1 = trocken (Zustand des Bildes, nicht der Zeit)
+//   echo_base   Helligkeit des Körpers im Streifen; -1 = aus echo_dry (0,07 nass, 0,45 trocken)
+//   echo_alpha  Faktor auf die Deckkraft der Vorlage (durchscheinende Bilder zählen als Körper);
+//               am Ende wird er wieder herausgerechnet
+//   echo_edge   Farbe des Randes (Skins.color: die Farbe für „schwarz“): hält jedes Echo auf dem Papier lesbar
+uniform float echo = 0.0;
+uniform float echo_dry = 0.0;
+uniform float echo_base = -1.0;
+uniform float echo_alpha = 1.0;
+uniform vec4 echo_edge : source_color = vec4(0.10, 0.09, 0.08, 1.0);
+
 // Modulation des Sprites (Blässe beim Tintenverbrauch, Ausblenden).
 varying vec4 sk_mod;
 // In vertex() einzutragen: sk_mod = COLOR;
@@ -67,6 +83,7 @@ struct SkCtx {
 	float lum;      // Helligkeit
 	vec3 w;         // Gewichte schwarz / dunkel / hell
 	vec4 md;        // Modulation
+	float crack;    // Echo: Risse (dunkler als der Körper), 0..1
 };
 
 // Alpha der Textur an `uv`, außerhalb des Bildes im Streifen 0 (kein Lesen über
@@ -77,7 +94,7 @@ float sk_a_uv(sampler2D t, vec4 region, vec2 uv) {
 	if (uv.x < lo.x || uv.y < lo.y || uv.x > hi.x || uv.y > hi.y) {
 		return 0.0;
 	}
-	return texture(t, uv).a;
+	return min(texture(t, uv).a * echo_alpha, 1.0);
 }
 
 // Alpha des Körpers um `off` Pixel (96er-Bild) verschoben gelesen.
@@ -89,34 +106,6 @@ vec3 sk_weights(float lum) {
 	float light = smoothstep(0.50, 0.60, lum);
 	float black = 1.0 - smoothstep(0.045, 0.075, lum);
 	return vec3(black, max(1.0 - light - black, 0.0), light);
-}
-
-SkCtx sk_ctx(sampler2D t, vec2 uv, vec4 region, vec2 texel, vec4 md) {
-	SkCtx c;
-	if (region.z <= 0.0 || region.w <= 0.0) {
-		region = vec4(0.0, 0.0, 1.0, 1.0);    // Textur ohne Streifen
-	}
-	c.uv = uv;
-	c.region = region;
-	c.u = region.zw / SK_FRAME;
-	c.f = (uv - region.xy) / region.zw;
-	c.px = c.f * SK_FRAME;
-	c.fp = c.px - SK_FIG_POS;
-	c.fig = c.fp / SK_FIG_SIZE;
-	c.tex = texture(t, uv);
-	c.md = md;
-	c.a = c.tex.a;
-	if (soft > 0.0) {
-		// Kranz aus Nachbarn: Der Rand wird weich, innen ändert sich nichts.
-		float sum = c.tex.a * 2.0;
-		for (int i = 0; i < 8; i++) {
-			sum += sk_a_uv(t, region, uv + SK_DIR[i] * soft * c.u);
-		}
-		c.a = sum / 10.0;
-	}
-	c.lum = dot(c.tex.rgb, vec3(0.299, 0.587, 0.114));
-	c.w = sk_weights(c.lum);
-	return c;
 }
 
 // Die drei Töne neu gesetzt.
@@ -159,21 +148,93 @@ float sk_edge_dist(sampler2D t, SkCtx c, float max_px) {
 	return max_px;
 }
 
+// Echo (N3): Töne neu aus dem Streifen lesen. Der Körper ist der Ton „schwarz“ (nass wie trocken), Risse
+// sind dunkler als der Körper, Auge und Lichter fallen weg (ein Echo ist blind; sie werden Glanz). Nur der
+// helle Rand des trockenen Echos bleibt hell.
+void sk_echo_tones(sampler2D t, inout SkCtx c) {
+	float base = echo_base >= 0.0 ? echo_base : 0.07 + 0.38 * echo_dry;
+	float r = c.lum - base;
+	c.crack = echo_dry * smoothstep(0.06, 0.16, -r);
+	float rel = clamp(r + 0.04, 0.0, 1.0);
+	float l2 = rel;
+	if (echo_base < 0.0) {
+		l2 = mix(rel, c.lum, smoothstep(0.55, 0.75, c.lum));
+	}
+	c.lum = l2;
+	c.w = sk_weights(l2);
+	float rim_w = 0.0;
+	if (c.w.z > 0.01 && echo_dry > 0.01) {
+		rim_w = c.w.z * echo_dry * (1.0 - smoothstep(1.0, 3.0, sk_edge_dist(t, c, 3.0)));
+	}
+	c.w = vec3(c.w.x, c.w.y + c.w.z - rim_w, rim_w);
+}
+
+SkCtx sk_ctx(sampler2D t, vec2 uv, vec4 region, vec2 texel, vec4 md) {
+	SkCtx c;
+	if (region.z <= 0.0 || region.w <= 0.0) {
+		region = vec4(0.0, 0.0, 1.0, 1.0);    // Textur ohne Streifen
+	}
+	c.uv = uv;
+	c.region = region;
+	c.u = region.zw / SK_FRAME;
+	c.f = (uv - region.xy) / region.zw;
+	c.px = c.f * SK_FRAME;
+	c.fp = c.px - SK_FIG_POS;
+	c.fig = c.fp / SK_FIG_SIZE;
+	c.tex = texture(t, uv);
+	c.tex.a = min(c.tex.a * echo_alpha, 1.0);
+	c.md = md;
+	c.a = c.tex.a;
+	c.crack = 0.0;
+	if (soft > 0.0) {
+		// Kranz aus Nachbarn: Der Rand wird weich, innen ändert sich nichts.
+		float sum = c.tex.a * 2.0;
+		for (int i = 0; i < 8; i++) {
+			sum += sk_a_uv(t, region, uv + SK_DIR[i] * soft * c.u);
+		}
+		c.a = sum / 10.0;
+	}
+	c.lum = dot(c.tex.rgb, vec3(0.299, 0.587, 0.114));
+	c.w = sk_weights(c.lum);
+	if (echo > 0.5) {
+		sk_echo_tones(t, c);
+	}
+	return c;
+}
+
+// Echo (N3): Ton eines trockenen Echos: gedeckt (halb entsättigt, zur Mitte gezogen), Risse dunkel.
+vec3 sk_echo_tone(SkCtx c, vec3 v) {
+	if (echo < 0.5) {
+		return v;
+	}
+	float g = dot(v, vec3(0.299, 0.587, 0.114));
+	v = mix(v, vec3(g), 0.45 * echo_dry);
+	v = mix(v, vec3(0.5), 0.40 * echo_dry);
+	return v * (1.0 - 0.55 * c.crack);
+}
+
 // Endfarbe. `rgb`, `a`: Füllung (a = Deckkraft des Körpers ohne Blässe, meist c.a);
 // `line_rgb`, `line_a`: Umriss darüber (line_a 0..1, z.B. von sk_outline).
-// `keep`: 0 = auch der Umriss wird mit Inky blass; 1 = der Umriss bleibt trotz
-// Blässe voll sichtbar (Bleistift, Radiert, Erste Skizze: sonst verschwinden sie).
-// Blässe und Ausblenden steckt in c.md (a und rgb).
-// Ausblenden (Tod, Übergang: modulate.a unter 0,35, Blässe bleibt immer über 0,4)
-// nimmt auch den Umriss mit, `keep` hin oder her.
+// Blässe und Ausblenden steckt in c.md: Die Deckkraft des GANZEN Bildes (Füllung und Umriss
+// zusammen) wird mit c.md.a malgenommen, genau wie beim Standard-Inky (ink_tint). So hat jeder
+// Skin denselben Verlauf über die Tintenmenge (Lauf N3, Teil 6). `keep` hat seitdem keine
+// Wirkung mehr (früher blieb der Umriss trotz Blässe voll stehen); der Parameter bleibt, damit die
+// Skin-Shader unverändert bleiben.
 vec4 sk_out(sampler2D t, SkCtx c, vec3 rgb, float a, vec3 line_rgb, float line_a, float keep) {
 	float pal = c.md.a;
-	float fill_a = a * pal;
-	float la = line_a * mix(pal, smoothstep(0.0, 0.35, pal), keep);
-	float oa = la + fill_a * (1.0 - la);
-	vec3 fill_rgb = rgb * c.md.rgb;
-	vec3 lrgb = mix(line_rgb * c.md.rgb, line_rgb, keep);
-	vec3 out_rgb = (lrgb * la + fill_rgb * fill_a * (1.0 - la)) / max(oa, 0.0001);
+	float oa = line_a + a * (1.0 - line_a);
+	vec3 fill_rgb = sk_echo_tone(c, rgb) * c.md.rgb;
+	vec3 lrgb = sk_echo_tone(c, line_rgb) * c.md.rgb;
+	vec3 out_rgb = (lrgb * line_a + fill_rgb * a * (1.0 - line_a)) / max(oa, 0.0001);
+	if (echo > 0.5) {
+		// Rand in der Farbe des Skins: hält das Echo auf dem Papier lesbar (nass kräftig, trocken blasser)
+		float cont = (1.0 - smoothstep(0.8, 2.2, sk_edge_dist(t, c, 3.0))) * c.tex.a;
+		cont *= mix(0.80, 0.55, echo_dry);
+		float na = cont + oa * (1.0 - cont);
+		out_rgb = (echo_edge.rgb * cont + out_rgb * oa * (1.0 - cont)) / max(na, 0.0001);
+		oa = na / max(echo_alpha, 1.0);
+	}
+	oa *= pal;
 	if (rim_px > 0.0) {
 		// Papierrand (Titelbild): Pixel außerhalb, die an den Körper grenzen.
 		float around = 0.0;

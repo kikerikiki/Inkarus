@@ -137,12 +137,17 @@ func check_dry(cell: Vector2i, what: String) -> void:
 	check(n.fig.animation == &"echo_dry" and n.fig.animation == &"echo_dry",
 		"%s: Sprite ist echo_dry (ist %s)" % [what, n.fig.animation])
 	var tex: AtlasTexture = n.fig.sprite_frames.get_frame_texture(n.fig.animation, n.fig.frame)
-	check(tex.atlas.resource_path == skins.DEFAULT_ANIM_DIR + "/echo_dry.png", "%s: Bild stammt aus echo_dry.png" % what)
 	var id := str(skins.current()["id"])
 	var mat: Material = skins.echo_material(id, 0.0)
 	var plain: bool = id == "schwarz"
-	check((mat == null) == plain and n.fig.material == mat and n.material == null and not n.fig.use_parent_material,
-		"%s: %s" % [what, "kein Material" if plain else "festes Material des Skins"])
+	if plain:
+		check(tex.atlas.resource_path == skins.DEFAULT_ANIM_DIR + "/echo_dry.png", "%s: Bild stammt aus echo_dry.png" % what)
+	else:
+		# Lauf N3: gebackenes Bild des Skins (Quelle echo_dry.png, im Stil des Skins gerechnet), kein Material
+		mat = null
+		check(load("res://scripts/puzzle/echo_skin.gd").is_baked(tex, id), "%s: gebackenes Bild des Skins (echo_dry)" % what)
+	check((mat == null) and n.fig.material == mat and n.material == null and not n.fig.use_parent_material,
+		"%s: %s" % [what, "kein Material" if plain else "kein Material (Stil ist gebacken)"])
 	if mat != null:
 		check(not (mat as ShaderMaterial).shader.code.contains("TIME"), "%s: im Material läuft nichts" % what)
 	check(is_white(n.modulate) and is_white(n.self_modulate) and is_white(n.fig.modulate)
@@ -369,9 +374,10 @@ func _check_wet() -> void:
 	if n == null:
 		return
 	var tex: AtlasTexture = n.fig.sprite_frames.get_frame_texture(n.fig.animation, n.fig.frame)
-	check(tex.atlas.resource_path.ends_with("anim/echo_spawn.png") and int(tex.region.position.x) == 6 * 96,
+	var styled_wet: bool = str(skins.current()["id"]) != "schwarz"
+	check(int(tex.region.position.x) == 6 * 96 and (styled_wet or tex.atlas.resource_path.ends_with("anim/echo_spawn.png")),
 		"nass: steht auf dem letzten nassen Bild von echo_spawn (Bild 7)")
-	check(n.fig.material == skins.material(), "nass: in Skin-Farbe wie Inky")
+	check(n.fig.material == (null if styled_wet else skins.material()), "nass: in Skin-Farbe wie Inky")
 	check(n.drops.visible and n.drops.count == int(scene.state.wet[cell]),
 		"nass: Tropfen zeigen die Restaktionen (%d)" % n.drops.count)
 	var pos: Vector2 = n.fig.global_position
@@ -487,18 +493,19 @@ func _check_skin() -> void:
 		await process_frame
 		for fx: Node in scene.anim.shots():
 			saw_shot = true
-			shot_ok = shot_ok and fx.spr.material == skins.body_material("regen")
+			shot_ok = shot_ok and fx.spr.material == null and load("res://scripts/puzzle/echo_skin.gd").is_baked(
+				fx.spr.sprite_frames.get_frame_texture(fx.spr.animation, fx.spr.frame), "regen")   # N3: gebacken
 		var n: Node2D = scene.current_room().echo_node(cell)
 		if n != null and n.fig.animation == &"echo_spawn":
 			saw_wet = true
-			wet_ok = wet_ok and n.fig.material == skins.material_for("regen")
+			wet_ok = wet_ok and n.fig.material == null and load("res://scripts/puzzle/echo_skin.gd").is_baked(
+				n.fig.sprite_frames.get_frame_texture(n.fig.animation, n.fig.frame), "regen")
 		if n != null and n.fig.animation == &"echo_drying" and n.fig.frame < 4:
-			var m := n.fig.material as ShaderMaterial
-			if m != null and m != skins.material_for("regen") \
-					and (m.get_shader_parameter("ink") as Color).is_equal_approx(skins.color_of("regen")):
+			# N3: jedes Trockenbild ist ein eigenes gebackenes Bild (nass -> trocken in Stufen, nie zurück)
+			var w: float = load("res://scripts/puzzle/echo_skin.gd").wetness("echo_spawn", 7 + n.fig.frame)
+			if n.fig.material == null and load("res://scripts/puzzle/echo_skin.gd").is_baked(
+					n.fig.sprite_frames.get_frame_texture(n.fig.animation, n.fig.frame), "regen"):
 				mixed += 1
-				# von nass nach trocken, nie zurück
-				var w := float(m.get_shader_parameter("wetness"))
 				steady = steady and w <= last_w and last_w - w < 0.25
 				last_w = w
 		if not scene._busy and not scene.anim.visuals_busy():
@@ -524,6 +531,9 @@ func style_look_ok(id: String, spr: AnimatedSprite2D) -> bool:
 ## Regel), Ankunftsbilder wie ink_shot bleiben die Standardstreifen.
 func echo_look_ok(spr: AnimatedSprite2D) -> bool:
 	var tex: AtlasTexture = spr.sprite_frames.get_frame_texture(spr.animation, spr.frame)
+	if str(skins.current()["id"]) != "schwarz":
+		# Lauf N3: mit Skin sind Echo und Geschoss im Stil des Skins gebacken (EchoSkin), ohne Material
+		return load("res://scripts/puzzle/echo_skin.gd").is_baked(tex, str(skins.current()["id"])) and spr.material == null
 	var path := tex.atlas.resource_path
 	if str(skins.current()["id"]) == "frosch" and spr.animation != &"ink_shot":
 		return path.begins_with("res://textures/player/skins/frosch/echo/")
@@ -570,7 +580,7 @@ func _check_styles() -> void:
 					wrong += 1
 				for fx: Node in scene.anim.shots():
 					seen[&"shot"] = true
-					wrong += int(not style_look_ok(id, fx.spr))
+					wrong += int(not echo_look_ok(fx.spr))   # N3: das Geschoss ist im Stil gebacken
 				var n: Node2D = scene.current_room().echo_node(cell)
 				if n != null:
 					seen[n.fig.animation] = true

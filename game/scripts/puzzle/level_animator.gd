@@ -1245,10 +1245,13 @@ class ShotFx:
 
 	func _ready() -> void:
 		spr = AnimatedSprite2D.new()
-		spr.sprite_frames = EchoSprite.frames()
+		spr.sprite_frames = EchoSprite.drawn_frames()
 		var sc := EchoSprite.art_scale() * LevelAnimator.SHOT_SCALE
 		spr.scale = Vector2(sc, sc)
-		InkySprite.dress(spr, str(Skins.current()["id"]))
+		if EchoSkin.active():
+			spr.material = null   # Lauf N3: das Geschoss ist im Stil des Skins gebacken (wie das Echo, das daraus wird)
+		else:
+			InkySprite.dress(spr, str(Skins.current()["id"]))
 		spr.play(EchoSprite.A_SHOT)
 		add_child(spr)
 		z_index = 20

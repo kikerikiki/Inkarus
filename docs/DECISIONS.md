@@ -3611,3 +3611,42 @@ der Bildfolgen, Ausweichbögen im Voraus geplant. Keine Regel und kein Raum geä
   Auf 9:22 liegt das rechte Auge zum Teil außerhalb des Bildes (cover beschneidet links und rechts je 135 Pixel); das war
   schon in N1 so und wurde nicht angefasst.
 - Belege: `docs/screenshots/n2/r/`. Belegskript `tools/dev/n2_r_shot.gd` (karte, zettel, ende).
+
+## Lauf N3
+
+### Strang C: Echos im Stil des Skins, Verblassen bei jedem Skin
+
+**Echo im Stil (Teil 5).** Jeder Skin-Shader hat einen Echo-Modus (`echo`, `echo_dry`, `echo_base`, `echo_alpha`,
+`echo_edge` in `skin_base.gdshaderinc`). Die Echo-Streifen (`echo_spawn`, `echo_dry`, `echo_dissolve`, `ink_shot`,
+`altes_echo`, `echo_nass_form`) laufen einmal je Skin durch diesen Shader und werden in SubViewport-Texturen gebacken
+(`scripts/puzzle/echo_skin.gd`, beim Laden der Szene vorgewärmt). Echos sind danach gewöhnliche Sprites ohne Material,
+gleiche Bildgröße wie die Vorlagen (Geometrie, Masken, Bahnen unverändert; `EchoSprite.frames()` liefert weiter die
+Vorlagen, `drawn_frames()` die gebackenen). Grund fürs Backen: Die Skin-Shader sind teuer (Umriss, Muster, Randabstand);
+live auf 40 Echos kostet das Dreifache (Messung unten). Der Standard-Inky bleibt wie er war. Objektstreifen heißen mit
+Skin `<name>@<skin>` (`ObjectArt.tex` liest sie aus EchoSkin). Geschoss im Flug: ebenfalls gebacken (wie das Echo, das
+daraus wird). Der Frosch nutzt seine Echo-Streifen mit Kopf (S2) als Quelle; `hals_an = 0`.
+Ton im Echo-Modus: Körper = Ton „schwarz“ des Skins, trockene Bilder gedeckt (45 % entsättigt, 40 % zur Mitte), Risse
+(dunkler als der Körper der Vorlage) dunkel, Auge und Lichter fallen weg, nur der helle Rand des trockenen Echos bleibt.
+Ein Rand in der Farbe des Skins (`Skins.color`) hält jedes Echo auf dem Papier lesbar, auch bei hellen Skins. Je Skin
+kleine Zusätze: Asche erkaltet beim Trocknen (Glut aus), Regen wolkig (Ballen, weicher Rand, teils durchscheinend), Tusche
+ohne Spritzer, Erste Skizze und Bleistift ohne Pupille/Augenstriche.
+**Woran man ein Echo erkennt (Inky bleibt unterscheidbar):** (1) Es hat kein Auge. (2) Trocken: gedeckter, heller Ton,
+Risse, heller Rand; nass: Rand in der Skin-Farbe. (3) Es steht still (Standbild, keine Skin-Effekte wie Glut, Wolke,
+Schein, Rauch, Träne). (4) Die Schildchen (Nass-Anzeige, Regenzähler) über nassen Echos. Gemessen: das trockene Echo
+unterscheidet sich je Skin deutlich von Inky im selben Skin (mittlere Farbabweichung 0,11 bis 0,22).
+Altes Echo und Regenform sind im Stil, aber blass: ihre Vorlagen sind durchscheinend (Deckkraft 0,3 bis 0,6); der Faktor
+`echo_alpha` zählt sie als Körper und rechnet ihn am Ende heraus.
+
+**Verblassen (Teil 6).** Ursache: `sk_out` ließ den Umriss mit `keep = 1` bei Blässe voll stehen (Bleistift, Radiert,
+Origami, Brief, Morgenlicht, Erste Skizze). Jetzt wird die Deckkraft des ganzen Bildes (Füllung und Umriss) mit der
+Modulation malgenommen, wie bei `ink_tint`; `keep` ist ohne Wirkung (Parameter bleibt, die Skin-Shader bleiben
+unverändert). Gemessen (Test): Summe des Alphas bei Blässe p ist bei allen 11 Skins p mal die bei voller Tinte
+(1,0 / 0,7 / 0,6 / 0,55 / 0,4, Abweichung unter 0,2 %). Mit der alten Funktion schlägt der Test bei 6 Skins an.
+
+**Messung Leistung** (`tools/dev/n3_echo_perf.gd`, 40 Echos, RTX 4060 Laptop, GPU-Zeit des Fensters): alt (Tinten-Material)
+0,12 bis 0,14 ms; gebacken 0,11 bis 0,14 ms; live im Skin-Shader 0,18 (Origami) bis 0,38 ms (Asche). Auf dem Handy nicht
+gemessen. Speicher: etwa 1,4 MB je besuchtem Skin (Texturen), nichts wird freigegeben.
+
+**Tests.** `n3_echo_stil_view_test.gd`: Aufbau für alle Skins (auch headless) und Bildpunkte (nur mit Fenster; in
+`run_all_tests.sh` läuft nur dieser Test mit Fenster). Angepasst an das neue Verhalten: `echo_anim_test`,
+`frosch_echo_view_test`, `rain_view_test` (gebackene Bilder statt Echo-Material). Belege: `docs/screenshots/n3/c/`.

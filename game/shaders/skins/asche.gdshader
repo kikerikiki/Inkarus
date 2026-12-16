@@ -29,6 +29,8 @@ void fragment() {
 	// Puls: bei „Bewegung reduzieren“ ist sk_time 0, also steht er bei 0,5
 	float pulse = 0.5 + 0.5 * sin(sk_time(TIME) * 6.2832 * puls_hz);
 	float heat = depth * (0.30 + 0.80 * hz) * (0.88 + 0.24 * pulse);
+	// Echo (N3): getrocknet heißt erkaltet, die Glut geht aus
+	heat *= 1.0 - 0.9 * echo_dry;
 	// Glanz und Auge bleiben Asche; die Glut liegt auf dem Schwarz
 	float cover = (1.0 - 0.70 * c.w.y) * (1.0 - 0.55 * c.w.z);
 	// Füllung: dunkles Rotbraun, dort wo es heißer ist bis #782a0e, an den heißesten Stellen

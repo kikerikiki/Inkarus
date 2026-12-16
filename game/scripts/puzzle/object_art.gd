@@ -15,11 +15,14 @@ static var _tex: Dictionary = {}
 static var _meta: Dictionary = {}
 
 static func tex(strip: String) -> Texture2D:
+	if strip.contains("@"):
+		return EchoSkin.object_texture(strip)   # Lauf N3: Echo im Stil des Skins (`name@skin`), gebackene Textur
 	if not _tex.has(strip):
 		_tex[strip] = load(DIR % strip) as Texture2D
 	return _tex[strip]
 
 static func info(strip: String) -> Dictionary:
+	strip = strip.get_slice("@", 0)
 	if _meta.is_empty():
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(META))
 		if parsed is Dictionary:
