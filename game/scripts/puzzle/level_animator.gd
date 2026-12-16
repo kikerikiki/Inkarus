@@ -70,6 +70,13 @@ var run_id := 0
 var _tweens: Array[Tween] = []
 var _speed := 1.0
 var _streak := 0
+## Lauf N5, K (1.9): Das Geschoss eines Wurfs dieser Aktion, das auf einem Koi landet. Die Koi
+## schwimmen erst, wenn es über dem Fangfeld angekommen ist (_catch_wait).
+var _catch_fx: ShotFx = null
+## Wann (clock) die Koi dieser Aktion zuletzt zu schwimmen begannen, und wann das Geschoss
+## über dem Fangfeld ankam (Tests).
+var koi_started_at := -1.0
+var catch_landed_at := -1.0
 ## Ton: Ereignis-Indizes dieser Aktion, an denen der Koi klingt (_sound_plan).
 var _koi_cue: Dictionary = {}
 ## Zählt die abgespielten Ereignislisten: Ein Nachlauf merkt daran, dass
@@ -254,6 +261,9 @@ func play(events: Array) -> Dictionary:
 	SoundBank.begin_action(action_seq)
 	stop_slip()
 	_settle_carry()
+	_catch_fx = null
+	koi_started_at = -1.0
+	catch_landed_at = -1.0
 	var mute := _sound_plan(events)
 	# Fliegt noch ein Wurf der vorigen Aktion, zeigen Platten und Türen ab
 	# jetzt den echten Zustand (siehe RoomView._plate_state). Vor dem Staffeln dieser
@@ -358,6 +368,13 @@ func play(events: Array) -> Dictionary:
 			"ship_step":
 				await _ship_step(events, i)
 			"koi_move", "koi_turn":
+				# Lauf N5, K: Fängt ein Koi das Echo dieses Wurfs, schwimmt er erst, wenn es da ist.
+				if _catch_fx != null:
+					await _catch_wait()
+					if my_run != run_id:
+						return {}
+				if koi_started_at < 0.0:
+					koi_started_at = clock
 				await _koi_event(events, i)
 			"scale_ride":
 				# Lauf R1, B5: Inky fährt mit seiner Schale (Echos, Blöcke
@@ -447,6 +464,10 @@ const BARRIER_MAX := 2.0
 ## Nur für Belegbilder „vorher“: schaltet die Reihenfolge nach der Landung ab
 ## (alles startet wie vor Lauf T7). Im Spiel immer false.
 static var order_legacy := false
+
+## Nur für Belege „vorher“ (Lauf N5, K): schaltet das Warten der Koi auf das Geschoss und die
+## tiefere Landung auf dem Koi ab (alles wie vor N5). Im Spiel immer false.
+static var catch_legacy := false
 
 ## Index des ersten Ereignisses, das auf einen Auslöser folgt und etwas fallen
 ## lässt (-1 = keins: dann bleibt alles, wie es war).
@@ -994,6 +1015,19 @@ func _ship_step(events: Array, i: int) -> void:
 		ship.position = room.grid.cell_center(ship.cell)
 	_ride_ship = null
 
+## Lauf N5, K: Wartet, bis das Geschoss über dem Fangfeld angekommen ist (höchstens BARRIER_MAX).
+## Ein Abbruch (Undo, Neustart) räumt das Geschoss weg; dann geht es sofort weiter.
+func _catch_wait() -> void:
+	var my_run := run_id
+	var fx := _catch_fx
+	var t := 0.0
+	while is_instance_valid(fx) and not fx.landed and t < BARRIER_MAX:
+		await get_tree().process_frame
+		if my_run != run_id:
+			return
+		t += get_process_delta_time()
+	_catch_fx = null
+
 ## Der Koi schwimmt (oder dreht um) und trägt mit, was auf ihm steht. Läuft
 ## nebenher; gewartet wird nur, wenn die Liste Inky danach noch bewegt (Sturz,
 ## Tod, Ausgang), damit das am richtigen Ort geschieht.
@@ -1092,6 +1126,13 @@ func _throw(events: Array, index: int, owned: Dictionary) -> void:
 			break
 		owned[j] = true
 		break
+	if fx.outcome == "statue" and _play_before != null and not catch_legacy \
+			and KoiCatch.field_of(_play_before, fx.rest) != KoiCatch.NONE:
+		# Lauf N5, K: Das Echo landet auf einem Koi. Es liegt tiefer (wie auf Deck gezeichnet),
+		# und die Koi schwimmen erst, wenn das Geschoss da ist.
+		fx.rest_drop = PaperArt.KOI_DROP
+		fx.catches = true
+		_catch_fx = fx
 	if fx.outcome == "statue":
 		# Landet das Echo auf einem Koi, trägt er es in derselben Aktion weiter:
 		# Das Geschoss kommt dort an, wo das Echo danach steht.
@@ -1209,6 +1250,11 @@ class ShotFx:
 	var flings: Array = []
 	## Ein Koi trägt das gelandete Echo in derselben Aktion hierhin.
 	var carry_to := Vector2i(-1, -1)
+	## Lauf N5, K: Das Echo landet auf einem Koi (Fangfeld). `rest_drop`: so viel tiefer liegt es
+	## dort. `landed`: das Geschoss ist über dem Fangfeld angekommen (die Koi dürfen schwimmen).
+	var catches := false
+	var rest_drop := 0.0
+	var landed := false
 	## Welt 2: Das Echo landet auf dieser Glut und löscht sie ((-1, -1) = nein).
 	var quench_at := Vector2i(-1, -1)
 	## Welt 2: härterer Wurf (WUT_THROW), größerer Spritzer, Fleck an der Wand.
@@ -1263,6 +1309,10 @@ class ShotFx:
 
 	func _floor_point(cell: Vector2i) -> Vector2:
 		return room.cell_center(cell) + Vector2(0, PuzzleGrid.CELL_SIZE * 0.34)
+
+	## Wo das Geschoss auf einer Zelle liegen bleibt (auf dem Koi tiefer, wie das Echo dort steht).
+	func _rest_point(cell: Vector2i) -> Vector2:
+		return _floor_point(cell) + Vector2(0, rest_drop if cell == rest or cell == carry_to else 0.0)
 
 	func _process(delta: float) -> void:
 		var speed := anim.tail_speed(seq)
@@ -1385,11 +1435,15 @@ class ShotFx:
 				"lift": 0.0, "cut": 1.0, "fall": true,
 				"dur": clampf(0.045 * float(rest.y - cur.y), 0.04, 0.25)})
 		if carry_to.x >= 0:
-			_legs.append({"b": _floor_point(carry_to), "lift": 0.0, "cut": 1.0,
+			_legs.append({"b": _rest_point(carry_to), "lift": 0.0, "cut": 1.0,
 				"dur": PaperArt.KOI_TIME})
 
 	## Nächste Strecke, oder die Ankunft.
 	func _next(speed: float) -> void:
+		if phase <= 2 and not landed:
+			# Der erste Halt ist erreicht: über dem Fangfeld, oder (ohne Koi) wo das Echo liegt.
+			landed = true
+			anim.catch_landed_at = anim.clock
 		if _legs.is_empty():
 			_arrive(speed)
 			return
@@ -1460,7 +1514,7 @@ class ShotFx:
 		elif outcome == "fill" and flings.is_empty():
 			_b = room.cell_center(entry)
 		else:
-			_b = _floor_point(entry)
+			_b = _rest_point(entry)
 		_lift = PuzzleGrid.CELL_SIZE * (0.3 + 0.12 * dist)
 		_dur = 0.16 + 0.035 * dist
 		if pace != 1.0:
@@ -1503,7 +1557,7 @@ class ShotFx:
 		_t = 0.0
 		_a = _b
 		var stop := first_stop()
-		_b = room.cell_center(stop) if (outcome == "fill" and flings.is_empty()) else _floor_point(stop)
+		_b = room.cell_center(stop) if (outcome == "fill" and flings.is_empty()) else _rest_point(stop)
 		_dur = clampf(0.045 * float(stop.y - entry.y), 0.04, 0.25)
 
 	## Ziel des Rückflugs: Inkys Auffangpunkt, jedes Bild neu — er kann
