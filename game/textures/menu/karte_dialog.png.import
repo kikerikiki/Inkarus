@@ -3,29 +3,27 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://vmomiwwr4bkh"
-path.bptc="res://.godot/imported/karte_dialog.png-bc33e7950f9b619fda86b9af9b75b12f.bptc.ctex"
-path.astc="res://.godot/imported/karte_dialog.png-bc33e7950f9b619fda86b9af9b75b12f.astc.ctex"
+path="res://.godot/imported/karte_dialog.png-bc33e7950f9b619fda86b9af9b75b12f.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://textures/menu/karte_dialog.png"
-dest_files=["res://.godot/imported/karte_dialog.png-bc33e7950f9b619fda86b9af9b75b12f.bptc.ctex", "res://.godot/imported/karte_dialog.png-bc33e7950f9b619fda86b9af9b75b12f.astc.ctex"]
+dest_files=["res://.godot/imported/karte_dialog.png-bc33e7950f9b619fda86b9af9b75b12f.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=true
-compress/lossy_quality=0.7
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

@@ -12,46 +12,61 @@ const RUNS := {
 }
 ## Bildgröße je Folge und der Punkt im Bild, der auf die Icon-Mitte der Karte gehört (icons.json).
 const SIZE := {
-	1: Vector2(219, 251),
-	2: Vector2(240, 233),
-	3: Vector2(254, 344),
-	4: Vector2(245, 232),
-	5: Vector2(242, 284),
+	1: Vector2(109, 125),
+	2: Vector2(120, 116),
+	3: Vector2(127, 172),
+	4: Vector2(122, 116),
+	5: Vector2(121, 142),
 }
 const ORIGIN := {
-	1: Vector2(106, 119),
-	2: Vector2(132, 95),
-	3: Vector2(135, 201),
-	4: Vector2(134, 96),
-	5: Vector2(145, 146),
+	1: Vector2(53.0, 59.5),
+	2: Vector2(66.0, 47.5),
+	3: Vector2(67.5, 100.5),
+	4: Vector2(67.0, 48.0),
+	5: Vector2(72.5, 73.0),
 }
 const SKETCH_SIZE := {
-	1: Vector2(188, 220),
-	2: Vector2(208, 166),
-	3: Vector2(180, 144),
-	4: Vector2(214, 122),
-	5: Vector2(165, 215),
+	1: Vector2(94, 110),
+	2: Vector2(104, 83),
+	3: Vector2(90, 72),
+	4: Vector2(107, 61),
+	5: Vector2(82, 107),
 }
 const SKETCH_ORIGIN := {
-	1: Vector2(92, 109),
-	2: Vector2(103, 85),
-	3: Vector2(85, 72),
-	4: Vector2(104, 93),
-	5: Vector2(82, 108),
+	1: Vector2(46.0, 54.5),
+	2: Vector2(51.5, 42.5),
+	3: Vector2(42.5, 36.0),
+	4: Vector2(52.0, 46.5),
+	5: Vector2(41.0, 54.0),
+}
+## Wie groß die Bilder im Spiel gezeichnet werden (icons.json, im_spiel_skalieren; Lauf N6: Dateien in halber Auflösung).
+const SCALE := {
+	1: 2.0,
+	2: 2.0,
+	3: 2.0,
+	4: 2.0,
+	5: 2.0,
+}
+const SKETCH_SCALE := {
+	1: 2.0,
+	2: 2.0,
+	3: 2.0,
+	4: 2.0,
+	5: 2.0,
 }
 ## Sichtbarer Teil (Alpha >= 48) der ganzen Folge, als Rect2(x, y, Breite, Höhe) im Bild der Folge.
 const BODY := {
-	1: Rect2(5, 6, 199, 240),
-	2: Rect2(5, 6, 230, 222),
-	3: Rect2(5, 5, 244, 334),
-	4: Rect2(5, 6, 234, 221),
-	5: Rect2(5, 5, 232, 274),
+	1: Rect2(3, 3, 98, 120),
+	2: Rect2(3, 3, 114, 110),
+	3: Rect2(2, 2, 123, 168),
+	4: Rect2(3, 3, 116, 111),
+	5: Rect2(2, 2, 117, 138),
 }
 ## Dasselbe für die Skizzen der gesperrten Welten.
 const SKETCH_BODY := {
-	1: Rect2(4, 5, 179, 210),
-	2: Rect2(5, 5, 198, 156),
-	3: Rect2(5, 5, 170, 134),
-	4: Rect2(5, 5, 204, 112),
-	5: Rect2(5, 5, 154, 205),
+	1: Rect2(2, 2, 90, 106),
+	2: Rect2(3, 3, 98, 78),
+	3: Rect2(2, 3, 86, 67),
+	4: Rect2(2, 2, 103, 57),
+	5: Rect2(3, 3, 76, 101),
 }
