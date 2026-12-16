@@ -350,3 +350,16 @@ einige stumme Töne.
 8. Merkt man am Ende des Intros noch einen Halt?
 9. w01_12 auf einem Tablet: Sieht man die Augen des Tintenfressers?
 10. w01_12 auf einem langen Handy (9:22): Stört das angeschnittene rechte Auge?
+
+## Handy-Test, Englisch, Titel (neu in Lauf N3)
+
+1. iPhone: Mit Lautlos-Schalter aus, hörst du Musik und Töne?
+2. Titel am iPhone: Sind Inky, Herz und Name ganz zu sehen? Laufen Bild und Musik gleich, auch am Ende des Intros?
+3. Liegt der Text am Titel gut lesbar über dem unteren Rand?
+4. Welt-1-Räume: Erkennst du die Zeichnung der Heftseite, ohne dass sie beim Rätseln stört (Boden 35 %)?
+5. Stören dich die leeren Ränder oben und unten auf dem Blatt (Seite auf Breite eingepasst)?
+6. Notizen: Erscheint die Heftseite, sobald du ein Level betrittst?
+7. Skins: Erkennst du nasse und eingetrocknete Echos bei Origami, Brief und Erster Skizze gut?
+8. Skins: Wird Inky bei wenig Tinte mit jedem Skin sichtbar blasser?
+9. Englisch: Lies die Übersetzungen in `docs/uebersetzung.csv` gegen, vor allem Levelnamen und Erklärkarten.
+10. Sprache: Wechsle in den Einstellungen zwischen DE und EN. Ändert sich alles sofort, auch die Heftseiten 6 und 12?
