@@ -541,7 +541,8 @@ func _play_result() -> void:
 	canvas.star_override[id] = before
 	canvas.queue_redraw()
 	var nxt := LevelCatalog.next_id(id)
-	var newly_open := nxt != "" and not bool(before[0])
+	# Lauf N5: Nur ein geschafftes Level öffnet das nächste (nicht der geheime Ausgang allein).
+	var newly_open := nxt != "" and not bool(before[0]) and GameState.is_solved(id)
 	if newly_open:
 		canvas.ink_hold = nxt
 	await get_tree().create_timer(0.3).timeout

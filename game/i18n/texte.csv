@@ -336,3 +336,4 @@ NOTE_LAMPE_TITLE_W5,Papierlaterne,Paper Lantern
 NOTE_PRESSE_TITLE_W5,Siegel,Seal
 BTN_SHOW_SOLUTION,Lösung zeigen,Show solution
 HUD_SOLUTION,Lösung,Solution
+END_SECRET_OPEN,"Das nächste Level öffnet erst, wenn du dieses Level auch über den normalen Ausgang schaffst.",The next level only opens once you also clear this level through the normal exit.

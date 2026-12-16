@@ -12,6 +12,8 @@ signal undo_pressed
 signal restart_pressed
 signal again_pressed
 signal continue_pressed
+## Lauf N5: der Knopf „Zur Karte“ im Level-Ende (anders als „Weiter“ immer auf die Karte).
+signal map_pressed
 signal help_pressed
 signal leave_pressed
 ## Lauf Playtest: der Notiz-Knopf im Pausenmenü (nur Debug-Build).
@@ -661,7 +663,8 @@ func close_win_overlay() -> void:
 ## `flags` = [geschafft, sparsam, Tropfen] DIESES Durchgangs, `kept` = was
 ## aus früheren Durchgängen schon gespeichert ist.
 func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
-		has_drop: bool, secret_found: bool, scrap: String = "", scrap_big: bool = false) -> void:
+		has_drop: bool, secret_found: bool, scrap: String = "", scrap_big: bool = false,
+		secret_only: bool = false) -> void:
 	if win_overlay != null:
 		return
 	var dim := ColorRect.new()
@@ -764,6 +767,19 @@ func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
 		secret.add_theme_color_override("font_color", UiKit.COLOR_ACCENT)
 		secret.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		vbox.add_child(secret)
+	# Lauf N5, Teil 2: Wer nur über den geheimen Ausgang kam, sagt es der Karte nicht weiter:
+	# Das nächste Level öffnet erst mit dem normalen Ausgang.
+	if secret_only:
+		var open := Label.new()
+		open.name = "SecretOpen"
+		open.text = Lang.t("END_SECRET_OPEN")
+		open.custom_minimum_size = Vector2(430, 0)
+		open.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		open.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		open.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		open.add_theme_font_size_override("font_size", 20)
+		open.add_theme_color_override("font_color", Color(UiKit.COLOR_INK, 0.7))
+		vbox.add_child(open)
 
 	# Lauf S1, Strang 4 / S2, A2: Ist ein Skin frei geworden, trägt Inky ihn schon
 	# jetzt (gezeigt gemerkt, gespeichert, egal wie der Spieler den Bildschirm
@@ -801,7 +817,7 @@ func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
 	var map_btn := UiKit.IconButton.new("map", 92.0)
 	map_btn.name = "ToMap"
 	map_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	map_btn.pressed.connect(func() -> void: continue_pressed.emit())
+	map_btn.pressed.connect(func() -> void: map_pressed.emit())
 	buttons.add_child(map_btn)
 
 ## Ein verdienter Stern ploppt nach `delay` in seinen Platz (stern_N_plopp), mit
