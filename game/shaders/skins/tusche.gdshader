@@ -1,80 +1,106 @@
 shader_type canvas_item;
 
-// Skin Tusche (Lauf S1, Strang 3). Töne #0e0c12 / #403e48 / #96949c (halb), senkrechte
-// tusche_bahnen (helle Bahnen #403e48), tusche_borsten (Deckkraft 0,6) und ein paar
-// Spritzer außerhalb des Randes. Gehört dem Strang 3; Gemeinsames: skin_base.gdshaderinc.
-// Alles in Figurkoordinaten (c.fp): Bahnen, Borsten und Spritzer laufen mit Inky und
-// flimmern nicht. Die Spritzer stehen fest in der Figur (Liste aus der Vorschau),
-// keine Zeit im Shader; sie zeigen sich nur auf freien Pixeln nahe am Körper.
+// Skin Eigene Tinte (Lauf N5, Strang S, Teil 4.4), vorher schwarze Tusche. Hoffnungsvoller: Die Tinte
+// läuft wie ein Morgenhimmel von tiefem Nachtblau oben über Violett zu warmem Rosé und Bernstein unten.
+// Ein warmer goldener Lichtsaum liegt an den Kanten (scharf: eine Linie von einem Pixel und ein kurzer
+// Auslauf nach innen), feine goldene Flecken stehen fest in der Tinte, an der Kapuzenspitze sitzt ein
+// kleines grünes Bambusblatt, das Auge bleibt hell wie beim normalen Inky.
+// Alles in Figurkoordinaten (c.fp, c.fig): Verlauf, Flecken und Blatt laufen mit Inky und flimmern nicht.
+// Das Blatt hängt an `tip`, der Kapuzenspitze des Bildes (96er-Bild, data/inky_anker.json); sie setzt
+// scripts/ui/skins/tusche_fx.gd je Bild, beim Echo-Backen (scripts/puzzle/echo_skin.gd) Skins.echo_style_material.
+// -100 = kein Blatt (Wurfgeschoss, großer Inky des Titels, Objektstreifen).
+// Echos nutzen denselben Shader (N3): nass wie Inky (ohne Auge), trocken entsättigt und gedeckt.
 #include "res://shaders/skins/skin_base.gdshaderinc"
 
-uniform sampler2D tusche_bahnen : filter_linear_mipmap, repeat_enable;
-uniform sampler2D tusche_borsten : filter_linear_mipmap, repeat_enable;
-
-const float BAHN_TILE = 90.0;
-const float BORST_TILE = 52.0;
+uniform vec2 tip = vec2(-100.0, -100.0);
 
 void vertex() {
 	sk_mod = COLOR;
 }
 
-// Spritzer (Mitte x, y in Figurpixeln, Radius), aus der Vorschau der Regie abgelesen: links eine
-// Gruppe größerer Kleckse, rechts einzelne. Sie stehen fest in der Figur, nicht am Umriss des
-// jeweiligen Bildes: sonst gingen sie beim Laufen von Bild zu Bild an und aus (Flackern).
-// Gezeichnet werden sie nur auf freien Pixeln, liegen also unter dem Körper.
-const int SPLATS = 12;
-const vec3 SPLAT[12] = vec3[12](
-	vec3(-8.1, 33.8, 1.82),
-	vec3(-7.2, 39.9, 1.82),
-	vec3(-8.4, 36.5, 1.21),
-	vec3(-4.5, 36.5, 0.76),
-	vec3(1.3, 33.8, 0.61),
-	vec3(2.8, 35.9, 0.76),
-	vec3(7.4, 35.9, 0.91),
-	vec3(5.8, 23.2, 1.52),
-	vec3(11.3, 23.2, 0.61),
-	vec3(52.2, 30.8, 0.91),
-	vec3(51.6, 37.8, 1.52),
-	vec3(62.5, 39.6, 0.91)
-);
+// Verlauf von oben (Kapuzenspitze, 0) nach unten (Füße, 1)
+vec3 morning(float t) {
+	const vec3 NIGHT = vec3(0.071, 0.082, 0.220);
+	const vec3 VIOLET = vec3(0.255, 0.133, 0.373);
+	const vec3 ROSE = vec3(0.502, 0.243, 0.345);
+	const vec3 AMBER = vec3(0.682, 0.404, 0.176);
+	t = clamp(t, 0.0, 1.0);
+	vec3 v = mix(NIGHT, VIOLET, smoothstep(0.08, 0.48, t));
+	v = mix(v, ROSE, smoothstep(0.45, 0.78, t));
+	return mix(v, AMBER, smoothstep(0.74, 1.0, t));
+}
 
-float splat_at(vec2 fp) {
-	float best = 0.0;
-	for (int i = 0; i < SPLATS; i++) {
-		vec3 s = SPLAT[i];
-		best = max(best, 1.0 - smoothstep(s.z - 0.35, s.z + 0.2, length(fp - s.xy)));
+const vec3 GOLD = vec3(1.0, 0.784, 0.392);
+const vec3 EYE = vec3(0.975, 0.953, 0.898);
+
+// Fleck: gold, Zellen von 5,5 Pixeln, in jeder zehnten ein Punkt. Fest in der Figur.
+float fleck(vec2 fp) {
+	const float CELL = 5.5;
+	vec2 cell = floor(fp / CELL);
+	float h = sk_hash(cell + 17.0);
+	if (h < 0.90) {
+		return 0.0;
 	}
-	return best;
+	vec2 centre = (cell + 0.2 + 0.6 * vec2(sk_hash(cell + 3.7), sk_hash(cell + 9.1))) * CELL;
+	float d = length(fp - centre);
+	float tw = 0.65 + 0.35 * sin(sk_time(TIME) * 2.2 + h * 60.0);
+	return (1.0 - smoothstep(0.35, 0.8, d)) * tw;
+}
+
+// Bambusblatt an der Kapuzenspitze: spitz zulaufend, nach rechts oben (die Strips zeigen nach rechts;
+// die Spiegelung steckt im Sprite). Gibt (Deckkraft, Helligkeit 0..1) zurück.
+vec2 leaf(vec2 px) {
+	if (tip.x < -50.0) {
+		return vec2(0.0);
+	}
+	const float LEN = 11.5;
+	const vec2 DIR = vec2(0.9063, -0.4226);
+	vec2 p = px - (tip + vec2(-0.5, 1.2));
+	float along = dot(p, DIR);
+	float across = dot(p, vec2(-DIR.y, DIR.x));
+	float t = along / LEN;
+	if (t < -0.05 || t > 1.05) {
+		return vec2(0.0);
+	}
+	float w = 2.3 * pow(sin(3.14159 * clamp(t, 0.0, 1.0)), 0.75) + 0.25;
+	float a = clamp((w - abs(across)) / 0.7, 0.0, 1.0) * step(-0.02, t) * step(t, 1.02);
+	// obere Hälfte heller, Mittelrippe, Spitze und Ansatz dunkler
+	float shade = 0.45 + 0.45 * smoothstep(-w, w, -across) - 0.25 * (1.0 - smoothstep(0.0, 0.25, t));
+	shade += 0.20 * (1.0 - smoothstep(0.0, 0.35, abs(across)));
+	return vec2(a, clamp(shade, 0.0, 1.0));
 }
 
 void fragment() {
 	SkCtx c = sk_ctx(TEXTURE, UV, REGION_RECT, TEXTURE_PIXEL_SIZE, sk_mod);
-	vec3 ink = vec3(0.055, 0.047, 0.071);
-	vec3 mid = vec3(0.251, 0.243, 0.282);
-	vec3 pale = vec3(0.588, 0.580, 0.612);
-	// Senkrechte Bahnen heller (#403e48), Borsten (Deckkraft 0,6) in der Lichtfarbe, nur auf dem Körperton.
-	// Bahnen: senkrecht (die Textur wird in der Höhe gedehnt, damit die Wellen nicht schräg laufen),
-	// Kanten mit feinem Rauschen ausgefranst; etwa ein Drittel der Fläche in #403e48, sonst Schwarz.
-	float bahn = texture(tusche_bahnen, vec2(c.fp.x / BAHN_TILE, c.fp.y / (BAHN_TILE * 5.0))).r;
-	float fray = sk_noise(vec2(c.fp.x * 1.3, c.fp.y * 0.22));
-	float patch = sk_noise(vec2(c.fp.x * 0.09, c.fp.y * 0.035));
-	float lane = smoothstep(0.45, 0.6, bahn) * smoothstep(0.45, 0.61, 0.6 * patch + 0.4 * fray);
-	float borst = texture(tusche_borsten, c.fp / BORST_TILE).r;
-	vec3 body = mix(ink, mid, lane);
-	// Viele feine helle Borstenstriche darüber (Deckkraft 0,6).
-	body = mix(body, pale, borst * 0.6);
-	vec3 rgb = sk_tones(c, body, mix(body, mid, 0.8), mix(body, pale, 0.75));
-	// Trockener Pinselrand: Am Rand frisst eine Borstenspur einzelne Pixel weg.
-	float ed = sk_edge_dist(TEXTURE, c, 2.0);
-	float bite = step(0.3, texture(tusche_borsten, c.fp / 40.0 + vec2(0.37, 0.11)).r);
-	float edge_a = c.a * mix(bite, 1.0, smoothstep(0.9, 1.9, ed));
-	vec4 col = sk_out(TEXTURE, c, rgb, edge_a, vec3(0.0), 0.0, 0.0);
-	// Spritzer: nur außerhalb des Körpers.
-	if (c.tex.a < 0.5 && echo < 0.5) {   // Echos haben keine Spritzer (N3)
-		float sp = splat_at(c.fp);
-		if (sp > 0.0) {
-			col = vec4(ink * c.md.rgb, sp * c.md.a);
-		}
+	vec3 ground = morning(c.fig.y);
+	// Falten und Glanz der Vorlage: dieselbe Tinte, zum Lila aufgehellt (die Bänder im Umhang)
+	vec3 fold = mix(ground, vec3(0.50, 0.40, 0.76), 0.30) + vec3(0.03);
+	// Helle Stellen der Vorlage: Nur das Auge (ein runder Fleck, auch zwei Pixel weiter noch hell) bleibt weiß,
+	// schmale Lichter (Braue, Schulterglanz) werden helles Lila.
+	float eyeish = 1.0;
+	for (int i = 0; i < 4; i++) {
+		vec3 tc = texture(TEXTURE, c.uv + SK_DIR[i * 2] * 2.0 * c.u).rgb;
+		eyeish = min(eyeish, smoothstep(0.45, 0.58, dot(tc, vec3(0.299, 0.587, 0.114))));
+	}
+	vec3 glint = mix(vec3(0.66, 0.58, 0.86), EYE, eyeish);
+	vec3 rgb = sk_tones(c, ground, fold, glint);
+	// feine goldene Flecken in der Tinte (nicht auf dem Auge, nicht im Echo, wenn es trocken ist)
+	float ed = sk_edge_dist(TEXTURE, c, 2.5);
+	float f = fleck(c.fp) * smoothstep(1.0, 2.0, ed) * (1.0 - c.w.z) * (1.0 - echo_dry);
+	rgb = mix(rgb, GOLD, f * 0.9);
+	// Lichtsaum: Auslauf nach innen, eine feste Linie am Rand darüber (scharf)
+	float glow = (1.0 - smoothstep(0.5, 2.5, ed)) * 0.55;
+	rgb = mix(rgb, GOLD, glow * (1.0 - c.w.z));
+	float line = sk_outline(TEXTURE, c, 1.0, vec2(0.0));
+	vec4 col = sk_out(TEXTURE, c, rgb, c.a, GOLD * 0.95, line * 0.92, 1.0);
+	// Blatt darüber (auch außerhalb des Körpers)
+	vec2 lf = leaf(c.px);
+	if (lf.x > 0.0) {
+		vec3 lrgb = mix(vec3(0.133, 0.373, 0.200), vec3(0.545, 0.810, 0.400), lf.y);
+		lrgb = sk_echo_tone(c, lrgb) * c.md.rgb;
+		float la = lf.x * c.md.a;
+		float oa = la + col.a * (1.0 - la);
+		col = vec4((lrgb * la + col.rgb * col.a * (1.0 - la)) / max(oa, 0.0001), oa);
 	}
 	COLOR = col;
 }

@@ -157,7 +157,7 @@ func _input(event: InputEvent) -> void:
 # ---------------------------------------------------------------- Karte
 
 ## Zeigt die noch nicht gezeigten freien Skins, die an einer Bildfolge hängen
-## (Weltkarte, nach der Bildfolge `sequence` am Ende von Welt 3: der Frosch), als eigene Karte über `parent` und wartet auf
+## (Weltkarte, nach der Bildfolge `sequence` am Ende von Welt 3: der Frosch, Welt 4: Erstes Licht, Lauf N5), als eigene Karte über `parent` und wartet auf
 ## „Weiter“. Ohne solche Skins kehrt es sofort zurück. Die Skins gelten schon beim
 ## Öffnen als gezeigt, der letzte ist angezogen.
 static func show_pending(parent: Node, sequence: String) -> void:

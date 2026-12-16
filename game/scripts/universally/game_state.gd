@@ -361,7 +361,10 @@ func skin_free(id: String) -> bool:
 	if d.is_empty():
 		return false
 	if d.has("bildfolge"):
-		return sequence_done(str(d["bildfolge"]))
+		# Lauf N5: Erstes Licht hing vorher an Sternen (`stars_alt`). Wer den Skin damit schon hatte
+		# (gezeigt, behalten oder die alte Schwelle erreicht), behält ihn.
+		return sequence_done(str(d["bildfolge"])) or skins_shown.has(id) or skins_kept.has(id) \
+			or (d.has("stars_alt") and total_stars() >= int(d["stars_alt"]))
 	# Lauf S2, B2: Wer den Skin unter der alten Zählung frei hatte, behält ihn.
 	return skins_kept.has(id) or total_stars() >= int(d.get("stars", 0))
 
@@ -772,6 +775,8 @@ static func migrate_v7(root: Dictionary) -> Dictionary:
 				free = not gone and (bool(nt.get("seq:" + seq, false))
 					or (boss != "" and typeof(lv.get(boss)) == TYPE_DICTIONARY
 						and bool((lv[boss] as Dictionary).get("done", false))))
+				if e.has("stars_alt") and stars >= int(e["stars_alt"]):
+					free = true    # Lauf N5: Erstes Licht hing vorher an Sternen
 			else:
 				free = stars >= int(V8_STARS.get(id, e.get("stars", 0)))
 			if free:
@@ -826,9 +831,10 @@ static func migrate_v8(root: Dictionary, origin := 0) -> Dictionary:
 		var parsed: Variant = JSON.parse_string(f.get_as_text()) if f != null else null
 		if typeof(parsed) == TYPE_DICTIONARY:
 			for entry: Variant in (parsed as Dictionary).get("skins", []):
-				if typeof(entry) != TYPE_DICTIONARY or (entry as Dictionary).has("bildfolge"):
+				# Lauf N5: Ein Skin mit Bildfolge zählt nur, wenn er vorher an Sternen hing (`stars_alt`).
+				if typeof(entry) != TYPE_DICTIONARY or ((entry as Dictionary).has("bildfolge") and not (entry as Dictionary).has("stars_alt")):
 					continue
-				var need := int((entry as Dictionary).get("stars", 0))
+				var need := int((entry as Dictionary).get("stars", (entry as Dictionary).get("stars_alt", 0)))
 				var id := str((entry as Dictionary).get("id", ""))
 				if id != "" and id != SKIN_DEFAULT and old_total >= int(V8_STARS.get(id, need)) and new_total < need:
 					kept[id] = true

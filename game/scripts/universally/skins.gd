@@ -238,7 +238,7 @@ static func echo_material(id: String, wetness: float) -> ShaderMaterial:
 ## Lauf N3, Teil 5: Material, mit dem der Skin ein Echo-Bild zeichnet (nur zum Backen, scripts/puzzle/echo_skin.gd).
 ## `dry`: 0 nass .. 1 trocken; `base`: Körperhelligkeit der Vorlage (-1: aus `dry`); `alpha`: Faktor auf die
 ## Deckkraft der Vorlage. Nichts läuft darin (`reduced` = 1): Das Bild ist ein Standbild.
-static func echo_style_material(id: String, dry: float, base := -1.0, alpha := 1.0) -> ShaderMaterial:
+static func echo_style_material(id: String, dry: float, base := -1.0, alpha := 1.0, strip := "", frame := -1) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load(SKIN_SHADER % id)
 	_bind_textures(m, id)
@@ -252,7 +252,31 @@ static func echo_style_material(id: String, dry: float, base := -1.0, alpha := 1
 	for u: Dictionary in m.shader.get_shader_uniform_list():
 		if str(u["name"]) == "hals_an":
 			m.set_shader_parameter("hals_an", 0.0)
+		elif str(u["name"]) == "tip" and strip != "" and frame >= 0:
+			# Lauf N5, Teil 4.4: Eigene Tinte trägt ihr Blatt an der Kapuzenspitze dieses Bildes (auch im Echo).
+			m.set_shader_parameter("tip", hood_tip(strip, frame))
 	return m
+
+# ---------------------------------------------------------------- Kapuzenspitze (Lauf N5)
+
+const ANKER_FILE := "res://data/inky_anker.json"
+## Kein Anker: Der Shader zeichnet dann kein Blatt.
+const NO_TIP := Vector2(-100.0, -100.0)
+static var _anker: Dictionary = {}
+
+## Kapuzenspitze im Bild `frame` (Quellstreifen) der Animation `anim` im 96er-Bild, `NO_TIP` ohne Anker
+## (und im Geschoss `ink_shot`, das keine Kapuze hat). Aus data/inky_anker.json.
+static func hood_tip(anim: String, frame: int) -> Vector2:
+	if anim == "ink_shot":
+		return NO_TIP
+	if _anker.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(ANKER_FILE))
+		if parsed is Dictionary:
+			_anker = parsed
+	var arr: Array = _anker.get(anim, [])
+	if frame < 0 or frame >= arr.size() or arr[frame] == null:
+		return NO_TIP
+	return Vector2(float(arr[frame][0]), float(arr[frame][1]))
 
 ## Material der Effekt-Streifen: Inkys Tinte.
 static func ink_material() -> ShaderMaterial:

@@ -190,7 +190,7 @@ func _unlock() -> void:
 			free_ids.append(str(s["id"]))
 	check(free_ids == ["schwarz"], "ohne Sterne ist nur der Standard-Inky frei (%s)" % str(free_ids))
 	var plan := [["bleistift", 15], ["radiert", 30], ["asche", 50], ["origami", 70], ["brief", 90], ["regen", 110],
-		["tusche", 135], ["morgenlicht", 165], ["erste_skizze", 194]]
+		["tusche", 135], ["erste_skizze", 194]]
 	var ok := true
 	for step: Array in plan:
 		var id: String = step[0]
@@ -198,7 +198,7 @@ func _unlock() -> void:
 		var before: bool = skins.is_unlocked(id)
 		_set_stars(int(step[1]))
 		ok = ok and not before and skins.is_unlocked(id) and gs.total_stars() == int(step[1])
-	check(ok, "jede Sternschwelle: frei genau ab dem Wert (15, 30, 50, 70, 90, 110, 135, 165, 194)")
+	check(ok, "jede Sternschwelle: frei genau ab dem Wert (15, 30, 50, 70, 90, 110, 135, 194; Erstes Licht: Lauf N5, Bildfolge Welt 4)")
 	gs.progress = {}
 	check(skins.stars_missing("regen") == 110 and skins.missing_text("regen") == "Noch 110 Sterne" and skins.condition_text("regen") == "110 Sterne",
 		"Anzeige „was fehlt“: Noch 110 Sterne / Bedingung 110 Sterne")
