@@ -64,7 +64,7 @@ func _slider(node_name: String, value: float) -> HSlider:
 	slider.max_value = 1.0
 	slider.step = 0.05
 	slider.value = value
-	slider.custom_minimum_size = Vector2(360, 56)
+	slider.custom_minimum_size = Vector2(360, 40)
 	slider.focus_mode = Control.FOCUS_NONE
 	return slider
 
@@ -121,19 +121,19 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color", COLOR_INK)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	title.offset_top = 200
+	title.offset_top = 110
 	add_child(title)
 
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 34)   # Luft für die Rinner
+	box.add_theme_constant_override("separation", 22)   # Luft für die Rinner
 	box.anchor_left = 0.5
 	box.anchor_right = 0.5
-	box.anchor_top = 0.5
-	box.anchor_bottom = 0.5
+	box.anchor_top = 0.0     # Lauf N3: oben fest, damit die Sprachzeile unten nichts abschneidet
+	box.anchor_bottom = 0.0
 	box.offset_left = -180
 	box.offset_right = 180
-	box.offset_top = -300
-	box.offset_bottom = 300
+	box.offset_top = 190
+	box.offset_bottom = 190
 	add_child(box)
 
 	var stars := Label.new()
@@ -144,7 +144,7 @@ func _ready() -> void:
 	stars_label = stars
 	_refresh_stars()
 
-	haptics_btn = UiKit.button("", Vector2(364, 96), 28, false, "PILL_VIBRATION")
+	haptics_btn = UiKit.button("", Vector2(364, 84), 28, false, "PILL_VIBRATION")
 	haptics_btn.pressed.connect(func() -> void:
 		GameState.set_setting("haptics", not bool(GameState.setting("haptics")))
 		_refresh_haptics()
@@ -154,7 +154,7 @@ func _ready() -> void:
 
 	# Weniger Bewegung: auf dem Titel kein Kamerastoß, keine Parallaxe, das
 	# Leuchten des Schriftzugs steht still.
-	motion_btn = UiKit.button("", Vector2(364, 96), 28, false, "PILL_MOTION")
+	motion_btn = UiKit.button("", Vector2(364, 84), 28, false, "PILL_MOTION")
 	motion_btn.name = "ReduceMotion"
 	motion_btn.pressed.connect(func() -> void:
 		GameState.set_setting("reduce_motion", not bool(GameState.setting("reduce_motion")))
@@ -198,30 +198,28 @@ func _ready() -> void:
 	lang_row.add_theme_constant_override("separation", 12)
 	box.add_child(lang_row)
 	for code: String in Lang.CODES:
-		var lb := UiKit.button(code.to_upper(), Vector2(176, 84), 30, code == Lang.current(), "PILL_LANG_" + code.to_upper())
+		var lb := UiKit.button(code.to_upper(), Vector2(176, 76), 30, code == Lang.current(), "PILL_LANG_" + code.to_upper())
 		lb.name = "Lang_" + code
 		lb.pressed.connect(_choose_language.bind(code))
 		lang_row.add_child(lb)
 		lang_btns[code] = lb
 	_refresh_language()
 
-	wipe_btn = UiKit.button("BTN_WIPE", Vector2(364, 96), 28)
+	wipe_btn = UiKit.button("BTN_WIPE", Vector2(364, 84), 28)
 	wipe_btn.pressed.connect(_on_wipe)
 	box.add_child(wipe_btn)
 
 	# Lauf Playtest: Test-Modus, nur im Debug-Build. Eigener Spielstand, alle
 	# Welten und Level frei; `progress.save` bleibt unberührt.
 	if TestMode.available():
-		box.add_theme_constant_override("separation", 22)
-		box.offset_top = -320
-		box.offset_bottom = 320
-		test_btn = UiKit.button("", Vector2(364, 96), 28, false, "Testmodus")
+		box.add_theme_constant_override("separation", 12)
+		test_btn = UiKit.button("", Vector2(364, 84), 28, false, "Testmodus")
 		test_btn.name = "TestMode"
 		test_btn.pressed.connect(_on_test_mode)
 		box.add_child(test_btn)
 		_refresh_test()
 
-	var back := UiKit.button("BTN_BACK", Vector2(360, 96), 30, true)
+	var back := UiKit.button("BTN_BACK", Vector2(360, 84), 30, true)
 	back_btn = back
 	back.pressed.connect(func() -> void:
 		SceneFade.change_scene(return_scene))

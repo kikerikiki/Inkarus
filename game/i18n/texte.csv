@@ -64,7 +64,7 @@ END_STAR_DROP,Tropfen,Drop
 END_NONE_HERE,hier keiner,none here
 END_ALREADY,schon geschafft,already done
 END_FEWER_ECHOES,"nie mehr Echos
-als das Ziel","never more echoes
+als das Ziel","no more echoes
 than the goal"
 END_SECRET,Geheimen Weg entdeckt!,Secret path found!
 WORLD_1,Notizbuch,Notebook
@@ -211,9 +211,9 @@ NOTE_BUDGET_TEXT,"Jedes Echo kostet Tinte, und Inky wird blasser.","Every echo c
 NOTE_LETZTES_TITLE,Das letzte Stück,The Last Piece
 NOTE_LETZTES_TEXT,Ohne Tinte wirfst du dich selbst: Inky löst sich auf.,"Without ink, you throw yourself: Inky dissolves."
 NOTE_UNDO_TITLE,Zurück und Neustart,Undo and Restart
-NOTE_UNDO_TEXT,"Unten: links ein Schritt zurück, rechts Raum neu.","Below: a step back on the left, restart the room on the right."
+NOTE_UNDO_TEXT,"Unten: links ein Schritt zurück, rechts Raum neu.","Below: left steps back, right restarts the room."
 NOTE_PLATTE_TITLE,Platte und Tür,Plate and Door
-NOTE_PLATTE_TEXT,"Die Tür ist offen, solange Inky, Echo, Block oder Brocken daraufdrückt.","The door stays open while Inky, an echo, a block or a boulder presses on it."
+NOTE_PLATTE_TEXT,"Die Tür ist offen, solange Inky, Echo, Block oder Brocken daraufdrückt.","The door stays open while Inky, echo, block or boulder presses it."
 NOTE_PFUETZE_TITLE,Pfütze,Puddle
 NOTE_PFUETZE_TEXT,"Hineinlaufen oder hineinfallen tötet, ein Echo füllt sie.",Walking or falling in kills you; an echo fills it.
 NOTE_RADIERER_TITLE,Radiergummi,Eraser
@@ -227,7 +227,7 @@ NOTE_PUNKTE_TEXT,Hier wirfst du nur auf Ringe oder Pfützen.,Here you can only t
 NOTE_RISS_TITLE,Riss,Tear
 NOTE_RISS_TEXT,"Wer hineingeht, kommt am anderen Riss heraus.",Whoever goes in comes out of the other tear.
 NOTE_GEHEIMRISS_TITLE,Geheimer Ausgang,Secret Exit
-NOTE_GEHEIMRISS_TEXT,Ein Riss im Papier ist ein geheimer Ausgang zum Bonuslevel.,A tear in the paper is a secret exit to the bonus level.
+NOTE_GEHEIMRISS_TEXT,Ein Riss im Papier ist ein geheimer Ausgang zum Bonuslevel.,A tear in the paper: secret exit to the bonus level.
 NOTE_NOTIZ_TITLE,Notizzettel,Paper Slip
 NOTE_NOTIZ_TEXT,"Trägt dich genau einmal, dann fällt er ab.","Carries you exactly once, then it falls away."
 NOTE_FASS_TITLE,Tintenfass,Inkwell
@@ -241,14 +241,14 @@ NOTE_BOULDER_TEXT,"Angestoßen rollt er, fällt in die erste Lücke und bleibt l
 NOTE_SPIKES_TITLE,Dornen,Thorns
 NOTE_SPIKES_TEXT,"Dornen töten auch von der Seite, und Echos gehen dort verloren.","Thorns kill from the side too, and echoes are lost there."
 NOTE_WIND_TITLE,Wind,Wind
-NOTE_WIND_TEXT,"Das Echo landet eine Zelle neben dem Ziel, in Windrichtung.","The echo lands one cell beside the target, in the direction of the wind."
+NOTE_WIND_TEXT,"Das Echo landet eine Zelle neben dem Ziel, in Windrichtung.","The echo lands one cell beside the target, downwind."
 NOTE_WAAGE_TITLE,Waage,Scales
 NOTE_WAAGE_TEXT,"Die schwerere Schale sinkt, bei Gleichstand ruhen beide; jedes Ding wiegt eins.","The heavier pan sinks; when equal, both rest. Each thing weighs one."
 NOTE_GLUT_TITLE,Glut,Embers
 NOTE_GLUT_TEXT,Alle zwei Züge frisst die Glut den Boden neben sich.,Every two moves the embers eat the ground next to them.
-NOTE_GLUT_TIP,Tinte im Sand löscht nicht. Wirf durch den Sand auf die Glut.,Ink in sand doesn't put them out. Throw through the sand onto the embers.
+NOTE_GLUT_TIP,Tinte im Sand löscht nicht. Wirf durch den Sand auf die Glut.,Ink in sand puts nothing out. Throw through it onto the embers.
 NOTE_GLUT_LOESCHEN_TITLE,Löschen,Putting Out
-NOTE_GLUT_LOESCHEN_TEXT,"Wirf dein Echo auf die Glut: Sie erlischt, dein Echo auch.","Throw your echo onto the embers: they go out, and so does your echo."
+NOTE_GLUT_LOESCHEN_TEXT,"Wirf dein Echo auf die Glut: Sie erlischt, dein Echo auch.",Throw your echo onto the embers: both go out.
 NOTE_RISSWAND_TITLE,Rissige Wand,Cracked Wall
 NOTE_RISSWAND_TEXT,"Ein Brocken bricht sie, rollend oder fallend, und fällt dann weiter.","A boulder breaks it, rolling or falling, and then keeps falling."
 NOTE_RISSWAND_TIP,Ein Echo bricht sie nicht. Lass einen Brocken auf sie fallen.,An echo won't break it. Drop a boulder onto it.
@@ -269,9 +269,9 @@ NOTE_DAUERNASS_TEXT,Hier trocknet Tinte nur im Licht einer Lampe.,Here ink only 
 NOTE_WURFWEITE_TITLE,Kurzer Arm,Short Arm
 NOTE_WURFWEITE_TEXT,Hier reicht dein Wurf nur zwei Felder weit.,Here your throw only reaches two cells.
 NOTE_WIND_RECHTS_TITLE,Wind nach rechts,Wind to the Right
-NOTE_WIND_RECHTS_TEXT,"Die Vorschau zeigt das Ziel, das Echo landet ein Feld rechts davon.",The preview shows the target; the echo lands one cell to the right of it.
+NOTE_WIND_RECHTS_TEXT,"Die Vorschau zeigt das Ziel, das Echo landet ein Feld rechts davon.",The preview shows the target; the echo lands one cell right.
 NOTE_WIND_LINKS_TITLE,Wind nach links,Wind to the Left
-NOTE_WIND_LINKS_TEXT,"Die Vorschau zeigt das Ziel, das Echo landet ein Feld links davon.",The preview shows the target; the echo lands one cell to the left of it.
+NOTE_WIND_LINKS_TEXT,"Die Vorschau zeigt das Ziel, das Echo landet ein Feld links davon.",The preview shows the target; the echo lands one cell left.
 NOTE_NASSPLATTE_TITLE,Nass auf der Platte,Wet on the Plate
 NOTE_NASSPLATTE_TEXT,"Nasse Tinte drückt keine Platte, erst trockene wirkt.",Wet ink doesn't press a plate; only dry ink does.
 NOTE_FALTBODEN_TITLE,Faltboden,Folding Floor
@@ -279,7 +279,7 @@ NOTE_FALTBODEN_TEXT,"Gefaltet ist er Luft, eine gedrückte Platte faltet ihn zu 
 NOTE_FALT_VERKEHRT_TITLE,Verkehrt gefaltet,Folded Backwards
 NOTE_FALT_VERKEHRT_TEXT,"Verkehrt gefaltet: Ohne Druck ist der Boden fest, gedrückt wird er Luft.","Folded backwards: without pressure the floor is firm; pressed, it becomes air."
 NOTE_SCHIFF_TITLE,Papierschiff,Paper Boat
-NOTE_SCHIFF_TEXT,Steig seitlich auf: Das Schiff fährt los und nimmt alle Fracht mit.,Step on from the side: the boat sets off and takes all cargo along.
+NOTE_SCHIFF_TEXT,Steig seitlich auf: Das Schiff fährt los und nimmt alle Fracht mit.,Step on from the side: the boat sails off with all cargo.
 NOTE_SCHIFF_STOPP_TITLE,Schiff anhalten,Stopping the Boat
 NOTE_SCHIFF_STOPP_TEXT,Mit Tinte gefülltes Wasser hält das Schiff an.,Water filled with ink stops the boat.
 NOTE_FROSCH_TITLE,Faltfrosch,Folded Frog
@@ -287,23 +287,23 @@ NOTE_FROSCH_TEXT,"Was auf dem Frosch landet, fliegt drei Zellen weit.",Whatever 
 NOTE_FROSCH_WURF_TITLE,Weitwurf,Long Throw
 NOTE_FROSCH_WURF_TEXT,"Auch dein Echo fliegt so weiter, als du werfen kannst.","Your echo flies that far too, farther than you can throw."
 NOTE_FROSCH_AUFPRALL_TITLE,Aufprall,Impact
-NOTE_FROSCH_AUFPRALL_TEXT,"Steht etwas im Weg, endet der Flug davor, und du fällst.","If something is in the way, the flight ends before it and you fall."
+NOTE_FROSCH_AUFPRALL_TEXT,"Steht etwas im Weg, endet der Flug davor, und du fällst.","If something blocks the way, the flight ends and you fall."
 NOTE_SCHERE_TITLE,Schere,Scissors
-NOTE_SCHERE_TEXT,"Sie schnappt am Ende jeder zweiten Aktion, dann nicht darin stehen.","They snap shut at the end of every second action, so don't stand inside."
+NOTE_SCHERE_TEXT,"Sie schnappt am Ende jeder zweiten Aktion, dann nicht darin stehen.","They snap shut after every second action, so don't stand inside."
 NOTE_FROSCH_MUEDE_TITLE,Der Frosch ist müde,The Frog Is Tired
 NOTE_FROSCH_MUEDE_TEXT,"Die Zahl zeigt seine Würfe, danach wird seine Zelle Wasser.",The number shows its throws; after that its cell becomes water.
 NOTE_AUSGANG_LUFT_TITLE,Ausgang ohne Boden,Exit Without Floor
 NOTE_AUSGANG_LUFT_TEXT,"Wer im Ausgang ankommt, hat gewonnen, auch ohne Boden darunter.","Whoever reaches the exit has won, even with no floor beneath."
 NOTE_AUSGANG_LUFT_TIP,"Der Ausgang trägt dich, auch wenn darunter nichts ist.","The exit carries you, even with nothing below."
 NOTE_REGEN_TITLE,Regen,Rain
-NOTE_REGEN_TEXT,Unter freiem Himmel verlaufen du und dein Echo nach drei Zügen.,"Under open sky, you and your echo run like wet ink after three moves."
+NOTE_REGEN_TEXT,Unter freiem Himmel verlaufen du und dein Echo nach drei Zügen.,"Under open sky, you and your echo bleed after three moves."
 NOTE_NASS_SCHIEBEN_TITLE,Nass schieben,Pushing Wet
-NOTE_NASS_SCHIEBEN_TEXT,"Ein nasses Echo schiebst du, wenn du von der Seite dagegenläufst.",You can push a wet echo by walking into it from the side.
+NOTE_NASS_SCHIEBEN_TEXT,"Ein nasses Echo schiebst du, wenn du von der Seite dagegenläufst.",Push a wet echo by walking into it from the side.
 NOTE_NASS_SCHIEBEN_TIP,Lauf gegen das nasse Echo. Es rutscht weiter.,Walk into the wet echo. It slides on.
 NOTE_HAKEN_TITLE,Haken,Hook
-NOTE_HAKEN_TEXT,"Ein Echo am Haken hängt in der Luft, darunter bleibt es trocken.","An echo on a hook hangs in the air; beneath it, it stays dry."
+NOTE_HAKEN_TEXT,"Ein Echo am Haken hängt in der Luft, darunter bleibt es trocken.",An echo on a hook hangs in the air and stays dry.
 NOTE_WEICHPAPIER_TITLE,Weichpapier,Soft Paper
-NOTE_WEICHPAPIER_TEXT,"Weichpapier trägt einmal und reißt, sobald du heruntergehst.",Soft paper carries you once and tears as soon as you step off.
+NOTE_WEICHPAPIER_TEXT,"Weichpapier trägt einmal und reißt, sobald du heruntergehst.","Soft paper carries you once, then tears when you step off."
 NOTE_LOESCHBLATT_TITLE,Löschblatt,Blotting Paper
 NOTE_LOESCHBLATT_TEXT,Ein Echo auf dem Löschblatt bleibt fest und kommt nie zurück.,An echo on blotting paper stays firm and never comes back.
 NOTE_WOLKE_TITLE,Wolke,Cloud
