@@ -311,7 +311,7 @@ func _geschichte() -> void:
 		files_ok = files_ok and ResourceLoader.exists("res://textures/geschichte/welt4/02" + suffix)
 	check(files_ok, "Bild 15: Video, Standbild, Endbild, klein und Rand sind da")
 	var vsize := FileAccess.get_file_as_bytes("res://textures/geschichte/welt4/02.ogv").size()
-	check(vsize == 1385847, "Bild 15: das gelieferte Video (%d Byte)" % vsize)
+	check(vsize == 652849, "Bild 15: das gelieferte kleine Video aus N6 (%d Byte)" % vsize)
 	var tex := load("res://textures/geschichte/welt4/02.png") as Texture2D
 	check(tex != null and tex.get_size() == Vector2(720, 1248), "Bild 15: Standbild 720x1248 wie das Video")
 	var st := load("res://audio/geschichte/welt4.ogg") as AudioStreamOggVorbis
