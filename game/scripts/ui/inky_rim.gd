@@ -8,6 +8,10 @@ extends Node2D
 ## Jetzt: Der Rand des Körpers rechnet die Halslinie mit (dieselben Uniforms `hals_*` wie das Material des
 ## Körpers, jedes Bild nachgeführt), und der Froschkopf bekommt seinen eigenen Rand (`HeadRim`).
 ## Alle anderen Skins haben Inkys Form: der Rand ist wie bisher.
+## Lauf N6 (Teil 4.4): Eigene Tinte trägt ein Bambusblatt an der Kapuzenspitze, das der Shader des Skins über das
+## Bild hinaus zeichnet (shaders/skins/tusche.gdshader, `leaf`). Der Rand rechnet das Blatt mit (Uniform `tip`,
+## dieselbe Form wie im Skin-Shader, jedes Bild nachgeführt): Er schließt das Blatt ein, es ragt nicht mehr
+## über das Papier. Neun Leben hat eigene Bilder mit Ohren und Schwanz im Bild: Der Rand folgt ihnen ohne Zutun.
 
 const SHADER_CODE := "
 shader_type canvas_item;
@@ -18,6 +22,24 @@ uniform vec2 hals_t = vec2(-60.0, 60.0);
 uniform vec2 hals_k = vec2(0.0, 0.0);
 uniform float hals_an = 0.0;
 uniform float reach_px = 4.0;
+uniform vec2 tip = vec2(-100.0, -100.0);
+// Bambusblatt von Eigene Tinte (Form wie in shaders/skins/tusche.gdshader): Deckkraft im 96er-Bild.
+float leaf_at(vec2 px) {
+	if (tip.x < -50.0) {
+		return 0.0;
+	}
+	const float LEN = 11.5;
+	const vec2 DIR = vec2(0.9063, -0.4226);
+	vec2 p = px - (tip + vec2(-0.5, 1.2));
+	float along = dot(p, DIR);
+	float across = dot(p, vec2(-DIR.y, DIR.x));
+	float t = along / LEN;
+	if (t < -0.05 || t > 1.05) {
+		return 0.0;
+	}
+	float w = 2.3 * pow(sin(3.14159 * clamp(t, 0.0, 1.0)), 0.75) + 0.25;
+	return clamp((w - abs(across)) / 0.7, 0.0, 1.0) * step(-0.02, t) * step(t, 1.02);
+}
 float cut_at(vec2 px) {
 	vec2 d = px - hals_p;
 	float above = dot(d, hals_n);
@@ -48,6 +70,9 @@ void fragment() {
 			float na = texture(TEXTURE, uv).a;
 			if (hals_an > 0.0) {
 				na *= 1.0 - cut_at((uv - reg.xy) / reg.zw * 96.0);
+			}
+			if (tip.x > -50.0) {
+				na = max(na, leaf_at((uv - reg.xy) / reg.zw * 96.0));
 			}
 			a = max(a, na);
 		}
@@ -118,6 +143,11 @@ func _sync() -> void:
 		body.animation = spr.animation
 	body.frame = spr.frame
 	body.flip_h = spr.flip_h
+	# Das Blatt von Eigene Tinte: die Kapuzenspitze dieses Bildes steht im Material des Körpers.
+	var tip: Variant = null
+	if spr.material is ShaderMaterial:
+		tip = (spr.material as ShaderMaterial).get_shader_parameter("tip")
+	_mat.set_shader_parameter("tip", tip if tip is Vector2 else Skins.NO_TIP)
 	var fx := SkinFx.of(spr)
 	if fx != null and fx.has_method("cut_params"):
 		var p: Dictionary = fx.call("cut_params")

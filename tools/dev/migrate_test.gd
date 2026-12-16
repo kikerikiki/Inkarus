@@ -30,6 +30,15 @@ func check(cond: bool, msg: String) -> void:
 func _init() -> void:
 	_run()
 
+## Neu freigeschaltete, noch nicht gezeigte Skins, ohne „Neun Leben“ (Lauf N6): Es hängt an einem Tropfen-Stern in Welt 1,
+## den die Testspielstände meist haben; seine Karte soll bei bestehenden Ständen einmal kommen (eigener Test unten).
+func fresh() -> Array[String]:
+	var out: Array[String] = []
+	for id: String in load("res://scripts/universally/skins.gd").newly_unlocked():
+		if id != "katze":
+			out.append(id)
+	return out
+
 func write(data: Dictionary) -> void:
 	var f := FileAccess.open(gs.save_path, FileAccess.WRITE)
 	f.store_string(JSON.stringify(data))
@@ -182,7 +191,7 @@ func _run() -> void:
 	var shown_ok := true
 	for sid: String in shown_ids:
 		shown_ok = shown_ok and gs.skin_shown(sid)
-	check(shown_ok and not gs.skin_shown("tusche") and not gs.skin_shown("morgenlicht") and skins.newly_unlocked().is_empty(),
+	check(shown_ok and not gs.skin_shown("tusche") and not gs.skin_shown("morgenlicht") and fresh().is_empty(),
 		"Alle schon freien Skins gelten als gezeigt: keine Reihe von Meldungen")
 	check(skins.select("regen") and gs.setting("skin") == "regen", "Ein freier Skin lässt sich wählen")
 	var disk := on_disk()
@@ -218,7 +227,7 @@ func _run() -> void:
 	check(gs.has_secret(4) and not gs.has_secret(5) and gs.map_pos == {"world": 4, "level": "w04_05"},
 		"Version 4: Fund und Kartenposition in Welt 4 bleiben in Welt 4")
 	check(gs.setting("skin") == "schwarz" and gs.skins_shown.is_empty() and not skins.is_unlocked("bleistift")
-		and skins.newly_unlocked().is_empty(),
+		and fresh().is_empty(),
 		"Version 4: owned_skins verfällt, Standard-Inky, bei 8 Sternen noch kein Skin frei")
 	var after: Dictionary = on_disk()
 	var orig := JSON.parse_string(raw) as Dictionary
@@ -365,6 +374,8 @@ func _run() -> void:
 	_skins_v8(cls, skins, catalog)
 	_stars_v9(cls, skins, catalog)
 
+	_katze(skins)
+
 	print("== Kaputt und zu alt ==")
 	write({"version": 1, "levels": {"w04_01": FULL.duplicate()}})
 	gs._load()
@@ -379,6 +390,30 @@ func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 	print("== %d Fehler ==" % failures)
 	quit(1 if failures > 0 else 0)
+
+## Lauf N6: Neun Leben (`katze`) hängt am ersten Tropfen-Stern in Welt 1 und kommt ohne Umstellung (aus dem Fortschritt gelesen):
+## Bestehende Stände (Version 3 bis 9) mit so einem Stern zeigen die Karte einmal und legen den Skin nicht an.
+func _katze(skins: GDScript) -> void:
+	print("== Neun Leben in bestehenden Spielständen ==")
+	var lv := {}
+	for n in range(1, 6):
+		lv["w01_%02d" % n] = {"done": true, "thrifty": false, "drop": n == 2, "room": 0, "run_thrifty": true, "run_drop": false}
+	for version: int in [7, 8, 9]:
+		write({"version": version, "levels": lv, "notes": {}, "settings": {"skin": "schwarz"}, "skins_shown": {"bleistift": true}})
+		gs._load()
+		check(skins.is_unlocked("katze") and skins.newly_unlocked().has("katze") and not gs.skin_shown("katze") and skins.current_id() == "schwarz",
+			"Version %d mit Tropfen-Stern in Welt 1: frei, Karte steht noch aus, nicht angelegt" % version)
+		check(int(on_disk()["version"]) == 9, "... Datei danach Version 9 (die Version bleibt 9, kein Sprung für den Skin)")
+	gs.mark_skin_shown("katze")
+	gs._load()
+	check(gs.skin_shown("katze") and not skins.newly_unlocked().has("katze"), "Karte gezeigt: kommt nicht noch einmal (auch nach dem Neustart)")
+	var none := {}
+	for n in range(1, 6):
+		none["w01_%02d" % n] = {"done": true, "thrifty": true, "drop": false, "room": 0, "run_thrifty": true, "run_drop": false}
+	none["w02_01"] = {"done": true, "thrifty": true, "drop": true, "room": 0, "run_thrifty": true, "run_drop": false}
+	write({"version": 9, "levels": none, "notes": {}, "settings": {"skin": "katze"}, "skins_shown": {}})
+	gs._load()
+	check(not skins.is_unlocked("katze") and gs.setting("skin") == "schwarz", "ohne Tropfen-Stern in Welt 1 (nur Welt 2): gesperrt, gewählter Skin fällt auf Inky zurück")
 
 ## Lauf S1: Version 7 -> 8, die neuen Skins.
 func _skins_v8(cls: GDScript, skins: GDScript, catalog: GDScript) -> void:
@@ -403,7 +438,7 @@ func _skins_v8(cls: GDScript, skins: GDScript, catalog: GDScript) -> void:
 	var raw7 := FileAccess.get_file_as_string(gs.save_path)
 	gs._load()
 	check(gs.setting("skin") == "schwarz" and skins.current()["id"] == "schwarz", "laden: der alte Skin ist der Standard-Inky")
-	check(skins.is_unlocked("bleistift") and gs.skin_shown("bleistift") and skins.newly_unlocked().is_empty(),
+	check(skins.is_unlocked("bleistift") and gs.skin_shown("bleistift") and fresh().is_empty(),
 		"laden: Bleistift ist frei und schon gezeigt, keine Meldung")
 	var d8 := on_disk()
 	check(int(d8["version"]) == 9 and not d8.has("owned_skins") and d8["skins_shown"] == {"bleistift": true},
@@ -415,11 +450,11 @@ func _skins_v8(cls: GDScript, skins: GDScript, catalog: GDScript) -> void:
 	gs._load()
 	check(gs.setting("skin") == "bleistift" and skins.current()["id"] == "bleistift",
 		"Version 8 mit dem neuen bleistift: bleibt gewählt")
-	check(skins.newly_unlocked() == ["bleistift"] and not gs.skin_shown("bleistift"),
+	check(fresh() == ["bleistift"] and not gs.skin_shown("bleistift"),
 		"Version 8: ein frischer, nicht gezeigter Skin steht in newly_unlocked")
 	gs.mark_skin_shown("bleistift")
 	gs._load()
-	check(gs.skin_shown("bleistift") and skins.newly_unlocked().is_empty(), "gezeigt gilt auch nach dem Neustart")
+	check(gs.skin_shown("bleistift") and fresh().is_empty(), "gezeigt gilt auch nach dem Neustart")
 	# Version 8, aber Sterne reichen nicht: zurück auf schwarz
 	write({"version": 8, "levels": {"w01_01": FULL.duplicate()}, "settings": {"skin": "bleistift"}})
 	gs._load()
@@ -435,7 +470,7 @@ func _skins_v8(cls: GDScript, skins: GDScript, catalog: GDScript) -> void:
 		"Frosch ohne Bildfolge: gesperrt, kein Sternfehlbetrag, Anzeige „Ende von Welt 3“")
 	write({"version": 8, "levels": {}, "notes": {"seq:welt3": true}, "settings": {"skin": "frosch"}})
 	gs._load()
-	check(skins.is_unlocked("frosch") and gs.setting("skin") == "frosch" and skins.newly_unlocked() == ["frosch"],
+	check(skins.is_unlocked("frosch") and gs.setting("skin") == "frosch" and fresh() == ["frosch"],
 		"Frosch mit gesehener Bildfolge welt3: frei, gewählt, noch zu zeigen")
 	var boss3: String = catalog.boss_of(3)
 	write({"version": 8, "levels": {boss3: {"done": true}}, "notes": {}, "settings": {"skin": "schwarz"}})
@@ -447,7 +482,7 @@ func _skins_v8(cls: GDScript, skins: GDScript, catalog: GDScript) -> void:
 	# Version 7 mit Frosch-Voraussetzung: gilt als gezeigt, keine Meldung
 	write({"version": 7, "levels": {}, "notes": {"seq:welt3": true}, "owned_skins": {}, "settings": {"skin": "frosch"}})
 	gs._load()
-	check(gs.skin_shown("frosch") and gs.setting("skin") == "schwarz" and skins.newly_unlocked().is_empty(),
+	check(gs.skin_shown("frosch") and gs.setting("skin") == "schwarz" and fresh().is_empty(),
 		"Version 7 mit gesehener Bildfolge welt3: Frosch gilt als gezeigt, Standard-Inky")
 	# Jede ältere Version endet bei 8 mit dem Standard-Inky
 	for v in [3, 4, 5, 6]:

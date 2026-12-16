@@ -11,6 +11,7 @@ extends RefCounted
 const SKIP_FRAMES := {"land": [0]}
 
 ## `height`: Höhe der FIGUR in Pixeln. `skin_id` leer = gewählter Skin.
+## Lauf N6: Skins mit eigenen Streifen (Neun Leben) laden sie hier, und nur hier (Skins.strips_dir).
 ## `large_dir`: Ordner mit denselben Strips in höherer Auflösung (Titelscreen);
 ## der große Inky hat weder Träne noch Effekte (der Skin-Shader arbeitet in
 ## Pixeln des 96er-Bilds und passt sich der Auflösung an).
@@ -18,16 +19,19 @@ const SKIP_FRAMES := {"land": [0]}
 static func build(height: float, skin_id: String = "", large_dir: String = "") -> AnimatedSprite2D:
 	var spr := AnimatedSprite2D.new()
 	var skin: Dictionary = Skins.current() if skin_id == "" else Skins.get_skin(skin_id)
-	var dir := Skins.DEFAULT_ANIM_DIR
+	var meta: Dictionary
 	if large_dir != "":
-		dir = large_dir
-	var meta := read_meta(dir)
+		meta = read_meta(large_dir)
+		if float(meta.get("frame_h", 0)) > 0.0:
+			spr.sprite_frames = SpriteFrames.new()
+			add_strips(spr.sprite_frames, large_dir, meta)
+	else:
+		spr.sprite_frames = SpriteFrames.new()
+		meta = fill_frames(spr.sprite_frames, str(skin["id"]))
+	spr.set_meta("pad", int(meta.get("pad", 0)))
 	var frame_h := float(meta.get("frame_h", 0))
 	var char_h := float(meta.get("char_h", frame_h))
-	if frame_h > 0.0:
-		spr.sprite_frames = SpriteFrames.new()
-		add_strips(spr.sprite_frames, dir, meta)
-	if frame_h == 0.0 or not spr.sprite_frames.has_animation("idle"):
+	if frame_h == 0.0 or spr.sprite_frames == null or not spr.sprite_frames.has_animation("idle"):
 		var sf2 := SpriteFrames.new()
 		sf2.add_animation("idle")
 		var ptex := load("res://textures/player/inky_idle.png") as Texture2D
@@ -54,11 +58,39 @@ static func read_meta(dir: String) -> Dictionary:
 	var parsed: Variant = JSON.parse_string(f.get_as_text()) if f != null else null
 	return parsed if typeof(parsed) == TYPE_DICTIONARY else {}
 
+## Lauf N6: Alle Animationen für den Skin `skin_id` in `sf`; gibt das meta.json zurück, nach dem Figur,
+## Fußlinie und Maßstab gelten (`frame_w`, `frame_h`, `char_h` sind das 96er Bild von Inky, bei eigenen Streifen
+## dazu `cell_w`, `cell_h` und `pad`: siehe add_strips). Neun Leben hat eigene Streifen (Skins.strips_dir);
+## was dort fehlt (Wurf, Einsaugen), zeigt das erste Bild von `idle` in der Länge und Geschwindigkeit des
+## Originals, damit Zeiten und Abwurfpunkte stimmen.
+static func fill_frames(sf: SpriteFrames, skin_id: String) -> Dictionary:
+	var base_meta := read_meta(Skins.DEFAULT_ANIM_DIR)
+	var own := Skins.strips_dir(skin_id)
+	if own == "":
+		add_strips(sf, Skins.DEFAULT_ANIM_DIR, base_meta)
+		return base_meta
+	var meta := read_meta(own)
+	add_strips(sf, own, meta)
+	for anim_name: String in BORROWED:
+		if sf.has_animation(anim_name) or not (base_meta.get("anims", {}) as Dictionary).has(anim_name):
+			continue
+		var info: Dictionary = base_meta["anims"][anim_name]
+		sf.add_animation(anim_name)
+		sf.set_animation_speed(anim_name, float(info["fps"]))
+		sf.set_animation_loop(anim_name, bool(info["loop"]))
+		for i in int(info["frames"]):
+			sf.add_frame(anim_name, sf.get_frame_texture("idle", 0))
+	return meta
+
+## Animationen, die ein Skin mit eigenen Streifen nicht mitbringt und die das Spiel trotzdem abspielt.
+const BORROWED := ["throw", "suck"]
+
 ## Fügt alle Strips aus `dir` (Maße: `meta`) als Animationen hinzu, die `sf`
-## noch nicht hat.
+## noch nicht hat. Eigene Streifen (Lauf N6) haben Bilder mit Rand: `cell_w`/`cell_h` ist das Bild im Streifen,
+## darin liegt das 96er Bild von Inky mittig (`pad` Pixel Rand ringsum, Platz für Ohren und Schwanz).
 static func add_strips(sf: SpriteFrames, dir: String, meta: Dictionary) -> void:
-	var fw := int(meta["frame_w"])
-	var fh := int(meta["frame_h"])
+	var fw := int(meta.get("cell_w", meta["frame_w"]))
+	var fh := int(meta.get("cell_h", meta["frame_h"]))
 	for anim_name: String in (meta["anims"] as Dictionary):
 		if sf.has_animation(anim_name):
 			continue

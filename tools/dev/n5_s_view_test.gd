@@ -19,6 +19,7 @@ var SFX: GDScript
 var STORY: GDScript
 var UIK: GDScript
 var windowed := false
+var WM_OUTLINE: GDScript
 
 func _init() -> void:
 	_run()
@@ -39,6 +40,7 @@ func _run() -> void:
 	SFX = load("res://scripts/ui/skin_fx.gd")
 	STORY = load("res://scripts/universally/story.gd")
 	UIK = load("res://scripts/ui/ui_kit.gd")
+	WM_OUTLINE = load("res://scripts/ui/world_map.gd")
 	IT = load("res://scripts/ui/inky_traits.gd")
 	SK.set("all_free", true)
 	await _traene()
@@ -143,8 +145,86 @@ func _rand() -> void:
 			check(ok, "Frosch: Rand folgt Halslinie und Animation (idle, run, jump, fall, land)")
 			if windowed:
 				await _rand_pixel(spr, fx, rim)
+		if id == "tusche":
+			await _rand_blatt(spr, rim)
 		spr.queue_free()
 		await process_frame
+
+## Lauf N6, Teil 4.4: Der Rand schließt das Bambusblatt von Eigene Tinte ein.
+func _rand_blatt(spr: AnimatedSprite2D, rim: Node) -> void:
+	spr.play("idle")
+	spr.pause()
+	spr.frame = 0
+	for i in 3:
+		await process_frame
+	var mat := (rim.get_node("Koerper") as AnimatedSprite2D).material as ShaderMaterial
+	var want: Vector2 = SK.hood_tip("idle", 0)
+	check(mat.get_shader_parameter("tip") == want and want != SK.get("NO_TIP"), "Eigene Tinte: der Rand kennt die Kapuzenspitze des Bildes (%s) und damit das Blatt" % str(want))
+	for anim: String in ["run", "jump", "fall", "land"]:
+		spr.play(anim)
+		for i in 3:
+			await process_frame
+		var got: Variant = mat.get_shader_parameter("tip")
+		check(got == SK.hood_tip(anim, IT.call("source_frame", anim, spr.frame)), "Rand-Blatt folgt der Kapuzenspitze (%s, Bild %d)" % [anim, spr.frame])
+	spr.play("idle")
+	spr.pause()
+	spr.frame = 0
+	var other: AnimatedSprite2D = ISP.call("build", 100.0, "schwarz")
+	WM_OUTLINE.call("_outline", other)
+	root.add_child(other)
+	await process_frame
+	await process_frame
+	check(((other.get_node("Rim/Koerper") as AnimatedSprite2D).material as ShaderMaterial).get_shader_parameter("tip") == SK.get("NO_TIP"),
+		"andere Skins: kein Blatt im Rand")
+	other.queue_free()
+	if not windowed:
+		return
+	var vp := SubViewport.new()
+	vp.size = Vector2i(320, 320)
+	vp.transparent_bg = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(vp)
+	root.remove_child(spr)
+	vp.add_child(spr)
+	spr.position = Vector2(160, 270)
+	for i in 4:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	var img := vp.get_texture().get_image()
+	img.convert(Image.FORMAT_RGBA8)
+	var r := _leaf_exposed(img)
+	check(r.x >= 8 and r.y == 0, "Bild: Bambusblatt (%d grüne Punkte) liegt ganz im Papierrand (%d Punkte ohne Rand ringsum)" % [r.x, r.y])
+	# Gegenprobe: ohne das Blatt im Rand (der alte Fehler) ragt es heraus
+	var rim_node := spr.get_node("Rim")
+	rim_node.set_process(false)
+	((rim_node.get_node("Koerper") as AnimatedSprite2D).material as ShaderMaterial).set_shader_parameter("tip", SK.get("NO_TIP"))
+	await process_frame
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var img2 := vp.get_texture().get_image()
+	img2.convert(Image.FORMAT_RGBA8)
+	var r2 := _leaf_exposed(img2)
+	check(r2.y > 0, "Gegenprobe: ohne Blatt im Rand ragt es über das Papier (%d Punkte ohne Rand)" % r2.y)
+	rim_node.set_process(true)
+
+## (grüne Blattpunkte, davon ohne Deckung ringsum): Ein Blattpunkt ist geschützt, wenn alle Punkte im Abstand 3 px opak sind.
+func _leaf_exposed(img: Image) -> Vector2i:
+	var leaf := 0
+	var bare := 0
+	for y in range(3, img.get_height() - 3):
+		for x in range(3, img.get_width() - 3):
+			var c := img.get_pixel(x, y)
+			if c.a < 0.9 or not (c.g > c.r * 1.25 and c.g > c.b * 1.15 and c.g > 0.25):
+				continue
+			leaf += 1
+			var open := false
+			for d: Vector2i in [Vector2i(3, 0), Vector2i(-3, 0), Vector2i(0, 3), Vector2i(0, -3), Vector2i(2, 2), Vector2i(-2, -2), Vector2i(2, -2), Vector2i(-2, 2)]:
+				if img.get_pixel(x + d.x, y + d.y).a < 0.5:
+					open = true
+					break
+			if open:
+				bare += 1
+	return Vector2i(leaf, bare)
 
 func _paper(c: Color) -> bool:
 	var p: Color = UIK.get("COLOR_PAPER")

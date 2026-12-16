@@ -112,6 +112,8 @@ func _ready() -> void:
 		_frame_size = (tex0 as AtlasTexture).region.size
 	elif tex0 != null:
 		_frame_size = tex0.get_size()
+	# Lauf N6: Eigene Streifen (Neun Leben) haben Rand um das 96er Bild; die Einheiten bleiben die des 96er Bilds.
+	_frame_size -= Vector2.ONE * (2.0 * float(spr.get_meta("pad", 0)))
 	_setup()
 	show_behind_parent = behind
 	_reduced = ObjectArt.reduced()

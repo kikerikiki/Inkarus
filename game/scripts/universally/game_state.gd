@@ -375,6 +375,10 @@ func skin_free(id: String) -> bool:
 	var d := skin_def(id)
 	if d.is_empty():
 		return false
+	if d.has("tropfen_welt"):
+		# Lauf N6: der erste Tropfen-Stern der Welt (egal in welchem Level). Wird aus dem Fortschritt gelesen:
+		# Alte Spielstände mit so einem Stern haben den Skin damit ohne Migration (Karte: SkinReveal).
+		return drop_star_in_world(int(d["tropfen_welt"]))
 	if d.has("bildfolge"):
 		# Lauf N5: Erstes Licht hing vorher an Sternen (`stars_alt`). Wer den Skin damit schon hatte
 		# (gezeigt, behalten oder die alte Schwelle erreicht), behält ihn.
@@ -383,6 +387,13 @@ func skin_free(id: String) -> bool:
 		return d.has("stars_alt") and (skins_shown.has(id) or skins_kept.has(id) or total_stars() >= int(d["stars_alt"]))
 	# Lauf S2, B2: Wer den Skin unter der alten Zählung frei hatte, behält ihn.
 	return skins_kept.has(id) or total_stars() >= int(d.get("stars", 0))
+
+## Hat irgendein Level der Welt `world` den Tropfen-Stern?
+func drop_star_in_world(world: int) -> bool:
+	for key: String in progress.keys():
+		if _world_of_key(key) == world and bool((progress[key] as Dictionary).get("drop", false)):
+			return true
+	return false
 
 ## Eintrag aus skins.json (leer, wenn es die Id nicht gibt).
 static func skin_def(id: String) -> Dictionary:
@@ -783,6 +794,8 @@ static func migrate_v7(root: Dictionary) -> Dictionary:
 			var id := str(e.get("id", ""))
 			if id == "" or id == SKIN_DEFAULT:
 				continue
+			if e.has("tropfen_welt"):
+				continue    # Lauf N6: Neun Leben ist neu: Seine Karte soll einmal kommen (kein „schon gezeigt“)
 			var free := false
 			if e.has("bildfolge"):
 				var seq := str(e["bildfolge"])

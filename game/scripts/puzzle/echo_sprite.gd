@@ -84,7 +84,10 @@ static func drawn_frames() -> SpriteFrames:
 
 static func _frames(styled: bool) -> SpriteFrames:
 	var dir := Skins.DEFAULT_ANIM_DIR
-	var key := dir + ("#" + FroschEcho.ID if FroschEcho.active() else "") + ("@" + Skins.current_id() if styled else "")
+	# Lauf N6: Neun Leben hat eigene Echo-Streifen (IDLE-Bild 1 als Figur, Ordner des Skins, meta.json „echo“).
+	var own := Skins.strips_dir(Skins.current_id())
+	var key := dir + ("#" + FroschEcho.ID if FroschEcho.active() else "") + ("@" + Skins.current_id() if styled else "") \
+		+ ("#" + own if own != "" else "")
 	if _frames_cache.has(key):
 		return _frames_cache[key]
 	var sf := SpriteFrames.new()
@@ -94,6 +97,8 @@ static func _frames(styled: bool) -> SpriteFrames:
 	var fh := int(meta.get("frame_h", 96))
 	_metrics = {"frame_w": fw, "frame_h": fh, "char_h": float(meta.get("char_h", fh))}
 	var anims: Dictionary = meta.get("anims", {})
+	var own_meta: Dictionary = _meta(own) if own != "" else {}
+	var own_echo: Dictionary = own_meta.get("echo", {})
 	# [Name, Strip, erstes Bild, letztes Bild (-1 = alle), Schleife]
 	for spec: Array in [
 			[A_SPAWN, "echo_spawn", 0, WET_FRAME, false],
@@ -104,15 +109,22 @@ static func _frames(styled: bool) -> SpriteFrames:
 			[A_SHOT, "ink_shot", 0, -1, true]]:
 		var strip: String = spec[1]
 		var path := "%s/%s.png" % [FroschEcho.anim_dir(strip, dir), strip]   # Frosch: mit Froschkopf (S2, A4)
-		var tex := load(path) as Texture2D
+		var cell_w := fw
+		var cell_h := fh
 		var info: Dictionary = anims.get(strip, {})
+		if own_echo.has(strip):
+			path = "%s/%s.png" % [own, strip]
+			info = own_echo[strip]
+			cell_w = int(own_meta.get("cell_w", fw))
+			cell_h = int(own_meta.get("cell_h", fh))
+		var tex := load(path) as Texture2D
 		var id := Skins.current_id()
 		sf.add_animation(spec[0])
 		sf.set_animation_speed(spec[0], float(info.get("fps", 16)))
 		sf.set_animation_loop(spec[0], spec[4])
 		if tex == null:
 			continue
-		var count := int(info.get("frames", tex.get_width() / fw))
+		var count := int(info.get("frames", tex.get_width() / cell_w))
 		var last: int = count - 1 if int(spec[3]) < 0 else int(spec[3])
 		for i in range(int(spec[2]), last + 1):
 			if styled:
@@ -122,7 +134,7 @@ static func _frames(styled: bool) -> SpriteFrames:
 					continue
 			var at := AtlasTexture.new()
 			at.atlas = tex
-			at.region = Rect2(i * fw, 0, fw, fh)
+			at.region = Rect2(i * cell_w, 0, cell_w, cell_h)
 			sf.add_frame(spec[0], at)
 	_frames_cache[key] = sf
 	return sf
