@@ -41,7 +41,7 @@ const PILL_FORMS := {
 	"PILL_VIBRATION": 1, "PILL_MOTION": 2, "BTN_WIPE": 3,
 	"BTN_BACK": 4, "PILL_LANG_DE": 1, "PILL_LANG_EN": 2,
 	"TAB_CARDS": 1, "TAB_STORY": 3,
-	"BTN_SKIP": 2,
+	"BTN_SKIP": 2, "BTN_SHOW_SOLUTION": 2,
 	"Spielen": 1, "Einstellungen": 2,                        # Titel (2 auch Kartenleiste)
 	"Weiter": 3, "Notizen": 1, "Zur Karte": 4,               # Pause, Levelende, Abspann
 	"Skins": 3,  "Start": 4, "Welten": 2,                    # Karten
@@ -49,7 +49,7 @@ const PILL_FORMS := {
 	"Zurück": 4,
 	"Karten": 1, "Geschichte": 3,                            # Notizen, Reiter
 	"Seq_intro": 1, "Seq_welt1": 2, "Seq_welt2": 3, "Seq_welt3": 4, "Seq_finale": 1,
-	"Überspringen": 2,
+	"Überspringen": 2, "Lösung zeigen": 2,
 	"Notiz": 2, "Testmodus": 2,                              # Lauf Playtest (Debug-Build)
 	"Speichern": 3, "Teilen": 1, "Abbrechen": 2,
 }

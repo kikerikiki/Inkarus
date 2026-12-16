@@ -192,7 +192,7 @@ func _stuck_tick(delta: float) -> void:
 	if hud == null or state == null or data == null:
 		return
 	var calm := not _busy and not _transitioning and not level_done and not state.dead \
-		and not state.won and not hud.pause_open() and not hud.note_open()
+		and not state.won and not hud.pause_open() and not hud.note_open() and not demo_active
 	if not calm:
 		_stuck_wait = 0.0
 		if hud.stuck_shown():
@@ -381,6 +381,8 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 	hud.undo_pressed.connect(undo)
 	hud.restart_pressed.connect(restart_level)
 	hud.again_pressed.connect(replay_level)
+	hud.solution_pressed.connect(show_solution)
+	hud.demo_tapped.connect(end_solution)
 	hud.skin_worn.connect(sync_player_skin)
 	Ink.changed.connect(_on_ink_changed)
 	GameState.changed.connect(_update_tremble)   # „Bewegung reduzieren“ umgestellt
@@ -565,6 +567,7 @@ func _enter_room(index: int) -> void:
 	SoundBank.hush = data.end_dark
 	Ink.set_budget(data.ink)
 	hud.set_par(data.par, LevelCatalog.has_thrifty(manifest.id))
+	hud.solution_ok = SolutionPlayer.has(data.id)
 	sync_board()
 	_update_hud()
 	_introduce_room()
@@ -748,7 +751,7 @@ func _reset_room() -> void:
 ## Restart-Button: der aktuelle Raum beginnt neu. Nach dem Level-Ende
 ## beginnt das ganze Level neu.
 func restart_level() -> void:
-	if _transitioning:
+	if _transitioning or demo_active:
 		return
 	if level_done:
 		replay_level()
@@ -815,7 +818,7 @@ func move_log() -> Array:
 ## mitten in einer Animation, nach einem Tod oder nach einem Restart.
 ## Sterne beeinflusst das nicht: der Peak gehört zum Zustand.
 func undo() -> void:
-	if _transitioning or level_done or state == null:
+	if _transitioning or level_done or state == null or demo_active:
 		return
 	if _undo.is_empty():
 		hud.message(Lang.t("MSG_ROOM_START"))
@@ -836,6 +839,133 @@ func undo() -> void:
 	set_facing(_facing)
 	sync_board()
 	_update_hud()
+
+# ---------------------------------------------------------------- Lösung zeigen (Lauf N5, Teil 3)
+
+## Tempo des Vorspielens (die normale Animation, schneller) und die Pause vor jedem Wurf.
+const DEMO_TEMPO := 1.5
+const DEMO_PAUSE := 0.45
+var demo_active := false
+var _demo_id := 0
+
+## Pausenmenü „Lösung zeigen“: Der Raum startet neu, dann spielt Inky die gespeicherte Lösung Zug für
+## Zug vor. Eingaben sind gesperrt, ein Tipp beendet es. Gespeichert wird nichts: Weder Sterne, Fortschritt,
+## Merker noch Statistik; eingesammelte Tropfen und Fetzen gelten nur für das Vorspielen. Danach steht der
+## Raum wieder am Anfang. `_room_won` und `_finish_action` laufen dabei nie.
+func show_solution() -> void:
+	if demo_active or _transitioning or level_done or state == null or data == null:
+		return
+	var acts := SolutionPlayer.actions(data.id)
+	if acts.is_empty():
+		return
+	hud.close_pause()
+	_run_demo(acts)
+
+func _run_demo(acts: Array) -> void:
+	demo_active = true
+	_demo_id += 1
+	var my := _demo_id
+	hud.set_demo(true)
+	input.clear()
+	_undo.clear()
+	anim.base_speed = DEMO_TEMPO
+	_reset_room()
+	_busy = true
+	anim.relax()
+	await _demo_wait(0.6, my)
+	var i := 0
+	var ok := true
+	while ok and i < acts.size() and my == _demo_id:
+		var kind := str((acts[i] as Array)[0])
+		if kind == "m" or kind == "c":
+			var group: Array = []
+			while i < acts.size() and ["m", "c"].has(str((acts[i] as Array)[0])):
+				group.append(acts[i])
+				i += 1
+			ok = await _demo_walk(group, my)
+		else:
+			await _demo_wait(DEMO_PAUSE, my)
+			if my != _demo_id:
+				return
+			ok = await _demo_cast(acts[i], my)
+			i += 1
+		if my == _demo_id and (state.won or state.dead):
+			break
+	if my != _demo_id:
+		return
+	if state.won:
+		await _demo_wait(0.9, my)
+	if my == _demo_id:
+		end_solution()
+
+func _demo_wait(seconds: float, my: int) -> void:
+	if my != _demo_id:
+		return
+	await get_tree().create_timer(seconds).timeout
+
+## Laufen und Steigen: eine Folge wie ein Tipp auf das Ziel (die Schrittfolge bleibt flüssig).
+func _demo_walk(moves: Array, my: int) -> bool:
+	for action: Array in moves:
+		var before := state.clone()
+		var ev: Array
+		if str(action[0]) == "m":
+			ev = PuzzleRules.apply_move(data, state, int(action[1]))
+			if not ev.is_empty():
+				set_facing(int(action[1]))
+		else:
+			ev = PuzzleRules.apply_climb(data, state, int(action[1]))
+		if ev.is_empty():
+			return false
+		arcs.mark()
+		anim.before_state = before
+		await anim.play(ev)
+		if my != _demo_id:
+			return false
+		if state.dead or state.won:
+			break
+	if not state.dead:
+		play_anim("idle")
+	sync_board()
+	_update_hud()
+	anim.relax()
+	return not state.dead
+
+func _demo_cast(action: Array, my: int) -> bool:
+	var cell := Vector2i(int(action[1][0]), int(action[1][1]))
+	var snapshot := state.clone()
+	var events: Array
+	if str(action[0]) == "t":
+		events = PuzzleRules.apply_throw(data, state, cell)
+	else:
+		set_facing(signi(cell.x - state.player.x))
+		events = PuzzleRules.apply_suck(data, state, cell)
+	if events.is_empty():
+		return false
+	arcs.mark()
+	anim.before_state = snapshot
+	await anim.play(events)
+	if my != _demo_id:
+		return false
+	if not state.dead:
+		play_anim("idle")
+	sync_board()
+	_update_hud()
+	anim.relax()
+	return not state.dead
+
+## Ende des Vorspielens (am Ende der Lösung oder durch einen Tipp): Der Raum steht wieder am Anfang.
+func end_solution() -> void:
+	if not demo_active:
+		return
+	demo_active = false
+	_demo_id += 1
+	anim.base_speed = 1.0
+	hud.set_demo(false)
+	_undo.clear()
+	_reset_room()
+	_busy = false
+	anim.relax()
+	input.on_idle()
 
 ## Vom Animator nach der Todesanimation: nur der aktuelle Raum beginnt neu.
 func on_death() -> void:
