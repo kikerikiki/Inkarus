@@ -10,8 +10,8 @@ extends Node2D
 ## (Lauf T2; vorher ein graues Rechteck). Mit Wolke (`K`) regnet es nur unter ihr: Das Bild
 ## `wolke` ist drei Zellen breit, sitzt in ihrer Reihe mittig auf
 ## `state.cloud_x`, gleitet beim Ziehen und ruckt kurz an, wenn sie gehalten
-## wird (`cloud_held`). Nie unter der Kopfzeile oder einer Erklärkarte (wie
-## WindLayer). Bei „Bewegung reduzieren“ steht der Regen still (Lauf F, 2.7)
+## wird (`cloud_held`). Nie unter der Kopfzeile; unter einer Erklärkarte schon
+## (sie liegt davor, Lauf N5). Bei „Bewegung reduzieren“ steht der Regen still (Lauf F, 2.7)
 ## und die Wolke springt, statt zu gleiten. Reine Darstellung, keine Regel.
 
 const RAIN_ALPHA := 1.0
@@ -22,6 +22,11 @@ const RAIN_ALPHA := 1.0
 ## mittlere Bild.
 const VEIL_STRIP := "regenschleier"
 const VEIL_ALPHA := 1.0
+## Lauf N5 R 1.4: Unter der Wolke beginnt der Regen weich: In der ersten Zeile blendet er in
+## FADE_N Streifen von oben nach unten ein.
+const FADE_N := 9
+## So viel der ersten Zeile (Anteil) dauert das Einblenden.
+const FADE_LEN := 0.55
 const GLIDE := 0.18
 ## So weit ruckt die gehaltene Wolke an (px) und so lange (hin und zurück).
 const NUDGE := 9.0
@@ -35,6 +40,11 @@ var _cells: Dictionary = {}
 var _hits: Dictionary = {}
 ## Echos, die als oberstes Dach ihrer Spalte selbst im Regen stehen.
 var _wet_roofs: Dictionary = {}
+## Lauf N5 R 1.3: Echos auf dem Löschblatt (trocken, fest), über denen es regnet: Hinter ihnen
+## laufen Schleier und Streifen weiter (Hintergrund, Kind `RainBack` hinter den Echos). Reine
+## Optik, die Regel bleibt trocken. Vector2i -> true.
+var _back: Dictionary = {}
+var _back_node: Node2D
 var cloud: StripSprite
 var _cloud_col := -99
 var _cloud_tween: Tween
@@ -59,6 +69,12 @@ func setup(p_room: RoomView) -> void:
 		add_child(cloud)
 		_cloud_col = d.cloud.x
 	set_process(d.rain > 0)
+	_back_node = Node2D.new()
+	_back_node.name = "RainBack"
+	_back_node.z_index = -3   # 3 (diese Ebene) - 3 = 0: hinter den Echos, die später im Baum stehen
+	_back_node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_back_node.draw.connect(_draw_back)
+	add_child(_back_node)
 	# Auch ein Raum, der noch nicht betreten ist, zeigt seinen Anfangsstand.
 	refresh(PuzzleRules.initial_state(d), true)
 
@@ -71,7 +87,11 @@ func refresh(s: PuzzleState, snap: bool) -> void:
 	_cells.clear()
 	_hits.clear()
 	_wet_roofs.clear()
+	_back.clear()
 	if d.rain > 0:
+		for c: Vector2i in s.statues:
+			if d.at(c) == "v" and PuzzleRules.in_rain(d, s, c):
+				_back[c] = true
 		for r in d.rows:
 			for c in d.cols:
 				var cell := Vector2i(c, r)
@@ -86,6 +106,8 @@ func refresh(s: PuzzleState, snap: bool) -> void:
 	if cloud != null:
 		_place_cloud(s.cloud_x, snap)
 	queue_redraw()
+	if _back_node != null:
+		_back_node.queue_redraw()
 
 ## Um so viel liegt die Oberkante des Dachs in `cell` unter der Zelloberkante.
 func _roof_drop(s: PuzzleState, cell: Vector2i) -> float:
@@ -127,6 +149,12 @@ func cloud_held(dx: int) -> void:
 
 func has_rain(cell: Vector2i) -> bool:
 	return _cells.has(cell)
+
+## Zellen mit einem Echo auf dem Löschblatt, hinter denen der Regen weiterläuft.
+func back_cells() -> Array:
+	var out := _back.keys()
+	out.sort()
+	return out
 
 func rain_cells() -> Array:
 	var out := _cells.keys()
@@ -175,16 +203,15 @@ func _current() -> bool:
 	return room.scene != null and room.scene.rooms.size() > room.scene.room_index \
 		and room.scene.current_room() == room
 
-## Bildschirmflächen, in denen kein Regen sein darf (wie WindLayer._blocked).
+## Bildschirmflächen, in denen kein Regen sein darf: die Kopfzeile.
 func _blocked() -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	if not is_inside_tree():
 		return out
 	var view := get_viewport_rect().size
 	out.append(Rect2(0.0, 0.0, view.x, LevelHud.card_top(view)))
-	var hud: LevelHud = room.scene.hud if room.scene != null else null
-	if hud != null and hud.notes_visible() and hud.card_box != null:
-		out.append(hud.card_box.get_global_rect())
+	# Lauf N5 R 1.2: Unter der Erklärkarte regnet es auch (sie liegt davor). Vorher fehlten die
+	# obersten Regenfelder, solange die Karte lag, und standen erst nach dem ersten Zug da.
 	return out
 
 func _shown(cell: Vector2i, blocked: Array[Rect2]) -> bool:
@@ -195,20 +222,52 @@ func _shown(cell: Vector2i, blocked: Array[Rect2]) -> bool:
 	return true
 
 func _process(delta: float) -> void:
-	if _cells.is_empty() and _sig == "":
+	if _cells.is_empty() and _back.is_empty() and _sig == "":
 		return
 	var reduced := ObjectArt.reduced()
 	var f := 0
 	if not reduced and _current():
 		_clock += delta
 		f = int(_clock * ObjectArt.fps("regen")) % ObjectArt.frames("regen")
-	# Neu zeichnen nur, wenn sich das Bild ändert oder eine Karte kommt/geht.
-	var hud: LevelHud = room.scene.hud if room.scene != null else null
-	var sig := "%d|%s|%d" % [f, hud != null and hud.notes_visible(), _cells.size()]
+	# Neu zeichnen nur, wenn sich das Bild ändert.
+	var sig := "%d|%d|%d" % [f, _cells.size(), _back.size()]
 	if sig != _sig:
 		_sig = sig
 		_frame = f
 		queue_redraw()
+		_back_node.queue_redraw()
+
+## Ein Stück des Streifens `strip`; `fade`: von oben her einblenden (weicher Anfang unter der Wolke).
+func _paint(ci: CanvasItem, strip: String, frame: int, rect: Rect2, part: Rect2, col: Color, fade: bool) -> void:
+	if not fade:
+		ObjectArt.draw(ci, strip, frame, rect, part, col)
+		return
+	for i in FADE_N:
+		var t0 := float(i) / FADE_N
+		var t1 := float(i + 1) / FADE_N
+		var k := smoothstep(0.0, 1.0, (t0 + t1) * 0.5 / FADE_LEN)
+		var c := Color(col.r, col.g, col.b, col.a * k)
+		ObjectArt.draw(ci, strip, frame,
+			Rect2(rect.position + Vector2(0, rect.size.y * t0), Vector2(rect.size.x, rect.size.y / FADE_N)),
+			Rect2(part.position + Vector2(0, part.size.y * t0), Vector2(part.size.x, part.size.y / FADE_N)), c)
+
+## Die erste Regenzeile unter der Wolke.
+func _is_first_row(cell: Vector2i) -> bool:
+	return cloud != null and cell.y == room.data.cloud.y + 1
+
+func _draw_back() -> void:
+	if _back.is_empty():
+		return
+	var g := room.grid
+	var n := ObjectArt.frames("regen")
+	var blocked := _blocked()
+	for cell: Vector2i in _back:
+		if not _shown(cell, blocked):
+			continue
+		var fade := _is_first_row(cell)
+		_paint(_back_node, VEIL_STRIP, veil_frame(cell), g.cell_rect(cell), ObjectArt.FULL, Color(1, 1, 1, VEIL_ALPHA), fade)
+		_paint(_back_node, "regen", posmod(_frame + cell.x * 3, n), g.cell_rect(cell), ObjectArt.FULL,
+			Color(1, 1, 1, RAIN_ALPHA), fade)
 
 func _draw() -> void:
 	if _cells.is_empty():
@@ -223,16 +282,16 @@ func _draw() -> void:
 	for cell: Vector2i in _cells:
 		if not _shown(cell, blocked):
 			continue
-		ObjectArt.draw(self, VEIL_STRIP, veil_frame(cell), g.cell_rect(cell), ObjectArt.FULL, veil)
+		var fade := _is_first_row(cell)
+		_paint(self, VEIL_STRIP, veil_frame(cell), g.cell_rect(cell), ObjectArt.FULL, veil, fade)
 		# je Spalte um ein Bild (eine Viertelzelle) versetzt: kein Kachelmuster
-		ObjectArt.draw(self, "regen", posmod(_frame + cell.x * 3, n), g.cell_rect(cell),
-			ObjectArt.FULL, mod)
+		_paint(self, "regen", posmod(_frame + cell.x * 3, n), g.cell_rect(cell), ObjectArt.FULL, mod, fade)
 	for cell: Vector2i in _hits:
 		if not _shown(cell, blocked):
 			continue
 		var r := g.cell_rect(cell)
 		var drop := float(_hits[cell])
-		if drop > 0.5:
+		if drop > 0.5 and not _back.has(cell + Vector2i.DOWN):   # Löschblatt: der Hintergrund regnet schon
 			# das Dach ist kleiner als seine Zelle: Der Regen fällt bis darauf
 			# Ein Echo als oberstes Dach steht selbst im Regen: der Schleier
 			# liegt über seiner ganzen Zelle, die Striche enden auf dem Kopf.
