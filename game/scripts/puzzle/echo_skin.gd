@@ -116,7 +116,7 @@ static func _bake(id: String) -> Dictionary:
 		var drys: Array = []
 		for i in n:
 			drys.append(1.0 - wetness(strip, i))
-		out[strip] = _bake_strip(tree, id, tex, fw, fh, n, drys, -1.0, 1.0)
+		out[strip] = _bake_strip(tree, id, tex, fw, fh, n, drys, -1.0, 1.0, strip)
 	for name: String in OBJECTS:
 		var spec: Array = OBJECTS[name]
 		var base := name + "_frosch" if frosch else name
@@ -132,7 +132,7 @@ static func _bake(id: String) -> Dictionary:
 
 ## Ein Streifen: ein SubViewport, ein Sprite je Bild mit dem Skin-Material im Echo-Modus.
 static func _bake_strip(tree: SceneTree, id: String, tex: Texture2D, fw: int, fh: int, n: int,
-		drys: Array, base: float, alpha: float) -> Dictionary:
+		drys: Array, base: float, alpha: float, strip := "") -> Dictionary:
 	var vp := SubViewport.new()
 	vp.size = Vector2i(fw * n, fh)
 	vp.transparent_bg = true
@@ -146,7 +146,7 @@ static func _bake_strip(tree: SceneTree, id: String, tex: Texture2D, fw: int, fh
 		at.region = Rect2(i * fw, 0, fw, fh)
 		spr.texture = at
 		spr.position = Vector2(i * fw, 0)
-		spr.material = Skins.echo_style_material(id, float(drys[i]), base, alpha)
+		spr.material = Skins.echo_style_material(id, float(drys[i]), base, alpha, strip, i)
 		vp.add_child(spr)
 	_holders.append(vp)
 	if tree != null:

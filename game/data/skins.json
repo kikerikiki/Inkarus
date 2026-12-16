@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Inkys Skins (Lauf S1). `schwarz` ist der Standard-Inky und immer frei. Jeder andere Skin ist ein Shader auf Inkys Sprite (shaders/skins/<id>.gdshader) plus, wenn er Effekte hat, eine Klasse scripts/ui/skins/<id>_fx.gd. `color` ist die Farbe für „schwarz“: Echos, Spritzer, Tropfen und alle Tinten-Effekte tragen sie. Helle Skins (id origami, brief, morgenlicht, erste_skizze) tragen darin ihre dunkelste passende Farbe (Umriss), sonst gehen Echos im Papier unter. Freischaltung: `stars` = Gesamtsterne (alle fünf Welten: 194, denn das offene Blatt hat keinen Stern „sparsam“, Lauf S2), oder `bildfolge` = der Skin ist frei, sobald die Bildfolge (Story.seen) gesehen ist oder das Abschlusslevel der Welt geschafft ist. `phase`: Trauerphase des Skins. `name`: der angezeigte Name (Lauf T7, Teil E: Erinnerung, Verblasst, Nachglut, Gefaltete Hoffnung, Nie abgeschickt, Die Wolke, Alter Gefährte, Eigene Tinte, Erstes Licht, Neubeginn); die Kennung `id`, die Schwellen und der Spielstand bleiben.",
+  "_hinweis": "Inkys Skins (Lauf S1). `schwarz` ist der Standard-Inky und immer frei. Jeder andere Skin ist ein Shader auf Inkys Sprite (shaders/skins/<id>.gdshader) plus, wenn er Effekte hat, eine Klasse scripts/ui/skins/<id>_fx.gd. `color` ist die Farbe für „schwarz“: Echos, Spritzer, Tropfen und alle Tinten-Effekte tragen sie. Helle Skins (id origami, brief, morgenlicht, erste_skizze) tragen darin ihre dunkelste passende Farbe (Umriss), sonst gehen Echos im Papier unter. Freischaltung (Lauf N5: Erstes Licht, `morgenlicht`, kommt jetzt mit der Bildfolge am Ende von Welt 4; `stars_alt` = die alte Sternschwelle, wer sie erreicht hatte, behält den Skin): `stars` = Gesamtsterne (alle fünf Welten: 194, denn das offene Blatt hat keinen Stern „sparsam“, Lauf S2), oder `bildfolge` = der Skin ist frei, sobald die Bildfolge (Story.seen) gesehen ist oder das Abschlusslevel der Welt geschafft ist. `phase`: Trauerphase des Skins. `name`: der angezeigte Name (Lauf T7, Teil E: Erinnerung, Verblasst, Nachglut, Gefaltete Hoffnung, Nie abgeschickt, Die Wolke, Alter Gefährte, Eigene Tinte, Erstes Licht, Neubeginn); die Kennung `id`, die Schwellen und der Spielstand bleiben.",
   "skins": [
     {"id": "schwarz", "name": "Inky", "color": "1a1714", "stars": 0, "phase": "Anfang"},
     {"id": "bleistift", "name": "Erinnerung", "color": "46444c", "stars": 15, "phase": "Leugnen"},
@@ -9,8 +9,8 @@
     {"id": "brief", "name": "Nie abgeschickt", "color": "5c4834", "stars": 90, "phase": "Verhandeln"},
     {"id": "regen", "name": "Die Wolke", "color": "2c3e64", "stars": 110, "phase": "Depression"},
     {"id": "frosch", "name": "Alter Gefährte", "color": "1e3e2e", "bildfolge": "welt3", "phase": "Erinnerung"},
-    {"id": "tusche", "name": "Eigene Tinte", "color": "0e0c12", "stars": 135, "phase": "Akzeptanz"},
-    {"id": "morgenlicht", "name": "Erstes Licht", "color": "121018", "stars": 165, "phase": "Akzeptanz"},
+    {"id": "tusche", "name": "Eigene Tinte", "color": "281e4a", "stars": 135, "phase": "Akzeptanz"},
+    {"id": "morgenlicht", "name": "Erstes Licht", "color": "121018", "bildfolge": "welt4", "stars_alt": 165, "phase": "Akzeptanz"},
     {"id": "erste_skizze", "name": "Neubeginn", "color": "2c2a34", "stars": 194, "phase": "Ende"}
   ]
 }

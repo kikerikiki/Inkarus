@@ -10,7 +10,7 @@ extends SceneTree
 const SAVE := "res://../build/s1/view_test.save"
 const NEW := ["bleistift", "radiert", "asche", "origami", "brief", "regen", "frosch", "tusche", "morgenlicht", "erste_skizze"]
 const OLD := ["nachtblau", "rot", "gruen", "violett", "petrol", "kuli", "aquarell", "pixel", "tippex", "stempel", "leuchtstift"]
-const WITH_FX := ["bleistift", "radiert", "asche", "origami", "brief", "regen", "frosch", "morgenlicht", "erste_skizze"]
+const WITH_FX := ["bleistift", "radiert", "asche", "origami", "brief", "regen", "frosch", "tusche", "morgenlicht", "erste_skizze"]
 ## Dateien der Regie (nach Skin geordnet) mit ihren Maßen.
 const FILES := {
 	"bleistift/schraffur_eng": [256, 256], "bleistift/schraffur_kreuz": [256, 256],
@@ -190,7 +190,7 @@ func _unlock() -> void:
 			free_ids.append(str(s["id"]))
 	check(free_ids == ["schwarz"], "ohne Sterne ist nur der Standard-Inky frei (%s)" % str(free_ids))
 	var plan := [["bleistift", 15], ["radiert", 30], ["asche", 50], ["origami", 70], ["brief", 90], ["regen", 110],
-		["tusche", 135], ["morgenlicht", 165], ["erste_skizze", 194]]
+		["tusche", 135], ["erste_skizze", 194]]
 	var ok := true
 	for step: Array in plan:
 		var id: String = step[0]
@@ -198,7 +198,7 @@ func _unlock() -> void:
 		var before: bool = skins.is_unlocked(id)
 		_set_stars(int(step[1]))
 		ok = ok and not before and skins.is_unlocked(id) and gs.total_stars() == int(step[1])
-	check(ok, "jede Sternschwelle: frei genau ab dem Wert (15, 30, 50, 70, 90, 110, 135, 165, 194)")
+	check(ok, "jede Sternschwelle: frei genau ab dem Wert (15, 30, 50, 70, 90, 110, 135, 194; Erstes Licht: Lauf N5, Bildfolge Welt 4)")
 	gs.progress = {}
 	check(skins.stars_missing("regen") == 110 and skins.missing_text("regen") == "Noch 110 Sterne" and skins.condition_text("regen") == "110 Sterne",
 		"Anzeige „was fehlt“: Noch 110 Sterne / Bedingung 110 Sterne")
@@ -244,7 +244,7 @@ func _build() -> void:
 		spr.queue_free()
 	check(shader_ok, "Inky trägt in jedem Skin dessen Shader (Standard: ink_tint)")
 	check(strips_ok and tex_ok, "alle Skins zeichnen dieselben Strips (idle, run, jump, fall, land, death, throw, suck)")
-	check(fx_ok, "Effektklassen hängen nur an radiert, asche, origami, brief, regen, frosch, morgenlicht (Datei <id>_fx.gd)")
+	check(fx_ok, "Effektklassen hängen nur an radiert, asche, origami, brief, regen, frosch, tusche (Lauf N5: das Blatt), morgenlicht (Datei <id>_fx.gd)")
 	check(traits_ok, "Merkmale (InkyTraits) liegen über jedem Skin")
 	var big: AnimatedSprite2D = inky.build(120.0, "regen", "res://textures/title/inky")
 	check(big.get_node_or_null("Effekt") == null and big.get_node_or_null("Merkmale") == null,
@@ -376,7 +376,7 @@ func _fx_hooks() -> void:
 	spr.free()
 	# Aufbau über SkinFx.attach
 	var s2: AnimatedSprite2D = inky.build(100.0, "regen")
-	check(fx_cls.of(s2) != null and fx_cls.attach(s2, "schwarz", null) == null and fx_cls.attach(s2, "tusche", null) == null,
+	check(fx_cls.of(s2) != null and fx_cls.attach(s2, "schwarz", null) == null and fx_cls.attach(s2, "gibt_es_nicht", null) == null,
 		"SkinFx.attach: nur wo es eine Datei <id>_fx.gd gibt")
 	s2.free()
 
