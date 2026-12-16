@@ -78,6 +78,25 @@ static func zigzag(total: float) -> PackedFloat32Array:
 	out.append(maxf(0.0, 1.0 - total) if extra <= 0.001 else 0.0)
 	return out
 
+## Lauf N5 (Brand, Welt 2): Welche Bildzeile (0..1) des Weltbilds liegt in der Höhe `y`
+## (ab dem oberen Rand der Fläche) bei Gesamthöhe `total` Bildhöhen? Rechnet genau wie
+## `_draw_back` (gespiegelt gestapelt).
+static func back_v(total: float, y: float) -> float:
+	var path := zigzag(total)
+	var bottom := total
+	for i in range(1, path.size()):
+		var lo := minf(path[i - 1], path[i])
+		var hi := maxf(path[i - 1], path[i])
+		var h := hi - lo
+		var top := bottom - h
+		if h > 0.0 and (y >= top or i == path.size() - 1):
+			var local := clampf((y - top) / h, 0.0, 1.0)
+			if path[i] > path[i - 1]:
+				return lo + (1.0 - local) * h
+			return lo + local * h
+		bottom = top
+	return 0.0
+
 func _draw_back(tex: Texture2D, top: float, height: float, tint: Color) -> void:
 	var unit := _unit(tex)
 	var ts := tex.get_size()

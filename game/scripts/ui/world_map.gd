@@ -325,6 +325,20 @@ func _clear_views() -> void:
 	world_canvas = null
 	inky = null
 
+## Lauf N5, M: So viele Level der Welt zählen für die Brandstellen als geschafft. Ist das Level
+## eines frischen Ergebnisses (`result`) gerade zum ersten Mal geschafft, zählt es noch nicht:
+## Das Feuer rückt erst in `_play_result` weich nach.
+static func burn_count(w: int, result: Dictionary) -> int:
+	var n := 0
+	for id in LevelCatalog.ids_for_world(w):
+		if GameState.is_solved(id):
+			n += 1
+	if not result.is_empty() and LevelCatalog.world_of(str(result["id"])) == w:
+		var before: Array = result.get("before", [false, false, false])
+		if not bool(before[0]) and GameState.is_solved(str(result["id"])):
+			n -= 1
+	return maxi(n, 0)
+
 func _set_background(w: int) -> void:
 	var old := get_node_or_null("Background")
 	if old != null:
@@ -548,6 +562,10 @@ func _play_result() -> void:
 	await get_tree().create_timer(0.3).timeout
 	if not is_inside_tree():
 		return
+	# Lauf N5, M: Die Schriftrolle von Welt 2 brennt ein Stück weiter (weich übergeblendet).
+	if canvas != null and canvas.burn != null:
+		canvas.burn_done = burn_count(world, {})
+		canvas.burn.show_level(MapBurn.share(canvas.burn_done), MapBurn.FADE_SECONDS)
 	# Lauf R1, Teil C: Die neuen Stücke des Bildes werden eingemalt; ist die Träne
 	# dieses Levels neu, leuchtet danach ihr Licht.
 	if canvas != null and canvas.sheet != null:
@@ -845,9 +863,17 @@ class MapCanvas:
 	var pages: MapPages
 	## Welt 3 (Lauf T4 B3): die Leine mit einem Kranich je geschafftem Raum.
 	var crane_line: CraneLine
+	## Welt 3 (Lauf N5, M): Kraniche, die quer über die Karte fliegen.
+	var flyers: CraneFlyers
+	## Welt 2 (Lauf N5, M): die Schriftrolle brennt je Anteil geschaffter Level.
+	var burn: MapBurn
+	## Anteil (geschaffte Level), auf den `burn` zielt; hält ihn bei einem Umbau.
+	var burn_done := -1
 	## Welt 5 (Lauf T5, 4.1): das Blatt mit dem Bild aus den Strichen statt des
 	## Pfads. Die Knoten sind klein und sitzen am Rand der Felder.
-	var sheet: PictureSheet
+	var sheet: PictureSheet     # seit Lauf N5 nie mehr gesetzt (die Karte ist ein Bild, `tusche`)
+	## Welt 5 (Lauf N5, M): Kartenbild mit dem Frosch.
+	var tusche: MapTusche
 	var _made_for := []
 
 	## Welt 5: Das Blatt ist die Karte (kein Pfad, kein Weltbild dahinter).
@@ -914,51 +940,97 @@ class MapCanvas:
 				contents[id] = content_points(id)
 			pages.setup(ids, bonus_id, bonus_from, points, contents, view.x)
 		if world == CraneLine.WORLD:
+			if flyers == null:
+				flyers = CraneFlyers.new()
+				add_child(flyers)
+				flyers.scroll_view = func() -> Rect2:
+					var sc: MapScroll = map.scroll if map != null else null
+					return Rect2(0.0, sc.scroll_vertical, view.x, sc.size.y) if sc != null else Rect2(0, 0, view.x, view.y)
+			flyers.setup(view.x, custom_minimum_size.y)
 			if crane_line == null:
 				crane_line = CraneLine.new()
 				add_child(crane_line)
 			crane_line.setup(LevelCatalog.ids_for_world(world), points, view.x)
+		if world == MapBurn.WORLD and theme_res != null:
+			_setup_burn(theme_res)
 
-	## Welt 5: Das Blatt (1290 x 4400) in voller Breite des Schirms, Start unten;
-	## Platz darüber für die Kopfzeile und darunter für Startleiste und Knöpfe. Die
-	## Knoten sitzen fest neben den Stücken ihres Levels (`PictureSheet.node_points`,
-	## berechnet von tools/dev/bild_knoten.py): Sie bleiben, wo sie sind, wenn das
-	## Bild wächst, und verdecken nichts Wichtiges.
+	## Welt 2 (Lauf N5, M): Feld der Brandstellen rechnen (Wege und Klecks bleiben 60 px frei)
+	## und den Anteil einstellen.
+	func _setup_burn(theme_res: WorldTheme) -> void:
+		var holes_tex := load(MapBurn.HOLES) as Texture2D
+		if holes_tex == null or theme_res.background == null:
+			return
+		var origin := Vector2(0.0, -MapGround.OVERHANG)
+		var area := Vector2(size.x, size.y + MapGround.OVERHANG * 2.0)
+		var ts := theme_res.background.get_size()
+		var unit := size.x * ts.y / ts.x
+		var total := area.y / unit
+		var shape := burn_shape()
+		var rects: Array = shape["rects"]
+		var lines: Array = shape["lines"]
+		var field := MapBurn.build_field(area, holes_tex.get_image(),
+			func(y: float) -> float: return MapGround.back_v(total, y / unit), rects, lines)
+		var first := burn == null
+		if first:
+			burn = MapBurn.new()
+			add_child(burn)
+		burn.setup(origin, area, field)
+		if burn_done < 0:
+			burn_done = WorldMap.burn_count(world, WorldMap.pending_result)
+		burn.level = MapBurn.share(burn_done)
+
+	## Was nie brennt (in Koordinaten der Brandfläche, oben links = Ursprung von `burn`): die
+	## Kleckse (Rechteck um alle Bilder samt Zahl) und die Wege (Linienzüge). Um beides 60 px.
+	func burn_shape() -> Dictionary:
+		var origin := Vector2(0.0, -MapGround.OVERHANG)
+		var rects: Array = []
+		var lines: Array = []
+		for id: String in points:
+			var p: Vector2 = points[id]
+			# nur der Klecks (alle Bilder samt Zahl): die letzten 16 Punkte von `content_points`
+			# sind die Sterne und Inkys Bildzelle.
+			var cp := content_points(id)
+			var lo := Vector2(p)
+			var hi := Vector2(p)
+			for q in cp.slice(0, cp.size() - 16):
+				lo = lo.min(p + q)
+				hi = hi.max(p + q)
+			rects.append(Rect2(lo - origin, hi - lo))
+		for i in range(1, ids.size()):
+			lines.append(_shift(_curve(points[ids[i - 1]], points[ids[i]], i), -origin))
+		if bonus_id != "" and bonus_from != "" and points.has(bonus_id) and points.has(bonus_from):
+			lines.append(_shift(_curve(points[bonus_from], points[bonus_id], 99), -origin))
+		return {"rects": rects, "lines": lines}
+
+	static func _shift(pts: PackedVector2Array, by: Vector2) -> PackedVector2Array:
+		var out := PackedVector2Array()
+		for q in pts:
+			out.append(q + by)
+		return out
+
+	## Welt 5 (Lauf N5, M): Das Kartenbild (1080 x 3840) in voller Breite des Schirms, Start unten;
+	## Platz darüber für die Kopfzeile und darunter für Startleiste und Knöpfe. Ist die Karte
+	## höher als das Bild, geht oben der Himmel in seiner Farbe weiter. Die Knoten sitzen fest in
+	## Bildkoordinaten (`MapTusche.NODES`), der Frosch auf dem großen Seerosenblatt.
 	func _setup_picture(view: Vector2, by: Vector4) -> void:
 		var top := MARGIN_TOP + by.x
 		var below := MARGIN_BOTTOM + by.y
-		var k := view.x / PictureSheet.sheet_size().x
-		if sheet == null:
-			sheet = PictureSheet.new()
-			sheet.name = "Sheet"
-			sheet.show_behind_parent = true
-			# Beim Zurückkehren malt `WorldMap` neue Stücke ein: bis dahin bleiben sie weg.
-			sheet.hold_unpainted = true
-			# Lichter warten genauso, bis ihre Stücke da sind (Lauf S2, B1).
-			sheet.hold_lights = sheet.pending_lights()
-			var res := WorldMap.pending_result
-			if not res.is_empty() and str(res["id"]).begins_with("w05_"):
-				var before: Array = res.get("before", [false, false, false])
-				var lv := str(res["id"])
-				if not bool(before[2]) and bool(GameState.star_flags(lv)[2]) and not sheet.hold_lights.has(lv) \
-						and PictureSheet.lights_for(GameState.piece_ids()).has(lv):
-					sheet.hold_lights.append(lv)
-			add_child(sheet)
-		sheet.margin_top = top / k
-		sheet.margin_bottom = below / k
-		sheet.setup(view.x)
-		sheet.position = Vector2(0.0, top)
-		var height := top + sheet.height() + below
+		var img_h := MapTusche.image_height(view.x)
+		var height := maxf(view.y, top + img_h + below)
 		custom_minimum_size = Vector2(view.x, height)
 		size = custom_minimum_size
+		if tusche == null:
+			tusche = MapTusche.new()
+			add_child(tusche)
+		tusche.setup(view.x, height, height - below - img_h)
 		if ground != null:
 			ground.queue_free()
 			ground = null
 		bonus_id = LevelCatalog.bonus_of(world)
-		var at := PictureSheet.node_points()
+		var at := tusche.node_points()
 		for id in LevelCatalog.ids_for_world(world):
 			if at.has(id):
-				points[id] = Vector2(at[id].x * k, top + at[id].y * k)
+				points[id] = at[id]
 		if bonus_id != "":
 			bonus_from = _secret_level()
 
@@ -1065,7 +1137,11 @@ class MapCanvas:
 		return out
 
 	func tap(at: Vector2) -> void:
-		node_tapped.emit(node_at(at))
+		var hit := node_at(at)
+		if hit == "" and tusche != null and tusche.frog != null and tusche.frog.hits(at):
+			tusche.frog.hop()
+			return
+		node_tapped.emit(hit)
 
 	func node_at(pos: Vector2) -> String:
 		var best := ""
