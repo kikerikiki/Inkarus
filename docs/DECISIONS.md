@@ -3999,3 +3999,14 @@ gemessen. Speicher: etwa 1,4 MB je besuchtem Skin (Texturen), nichts wird freige
   `ink_shot` ohne Blatt). Neu in `Skins`: `hood_tip`, `NO_TIP`. Die Skin-Farbe für „schwarz“ (Spritzer, Tropfen,
   Echo-Rand) ist `281e4a` statt `0e0c12` (dunkles Nachtviolett, bleibt auf Papier lesbar).
 - **Abweichung vom Vorschlagsbild:** Das Auge dort ist lila; es ist hier hell wie beim normalen Inky (Auftrag).
+
+## Lauf N6
+
+### Strang G
+- Story-Videos: Nummern 01–20 der Lieferung laufen fortlaufend über die Folgen (intro 01–04, welt1 05–07, welt2 08–10, welt3 11–13, welt4 14–16, finale 17–20); Länge und Bildrate gegen die alten geprüft (gleich). Titel-Intro ist 27,4 s statt 26,1 s lang (Layout/Länge: Strang T).
+- Musik: sieben Stücke wie geliefert; `musik_w1/w2/w3/w5` mit `ffmpeg -c:a libvorbis -q:a 2` neu kodiert, Originale in `game/audio/_archive/musik/` (`.gdignore`, in den Presets ausgeschlossen). Welt-Schleifen haben `loop_offset=0`.
+- Welt-Icons: Dateien in halber Auflösung, `WorldIconRuns` führt `SCALE`/`SKETCH_SCALE` (aus `icons.json`), `WorldIcon` zeichnet mit Maßstab 2; SIZE/ORIGIN/BODY stehen in Dateipunkten, `OverviewCanvas.body_rect` rechnet den Maßstab ein. Deduplizierung der Bilder unverändert.
+- `vorzeichnung.png`: Lossy-WebP 0,85, keine Mipmaps. Wurde schon bisher nur geladen, wenn ein `PictureSheet` zeichnet (Levelkarte Welt 5, Abspann).
+- Texturen über 300 KB: `karte_levelende`, `karte_dialog` (Filter LINEAR, Mipmaps ungenutzt), `rolle_koerper`, `stern_3_plopp_blau`, `inkarus_icon_1024` -> Lossy-WebP 0,85 ohne Mipmaps. `w05_*`-Stücke waren schon Lossy 0,85, bleiben. ASTC 6x6 gibt es in Godot 4.6.1 nicht (nur Vulkan-/Mesa-/basisu-Formate in der Binärdatei, kein Image-Format), daher bleibt 4x4.
+- Ausschlüsse (`export_presets.example.cfg`, `.ci.cfg`, beide Presets): `audio/_archive/*`, `textures/player/skins/tusche/tusche_bahnen.png`, `textures/player/skins/tusche/tusche_borsten.png`.
+- `tools/dev/n6_export.sh`: baut die Release-APK im Worktree mit Kikis Presets plus diesen Ausschlüssen.

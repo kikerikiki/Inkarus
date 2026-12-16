@@ -13,7 +13,7 @@ U="$(getv debug_keystore_user)"; export GODOT_ANDROID_KEYSTORE_RELEASE_USER="${U
 export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$(getv debug_keystore_pass)"
 cp "${KIKI_PRESETS:-C:/dev/Inkarus/game/export_presets.cfg}" "$REPO/game/export_presets.cfg"
 # Zusaetzliche Ausschluesse (Komma-getrennt) in alle exclude_filter der Kopie eintragen, falls Kikis Datei sie noch nicht hat
-EXTRA="${EXTRA_EXCLUDE:-audio/_archive/*}"
+EXTRA="${EXTRA_EXCLUDE:-audio/_archive/*,textures/player/skins/tusche/tusche_bahnen.png,textures/player/skins/tusche/tusche_borsten.png}"
 python - "$REPO/game/export_presets.cfg" "$EXTRA" <<'PY'
 import sys, re
 p, extra = sys.argv[1], [e for e in sys.argv[2].split(",") if e]
