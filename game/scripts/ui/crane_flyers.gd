@@ -2,7 +2,8 @@ class_name CraneFlyers
 extends Node2D
 
 ## Lauf N5, Strang M (5.2): Welt 3 „Origami“, Levelkarte. Alle 4 bis 8 s fliegt ein Kranich
-## quer über die Karte, in leicht welliger Bahn, Größe 0,5 bis 1,0, etwa 85 % deckend,
+## quer über die Karte, in leicht welliger Bahn, Größe 0,6 bis 1,1 (Lauf N6: größer), voll deckend
+## (Lauf N6: vorher 85 %), mit einem weichen, leicht versetzten Schatten in dunklem Blaugrau (25 %),
 ## gespiegelt je nach Richtung (das Bild blickt nach links), höchstens drei zugleich. Die
 ## Flügelschlag-Schleife (12 Bilder, 260 x 220, 12 fps) liegt in `textures/map/kranich/`.
 ## Der Kranich fliegt im Inhalt der Karte (er scrollt mit) auf Höhe des gerade sichtbaren
@@ -16,9 +17,15 @@ const FRAME_SIZE := Vector2(260, 220)
 const GAP_MIN := 4.0
 const GAP_MAX := 8.0
 const FIRST_GAP := 1.5
-const SCALE_MIN := 0.5
-const SCALE_MAX := 1.0
-const ALPHA := 0.85
+const SCALE_MIN := 0.6
+const SCALE_MAX := 1.1
+const ALPHA := 1.0
+## Schatten (Lauf N6, E): dunkles Blaugrau, 25 % insgesamt, versetzt nach rechts unten (je Größe des
+## Kranichs), weich durch drei übereinander liegende, wachsende Schichten.
+const SHADOW_COLOR := Color(0.16, 0.22, 0.30)
+const SHADOW_ALPHA := 0.25
+const SHADOW_OFFSET := Vector2(12.0, 18.0)
+const SHADOW_LAYERS := [[1.0, 0.45], [1.07, 0.33], [1.15, 0.22]]   # [Größe, Anteil von SHADOW_ALPHA]
 const MAX_AT_ONCE := 3
 ## Dauer einer Überquerung (je kleiner der Kranich, desto langsamer wirkt er; die Zeit bleibt).
 const CROSS_MIN := 7.5
@@ -149,5 +156,14 @@ func _draw() -> void:
 			rect = Rect2(Vector2(-size.x * 0.5, at.y - size.y * 0.5), size)
 		else:
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		# erst der weiche Schatten (versetzt, gleich gespiegelt), dann der Kranich
+		var flip := -1.0 if is_flipped(c) else 1.0
+		for layer: Array in SHADOW_LAYERS:
+			var grow := float(layer[0])
+			var shadow_size := size * grow
+			var mid := rect.get_center() + Vector2(SHADOW_OFFSET.x * flip, SHADOW_OFFSET.y) * sc
+			var sr := Rect2(mid - shadow_size * 0.5, shadow_size)
+			var sc_col := Color(SHADOW_COLOR.r, SHADOW_COLOR.g, SHADOW_COLOR.b, SHADOW_ALPHA * float(layer[1]))
+			draw_texture_rect(tex, sr, false, sc_col)
 		draw_texture_rect(tex, rect, false, Color(1, 1, 1, ALPHA))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

@@ -839,7 +839,7 @@ class MapCanvas:
 	var burn_done := -1
 	## Welt 5 (Lauf T5, 4.1): das Blatt mit dem Bild aus den Strichen statt des
 	## Pfads. Die Knoten sind klein und sitzen am Rand der Felder.
-	var sheet: PictureSheet     # seit Lauf N5 nie mehr gesetzt (die Karte ist ein Bild, `tusche`)
+	var sheet: PictureSheet     # Lauf N6, E: das Blatt der Stücke in `tusche.pieces`
 	## Welt 5 (Lauf N5, M): Kartenbild mit dem Frosch.
 	var tusche: MapTusche
 	var _made_for := []
@@ -868,9 +868,7 @@ class MapCanvas:
 		if is_picture():
 			_setup_picture(view, by)
 			return
-		if sheet != null:
-			sheet.queue_free()
-			sheet = null
+		sheet = null
 		var below := MARGIN_BOTTOM + by.y
 		var height := maxf(view.y, MARGIN_TOP + by.x + below + NODE_GAP * float(ids.size() - 1))
 		custom_minimum_size = Vector2(view.x, height)
@@ -987,20 +985,22 @@ class MapCanvas:
 		var height := maxf(view.y, top + img_h + below)
 		custom_minimum_size = Vector2(view.x, height)
 		size = custom_minimum_size
+		bonus_id = LevelCatalog.bonus_of(world)
+		if bonus_id != "":
+			bonus_from = _secret_level()
 		if tusche == null:
 			tusche = MapTusche.new()
 			add_child(tusche)
-		tusche.setup(view.x, height, height - below - img_h)
+		tusche.setup(view.x, height, height - below - img_h, bonus_from)
 		if ground != null:
 			ground.queue_free()
 			ground = null
-		bonus_id = LevelCatalog.bonus_of(world)
+		# Lauf N6, E: Das Blatt mit den Stücken liegt in der Karte (Einmalen, Merker „eingemalt“).
+		sheet = tusche.pieces.sheet
 		var at := tusche.node_points()
 		for id in LevelCatalog.ids_for_world(world):
 			if at.has(id):
 				points[id] = at[id]
-		if bonus_id != "":
-			bonus_from = _secret_level()
 
 	func _secret_level() -> String:
 		for id in ids:

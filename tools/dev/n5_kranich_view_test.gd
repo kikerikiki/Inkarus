@@ -4,7 +4,7 @@ extends SceneTree
 ##   export APPDATA="C:\dev\Inkarus\build\n5\m\appdata"
 ##   godot --headless --path game --script res://../tools/dev/n5_kranich_view_test.gd
 ## Geprüft: 12 Bilder 260 x 220; alle 4 bis 8 s einer; wellige Bahn quer über die ganze Breite;
-## Größe 0,5 bis 1,0; Deckkraft 0,85; gespiegelt je Richtung (Bild blickt nach links); höchstens
+## Größe 0,6 bis 1,1; Deckkraft 1,0 (Lauf N6: voll, weicher Schatten 25 %); gespiegelt je Richtung (Bild blickt nach links); höchstens
 ## drei zugleich; fliegt auf Höhe des sichtbaren Teils; über dem Weltbild, unter Weg, Klecksen
 ## (Eltern-Knoten, hinter dem Zeichnen); nur in Welt 3; „Bewegung reduzieren“: keiner.
 
@@ -46,7 +46,12 @@ func _run() -> void:
 		if t == null or t.get_size() != Vector2(260, 220):
 			sizes_ok = false
 	check(sizes_ok, "12 Bilder, je 260 x 220")
-	check(CF.FPS == 12.0 and CF.ALPHA == 0.85 and CF.MAX_AT_ONCE == 3, "12 fps, Deckkraft 0,85, höchstens drei")
+	check(CF.FPS == 12.0 and CF.ALPHA == 1.0 and CF.MAX_AT_ONCE == 3, "12 fps, volle Deckkraft, höchstens drei")
+	var sh_sum := 0.0
+	for l: Array in CF.SHADOW_LAYERS:
+		sh_sum += float(l[1])
+	check(absf(CF.SHADOW_ALPHA - 0.25) < 0.001 and absf(sh_sum - 1.0) < 0.001 and CF.SHADOW_COLOR.b > CF.SHADOW_COLOR.r and CF.SHADOW_COLOR.get_luminance() < 0.3 and CF.SHADOW_OFFSET.x > 0.0 and CF.SHADOW_OFFSET.y > 0.0, "Schatten: dunkles Blaugrau, 25 %, leicht versetzt, weich (3 Schichten)")
+	check(CF.SCALE_MIN == 0.6 and CF.SCALE_MAX == 1.1, "Größe 0,6 bis 1,1")
 
 	print("== Verlauf über 10 Minuten (feste Schritte) ==")
 	var f = CF.new()
@@ -75,7 +80,7 @@ func _run() -> void:
 				seen[c["_id"]] = {"x0": float(c["x"]), "xmin": float(c["x"]), "xmax": float(c["x"]), "dir": float(c["dir"]),
 					"ymin": f.y_of(c), "ymax": f.y_of(c), "y0": float(c["y0"]), "amp": float(c["amp"])}
 				dirs[float(c["dir"])] = int(dirs[float(c["dir"])]) + 1
-				if float(c["scale"]) < 0.5 or float(c["scale"]) > 1.0:
+				if float(c["scale"]) < 0.6 or float(c["scale"]) > 1.1:
 					scales_ok = false
 				if CF.is_flipped(c) != (float(c["dir"]) > 0.0):
 					flips_ok = false

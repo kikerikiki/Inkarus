@@ -33,6 +33,8 @@ var image_top := 0.0         # Oberkante des Bildes im Inhalt der Karte
 var width := 720.0
 var content_height := 1280.0
 var frog: MapFrog
+## Lauf N6, E: die Stücke von „Neuer Morgen“ über dem Kartenbild.
+var pieces: MapPieces
 
 static func texture() -> Texture2D:
 	if _tex == null:
@@ -59,7 +61,7 @@ func node_points() -> Dictionary:
 	return out
 
 ## `p_top`: Oberkante des Bildes im Inhalt; das Bild reicht bis `p_top + Bildhöhe`.
-func setup(p_width: float, p_content_height: float, p_top: float) -> void:
+func setup(p_width: float, p_content_height: float, p_top: float, bonus_from := "") -> void:
 	name = "Tusche"
 	show_behind_parent = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -67,6 +69,12 @@ func setup(p_width: float, p_content_height: float, p_top: float) -> void:
 	content_height = p_content_height
 	image_top = p_top
 	k = width / IMG_SIZE.x
+	# Die Stücke liegen über dem Kartenbild, aber unter dem Frosch (Reihenfolge der Kinder).
+	if pieces == null:
+		pieces = MapPieces.new()
+		add_child(pieces)
+	pieces.position = Vector2(0.0, image_top)
+	pieces.setup(width, bonus_from)
 	if frog == null:
 		frog = MapFrog.new()
 		add_child(frog)
