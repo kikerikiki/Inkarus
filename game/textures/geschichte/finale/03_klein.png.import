@@ -17,7 +17,7 @@ dest_files=["res://.godot/imported/03_klein.png-138b099eb070df91487923e2359e11d9
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.9
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

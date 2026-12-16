@@ -3766,3 +3766,29 @@ gemessen. Speicher: etwa 1,4 MB je besuchtem Skin (Texturen), nichts wird freige
 - **Prüfung:** `i18n_view_test` scannt jetzt den echten Abschluss-Bildschirm (drei Stände), die drei Notizen-Reiter
   und die Heftseiten nach Sprache (Umschalten bei offenem Notizen-Panel). Notizen-Bilder auf leerem Grund, damit
   das Level-HUD nicht hineinragt.
+
+## Lauf N4
+
+### Strang M (Größe der App)
+- **Messung vor N4:** N3 als Release arm64 (Preset „Android Release“, nur `arm64-v8a`): 143,3 MB; Debug 145,1 MB. Ein
+  Release spart nur wenig, weil die Last in den Daten liegt: `.godot/imported` 66 MB, Videos 49 MB (Story 41,5, Titel
+  7,6), `libgodot_android.so` 23 MB gepackt. Listen: `docs/screenshots/n4/apk_listen.md`.
+- **Release-Signatur:** In den Editor-Einstellungen gibt es nur den Debug-Keystore, keinen Release-Keystore. Der
+  Release-Export wurde über die Umgebungsvariablen `GODOT_ANDROID_KEYSTORE_RELEASE_*` mit dem Debug-Keystore signiert
+  (nichts in der Preset-Datei). Für Veröffentlichung braucht Kiki einen eigenen Release-Keystore.
+- **Videos:** 20 Story-Videos (720x1248) und 2 Titelvideos ersetzt, Namen, Längen, 30 fps wie vorher; Bildaufteilung
+  bleibt (`image_rect` rechnet aus `Story.IMAGE_SIZE`, gleiches Seitenverhältnis). Standbilder passen (siehe
+  `docs/screenshots/n4/story_abgleich.md`). Das neue `titel_intro.ogv` hat nach dem letzten Paket bei 25,77 s keine
+  Bilder mehr, obwohl der Container 26,1 s sagt: Standbild am Ende 0,40 bis 0,44 s (N3 0,13 bis 0,24 s).
+- **Lossy (WebP 0,85)** nur, wo sich der Speicher am Handy nicht ändert (Lossless wird Lossy, beides RGBA8 im Speicher):
+  `map/weltkarte`, `map/heftseiten` (mit `zeichnung`, `en`), `bild/stuecke`, `worlds` (alle auf 0,85), `geschichte/*`
+  und `titel` (0,9 auf 0,85), `map/w1_karte_grund.png`. Bleiben: VRAM-Texturen (`bild/vorzeichnung`, `map/icons`,
+  die Kartenbilder in `menu`), Sprites und Effekte (`objects`, `effects`, `walls`, `player`, `knitter`).
+  Werkzeug: `tools/dev/n4_lossy.py` (ändert nur `.import`).
+- **Ausgeschlossen:** `textures/title/*` (alte Titelbilder, 6 MB, nur Werkzeuge laden sie), `textures/story/*` (alte
+  Bildfolge `sequences`, wird nicht mehr gespielt), `textures/_archive/*` (hat `.gdignore`, war nie im Export). Die
+  Dateien bleiben im Projekt. `levels/_parked` war schon ausgeschlossen. Dazu in der Vorlage und der CI-Datei
+  `levels/test_*,levels/rooms/test_*` angeglichen (standen nur in Kikis lokaler Datei).
+- **Schriftlizenz:** `fonts/OFL_ReenieBeanie.txt` im `include_filter` (Vorlage, CI-Datei, Kikis Datei).
+- **Test:** `tools/dev/export_vollstaendig_test.py <apk>` prüft gegen die gebaute APK: alles Nicht-Ausgeschlossene ist
+  drin, genannte Pfade sind drin, Ausgeschlossenes wird nirgends genannt.

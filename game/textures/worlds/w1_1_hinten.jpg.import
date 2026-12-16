@@ -17,7 +17,7 @@ dest_files=["res://.godot/imported/w1_1_hinten.jpg-ca3fcfb72d534f0be861156b249b3
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.95
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
