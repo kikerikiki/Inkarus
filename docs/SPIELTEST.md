@@ -372,3 +372,17 @@ einige stumme Töne.
 4. Startet die Release-APK auf deinem Handy, und läuft alles wie in der Debug-Fassung?
 5. Englisch: Passen „Crack“, „Keepsakes“, „Pulling Back“ und „Note“?
 6. Deutsch: Lesen sich die Hinweise „Von Inky wegziehen“ und „Zu Inky zurückziehen“ richtig?
+
+## Kikis Spieltest, Lösungen, Levelauswahl (neu in Lauf N5)
+
+1. Fetzen: Kommt am Ende eines Levels je ein falscher Text? Wenn ja, bitte Level und Sprache notieren.
+2. Regenwelt: Sind die obersten Regenfelder sofort da? Ist die Säule unter der Wolke noch deutlich genug?
+3. Löschblatt: Sieht man, dass es hinter dem trockenen Echo weiterregnet?
+4. Zielen: Erkennst du ein ungültiges Ziel am grauen, gestrichelten Bogen, auch ohne Text?
+5. Koi: Wirkt der Fang jetzt vorhersehbar (Wasserring, Sprung erst bei der Ankunft)?
+6. Geheimer Ausgang: Ist klar, warum das nächste Level noch zu ist?
+7. „Lösung zeigen“: Ist das Vorspielen gut zu verfolgen, und ist das Schild „Lösung“ deutlich genug?
+8. Ende von Welt 4: Passen Bild 15 und die Musik zusammen? Kommt „Erstes Licht“ wie erwartet?
+9. Eigene Tinte: Gefällt dir der neue Skin bei voller und bei leerer Tinte?
+10. Levelauswahl: Brennt die Rolle in Welt 2 schön ab, fallen die Kraniche in Welt 3 auf, fehlt dir in Welt 5 das
+    Einmalen?
