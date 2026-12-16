@@ -334,3 +334,4 @@ NOTE_WIND_LINKS_TITLE_W3,Fächer,Fan
 NOTE_NASS_TITLE_W5,Frische Tusche,Fresh Ink
 NOTE_LAMPE_TITLE_W5,Papierlaterne,Paper Lantern
 NOTE_PRESSE_TITLE_W5,Siegel,Seal
+END_SECRET_OPEN,"Das nächste Level öffnet erst, wenn du dieses Level auch über den normalen Ausgang schaffst.",The next level only opens once you also clear this level through the normal exit.

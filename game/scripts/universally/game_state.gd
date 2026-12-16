@@ -196,9 +196,20 @@ func is_solved(level_id: String) -> bool:
 
 ## Trägt einen abgeschlossenen Durchgang ein. Jeder Stern bleibt, sobald er
 ## einmal verdient wurde. Rückgabe: die Sterne DIESES Durchgangs.
-func complete_level(level_id: String, thrifty: bool, drop: bool) -> Array[bool]:
+##
+## Lauf N5, Teil 2: `via_secret` = das Level wurde über den geheimen Ausgang verlassen. Dann
+## gilt es NICHT als geschafft (`done` bleibt, wie es ist), das nächste Level öffnet nicht:
+## Dafür muss das Level noch einmal über den normalen Ausgang gehen. Tropfen und Stern
+## „sparsam“ dieses Durchgangs bleiben. War das Level schon geschafft, ändert sich nichts
+## (nie wird etwas weggenommen). Rückgabe: wie bisher; `[0]` ist dann `false`, wenn das
+## Level durch diesen Durchgang nicht geschafft ist.
+func complete_level(level_id: String, thrifty: bool, drop: bool, via_secret: bool = false) -> Array[bool]:
 	var e := _entry(level_id)
-	e["done"] = true
+	var secret_only := via_secret and not bool(e.get("done", false))
+	if not secret_only:
+		e["done"] = true
+	if via_secret:
+		e["secret_out"] = true
 	# Ohne Stern „sparsam“ (das offene Blatt) bleibt der Eintrag leer; der laufende
 	# Durchgang (`run_thrifty`) stört dort nicht.
 	var thrifty_star := thrifty and _has_thrifty(level_id)
@@ -210,7 +221,11 @@ func complete_level(level_id: String, thrifty: bool, drop: bool) -> Array[bool]:
 	progress[level_id] = e
 	_save()
 	changed.emit()
-	return [true, thrifty_star, drop]
+	return [not secret_only, thrifty_star, drop]
+
+## Wurde das Level schon einmal über den geheimen Ausgang verlassen? (Nur zum Merken.)
+func left_via_secret(level_id: String) -> bool:
+	return bool(_entry(level_id).get("secret_out", false))
 
 func total_stars() -> int:
 	var total := 0

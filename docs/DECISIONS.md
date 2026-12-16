@@ -3792,3 +3792,28 @@ gemessen. Speicher: etwa 1,4 MB je besuchtem Skin (Texturen), nichts wird freige
 - **Schriftlizenz:** `fonts/OFL_ReenieBeanie.txt` im `include_filter` (Vorlage, CI-Datei, Kikis Datei).
 - **Test:** `tools/dev/export_vollstaendig_test.py <apk>` prüft gegen die gebaute APK: alles Nicht-Ausgeschlossene ist
   drin, genannte Pfade sind drin, Ausgeschlossenes wird nirgends genannt.
+
+## Lauf N5
+
+### Strang A
+
+- **1.1 Fetzen im falschen Level: im Code nicht reproduzierbar, Zuordnung geprüft.** Der Text am Level-Ende kommt aus
+  `Story.scrap_text(manifest.id)` (Welt aus der Kennung, Platz des Levels in `fetzen.level` = 1, 3, 5, 7, 9, 12) und wird nur
+  gezeigt, wenn der Tropfen dieses Levels jetzt oder früher verdient ist (`flags[2] or kept[2]`, beides pro Level in
+  `GameState.progress`). Der neue Test `n5_fetzen_view_test.gd` lädt jedes der 64 Level als echte Szene, beendet es mit
+  eingesammeltem Tropfen, mit früher gesammeltem und ohne, und vergleicht den Text mit dem Soll aus `story.json` /
+  `fetzen_en.json` (unabhängig gerechnet): 192 Läufe, 0 Fehler, in DE und EN dieselbe Zuordnung. Es gibt keinen Weg, auf dem
+  der Fetzen eines anderen Levels in den Siegbildschirm kommt. Wahrscheinlicher Anlass der Beobachtung: Jedes Level hat einen
+  Tropfen (Fetzen im Raum), aber nur sechs je Welt tragen Text; in den sieben anderen kommt nach dem Einsammeln keiner, in
+  Level 3 dann der zweite Text der Welt. Das Spiel ist hier nicht geändert; der Test hält die Zuordnung fest.
+- **2 Geheimer Ausgang.** `GameState.complete_level(id, thrifty, drop, via_secret)`: Wird das letzte Raum-Ende über `X`
+  erreicht und war das Level noch nicht geschafft, bleibt `done` aus, `secret_out` wird gemerkt, Tropfen und „sparsam“
+  gelten, das nächste Level bleibt zu (`is_unlocked` rechnet weiter mit `done` des Vorgängers). Wer normal schafft, setzt
+  `done` wie sonst. Schon geschaffte Level bleiben geschafft (nichts wird weggenommen); alte Spielstände brauchen keine
+  Umstellung (neues Feld `secret_out` ist nur ein Merker, `SAVE_VERSION` unverändert). „Weiter“ geht dann direkt in das
+  geheime Level der Welt (`PuzzleLevelScene._continue`), das Pausenzeichen „Zur Karte“ (neues Signal `map_pressed`) geht
+  immer auf die Karte. Die Karte lässt den Pfad zum nächsten Level nur wachsen, wenn das Level geschafft ist.
+  Der Siegbildschirm sagt es in einer Zeile (`END_SECRET_OPEN`, DE/EN).
+- **Welt 5:** Der geheime Ausgang liegt dort im ersten Raum von `w05_10` (der Durchgang geht danach weiter). Er verlässt das
+  Level nicht, also gilt dort der alte Weg (Durchgang endet normal, geheimes Level öffnet). Das Spiel ändert das nicht
+  (Räume und Regeln bleiben); der Test prüft Welt 5 über den Zustand und über die Szene mit Ausgang im letzten Raum.

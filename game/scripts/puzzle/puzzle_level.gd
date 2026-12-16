@@ -101,6 +101,8 @@ var _stars_before: Array = [false, false, false]
 
 var _announced_rules: PackedStringArray = PackedStringArray()
 var _secret_new := false
+## Lauf N5, Teil 2: Der letzte Raum ging über den geheimen Ausgang `X` zu Ende.
+var _left_via_secret := false
 
 ## Höhe der Figur in Zellen (Echos stehen entsprechend auf einem Sockel).
 const INKY_HEIGHT := 0.8
@@ -377,7 +379,8 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 		if TestMode.available() and state != null:
 			hud.open_note(PlaytestNotes.snapshot(self)))
 	hud.help_pressed.connect(_toggle_notes)
-	hud.continue_pressed.connect(_continue_to_map)
+	hud.continue_pressed.connect(_continue)
+	hud.map_pressed.connect(_continue_to_map)
 	hud.undo_pressed.connect(undo)
 	hud.restart_pressed.connect(restart_level)
 	hud.again_pressed.connect(replay_level)
@@ -801,6 +804,7 @@ func replay_level() -> void:
 	run_thrifty = true
 	run_drop = false
 	run_secret = false
+	_left_via_secret = false
 	GameState.clear_run(manifest.id)
 	anim.cancel()
 	apply_camera(0)
@@ -1024,6 +1028,7 @@ func _room_won(event: Dictionary) -> void:
 	_save_picture()
 	run_thrifty = run_thrifty and state.peak <= data.par
 	run_drop = run_drop or state.drop
+	_left_via_secret = bool(event.get("secret", false))
 	if event.get("secret", false):
 		run_secret = true
 		SoundBank.play("secret")
@@ -1077,14 +1082,14 @@ func _finish_level() -> void:
 		SoundBank.play("level_clear")
 	var kept := GameState.star_flags(manifest.id)
 	_stars_before = kept
-	var flags := GameState.complete_level(manifest.id, run_thrifty, run_drop)
+	var flags := GameState.complete_level(manifest.id, run_thrifty, run_drop, _left_via_secret)
 	level_finished.emit(flags)
 	_update_hud()
 	if ending:
 		_play_end()   # Lauf T5, 4.3: kein Ende-Bildschirm
 		return
 	hud.show_level_end(level_name(), flags, kept, _has_drop, run_secret,
-		Story.scrap_text(manifest.id), manifest.type == "bonus")
+		Story.scrap_text(manifest.id), manifest.type == "bonus", _left_via_secret and not flags[0])
 
 ## Das Ende des Spiels (EndScroll): das fertige Bild, der Abspann, das leere
 ## Blatt mit dem ersten Strich; danach die Weltkarte. Die Musik läuft weiter.
@@ -1115,6 +1120,29 @@ func _continue_to_map() -> void:
 	WorldMap.pending_result = {"id": manifest.id, "before": _stars_before,
 		"secret_new": _secret_new}
 	SceneFade.change_scene(WorldMap.SCENE)
+
+## Lauf N5, Teil 2: „Weiter“. Wer das Level über den geheimen Ausgang verlassen hat, kommt
+## direkt in das geheime Level seiner Welt; die Karte holt die neuen Sterne nach, wenn er
+## von dort zurückkehrt. Sonst wie bisher auf die Karte.
+func _continue() -> void:
+	var target := secret_target()
+	if target == "":
+		_continue_to_map()
+		return
+	WorldMap.pending_result = {"id": manifest.id, "before": _stars_before,
+		"secret_new": _secret_new}
+	GameState.set_map_pos(LevelCatalog.world_of(target), target)
+	next_level_path = LevelCatalog.path_for(target)
+	SceneFade.change_scene("res://scenes/puzzle/puzzle_level.tscn")
+
+## Das geheime Level, zu dem „Weiter“ jetzt führt ("" = keines).
+func secret_target() -> String:
+	if not _left_via_secret or not manifest.id.begins_with("w"):
+		return ""
+	var bonus := LevelCatalog.bonus_of(LevelCatalog.world_of(manifest.id))
+	if bonus == "" or bonus == manifest.id or not LevelCatalog.is_unlocked(bonus):
+		return ""
+	return bonus
 
 # ---------------------------------------------------------------- Darstellung
 
