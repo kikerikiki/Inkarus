@@ -16,6 +16,9 @@ signal help_pressed
 signal leave_pressed
 ## Lauf Playtest: der Notiz-Knopf im Pausenmenü (nur Debug-Build).
 signal note_pressed
+## Lauf N5, Teil 3: „Lösung zeigen“ im Pausenmenü; ein Tipp während des Vorspielens.
+signal solution_pressed
+signal demo_tapped
 
 const STAR_LABELS := ["END_STAR_DONE", "END_STAR_THRIFTY", "END_STAR_DROP"]
 const STAR_PX := 150.0
@@ -75,6 +78,11 @@ var _stuck_tween: Tween
 const STUCK_KEY := "HUD_STUCK"
 var ink_row: InkRow
 var pause_overlay: Control
+## Lauf N5, Teil 3: Gibt es für den Raum eine Lösung (Knopf im Pausenmenü)? Die Szene setzt es je Raum.
+var solution_ok := false
+## „Lösung“ klein oben und die Schutzschicht, die beim Vorspielen jede Eingabe schluckt.
+var demo_badge: Label
+var demo_shield: Control
 var _card_tween: Tween
 ## Ob Karten liegen, unabhängig davon, wie weit sie schon eingeblendet sind.
 var _notes_shown := false
@@ -207,6 +215,19 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 	stuck_label.visible = false
 	add_child(stuck_label)
 
+	demo_badge = Label.new()
+	demo_badge.name = "DemoBadge"
+	demo_badge.text = Lang.t("HUD_SOLUTION")
+	demo_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	demo_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	demo_badge.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	demo_badge.offset_top = 14
+	demo_badge.offset_bottom = 48
+	demo_badge.add_theme_font_size_override("font_size", 22)
+	demo_badge.add_theme_color_override("font_color", Color(PuzzleLevelScene.COLOR_INK, 0.8))
+	demo_badge.visible = false
+	add_child(demo_badge)
+
 	tip_slip = TipSlip.new()
 	tip_slip.name = "Tip"
 	tip_slip.modulate.a = 0.0
@@ -215,7 +236,7 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 
 func _apply_safe_area() -> void:
 	SafeArea.fit([head_paper, title, budget_label, ink_row, rules_label, dots, back_button, help_button,
-		undo_button, restart_button, feedback, stuck_label], SafeArea.level_push(SafeArea.view_of(self)))
+		undo_button, restart_button, feedback, stuck_label, demo_badge], SafeArea.level_push(SafeArea.view_of(self)))
 	_place_tip()
 
 ## Überlagerungen (Pause, Levelende): die Mitte des sicheren Bereichs.
@@ -546,6 +567,28 @@ func open_note(snap: Dictionary) -> PlaytestPanel:
 	add_child(note_panel)
 	return note_panel
 
+## Lauf N5, Teil 3: Vorspielen an/aus. Solange es läuft, liegt eine unsichtbare Schicht über allem
+## (auch über den Knöpfen): jede Eingabe kommt als `demo_tapped` an und beendet das Vorspielen.
+func set_demo(on: bool) -> void:
+	if demo_badge != null:
+		demo_badge.text = Lang.t("HUD_SOLUTION")
+		demo_badge.visible = on
+	if on and demo_shield == null:
+		demo_shield = Control.new()
+		demo_shield.name = "DemoShield"
+		demo_shield.set_anchors_preset(Control.PRESET_FULL_RECT)
+		demo_shield.mouse_filter = Control.MOUSE_FILTER_STOP
+		demo_shield.gui_input.connect(func(ev: InputEvent) -> void:
+			if (ev is InputEventMouseButton or ev is InputEventScreenTouch) and ev.pressed:
+				demo_tapped.emit())
+		add_child(demo_shield)
+	elif not on and demo_shield != null:
+		demo_shield.queue_free()
+		demo_shield = null
+
+func demo_on() -> bool:
+	return demo_shield != null
+
 func close_pause() -> void:
 	if pause_overlay != null:
 		pause_overlay.queue_free()
@@ -586,6 +629,12 @@ func open_pause() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 6)
 	box.add_child(gap)
+	if solution_ok:
+		var show := UiKit.button("BTN_SHOW_SOLUTION", Vector2(364, 96), 28)
+		show.name = "SolutionButton"
+		show.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		show.pressed.connect(func() -> void: solution_pressed.emit())
+		box.add_child(show)
 	var notes := UiKit.button("BTN_NOTES", Vector2(364, 96), 28)
 	notes.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	notes.pressed.connect(func() -> void: add_child(NotesPanel.new()))

@@ -3792,3 +3792,31 @@ gemessen. Speicher: etwa 1,4 MB je besuchtem Skin (Texturen), nichts wird freige
 - **Schriftlizenz:** `fonts/OFL_ReenieBeanie.txt` im `include_filter` (Vorlage, CI-Datei, Kikis Datei).
 - **Test:** `tools/dev/export_vollstaendig_test.py <apk>` prüft gegen die gebaute APK: alles Nicht-Ausgeschlossene ist
   drin, genannte Pfade sind drin, Ausgeschlossenes wird nirgends genannt.
+
+## Lauf N5
+
+### Strang L: „Lösung zeigen“
+
+- **Knopf:** im Pausenmenü zwischen „Weiter“ und „Notizen“ (Pille Form 2, damit keine Form neben sich selbst steht; auch
+  neben dem Debug-Knopf „Notiz“ nicht). Er fehlt nur, wenn ein Raum keine Lösung hätte (gibt es keinen).
+- **Lösungen im Spiel:** `game/data/loesungen.json`, erzeugt von `tools/dev/export_game_solutions.py` aus
+  `tools/dev/solutions.json` (nur die Hauptlösung `actions`, Format wie in `replay_all.gd`; `solutions.json` bleibt
+  unberührt). Das Werkzeug meldet Räume ohne Lösung (Exit 1). `data/*.json` steht schon im `include_filter`, also in der App.
+  Geladen von `SolutionPlayer`. Die Tropfen- und Geheim-Lösungen sind nicht dabei: Gezeigt wird der normale Weg.
+- **Vorspielen (`puzzle_level.gd`, `show_solution`):** Raum startet neu (`_reset_room`, kein Versuch gezählt, Neustart-Ton
+  und Brandwisch entfallen), dann spielt Inky die Züge mit derselben Animation wie sonst (`anim.play`), Grundtempo 1,5
+  (`LevelAnimator.base_speed`, `relax`/`cancel` setzen darauf zurück), 0,45 s Pause vor jedem Wurf und Saugen, aufeinander
+  folgende Schritte und Steigen laufen flüssig als ein Weg. Es läuft nie `_room_won`, `_finish_action`, `_tip_events`
+  und kein Raumwechsel: Es wird nichts gespeichert (kein Stern, kein Fortschritt, keine Merker, keine stumme Szene, keine
+  Statistik), Tropfen und Fetzen sammelt Inky nur im Vorspielen ein (Zustand), danach ist alles zurückgesetzt.
+- **Sperre:** eine unsichtbare Schicht (`DemoShield`) über dem HUD schluckt jede Eingabe; Undo, Neustart, Tippen und Tasten
+  sind zusätzlich gesperrt. Oben klein „Lösung“ (`HUD_SOLUTION`), mittig, über der Kopfzeile.
+- **Tipp = Ende:** Ein Tipp beendet das Vorspielen sofort (die Lösung wird nicht im Schnelldurchlauf zu Ende gespielt, das
+  Bild des gelösten Raums braucht niemand); der Raum steht dann am Anfang, genau wie am normalen Ende. Der Undo-Stapel ist
+  danach leer (der Raum steht am Anfang).
+- **Test:** `tools/dev/loesung_view_test.gd` (nimmt `run_all_tests.sh` von selbst mit). Teil A: für alle 205 Räume (55
+  normale, 5 Boss-, 5 Bonus-Level) führt die Lösung aus `loesungen.json` mit `PuzzleRules` zum Ausgang, ohne Bild. Teil B:
+  an der echten Szene (headless) Knopf, Vorspielen, Schild, Sperre, Tipp-Abbruch, Raum am Anfang, Spielstand vor/nach
+  gleich, letzter Raum eines Levels schließt das Level nicht ab. Bilder: `tools/dev/n5_l_shot.gd`.
+- **Texte:** `BTN_SHOW_SOLUTION` (Lösung zeigen / Show solution), `HUD_SOLUTION` (Lösung / Solution), am Ende von
+  `texte.csv`; Übersetzungen neu importiert (`texte.*.translation`).

@@ -53,6 +53,8 @@ func _notification(what: int) -> void:
 			scene.redraw_board()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if scene.demo_active:
+		return   # Lauf N5, Teil 3: beim Vorspielen der Lösung sind Eingaben gesperrt
 	if scene.state == null or scene.level_done:
 		return
 	if scene.hud != null and scene.hud.note_open():
@@ -141,6 +143,8 @@ func _figure_cell(fig: Dictionary) -> Vector2i:
 
 ## Tap auf eine Bildschirmposition (auch von Tests benutzt).
 func tap(screen_pos: Vector2) -> void:
+	if scene.demo_active:
+		return
 	var at := scene.to_field(screen_pos)
 	var raw := {"origin": at, "position": at, "dragged": false, "onto": scene.figure_at(at)}
 	if scene.is_busy():

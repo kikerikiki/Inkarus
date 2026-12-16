@@ -100,7 +100,7 @@ func cancel() -> void:
 			# Wartende Aktionen aufwecken, damit ihr Generations-Check sie freigibt.
 			tween.finished.emit()
 	_tweens.clear()
-	_speed = 1.0
+	_speed = base_speed
 	_streak = 0
 	stop_slip()
 	EchoSprite.rush = 1.0
@@ -112,6 +112,9 @@ func cancel() -> void:
 	for room in scene.rooms:
 		room.release_holds()
 
+## Lauf N5, Teil 3: Grundtempo. 1,0 im Spiel, 1,5 beim Vorspielen der Lösung.
+var base_speed := 1.0
+
 ## Eine Eingabe wartet: den Rest zügig zu Ende spielen.
 func hurry() -> void:
 	_speed = HURRY_SCALE
@@ -121,7 +124,7 @@ func hurry() -> void:
 	_apply_gesture_speed()
 
 func relax() -> void:
-	_speed = 1.0
+	_speed = base_speed
 	_streak = 0
 	_apply_gesture_speed()
 
