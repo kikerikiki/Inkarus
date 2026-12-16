@@ -167,45 +167,25 @@ func _run() -> void:
 		layers_ok = layers_ok and PS.room_ids_of(lv).size() == (5 if lv == "w05_12" else 3)
 	check(layers_ok, "Stücke je Level: 3, Level 12: 5")
 
-	print("== Knoten verdecken nichts ==")
+	print("== Levelauswahl Welt 5: Kartenbild statt Blatt (Lauf N5, Strang M) ==")
 	await open_map(5, "w05_01")
 	var canvas = scene.canvas
-	check(canvas.is_picture() and canvas.sheet != null, "Levelauswahl Welt 5 zeigt das Blatt")
+	check(canvas.is_picture() and canvas.sheet == null and canvas.tusche != null,
+		"Levelauswahl Welt 5 zeigt das Kartenbild (das Blatt aus Strichen steht nur noch im Ende)")
 	var vw: float = scene.get_viewport_rect().size.x
-	var top: float = canvas.sheet.position.y
-	var k: float = vw / 1290.0
-	check(absf(canvas.sheet.width - vw) < 0.5, "Blatt in voller Breite (%.0f)" % vw)
-	var worst := 0.0
-	var worst_all := 0.0
 	var sep_ok := true
 	var edge_ok := true
 	var pts: Array = []
 	for lv in lv_ids:
 		var p: Vector2 = canvas.points[lv]
-		var c := Vector2(p.x / k, (p.y - top) / k)   # Blatteinheiten
 		pts.append(p)
-		var obj := footprint_cover(lv, c, imgs, true)
-		var all_cov := footprint_cover(lv, c, imgs, false)
-		worst = maxf(worst, obj)
-		worst_all = maxf(worst_all, all_cov)
-		if obj > 0.03:
-			print("      verdeckt: ", lv, " Gegenstände ", obj)
 		edge_ok = edge_ok and p.x >= 60.0 and p.x <= vw - 60.0
 	for i in pts.size():
 		for j in range(i + 1, pts.size()):
 			if (pts[i] as Vector2).distance_to(pts[j]) < 76.0:
 				sep_ok = false
-	print("      höchste Überdeckung durch Gegenstände: %.3f, durch alle Stücke: %.3f" % [worst, worst_all])
-	check(worst <= 0.03, "kein Knoten (samt Sternen) liegt zu mehr als 3 %% auf einem Gegenstand-Stück (%.3f)" % worst)
 	check(sep_ok, "kein Knoten berührt einen anderen")
 	check(edge_ok, "jeder Knoten hält 60 px zum Schirmrand")
-	# Level 1 unten
-	var lowest := ""
-	var low_y := -1.0
-	for lv in lv_ids:
-		if lv != "w05_13" and (canvas.points[lv] as Vector2).y > low_y and lv < "w05_04":
-			low_y = (canvas.points[lv] as Vector2).y
-			lowest = lv
 	check((canvas.points["w05_01"] as Vector2).y > (canvas.points["w05_12"] as Vector2).y, "Level 1 unten, Level 12 oben")
 	check(scene.scroll.scroll_vertical > 0, "Levelauswahl startet unten bei Level 1 (scroll %d)" % scene.scroll.scroll_vertical)
 
@@ -229,33 +209,6 @@ func _run() -> void:
 	gs.test_mode = false
 	gs.wipe()
 
-	print("== Stücke folgen dem Spielstand ==")
-	gs.wipe()
-	await open_map(5, "w05_01")
-	canvas = scene.canvas
-	check(canvas.sheet._sprites.is_empty() and canvas.sheet.piece_set().is_empty(), "leerer Stand: nur Papier und Vorzeichnung, kein Stück")
-	check(canvas.sheet._tex.is_empty(), "leerer Stand: keine Stück-Textur im Speicher")
-	for id in ["w05_01_01", "w05_01_03", "w05_05_02"]:
-		gs.mark_piece(id)
-	gs.mark_painted(PackedStringArray(["w05_01_01", "w05_01_03", "w05_05_02"]))
-	await open_map(5, "w05_01")
-	canvas = scene.canvas
-	for i in 200:
-		await process_frame
-		if canvas.sheet.ready_for_shot():
-			break
-	var shown: Array = canvas.sheet._sprites.keys()
-	shown.sort()
-	check(shown == ["w05_01_01", "w05_01_03", "w05_05_02"], "genau die geschafften Räume stehen im Bild: %s" % str(shown))
-	check(canvas.sheet._tex.size() == 3, "nur drei Texturen geladen, nicht 41")
-	var kids: Array = []
-	for ch in canvas.sheet._layer.get_children():
-		kids.append(order.find(String(ch.name)))
-	var sorted_kids := kids.duplicate()
-	sorted_kids.sort()
-	check(kids == sorted_kids, "Ebenen-Reihenfolge wie in der JSON")
-	check(canvas.sheet._lights.is_empty(), "keine Träne: kein Licht")
-
 	print("== Siegesszene ==")
 	gs.wipe()
 	await open_level("w05_01", 0)
@@ -278,10 +231,9 @@ func _run() -> void:
 	await create_timer(1.2).timeout
 	check(gs.pieces == before_pieces, "nochmal gespielt: Stücke und Merker unverändert (nicht wieder neu)")
 
-	print("== Einmalen ==")
+	print("== Rückkehr in die Levelauswahl von Welt 5: kein Einmalen mehr (Lauf N5, Strang M) ==")
 	gs.wipe()
 	gs.mark_piece("w05_01_01")
-	gs.mark_painted(PackedStringArray(["w05_01_01"]))
 	gs.mark_piece("w05_01_02")
 	gs.mark_piece("w05_01_03")
 	gs.complete_level("w05_01", true, true)
@@ -293,82 +245,12 @@ func _run() -> void:
 	await create_timer(0.1).timeout
 	scene = current_scene
 	canvas = scene.canvas
-	check(canvas.sheet._lights.is_empty(), "neue Träne: Licht wartet auf das Einmalen")
-	check(not canvas.sheet._sprites.has("w05_01_02"), "neue Stücke warten auf das Einmalen")
-	var started := false
-	var frames := 0
 	for i in 600:
 		await process_frame
-		if canvas.sheet.painting:
-			started = true
-			frames += 1
-		if started and not canvas.sheet.painting:
+		if not scene._busy_intro:
 			break
-	var max_t := float(frames) / 60.0   # feste Bildrate 60: Frames zählen, nicht die Uhr
-	check(started, "das Einmalen läuft")
-	check(gs.unpainted_pieces().is_empty(), "Merker gesetzt: nichts bleibt zum Einmalen übrig")
-	check(canvas.sheet._sprites.has("w05_01_02") and canvas.sheet._sprites.has("w05_01_03"), "neue Stücke stehen im Bild")
-	check(canvas.sheet._lights.has("w05_01"), "Licht der Träne leuchtet am Lichtpunkt")
-	if canvas.sheet._lights.has("w05_01"):
-		var lp: Vector2 = PS.light_point("w05_01")
-		check((canvas.sheet._lights["w05_01"] as Node2D).position.is_equal_approx(lp), "Licht sitzt am Lichtpunkt des Levels")
-		check(absf((canvas.sheet._lights["w05_01"] as Sprite2D).modulate.a - 1.0) < 0.01, "Licht ist voll da")
-	print("      Dauer Einmalen samt Licht: %.2f s (60 Bilder/s)" % max_t)
-	check(max_t > 1.5 and max_t < 2.0, "Einmalen: 1,2 s Stücke + 0,5 s Licht = 1,7 s (gemessen %.2f)" % max_t)
-	var mats_gone := true
-	for sp in canvas.sheet._sprites.values():
-		mats_gone = mats_gone and (sp as Sprite2D).material == null
-	check(mats_gone, "nach dem Einmalen kein Shader mehr auf den Stücken")
-
-	# Mehrere neue Stücke aus mehreren Leveln zusammen
+	check(not scene._busy_intro and canvas.sheet == null and canvas.tusche != null, "frisch geschafftes Level: die Karte läuft ohne Einmalen weiter")
 	gs.wipe()
-	for id in ["w05_02_01", "w05_02_02", "w05_02_03", "w05_03_01", "w05_03_02"]:
-		gs.mark_piece(id)
-	await open_map(5, "w05_02")
-	var stamp := Time.get_ticks_msec()
-	for i in 600:
-		await process_frame
-		if gs.unpainted_pieces().is_empty() and not scene.canvas.sheet.painting and scene.canvas.sheet._sprites.size() == 5:
-			break
-	check(scene.canvas.sheet._sprites.size() == 5 and gs.unpainted_pieces().is_empty(),
-		"Öffnen mit fünf neuen Stücken (verlassenes Level): alle zusammen eingemalt (%.1f s)" % (float(Time.get_ticks_msec() - stamp) / 1000.0))
-
-	# Neustart zwischendrin: Merker bleibt, nichts doppelt
-	gs.wipe()
-	gs.mark_piece("w05_01_01")
-	await open_map(5, "w05_01")
-	await create_timer(0.5).timeout
-	check(gs.unpainted_pieces().is_empty(), "Der Merker steht schon, wenn das Einmalen läuft (App-Neustart verliert nichts)")
-	gs._load()
-	check(gs.has_piece("w05_01_01") and gs.unpainted_pieces().is_empty(), "nach Neustart: Stück da, nicht nochmal einmalen")
-	await open_map(5, "w05_01")
-	check(not scene.canvas.sheet.painting, "zweites Öffnen malt nichts")
-
-	print("== Bewegung reduzieren ==")
-	gs.wipe()
-	gs.settings["reduce_motion"] = true
-	gs.mark_piece("w05_04_01")
-	gs.mark_piece("w05_04_02")
-	gs.mark_piece("w05_04_03")   # die Träne gibt es nur mit dem ganzen Level (Lauf S2, B1)
-	gs.complete_level("w05_04", true, true)
-	WM.pending_result = {"id": "w05_04", "before": [false, false, false], "secret_new": false}
-	gs.map_pos = {"world": 5, "level": "w05_04"}
-	unlock5()
-	change_scene_to_file("res://scenes/ui/world_map.tscn")
-	await create_timer(0.1).timeout
-	scene = current_scene
-	for i in 120:
-		await process_frame
-		if gs.unpainted_pieces().is_empty():
-			break
-	check(gs.unpainted_pieces().is_empty() and not scene.canvas.sheet.painting, "reduziert: kein Einmalen, nichts läuft")
-	check(scene.canvas.sheet._sprites.has("w05_04_01") and scene.canvas.sheet._lights.has("w05_04"),
-		"reduziert: Stücke und Licht stehen sofort da")
-	var no_tw := true
-	for sp in scene.canvas.sheet._sprites.values():
-		no_tw = no_tw and (sp as Sprite2D).material == null
-	check(no_tw, "reduziert: kein Wisch-Shader")
-	gs.settings["reduce_motion"] = false
 
 	print("== Ende zeigt das Bild, wie es gemalt ist (Lauf S2, B1) ==")
 	gs.wipe()

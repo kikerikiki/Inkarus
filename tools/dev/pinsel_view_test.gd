@@ -181,7 +181,7 @@ func _run() -> void:
 	check(pts.size() == ids.size(), "jedes Level hat einen Knotenplatz (%d)" % pts.size())
 	sheet.free()
 
-	# ---- Karte von Welt 5 öffnet mit Blatt
+	# ---- Karte von Welt 5 öffnet mit dem Kartenbild (seit Lauf N5; vorher das Blatt)
 	for id in ids:
 		if id <= "w05_03":
 			gs.complete_level(id, true, false)
@@ -189,7 +189,7 @@ func _run() -> void:
 	change_scene_to_file("res://scenes/ui/world_map.tscn")
 	await create_timer(1.0).timeout
 	var canvas = current_scene.canvas
-	check(canvas.is_picture() and canvas.sheet != null, "Levelauswahl Welt 5: Bild als Blatt")
+	check(canvas.is_picture() and canvas.sheet == null and canvas.tusche != null, "Levelauswahl Welt 5: Kartenbild (Lauf N5, M)")
 	var sc = current_scene.scroll
 	check(sc.scroll_vertical >= sc.limit() - 4.0 or sc.scroll_vertical > 0, "Start unten")
 	gs.map_pos = {"world": 1}

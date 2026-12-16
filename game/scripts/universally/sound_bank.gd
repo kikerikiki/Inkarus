@@ -62,6 +62,7 @@ const SLOTS := {
 	"press": "Presse oder Siegel schlägt zu",
 	"frog": "Frosch schleudert etwas",
 	"frog_bonk": "Ein Froschflug endet am Hindernis",
+	"frog_quak": "Levelkarte Welt 5: Antippen des glücklichen Frosches, leises Quaken (Lauf N5; ohne eigene Datei klingt es wie `frog`, leiser)",
 	"scissors": "Schere schnappt (jede ungerade Aktion), höchstens einmal je Aktion",
 	"fold": "Faltboden faltet auf oder zu",
 	"ship": "Schiff fährt los",
@@ -98,8 +99,8 @@ const SLOTS := {
 ## keine hat). Seit Lauf N2 hat `page` seine eigene Datei, ALIASES ist leer. SLOT_DB: Pegel-Abzug je Slot
 ## (page: Spitze -6,7 dBFS wie ein Wurf, aber Effektivpegel 4,7 dB leiser; mit -6 dB liegt es 6,3 dB
 ## (Spitze) und 10,7 dB (Effektiv) unter `throw`).
-const ALIASES := {}
-const SLOT_DB := {"page": -6.0}
+const ALIASES := {"frog_quak": "frog"}
+const SLOT_DB := {"page": -6.0, "frog_quak": -9.0}
 
 ## Regel-Ereignis -> Slot. Alles andere bleibt stumm. `obj_gone` eines Blocks
 ## oder Brockens spielt der Animator nicht als `echo_lost` (er löst sich auf).

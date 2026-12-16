@@ -3792,3 +3792,70 @@ gemessen. Speicher: etwa 1,4 MB je besuchtem Skin (Texturen), nichts wird freige
 - **Schriftlizenz:** `fonts/OFL_ReenieBeanie.txt` im `include_filter` (Vorlage, CI-Datei, Kikis Datei).
 - **Test:** `tools/dev/export_vollstaendig_test.py <apk>` prüft gegen die gebaute APK: alles Nicht-Ausgeschlossene ist
   drin, genannte Pfade sind drin, Ausgeschlossenes wird nirgends genannt.
+
+## Lauf N5
+
+### Strang M (Levelauswahl: Brand, Kraniche, Karte mit Frosch)
+
+**5.1 Welt 2: die Schriftrolle brennt** (`MapBurn`, `tools/dev/n5_brand_view_test.gd`)
+- **Anteil** = geschaffte Level von `ids_for_world(2)` (13, mit Bonuslevel) / 13. Ein Level, das das frische Ergebnis
+  gerade zum ersten Mal geschafft hat, zählt beim Aufbau noch nicht (`WorldMap.burn_count`); `_play_result` schiebt
+  den Anteil 0,3 s später weich nach (1,6 s Sinus, `MapBurn.show_level`). Bei „Bewegung reduzieren“ sofort und ohne
+  Flackern.
+- **Muster fest je Anteil:** Ein R8-Feld (Zelle 8 px, 90 x ~400 bei 720 px Breite) sagt je Ort, ab welcher Schwelle er
+  brennt: Abstand zu Kartenrand und vorhandenen Brandlöchern (Maske `textures/map/w2_brandloecher.png`, gerechnet von
+  `tools/dev/n5_loecher.py` aus `w2_1_hinten.jpg`, über `MapGround.back_v` in die gespiegelt gestapelte Karte
+  gelegt) plus festes Simplex-Rauschen (Seed fest), dann nach Rang auf 0 bis 1 geordnet. Der Anteil ist nur die
+  Schwelle `Anteil * 0,72`: Was bei 4 von 13 brennt, brennt auch bei 5 von 13. Bei 0 von 13 ist der Shader durchsichtig
+  (nur die heutigen Löcher des Bildes). Bei 13 von 13 sind 27 % der Fläche neu verbrannt (von 9:16 gemessen; mit
+  den vorhandenen Löchern 47 %; 3:4 etwas mehr), 0,72 war nötig, weil die 60-px-Streifen fast die Hälfte der
+  Karte freihalten.
+- **Schutz:** Zellen im Umkreis von 60 px plus anderthalb Zellen um jeden Linienzug des Wegs (genau die gezeichnete
+  Kurve `_curve`) und um das Rechteck jedes Klecks (alle Bilder samt Zahl, ohne Sterne und Inkys Bildzelle) haben
+  Feld 1 („nie“). Die Ecken sind rund, der Rand franst 0 bis 16 px nach außen aus. Der Test prüft 9 180 Punkte
+  (Weg, 30 px, 60 px, Klecksrand) je Seitenverhältnis mit der Schwelle des vollen Anteils.
+- **Zeichnen:** ein Shader auf einem Rechteck über der Karte (Kind der Karte, hinter dem Zeichnen, nach dem
+  Untergrund): verkohlter brauner Rand (11 px, weich), dunkler Grund (zwei Brauntöne mit Korn), Glut an der Kante
+  (3 px, flackert sanft mit `TIME`, bei reduziert still). Nichts pro Pixel in GDScript. Das Feld wird einmal gerechnet
+  (~100 ms am Rechner, am Handy mehr) und im Speicher zwischengemerkt (Schlüssel Fläche, Klecks, Wege).
+  `return` im Fragment-Teil ist in Godot-Shadern ein Fehler (der Shader fiel dann stumm auf die rohe Maske zurück):
+  Der Test mit Fenster prüft, dass keine rohe Maske auf dem Bild steht.
+- **Nicht angefasst:** Weltbild, Ebene 2 (Zeichen), Karten-Logik.
+
+**5.2 Welt 3: Kraniche** (`CraneFlyers`, `tools/dev/n5_kranich_view_test.gd`)
+- Alle 4 bis 8 s (zufällig), der erste nach 1,5 s; höchstens drei zugleich (bei voller Zahl wird 0,5 s später
+  neu versucht); Größe 0,5 bis 1,0; Deckkraft 0,85; Überquerung 7,5 bis 10,5 s von außerhalb zu außerhalb; Bahn
+  `y0 + A sin(...)` mit A = 14 bis 34 px und Wellenlänge 300 bis 480 px. Das Bild blickt nach links: bei Flug nach
+  rechts wird gespiegelt.
+- Er fliegt im Inhalt der Karte (scrollt mit) auf Höhe des beim Start sichtbaren Teils (150 px unter dessen
+  Oberkante bis 330 px darüber unten), damit man ihn sieht. Kind der Karte, `show_behind_parent`, nach dem
+  Untergrund und vor der Leine mit den hängenden Kranichen: über dem Weltbild, unter Weg, Klecksen, Zahlen, Sternen,
+  Inky und den Bedienelementen (die liegen außerhalb der Karte).
+- „Bewegung reduzieren“: Es fliegt keiner (reine Zierde).
+
+**5.3 Welt 5: Karte mit Frosch** (`MapTusche`, `MapFrog`, `tools/dev/n5_frosch_view_test.gd`)
+- **Ersetzt das alte Blatt ganz.** Die Vögel, die Wolke und die Sonne der alten Karte waren Stücke des Bildes „Neuer
+  Morgen“ (R1/S2), das sich auf der Levelauswahl Raum für Raum füllte. Das fällt dort weg: Die Levelauswahl zeigt das
+  Kartenbild (1080 x 3840, WebP lossy 0,85 wie die anderen großen unbewegten Bilder aus N4, Regel in
+  `n4_lossy.py`), das Bild aus Stücken steht weiter im Ende (`EndScroll`, `PictureSheet`). `canvas.sheet` bleibt
+  als Feld, ist aber immer `null`; `_paint_world5` und `_paint_pending` tun dadurch nichts mehr. Der Merker
+  „eingemalt“ im Spielstand wird nicht mehr gesetzt (`unpainted_pieces` wächst nur, bleibt für den Fall, dass das
+  Einmalen irgendwo zurückkommt). Angepasst: `picture_view_test` (Abschnitte Knoten, Stücke, Einmalen, Reduziert
+  durch Kartenbild-Proben ersetzt, Siegesszene, Bonusknoten und Ende bleiben), `pinsel_view_test` (eine Zeile).
+  `tools/dev/r1_bild_shot.gd` (Bilder des Einmalens) läuft für die Levelauswahl nicht mehr.
+- **Einpassung:** Breite des Schirms (Faktor Breite / 1080), unten bündig über der Leiste (440 px + Rand wie bisher),
+  oben Platz für die Kopfzeile. Ist die Karte höher als das Bild, geht oben der Himmel in seiner Farbe weiter (und
+  unten das Wasser): ein winziges Randbild `textures/map/w5_karte_rand.png` (64 x 4, geglättetes Mittel der
+  äußersten acht Zeilen, `tools/dev/n5_karte_rand.py`); die gestreckte Bildzeile selbst gab Streifen vom Korn.
+- **Knoten:** fest in Bildkoordinaten (`MapTusche.NODES`, Zickzack von unten links nach oben, 12 = Abschluss unter der
+  Sonne, 13 = Bonus abseits links), weil die alten Plätze zum Blatt gehörten und eine Seerosenblatt-Ecke mit
+  dem Frosch kollidiert hätte. Gleiche kleine Knoten wie bisher (60/76 px, kein Pfad).
+- **Frosch:** `MapFrog` zeichnet die 12 Bilder (10 fps) selbst, Fußpunkt (150, 264) liegt auf (260, 3520) in
+  Bildkoordinaten und ist so skaliert wie die Karte. Schatten: vier weiche Ellipsen auf dem Blatt (das Bild hat
+  einen eigenen kleinen Schatten, der beim Hüpfen mitgeht). Tippen (Körper plus 14 px) ruft `hop()`: ein Bogen von 95
+  Bildpunkten in 0,6 s mit leichtem Strecken und Drücken, Schatten schrumpft; solange er hüpft, zählt kein weiteres
+  Tippen. Ein Knoten, der näher liegt, geht vor. Reduziert: kein Hüpfer, steht im ersten Bild, nur Quaken.
+- **Ton:** neuer Slot `frog_quak`. Es gibt keine eigene Datei; vorhanden ist nur `audio/sfx/frog.ogg` (der Wurf des
+  Froschs). Als Platzhalter klingt der Slot über `SoundBank.ALIASES` wie `frog`, 9 dB leiser (`SLOT_DB`). Eine Datei
+  `audio/sfx/frog_quak.ogg` (oder `w5/frog_quak.ogg`) ersetzt das ohne Codeänderung. Nichts erzeugt; Tondateien gehören
+  Kiki. In `docs/SOUND_SLOTS.md` eingetragen.

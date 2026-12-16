@@ -16,6 +16,7 @@ REGELN = [
     ("textures/geschichte", True, "*"),
     ("textures/titel", False, "*"),
     ("textures/map", False, "w1_karte_grund.png"),
+    ("textures/map", False, "w5_karte.webp"),   # Lauf N5, M: Karte Welt 5 (1080 x 3840, unbewegt)
 ]
 Q = "0.85"
 dry = "--dry" in sys.argv
