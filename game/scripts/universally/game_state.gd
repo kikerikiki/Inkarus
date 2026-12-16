@@ -794,6 +794,8 @@ static func migrate_v7(root: Dictionary) -> Dictionary:
 			var id := str(e.get("id", ""))
 			if id == "" or id == SKIN_DEFAULT:
 				continue
+			if e.has("tropfen_welt"):
+				continue    # Lauf N6: Neun Leben ist neu: Seine Karte soll einmal kommen (kein „schon gezeigt“)
 			var free := false
 			if e.has("bildfolge"):
 				var seq := str(e["bildfolge"])

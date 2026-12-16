@@ -241,9 +241,51 @@ func _sprite() -> void:
 	check(body != null and body.sprite_frames == cat.sprite_frames and rim.get("show_behind_parent") == true,
 		"Papierrand hinter Inky, zeichnet die Katzenbilder (Ohren, Schwanz, Schnurrhaare mit)")
 	check(not cat.has_node("Rim/HeadRim"), "kein eigener Kopf-Rand (Katze: eine Form)")
+	if DisplayServer.get_name() != "headless":
+		await _rim_pixel(cat)
 	cat.queue_free()
 	plain.free()
 	frosch.free()
+
+## Mit Fenster: Jeder dunkle Punkt der Katze (Ohren, Schwanz, Schnurrhaare) hat Papierrand ringsum.
+func _rim_pixel(cat: AnimatedSprite2D) -> void:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(320, 320)
+	vp.transparent_bg = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(vp)
+	root.remove_child(cat)
+	vp.add_child(cat)
+	cat.position = Vector2(160, 270)
+	cat.play("idle")
+	cat.pause()
+	cat.frame = 0
+	for i in 4:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	var img := vp.get_texture().get_image()
+	img.convert(Image.FORMAT_RGBA8)
+	var dark := 0
+	var bare := 0
+	var tail := 0
+	for y in range(3, img.get_height() - 3):
+		for x in range(3, img.get_width() - 3):
+			var c := img.get_pixel(x, y)
+			if c.a < 0.9 or c.v > 0.35:
+				continue
+			dark += 1
+			var open := false
+			for d: Vector2i in [Vector2i(3, 0), Vector2i(-3, 0), Vector2i(0, 3), Vector2i(0, -3), Vector2i(2, 2), Vector2i(-2, -2), Vector2i(2, -2), Vector2i(-2, 2)]:
+				if img.get_pixel(x + d.x, y + d.y).a < 0.5:
+					open = true
+					break
+			if open:
+				bare += 1
+			if x < 120:
+				tail += 1
+	check(dark > 3000 and bare <= 20, "Bild: der Papierrand umschließt die ganze Katze (%d dunkle Punkte, %d ohne Rand ringsum, davon links %d Schwanzpunkte)" % [dark, bare, tail])
+	root.remove_child(vp)
+	vp.queue_free()
 
 # ---------------------------------------------------------------- Raum
 

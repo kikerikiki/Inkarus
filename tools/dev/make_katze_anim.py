@@ -83,6 +83,20 @@ def squash(cell: Image.Image, sx: float, sy: float) -> Image.Image:
     return out
 
 
+def greyed(img: Image.Image) -> Image.Image:
+    """Das trockene Echo des Originals ist grau gebacken (Helligkeit um 134, Lichter bleiben hell); der Farbton kommt später aus dem Material."""
+    a = np.array(img.convert("RGBA")).astype(float)
+    lum = a[..., :3] @ np.array([0.299, 0.587, 0.114])
+    new = np.minimum(250.0, 134.0 + (lum - 21.0) * 0.9)
+    new = np.clip(new, 60.0, 250.0)
+    a[..., :3] = new[..., None]
+    return Image.fromarray(a.astype("uint8"), "RGBA")
+
+
+def mixed(a: Image.Image, b: Image.Image, t: float) -> Image.Image:
+    return Image.blend(a.convert("RGBA"), b.convert("RGBA"), t)
+
+
 def echo_strips(base_meta: dict, idle_first: Image.Image) -> dict:
     spawn_src = Image.open("game/textures/player/anim/echo_spawn.png").convert("RGBA")
     dissolve_src = Image.open("game/textures/player/anim/echo_dissolve.png").convert("RGBA")
@@ -91,9 +105,13 @@ def echo_strips(base_meta: dict, idle_first: Image.Image) -> dict:
         return pad_cell(strip.crop((i * BOX, 0, (i + 1) * BOX, BOX)))
 
     full = idle_first
-    spawn = [orig(spawn_src, 0), orig(spawn_src, 1), squash(full, 1.15, 0.55), squash(full, 0.94, 1.12)] + [full] * 8
-    dry = [full]
-    dissolve = [full, full, squash(full, 1.07, 0.85), squash(full, 1.15, 0.55)] + [orig(dissolve_src, i) for i in range(4, 8)]
+    grey = greyed(full)
+    # Wie beim Original: Bild 8 bis 11 des Auswackelns trocknen von dunkel zu grau, Bild 11 = das trockene Echo,
+    # das Zerfließen beginnt grau und wird dunkel (Bild 0 grau, 1 halb).
+    spawn = ([orig(spawn_src, 0), orig(spawn_src, 1), squash(full, 1.15, 0.55), squash(full, 0.94, 1.12)] + [full] * 4
+             + [mixed(full, grey, t) for t in (0.25, 0.5, 0.75, 1.0)])
+    dry = [grey]
+    dissolve = [grey, mixed(grey, full, 0.45), squash(full, 1.07, 0.85), squash(full, 1.15, 0.55)] + [orig(dissolve_src, i) for i in range(4, 8)]
     info = {}
     for name, frames in (("echo_spawn", spawn), ("echo_dry", dry), ("echo_dissolve", dissolve)):
         strip = Image.new("RGBA", (CELL * len(frames), CELL), (0, 0, 0, 0))

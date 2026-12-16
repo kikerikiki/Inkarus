@@ -3999,3 +3999,38 @@ gemessen. Speicher: etwa 1,4 MB je besuchtem Skin (Texturen), nichts wird freige
   `ink_shot` ohne Blatt). Neu in `Skins`: `hood_tip`, `NO_TIP`. Die Skin-Farbe für „schwarz“ (Spritzer, Tropfen,
   Echo-Rand) ist `281e4a` statt `0e0c12` (dunkles Nachtviolett, bleibt auf Papier lesbar).
 - **Abweichung vom Vorschlagsbild:** Das Auge dort ist lila; es ist hier hell wie beim normalen Inky (Auftrag).
+
+## Lauf N6
+
+### Strang K
+
+- **Auftrag und Bestand:** Der Auftrag rechnete mit 512er Inky-Blättern. Im Spiel gibt es sie nicht (die Riesenblätter
+  liegen nur im Archiv und im Export fehlen sie); Inky sind 96er Streifen (`game/textures/player/anim`, gebaut von
+  `tools/dev/make_player_anim.py`). Die Katze folgt deshalb dem 96er Maß.
+- **1.1 Katze „Neun Leben“:** Eigene Streifen, kein Shader: `game/textures/player/skins/katze/` (gebaut von
+  `tools/dev/make_katze_anim.py`). Je Bild 120 x 120: das 96er Bild mit 12 px Rand ringsum für Ohren, Schwanz und
+  Schnurrhaare (Zelle 320 x 288 deckt x -12..108, y -12..96 des 96er Maßes, Lanczos). Die Meta hat `frame_w/h/char_h`
+  wie Inky (Fußlinie, Schrittlänge und `player_art_point` rechnen im 96er Maß) plus `cell_w/cell_h` und `pad`.
+  Die Bilder je Animation wählt dieselbe `thin()`-Auswahl, zugeordnet über die Zellposition im Blatt (nicht den Index).
+  Bewusst 1x (nicht 2x): halbe Auflösung der 512er Quellen ist dasselbe wie 96er Maß.
+- **Geliehene Animationen:** `wave`, `throw`, `suck` gibt es nicht als Katzenblatt: IDLE-Bild 1 in Länge und Tempo des
+  Originals (`InkySprite.BORROWED`). `ink_shot`, Titel-Inky (`title/inky`) und `large_dir` bleiben Original-Inky.
+- **Echo:** Streifen `echo_spawn/echo_dry/echo_dissolve` der Katze aus IDLE-Bild 1 (Auswackeln und Zerfließen gestaucht und
+  gestreckt vom Boden her), die Lachen-Bilder vom Original; das trockene Echo grau gebacken wie das Original
+  (Helligkeit um 134, Lichter bleiben), die Färbung bleibt `Skins.echo_material`.
+- **Freischaltung:** `skins.json` `tropfen_welt: 1`, `anlegen: false`. `GameState.skin_free` liest den ersten Tropfen-Stern
+  in Welt 1 aus `progress`: keine Migration, kein Versionssprung (Spielstand bleibt 9). Bestehende Stände zeigen die
+  Karte einmal (`_migrate_v8` lässt Skins mit `tropfen_welt` aus „schon gezeigt“ heraus); `SkinReveal.claim` legt die Katze
+  nicht an, die Karte sagt „Wähle ihn in der Skin-Auswahl.“ Frei, aber nicht getragen, bis Kiki wählt.
+- **Pfotenspur:** `scripts/ui/skins/katze_fx.gd`, nur im Raum und nur in `run`, Abdrücke auf `room.floor_stains` (unter
+  Objekten), 40 % Deckkraft, 1,2 s Verblassen, aus bei „Bewegung reduzieren“ (die Zeit läuft dann nicht).
+- **Geteilte Dateien:** `skin_fx.gd` und `inky_traits.gd` ziehen `2*pad` von der Texturgröße ab (andere Skins pad = 0);
+  `inky_sprite.gd`, `puzzle_level.gd`, `echo_sprite.gd` laden die Katzenstreifen über `Skins.strips_dir`, nur wenn der
+  Skin gebaut wird.
+- **4.4 Rand mit Blatt:** `inky_rim.gd` bekommt die Uniform `tip` (aus dem Material des Sprites) und rechnet das
+  Bambusblatt (Form wie `tusche.gdshader`) in die Dilatation ein. Test im Fenster: kein Blattpunkt ohne Rand ringsum.
+- **5.4 Inky-Größe:** Gemessen (Figurhöhe bei 1440 px Breite): Raum bis 196, Levelkarte 156, Weltkarte 168, Szenenblende 208,
+  Skin-Karte 256, Skin-Auswahl groß 310, Karte „Neuer Skin“ 380 px. Die 96er Streifen (81 px Figur) sind also schon
+  2,4- bis 4,7fach hochgezogen: nichts zu halbieren, nicht verkleinert. `textures/title/inky` (384er) wird im Spielcode
+  nirgends mehr gebaut (nur zwei Tests); Ersparnis dort durch Verkleinern 0 MB, sie fällt im Export ohnehin weg
+  (`textures/title/*` im Filter). Vorschlag an Strang G: Ordner entfällt ganz (Import ~4,7 MB astc).
