@@ -3,7 +3,7 @@ extends Control
 
 ## Titelbildschirm "Die Skizze" (Lauf N1, Teil 4).
 ##
-## Eine kurze Szene als Video (Theora, 960x1760, 30 fps; sicherer Bereich 720x1280) mit der Titelmusik:
+## Eine kurze Szene als Video (Theora, 720x1320, 30 fps; sicherer Bereich 540x960) mit der Titelmusik:
 ##   erster Titel der Sitzung  Intro (titel_intro.ogv) und Musik ab 0 zugleich,
 ##                             danach die Schleife (titel_schleife.ogv, 8 s)
 ##   später in der Sitzung     sofort die Schleife ab Bild 0, Musik ab 34,2 s
@@ -25,10 +25,10 @@ const FONT_FALLBACK := "res://addons/coldrock-theme/assets/fonts/playful.ttf"
 
 const EDGE := Color("7d849c")
 const TEXT_COLOR := Color("ececf0")
-## Lauf N3: Leinwand 960x1760 mit dem sicheren Bereich 720x1280 bei (120, 240).
+## Lauf N6: Leinwand 720x1320 mit dem sicheren Bereich 540x960 bei (90, 180).
 ## Alles Wichtige liegt im sicheren Bereich, der Rand ist nur Papier und darf beschnitten werden.
-const VIDEO := Vector2(960, 1760)
-const SAFE := Rect2(120, 240, 720, 1280)
+const VIDEO := Vector2(720, 1320)
+const SAFE := Rect2(90, 180, 540, 960)
 
 const LOOP_AT := 26.2           ## Musikzeit, ab der die Schleife läuft
 const LOOP_LEN := 8.0
@@ -164,7 +164,7 @@ func _make_player(path: String, loop: bool) -> VideoStreamPlayer:
 	p.name = "Loop" if loop else "Intro"
 	return p
 
-## Maßstab so, dass der sichere Bereich (720x1280) ganz in den Bildschirm passt.
+## Maßstab so, dass der sichere Bereich (540x960) ganz in den Bildschirm passt.
 static func fit_scale(view: Vector2) -> float:
 	return minf(view.x / SAFE.size.x, view.y / SAFE.size.y)
 

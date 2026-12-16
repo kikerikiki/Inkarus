@@ -3999,3 +3999,27 @@ gemessen. Speicher: etwa 1,4 MB je besuchtem Skin (Texturen), nichts wird freige
   `ink_shot` ohne Blatt). Neu in `Skins`: `hood_tip`, `NO_TIP`. Die Skin-Farbe für „schwarz“ (Spritzer, Tropfen,
   Echo-Rand) ist `281e4a` statt `0e0c12` (dunkles Nachtviolett, bleibt auf Papier lesbar).
 - **Abweichung vom Vorschlagsbild:** Das Auge dort ist lila; es ist hier hell wie beim normalen Inky (Auftrag).
+
+## Lauf N6
+
+### Strang T
+
+- **Titel auf 720x1320:** `title_screen.gd` rechnet mit der Leinwand 720x1320 und dem sicheren Bereich 540x960 bei
+  (90, 180); Maßstab = min(Breite/540, Höhe/960), mittig. Auf dem 720-breiten Bezugsschirm ist der sichere Bereich
+  weiter 720 px breit, Schrift (7 % seiner Breite) und Text bei 93,5 % der Höhe landen also an derselben Stelle wie
+  vorher. Das Zahnrad bleibt, wie in N3, an der Ecke des Bildschirms (mit Safe Area des Geräts), nicht am sicheren
+  Bereich: Auf 3:4 und auf schmalen Geräten liegt es deshalb außerhalb der roten Linie auf dem Papierrand.
+- **Intro:** neue Dateien aus `klein/titel/` (27,4 s, letztes Paket bei 27,333 s; gemessen in Godot: Bilder bis
+  27,37 s). Der Wechsel in die Schleife hängt unverändert an Musikzeit 26,2 s; das Video läuft darüber hinaus weiter,
+  es entsteht kein Standbild mehr. `titel_view_test` fordert Bilder bis mindestens 26,2 s (nach oben offen), prüft
+  das Intro zusätzlich allein bis zum Ende und die Einpassung mit 540/960.
+- **Titelmusik:** `titel.ogg` byte-gleich aus `klein/musik/` (42,2 s, `loop_offset` 34,2 s unverändert), damit die Tests
+  den Endstand sehen; die Datei kopiert auch Strang G.
+- **`t8_musik_view_test` „Titel: Menümusik“:** Ursache war kein Fehler im Intro. Der Titel ruft seit N1 `story_begin`
+  und spielt `titel.ogg` auf dem Bildfolgen-Spieler; dabei wird `Music.world` auf 0 gesetzt und die Menümusik
+  ausgeblendet. Der Prüfpunkt erwartete noch die Menümusik (`world > 0`). Er prüft jetzt: eigenes Stück `titel.ogg`,
+  Menümusik aus.
+- **Regensäule (4.3):** `rain_layer.gd` kennt einen „flachen Raum“: aller Regen (auch hinter Echos) liegt in der Zeile
+  direkt unter der Wolke. Dann blendet die Säule über 25 % der Zelle ein (`FADE_LEN_FLAT`), sonst wie bisher über
+  55 %. Die Entscheidung fällt je Zustand beim `refresh`; im Spiel ist `w04_10_01` der einzige Raum von Welt 4,
+  der am Anfang so liegt. Test: `n6_t_regen_view_test.gd`.
