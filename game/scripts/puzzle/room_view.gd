@@ -1877,6 +1877,46 @@ class Board:
 			_reject_strength = v
 			queue_redraw(), 1.0, 0.0, 0.28)
 
+	## Lauf N5, K: Der ungültige Bogen bleibt nach dem Loslassen kurz stehen (blass grau
+	## gestrichelt); seine Spitze zittert leicht. Mit „Bewegung reduzieren“ ohne Zittern.
+	var _inv_strength := 0.0
+	var _inv_from := Vector2.ZERO
+	var _inv_tip := Vector2.ZERO
+	var _inv_phase := 0.0
+	var _tw_invalid: Tween
+
+	func flash_invalid(source: Vector2i, tip: Vector2, drop: float) -> void:
+		_inv_from = room.grid.cell_center(source) + Vector2(0, drop)
+		_inv_tip = tip
+		if _tw_invalid != null:
+			_tw_invalid.kill()
+		_tw_invalid = create_tween()
+		_tw_invalid.tween_method(func(v: float) -> void:
+			_inv_strength = v
+			_inv_phase = (1.0 - v) * INVALID_TIME
+			queue_redraw(), 1.0, 0.0, INVALID_TIME)
+
+	## Spitze des ungültigen Bogens beim Loslassen: um höchstens 3 px (2 px je Richtung), ca. 0,3 s, klingt ab.
+	func invalid_tip() -> Vector2:
+		if bool(GameState.setting("reduce_motion")):
+			return _inv_tip
+		var k := _inv_strength
+		return _inv_tip + Vector2(sin(_inv_phase * 70.0), cos(_inv_phase * 56.0)) * (2.0 * k)
+
+	## Wasserring (Lauf N5, K): zwei flache Ellipsen auf dem Wasser der Koi-Zelle, blau (gut für dich).
+	## Er steht still: keine Bewegung, also nichts, was „Bewegung reduzieren“ ändern müsste.
+	func _draw_water_ring(cell: Vector2i) -> void:
+		var cs := PuzzleGrid.CELL_SIZE
+		var c := room.grid.cell_center(cell) + Vector2(0, PaperArt.KOI_SINK * 0.5)
+		draw_set_transform(c, 0.0, Vector2(1.0, 0.34))
+		draw_arc(Vector2.ZERO, cs * 0.46, 0.0, TAU, 40, Color(PuzzleLevelScene.COLOR_ACCENT, 0.85), 3.5, true)
+		draw_arc(Vector2.ZERO, cs * 0.27, 0.0, TAU, 32, Color(PuzzleLevelScene.COLOR_ACCENT, 0.55), 2.5, true)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	## Gestrichelte Linie in der blassen Grauen des ungültigen Ziels.
+	func _draw_invalid_line(a: Vector2, b: Vector2, alpha: float) -> void:
+		draw_dashed_line(a, b, Color(PuzzleLevelScene.COLOR_REJECT, alpha), 4.0, 11.0, true)
+
 	## Was die Vorschau zeigt, solange der Finger zieht: {} = nichts, sonst
 	## {"valid", "mark" (gerahmte Zelle), "line_to", "outcome"}. Lauf R1, A10:
 	## Wind ändert daran nichts, die Vorschau zeigt den Wurf wie überall ohne ihn
@@ -1895,6 +1935,8 @@ class Board:
 		var out := {"valid": valid, "mark": target, "line_to": gesture.position, "outcome": {}}
 		if valid and gesture.intent == "throw":
 			out["outcome"] = EmberArt.throw_preview(room.data, scene.state, target)
+			# Lauf N5, K: Liegt das Ziel im Fangbereich eines Koi, zeigt ein Wasserring sein Fangfeld.
+			out["koi"] = KoiCatch.field(room.data, scene.state, target)
 			# Welt 4: Steht das Echo am Ziel im Regen? (-1 nein, sonst sein Zähler)
 			out["rain"] = RainArt.throw_wet(room.data, scene.state, target) \
 				if out["outcome"].get("kind", "") == "rest" else -1
@@ -1905,6 +1947,8 @@ class Board:
 				out["line_to"] = room.grid.cell_center(entry)
 				out["path"] = fling_path(entry, flings, out["outcome"]["cell"])
 		return out
+
+	const INVALID_TIME := 0.32
 
 	var _leg_cache: Dictionary = {}
 	var _leg_state_key := ""
@@ -1994,10 +2038,14 @@ class Board:
 		if not shown.is_empty():
 			var target: Vector2i = shown["mark"]
 			var valid: bool = shown["valid"]
-			var color := PuzzleLevelScene.COLOR_ACCENT if valid else PuzzleLevelScene.COLOR_DANGER
+			# Lauf N5, K: ungültig = blass grau gestrichelt (Rot heißt tödlich)
+			var color := PuzzleLevelScene.COLOR_ACCENT if valid else PuzzleLevelScene.COLOR_REJECT
 			# Säulen auf Koi und Schiff sind tiefer gezeichnet (Lauf R1, A16)
 			var start := g.cell_center(gesture.source) + Vector2(0, scene.cargo_drop(gesture.source))
-			draw_line(start, shown["line_to"], Color(color, 0.75), 4, true)
+			if valid:
+				draw_line(start, shown["line_to"], Color(color, 0.75), 4, true)
+			else:
+				_draw_invalid_line(start, shown["line_to"], 0.5)
 			if shown.has("path"):
 				var path: PackedVector2Array = shown["path"]
 				draw_polyline(path, Color(color, 0.42), 3.0, true)
@@ -2011,10 +2059,13 @@ class Board:
 				var frame := g.cell_rect(target).grow(-5)
 				if gesture.intent == "suck" and valid:
 					frame.position.y += scene.cargo_drop(target)
-				draw_rect(frame, color, false, 4)
-				if not valid:
-					var c := g.cell_center(target)
-					draw_line(c - Vector2(10, 10), c + Vector2(10, 10), color, 4, true)
+				if valid:
+					draw_rect(frame, color, false, 4)
+				else:
+					var fc := [frame.position, Vector2(frame.end.x, frame.position.y), frame.end,
+						Vector2(frame.position.x, frame.end.y)]
+					for k in 4:
+						_draw_invalid_line(fc[k], fc[(k + 1) % 4], 0.5)
 				if valid and gesture.intent == "throw":
 					var outcome: Dictionary = shown["outcome"]
 					var land := g.cell_center(outcome.cell)
@@ -2035,6 +2086,13 @@ class Board:
 						var q := [me.position, Vector2(me.end.x, me.position.y), me.end, Vector2(me.position.x, me.end.y)]
 						for k in 4:
 							draw_dashed_line(q[k], q[(k + 1) % 4], PuzzleLevelScene.COLOR_DANGER, 3.5, 9.0, true)
+		# Wasserring auf dem Fangfeld des Koi, solange man zieht (Lauf N5, K): zwei flache Ringe
+		if not shown.is_empty() and bool(shown["valid"]) and gesture.intent == "throw" \
+				and shown.get("koi", KoiCatch.NONE) != KoiCatch.NONE:
+			_draw_water_ring(shown["koi"])
+		# Ungültig losgelassen: der Bogen bleibt kurz stehen, die Spitze zittert (Lauf N5, K)
+		if _inv_strength > 0.0 and not live:
+			_draw_invalid_line(_inv_from, invalid_tip(), 0.5 * _inv_strength)
 		# Wurfziele: Ring mit Aufblüh-Animation
 		if not s.dead and not s.won and live and gesture.intent == "throw":
 			var radius := lerpf(4.5, 10.0, _bloom)

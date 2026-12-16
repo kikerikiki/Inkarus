@@ -3843,3 +3843,29 @@ gemessen. Speicher: etwa 1,4 MB je besuchtem Skin (Texturen), nichts wird freige
 - **Welt 5:** Der geheime Ausgang liegt dort im ersten Raum von `w05_10` (der Durchgang geht danach weiter). Er verlässt das
   Level nicht, also gilt dort der alte Weg (Durchgang endet normal, geheimes Level öffnet). Das Spiel ändert das nicht
   (Räume und Regeln bleiben); der Test prüft Welt 5 über den Zustand und über die Szene mit Ausgang im letzten Raum.
+
+### Strang K
+
+- **Kein Text beim Zielen (1.8):** Beim Ziehen steht nichts mehr unten (`_preview` zeichnet nur noch das Brett), und
+  auch das ungültige Loslassen sagt nichts mehr (`reject_aim` ohne Meldung, graue Ablehnung und Ton bleiben).
+  `gesture_reason` liefert nur noch Kennwörter (`too_far`, `no_sight` ...), keinen Text. Entfernt aus `texte.csv`
+  (16 Schlüssel): `MSG_CANCELLED`, `MSG_RELEASE_CANCEL`, `MSG_RELEASE_THROW`, `MSG_RELEASE_SUCK`, `MSG_ECHO_LOST`,
+  `MSG_TOO_FAR`, `MSG_NO_SIGHT`, `MSG_DRAG_AWAY`, `MSG_OCCUPIED`, `MSG_EXIT_FREE`, `MSG_MARKED_ONLY`, `MSG_NO_HOLD`,
+  `MSG_DRAG_BACK`, `MSG_ECHO_STUCK`, `MSG_ECHO_FAR`, `MSG_CANT_RECALL`. Bleiben, weil sie nicht beim Zielen stehen:
+  `MSG_DRAG_TO_THROW`, `MSG_NO_PATH`, `MSG_PUSH_SIDE`, `MSG_CANT_PUSH` (Tippen), `MSG_ECHO_STAYS` (Ereignis nach einem
+  Zug), `MSG_NO_WAY_ON`, `MSG_ROUND`, `MSG_ROOM_START`. `docs/uebersetzung.csv` neu erzeugt.
+- **Ungültiges Ziel nur im Bogen:** blass grau (`COLOR_REJECT`, nicht rot) und gestrichelt: Linie, Rahmen der Zielzelle;
+  das Kreuz entfällt. Beim Loslassen bleibt der Bogen 0,32 s stehen, seine Spitze zittert um höchstens 2 px je Richtung.
+  Mit „Bewegung reduzieren“ zittert nichts (der Bogen bleibt ohne Zittern kurz stehen). Das rote gestrichelte Quadrat
+  „letztes Stück“ und der rote Ring „Echo geht verloren“ bleiben (Rot heißt tödlich, das sind sie auch).
+- **Koi (1.9), Regeln:** Der Abgleich Solver gegen Spiel (350 Stände, 30 042 Ziele) ergibt keine Abweichung. Regeln,
+  Räume, Solver und Lösungen wurden nicht berührt.
+- **Koi, Darstellung:** Fangfeld = Zelle des Koi beim Wurf (nicht die Zelle des Echos darüber), weil dort der Wasserring
+  ins Wasser passt und weil das Echo je nach Säule verschieden hoch liegt. Der Ring wird nur für gültige Würfe gezeigt
+  und aus `PuzzleRules.throw_preview` gerechnet (ohne Wind wie der Bogen). Der Koi schwimmt erst, wenn das Geschoss über
+  dem Fangfeld ist (`_catch_wait`, höchstens 2 s, bricht bei Undo/Neustart ab); alle Koi der Aktion warten gemeinsam.
+  Das Geschoss endet auf dem Koi so tief wie das Echo dort steht (KOI_DROP). `LevelAnimator.catch_legacy` schaltet das
+  nur für Belegzahlen „vorher“ ab. Vollständiger Abgleich: `docs/screenshots/n5/k/koi_abgleich.md`.
+- **Tests:** neu `tools/dev/koi_view_test.gd` (liest `tools/dev/koi_solver.json`, erzeugt mit
+  `python tools/dev/koi_solver_dump.py` aus dem Solver; ändert sich ein Koi-Raum oder der Solver, neu erzeugen).
+  `gesture_test.gd` angepasst (kein Text mehr statt „Zu weit“).

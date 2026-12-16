@@ -1019,7 +1019,13 @@ func old_echo_no(cell: Vector2i) -> bool:
 				anim.shake_head(signi(int(e["at"].x) - state.player.x))
 	return not events.is_empty()
 
-func reject(cell: Vector2i, reason: String = "") -> void:
+## Lauf N5, K: ungültiges Ziel beim Werfen/Zurückholen: kein Text. Der Bogen bleibt kurz blass
+## grau gestrichelt stehen, seine Spitze zittert leicht (bei „Bewegung reduzieren“ nicht).
+func reject_aim(cell: Vector2i, source: Vector2i, tip: Vector2) -> void:
+	current_room().board.flash_invalid(source, tip, cargo_drop(source))
+	reject(cell, "", false)
+
+func reject(cell: Vector2i, reason: String = "", with_text := true) -> void:
 	current_room().board.flash_reject(cell)
 	# Steht Inky vor einer Wand, die zwei Zellen hoch ist, streckt er sich
 	# kurz und gibt auf: Man sieht, dass es an der Höhe liegt.
@@ -1030,7 +1036,8 @@ func reject(cell: Vector2i, reason: String = "") -> void:
 				and PuzzleRules.is_solid(data, state, side + Vector2i(0, -1)):
 			anim.strain(dir)
 	SoundBank.play("reject")
-	hud.message(reason if reason != "" else Lang.t("MSG_NO_WAY_ON"))
+	if with_text:
+		hud.message(reason if reason != "" else Lang.t("MSG_NO_WAY_ON"))
 
 func act_step(dx: int) -> void:
 	if _busy or state.dead or state.won or level_done:

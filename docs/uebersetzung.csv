@@ -29,27 +29,11 @@ SET_TEST_OFF;Testmodus: aus;Test mode: off;Einstellungen;
 HUD_STUCK;Kein Zug mehr: Geh zurück oder starte neu.;No moves left: go back or restart.;Level-Anzeige (Kopfzeile, Pause, Abschluss-Bildschirm);
 HUD_GOAL;Ziel: %d;Goal: %d;Level-Anzeige (Kopfzeile, Pause, Abschluss-Bildschirm);
 HUD_PAUSE;Pause;Paused;Level-Anzeige (Kopfzeile, Pause, Abschluss-Bildschirm);
-MSG_CANCELLED;Abgebrochen;Cancelled;Hinweis im Raum beim Tippen und Ziehen;
-MSG_RELEASE_CANCEL;Abbrechen;Cancel;Hinweis im Raum beim Tippen und Ziehen;
 MSG_DRAG_TO_THROW;Ziehen: Tinte werfen;Drag to throw ink;Hinweis im Raum beim Tippen und Ziehen;
 MSG_NO_PATH;Kein Weg;No way through;Hinweis im Raum beim Tippen und Ziehen;
 MSG_PUSH_SIDE;Von der Seite schieben;Push from the side;Hinweis im Raum beim Tippen und Ziehen;
 MSG_CANT_PUSH;Lässt sich nicht weiterschieben;It won't budge;Hinweis im Raum beim Tippen und Ziehen;
-MSG_TOO_FAR;Zu weit;Too far;Hinweis im Raum beim Tippen und Ziehen;
-MSG_NO_SIGHT;Keine freie Sichtlinie;No clear line of sight;Hinweis im Raum beim Tippen und Ziehen;
-MSG_DRAG_AWAY;Von Inky wegziehen;Drag away from Inky;Hinweis im Raum beim Tippen und Ziehen;"Deutsch sagt „Ritter“ (alter Name der Figur); Englisch sagt „Inky“."
-MSG_OCCUPIED;Diese Stelle ist belegt;This spot is taken;Hinweis im Raum beim Tippen und Ziehen;
-MSG_EXIT_FREE;Der Ausgang muss frei bleiben;The exit has to stay clear;Hinweis im Raum beim Tippen und Ziehen;
-MSG_MARKED_ONLY;Hier trägt nur eine markierte Stelle Tinte;Ink only holds on a marked spot here;Hinweis im Raum beim Tippen und Ziehen;
-MSG_NO_HOLD;Hier findet die Tinte keinen Halt;The ink finds no hold here;Hinweis im Raum beim Tippen und Ziehen;
-MSG_DRAG_BACK;Zu Inky zurückziehen;Drag back to Inky;Hinweis im Raum beim Tippen und Ziehen;"Deutsch sagt „Ritter“ (alter Name der Figur); Englisch sagt „Inky“."
-MSG_ECHO_STAYS;Dieses Echo bleibt;This echo stays;"Hinweis im Raum beim Tippen und Ziehen; Raum (Hinweise, Regelzeile)";
-MSG_ECHO_STUCK;Dieses Echo klebt fest;This echo is stuck;Hinweis im Raum beim Tippen und Ziehen;
-MSG_ECHO_FAR;Echo zu weit entfernt;Echo too far away;Hinweis im Raum beim Tippen und Ziehen;
-MSG_CANT_RECALL;Dieses Echo lässt sich nicht zurückholen;This echo can't be taken back;Hinweis im Raum beim Tippen und Ziehen;
-MSG_RELEASE_THROW;Loslassen: werfen;Let go to throw;Hinweis im Raum beim Tippen und Ziehen;
-MSG_RELEASE_SUCK;Loslassen: zurückholen;Let go to take it back;Hinweis im Raum beim Tippen und Ziehen;
-MSG_ECHO_LOST;Dieses Echo geht verloren;This echo will be lost;Hinweis im Raum beim Tippen und Ziehen;
+MSG_ECHO_STAYS;Dieses Echo bleibt;This echo stays;Raum (Hinweise, Regelzeile);
 MSG_NO_WAY_ON;Hier geht es nicht weiter;No way on from here;Raum (Hinweise, Regelzeile);
 MSG_ROUND;Zu rund, Inky rutscht ab;Too round, Inky slips off;Raum (Hinweise, Regelzeile);
 MSG_ROOM_START;Raumanfang;Start of the room;Raum (Hinweise, Regelzeile);
