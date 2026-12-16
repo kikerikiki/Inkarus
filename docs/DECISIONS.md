@@ -3792,3 +3792,49 @@ gemessen. Speicher: etwa 1,4 MB je besuchtem Skin (Texturen), nichts wird freige
 - **Schriftlizenz:** `fonts/OFL_ReenieBeanie.txt` im `include_filter` (Vorlage, CI-Datei, Kikis Datei).
 - **Test:** `tools/dev/export_vollstaendig_test.py <apk>` prüft gegen die gebaute APK: alles Nicht-Ausgeschlossene ist
   drin, genannte Pfade sind drin, Ausgeschlossenes wird nirgends genannt.
+
+## Lauf N5
+
+### Strang S (Skins und Geschichte: 1.6, 1.7, Teil 4)
+- **1.6 Ursache:** Der Papierrand um Inky auf Level- und Weltkarte (`WorldMap._outline`) war ein eigener Sprite mit
+  einem Umriss-Shader auf den Inky-Strips. Der Frosch-Skin schneidet im Skin-Shader den Inky-Kopf an der Halslinie ab
+  und setzt einen eigenen Froschkopf darauf; der Rand dagegen las das ungeschnittene Inky-Bild und wuchs um den
+  abgeschnittenen Kopf (papierfarbener Umriss des alten Inky oben links hinter dem Frosch), den Froschkopf selbst
+  umrandete er nicht. Fix: neues `InkyRim` (`scripts/ui/inky_rim.gd`, Knoten weiter `Rim`): Der Körper-Rand rechnet
+  dieselbe Halslinie mit (Uniforms `hals_*`, jedes Bild aus `FroschFx.cut_params()`), der Froschkopf bekommt einen
+  eigenen Rand (`HeadRim`, Breite in Pixeln des 96er-Bilds, zwei Ringe). Alle anderen Skins haben Inkys Form
+  (kein Shader außer dem Frosch ändert das Alpha der Silhouette); ihr Rand ist unverändert. Alle 11 Skins beim
+  Laufen auf beiden Karten gesehen.
+- **1.7 Träne:** `InkyTraits._attach` setzt die Träne nur noch, wenn der getragene Skin der Standard-Inky ist
+  (`schwarz`), sonst nie: Raum (Welt 4, 5), Menüs, Karten, Skin-Auswahl, Siegbildschirm; die Frosch-Sonderlage
+  (`tear_point`) bleibt im Code, wird aber nicht mehr gebraucht.
+- **4.1 Bild 15:** `02.ogv` (15 s, 720x1248) ersetzt, `02.png` und `02_ende.png` aus der gelieferten `15.webp` (das ist
+  das letzte Bild des Videos, Abweichung zum letzten Videobild 1,7 im Mittel; als PNG-Quelle abgelegt, wie alle
+  Standbilder, Import verlustbehaftet 0,85), `02_klein.png` (Lanczos 180x312) und `02_rand.png` (wie
+  `StorySequence.blurred`) neu berechnet. Das Video beginnt schwarz und endet auf dem freien Inky, ist also kein
+  nahtloser Loop: In `story.json` (`bildfolgen.welt4.folge[1]`, nur `art`/`dauer`, kein Text) steht jetzt `einmal` und 15
+  statt `schleife` und 8. Ein Tipp springt wie bei allen Einmal-Videos ans Ende. Ein `ablauf.json` gibt es im Spiel
+  nicht, die Dauern stehen in `story.json`; die Regie-Fassung liegt unter `build/t7/auftrag/geschichte/ablauf.json`
+  (dort noch 8 s schleife, Bild 15 = Datei 02). `Story.music_offset("welt4", 3)` ist damit 23 s.
+- **4.2 Musik:** `audio/geschichte/welt4.ogg` (61 s) ersetzt, `loop_offset` 45 s im `.import`. Der Start zum ersten Bild
+  ist Code von T8 und blieb; `t8_musik_view_test` (Welt 4: 45/61 s, Dauern 8/15/10) grün bis auf den Titel-Punkt (siehe
+  Bericht). Naht im Spiel mit `w1_musik_messung.gd`/`w1_naht_analyse.py` gemessen: 100 ms vor/nach der Naht
+  -31,3 / -31,7 dB (-0,4), größter Sample-Sprung an der Naht 0,0074 (sonst im Stück 0,0232).
+- **4.3 Erstes Licht:** `skins.json`: `morgenlicht` hängt jetzt an `"bildfolge": "welt4"` statt `"stars": 165`, also
+  derselbe Weg wie der Frosch (Skin-Karte nach der Bildfolge auf der Weltkarte, `SkinReveal.show_pending`, wird
+  gleich angelegt, der Siegbildschirm zeigt ihn nicht vorher). Bestehende Freischaltungen bleiben: `stars_alt: 165`
+  in der Datei; `GameState.skin_free` lässt einen Skin mit Bildfolge auch frei, wenn er schon gezeigt wurde, in
+  `skins_kept` steht oder 165 Sterne erreicht sind (nur Skins mit `stars_alt`, der Frosch ist nicht betroffen);
+  `migrate_v8` und `_migrate_v7` zählen `stars_alt` mit. Das Spielstandformat ändert sich nicht (Version 9).
+  Tests: `s1_view_test`, `worlds_test`, `story_test` (Skin-Karte jetzt nach welt3 und welt4) angepasst.
+- **4.4 Eigene Tinte:** Neuer Shader `shaders/skins/tusche.gdshader` (Texturen `tusche_bahnen`/`tusche_borsten`
+  bleiben als Dateien liegen, werden nicht mehr benutzt): Verlauf nach `c.fig.y` von Nachtblau über Violett und Rosé
+  zu Bernstein, Falten zum Lila aufgehellt, Lichter der Vorlage helles Lila und nur das Auge (rund, auch 2 px weiter
+  noch hell) weiß wie beim normalen Inky, goldener Lichtsaum (eine feste Linie von 1 px über `sk_outline` und ein
+  Auslauf von 2,5 px nach innen, Kanten scharf), feine goldene Flecken fest in der Figur (Zellen von 5,5 px, keine
+  Zeit im Shader, nichts flimmert), Bambusblatt an der Kapuzenspitze (Uniform `tip`, aus `data/inky_anker.json`).
+  Die Spitze setzt `scripts/ui/skins/tusche_fx.gd` je Bild über ein eigenes Material; Echos: `EchoSkin` backt jedes
+  Bild mit `Skins.echo_style_material(..., strip, frame)`, das `tip` je Bild setzt (Objektstreifen und Geschoss
+  `ink_shot` ohne Blatt). Neu in `Skins`: `hood_tip`, `NO_TIP`. Die Skin-Farbe für „schwarz“ (Spritzer, Tropfen,
+  Echo-Rand) ist `281e4a` statt `0e0c12` (dunkles Nachtviolett, bleibt auf Papier lesbar).
+- **Abweichung vom Vorschlagsbild:** Das Auge dort ist lila; es ist hier hell wie beim normalen Inky (Auftrag).

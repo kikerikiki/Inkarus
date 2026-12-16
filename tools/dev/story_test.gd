@@ -237,7 +237,7 @@ func _run() -> void:
 		check(story.seen(expected[w]), "%s ist überspringbar und gilt als gesehen" % expected[w])
 		# Lauf S1: Mit der Bildfolge von Welt 3 wird der Frosch frei, seine Karte kommt davor.
 		var card: Node = current_scene.get_node_or_null("SkinReveal")
-		check((card != null) == (expected[w] == "welt3"), "Frosch-Karte nur nach welt3 (%s)" % expected[w])
+		check((card != null) == (expected[w] == "welt3" or expected[w] == "welt4"), "Skin-Karte nur nach welt3 (Frosch) und welt4 (Erstes Licht, Lauf N5) (%s)" % expected[w])
 		if card != null:
 			check(load("res://scripts/universally/skins.gd").is_unlocked("frosch"), "Frosch ist mit der Bildfolge frei")
 			card.find_child("Continue", true, false).pressed.emit()

@@ -33,7 +33,7 @@ vec3 morning(float t) {
 const vec3 GOLD = vec3(1.0, 0.784, 0.392);
 const vec3 EYE = vec3(0.975, 0.953, 0.898);
 
-// Fleck: gold, Zellen von 5,5 Pixeln, in jeder zehnten ein Punkt. Fest in der Figur.
+// Fleck: gold, Zellen von 5,5 Pixeln, in jeder zehnten ein Punkt. Fest in der Figur, ohne Zeit (nichts flimmert).
 float fleck(vec2 fp) {
 	const float CELL = 5.5;
 	vec2 cell = floor(fp / CELL);
@@ -43,8 +43,7 @@ float fleck(vec2 fp) {
 	}
 	vec2 centre = (cell + 0.2 + 0.6 * vec2(sk_hash(cell + 3.7), sk_hash(cell + 9.1))) * CELL;
 	float d = length(fp - centre);
-	float tw = 0.65 + 0.35 * sin(sk_time(TIME) * 2.2 + h * 60.0);
-	return (1.0 - smoothstep(0.35, 0.8, d)) * tw;
+	return (1.0 - smoothstep(0.35, 0.8, d)) * (0.7 + 0.3 * sk_hash(cell + 5.3));
 }
 
 // Bambusblatt an der Kapuzenspitze: spitz zulaufend, nach rechts oben (die Strips zeigen nach rechts;

@@ -315,7 +315,7 @@ func _tinte() -> void:
 	gs.settings["reduce_motion"] = true
 	gs.changed.emit()
 	await process_frame
-	check(float((spr.material as ShaderMaterial).get_shader_parameter("reduced")) == 1.0, "„Bewegung reduzieren“: Flecken stehen still (reduced = 1)")
+	check(float((spr.material as ShaderMaterial).get_shader_parameter("reduced")) == 1.0, "„Bewegung reduzieren“: Uniform reduced folgt den Einstellungen (der Shader hat keine Bewegung)")
 	gs.settings["reduce_motion"] = false
 	gs.changed.emit()
 	# Echo im selben Stil: das Backen setzt das Blatt je Bild

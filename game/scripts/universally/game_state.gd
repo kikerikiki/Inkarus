@@ -363,8 +363,9 @@ func skin_free(id: String) -> bool:
 	if d.has("bildfolge"):
 		# Lauf N5: Erstes Licht hing vorher an Sternen (`stars_alt`). Wer den Skin damit schon hatte
 		# (gezeigt, behalten oder die alte Schwelle erreicht), behält ihn.
-		return sequence_done(str(d["bildfolge"])) or skins_shown.has(id) or skins_kept.has(id) \
-			or (d.has("stars_alt") and total_stars() >= int(d["stars_alt"]))
+		if sequence_done(str(d["bildfolge"])):
+			return true
+		return d.has("stars_alt") and (skins_shown.has(id) or skins_kept.has(id) or total_stars() >= int(d["stars_alt"]))
 	# Lauf S2, B2: Wer den Skin unter der alten Zählung frei hatte, behält ihn.
 	return skins_kept.has(id) or total_stars() >= int(d.get("stars", 0))
 
