@@ -128,7 +128,7 @@ func _run() -> void:
 		await drag(target, from)
 		await idle()
 		check(scene.state.spent == 0 and scene.state.statues.is_empty(), "Echo-to-player drag recalls exactly one echo")
-		# Budget, distance and occlusion have distinct explanations.
+		# Budget, distance and occlusion: since Lauf N5, K no text any more, only the arc shows it.
 		scene.state.spent = rules.budget_of(scene.data, scene.state)
 		scene.anim.last_death = ""
 		await drag(from, target)
@@ -136,10 +136,10 @@ func _run() -> void:
 		check(scene.anim.last_death == "dissolve", "Throwing the last piece is allowed and dissolves Inky")
 		scene.restart_level()
 		await drag(from, scene.cell_screen(Vector2i(7, 1)))
-		check(scene.feedback.text == "Zu weit", "Distance rejection explains itself")
+		check(scene.feedback.text == "" and scene.state.statues.is_empty(), "Distance rejection: no text (Lauf N5, K), nothing thrown")
 		scene.data.radius = 20
 		await drag(from, scene.cell_screen(Vector2i(4, 6)))
-		check(scene.feedback.text == "Keine freie Sichtlinie", "Occlusion rejection explains itself")
+		check(scene.feedback.text == "" and scene.state.statues.is_empty(), "Occlusion rejection: no text (Lauf N5, K), nothing thrown")
 		scene.data.radius = 3
 		scene.data.wet_on = true
 		scene.restart_level()

@@ -36,8 +36,6 @@ WHERE = {
 # Texte, die noch im zweiten Durchgang umziehen (Datei -> Schlüsselpräfixe)
 PASS2 = {}   # zweiter Durchgang erledigt: die Schlüssel stehen im Code
 NOTES_ANMERKUNG = {
-    'MSG_DRAG_AWAY': 'Deutsch sagt „Ritter“ (alter Name der Figur); Englisch sagt „Inky“.',
-    'MSG_DRAG_BACK': 'Deutsch sagt „Ritter“ (alter Name der Figur); Englisch sagt „Inky“.',
     'CRED_END': 'Englisch frei: „in his own hand“ für „von ihm selbst“.',
     'LEVEL_W02_12': '„Zorn“ als „Wrath“ übersetzt.',
     'LEVEL_W01_10': '„Fundstücke“ als „Finds“.',

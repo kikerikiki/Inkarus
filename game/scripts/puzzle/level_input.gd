@@ -158,9 +158,7 @@ func _execute(raw: Dictionary) -> void:
 		return
 	var cell := target_cell(action["kind"], action["position"], raw.get("onto", {}))
 	if not scene.grid.in_bounds(cell):
-		if action["kind"] != "walk":
-			scene.hud.message(Lang.t("MSG_CANCELLED"))
-		return
+		return   # Lauf N5, K: ein Wurf nach draußen bricht still ab (kein Text beim Zielen)
 	if action["kind"] == "walk":
 		_walk(cell)
 		return
@@ -170,7 +168,9 @@ func _execute(raw: Dictionary) -> void:
 		if action["kind"] == "suck" and PuzzleRules.is_old_echo(scene.data, scene.state, source) \
 				and scene.old_echo_no(source):
 			return
-		scene.reject(cell, reason)
+		# Lauf N5, K: Kein Text beim Zielen. Ein ungültiges Ziel zeigt nur der Bogen
+		# (blass grau gestrichelt) und das Zittern seiner Spitze.
+		scene.reject_aim(cell, source, action["position"])
 		return
 	scene.hud.clear_message()
 	if action["kind"] == "throw":
@@ -262,48 +262,38 @@ func gesture_reason(kind: String, source: Vector2i, target: Vector2i) -> String:
 	var state := scene.state
 	if kind == "throw":
 		if PuzzleRules.manhattan(state.player, target) > data.radius:
-			return Lang.t("MSG_TOO_FAR")
+			return "too_far"
 		if not PuzzleRules.line_of_sight(data, state, state.player, target):
-			return Lang.t("MSG_NO_SIGHT")
+			return "no_sight"
 		if PuzzleRules.throw_outcome(data, state, target).is_empty():
 			if target == state.player:
-				return Lang.t("MSG_DRAG_AWAY")
+				return "drag_away"
 			if PuzzleRules.is_solid(data, state, target) or PuzzleRules.obj_at(state, target) != "":
-				return Lang.t("MSG_OCCUPIED")
+				return "occupied"
 			if data.at(target) == "E":
-				return Lang.t("MSG_EXIT_FREE")
+				return "exit_free"
 			if data.has_placement_points and data.at(target) != "o" and PuzzleRules.cell_at(data, state, target) != "~":
-				return Lang.t("MSG_MARKED_ONLY")
-			return Lang.t("MSG_NO_HOLD")
+				return "marked_only"
+			return "no_hold"
 	else:
 		if target != state.player:
-			return Lang.t("MSG_DRAG_BACK")
+			return "drag_back"
 		if PuzzleRules.is_old_echo(data, state, source):
-			return Lang.t("MSG_ECHO_STAYS")
+			return "echo_stays"
 		if data.at(source) == "t":
-			return Lang.t("MSG_ECHO_STUCK")
+			return "echo_stuck"
 		if PuzzleRules.manhattan(state.player, source) > data.radius:
-			return Lang.t("MSG_ECHO_FAR")
+			return "echo_far"
 		if not PuzzleRules.line_of_sight(data, state, state.player, source):
-			return Lang.t("MSG_NO_SIGHT")
+			return "no_sight"
 		if not PuzzleRules.can_suck(data, state, source):
-			return Lang.t("MSG_CANT_RECALL")
+			return "cant_recall"
 	return ""
 
-## Live-Vorschau während des Ziehens (nur wenn der Zustand feststeht).
+## Live-Vorschau während des Ziehens: Lauf N5, K: ohne Text. Gezeichnet wird nur das Brett
+## (RoomView.Board.preview: gültig blau, ungültig blass grau gestrichelt).
 func _preview() -> void:
 	if gesture.finger == -1 or not gesture.dragged or gesture.intent == "" \
 			or gesture.intent == "walk" or scene.is_busy():
 		return
-	var target := target_cell(gesture.intent, gesture.position, scene.figure_at(gesture.position))
-	var reason := Lang.t("MSG_RELEASE_CANCEL") if not scene.grid.in_bounds(target) \
-		else gesture_reason(gesture.intent, gesture.source, target)
-	var hint := Lang.t("MSG_RELEASE_THROW") if gesture.intent == "throw" else Lang.t("MSG_RELEASE_SUCK")
-	if gesture.intent == "throw" and reason == "":
-		# Die Vorschau sagt ehrlich, was passiert. Sie verhindert nichts.
-		var outcome := EmberArt.throw_preview(scene.data, scene.state, target)
-		# Lauf R1, A3: kein Hinweis auf das letzte Stück (die Karte kommt erst, wenn es geschieht)
-		if not bool(outcome.get("dissolve", false)) and outcome.get("kind", "") == "lost":
-			hint = Lang.t("MSG_ECHO_LOST")
-	scene.hud.message(reason if reason != "" else hint, false)
 	scene.redraw_board()
