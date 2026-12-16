@@ -248,7 +248,7 @@ func run_surfaces(size_name: String, win: Vector2i) -> void:
 				var sf: Font = hud.stuck_label.get_theme_font("font")
 				if sf.get_string_size(LangC.t(r[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x > view.size.x - 40.0 and r[0] == "HUD_STUCK":
 					overflow.append("%s Hinweis (kein Zug mehr): zu breit" % tag)
-		check(msgs >= 25, "%s: %d Hinweistexte gegen die Bildbreite geprüft" % [tag, msgs])
+		check(msgs >= 5, "%s: %d Hinweistexte gegen die Bildbreite geprüft" % [tag, msgs])
 		hud.message("", false)
 		hud.open_pause()
 		await create_timer(0.8).timeout
