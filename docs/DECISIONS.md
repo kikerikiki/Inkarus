@@ -3689,3 +3689,27 @@ der Bildfolgen, Ausweichbögen im Voraus geplant. Keine Regel und kein Raum geä
   (`SAVE_VERSION` bleibt 9, `migrate_test` grün).
 - `n1_heftseiten_view_test` angepasst (der alte Stand mit einem Level-Eintrag hat jetzt eine Seite).
 - Belegskript `tools/dev/n3_b_shot.gd` (belege, messung), Test `tools/dev/n3_b_view_test.gd`.
+
+### Strang D
+
+- **Sprache:** `Lang` (`scripts/universally/lang.gd`, nur statische Funktionen). Gespeichert in `settings.language` ("de"/"en";
+  "" = Systemsprache), **ohne** neue Spielstandversion (Version bleibt 9, ein alter Stand hat das Feld einfach nicht).
+  `Lang.current()`: gespeicherte Wahl, sonst Systemsprache (`OS.get_locale_language()` beginnt mit "de" -> Deutsch, sonst
+  Englisch). `Lang.apply()` setzt `TranslationServer.set_locale` und hängt sich an `GameState.changed`; `GameState._ready`
+  ruft es einmal. Im Debug-Build zwingt die Umgebungsvariable `INKARUS_LANG` die Systemsprache (`run_all_tests.sh` setzt `de`).
+- **Tabelle:** `game/i18n/texte.csv` (keys,de,en), in `project.godot` eingetragen; Godot erzeugt `texte.de/en.translation`
+  (eingecheckt). Zugriff `Lang.t(KEY)` (auch ohne Knoten), `Lang.n(KEY, n)` (Einzahl über `KEY_1`), `Lang.t_or(KEY, Ersatz)`.
+  Daten bleiben in ihren JSON/level-Dateien (Deutsch) und haben Schlüssel nach Kennung: `LEVEL_<ID>`, `NOTE_<id>_TITLE/TEXT/TIP`,
+  `NOTE_<id>_TITLE_W<n>`, `SKIN_<ID>`; `i18n_check.py` prüft, dass das Deutsch der Tabelle gleich dem der Datei ist.
+  `story.json` unverändert; englische Fetzen in `game/data/fetzen_en.json` (wörtlich, `Story.scrap_text` wählt nach Sprache).
+- **Knopfform:** `UiKit.PILL_FORMS` gilt nach Schlüssel (`BTN_...`), die deutschen Beschriftungen bleiben als Alias.
+- **Umschalten:** DE/EN-Pillen in den Einstellungen, `_retranslate()` setzt alle Texte der offenen Seite neu (kein Neubau).
+  Die Einstellungsseite wurde dafür enger gesetzt (Kasten oben fest, Knöpfe 84 hoch), sonst schnitt die Sprachzeile "Zurück" ab.
+- **Export:** `include_filter` nimmt `data/*.json` mit (fetzen_en.json), `.translation` kommt als Ressource. Der englische Abspann
+  liegt deshalb als `data/credits_en.json` (eine `.txt` würde der Filter ausschließen). `export_presets.cfg` nicht angefasst.
+- **Zweiter Durchgang** (nach dem Zusammenführen; Schlüssel stehen schon in der Tabelle): `title_screen.gd` (TITLE_HINT),
+  `notes_panel.gd` (NOTES_*, TAB_*, WORLD_HEADER), Abschluss-Bildschirm in `level_hud.gd` (END_*, Knopf "Weiter" -> BTN_CONTINUE),
+  `story.gd` SEQUENCE_TITLES (entfällt mit B). `i18n_check.py` führt sie als offen (`PASS2`, `PASS2_KEYS`); danach leeren.
+- **Prüfung:** `tools/dev/i18n_check.py` (Tabelle, Schlüssel, Daten, sichtbare Literale), `font_check.py` (Glyphen),
+  `i18n_view_test.gd` (Systemsprache, Umschalten, Überlauf englisch auf 9:16/3:4), `make_uebersetzung.py` (docs/uebersetzung.csv).
+- **Übersetzung:** "Ritter" (alter Name der Figur) im Deutsch bleibt, Englisch sagt "Inky". Erklärkarten auf höchstens 12 Wörter gekürzt.

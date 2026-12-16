@@ -71,7 +71,13 @@ static func _meta_of(id: String) -> Dictionary:
 		_meta[id] = {"name": m.display_name, "type": m.type}
 	return _meta[id]
 
+## Der Name in der gewählten Sprache: Schlüssel LEVEL_<ID> (Lauf N3); ein Level ohne
+## Schlüssel (Testlevel) zeigt den Namen aus seiner Datei.
 static func name_of(id: String) -> String:
+	return Lang.t_or("LEVEL_" + id.to_upper(), str(_meta_of(id)["name"]))
+
+## Der Name, wie ihn die Datei schreibt (deutsch).
+static func file_name_of(id: String) -> String:
 	return str(_meta_of(id)["name"])
 
 static func type_of(id: String) -> String:

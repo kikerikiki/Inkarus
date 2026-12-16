@@ -159,7 +159,7 @@ func _execute(raw: Dictionary) -> void:
 	var cell := target_cell(action["kind"], action["position"], raw.get("onto", {}))
 	if not scene.grid.in_bounds(cell):
 		if action["kind"] != "walk":
-			scene.hud.message("Abgebrochen")
+			scene.hud.message(Lang.t("MSG_CANCELLED"))
 		return
 	if action["kind"] == "walk":
 		_walk(cell)
@@ -181,7 +181,7 @@ func _execute(raw: Dictionary) -> void:
 func _walk(cell: Vector2i) -> void:
 	var state := scene.state
 	if cell == state.player:
-		scene.hud.message("Ziehen: Tinte werfen")
+		scene.hud.message(Lang.t("MSG_DRAG_TO_THROW"))
 		return
 	# Tap auf etwas Schiebbares (Block, Boulder, nasses Echo) heißt: hingehen
 	# und einmal dagegen laufen.
@@ -198,7 +198,7 @@ func _walk(cell: Vector2i) -> void:
 	# Frosch, Schiff oder Koi heißt: auf die Zelle darüber (Lauf D, 2.3).
 	cell = TapPath.tap_cell(scene.data, state, cell)
 	if cell == state.player:
-		scene.hud.message("Ziehen: Tinte werfen")
+		scene.hud.message(Lang.t("MSG_DRAG_TO_THROW"))
 		return
 	# Ein Tipp ist ein Auftrag (Lauf D, Teil 2): kürzester Weg, kein Warten,
 	# auch in den Tod.
@@ -210,7 +210,7 @@ func _walk(cell: Vector2i) -> void:
 				and state.boulders.has(cell + Vector2i.DOWN):
 			scene.slip(side)
 			return
-		scene.reject(cell, "Kein Weg")
+		scene.reject(cell, Lang.t("MSG_NO_PATH"))
 		return
 	scene.act_walk(moves)
 
@@ -220,12 +220,12 @@ func _push(cell: Vector2i) -> void:
 	var approach := cell - Vector2i(dir, 0)
 	var moves: Array = []
 	if dir == 0:
-		scene.reject(cell, "Von der Seite schieben")
+		scene.reject(cell, Lang.t("MSG_PUSH_SIDE"))
 		return
 	if approach != state.player:
 		var way := TapPath.search(scene.data, state, approach)
 		if way.is_empty():
-			scene.reject(cell, "Kein Weg")
+			scene.reject(cell, Lang.t("MSG_NO_PATH"))
 			return
 		moves = way["moves"]
 		if int(way["ghost"]) >= 0:
@@ -251,7 +251,7 @@ func _push(cell: Vector2i) -> void:
 			if state.boulders.has(cell):
 				scene.slip(dir)
 				return
-			scene.reject(cell, "Lässt sich nicht weiterschieben")
+			scene.reject(cell, Lang.t("MSG_CANT_PUSH"))
 			return
 	moves.append(["m", dir])
 	scene.act_walk(moves)
@@ -262,32 +262,32 @@ func gesture_reason(kind: String, source: Vector2i, target: Vector2i) -> String:
 	var state := scene.state
 	if kind == "throw":
 		if PuzzleRules.manhattan(state.player, target) > data.radius:
-			return "Zu weit"
+			return Lang.t("MSG_TOO_FAR")
 		if not PuzzleRules.line_of_sight(data, state, state.player, target):
-			return "Keine freie Sichtlinie"
+			return Lang.t("MSG_NO_SIGHT")
 		if PuzzleRules.throw_outcome(data, state, target).is_empty():
 			if target == state.player:
-				return "Vom Ritter wegziehen"
+				return Lang.t("MSG_DRAG_AWAY")
 			if PuzzleRules.is_solid(data, state, target) or PuzzleRules.obj_at(state, target) != "":
-				return "Diese Stelle ist belegt"
+				return Lang.t("MSG_OCCUPIED")
 			if data.at(target) == "E":
-				return "Der Ausgang muss frei bleiben"
+				return Lang.t("MSG_EXIT_FREE")
 			if data.has_placement_points and data.at(target) != "o" and PuzzleRules.cell_at(data, state, target) != "~":
-				return "Hier trägt nur eine markierte Stelle Tinte"
-			return "Hier findet die Tinte keinen Halt"
+				return Lang.t("MSG_MARKED_ONLY")
+			return Lang.t("MSG_NO_HOLD")
 	else:
 		if target != state.player:
-			return "Zum Ritter zurückziehen"
+			return Lang.t("MSG_DRAG_BACK")
 		if PuzzleRules.is_old_echo(data, state, source):
-			return "Dieses Echo bleibt"
+			return Lang.t("MSG_ECHO_STAYS")
 		if data.at(source) == "t":
-			return "Dieses Echo klebt fest"
+			return Lang.t("MSG_ECHO_STUCK")
 		if PuzzleRules.manhattan(state.player, source) > data.radius:
-			return "Echo zu weit entfernt"
+			return Lang.t("MSG_ECHO_FAR")
 		if not PuzzleRules.line_of_sight(data, state, state.player, source):
-			return "Keine freie Sichtlinie"
+			return Lang.t("MSG_NO_SIGHT")
 		if not PuzzleRules.can_suck(data, state, source):
-			return "Dieses Echo lässt sich nicht zurückholen"
+			return Lang.t("MSG_CANT_RECALL")
 	return ""
 
 ## Live-Vorschau während des Ziehens (nur wenn der Zustand feststeht).
@@ -296,14 +296,14 @@ func _preview() -> void:
 			or gesture.intent == "walk" or scene.is_busy():
 		return
 	var target := target_cell(gesture.intent, gesture.position, scene.figure_at(gesture.position))
-	var reason := "Abbrechen" if not scene.grid.in_bounds(target) \
+	var reason := Lang.t("MSG_RELEASE_CANCEL") if not scene.grid.in_bounds(target) \
 		else gesture_reason(gesture.intent, gesture.source, target)
-	var hint := "Loslassen: werfen" if gesture.intent == "throw" else "Loslassen: zurückholen"
+	var hint := Lang.t("MSG_RELEASE_THROW") if gesture.intent == "throw" else Lang.t("MSG_RELEASE_SUCK")
 	if gesture.intent == "throw" and reason == "":
 		# Die Vorschau sagt ehrlich, was passiert. Sie verhindert nichts.
 		var outcome := EmberArt.throw_preview(scene.data, scene.state, target)
 		# Lauf R1, A3: kein Hinweis auf das letzte Stück (die Karte kommt erst, wenn es geschieht)
 		if not bool(outcome.get("dissolve", false)) and outcome.get("kind", "") == "lost":
-			hint = "Dieses Echo geht verloren"
+			hint = Lang.t("MSG_ECHO_LOST")
 	scene.hud.message(reason if reason != "" else hint, false)
 	scene.redraw_board()

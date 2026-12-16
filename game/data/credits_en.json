@@ -1,0 +1,4 @@
+{
+ "_hinweis": "Lauf N3: englischer Abspann (Platzhalter, bis Kiki schreibt). Als JSON, weil der Export `data/*.json` einschließt, `data/credits.txt` aber einzeln auflistet.",
+ "text": "Inkarus\n\n[placeholder: credits]\nThe text will come from Kiki.\n"
+}

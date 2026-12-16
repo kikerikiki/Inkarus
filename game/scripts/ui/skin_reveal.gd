@@ -125,11 +125,11 @@ func run(delay := 0.0) -> void:
 ## „Neuer Skin: Name“. Ein langer Name (Gefaltete Hoffnung, Lauf T7) bricht auf
 ## zwei Zeilen um, die Schrift bleibt gleich groß.
 func name_text(id: String) -> String:
-	var full := "Neuer Skin: %s" % str(Skins.get_skin(id)["name"])
+	var full := Lang.t("SKIN_NEW") % Skins.display_name(id)
 	var font := name_label.get_theme_font("font")
 	var fs := name_label.get_theme_font_size("font_size")
 	if font != null and font.get_string_size(full, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > NAME_WIDE:
-		return "Neuer Skin:\n%s" % str(Skins.get_skin(id)["name"])
+		return Lang.t("SKIN_NEW_WRAPPED") % Skins.display_name(id)
 	return full
 
 ## Wartet `sec` Sekunden oder auf einen Tipp.
@@ -196,7 +196,7 @@ static func show_pending(parent: Node, sequence: String) -> void:
 	reveal.hero_height = 190.0
 	reveal.setup(list, from)
 	box.add_child(reveal)
-	var next := UiKit.button("Weiter", Vector2(290, 92), 36, true)
+	var next := UiKit.button("BTN_CONTINUE", Vector2(290, 92), 36, true)
 	next.name = "Continue"
 	next.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	next.pressed.connect(func() -> void:

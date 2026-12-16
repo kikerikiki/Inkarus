@@ -39,7 +39,7 @@ func has_art() -> bool:
 func _ready() -> void:
 	var font := load(UiKit.BUTTON_FONT) as Font
 	var title_text := "???" if unknown else Notes.title(note_id)
-	var body_text := "Noch nicht entdeckt." if unknown else Notes.text(note_id)
+	var body_text := Lang.t("NOTE_UNKNOWN") if unknown else Notes.text(note_id)
 	var x := 14.0
 	var y := 10.0
 	var w := _width - 28.0

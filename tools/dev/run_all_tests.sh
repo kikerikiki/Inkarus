@@ -5,6 +5,7 @@
 cd "$(dirname "$0")/../.."
 export APPDATA="C:\dev\Inkarus\build\t1\appdata"
 export PYTHONIOENCODING=utf-8
+export INKARUS_LANG=de   # Lauf N3: Tests erwarten deutsche Texte, egal welche Systemsprache
 G="${GODOT:-C:/Users/07080/Godot/current/Godot_v4.6.1-stable_win64.exe}"
 OUT="${1:-build/tests_out}"
 shift

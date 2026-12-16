@@ -31,7 +31,17 @@ const ROUND_DIAMETER := 122.0
 ## Welcher Knopf welche Form hat (Nachtrag zum Grafikpaket): fest, überall
 ## dieselbe, und nie zweimal dieselbe direkt neben- oder untereinander.
 ## Pillen 1 bis 4, Schlüssel ist die Beschriftung (oder `key` in `button`).
+## Lauf N3: Der Schlüssel ist der Übersetzungsschlüssel des Knopfs (BTN_...), damit die Form
+## in beiden Sprachen gleich bleibt; die deutschen Beschriftungen gelten weiter (alte Aufrufer,
+## Debug-Knöpfe).
 const PILL_FORMS := {
+	"BTN_PLAY": 1, "BTN_SETTINGS": 2,
+	"BTN_CONTINUE": 3, "BTN_NOTES": 1, "BTN_TO_MAP": 4,
+	"BTN_SKINS": 3, "BTN_START": 4, "BTN_WORLDS": 2,
+	"PILL_VIBRATION": 1, "PILL_MOTION": 2, "BTN_WIPE": 3,
+	"BTN_BACK": 4, "PILL_LANG_DE": 1, "PILL_LANG_EN": 2,
+	"TAB_CARDS": 1, "TAB_STORY": 3,
+	"BTN_SKIP": 2,
 	"Spielen": 1, "Einstellungen": 2,                        # Titel (2 auch Kartenleiste)
 	"Weiter": 3, "Notizen": 1, "Zur Karte": 4,               # Pause, Levelende, Abspann
 	"Skins": 3,  "Start": 4, "Welten": 2,                    # Karten
@@ -127,9 +137,13 @@ static func picture(tex: Texture2D, px: float) -> TextureRect:
 ## Tintenknopf. `filled`: gefüllte Pille (Hauptaktion), sonst Umriss
 ## (Nebenaktion). Die Trefferfläche ist `min_size`; die Pille wird hinein
 ## eingepasst, nie verzerrt. Passt der Text nicht, wird er kleiner.
+## `text` ist ein Übersetzungsschlüssel (BTN_...) oder ein fertiger Text; ein Schlüssel
+## wird in die aktuelle Sprache gesetzt und gibt (ohne `key`) die Form vor.
 static func button(text: String, min_size: Vector2, font_size: int, filled := false, key := "") -> Button:
 	var b := Button.new()
-	b.text = text
+	if key == "" and Lang.has(text):
+		key = text
+	b.text = Lang.t(text) if Lang.has(text) else text
 	b.custom_minimum_size = min_size
 	dress(b, font_size, filled, "", true, key)
 	return b

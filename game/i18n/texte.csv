@@ -1,0 +1,337 @@
+keys,de,en
+BTN_SETTINGS,Einstellungen,Settings
+BTN_CONTINUE,Weiter,Continue
+BTN_NOTES,Notizen,Notes
+BTN_TO_MAP,Zur Karte,To the map
+BTN_SKINS,Skins,Skins
+BTN_START,Start,Start
+BTN_WORLDS,Welten,Worlds
+BTN_BACK,Zurück,Back
+BTN_WIPE,Fortschritt löschen,Delete progress
+BTN_SKIP,Überspringen,Skip
+TAB_CARDS,Karten,Cards
+TAB_STORY,Geschichte,Story
+TAB_PAGES,Heftseiten,Notebook Pages
+TITLE_HINT,"berühre das Blatt, um weiterzumachen",touch the page to carry on
+SET_TITLE,Einstellungen,Settings
+SET_HAPTICS_ON,Vibration: an,Vibration: on
+SET_HAPTICS_OFF,Vibration: aus,Vibration: off
+SET_MOTION_ON,Bewegung reduzieren: an,Reduce motion: on
+SET_MOTION_OFF,Bewegung reduzieren: aus,Reduce motion: off
+SET_EFFECTS,Effekte,Effects
+SET_MUSIC,Musik,Music
+SET_LANGUAGE,Sprache,Language
+SET_WIPE_CONFIRM,Wirklich? Nochmal tippen,Really? Tap again
+SET_WIPE_DONE,Fortschritt gelöscht,Progress deleted
+SET_STARS,Gesammelte Sterne: %d,Stars collected: %d
+SET_TEST_ON,Testmodus: an,Test mode: on
+SET_TEST_OFF,Testmodus: aus,Test mode: off
+HUD_STUCK,Kein Zug mehr: Geh zurück oder starte neu.,No moves left: go back or restart.
+HUD_GOAL,Ziel: %d,Goal: %d
+HUD_PAUSE,Pause,Paused
+MSG_CANCELLED,Abgebrochen,Cancelled
+MSG_RELEASE_CANCEL,Abbrechen,Cancel
+MSG_DRAG_TO_THROW,Ziehen: Tinte werfen,Drag to throw ink
+MSG_NO_PATH,Kein Weg,No way through
+MSG_PUSH_SIDE,Von der Seite schieben,Push from the side
+MSG_CANT_PUSH,Lässt sich nicht weiterschieben,It won't budge
+MSG_TOO_FAR,Zu weit,Too far
+MSG_NO_SIGHT,Keine freie Sichtlinie,No clear line of sight
+MSG_DRAG_AWAY,Vom Ritter wegziehen,Drag away from Inky
+MSG_OCCUPIED,Diese Stelle ist belegt,This spot is taken
+MSG_EXIT_FREE,Der Ausgang muss frei bleiben,The exit has to stay clear
+MSG_MARKED_ONLY,Hier trägt nur eine markierte Stelle Tinte,Ink only holds on a marked spot here
+MSG_NO_HOLD,Hier findet die Tinte keinen Halt,The ink finds no hold here
+MSG_DRAG_BACK,Zum Ritter zurückziehen,Drag back to Inky
+MSG_ECHO_STAYS,Dieses Echo bleibt,This echo stays
+MSG_ECHO_STUCK,Dieses Echo klebt fest,This echo is stuck
+MSG_ECHO_FAR,Echo zu weit entfernt,Echo too far away
+MSG_CANT_RECALL,Dieses Echo lässt sich nicht zurückholen,This echo can't be taken back
+MSG_RELEASE_THROW,Loslassen: werfen,Let go to throw
+MSG_RELEASE_SUCK,Loslassen: zurückholen,Let go to take it back
+MSG_ECHO_LOST,Dieses Echo geht verloren,This echo will be lost
+MSG_NO_WAY_ON,Hier geht es nicht weiter,No way on from here
+MSG_ROUND,"Zu rund, Inky rutscht ab","Too round, Inky slips off"
+MSG_ROOM_START,Raumanfang,Start of the room
+RULE_RANGE,Wurfweite %d,Throw range %d
+RULE_WIND_R,Wind nach rechts,Wind to the right
+RULE_WIND_L,Wind nach links,Wind to the left
+RULE_WET_FOREVER,Dauernass,Always wet
+RULE_DRIES,trocknet nach %d,dries after %d
+END_STAR_DONE,Geschafft,Done
+END_STAR_THRIFTY,Sparsam,Thrifty
+END_STAR_DROP,Tropfen,Drop
+END_NONE_HERE,hier keiner,none here
+END_ALREADY,schon geschafft,already done
+END_FEWER_ECHOES,"nie mehr Echos
+als das Ziel","no more echoes
+than the goal"
+END_SECRET,Geheimen Weg entdeckt!,Secret path found!
+WORLD_1,Notizbuch,Notebook
+WORLD_2,Wüste,Desert
+WORLD_3,Origami,Origami
+WORLD_4,Regen,Rain
+WORLD_5,Tuschebild,Ink Painting
+WORLD_N,Welt %d,World %d
+WORLD_HEADER,Welt %d — %s,World %d — %s
+MAP_TITLE,Weltkarte,World Map
+STARS_OF,%d von %d Sternen,%d of %d stars
+STARS_COUNT,%d Sterne,%d stars
+STARS_COUNT_1,%d Stern,%d star
+MAP_NEED_PREV,Erst das Level davor schaffen.,Finish the level before it first.
+MAP_FINALE,Abschluss: %s,Finale: %s
+MAP_BONUS,Bonus: %s,Bonus: %s
+MAP_WORLD_DONE,Welt geschafft!,World complete!
+MAP_NOT_BUILT,Welt %d ist noch nicht gebaut.,World %d isn't built yet.
+MAP_NEED_FINALE,Schaffe erst das Abschlusslevel von Welt %d.,Finish the finale of World %d first.
+OV_NOT_BUILT,noch nicht gebaut,not built yet
+OV_AFTER_WORLD,nach Abschluss von Welt %d,after finishing World %d
+CRED_END,Ende. Diesmal von ihm selbst.,"The end. This time, in his own hand."
+CRED_COMPLETE,Die Seite ist vollständig.,The page is complete.
+CRED_SCRAPS_OF,%d von %d Fetzen,%d of %d scraps
+CRED_SCRAPS_MISSING,%d Fetzen der Seite fehlen noch.,%d scraps of the page are still missing.
+CRED_SCRAPS_MISSING_1,%d Fetzen der Seite fehlt noch.,%d scrap of the page is still missing.
+CRED_SECRETS_OPEN,%d geheime Ausgänge sind unentdeckt.,%d secret exits are still undiscovered.
+CRED_SECRETS_OPEN_1,%d geheimer Ausgang ist unentdeckt.,%d secret exit is still undiscovered.
+CRED_STARS_OPEN,%d Sterne sind noch offen.,%d stars are still open.
+CRED_STARS_OPEN_1,%d Stern ist noch offen.,%d star is still open.
+SKIN_TITLE,Skins,Skins
+SKIN_YOU_HAVE,Du hast %d Sterne.,You have %d stars.
+SKIN_YOU_HAVE_1,Du hast %d Stern.,You have %d star.
+SKIN_MORE_STARS,Noch %d Sterne,%d more stars
+SKIN_MORE_STARS_1,Noch %d Stern,%d more star
+SKIN_AT_WORLD_END,Ende von Welt %d,End of World %d
+SKIN_LOCKED_WORLD,%s: %s.,%s: %s.
+SKIN_LOCKED_STARS,%s bis %s.,%s to unlock %s.
+SKIN_CHOSEN,%s gewählt.,%s chosen.
+SKIN_NEW,Neuer Skin: %s,New skin: %s
+SKIN_NEW_WRAPPED,"Neuer Skin:
+%s","New skin:
+%s"
+SKIN_SCHWARZ,Inky,Inky
+SKIN_BLEISTIFT,Erinnerung,Memory
+SKIN_RADIERT,Verblasst,Faded
+SKIN_ASCHE,Nachglut,Afterglow
+SKIN_ORIGAMI,Gefaltete Hoffnung,Folded Hope
+SKIN_BRIEF,Nie abgeschickt,Never Sent
+SKIN_REGEN,Die Wolke,The Cloud
+SKIN_FROSCH,Alter Gefährte,Old Companion
+SKIN_TUSCHE,Eigene Tinte,Ink of My Own
+SKIN_MORGENLICHT,Erstes Licht,First Light
+SKIN_ERSTE_SKIZZE,Neubeginn,New Beginning
+NOTES_TITLE,Notizen,Notes
+NOTES_COUNT_CARDS,%d von %d entdeckt,%d of %d discovered
+NOTES_COUNT_SCRAPS,%d von %d Fetzen gefunden,%d of %d scraps found
+NOTES_SEQUENCES,Bildfolgen,Picture Sequences
+NOTES_GAP_LEVEL,Level %d,Level %d
+NOTES_GAP_FINALE,Abschlusslevel,Finale
+NOTES_GAP_BONUS,Bonuslevel,Bonus level
+NOTE_UNKNOWN,Noch nicht entdeckt.,Not discovered yet.
+LEVEL_W01_01,Erste Schritte,First Steps
+LEVEL_W01_02,Ein Teil von dir,A Part of You
+LEVEL_W01_03,Tinte ist Budget,Ink Is a Budget
+LEVEL_W01_04,Platte und Tür,Plate and Door
+LEVEL_W01_05,Pfützen,Puddles
+LEVEL_W01_06,Radiergummi,Eraser
+LEVEL_W01_07,Leitern,Ladders
+LEVEL_W01_08,Schiebeblöcke,Sliding Blocks
+LEVEL_W01_09,Markierte Stellen,Marked Spots
+LEVEL_W01_10,Fundstücke,Finds
+LEVEL_W01_11,Tintenfässer,Inkwells
+LEVEL_W01_12,Die letzte Seite,The Last Page
+LEVEL_W01_13,Randnotizen,Margin Notes
+LEVEL_W02_01,Treibsand,Quicksand
+LEVEL_W02_02,Felsbrocken,Boulders
+LEVEL_W02_03,Dornen,Thorns
+LEVEL_W02_04,Wüstenwind,Desert Wind
+LEVEL_W02_05,Waage,Scales
+LEVEL_W02_06,Glut,Embers
+LEVEL_W02_07,Schwelbrand,Smoldering
+LEVEL_W02_08,Gleichgewicht,Balance
+LEVEL_W02_09,Funkenflug,Flying Sparks
+LEVEL_W02_10,Karawane,Caravan
+LEVEL_W02_11,Fata Morgana,Mirage
+LEVEL_W02_12,Zorn,Wrath
+LEVEL_W02_13,Alte Seite,Old Page
+LEVEL_W03_01,Der erste Knick,The First Crease
+LEVEL_W03_02,Auf und zu,Open and Shut
+LEVEL_W03_03,Schiffchen,Little Boat
+LEVEL_W03_04,Wie damals,Like Back Then
+LEVEL_W03_05,Faltfrosch,Folded Frog
+LEVEL_W03_06,Weitwurf,Long Throw
+LEVEL_W03_07,Seidenpapier,Tissue Paper
+LEVEL_W03_08,Schnipp,Snip
+LEVEL_W03_09,Gegenwind,Headwind
+LEVEL_W03_10,Fähre,Ferry
+LEVEL_W03_11,Faltplan,Folding Plan
+LEVEL_W03_12,Tausend Kraniche,A Thousand Cranes
+LEVEL_W03_13,Verkehrt gefaltet,Folded Backwards
+LEVEL_W04_01,Es regnet,It's Raining
+LEVEL_W04_02,Unterstand,Shelter
+LEVEL_W04_03,Rüberschieben,Push Across
+LEVEL_W04_04,Aufgehängt,Hung Up
+LEVEL_W04_05,Durchweicht,Soaked
+LEVEL_W04_06,Zu schwer,Too Heavy
+LEVEL_W04_07,Schirm,Umbrella
+LEVEL_W04_08,Löschblatt,Blotting Paper
+LEVEL_W04_09,Die Wolke,The Cloud
+LEVEL_W04_10,Weglocken,Lure Away
+LEVEL_W04_11,Es wird dunkel,It's Getting Dark
+LEVEL_W04_12,Wolkenbruch,Cloudburst
+LEVEL_W04_13,Platzregen,Downpour
+LEVEL_W05_01,Ein Strich,A Single Stroke
+LEVEL_W05_02,Nach oben,Upward
+LEVEL_W05_03,Wegwischen,Wiping Away
+LEVEL_W05_04,Frische Tusche,Fresh Ink
+LEVEL_W05_05,Papierlaterne,Paper Lantern
+LEVEL_W05_06,Koi,Koi
+LEVEL_W05_07,Gezeiten,Tides
+LEVEL_W05_08,Bambus,Bamboo
+LEVEL_W05_09,Das Siegel,The Seal
+LEVEL_W05_10,Bildaufbau,Composition
+LEVEL_W05_11,Leere,Emptiness
+LEVEL_W05_12,Unter der Lampe,Under the Lamp
+LEVEL_W05_13,Die leere Seite,The Empty Page
+NOTE_LAUFEN_TITLE,Laufen,Walking
+NOTE_LAUFEN_TEXT,"Tippe dorthin, wo Inky hingehen soll.",Tap where Inky should go.
+NOTE_FALLEN_TITLE,Fallen,Falling
+NOTE_FALLEN_TEXT,"Fallen schadet nicht, doch auf hohe Stufen kommst du nur mit Hilfe.","Falling doesn't hurt, but you need help for high steps."
+NOTE_TROPFEN_TITLE,Tintentropfen,Ink Drop
+NOTE_TROPFEN_TEXT,"In jedem Level liegt einer, aber nicht in jedem Raum.","Every level has one, but not every room."
+NOTE_STERNE_TITLE,Sterne,Stars
+NOTE_STERNE_TEXT,"Geschafft, sparsam, Tropfen: bis zu drei Sterne pro Level.","Done, thrifty, drop: up to three stars per level."
+NOTE_WERFEN_TITLE,Werfen,Throwing
+NOTE_WERFEN_TEXT,Zieh von Inky zum Ziel und lass los.,Drag from Inky to the target and let go.
+NOTE_STEIGEN_TITLE,Echo,Echo
+NOTE_STEIGEN_TEXT,Ein Echo ist fest: Steig darauf.,An echo is solid: climb onto it.
+NOTE_SAUGEN_TITLE,Zurückholen,Taking Back
+NOTE_SAUGEN_TEXT,Zieh vom Echo zurück zu Inky.,Drag from the echo back to Inky.
+NOTE_BUDGET_TITLE,Tinte,Ink
+NOTE_BUDGET_TEXT,"Jedes Echo kostet Tinte, und Inky wird blasser.","Every echo costs ink, and Inky grows paler."
+NOTE_LETZTES_TITLE,Das letzte Stück,The Last Piece
+NOTE_LETZTES_TEXT,Ohne Tinte wirfst du dich selbst: Inky löst sich auf.,"Without ink, you throw yourself: Inky dissolves."
+NOTE_UNDO_TITLE,Zurück und Neustart,Undo and Restart
+NOTE_UNDO_TEXT,"Unten: links ein Schritt zurück, rechts Raum neu.","Below: left steps back, right restarts the room."
+NOTE_PLATTE_TITLE,Platte und Tür,Plate and Door
+NOTE_PLATTE_TEXT,"Die Tür ist offen, solange Inky, Echo, Block oder Brocken daraufdrückt.","The door stays open while Inky, echo, block or boulder presses it."
+NOTE_PFUETZE_TITLE,Pfütze,Puddle
+NOTE_PFUETZE_TEXT,"Hineinlaufen oder hineinfallen tötet, ein Echo füllt sie.",Walking or falling in kills you; an echo fills it.
+NOTE_RADIERER_TITLE,Radiergummi,Eraser
+NOTE_RADIERER_TEXT,"Löscht alles, was ihn berührt: dich und jedes Echo.",Wipes out everything it touches: you and every echo.
+NOTE_LEITER_TITLE,Leiter,Ladder
+NOTE_LEITER_TEXT,"Tippe auf eine Sprosse, um zu klettern.",Tap a rung to climb.
+NOTE_BLOCK_TITLE,Schiebeblock,Sliding Block
+NOTE_BLOCK_TEXT,"Lauf dagegen, um ihn zu schieben.",Walk into it to push it.
+NOTE_PUNKTE_TITLE,Markierte Stelle,Marked Spot
+NOTE_PUNKTE_TEXT,Hier wirfst du nur auf Ringe oder Pfützen.,Here you can only throw onto rings or puddles.
+NOTE_RISS_TITLE,Riss,Tear
+NOTE_RISS_TEXT,"Wer hineingeht, kommt am anderen Riss heraus.",Whoever goes in comes out of the other tear.
+NOTE_GEHEIMRISS_TITLE,Geheimer Ausgang,Secret Exit
+NOTE_GEHEIMRISS_TEXT,Ein Riss im Papier ist ein geheimer Ausgang zum Bonuslevel.,A tear in the paper: secret exit to the bonus level.
+NOTE_NOTIZ_TITLE,Notizzettel,Paper Slip
+NOTE_NOTIZ_TEXT,"Trägt dich genau einmal, dann fällt er ab.","Carries you exactly once, then it falls away."
+NOTE_FASS_TITLE,Tintenfass,Inkwell
+NOTE_FASS_TEXT,Gibt dir Tinte für ein weiteres Echo.,Gives you ink for one more echo.
+NOTE_FRESSER_TITLE,Tintenfresser,Ink Eater
+NOTE_FRESSER_TEXT,Frisst Echos auf seinem Weg und tötet bei Berührung.,Eats echoes in its path and kills on touch.
+NOTE_SAND_TITLE,Sand,Sand
+NOTE_SAND_TEXT,"Trägt nichts, doch ein Echo darin macht ihn fest.","Holds nothing, but an echo in it makes it firm."
+NOTE_BOULDER_TITLE,Felsbrocken,Boulder
+NOTE_BOULDER_TEXT,"Angestoßen rollt er, fällt in die erste Lücke und bleibt liegen.","Nudged, it rolls, drops into the first gap and stays."
+NOTE_SPIKES_TITLE,Dornen,Thorns
+NOTE_SPIKES_TEXT,"Dornen töten auch von der Seite, und Echos gehen dort verloren.","Thorns kill from the side too, and echoes are lost there."
+NOTE_WIND_TITLE,Wind,Wind
+NOTE_WIND_TEXT,"Das Echo landet eine Zelle neben dem Ziel, in Windrichtung.","The echo lands one cell beside the target, downwind."
+NOTE_WAAGE_TITLE,Waage,Scales
+NOTE_WAAGE_TEXT,"Die schwerere Schale sinkt, bei Gleichstand ruhen beide; jedes Ding wiegt eins.","The heavier pan sinks; when equal, both rest. Each thing weighs one."
+NOTE_GLUT_TITLE,Glut,Embers
+NOTE_GLUT_TEXT,Alle zwei Züge frisst die Glut den Boden neben sich.,Every two moves the embers eat the ground next to them.
+NOTE_GLUT_TIP,Tinte im Sand löscht nicht. Wirf durch den Sand auf die Glut.,Ink in sand puts nothing out. Throw through it onto the embers.
+NOTE_GLUT_LOESCHEN_TITLE,Löschen,Putting Out
+NOTE_GLUT_LOESCHEN_TEXT,"Wirf dein Echo auf die Glut: Sie erlischt, dein Echo auch.",Throw your echo onto the embers: both go out.
+NOTE_RISSWAND_TITLE,Rissige Wand,Cracked Wall
+NOTE_RISSWAND_TEXT,"Ein Brocken bricht sie, rollend oder fallend, und fällt dann weiter.","A boulder breaks it, rolling or falling, and then keeps falling."
+NOTE_RISSWAND_TIP,Ein Echo bricht sie nicht. Lass einen Brocken auf sie fallen.,An echo won't break it. Drop a boulder onto it.
+NOTE_NASS_TITLE,Nasse Tinte,Wet Ink
+NOTE_NASS_TEXT,"Frisch ist ein Echo nass: schiebbar, aber nicht besteigbar.","A fresh echo is wet: pushable, but not climbable."
+NOTE_LAMPE_TITLE,Lampe,Lamp
+NOTE_LAMPE_TEXT,Im Lichtkegel trocknet ein Echo sofort.,In the light cone an echo dries at once.
+NOTE_PAPIER_TITLE,Dünnes Papier,Thin Paper
+NOTE_PAPIER_TEXT,"Trägt dich, bricht aber unter einem trockenen Echo.","Carries you, but breaks under a dry echo."
+NOTE_PRESSE_TITLE,Presse,Press
+NOTE_PRESSE_TEXT,"Offen und rot schraffiert: Wer hineingeht, wird zerdrückt.",Open and hatched in red: whoever walks in is crushed.
+NOTE_KAFFEE_TITLE,Kaffeefleck,Coffee Stain
+NOTE_KAFFEE_TEXT,"Hier bleibt Tinte kleben, statt zu fallen.",Ink sticks here instead of falling.
+NOTE_ZAHNLUECKE_TITLE,Zahnlücke,Tooth Gap
+NOTE_ZAHNLUECKE_TEXT,Ein Echo füllt sie für immer und öffnet den Weg.,An echo fills it forever and opens the way.
+NOTE_DAUERNASS_TITLE,Dauernass,Always Wet
+NOTE_DAUERNASS_TEXT,Hier trocknet Tinte nur im Licht einer Lampe.,Here ink only dries in the light of a lamp.
+NOTE_WURFWEITE_TITLE,Kurzer Arm,Short Arm
+NOTE_WURFWEITE_TEXT,Hier reicht dein Wurf nur zwei Felder weit.,Here your throw only reaches two cells.
+NOTE_WIND_RECHTS_TITLE,Wind nach rechts,Wind to the Right
+NOTE_WIND_RECHTS_TEXT,"Die Vorschau zeigt das Ziel, das Echo landet ein Feld rechts davon.",The preview shows the target; the echo lands one cell right.
+NOTE_WIND_LINKS_TITLE,Wind nach links,Wind to the Left
+NOTE_WIND_LINKS_TEXT,"Die Vorschau zeigt das Ziel, das Echo landet ein Feld links davon.",The preview shows the target; the echo lands one cell left.
+NOTE_NASSPLATTE_TITLE,Nass auf der Platte,Wet on the Plate
+NOTE_NASSPLATTE_TEXT,"Nasse Tinte drückt keine Platte, erst trockene wirkt.",Wet ink doesn't press a plate; only dry ink does.
+NOTE_FALTBODEN_TITLE,Faltboden,Folding Floor
+NOTE_FALTBODEN_TEXT,"Gefaltet ist er Luft, eine gedrückte Platte faltet ihn zu Boden.","Folded, it is air; a pressed plate folds it flat into floor."
+NOTE_FALT_VERKEHRT_TITLE,Verkehrt gefaltet,Folded Backwards
+NOTE_FALT_VERKEHRT_TEXT,"Verkehrt gefaltet: Ohne Druck ist der Boden fest, gedrückt wird er Luft.","Folded backwards: without pressure the floor is firm; pressed, it becomes air."
+NOTE_SCHIFF_TITLE,Papierschiff,Paper Boat
+NOTE_SCHIFF_TEXT,Steig seitlich auf: Das Schiff fährt los und nimmt alle Fracht mit.,Step on from the side: the boat sails off with all cargo.
+NOTE_SCHIFF_STOPP_TITLE,Schiff anhalten,Stopping the Boat
+NOTE_SCHIFF_STOPP_TEXT,Mit Tinte gefülltes Wasser hält das Schiff an.,Water filled with ink stops the boat.
+NOTE_FROSCH_TITLE,Faltfrosch,Folded Frog
+NOTE_FROSCH_TEXT,"Was auf dem Frosch landet, fliegt drei Zellen weit.",Whatever lands on the frog flies three cells.
+NOTE_FROSCH_WURF_TITLE,Weitwurf,Long Throw
+NOTE_FROSCH_WURF_TEXT,"Auch dein Echo fliegt so weiter, als du werfen kannst.","Your echo flies that far too, farther than you can throw."
+NOTE_FROSCH_AUFPRALL_TITLE,Aufprall,Impact
+NOTE_FROSCH_AUFPRALL_TEXT,"Steht etwas im Weg, endet der Flug davor, und du fällst.","If something blocks the way, the flight ends and you fall."
+NOTE_SCHERE_TITLE,Schere,Scissors
+NOTE_SCHERE_TEXT,"Sie schnappt am Ende jeder zweiten Aktion, dann nicht darin stehen.","They snap shut after every second action, so don't stand inside."
+NOTE_FROSCH_MUEDE_TITLE,Der Frosch ist müde,The Frog Is Tired
+NOTE_FROSCH_MUEDE_TEXT,"Die Zahl zeigt seine Würfe, danach wird seine Zelle Wasser.",The number shows its throws; after that its cell becomes water.
+NOTE_AUSGANG_LUFT_TITLE,Ausgang ohne Boden,Exit Without Floor
+NOTE_AUSGANG_LUFT_TEXT,"Wer im Ausgang ankommt, hat gewonnen, auch ohne Boden darunter.","Whoever reaches the exit has won, even with no floor beneath."
+NOTE_AUSGANG_LUFT_TIP,"Der Ausgang trägt dich, auch wenn darunter nichts ist.","The exit carries you, even with nothing below."
+NOTE_REGEN_TITLE,Regen,Rain
+NOTE_REGEN_TEXT,Unter freiem Himmel verlaufen du und dein Echo nach drei Zügen.,"Under open sky, you and your echo bleed after three moves."
+NOTE_NASS_SCHIEBEN_TITLE,Nass schieben,Pushing Wet
+NOTE_NASS_SCHIEBEN_TEXT,"Ein nasses Echo schiebst du, wenn du von der Seite dagegenläufst.",Push a wet echo by walking into it from the side.
+NOTE_NASS_SCHIEBEN_TIP,Lauf gegen das nasse Echo. Es rutscht weiter.,Walk into the wet echo. It slides on.
+NOTE_HAKEN_TITLE,Haken,Hook
+NOTE_HAKEN_TEXT,"Ein Echo am Haken hängt in der Luft, darunter bleibt es trocken.",An echo on a hook hangs in the air and stays dry.
+NOTE_WEICHPAPIER_TITLE,Weichpapier,Soft Paper
+NOTE_WEICHPAPIER_TEXT,"Weichpapier trägt einmal und reißt, sobald du heruntergehst.","Soft paper carries you once, then tears when you step off."
+NOTE_LOESCHBLATT_TITLE,Löschblatt,Blotting Paper
+NOTE_LOESCHBLATT_TEXT,Ein Echo auf dem Löschblatt bleibt fest und kommt nie zurück.,An echo on blotting paper stays firm and never comes back.
+NOTE_WOLKE_TITLE,Wolke,Cloud
+NOTE_WOLKE_TEXT,"Es regnet nur unter der Wolke, und sie folgt dir.","It only rains under the cloud, and it follows you."
+NOTE_DUNKEL_TITLE,Dunkelheit,Darkness
+NOTE_DUNKEL_TEXT,"Das Dunkel wächst und tötet bei Berührung, ein Echo hält es auf.",The dark grows and kills on touch; an echo holds it back.
+NOTE_PINSEL_TITLE,Pinselpunkt,Brush Dot
+NOTE_PINSEL_TEXT,Wirf ein Echo auf den Pinselpunkt: Es zieht einen Strich.,Throw an echo onto the brush dot: it draws a stroke.
+NOTE_PINSEL_HOCH_TITLE,Strich nach oben,Upward Stroke
+NOTE_PINSEL_HOCH_TEXT,Ein Strich nach oben ist eine Leiter.,A stroke going up is a ladder.
+NOTE_PINSEL_WEG_TITLE,Wegwischen,Wiping Away
+NOTE_PINSEL_WEG_TEXT,"Holst du das Echo zurück, verschwindet der Strich.","If you take the echo back, the stroke disappears."
+NOTE_PINSEL_NASS_TITLE,Nasser Pinselpunkt,Wet Brush Dot
+NOTE_PINSEL_NASS_TEXT,"Frische Tusche zeichnet nicht, der Strich kommt beim Trocknen.",Fresh ink doesn't draw; the stroke comes as it dries.
+NOTE_KOI_TITLE,Koi,Koi
+NOTE_KOI_TEXT,Der Koi schwimmt hin und her und trägt den ganzen Stapel.,The koi swims back and forth and carries the whole stack.
+NOTE_BAMBUS_SCHLAF_TITLE,Schlafender Bambus,Sleeping Bamboo
+NOTE_BAMBUS_SCHLAF_TEXT,"Er schläft, bis du neben ihm stehst oder von ihm steigst.",It sleeps until you stand next to it or step off it.
+NOTE_BAMBUS_TITLE,Bambus,Bamboo
+NOTE_BAMBUS_TEXT,"Wach wächst er jede zweite Aktion, ein Deckel hält ihn klein.","Awake, it grows every second action; a lid keeps it small."
+NOTE_ALTES_ECHO_TITLE,Altes Echo,Old Echo
+NOTE_ALTES_ECHO_TEXT,"Ein altes Echo trägt dich, lässt sich aber nicht zurückholen.","An old echo carries you, but can't be taken back."
+NOTE_OFFENES_BLATT_TITLE,Das offene Blatt,The Open Page
+NOTE_OFFENES_BLATT_TEXT,"Hier gibt es keine Gefahr, und mehr als ein Weg führt hinaus.","There is no danger here, and more than one way leads out."
+NOTE_PAPIER_TITLE_W3,Seidenpapier,Tissue Paper
+NOTE_WIND_TITLE_W3,Fächer,Fan
+NOTE_WIND_RECHTS_TITLE_W3,Fächer,Fan
+NOTE_WIND_LINKS_TITLE_W3,Fächer,Fan
+NOTE_NASS_TITLE_W5,Frische Tusche,Fresh Ink
+NOTE_LAMPE_TITLE_W5,Papierlaterne,Paper Lantern
+NOTE_PRESSE_TITLE_W5,Siegel,Seal

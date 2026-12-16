@@ -56,6 +56,11 @@ static func ids() -> PackedStringArray:
 		out.append(str(s["id"]))
 	return out
 
+## Der Name eines Skins in der gewählten Sprache (Schlüssel SKIN_<ID>); `get_skin(id)["name"]`
+## bleibt der deutsche Name aus der Datei.
+static func display_name(id: String) -> String:
+	return Lang.t_or("SKIN_" + id.to_upper(), str(get_skin(id).get("name", id)))
+
 static func get_skin(id: String) -> Dictionary:
 	for s: Dictionary in all():
 		if s["id"] == id:
@@ -99,15 +104,15 @@ static func missing_text(id: String) -> String:
 		return ""
 	var s := get_skin(id)
 	if s.has("bildfolge"):
-		return "Ende von Welt %d" % GameState.sequence_world(str(s["bildfolge"]))
-	return "Noch %d Sterne" % stars_missing(id)
+		return Lang.t("SKIN_AT_WORLD_END") % GameState.sequence_world(str(s["bildfolge"]))
+	return Lang.n("SKIN_MORE_STARS", stars_missing(id))
 
 ## Die Bedingung als Text auf der Karte: „110 Sterne“, „Ende von Welt 3“.
 static func condition_text(id: String) -> String:
 	var s := get_skin(id)
 	if s.has("bildfolge"):
-		return "Ende von Welt %d" % GameState.sequence_world(str(s["bildfolge"]))
-	return "%d Sterne" % int(s.get("stars", 0))
+		return Lang.t("SKIN_AT_WORLD_END") % GameState.sequence_world(str(s["bildfolge"]))
+	return Lang.n("STARS_COUNT", int(s.get("stars", 0)))
 
 static func select(id: String) -> bool:
 	if not is_unlocked(id):

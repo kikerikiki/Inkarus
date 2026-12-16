@@ -293,7 +293,7 @@ func cell_pos(cell: Vector2i) -> Vector2:
 
 func level_name() -> String:
 	if manifest.display_name != "":
-		return manifest.display_name
+		return Lang.t_or("LEVEL_" + manifest.id.to_upper(), manifest.display_name)
 	if rooms.size() == 1 and rooms[0].data.display_name != "":
 		return rooms[0].data.display_name
 	return manifest.id
@@ -677,16 +677,16 @@ static func exit_floorless(d: PuzzleLevelData) -> bool:
 static func rule_labels(d: PuzzleLevelData) -> PackedStringArray:
 	var out := PackedStringArray()
 	if d.radius != 3:
-		out.append("Wurfweite %d" % d.radius)
+		out.append(Lang.t("RULE_RANGE") % d.radius)
 	# Lauf E: keine Windpfeile mehr, auch nicht in der Regelzeile
 	if d.wind > 0:
-		out.append("Wind nach rechts")
+		out.append(Lang.t("RULE_WIND_R"))
 	elif d.wind < 0:
-		out.append("Wind nach links")
+		out.append(Lang.t("RULE_WIND_L"))
 	if d.wet_forever:
-		out.append("Dauernass")
+		out.append(Lang.t("RULE_WET_FOREVER"))
 	elif d.wet_on and d.wet_actions != 2:
-		out.append("trocknet nach %d" % d.wet_actions)
+		out.append(Lang.t("RULE_DRIES") % d.wet_actions)
 	return out
 
 ## Merker im Spielstand: Inky hat sich schon einmal aufgelöst.
@@ -817,7 +817,7 @@ func undo() -> void:
 	if _transitioning or level_done or state == null:
 		return
 	if _undo.is_empty():
-		hud.message("Raumanfang")
+		hud.message(Lang.t("MSG_ROOM_START"))
 		return
 	PinselArt.finish_reform(self)
 	input.clear()
@@ -879,12 +879,12 @@ func old_echo_no(cell: Vector2i) -> bool:
 	for e: Dictionary in events:
 		if str(e["t"]) == "reject":
 			SoundBank.play("reject")
-			hud.message("Dieses Echo bleibt")
+			hud.message(Lang.t("MSG_ECHO_STAYS"))
 			if not _busy:
 				anim.shake_head(signi(int(e["at"].x) - state.player.x))
 	return not events.is_empty()
 
-func reject(cell: Vector2i, reason: String = "Hier geht es nicht weiter") -> void:
+func reject(cell: Vector2i, reason: String = "") -> void:
 	current_room().board.flash_reject(cell)
 	# Steht Inky vor einer Wand, die zwei Zellen hoch ist, streckt er sich
 	# kurz und gibt auf: Man sieht, dass es an der Höhe liegt.
@@ -895,7 +895,7 @@ func reject(cell: Vector2i, reason: String = "Hier geht es nicht weiter") -> voi
 				and PuzzleRules.is_solid(data, state, side + Vector2i(0, -1)):
 			anim.strain(dir)
 	SoundBank.play("reject")
-	hud.message(reason)
+	hud.message(reason if reason != "" else Lang.t("MSG_NO_WAY_ON"))
 
 func act_step(dx: int) -> void:
 	if _busy or state.dead or state.won or level_done:
@@ -909,7 +909,7 @@ func act_step(dx: int) -> void:
 ## Auf einen Brocken kommt Inky nicht (Korrektur C6): Er greift hinauf und
 ## rutscht ab. Keine Aktion: kein Zug, kein Undo, kein Takt, hält nichts auf.
 func slip(dir: int) -> void:
-	hud.message("Zu rund, Inky rutscht ab")
+	hud.message(Lang.t("MSG_ROUND"))
 	SoundBank.play("reject")
 	anim.slip(dir)
 

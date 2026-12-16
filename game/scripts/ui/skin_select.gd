@@ -58,7 +58,7 @@ func _ready() -> void:
 	add_child(UiKit.menu_background())
 
 	var title := Label.new()
-	title.text = "Skins"
+	title.text = Lang.t("SKIN_TITLE")
 	title.add_theme_font_size_override("font_size", 40)
 	title.add_theme_color_override("font_color", UiKit.COLOR_INK)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -68,7 +68,7 @@ func _ready() -> void:
 
 	info = Label.new()
 	info.name = "Info"
-	info.text = "Du hast %d Sterne." % GameState.total_stars()
+	info.text = Lang.n("SKIN_YOU_HAVE", GameState.total_stars())
 	info.add_theme_font_size_override("font_size", 22)
 	info.add_theme_color_override("font_color", Color(UiKit.COLOR_INK, 0.7))
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -132,7 +132,7 @@ func _ready() -> void:
 		card.chosen.connect(_on_chosen)
 		grid.add_child(card)
 
-	var back := UiKit.button("Zurück", Vector2(276, 96), 30)   # Umriss: daneben liegt Tinte
+	var back := UiKit.button("BTN_BACK", Vector2(276, 96), 30)   # Umriss: daneben liegt Tinte
 	back.anchor_left = 0.5
 	back.anchor_right = 0.5
 	back.anchor_top = 1.0
@@ -233,12 +233,12 @@ func _input(event: InputEvent) -> void:
 func _on_chosen(id: String) -> void:
 	if not Skins.select(id):
 		if Skins.stars_needed(id) < 0:
-			info.text = "%s: %s." % [Skins.get_skin(id)["name"], Skins.missing_text(id)]
+			info.text = Lang.t("SKIN_LOCKED_WORLD") % [Skins.display_name(id), Skins.missing_text(id)]
 		else:
-			info.text = "%s bis %s." % [Skins.missing_text(id), Skins.get_skin(id)["name"]]
+			info.text = Lang.t("SKIN_LOCKED_STARS") % [Skins.missing_text(id), Skins.display_name(id)]
 		SoundBank.play("reject")
 		return
-	info.text = "%s gewählt." % Skins.get_skin(id)["name"]
+	info.text = Lang.t("SKIN_CHOSEN") % Skins.display_name(id)
 	SoundBank.play("ui_tap")
 	hero.change_to(id)
 	for card in grid.get_children():
@@ -292,7 +292,7 @@ class SkinCard:
 			var lock := UiKit.menu_tex("skins/skin_gesperrt_auflage")
 			draw_texture_rect(lock, Rect2(Vector2(size.x * 0.5 + 18.0, 98.0), Vector2(120, 120)), false)
 		var font := load(UiKit.BUTTON_FONT) as Font
-		var name := str(Skins.get_skin(skin_id)["name"])
+		var name := Skins.display_name(skin_id)
 		_text(font, name, 26, 236.0, Color(ink, 1.0 if open else 0.7))
 		if active:
 			draw_texture_rect(UiKit.icon("haken", false), Rect2(size.x * 0.5 - 22, 242, 44, 44), false)
@@ -308,7 +308,7 @@ class SkinCard:
 	## Name (Gefaltete Hoffnung) ist bei 26 etwa 248 breit, die Karte 280.
 	func name_fits(fs: int) -> bool:
 		var font := load(UiKit.BUTTON_FONT) as Font
-		var w := font.get_string_size(str(Skins.get_skin(skin_id)["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var w := font.get_string_size(Skins.display_name(skin_id), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		return w <= custom_minimum_size.x - 12.0
 
 	func _text(font: Font, text: String, fs: int, y: float, color: Color) -> void:
