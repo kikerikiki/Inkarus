@@ -37,12 +37,12 @@ MSG_PUSH_SIDE,Von der Seite schieben,Push from the side
 MSG_CANT_PUSH,Lässt sich nicht weiterschieben,It won't budge
 MSG_TOO_FAR,Zu weit,Too far
 MSG_NO_SIGHT,Keine freie Sichtlinie,No clear line of sight
-MSG_DRAG_AWAY,Vom Ritter wegziehen,Drag away from Inky
+MSG_DRAG_AWAY,Von Inky wegziehen,Drag away from Inky
 MSG_OCCUPIED,Diese Stelle ist belegt,This spot is taken
 MSG_EXIT_FREE,Der Ausgang muss frei bleiben,The exit has to stay clear
 MSG_MARKED_ONLY,Hier trägt nur eine markierte Stelle Tinte,Ink only holds on a marked spot here
 MSG_NO_HOLD,Hier findet die Tinte keinen Halt,The ink finds no hold here
-MSG_DRAG_BACK,Zum Ritter zurückziehen,Drag back to Inky
+MSG_DRAG_BACK,Zu Inky zurückziehen,Drag back to Inky
 MSG_ECHO_STAYS,Dieses Echo bleibt,This echo stays
 MSG_ECHO_STUCK,Dieses Echo klebt fest,This echo is stuck
 MSG_ECHO_FAR,Echo zu weit entfernt,Echo too far away
@@ -135,7 +135,7 @@ LEVEL_W01_06,Radiergummi,Eraser
 LEVEL_W01_07,Leitern,Ladders
 LEVEL_W01_08,Schiebeblöcke,Sliding Blocks
 LEVEL_W01_09,Markierte Stellen,Marked Spots
-LEVEL_W01_10,Fundstücke,Finds
+LEVEL_W01_10,Fundstücke,Keepsakes
 LEVEL_W01_11,Tintenfässer,Inkwells
 LEVEL_W01_12,Die letzte Seite,The Last Page
 LEVEL_W01_13,Randnotizen,Margin Notes
@@ -203,7 +203,7 @@ NOTE_WERFEN_TITLE,Werfen,Throwing
 NOTE_WERFEN_TEXT,Zieh von Inky zum Ziel und lass los.,Drag from Inky to the target and let go.
 NOTE_STEIGEN_TITLE,Echo,Echo
 NOTE_STEIGEN_TEXT,Ein Echo ist fest: Steig darauf.,An echo is solid: climb onto it.
-NOTE_SAUGEN_TITLE,Zurückholen,Taking Back
+NOTE_SAUGEN_TITLE,Zurückholen,Pulling Back
 NOTE_SAUGEN_TEXT,Zieh vom Echo zurück zu Inky.,Drag from the echo back to Inky.
 NOTE_BUDGET_TITLE,Tinte,Ink
 NOTE_BUDGET_TEXT,"Jedes Echo kostet Tinte, und Inky wird blasser.","Every echo costs ink, and Inky grows paler."
@@ -223,11 +223,11 @@ NOTE_BLOCK_TITLE,Schiebeblock,Sliding Block
 NOTE_BLOCK_TEXT,"Lauf dagegen, um ihn zu schieben.",Walk into it to push it.
 NOTE_PUNKTE_TITLE,Markierte Stelle,Marked Spot
 NOTE_PUNKTE_TEXT,Hier wirfst du nur auf Ringe oder Pfützen.,Here you can only throw onto rings or puddles.
-NOTE_RISS_TITLE,Riss,Tear
-NOTE_RISS_TEXT,"Wer hineingeht, kommt am anderen Riss heraus.",Whoever goes in comes out of the other tear.
+NOTE_RISS_TITLE,Riss,Crack
+NOTE_RISS_TEXT,"Wer hineingeht, kommt am anderen Riss heraus.",Whoever goes in comes out of the other crack.
 NOTE_GEHEIMRISS_TITLE,Geheimer Ausgang,Secret Exit
-NOTE_GEHEIMRISS_TEXT,Ein Riss im Papier ist ein geheimer Ausgang zum Bonuslevel.,A tear in the paper: secret exit to the bonus level.
-NOTE_NOTIZ_TITLE,Notizzettel,Paper Slip
+NOTE_GEHEIMRISS_TEXT,Ein Riss im Papier ist ein geheimer Ausgang zum Bonuslevel.,A crack in the paper: secret exit to the bonus level.
+NOTE_NOTIZ_TITLE,Notizzettel,Note
 NOTE_NOTIZ_TEXT,"Trägt dich genau einmal, dann fällt er ab.","Carries you exactly once, then it falls away."
 NOTE_FASS_TITLE,Tintenfass,Inkwell
 NOTE_FASS_TEXT,Gibt dir Tinte für ein weiteres Echo.,Gives you ink for one more echo.
@@ -302,7 +302,7 @@ NOTE_NASS_SCHIEBEN_TIP,Lauf gegen das nasse Echo. Es rutscht weiter.,Walk into t
 NOTE_HAKEN_TITLE,Haken,Hook
 NOTE_HAKEN_TEXT,"Ein Echo am Haken hängt in der Luft, darunter bleibt es trocken.",An echo on a hook hangs in the air and stays dry.
 NOTE_WEICHPAPIER_TITLE,Weichpapier,Soft Paper
-NOTE_WEICHPAPIER_TEXT,"Weichpapier trägt einmal und reißt, sobald du heruntergehst.","Soft paper carries you once, then tears when you step off."
+NOTE_WEICHPAPIER_TEXT,"Weichpapier trägt einmal und reißt, sobald du heruntergehst.","Soft paper carries you once, then rips when you step off."
 NOTE_LOESCHBLATT_TITLE,Löschblatt,Blotting Paper
 NOTE_LOESCHBLATT_TEXT,Ein Echo auf dem Löschblatt bleibt fest und kommt nie zurück.,An echo on blotting paper stays firm and never comes back.
 NOTE_WOLKE_TITLE,Wolke,Cloud

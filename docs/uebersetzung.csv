@@ -37,12 +37,12 @@ MSG_PUSH_SIDE;Von der Seite schieben;Push from the side;Hinweis im Raum beim Tip
 MSG_CANT_PUSH;Lässt sich nicht weiterschieben;It won't budge;Hinweis im Raum beim Tippen und Ziehen;
 MSG_TOO_FAR;Zu weit;Too far;Hinweis im Raum beim Tippen und Ziehen;
 MSG_NO_SIGHT;Keine freie Sichtlinie;No clear line of sight;Hinweis im Raum beim Tippen und Ziehen;
-MSG_DRAG_AWAY;Vom Ritter wegziehen;Drag away from Inky;Hinweis im Raum beim Tippen und Ziehen;"Deutsch sagt „Ritter“ (alter Name der Figur); Englisch sagt „Inky“."
+MSG_DRAG_AWAY;Von Inky wegziehen;Drag away from Inky;Hinweis im Raum beim Tippen und Ziehen;"Deutsch sagt „Ritter“ (alter Name der Figur); Englisch sagt „Inky“."
 MSG_OCCUPIED;Diese Stelle ist belegt;This spot is taken;Hinweis im Raum beim Tippen und Ziehen;
 MSG_EXIT_FREE;Der Ausgang muss frei bleiben;The exit has to stay clear;Hinweis im Raum beim Tippen und Ziehen;
 MSG_MARKED_ONLY;Hier trägt nur eine markierte Stelle Tinte;Ink only holds on a marked spot here;Hinweis im Raum beim Tippen und Ziehen;
 MSG_NO_HOLD;Hier findet die Tinte keinen Halt;The ink finds no hold here;Hinweis im Raum beim Tippen und Ziehen;
-MSG_DRAG_BACK;Zum Ritter zurückziehen;Drag back to Inky;Hinweis im Raum beim Tippen und Ziehen;"Deutsch sagt „Ritter“ (alter Name der Figur); Englisch sagt „Inky“."
+MSG_DRAG_BACK;Zu Inky zurückziehen;Drag back to Inky;Hinweis im Raum beim Tippen und Ziehen;"Deutsch sagt „Ritter“ (alter Name der Figur); Englisch sagt „Inky“."
 MSG_ECHO_STAYS;Dieses Echo bleibt;This echo stays;"Hinweis im Raum beim Tippen und Ziehen; Raum (Hinweise, Regelzeile)";
 MSG_ECHO_STUCK;Dieses Echo klebt fest;This echo is stuck;Hinweis im Raum beim Tippen und Ziehen;
 MSG_ECHO_FAR;Echo zu weit entfernt;Echo too far away;Hinweis im Raum beim Tippen und Ziehen;
@@ -131,7 +131,7 @@ LEVEL_W01_06;Radiergummi;Eraser;Levelname (game/levels/w01_06.level, Zeile „# 
 LEVEL_W01_07;Leitern;Ladders;Levelname (game/levels/w01_07.level, Zeile „# name:“): Levelkarte, Kopfzeile im Raum, Abschluss;
 LEVEL_W01_08;Schiebeblöcke;Sliding Blocks;Levelname (game/levels/w01_08.level, Zeile „# name:“): Levelkarte, Kopfzeile im Raum, Abschluss;
 LEVEL_W01_09;Markierte Stellen;Marked Spots;Levelname (game/levels/w01_09.level, Zeile „# name:“): Levelkarte, Kopfzeile im Raum, Abschluss;
-LEVEL_W01_10;Fundstücke;Finds;Levelname (game/levels/w01_10.level, Zeile „# name:“): Levelkarte, Kopfzeile im Raum, Abschluss;„Fundstücke“ als „Finds“.
+LEVEL_W01_10;Fundstücke;Keepsakes;Levelname (game/levels/w01_10.level, Zeile „# name:“): Levelkarte, Kopfzeile im Raum, Abschluss;„Fundstücke“ als „Finds“.
 LEVEL_W01_11;Tintenfässer;Inkwells;Levelname (game/levels/w01_11.level, Zeile „# name:“): Levelkarte, Kopfzeile im Raum, Abschluss;
 LEVEL_W01_12;Die letzte Seite;The Last Page;Levelname (game/levels/w01_12.level, Zeile „# name:“): Levelkarte, Kopfzeile im Raum, Abschluss;
 LEVEL_W01_13;Randnotizen;Margin Notes;Levelname (game/levels/w01_13.level, Zeile „# name:“): Levelkarte, Kopfzeile im Raum, Abschluss;
@@ -199,7 +199,7 @@ NOTE_WERFEN_TITLE;Werfen;Throwing;Erklärkarte, Titel (game/data/notes.json): Ka
 NOTE_WERFEN_TEXT;Zieh von Inky zum Ziel und lass los.;Drag from Inky to the target and let go.;Erklärkarte, Text (game/data/notes.json): Karte im Raum, Notizen;
 NOTE_STEIGEN_TITLE;Echo;Echo;Erklärkarte, Titel (game/data/notes.json): Karte im Raum, Notizen;
 NOTE_STEIGEN_TEXT;Ein Echo ist fest: Steig darauf.;An echo is solid: climb onto it.;Erklärkarte, Text (game/data/notes.json): Karte im Raum, Notizen;
-NOTE_SAUGEN_TITLE;Zurückholen;Taking Back;Erklärkarte, Titel (game/data/notes.json): Karte im Raum, Notizen;„Zurückholen“ als „Taking Back“.
+NOTE_SAUGEN_TITLE;Zurückholen;Pulling Back;Erklärkarte, Titel (game/data/notes.json): Karte im Raum, Notizen;„Zurückholen“ als „Taking Back“.
 NOTE_SAUGEN_TEXT;Zieh vom Echo zurück zu Inky.;Drag from the echo back to Inky.;Erklärkarte, Text (game/data/notes.json): Karte im Raum, Notizen;
 NOTE_BUDGET_TITLE;Tinte;Ink;Erklärkarte, Titel (game/data/notes.json): Karte im Raum, Notizen;
 NOTE_BUDGET_TEXT;Jedes Echo kostet Tinte, und Inky wird blasser.;Every echo costs ink, and Inky grows paler.;Erklärkarte, Text (game/data/notes.json): Karte im Raum, Notizen;
@@ -219,11 +219,11 @@ NOTE_BLOCK_TITLE;Schiebeblock;Sliding Block;Erklärkarte, Titel (game/data/notes
 NOTE_BLOCK_TEXT;Lauf dagegen, um ihn zu schieben.;Walk into it to push it.;Erklärkarte, Text (game/data/notes.json): Karte im Raum, Notizen;
 NOTE_PUNKTE_TITLE;Markierte Stelle;Marked Spot;Erklärkarte, Titel (game/data/notes.json): Karte im Raum, Notizen;
 NOTE_PUNKTE_TEXT;Hier wirfst du nur auf Ringe oder Pfützen.;Here you can only throw onto rings or puddles.;Erklärkarte, Text (game/data/notes.json): Karte im Raum, Notizen;
-NOTE_RISS_TITLE;Riss;Tear;Erklärkarte, Titel (game/data/notes.json): Karte im Raum, Notizen;„Riss“ als „Tear“ (Riss im Papier).
-NOTE_RISS_TEXT;Wer hineingeht, kommt am anderen Riss heraus.;Whoever goes in comes out of the other tear.;Erklärkarte, Text (game/data/notes.json): Karte im Raum, Notizen;
+NOTE_RISS_TITLE;Riss;Crack;Erklärkarte, Titel (game/data/notes.json): Karte im Raum, Notizen;„Riss“ als „Tear“ (Riss im Papier).
+NOTE_RISS_TEXT;Wer hineingeht, kommt am anderen Riss heraus.;Whoever goes in comes out of the other crack.;Erklärkarte, Text (game/data/notes.json): Karte im Raum, Notizen;
 NOTE_GEHEIMRISS_TITLE;Geheimer Ausgang;Secret Exit;Erklärkarte, Titel (game/data/notes.json): Karte im Raum, Notizen;
-NOTE_GEHEIMRISS_TEXT;Ein Riss im Papier ist ein geheimer Ausgang zum Bonuslevel.;A tear in the paper: secret exit to the bonus level.;Erklärkarte, Text (game/data/notes.json): Karte im Raum, Notizen;
-NOTE_NOTIZ_TITLE;Notizzettel;Paper Slip;Erklärkarte, Titel (game/data/notes.json): Karte im Raum, Notizen;„Notizzettel“ als „Paper Slip“.
+NOTE_GEHEIMRISS_TEXT;Ein Riss im Papier ist ein geheimer Ausgang zum Bonuslevel.;A crack in the paper: secret exit to the bonus level.;Erklärkarte, Text (game/data/notes.json): Karte im Raum, Notizen;
+NOTE_NOTIZ_TITLE;Notizzettel;Note;Erklärkarte, Titel (game/data/notes.json): Karte im Raum, Notizen;„Notizzettel“ als „Paper Slip“.
 NOTE_NOTIZ_TEXT;Trägt dich genau einmal, dann fällt er ab.;Carries you exactly once, then it falls away.;Erklärkarte, Text (game/data/notes.json): Karte im Raum, Notizen;
 NOTE_FASS_TITLE;Tintenfass;Inkwell;Erklärkarte, Titel (game/data/notes.json): Karte im Raum, Notizen;
 NOTE_FASS_TEXT;Gibt dir Tinte für ein weiteres Echo.;Gives you ink for one more echo.;Erklärkarte, Text (game/data/notes.json): Karte im Raum, Notizen;
@@ -298,7 +298,7 @@ NOTE_NASS_SCHIEBEN_TIP;Lauf gegen das nasse Echo. Es rutscht weiter.;Walk into t
 NOTE_HAKEN_TITLE;Haken;Hook;Erklärkarte, Titel (game/data/notes.json): Karte im Raum, Notizen;
 NOTE_HAKEN_TEXT;Ein Echo am Haken hängt in der Luft, darunter bleibt es trocken.;An echo on a hook hangs in the air and stays dry.;Erklärkarte, Text (game/data/notes.json): Karte im Raum, Notizen;
 NOTE_WEICHPAPIER_TITLE;Weichpapier;Soft Paper;Erklärkarte, Titel (game/data/notes.json): Karte im Raum, Notizen;
-NOTE_WEICHPAPIER_TEXT;Weichpapier trägt einmal und reißt, sobald du heruntergehst.;Soft paper carries you once, then tears when you step off.;Erklärkarte, Text (game/data/notes.json): Karte im Raum, Notizen;
+NOTE_WEICHPAPIER_TEXT;Weichpapier trägt einmal und reißt, sobald du heruntergehst.;Soft paper carries you once, then rips when you step off.;Erklärkarte, Text (game/data/notes.json): Karte im Raum, Notizen;
 NOTE_LOESCHBLATT_TITLE;Löschblatt;Blotting Paper;Erklärkarte, Titel (game/data/notes.json): Karte im Raum, Notizen;
 NOTE_LOESCHBLATT_TEXT;Ein Echo auf dem Löschblatt bleibt fest und kommt nie zurück.;An echo on blotting paper stays firm and never comes back.;Erklärkarte, Text (game/data/notes.json): Karte im Raum, Notizen;
 NOTE_WOLKE_TITLE;Wolke;Cloud;Erklärkarte, Titel (game/data/notes.json): Karte im Raum, Notizen;
