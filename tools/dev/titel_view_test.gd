@@ -4,7 +4,7 @@ extends SceneTree
 ##   godot --headless --path game --script res://../tools/dev/titel_view_test.gd
 ## Geprüft: Ablauf (Intro, Sprung in die Schleife, zweiter Besuch), Antippen (Zahnrad
 ## ausgenommen), Text (Schrift, Farbe, Lage, Einblenden, Atmen), Zahnrad (Größe, sicherer
-## Bereich), Bildformat (ganzes Video, Maßstab min(B/720, H/1280), mittig), "Bewegung reduzieren", Musik (Schleife ab 34,2 s,
+## Bereich), Bildformat (ganzes Video, Maßstab min(B/540, H/960), mittig), "Bewegung reduzieren", Musik (Schleife ab 34,2 s,
 ## gleiche Lautstärke wie die Bildfolgen), Bild und Ton im Takt (kurze Messung; die lange
 ## Messung ist n1_t_shot.gd -- sync), die alten Knöpfe fehlen.
 
@@ -62,7 +62,7 @@ func find_buttons(n: Node, text: String, out: Array) -> void:
 
 func _run() -> void:
 	await process_frame
-	create_timer(170).timeout.connect(func() -> void:
+	create_timer(240).timeout.connect(func() -> void:
 		print("  FAIL Zeitlimit")
 		quit(1))
 	gs = root.get_node("GameState")
@@ -109,13 +109,13 @@ func _layout() -> void:
 		check(absf(view.x / view.y - float(a[1].x) / a[1].y) < 0.002, "%s: Zeichenfläche hat das Seitenverhältnis des Fensters (%s)" % [a[0], view])
 		var r: Rect2 = title.video_rect(view)
 		var sr: Rect2 = title.safe_rect(view)
-		# Lauf N3: ganzes 960x1760-Video, Maßstab min(B/720, H/1280), mittig; der sichere Bereich liegt ganz im Bild
-		var k := minf(view.x / 720.0, view.y / 1280.0)
-		check(absf(r.size.x - 960.0 * k) < 0.01 and absf(r.size.y - 1760.0 * k) < 0.01, "%s: Maßstab %.4f = min(B/720, H/1280)" % [a[0], k])
+		# Lauf N3: ganzes 720x1320-Video, Maßstab min(B/540, H/960), mittig; der sichere Bereich liegt ganz im Bild
+		var k := minf(view.x / 540.0, view.y / 960.0)
+		check(absf(r.size.x - 720.0 * k) < 0.01 and absf(r.size.y - 1320.0 * k) < 0.01, "%s: Maßstab %.4f = min(B/540, H/960)" % [a[0], k])
 		check(r.position.x <= 0.01 and r.position.y <= 0.01 and r.end.x >= view.x - 0.01 and r.end.y >= view.y - 0.01,
 			"%s: kein leerer Streifen, das Video füllt den Schirm (%s)" % [a[0], r])
 		check(Rect2(Vector2.ZERO, view).grow(0.01).encloses(sr), "%s: der sichere Bereich liegt ganz im Bild (%s von %s)" % [a[0], sr, view])
-		check(absf(sr.size.x / sr.size.y - 720.0 / 1280.0) < 0.001 and (absf(sr.size.x - view.x) < 0.5 or absf(sr.size.y - view.y) < 0.5),
+		check(absf(sr.size.x / sr.size.y - 540.0 / 960.0) < 0.001 and (absf(sr.size.x - view.x) < 0.5 or absf(sr.size.y - view.y) < 0.5),
 			"%s: sicherer Bereich 9:16 und an einer Seite bündig (%s)" % [a[0], sr])
 		check(absf((r.position.x + r.end.x) * 0.5 - view.x * 0.5) < 0.01 and absf((r.position.y + r.end.y) * 0.5 - view.y * 0.5) < 0.01,
 			"%s: mittig" % a[0])
@@ -227,11 +227,38 @@ func _intro_end() -> void:
 		elif title.state == 1:
 			switched = mt
 	check(switched >= 26.15 and switched < 26.6, "Die Schleife übernimmt bei Musikzeit %.3f s (Sollwert 26,2)" % switched)
-	check(last_vt > 26.0 and last_vt <= 26.21, "Das Intro-Video läuft bis %.3f s (Länge 26,2 s)" % last_vt)
+	# Lauf N6: das Video hat echte Bilder bis 27,4 s (Reserve nach 26,2 s); nach oben offen
+	check(last_vt >= 26.15, "Das Intro-Video liefert Bilder bis mindestens %.3f s (Sollwert >= 26,2)" % last_vt)
+	check(ended < 0.0, "Das Intro-Video endet nicht vor der Schleife (kein Standbild; Ende bei %.3f)" % ended)
 	var gap := (switched - ended) if ended >= 0.0 else 0.0
 	var gap_limit := 0.1 if DisplayServer.get_name() != "headless" else 0.2
 	check(gap <= gap_limit, "Standbild am Ende des Intros höchstens %.3f s (Grenze %.2f s, vorher 0,17 s)" % [gap, gap_limit])
 	await settle()
+	await _intro_alone()
+
+## Lauf N6: Das Intro allein (ohne Musik, ohne Schleife) bis zum Ende abspielen und messen, bis wann es Bilder liefert
+## (N4: die alte Datei endete bei 25,77 s trotz 26,1 s im Container).
+func _intro_alone() -> void:
+	var p := VideoStreamPlayer.new()
+	p.stream = load("res://textures/titel/titel_intro.ogv") as VideoStream
+	p.size = Vector2(72, 132)
+	root.add_child(p)
+	p.play()
+	var last_pos := 0.0
+	var size_ok := false
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 40000:
+		await process_frame
+		if not p.is_playing():
+			break
+		last_pos = p.stream_position
+		var tex := p.get_video_texture()
+		if tex != null and tex.get_width() == 720 and tex.get_height() == 1320:
+			size_ok = true
+	print("  MESS Intro allein: letzte Bildzeit %.3f s, nach %.2f s Wanduhr" % [last_pos, (Time.get_ticks_msec() - t0) / 1000.0])
+	check(size_ok, "Intro-Bildgröße 720x1320")
+	check(last_pos >= 26.2, "Das Intro liefert Bilder bis %.3f s (Datei 27,4 s; mindestens 26,2 nötig)" % last_pos)
+	p.queue_free()
 
 func _second_visit() -> void:
 	print("== Zweiter Besuch ==")

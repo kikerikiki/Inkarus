@@ -27,6 +27,9 @@ const VEIL_ALPHA := 1.0
 const FADE_N := 9
 ## So viel der ersten Zeile (Anteil) dauert das Einblenden.
 const FADE_LEN := 0.55
+## Lauf N6 T 4.3: In flachen Räumen (der Regen hat unter der Wolke nur diese eine Zeile) wirkt die
+## Säule bei 55 % zu blass: Dort blendet sie nur über so viel der Zelle ein.
+const FADE_LEN_FLAT := 0.25
 const GLIDE := 0.18
 ## So weit ruckt die gehaltene Wolke an (px) und so lange (hin und zurück).
 const NUDGE := 9.0
@@ -53,6 +56,8 @@ var nudges := 0
 var _clock := 0.0
 var _frame := 0
 var _sig := ""
+## Flacher Raum: aller Regen liegt in der Zeile direkt unter der Wolke.
+var _flat := false
 
 func setup(p_room: RoomView) -> void:
 	room = p_room
@@ -103,11 +108,29 @@ func refresh(s: PuzzleState, snap: bool) -> void:
 					_hits[cell] = _roof_drop(s, below)
 					if s.wet.has(below) or s.statues.has(below):
 						_wet_roofs[below] = true
+	_flat = _only_first_row()
 	if cloud != null:
 		_place_cloud(s.cloud_x, snap)
 	queue_redraw()
 	if _back_node != null:
 		_back_node.queue_redraw()
+
+## Liegt aller Regen (und aller Regen hinter Echos) in der ersten Zeile unter der Wolke?
+func _only_first_row() -> bool:
+	if cloud == null:
+		return false
+	var row: int = room.data.cloud.y + 1
+	for c: Vector2i in _cells:
+		if c.y != row:
+			return false
+	for c: Vector2i in _back:
+		if c.y != row:
+			return false
+	return not _cells.is_empty() or not _back.is_empty()
+
+## Wie lang (Anteil der ersten Zeile) das Einblenden dauert.
+func fade_len() -> float:
+	return FADE_LEN_FLAT if _flat else FADE_LEN
 
 ## Um so viel liegt die Oberkante des Dachs in `cell` unter der Zelloberkante.
 func _roof_drop(s: PuzzleState, cell: Vector2i) -> float:
@@ -245,7 +268,7 @@ func _paint(ci: CanvasItem, strip: String, frame: int, rect: Rect2, part: Rect2,
 	for i in FADE_N:
 		var t0 := float(i) / FADE_N
 		var t1 := float(i + 1) / FADE_N
-		var k := smoothstep(0.0, 1.0, (t0 + t1) * 0.5 / FADE_LEN)
+		var k := smoothstep(0.0, 1.0, (t0 + t1) * 0.5 / fade_len())
 		var c := Color(col.r, col.g, col.b, col.a * k)
 		ObjectArt.draw(ci, strip, frame,
 			Rect2(rect.position + Vector2(0, rect.size.y * t0), Vector2(rect.size.x, rect.size.y / FADE_N)),

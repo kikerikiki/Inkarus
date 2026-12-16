@@ -432,7 +432,11 @@ func _aufrufwege() -> void:
 	# Titel: Menümusik; das Intro ist eine eigene Szene, danach die Karte
 	change_scene_to_file("res://scenes/ui/title_screen.tscn")
 	await idle(0.8)
-	check(music.is_quiet() and music.world > 0, "Titel: Menümusik")
+	# Lauf N6: Seit N1 spielt der Titel sein eigenes Stück (titel.ogg) auf dem Bildfolgen-Spieler; die
+	# Menümusik ist dann aus (world == 0). Der alte Prüfpunkt erwartete noch die Menümusik.
+	await until(func() -> bool: return is_playing_state(), 5.0)
+	check(is_playing_state() and music.world == 0 and not world_audible()
+		and music.story_player().stream.resource_path.ends_with("titel.ogg"), "Titel: eigenes Stück titel.ogg, Menümusik aus")
 	var starts: int = music.starts
 	var resumes: int = music.story_resumes
 	SEQ.pending = "intro"
