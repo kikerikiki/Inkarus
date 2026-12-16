@@ -16,6 +16,8 @@ extends Node2D
 
 const DIR := "res://textures/map/heftseiten/"
 const COUNT := 13
+## Seiten (0-basiert) mit Handschrift: Für Englisch gibt es eigene Bilder (Lauf N3).
+const EN_PAGES := [5, 11]
 ## Die "3." oben links auf Seite 13 im Bild (x, y, Breite, Höhe): bleibt auf der Karte frei
 ## (tools/dev/n1_heftseiten_lage.py rechnet die Lage mit 14 Bildpunkten Luft darum).
 const NUMBER_13 := Rect2(153, 168, 24, 22)
@@ -61,12 +63,32 @@ var bonus_shown := false
 # ---------------------------------------------------------------- Rechnen (ohne Szene)
 
 ## Bild einer Seite. "voll" (860 x 1100): nur, solange eine Seite groß offen ist. "klein" (0,7):
-## Zettel im Raum und Vorschau in den Notizen. "karte": wie klein (die Karte zeigt die ganze Seite).
+## Vorschau in den Notizen. "karte": wie klein (die Karte zeigt die ganze Seite).
 ## Die Geometrie (BODY, SIZES) gilt für "voll"; die kleine Fassung ist 0,7 davon.
-static func tex_path(page: int, kind: String = "voll") -> String:
+## Lauf N3 (B): `lang` "en" nimmt für die Seiten mit Handschrift (6 und 12) die englische Fassung
+## (`en/`); alle anderen Seiten sind in beiden Sprachen dieselben. Die Sprachwahl bindet Strang D an.
+static func tex_path(page: int, kind: String = "voll", lang: String = "de") -> String:
+	var dir := DIR + "en/" if lang == "en" and EN_PAGES.has(page) else DIR
 	if kind == "voll":
-		return DIR + "heftseite_%02d.webp" % (page + 1)
-	return DIR + "heftseite_%02d_klein.webp" % (page + 1)
+		return dir + "heftseite_%02d.webp" % (page + 1)
+	return dir + "heftseite_%02d_klein.webp" % (page + 1)
+
+## Nur die Zeichnung der Seite (Farbe + Alpha, 860 x 1100, gleiche Lage wie die Heftseite, ohne
+## Papier und Linien), für den Raum (Lauf N3, B). Seiten 6 und 12 haben eine englische Fassung.
+static func drawing_path(page: int, lang: String = "de") -> String:
+	var suffix := "_en" if lang == "en" and EN_PAGES.has(page) else ""
+	return DIR + "zeichnung/zeichnung_%02d%s.webp" % [page + 1, suffix]
+
+## Wie `drawing_path`, aber zu einem Level von Welt 1 (Kennung "w01_NN"). Leer, wenn das Level keine
+## Heftseite hat.
+static func page_drawing_path(level: String, lang: String = "de") -> String:
+	if not applies_to(level):
+		return ""
+	return drawing_path(page_of(level), lang)
+
+## Gilt eine Heftseite für dieses Level? Nur Welt 1, Level 1 bis 13 (Seite N = Level N).
+static func applies_to(id: String) -> bool:
+	return id.begins_with("w01_") and LevelCatalog.number_of(id) >= 1 and LevelCatalog.number_of(id) <= COUNT
 
 ## Kennung des Levels von Welt 1 zu einer Seite (0-basiert).
 static func level_id(page: int) -> String:

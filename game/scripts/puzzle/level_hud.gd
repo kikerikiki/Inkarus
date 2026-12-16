@@ -528,26 +528,8 @@ func hide_notes() -> void:
 func pause_open() -> bool:
 	return pause_overlay != null
 
-## Lauf N1, Strang H: der Zettel mit der Heftseite (nur Welt 1, sonst null).
-var page_slip: PageSlip
-
-## Heftseite groß offen oder eben erst zu: Der Raum nimmt keine Eingabe an, der Raum steht still.
-func page_open() -> bool:
-	return get_node_or_null("PageViewer") != null or PageViewer.recently_closed()
-
-## Soll ein Tipp an dieser Stelle der Raum-Eingabe vorenthalten werden (Viewer offen oder Tipp auf dem Zettel)?
-func page_blocks(pos: Vector2) -> bool:
-	if page_open():
-		return true
-	return page_slip != null and page_slip.visible and page_slip.screen_rect().has_point(pos)
-
-## Legt den Zettel für das Level `id` an (hinter alle anderen Teile der Anzeige, aber über die Kopfzeile).
-func add_page_slip(id: String) -> PageSlip:
-	page_slip = PageSlip.new()
-	page_slip.setup(id)
-	add_child(page_slip)
-	move_child(page_slip, 1)
-	return page_slip
+## Lauf N3 (B): Den Zettel mit der Heftseite im Raum gibt es nicht mehr. Die Zeichnung der Seite liegt
+## auf dem großen Blatt des Hintergrunds (SheetDrawing, LevelBackdrop), ohne Antippen.
 
 ## Lauf Playtest: das Notizfeld (null, wenn zu).
 var note_panel: PlaytestPanel

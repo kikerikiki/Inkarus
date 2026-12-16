@@ -126,29 +126,4 @@ func _run() -> void:
 			await touch(slot.get_global_rect().get_center(), false)
 			await wait(0.8)
 			await snap("notizen_heftseiten_gross")
-		"gif":
-			progress()
-			size_for(ASPECTS[0])
-			var id := "w01_08"
-			gs.save_run(id, 0, true, false)
-			cls.next_level_path = cat.path_for(id)
-			change_scene_to_file("res://scenes/puzzle/puzzle_level.tscn")
-			await wait(1.8)
-			current_scene.hud.set_tip("")
-			await wait(0.4)
-			out += "gif/"
-			DirAccess.make_dir_recursive_absolute(out)
-			var n := 0
-			var slip: Control = current_scene.hud.page_slip
-			var at: Vector2 = slip.screen_rect().get_center()
-			var plan := [["idle", 6], ["tap", 1], ["open", 20], ["hold", 6], ["tap", 1], ["close", 14], ["idle", 5]]
-			for step: Array in plan:
-				for i in int(step[1]):
-					if step[0] == "tap":
-						var target: Vector2 = at if n < 20 else root.get_visible_rect().size * 0.5
-						await touch(target, true)
-						await touch(target, false)
-					await wait(0.055)
-					await snap("%03d" % n)
-					n += 1
 	quit(0)

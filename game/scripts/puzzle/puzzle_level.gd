@@ -141,8 +141,7 @@ func _ready() -> void:
 	SilentScene.on_enter(self)   # Lauf T6, B7: stumme Szene beim Betreten
 	# iOS meldet den sicheren Bereich mitunter erst kurz nach dem Start.
 	SafeArea.watch(self, func() -> void:
-		apply_camera(room_index)
-		_place_page_slip())
+		apply_camera(room_index))
 
 ## Lauf W1, Strang D: Die Ausweichbögen aller möglichen Würfe, Rückflüge und Froschflüge werden im
 ## Voraus geplant (ArcPrefetch, ArcPlans), je Bild höchstens ArcPlans.BUDGET_US. Beim Wurf wird nur
@@ -193,7 +192,7 @@ func _stuck_tick(delta: float) -> void:
 	if hud == null or state == null or data == null:
 		return
 	var calm := not _busy and not _transitioning and not level_done and not state.dead \
-		and not state.won and not hud.pause_open() and not hud.note_open() and not hud.page_open()
+		and not state.won and not hud.pause_open() and not hud.note_open()
 	if not calm:
 		_stuck_wait = 0.0
 		if hud.stuck_shown():
@@ -372,9 +371,6 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 	hud.layer = 2   # über der Schriftrolle (ScrollWipe, 1)
 	add_child(hud)
 	hud.build(level_name(), rooms.size(), _has_drop)
-	# Lauf N1, Strang H: In Welt 1 schaut die Heftseite des Levels als Zettel hervor.
-	if PageSlip.applies_to(manifest.id):
-		hud.add_page_slip(manifest.id)
 	hud.menu_pressed.connect(hud.open_pause)
 	hud.leave_pressed.connect(_leave_to_map)
 	hud.note_pressed.connect(func() -> void:
@@ -571,16 +567,10 @@ func _enter_room(index: int) -> void:
 	sync_board()
 	_update_hud()
 	_introduce_room()
-	_place_page_slip()
+	# Lauf N3 (B, Teil 4): Die Heftseite des Levels ist gefunden, sobald sein erster Raum geöffnet ist.
+	if MapPages.applies_to(manifest.id):
+		GameState.mark_page(manifest.id)
 	room_entered.emit(index)
-
-## Lauf N1, Strang H: Der Zettel steht unten links oder rechts im freien Streifen unter dem Raum.
-func _place_page_slip() -> void:
-	if hud == null or hud.page_slip == null or data == null:
-		return
-	var view := get_viewport_rect().size
-	hud.page_slip.place(PageSlip.layout(manifest.id, view, PageSlip.room_rect(data.cols, data.rows, view),
-		SafeArea.level_push(view)))
 
 # ---------------------------------------------------------------- Tutorial
 
