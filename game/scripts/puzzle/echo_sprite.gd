@@ -8,7 +8,9 @@ extends Node2D
 ##   echo_dry      das stehende Echo: hell, rissig, starr, im gedeckten Ton
 ##                 des Skins (Tusche: grau)
 ##   echo_dissolve wird wieder nass und zerfließt (Zurückholen, Verlust)
-## Stil-Skins bringen alle Streifen fertig mit und tragen kein Material.
+## Lauf N3: Mit einem Skin (nicht Standard-Inky) zeichnet der Shader des Skins auch die Echos; die Bilder werden
+## einmal je Skin gebacken (EchoSkin) und hier als gewöhnliche Texturen ohne Material benutzt (`drawn_frames`).
+## `frames()` bleibt die Vorlage (Maße, Masken).
 ## Ein NASSES Echo (Welt 3) bleibt auf dem letzten nassen Bild stehen (Bild 7)
 ## und trocknet erst, wenn die Regeln es trocknen. Seine Tropfen (`Drops`)
 ## zeigen die Restaktionen: Das ist eine Regelanzeige, kein Schmuck (seit
@@ -73,8 +75,16 @@ var boost := 1.0
 ## SpriteFrames mit den Echo-Animationen und dem Geschoss (Strips im
 ## Standardordner; die Farbe des Skins kommt über das Material).
 static func frames() -> SpriteFrames:
+	return _frames(false)
+
+## Die Bilder, die gezeichnet werden (Lauf N3): mit einem Skin die gebackenen Bilder im Stil des Skins
+## (EchoSkin), sonst die Vorlagen. `frames()` bleibt für alles, was die Vorlagen braucht (Maße, Masken, Bahnen).
+static func drawn_frames() -> SpriteFrames:
+	return _frames(EchoSkin.active())
+
+static func _frames(styled: bool) -> SpriteFrames:
 	var dir := Skins.DEFAULT_ANIM_DIR
-	var key := dir + ("#" + FroschEcho.ID if FroschEcho.active() else "")
+	var key := dir + ("#" + FroschEcho.ID if FroschEcho.active() else "") + ("@" + Skins.current_id() if styled else "")
 	if _frames_cache.has(key):
 		return _frames_cache[key]
 	var sf := SpriteFrames.new()
@@ -96,6 +106,7 @@ static func frames() -> SpriteFrames:
 		var path := "%s/%s.png" % [FroschEcho.anim_dir(strip, dir), strip]   # Frosch: mit Froschkopf (S2, A4)
 		var tex := load(path) as Texture2D
 		var info: Dictionary = anims.get(strip, {})
+		var id := Skins.current_id()
 		sf.add_animation(spec[0])
 		sf.set_animation_speed(spec[0], float(info.get("fps", 16)))
 		sf.set_animation_loop(spec[0], spec[4])
@@ -104,6 +115,11 @@ static func frames() -> SpriteFrames:
 		var count := int(info.get("frames", tex.get_width() / fw))
 		var last: int = count - 1 if int(spec[3]) < 0 else int(spec[3])
 		for i in range(int(spec[2]), last + 1):
+			if styled:
+				var baked := EchoSkin.cell(id, strip, i)   # gleiche Größe wie die Vorlage
+				if baked != null:
+					sf.add_frame(spec[0], baked)
+					continue
 			var at := AtlasTexture.new()
 			at.atlas = tex
 			at.region = Rect2(i * fw, 0, fw, fh)
@@ -155,7 +171,7 @@ static func make(p_facing: int = 1) -> EchoSprite:
 func _build() -> void:
 	fig = AnimatedSprite2D.new()
 	fig.name = "Fig"
-	fig.sprite_frames = frames()
+	fig.sprite_frames = drawn_frames()
 	var sc := art_scale()
 	fig.scale = Vector2(sc * float(facing), sc)
 	fig.position = art_offset()
@@ -165,7 +181,7 @@ func _build() -> void:
 	drops.visible = false
 	_place_mark(drops)
 	add_child(drops)
-	wet_form = StripSprite.make(FroschEcho.strip("echo_nass_form"))
+	wet_form = StripSprite.make(EchoSkin.object_strip("echo_nass_form"))
 	wet_form.name = "NassForm"
 	wet_form.scale.x = float(facing)
 	wet_form.visible = false
@@ -179,7 +195,7 @@ func _build() -> void:
 	gloss.visible = false
 	gloss.loop(0)
 	add_child(gloss)
-	old_art = StripSprite.make(FroschEcho.strip("altes_echo"))
+	old_art = StripSprite.make(EchoSkin.object_strip("altes_echo"))
 	old_art.name = "Alt"
 	old_art.visible = false
 	old_art.still(0)
@@ -210,6 +226,8 @@ func set_rain(n: int) -> void:
 ## und halb durchsichtig; eingefärbt wird es über die Modulation (der
 ## Tinten-Shader der Skins färbt Dunkles und ließe Weiß weiß).
 static func wet_tone() -> Color:
+	if EchoSkin.active():
+		return Color.WHITE   # die Form ist schon im Stil des Skins gebacken (EchoSkin)
 	var ink := Skins.color()
 	return Color(ink.r, ink.g, ink.b, 1.0)
 
@@ -353,6 +371,9 @@ func _on_finished() -> void:
 
 ## Das Material zum Bild: nass, trocken oder dazwischen.
 func _apply_tint() -> void:
+	if EchoSkin.active():
+		fig.material = null   # Bilder sind im Stil des Skins gebacken, ohne Material
+		return
 	var w := 1.0
 	match fig.animation:
 		A_DRY:

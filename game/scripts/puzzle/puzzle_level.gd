@@ -467,6 +467,7 @@ func _dress_player(spr: AnimatedSprite2D) -> void:
 		LevelCatalog.number_of(manifest.id) if manifest != null and manifest.id.begins_with("w") else 0)
 	SkinFx.attach(spr, id, self)
 	spr.set_meta("skin_id", id)
+	EchoSkin.warm()   # Lauf N3: die Echos im Stil des Skins rechnen, bevor das erste geworfen wird
 
 ## Lauf S2, A2: Wechselt der Skin im laufenden Level (Siegbildschirm), zieht Inky im
 ## Raum nach: altes Material, Merkmale und Effekt weg, neue dran. Nichts, wenn gleich.

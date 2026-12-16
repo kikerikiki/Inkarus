@@ -22,9 +22,12 @@ fi
 rot=0
 for t in $TESTS; do
   FPS=""
+  HL="--headless"
+  # Lauf N3: nur dieser Test braucht ein Fenster (Bildpunkte der Skins); ohne Fenster prüft er nur den Aufbau
+  case "$t" in n3_echo_stil_view_test) HL="";; esac
   # Wurfzeiten in Frames: feste Bildrate
   case "$t" in wut_view_test|origami_view_test|pinsel_view_test|bilder_view_test|picture_view_test|t7_tempo_view_test|t8_bogen_view_test) FPS="--fixed-fps 60";; esac
-  "$G" --headless $FPS --path game --script res://../tools/dev/$t.gd > "$OUT/t_$t.txt" 2>&1
+  "$G" $HL $FPS --path game --script res://../tools/dev/$t.gd > "$OUT/t_$t.txt" 2>&1
   code=$?
   e=$(grep -c "SCRIPT ERROR" "$OUT/t_$t.txt")
   ok=$(grep -c "^ *OK " "$OUT/t_$t.txt")

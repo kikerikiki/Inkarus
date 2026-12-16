@@ -71,7 +71,7 @@ void fragment() {
 	// Auge: vier bis fünf kurze, leicht schräge senkrechte Striche an der gemessenen
 	// Augenlage (Kreis um `eye`). Alle anderen hellen Töne (Braue, Glanz) bleiben Lücken.
 	vec2 ed = c.px - eye.xy;
-	float in_eye = 1.0 - smoothstep(eye.z + 0.3, eye.z + 1.0, length(ed));
+	float in_eye = (1.0 - smoothstep(eye.z + 0.3, eye.z + 1.0, length(ed))) * (1.0 - echo);   // Echos sind blind (N3)
 	float bars = smoothstep(0.25, 0.45, abs(fract((ed.x + 0.18 * ed.y) / 1.5) - 0.5) * 2.0);
 	float ea = in_eye * mix(0.35, 0.98, 1.0 - bars) * c.a;
 

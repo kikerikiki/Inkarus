@@ -235,6 +235,25 @@ static func echo_material(id: String, wetness: float) -> ShaderMaterial:
 		_echo_materials[key] = m
 	return _echo_materials[key]
 
+## Lauf N3, Teil 5: Material, mit dem der Skin ein Echo-Bild zeichnet (nur zum Backen, scripts/puzzle/echo_skin.gd).
+## `dry`: 0 nass .. 1 trocken; `base`: Körperhelligkeit der Vorlage (-1: aus `dry`); `alpha`: Faktor auf die
+## Deckkraft der Vorlage. Nichts läuft darin (`reduced` = 1): Das Bild ist ein Standbild.
+static func echo_style_material(id: String, dry: float, base := -1.0, alpha := 1.0) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load(SKIN_SHADER % id)
+	_bind_textures(m, id)
+	m.set_shader_parameter("reduced", 1.0)
+	m.set_shader_parameter("echo", 1.0)
+	m.set_shader_parameter("echo_dry", dry)
+	m.set_shader_parameter("echo_base", base)
+	m.set_shader_parameter("echo_alpha", alpha)
+	m.set_shader_parameter("echo_edge", color_of(id))
+	# Der Frosch schneidet bei Inky den Kopf an der Halslinie ab; die Echo-Streifen haben ihren Kopf schon.
+	for u: Dictionary in m.shader.get_shader_uniform_list():
+		if str(u["name"]) == "hals_an":
+			m.set_shader_parameter("hals_an", 0.0)
+	return m
+
 ## Material der Effekt-Streifen: Inkys Tinte.
 static func ink_material() -> ShaderMaterial:
 	return material()
