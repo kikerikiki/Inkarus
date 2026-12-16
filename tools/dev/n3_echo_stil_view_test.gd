@@ -117,8 +117,8 @@ func _structure(id: String) -> void:
 		check(e2.wet_form.modulate == Color.WHITE, "%s: Regenform nicht noch einmal eingefärbt" % id)
 		# Geschoss
 		var shot: Node = load("res://scripts/puzzle/level_animator.gd").ShotFx.new()
-		shot.set_process(false)   # läuft ohne Animator nicht
 		root.add_child(shot)
+		shot.set_process(false)   # läuft ohne Animator nicht
 		check(shot.spr.material == null and EK.is_baked(shot.spr.sprite_frames.get_frame_texture(ES.A_SHOT, 0), id),
 			"%s: Geschoss im Flug im Stil des Skins" % id)
 		shot.queue_free()
