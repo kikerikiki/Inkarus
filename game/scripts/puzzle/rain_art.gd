@@ -610,6 +610,7 @@ class HookCell:
 
 	func _built() -> void:
 		art = _strip("haken")
+		art.set_n7("haken")
 
 	func loaded() -> bool:
 		return _loaded
@@ -955,13 +956,27 @@ class DarkLayer:
 		extends Node2D
 		var layer: DarkLayer
 
+		## Lauf N7 E: eine gemalte Kachel, je Zelle um 0, 90, 180 oder 270 Grad gedreht (fest pro
+		## Zelle). `p` 0..1: so weit ist sie aufgezogen (beim Fressen), 1 = ganz da.
+		func _n7_tile(tex: Texture2D, cell: Vector2i, p: float) -> void:
+			var cs := PuzzleGrid.CELL_SIZE
+			var side := cs * N7Stil.ELEMENT_BILD / N7Stil.ELEMENT_ZELLE
+			var sc := lerpf(0.55, 1.0, clampf(p, 0.0, 1.0))
+			draw_set_transform(layer.room.grid.cell_center(cell), N7Stil.dunkel_drehung(cell), Vector2(sc, sc))
+			draw_texture_rect(tex, Rect2(-side * 0.5, -side * 0.5, side, side), false,
+				Color(1, 1, 1, clampf(p * 2.0, 0.0, 1.0)))
+			draw_set_transform(Vector2.ZERO)
+
 		func _draw() -> void:
 			var g := layer.room.grid
 			var last := ObjectArt.frames("dunkel_frisst") - 1
+			var tile := N7Stil.element_tex(layer.room.n7_welt, "dunkel")
 			for cell: Vector2i in layer._dark:
 				if not layer.shown(cell):
 					continue
-				if layer._eat.has(cell):
+				if tile != null:
+					_n7_tile(tile, cell, layer.alpha_of(cell))
+				elif layer._eat.has(cell):
 					ObjectArt.draw(self, "dunkel_frisst", mini(int(float(layer._eat[cell])), last),
 						g.cell_rect(cell))
 				else:
@@ -969,4 +984,7 @@ class DarkLayer:
 			for cell: Vector2i in layer._snaps:
 				var seq: Array = layer.SNAP_SEQ
 				var i := mini(int(float((layer._snaps[cell] as Array)[0])), seq.size() - 1)
+				if tile != null:
+					_n7_tile(tile, cell, float(seq[i]) / float(layer.SNAP_GONE))
+					continue
 				ObjectArt.draw(self, "dunkel_frisst", int(seq[i]), g.cell_rect(cell))

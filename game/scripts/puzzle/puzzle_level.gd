@@ -1518,7 +1518,7 @@ func _carrier_drop(cell: Vector2i, as_state: PuzzleState = null) -> float:
 		if state.ships.has(cell):
 			return PaperArt.SHIP_DROP
 		if not state.koi.is_empty() and PuzzleRules.koi_at(state, cell):
-			return PaperArt.KOI_DROP
+			return PaperArt.koi_drop(current_room().n7_welt if not rooms.is_empty() else 0)
 		if PuzzleRules.frog_dir(PuzzleRules.cell_at(data, state, cell)) != 0:
 			return PaperArt.FROG_DROP
 	return 0.0

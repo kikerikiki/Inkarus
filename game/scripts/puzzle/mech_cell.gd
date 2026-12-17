@@ -29,12 +29,18 @@ var _pan_offset := 0    # </>: -1 oben, 0 home, +1 unten
 var _pan_y := 0.0       # gezeichnete Höhe der Schale in Zellen
 var _pan_tween: Tween
 var _cone := -1         # l: Zellen, die der Lichtkegel gerade erreicht
+## Lauf N7 E: Welt der gemalten Elementbilder (RoomView.n7_welt), 0 = alte Streifen.
+var n7_welt := 0
+var _n7_pan := false    # </>: gemalte Schale; die Kette ist dann ein gezeichneter Strich
+var _rope := Vector2.ZERO   # </>: Strich von y (Spitze der Schale) bis y (Decke), in Zellkoordinaten
 
 const DANGER := Color(0.78, 0.22, 0.16)
 const GOLD := Color(0.98, 0.80, 0.22)
 
 ## Lage im Bild von waage_schale: Oberkante der Schale, auf der man steht.
 const PAN_TOP := 115.0 / 144.0
+## Lauf N7 E: Oberkante der gemalten Schale (Zeile 86 von 128), auf der man steht.
+const PAN_TOP_N7 := 86.0 / 128.0
 ## Unterkante der Glühbirne im Bild der Lampe.
 const BULB := 100.0 / 144.0
 
@@ -72,6 +78,12 @@ func setup(p_ch: String, p_cell: Vector2i, top_left: Vector2,
 		add_child(_extra)
 	if STRIPS.has(ch):
 		_art = StripSprite.make("laterne" if ch == "l" and look == 4 else str(STRIPS[ch]), Vector2(cs, cs) * 0.5)
+		if ch == "<" or ch == ">":
+			_n7_pan = N7Stil.hat_element(n7_welt, "waagschale")
+			if _n7_pan:
+				_art.n7_welt = n7_welt
+				_art.set_n7("waagschale")
+				_extra.visible = false
 		add_child(_art)
 	match ch:
 		"R":
@@ -147,11 +159,22 @@ func _set_pan(y: float) -> void:
 	_pan_y = y
 	var top := y * cs - PAN_TOP * cs + 1.0
 	_art.parts = [[Rect2(-cs * 0.5, top - cs * 0.5, cs, cs), ObjectArt.FULL]]
-	_art.queue_redraw()
 	var up := cell + Vector2i.UP
 	while data.in_bounds(up) and not ("#DFNpjh" as String).contains(data.at(up)):
 		up += Vector2i.UP
 	var ceiling := float(up.y + 1 - cell.y) * cs
+	if _n7_pan:
+		# das gemalte Bild so setzen, dass die Oberkante der Schale auf Zellhöhe y liegt; von der
+		# Spitze der Aufhängung geht ein Seil bis zur Decke
+		var k := cs / N7Stil.ELEMENT_ZELLE
+		var img_top := y * cs + 1.0 - (32.0 + PAN_TOP_N7 * N7Stil.ELEMENT_ZELLE) * k
+		var side := N7Stil.ELEMENT_BILD * k
+		_art.n7_parts = [[Rect2(-side * 0.5, img_top - cs * 0.5, side, side), ObjectArt.FULL]]
+		_rope = Vector2(img_top + 32.0 * k + 1.0, ceiling)
+		_art.queue_redraw()
+		queue_redraw()
+		return
+	_art.queue_redraw()
 	var parts: Array = []
 	var yy := top + 1.0
 	while yy > ceiling + 0.5:
@@ -277,6 +300,10 @@ func _draw() -> void:
 					draw_polyline(PackedVector2Array([Vector2(cs * 0.34, y0),
 						Vector2(cs * 0.5, y0 + cs * 0.13), Vector2(cs * 0.66, y0)]),
 						DANGER, 4.5, true)
+		"<", ">":
+			if _n7_pan and _rope.x > _rope.y:
+				draw_line(Vector2(cs * 0.5, _rope.x), Vector2(cs * 0.5, _rope.y),
+					Color(N7Stil.dunkel(n7_welt), 0.9), 1.8, true)
 		"G":
 			# Zahnrad: Kreis mit Zähnen; zu = Zähne im Weg (voll), offen = blass
 			var alpha := 0.35 if _open else 0.95

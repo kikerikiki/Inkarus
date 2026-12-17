@@ -25,6 +25,9 @@ var _progress := 0.0   # 0 = offen, 1 = voll Tinte
 var _impact_x := 0.5   # Aufschlagstelle relativ (0..1)
 var _tween: Tween
 var _water: StripSprite
+## Lauf N7 E: Welt der gemalten Elementbilder (RoomView.n7_welt), 0 = alte Streifen.
+var n7_welt := 0
+var _n7 := false
 
 func setup(p_cell: Vector2i, top_left: Vector2, p_theme: WorldTheme,
 		run_start: Vector2i, p_data: PuzzleLevelData) -> void:
@@ -38,10 +41,23 @@ func setup(p_cell: Vector2i, top_left: Vector2, p_theme: WorldTheme,
 	# Nebeneinander liegende Pfützen teilen das Startbild, sonst bricht die
 	# Welle an der Zellgrenze.
 	_water.loop(ObjectArt.start_of("pfuetze_wasser", run_start))
+	_water.n7_welt = n7_welt
+	_water.set_n7("wasser")
+	_n7 = N7Stil.hat_element(n7_welt, "wasser")
+	if _n7:
+		# Wasser neben Wasser stößt an der Zellgrenze zusammen (kein weicher Rand dazwischen);
+		# sonst reicht das Bild ein Stück über die Zelle hinaus (Zeilen 25 bis 166 von 192).
+		var left := p_data.in_bounds(cell + Vector2i.LEFT) and p_data.at(cell + Vector2i.LEFT) == "~"
+		var right := p_data.in_bounds(cell + Vector2i.RIGHT) and p_data.at(cell + Vector2i.RIGHT) == "~"
+		var x0 := 30.0 if left else 25.0     # 2 Bildpunkte Überlappung gegen Haarlinien an der Naht
+		var x1 := 162.0 if right else 166.0
+		var k := cs / N7Stil.ELEMENT_ZELLE
+		_water.n7_parts = [[Rect2((x0 - 96.0) * k, -96.0 * k, (x1 - x0) * k, N7Stil.ELEMENT_BILD * k),
+			Rect2(x0 / 192.0, 0.0, (x1 - x0) / 192.0, 1.0)]]
 	add_child(_water)
 	# Rahmen, wo das Wasser sonst offen endete (Korrektur C8). Er hängt nur am
-	# Raumplan: Füllen und Undo ändern nichts daran.
-	for side in frame_sides(p_data, cell):
+	# Raumplan: Füllen und Undo ändern nichts daran. Das gemalte Wasser hat seinen Rand selbst.
+	for side in ([] if _n7 else frame_sides(p_data, cell)):
 		add_child(StripSprite.make("pfuetze_rand_links" if side < 0 else "pfuetze_rand_rechts",
 			Vector2(cs, cs) * 0.5))
 	queue_redraw()
@@ -87,11 +103,16 @@ func _set_progress(v: float) -> void:
 func _h(i: int) -> float:
 	return WallPainter._hs(cell.x, cell.y, i)
 
+## Lauf N7 E: Oberfläche des gemalten Wassers, Anteil der Zellhöhe.
+const WATER_TOP_N7 := 36.0 / 128.0
+
 ## Oberkante der gefüllten Tinte in der Zelle (0 = bündig mit dem Boden daneben).
 const FILLED_TOP := 0.0
 
 func _draw() -> void:
 	var surface := cs * 0.5
+	if _n7:
+		surface = WATER_TOP_N7 * cs - 10.0   # gemalt liegt die Oberfläche bei Zeile 36 von 128
 	if _progress > 0.0:
 		_draw_ink(surface)
 

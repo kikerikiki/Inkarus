@@ -92,6 +92,15 @@ func set_fan_cell(fan_cell: Vector2i) -> void:
 		if ahead >= 1 and ahead <= 2 and absi(cell.y - fan_cell.y) <= 1:
 			_fan_spots.append(cell)
 
+## Lauf N7 E: Mit dem gemalten Fächer (Welt 3) übernehmen die Windlinien (FanArt); die Wellen
+## entfallen.
+func hide_waves() -> void:
+	_waves.clear()
+	_spots.clear()
+	_fan_spots.clear()
+	set_process(false)
+	queue_redraw()
+
 ## Wie viele Wellen gerade ziehen (Tests).
 func wave_count() -> int:
 	return _waves.size()

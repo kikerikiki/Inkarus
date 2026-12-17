@@ -23,6 +23,28 @@ var _t := 0.0
 var _then := Callable()
 var _player: StripPlayer
 
+## Lauf N7, Strang E: das gemalte Bild an Stelle des Streifens. `n7` ist der Name in
+## textures/n7/elemente/welt<n>/ ("" = alter Streifen, auch wenn es für die Welt des Raums kein
+## Bild gibt). Der Streifen läuft unverändert weiter (Bildnummer, Takt, `once`-Rückrufe), nur
+## gezeichnet wird das eine Bild: Es ist 192 x 192, die Zelle sein mittleres Feld 128 x 128.
+var n7 := ""
+## 0 = Welt des Raums, in dem der Node steht.
+var n7_welt := 0
+## Das gemalte Bild gilt nur bis zu dieser Bildnummer des Streifens (Seidenpapier: Bild 0, danach
+## der alte Riss).
+var n7_bis := 99
+## Bildnummer -> Stauchung in x (Schere, zugeschnappt).
+var n7_stauchung: Dictionary = {}
+## Versatz in px und Abdunkelung (0..1) beim letzten Bild des Streifens, dazwischen anteilig
+## (Platte, gedrückt).
+var n7_versatz := Vector2.ZERO
+var n7_dunkel := 0.0
+## Eigene Ziele [Rect2 um den Node, Ausschnitt 0..1] statt der Zelle (Waagschale).
+var n7_parts: Array = []
+var _n7_world := 0
+var _n7_checked := false
+var _n7_tex: Texture2D
+
 static func make(p_strip: String, at: Vector2 = Vector2.ZERO, p_frame: int = 0) -> StripSprite:
 	var s := StripSprite.new()
 	s.strip = p_strip
@@ -40,6 +62,31 @@ func _enter_tree() -> void:
 	if n != null:
 		_player = (n as RoomView).strip_player
 		_player.add(self)
+		_n7_world = (n as RoomView).n7_welt
+		_n7_checked = false
+		if N7Stil.kontur_an(strip) and material == null and _n7_world > 0:
+			material = N7Stil.kontur_material(_n7_world)
+
+## Nimmt ab jetzt das gemalte Bild `name`, wenn es die Welt des Raums gibt.
+func set_n7(name: String) -> void:
+	n7 = name
+	_n7_checked = false
+	queue_redraw()
+
+## Das gemalte Bild, null = der alte Streifen.
+func n7_tex() -> Texture2D:
+	if not _n7_checked:
+		_n7_checked = true
+		var w := n7_welt if n7_welt > 0 else _n7_world
+		_n7_tex = N7Stil.element_tex(w, n7) if n7 != "" and w > 0 else null
+	return _n7_tex
+
+## Ändert sich das Bild nur mit der Bildnummer des Streifens?
+func _n7_fest() -> bool:
+	return n7_tex() != null and n7_bis >= 99 and n7_stauchung.is_empty() and n7_dark_free()
+
+func n7_dark_free() -> bool:
+	return n7_dunkel <= 0.0 and n7_versatz == Vector2.ZERO
 
 func _exit_tree() -> void:
 	if _player != null:
@@ -106,13 +153,59 @@ func tick(delta: float, clock: float, reduced: bool, on_screen: bool) -> void:
 func _set_frame(f: int) -> void:
 	if f != frame:
 		frame = f
-		queue_redraw()
+		if not _n7_fest():
+			queue_redraw()
 
 func _draw() -> void:
 	var off := Vector2.ZERO
 	if shake > 0.0 and _mode == 1 and not ObjectArt.reduced():
 		off.x = shake if _beat % 2 == 0 else -shake
+	var tex := n7_tex()
+	if tex != null and frame <= n7_bis:
+		_draw_n7(tex, off)
+		return
 	for p: Array in parts:
 		var r: Rect2 = p[0]
 		r.position += off
 		ObjectArt.draw(self, strip, int(p[2]) if p.size() > 2 else frame, r, p[1])
+
+## Anteil des Wegs durch den Streifen (0 = erstes, 1 = letztes Bild).
+func n7_anteil() -> float:
+	var last := ObjectArt.frames(strip) - 1
+	return clampf(float(frame) / float(last), 0.0, 1.0) if last > 0 else 0.0
+
+## Versatz des gemalten Bilds jetzt, in px (Platte gedrückt).
+func n7_versatz_jetzt() -> Vector2:
+	return n7_versatz * n7_anteil()
+
+## Abdunkelung des gemalten Bilds jetzt, 0..1.
+func n7_dunkel_jetzt() -> float:
+	return n7_dunkel * n7_anteil()
+
+## Stauchung in x jetzt (Schere, zugeschnappt).
+func n7_xscale() -> float:
+	return float(n7_stauchung.get(frame, 1.0))
+
+## Das Rechteck des gemalten Bilds um den Node (ohne Versatz): 192 x 192 Bildpunkte, das mittlere
+## Feld 128 x 128 füllt genau eine Zelle.
+static func n7_rect() -> Rect2:
+	var side := PuzzleGrid.CELL_SIZE * N7Stil.ELEMENT_BILD / N7Stil.ELEMENT_ZELLE
+	return Rect2(-side * 0.5, -side * 0.5, side, side)
+
+func _draw_n7(tex: Texture2D, off: Vector2) -> void:
+	var mod := Color.WHITE.darkened(n7_dunkel_jetzt())
+	off += n7_versatz_jetzt()
+	var sx := n7_xscale()
+	var ps: Array = n7_parts if not n7_parts.is_empty() else [[n7_rect(), ObjectArt.FULL]]
+	for p: Array in ps:
+		var r: Rect2 = p[0]
+		var src: Rect2 = p[1]
+		if sx != 1.0:
+			var mid := r.position.x + r.size.x * 0.5
+			r.position.x = mid - r.size.x * 0.5 * sx
+			r.size.x *= sx
+		r.position += off
+		var tw := float(tex.get_width())
+		var th := float(tex.get_height())
+		draw_texture_rect_region(tex, r, Rect2(tw * src.position.x, th * src.position.y,
+			tw * src.size.x, th * src.size.y), mod)

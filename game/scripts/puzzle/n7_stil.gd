@@ -96,3 +96,60 @@ static func knopf_ring() -> Color:
 
 static func knopf_ringbreite() -> float:
 	return ui_px(float(knopf().get("ringbreite", 5)))
+# ---------------------------------------------------------------- Lauf N7, Strang E (Elemente)
+
+## Elemente, die alle Welten gemeinsam haben (je Welt ein eigenes Bild).
+const ELEMENT_NAMEN := ["ausgang", "block", "dunkel", "faltboden", "haken", "koi", "platte",
+	"stacheln", "tropfen", "waagschale", "wasser"]
+
+## Alte Elemente ohne neues Bild, die eine dunkle Kontur von 2 px (in `dunkel` der Welt) bekommen,
+## wenn sie auf dem neuen Boden schlecht zu lesen sind. Namen der Streifen (object_strips.json).
+## Bewusst leer: Über Kontur entscheidet die Regie nach dem Zusammenführen. Ein Name genügt, dann
+## zeichnet jeder StripSprite mit diesem Streifen die Kontur (Schalter je Element).
+## Mögliche Namen: radiergummi, gefahr_rand, lichtkegel, lampe, laterne, presse_ruhe, presse_schlag,
+## kaffeefleck, sand, sand_fest, duennes_papier, brocken, tintenfass, sticky_note, rift, zahnluecke,
+## faltfrosch, strich_waagerecht, strich_leiter, bambus_spross, bambus_spitze, wolken_stopper.
+const KONTUR: Array[String] = []
+const KONTUR_PX := 2.0   # bei 136 px Zelle
+## Nur für Tests: zusätzliche Namen, die jetzt Kontur tragen.
+static var kontur_extra: Array[String] = []
+
+static func kontur_an(strip: String) -> bool:
+	return KONTUR.has(strip) or kontur_extra.has(strip)
+
+static var _kontur_mats: Dictionary = {}
+
+## Material der Kontur (Shader n7_kontur) in der dunklen Farbe der Welt.
+static func kontur_material(n: int) -> ShaderMaterial:
+	var k := clampi(n, 1, 5)
+	if not _kontur_mats.has(k):
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/n7_kontur.gdshader")
+		m.set_shader_parameter("kontur_farbe", dunkel(k))
+		_kontur_mats[k] = m
+	return _kontur_mats[k]
+
+static var _tex: Dictionary = {}
+
+## Das Elementbild als Textur, null, wenn es für diese Welt keines gibt.
+static func element_tex(n: int, name: String) -> Texture2D:
+	var key := "%d/%s" % [n, name]
+	if not _tex.has(key):
+		var p := element_pfad(n, name)
+		_tex[key] = load(p) as Texture2D if p != "" else null
+	return _tex[key]
+
+static func hat_element(n: int, name: String) -> bool:
+	return n >= 1 and n <= 5 and element_tex(n, name) != null
+
+## Welt, deren Elementbilder ein Raum zeigt: die Optik (`look`/`skin`), sonst die eigene Welt.
+## 0 = keine (Testräume ohne Welt): dann bleiben die alten Bilder.
+static func welt_des_raums(appearance: int, own_world: int) -> int:
+	if appearance > 0:
+		return clampi(appearance, 1, 5)
+	return clampi(own_world, 1, 5) if own_world > 0 else 0
+
+## Drehung (0, 90, 180, 270 Grad) der Dunkelheit je Zelle, fest pro Zelle.
+static func dunkel_drehung(cell: Vector2i) -> float:
+	var h := (cell.x * 73856093) ^ (cell.y * 19349663) ^ 0x5bd1e995
+	return float(posmod(h >> 7, 4)) * PI * 0.5

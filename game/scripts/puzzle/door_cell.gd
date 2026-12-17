@@ -35,6 +35,10 @@ var hinge_right := false   # Falltür: Scharnier rechts statt links
 var _open := 0.0  # 0 = zu, 1 = offen
 var _tween: Tween
 var _art: StripSprite
+## Lauf N7 E: Welt der gemalten Elementbilder (RoomView.n7_welt), 0 = alte Streifen.
+var n7_welt := 0
+## Welt 3: die Tür ist eine gemalte Ziehharmonika (`tuer`), in allen Bauformen dasselbe Bild.
+var _n7 := false
 
 func setup(p_cell: Vector2i, top_left: Vector2, p_theme: WorldTheme,
 		p_data: PuzzleLevelData) -> void:
@@ -53,7 +57,17 @@ func setup(p_cell: Vector2i, top_left: Vector2, p_theme: WorldTheme,
 	else:
 		kind = Kind.TRAP
 		hinge_right = _hinge_right(p_data)
-	if kind != Kind.TRAP:
+	_n7 = N7Stil.hat_element(n7_welt, "tuer")
+	if _n7:
+		# Offen schiebt sich das Bild auf 15 % der Zellbreite zusammen, zur Seite der Angel.
+		hinge_right = _hinge_right(p_data)
+		_art = StripSprite.make("tuer_auf", Vector2(cs, cs) * 0.5)
+		_art.show_behind_parent = true
+		_art.n7_welt = n7_welt
+		_art.set_n7("tuer")
+		add_child(_art)
+		_place_accordion()
+	elif kind != Kind.TRAP:
 		_art = StripSprite.make("tuer_auf")
 		_art.show_behind_parent = true
 		_art.material = GroupStyle.material(group, 0.5)
@@ -108,12 +122,28 @@ func _set_open(v: float) -> void:
 	_open = v
 	if _art != null:
 		_art.still(_frame())
+	if _n7:
+		_place_accordion()
 	queue_redraw()
+
+## Breite der Ziehharmonika in Anteilen der Zellbreite (1 = zu, 0,15 = offen).
+func accordion_width() -> float:
+	return lerpf(1.0, PaperArt.DOOR_OPEN_WIDTH, _open)
+
+func _place_accordion() -> void:
+	var w := accordion_width()
+	_art.scale.x = w
+	_art.position.x = cs * 0.5 + (1.0 if hinge_right else -1.0) * (1.0 - w) * cs * 0.5
 
 func _frame() -> int:
 	return clampi(roundi(_open * 5.0), 0, 5)
 
 func _draw() -> void:
+	if _n7:
+		# Das Gruppenzeichen sitzt auf der Mitte des Bildes, solange es zu sehen ist.
+		if _open < 0.5:
+			GroupStyle.draw_badge(self, Vector2(_art.position.x, cs * 0.5), 9.5, group, ink)
+		return
 	if kind == Kind.TRAP:
 		_draw_trap()
 	else:

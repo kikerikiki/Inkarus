@@ -16,6 +16,8 @@ var data: PuzzleLevelData
 var ink := Color(0.10, 0.09, 0.08)
 ## Welt 3: Seidenpapier (eigener Streifen mit eigener Kante).
 var silk := false
+## Lauf N7 E: Welt der gemalten Elementbilder (RoomView.n7_welt), 0 = alte Streifen.
+var n7_welt := 0
 var _flags: Dictionary = {}      # Zelle -> bool (Sand gefüllt, Papier gerissen)
 var _spr: Dictionary = {}        # Zelle -> StripSprite
 
@@ -55,6 +57,16 @@ func setup(p_kind: String, p_cells: Array[Vector2i], p_grid: PuzzleGrid,
 	for c in cells:
 		var s := StripSprite.make(str({"H": "leiter", "a": "sand", "^": "stacheln",
 			"p": "seidenpapier" if silk else "duennes_papier"}[kind]), Vector2(c - cells[0]) * cs)
+		s.n7_welt = n7_welt
+		match kind:
+			"H":
+				s.set_n7("leiter")       # kachelt senkrecht, Bild für Bild
+			"^":
+				s.set_n7("stacheln")     # Decke, Wand und Boden drehen das Bild wie den Streifen
+			"p":
+				if silk:
+					s.set_n7("seidenpapier")
+					s.n7_bis = 0          # heil: das Bild; Riss und Rest bleiben, wie sie waren
 		match kind:
 			"a":
 				# Alle Sandzellen laufen gemeinsam, sonst sieht man Nähte. Die
