@@ -4074,3 +4074,25 @@ gemessen. Speicher: etwa 1,4 MB je besuchtem Skin (Texturen), nichts wird freige
   2,4- bis 4,7fach hochgezogen: nichts zu halbieren, nicht verkleinert. `textures/title/inky` (384er) wird im Spielcode
   nirgends mehr gebaut (nur zwei Tests); Ersparnis dort durch Verkleinern 0 MB, sie fällt im Export ohnehin weg
   (`textures/title/*` im Filter). Vorschlag an Strang G: Ordner entfällt ganz (Import ~4,7 MB astc).
+
+### Strang B
+
+- **Eigenes Android-Template (arm64, Release):** gebaut aus Godot 4.6.1-stable mit `disable_3d=yes optimize=size
+  lto=full debug_symbols=no production=yes`, Build-Profil `tools/template/build_profile.gdbuild` und 32 abgeschalteten
+  Modulen (Schalter und Begründung: `docs/screenshots/n6/b/template.md`). `libgodot_android.so` 69,2 → 38,1 MB
+  entpackt (23,3 → 13,0 MB gepackt), Release-APK 105,3 → 95,1 MB auf demselben Stand.
+- **Profil per Skript statt Editor-Fenster:** „Detect from Project“ gibt es in 4.6.1 nur im Editor-UI.
+  `docs/screenshots/n6/b/make_build_profile.py` bildet die Erkennung nach, schaltet aber nur unbenutzte Node-/Resource-
+  Klassen ab und lässt GUI, Schrift, Ton, Video, Texturen, Shader immer drin (140 Wurzelklassen weg). Das Profil liegt
+  nicht in `game/`, weil `export_vollstaendig_test.py` sonst jede Datei in `game/` in der APK erwartet.
+- **Physik 2D aus:** kein Skript und keine Szene benutzt Physik-Knoten oder den Physik-Server.
+- **Advanced-Textserver bleibt** (HarfBuzz/ICU für die Handschriften); der Fallback wäre kleiner, ist aber nicht
+  geprüft. Vulkan und OpenGL bleiben beide (Rückfall auf Geräten ohne Vulkan).
+- **Ohne Swappy:** Der Swappy-Download war nicht freigegeben, gebaut ist mit `swappy=no`. Vor einer Veröffentlichung
+  mit Swappy neu bauen (Befehle in `template.md`).
+- **Preset:** nur `export_presets.example.cfg`, „Android Release“, `custom_template/release=
+  "C:/dev/Inkarus/build/n6/b/template/android_release.apk"`. `export_presets.ci.cfg` hat kein Android-Preset und
+  bleibt. Kikis `export_presets.cfg` trägt die Zeile erst, wenn Kiki sie einträgt.
+- **Geprüft:** Testexport, `export_vollstaendig_test.py` (gleiche 2 Altfehler wie mit Standard-Template), Durchlauf
+  im Emulator (Titel → Bildfolge → Karte → Raum → Einstellungen → Neustart, keine Fehler im Log). Keine
+  Windows-Gegenprobe: kein C++-Compiler installiert.
