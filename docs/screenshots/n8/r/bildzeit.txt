@@ -1,0 +1,7 @@
+Bildzeit am PC (NVIDIA GeForce RTX 4060 Laptop GPU), Fenster (1080, 1920), VSync aus, je 300 Bilder
+w02_12_01 (10x10 Zellen, Zoom 1.00, Backtextur (1152, 1152)): gebacken: GPU 0.208 ms, CPU 0.145 ms, Wanduhr 0.934 ms je Bild (1071 Bilder/s)
+w02_12_01 (10x10 Zellen, Zoom 1.00, Backtextur (1152, 1152)): live: GPU 0.635 ms, CPU 0.148 ms, Wanduhr 1.042 ms je Bild (960 Bilder/s)
+w05_13_01 (10x8 Zellen, Zoom 1.00, Backtextur (1152, 936)): gebacken: GPU 0.101 ms, CPU 0.135 ms, Wanduhr 0.478 ms je Bild (2092 Bilder/s)
+w05_13_01 (10x8 Zellen, Zoom 1.00, Backtextur (1152, 936)): live: GPU 0.476 ms, CPU 0.115 ms, Wanduhr 0.875 ms je Bild (1143 Bilder/s)
+w04_13_03 (8x5 Zellen, Zoom 1.17, Backtextur (1099, 719)): gebacken: GPU 0.109 ms, CPU 0.104 ms, Wanduhr 0.493 ms je Bild (2028 Bilder/s)
+w04_13_03 (8x5 Zellen, Zoom 1.17, Backtextur (1099, 719)): live: GPU 0.405 ms, CPU 0.113 ms, Wanduhr 0.826 ms je Bild (1211 Bilder/s)

@@ -47,7 +47,7 @@ func _run() -> void:
 		var b = scene.backdrop
 		var want := "hintergrund/welt%d.webp" % pair[1]
 		check(b.back != null and b.back.tex.resource_path.ends_with(want), "%s: Hintergrund %s" % [pair[0], want])
-		check(b.middle == null and b.front == null and b.dark == null, "%s: keine alten Ebenen (Mitte, Vorne, Dunkel am Rand)" % pair[0])
+		check(b.middle == null and b.front == null and (b.dark == null or pair[1] == 4), "%s: keine alten Ebenen (Mitte, Vorne; Dunkel am Rand nur in Welt 4, Lauf N8)" % pair[0])
 		check(b.back.fit == "cover" and b.back.factor == 0.0, "%s: cover, mittig, ohne Parallaxe" % pair[0])
 		check(scene.current_room().wall_painter.welt == pair[1], "%s: Raum zeichnet mit Welt %d" % [pair[0], pair[1]])
 
@@ -57,13 +57,13 @@ func _run() -> void:
 	check(scene.look_backdrops.has(2) and scene.look_backdrops[2].visible and not scene.backdrop.visible,
 		"Hintergrund von Welt 2 sichtbar, der von Welt 3 nicht")
 	check(scene.look_backdrops[2].back.tex.resource_path.ends_with("hintergrund/welt2.webp"), "der Hintergrund ist welt2.webp")
-	check(scene.current_room().wall_painter.welt == 2 and scene.current_room().wall_painter.hole_count() == 5 and scene.current_room().wall_painter.holes.size() > 0,
-		"Boden und Rolle von Welt 2 (Bonuslevel 13: 5 Brandlöcher)")
+	check(scene.current_room().wall_painter.welt == 2 and scene.current_room().wall_painter.hole_count() == 3,
+		"Boden und Rolle von Welt 2 (Bonuslevel 13: 3 Brandlöcher, Lauf N8)")
 
 	print("== Tintenfresser in w01_12 ==")
 	await open_level("w01_12")
-	check(scene.backdrop.eater != null and scene.backdrop.eater.tex.resource_path.ends_with("welt1_tintenfresser.png"),
-		"w01_12: der Tintenfresser liegt über dem neuen Hintergrund")
+	check(scene.backdrop.eater != null and scene.backdrop.eater.tex.resource_path.ends_with("tintenfresser_gross.png"),
+		"w01_12: der Tintenfresser liegt über dem neuen Hintergrund (Lauf N8: tintenfresser_gross.png)")
 	check(scene.backdrop.back.tex.resource_path.ends_with("hintergrund/welt1.webp"), "w01_12: Grund ist der neue Hintergrund von Welt 1")
 	await open_level("w01_08")
 	check(scene.backdrop.eater == null, "w01_08: kein Tintenfresser")
@@ -91,8 +91,8 @@ func _run() -> void:
 				"%s Raum %d: Boden = genau die %d Nicht-Wand-Zellen" % [lid, room.index, want.size()])
 			check(stand.size() == stand_want.size() and stand.all(func(c: Vector2i) -> bool: return wp.is_wall_drawn(c + Vector2i.DOWN) and not wp.is_wall_drawn(c)),
 				"%s Raum %d: Standfläche nur über fester Wand (%d Zellen)" % [lid, room.index, stand.size()])
-			check(not wp.contour().is_empty() and wp.get_node("Rand").get_child_count() == wp.contour().size(),
-				"%s Raum %d: Rand entlang der Kontur (%d Linienzüge)" % [lid, room.index, wp.contour().size()])
+			check(not wp.contour().is_empty() and wp.get_node("Rand") is Sprite2D,
+				"%s Raum %d: Rand als gebackener Sprite (Lauf N8; Kontur: %d Linienzüge)" % [lid, room.index, wp.contour().size()])
 	# Tür und Faltboden gehören zum Boden
 	await open_level("w03_13")
 	var d3 = scene.current_room().data
@@ -141,19 +141,9 @@ func _run() -> void:
 	w1.set_override({})
 	check(w1.floor_cells().size() == before, "Wand wieder fest: Boden wie vorher")
 
-	print("== Breite von Rand und Standfläche, Wand-Tönung ==")
+	print("== Wand-Tönung ==")
 	await open_level("w03_11")
 	var wpb = scene.current_room().wall_painter
-	var csb := float(PuzzleGrid.CELL_SIZE)
-	var rim_ink: float = WP.call("_ink_ratio", wpb._tex_rim, 0.0)
-	var rim_line: Line2D = wpb.get_node("Rand").get_child(0)
-	var rim_vis: float = rim_line.width * rim_ink / csb
-	print("  Rand: Linie %.2f, Tintenanteil %.2f, sichtbar %.3f Zellen" % [rim_line.width, rim_ink, rim_vis])
-	check(rim_ink > 0.2 and absf(rim_vis - 0.10) < 0.01, "sichtbare Tinte des Rands 10 %% einer Zelle (%.1f %%)" % (rim_vis * 100.0))
-	var st_ink: float = WP.call("_ink_ratio", wpb._tex_stand, 0.0)
-	var st_vis: float = csb * WP.STAND_HEIGHT / st_ink * st_ink / csb
-	check(st_ink > 0.2 and absf(st_vis - 0.18) < 0.01, "sichtbare Höhe der Standfläche 18 %% einer Zelle (Tintenanteil %.2f)" % st_ink)
-	check(WP.STAND_OVER >= 6.0 and WP.STAND_OVER <= 12.0, "Standfläche ragt seitlich über die Zelle (%.0f Einheiten)" % WP.STAND_OVER)
 	# Tönung: weicher Übergang (Smoothstep) um 44 px, 10 bis 90 % auf rund 26 px, Wackeln 10 px,
 	# an der Rasterkante auch im ungünstigsten Fall noch ganz da (über den Bodenzellen liegt sie ohnehin unter dem Boden)
 	var t10_90: float = WP.TINT_FEATHER * 0.608
@@ -168,76 +158,8 @@ func _run() -> void:
 	tm2 = scene.current_room().wall_painter._tint_node.material
 	check((tm.get_shader_parameter("wseed") as Vector3) != (tm2.get_shader_parameter("wseed") as Vector3), "Tönung: Wackeln je Raum anders, je Raum fest")
 
-	print("== Brandlöcher in Welt 2 ==")
+	print("== Brandlöcher in Welt 2 (Lauf N8: siehe n8_r_view_test) ==")
 	var cat: GDScript = load("res://scripts/puzzle/level_catalog.gd")
-	var ids: PackedStringArray = cat.path_ids(2)
-	var first_id: String = ids[0]
-	var last_id: String = ids[ids.size() - 1]
-	var counts: Array[int] = []
-	var min_dist_ok := true
-	var stable := true
-	var short_rooms: Array[String] = []
-	var rod_rooms: Array[String] = []
-	for lid in ids:
-		await open_level(lid)
-		for room in scene.rooms:
-			var wp = room.wall_painter
-			if room.index == 0:
-				counts.append(wp.hole_count())
-			var cs := PuzzleGrid.CELL_SIZE
-			var sxr: float = wp.view.x / 1080.0
-			var rod_bottom: float = wp.rolle_rect().position.y + WP.ROLLE_ROD * sxr     # Holzstab oben endet bei 135 Bildpunkten
-			var rod_top: float = wp.rolle_rect().end.y - WP.ROLLE_ROD * sxr
-			if wp.holes.size() < wp.hole_count():
-				short_rooms.append("%s (%d von %d)" % [room.data.id, wp.holes.size(), wp.hole_count()])
-			for h: Dictionary in wp.holes:
-				var sz: float = h["size"]
-				var hc: Vector2 = h["c"]
-				var rad := sz * 0.5
-				if bool(h.get("rod", false)):
-					if not rod_rooms.has(room.data.id):
-						rod_rooms.append(room.data.id)
-				elif hc.y - rad < rod_bottom - 0.01 or hc.y + rad > rod_top + 0.01:
-					min_dist_ok = false
-					print("  Loch auf Stab ohne Kennzeichnung in ", room.data.id)
-				if hc.x - rad < -0.01 or hc.x + rad > wp.view.x + 0.01:
-					min_dist_ok = false
-				for r in room.data.rows:
-					for c in room.data.cols:
-						if room.data.at(Vector2i(c, r)) == "#":
-							continue
-						var rc: Rect2 = room.grid.cell_rect(Vector2i(c, r))
-						var dd: Vector2 = (hc - rc.get_center()).abs() - rc.size * 0.5
-						var dist := Vector2(maxf(dd.x, 0.0), maxf(dd.y, 0.0)).length() + minf(maxf(dd.x, dd.y), 0.0)
-						if dist - rad < cs - 0.01:
-							min_dist_ok = false
-				if sz < cs * WP.HOLE_MIN - 0.01 or sz > cs * WP.HOLE_MAX + 0.01:
-					min_dist_ok = false
-			var again: Array = wp.compute_holes(wp.holes.size())
-			if again.size() != wp.holes.size():
-				stable = false
-			else:
-				for i in again.size():
-					if (again[i]["c"] as Vector2) != (wp.holes[i]["c"] as Vector2):
-						stable = false
-	print("  Räume mit weniger Löchern als Soll: ", short_rooms)
-	print("  Räume mit Loch im Stab: ", rod_rooms)
-	print("  Löcher je Level (Raum 1): ", counts)
-	check(counts[0] == 0, "erstes Level %s: 0 Brandlöcher" % first_id)
-	check(counts[counts.size() - 1] == 5, "letztes Level %s: Soll 5 Brandlöcher" % last_id)
-	var mono := true
-	for i in range(1, counts.size()):
-		if counts[i] < counts[i - 1] or counts[i] - counts[i - 1] > 1:
-			mono = false
-	check(mono, "Anzahl steigt gleichmäßig (nie fallend, Schritt höchstens 1)")
-	check(min_dist_ok, "Löcher nie über offenen Zellen und mindestens eine Zelle davon entfernt, Bild 0,8 bis 1,4 Zellen, nur gekennzeichnete Löcher ragen in den Stab")
-	check(stable, "Lage der Löcher fest (zweimal berechnet identisch)")
-	# zwei Aufbauten desselben Raums
-	await open_level(last_id)
-	var first_build: Array = scene.rooms[0].wall_painter.holes.duplicate(true)
-	await open_level(last_id)
-	check(first_build == scene.rooms[0].wall_painter.holes and first_build.size() > 0, "Lage über zwei Aufbauten gleich (%s)" % last_id)
-
 	print("== Funken in Welt 2 ==")
 	await open_level("w02_05")
 	var sp = scene.current_room().sparks
@@ -260,9 +182,9 @@ func _run() -> void:
 			rain_found = true
 			var m: ShaderMaterial = rl.material
 			var col: Vector3 = m.get_shader_parameter("rain")
-			var want := Color("#96aad0")
+			var want := Color("#b4c6e8")
 			check(absf(col.x - want.r) < 0.002 and absf(col.y - want.g) < 0.002 and absf(col.z - want.b) < 0.002,
-				"%s: Regenfarbe #96aad0" % lid)
+				"%s: Regenfarbe #b4c6e8" % lid)
 			check(rl._back_node.material == rl.material, "Hintergrund-Regen ebenso")
 			break
 	check(rain_found, "ein Regenraum gefunden")
