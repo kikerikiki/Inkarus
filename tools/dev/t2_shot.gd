@@ -252,6 +252,17 @@ func karten_lauf(args: PackedStringArray) -> void:
 					await settle()
 		if e.has("inky"):
 			await put_inky(v(int(e["inky"][0]), int(e["inky"][1])))
+		if e.has("zielen"):
+			# Wurfvorschau wie beim Ziehen: vom Finger auf Inky bis zur Zielzelle (blau = gültig, blass = ungültig)
+			var z: Array = e["zielen"]
+			var gst = s.input.gesture
+			var from: Vector2 = s.grid.cell_center(s.state.player)
+			var to: Vector2 = s.grid.cell_center(Vector2i(int(z[0]), int(z[1])))
+			gst.begin(0, from, s.figure_at(from))
+			gst.classify(s.state.player, s.state)
+			gst.move(0, to)
+			s.input.call("_preview")
+			await wait(0.3)
 		var sonder := String(e.get("sonder", ""))
 		if sonder == "sterne":
 			s.hud.visible = true

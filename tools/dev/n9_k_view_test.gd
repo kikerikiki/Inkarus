@@ -13,7 +13,7 @@ extends SceneTree
 ## Ausgabe mit `-- geom`: nur die Maße (zum Messen "vorher").
 
 ## Bis Phase 2 des Strangs K hat nur diese Karte noch kein Bild (kam bisher nur als Symbol vor).
-const OHNE_BILD_BIS_PHASE_2: Array[String] = ["falt_verkehrt"]
+const OHNE_BILD_BIS_PHASE_2: Array[String] = []
 
 const KATALOG := "res://../tools/dev/n9_karten.json"
 const ROOMS := "res://levels/rooms/"

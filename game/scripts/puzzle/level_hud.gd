@@ -39,7 +39,6 @@ const CARD_NEXT := 4.0
 const CARD_DROP := 0.12
 const CARD_DROP_SCALE := 1.06
 const TAPE_IN := 0.05
-const TAPE_TEX := "res://textures/ui/tixo_%d.png"
 ## Breite des Streifens im Verhältnis zur Karte (Vorschau karte_mit_tixo).
 const TAPE_WIDTH := 0.4
 ## Unterkante, über den Knöpfen (Abstand zum unteren Rand).
