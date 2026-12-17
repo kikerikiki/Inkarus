@@ -1,0 +1,72 @@
+# Erklärkarten N10 (Strang K)
+
+Zeile je Karte: Raum | Zustand im Bild | gelieferter Pfeil. Das Zeichen ⚠ markiert Karten, die die Regel ohne Text nicht erklären (ehrliche Einschätzung).
+
+- **laufen** (w01_01_01, Welt 1, Ausschnitt 4.0 Zellen): Inky unten links, Stufen nach oben rechts; Pfeil: gerade von Inky zur Zielstelle, dazu tipp (Ring mit Punkt) am Ziel.
+- **fallen** (w01_01_02, Welt 1, Ausschnitt 3.4 Zellen): Inky auf der Kante, Schacht darunter; Pfeil: fall in den Schacht.
+- **tropfen** (w01_01_03, Welt 1, Ausschnitt 2.5 Zellen): ein Tintentropfen, Inky nicht im Bild; Pfeil: –.
+- **sterne** (w01_01_03, Welt 1, Fenster): Ende-Tafel mit drei Sternen (wie N9); Pfeil: –.
+- **werfen** (w01_02_01, Welt 1, Ausschnitt 4.0 Zellen): Inky links, Echo rechts auf dem Absatz; Pfeil: bogen von Inky zum Echo.
+- **steigen** (w01_02_02, Welt 1, Ausschnitt 3.2 Zellen): Inky und festes Echo nebeneinander; Pfeil: hoch (Sprung auf das Echo).
+- **saugen** (w01_02_03, Welt 1, Ausschnitt 4.0 Zellen): Echo links, Inky rechts; Pfeil: zurueck (gestrichelt) vom Echo zu Inky.
+- **budget** (w01_03_01, Welt 1, Ausschnitt 3.6 Zellen): Inky und zwei Echos, Inky blasser; Pfeil: bogen Inky zum neuen Echo. ⚠ Kosten (Tinte) nur an der blasseren Inky erkennbar, nicht ohne Text.
+- **letztes** (w01_03_02, Welt 1, Ausschnitt 3.2 Zellen): Inky und Echo, hohe Wand rechts; Pfeil: bogen über die Wand. ⚠ Das Auflösen beim Selbstwurf ist nicht im Bild, nicht ohne Text.
+- **undo** (w01_03_02, Welt 1, Fenster): Knöpfe Zurück und Neustart (HUD, wie N9); Pfeil: –.
+- **platte** (w01_04_01, Welt 1, Ausschnitt 4.0 Zellen): Platte, Inky, Echo, Tür geschlossen und offen; Pfeil: –. ⚠ Tür offen/zu nur an einem Zustand, nicht ohne Text.
+- **pfuetze** (w01_05_01, Welt 1, Ausschnitt 3.6 Zellen): Inky auf der Kante, Pfütze ganz und mittig; Pfeil: –. ⚠ Tod und Füllen durch ein Echo nicht im Bild.
+- **radierer** (w01_06_01, Welt 1, Ausschnitt 2.8 Zellen): Radiergummi im roten Rahmen; Pfeil: –. ⚠ Wirkung (Löschen) nicht im Bild.
+- **leiter** (w01_07_01, Welt 1, Ausschnitt 3.2 Zellen): Inky am Fuß der Leiter; Pfeil: hoch neben der Leiter.
+- **block** (w01_08_01, Welt 1, Ausschnitt 3.4 Zellen): Inky links, Schiebeblock rechts; Pfeil: gerade in Schieberichtung.
+- **punkte** (w01_09_01, Welt 1, Ausschnitt 2.6 Zellen): Wurfring und Inky; Pfeil: bogen von Inky zum Ring.
+- **riss** (w01_10_01, Welt 1, Ausschnitt 3.6 Zellen): zwei Risse im Papier; Pfeil: bogen von Riss zu Riss.
+- **geheimriss** (w01_07_03, Welt 1, Ausschnitt 2.6 Zellen): Riss im Papier; Pfeil: –. ⚠ Bonuslevel/geheimer Ausgang nicht im Bild.
+- **notiz** (w01_10_02, Welt 1, zweigeteilt): links Zettel da, rechts Zettel weg, Inky steht rechts; Pfeil: –.
+- **fass** (w01_11_01, Welt 1, zweigeteilt): links volles Fass, rechts leeres Fass; Pfeil: gerade von Inky zum Fass.
+- **fresser** (w01_11_02, Welt 1, Ausschnitt 2.8 Zellen): Tintenfresser rollt auf Echo zu; Pfeil: gerade (Fahrtrichtung).
+- **sand** (w02_01_01, Welt 2, zweigeteilt): links Wurf in den Sand, rechts Echo eingesunken, Sand fest; Pfeil: bogen von Inky in den Sand.
+- **boulder** (w02_02_01, Welt 2, Ausschnitt 4.0 Zellen): Inky, Brocken auf der Kante, Lücke; Pfeil: gerade + fall (rollt, fällt in die Lücke).
+- **spikes** (w02_03_01, Welt 2, Ausschnitt 3.2 Zellen): Inky neben Dornenreihe; Pfeil: –. ⚠ Tod und Echo-Verlust nicht im Bild.
+- **wind** (w02_04_01, Welt 2, Ausschnitt 4.0 Zellen): Inky, Echo, Windzeichen; Pfeil: bogen (Wurf) + gerade (Wind). ⚠ Landung nur durch Echo + zwei Pfeile, ohne Text schwer lesbar.
+- **waage** (w02_05_01, Welt 2, Ausschnitt 4.0 Zellen): Inky auf der gesenkten Schale; Pfeil: –. ⚠ Gewichtsregel nicht im Bild.
+- **glut** (w02_06_01, Welt 2, Ausschnitt 2.5 Zellen): Glutblock mit Flammen; Pfeil: –. ⚠ Fressen des Bodens nicht im Bild.
+- **glut_loeschen** (w02_06_02, Welt 2, zweigeteilt): links Glut brennt, rechts Glut erloschen (Echo verschwunden); Pfeil: –.
+- **risswand** (Fixture risswand, Welt 2, Ausschnitt 3.0 Zellen): Brocken links, rissige Wand rechts (Vorher-Zustand, Fixture); Pfeil: gerade vom Brocken zur Wand. ⚠ Brechen und Weiterfallen nicht im Bild.
+- **nass** (w05_04_01, Welt 5, Ausschnitt 2.5 Zellen): nasses Echo (weich) neben Inky, Tropfenanzeige; Pfeil: –. ⚠ Nass/trocken nur über die weiche Darstellung und Blasen.
+- **lampe** (w05_05_01, Welt 5, Ausschnitt 4.0 Zellen): Lichtkegel, Echo im Licht; Pfeil: –.
+- **papier** (w03_07_01, Welt 3, Ausschnitt 3.6 Zellen): Papierbrücke über der Lücke, Inky links; Pfeil: –. ⚠ Brechen unter dem Echo nicht im Bild.
+- **presse** (w05_09_01, Welt 5, Ausschnitt 3.2 Zellen): Presse, rot schraffiert offen; Pfeil: –.
+- **kaffee** (Fixture kaffee, Welt 5, Ausschnitt 3.2 Zellen): Inky und Echo im Kaffeefleck; Pfeil: bogen vom Echo zum Fleck. ⚠ Kleben statt Fallen nicht im Bild.
+- **zahnluecke** (Fixture zahnluecke, Welt 5, Ausschnitt 2.6 Zellen): Zahnlücke, Echo davor; Pfeil: bogen zur Lücke. ⚠ gefüllter Zustand fehlt.
+- **dauernass** (w05_12_02, Welt 5, Ausschnitt 3.0 Zellen): Lampe, nasse Fläche; Pfeil: –. ⚠ Trocknen nur im Licht nicht im Bild.
+- **wurfweite** (Fixture wurfweite, Welt 1, Ausschnitt 3.6 Zellen): Inky, Ziel in Reichweite; Pfeil: bogen zum Ziel. ⚠ Grenze von zwei Feldern nicht erkennbar.
+- **wind_rechts** (w02_04_01, Welt 2, Ausschnitt 4.0 Zellen): Vorschau-Ziel, Windzeichen; Pfeil: gerade zur Landezelle rechts.
+- **wind_links** (w02_09_01, Welt 2, Ausschnitt 3.2 Zellen): Echo im Wind, Glut rechts; Pfeil: gerade nach links.
+- **nassplatte** (Fixture nassplatte, Welt 5, Ausschnitt 4.0 Zellen): Inky mit nassem Echo auf Platte, Tür geschlossen; Pfeil: –. ⚠ trocken/nass nicht gegenübergestellt.
+- **faltboden** (w03_01_01, Welt 3, zweigeteilt): links gefaltet (Luft), rechts zu Boden gefaltet; Pfeil: fall (über dem Boden).
+- **falt_verkehrt** (Fixture falt_verkehrt, Welt 3, Ausschnitt 3.2 Zellen): verkehrt gefalteter Boden, Platte; Pfeil: fall (über dem Boden).
+- **schiff** (w03_03_01, Welt 3, Ausschnitt 4.0 Zellen): Inky über dem Papierschiff; Pfeil: gerade von Inky zum Schiff. ⚠ Mitfahren nicht im Bild.
+- **schiff_stopp** (w03_04_02, Welt 3, Ausschnitt 4.0 Zellen): Schiff im Wasser, Leiter; Pfeil: gerade in Fahrtrichtung. ⚠ Gefülltes Wasser nicht eindeutig.
+- **frosch** (w03_05_01, Welt 3, Ausschnitt 4.0 Zellen): Inky auf dem Faltfrosch; Pfeil: bogen (Flug).
+- **frosch_wurf** (w03_06_01, Welt 3, Ausschnitt 4.0 Zellen): Inky und Frosch; Pfeil: bogen (Flug). ⚠ Echo im Flug nicht im Bild.
+- **frosch_aufprall** (w03_05_03, Welt 3, Ausschnitt 4.0 Zellen): Inky und Frosch, Dornen im Weg; Pfeil: bogen zum Hindernis.
+- **schere** (w03_08_01, Welt 3, Ausschnitt 2.5 Zellen): Inky neben der Schere mit Warnschein; Pfeil: –. ⚠ Schnappen nur durch den Warnschein, nicht ohne Text.
+- **frosch_muede** (w03_12_04, Welt 3, Ausschnitt 2.5 Zellen): Frosch mit Zahl 3 zwischen Wasser; Pfeil: –.
+- **ausgang_luft** (Fixture falt_verkehrt, Welt 3, Ausschnitt 4.0 Zellen): Ausgang über der Lücke; Pfeil: fall unter dem Ausgang.
+- **regen** (w04_01_01, Welt 4, Ausschnitt 4.0 Zellen): Regenfläche, Inky, Echo, Tropfenanzeige; Pfeil: –. ⚠ Verlaufen nach drei Zügen nur über die Anzeige.
+- **nass_schieben** (w04_03_01, Welt 4, Ausschnitt 2.8 Zellen): Inky und nasses Echo mit Schiebe-Pfeil des Spiels; Pfeil: gerade über dem Echo (zusätzlich zum Spielpfeil).
+- **haken** (w04_04_01, Welt 4, Ausschnitt 3.2 Zellen): Echo am Haken in der Luft; Pfeil: –.
+- **weichpapier** (w04_05_01, Welt 4, zweigeteilt): links Papier ganz, rechts gerissen; Pfeil: fall durch die Lücke.
+- **loeschblatt** (w04_08_01, Welt 4, zweigeteilt): links Löschblatt leer, rechts Echo darauf; Pfeil: –.
+- **wolke** (w04_09_01, Welt 4, Ausschnitt 4.0 Zellen): Wolke, Regen darunter, Inky; Pfeil: –.
+- **dunkel** (w04_11_01, Welt 4, Ausschnitt 4.0 Zellen): Dunkelheit, Stopper; Pfeil: –. ⚠ Wachsen und Tod nicht im Bild.
+- **pinsel** (w05_01_01, Welt 5, Ausschnitt 4.0 Zellen): Echo auf Pinselpunkt, Strich; Pfeil: –.
+- **pinsel_hoch** (w05_02_01, Welt 5, Ausschnitt 4.0 Zellen): Strich nach oben; Pfeil: hoch neben dem Strich.
+- **pinsel_weg** (w05_03_01, Welt 5, Ausschnitt 4.0 Zellen): Strich, Echo links; Pfeil: zurueck (Echo holen).
+- **pinsel_nass** (w05_04_03, Welt 5, Ausschnitt 3.6 Zellen): Inky und nasses Echo am Pinselpunkt; Pfeil: –. ⚠ Verzögerung (Strich beim Trocknen) nicht im Bild.
+- **koi** (w05_06_01, Welt 5, Ausschnitt 3.2 Zellen): Koi im Wasser; Pfeil: gerade (Schwimmrichtung).
+- **bambus_schlaf** (w05_08_01, Welt 5, Ausschnitt 3.2 Zellen): schlafender Bambus, Inky weit weg; Pfeil: –.
+- **bambus** (w05_08_01, Welt 5, Ausschnitt 4.0 Zellen): wacher Bambus, Tropfen, Inky; Pfeil: –. ⚠ Wachsen alle zwei Aktionen nicht im Bild.
+- **altes_echo** (w05_02_02, Welt 5, Ausschnitt 3.2 Zellen): altes Echo, Block; Pfeil: –. ⚠ Nicht-Zurückholen nicht im Bild.
+- **offenes_blatt** (w05_12_05, Welt 5, Ausschnitt 4.0 Zellen): leeres Blatt, Inky, Pinselpunkt des Spiels; Pfeil: –. ⚠ kein Pfeil, mehrere Ausgänge nicht im Bild.
+
+⚠ gesetzt bei 28 von 66 Karten.
