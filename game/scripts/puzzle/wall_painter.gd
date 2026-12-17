@@ -8,9 +8,11 @@ extends Node2D
 ##   2. alle anderen Welten: die Wand-Tönung (weicher Rand) im Raster plus Rand
 ##   3. der Boden: alle Zellen, die keine Wand sind, als eine helle Fläche mit `boden/welt<n>.webp`
 ##      in Bildschirmkoordinaten (nicht pro Zelle gekachelt), die Kante nach außen leicht unregelmäßig
-##   4. der Rand: Pinselstrich `striche/rand.png` in `dunkel` entlang der ganzen Kontur des Bodens
-##   5. die Standfläche: `striche/standflaeche.png` in `dunkel` unter jeder offenen Zelle mit fester
-##      Wand darunter
+##   4. Lauf N8: Rand und Standfläche sind EINE Linie um den Boden: Die Bodenmaske (weiß = Boden) wird einmal
+##      in eine Textur gerendert, ein Shader tastet sie in 24 Richtungen in drei Abständen ab (zur Seite und nach
+##      unten 10 % einer Zelle, nach oben 18 %: unter dem Boden ist die Standfläche dicker), gibt `dunkel`
+##      mit Rauschen aus, und das Ergebnis wird GEBACKEN (zweiter SubViewport, einmal) und als Sprite im
+##      Raumraum gezeigt. Neu gebacken wird nur, wenn sich der Boden ändert (`set_override`).
 ## Alles wird nur beim Aufbau gezeichnet (und neu, wenn sich Wände ändern). Keine Arbeit pro Frame.
 ## Welt = die Optik des Raums (`WorldTheme`, auch bei `look`/`skin`), siehe N7Stil.welt_of.
 ##
@@ -44,14 +46,13 @@ var fill_tint := Color(0, 0, 0, 0)
 var holes: Array = []
 
 const STEP := 9.0                ## Teilung einer Zellkante für die unregelmäßige Kante (72 / 8)
-const RIM_WIDTH := 0.10          ## Breite des Rands in Zellen
-const STAND_HEIGHT := 0.18       ## Höhe der Standfläche in Zellen
-const STAND_OVER := 8.0          ## so weit ragt sie links und rechts über die Zelle
-## Sichtbare Tinte der Striche (Alpha > 0,5) im Verhältnis zur Texturhöhe; wird beim Aufbau aus
-## den Bildern gemessen, damit die Breite am Ende wirklich 10 % bzw. 18 % einer Zelle ist.
-const RIM_INK_FALLBACK := 0.46
-const STAND_INK_FALLBACK := 0.53
-const RIM_SHIFT := 2.2           ## Rand-Mitte nach außen, damit die Tinte nicht auf dem Boden liegt
+## Lauf N8: Breite des Rands in Zellen (seitlich und nach unten) und der Standfläche (nach oben gesucht,
+## also unter dem Boden), Rand-Shader und Backen.
+const RIM_WIDTH := 0.10
+const STAND_HEIGHT := 0.18
+const RIM_MARGIN := 24.0         ## Rand der Backtextur um das Raster (Raumpunkte)
+const RIM_MAX_PIXELS := 2400000  ## Obergrenze der Backtextur (Pixel), sonst kleinerer Maßstab
+const RIM_NOISE_TILE := 2.0      ## eine Kachel Rauschen je zwei Zellen
 ## Wand-Tönung: Breite des Übergangs und Versatz der Außenkante (in Pixeln der 136er Vorlage)
 const TINT_FEATHER := 44.0       ## Smoothstep über 44 px: 10 bis 90 % auf etwa 26 px
 const TINT_PAD := 44.0
@@ -60,23 +61,34 @@ const TINT_CORNER := 34.0
 const ROLLE_ROD := 135.0         ## Holzstab samt dunklem Saum oben und unten, in Bildpunkten der Rolle
 const ROLLE_FIXED := 190.0       ## Holzstab oben und unten, in Bildpunkten der Rolle
 const ROLLE_OVER := 1.25         ## so weit reicht die Rolle über das Raster hinaus (Zellen)
-const HOLE_MIN := 0.8             ## Durchmesser des Lochbilds in Zellen
-const HOLE_MAX := 1.4
+const HOLE_MIN := 1.5            ## Lauf N8: Größe des Lochbilds in Zellen
+const HOLE_MAX := 2.2
+const HOLE_ROD_GAP := 0.25       ## Abstand der Brandzone zum Holzstab (Zellen)
+const HOLE_OPEN_GAP := 0.5       ## Abstand des Lochs zur nächsten offenen Zelle (Zellen)
+const HOLE_SHAPES := 3
+const HOLE_MAX_N := 4
 
 var _boden: Texture2D
 ## Texturen werden beim Aufbau geladen, nie erst in `_draw` (dort geladen, zeigt die Engine sie weiß).
-var _tex_stand: Texture2D
 var _tex_rolle: Texture2D
-var _tex_rim: Texture2D
-var _tex_hole: Texture2D
+var _tex_holes: Array[Texture2D] = []
 var _rolle_node: RolleNode
 var _rolle_tint: RolleNode
 var _tint_node: TintNode
 var _hole_rims: HoleRims
 var _floor_node: FloorNode
-var _rim_node: Node2D
-var _stand_node: StandNode
 var _seed := 0
+## Lauf N8: Rand als gebackene Textur. `_rim_vp` trägt das Ergebnis (zeigt `_rim_sprite`), `_mask_vp`
+## (Kind von `_rim_vp`, wird zuerst gerendert) die Bodenmaske.
+var _rim_vp: SubViewport
+var _mask_vp: SubViewport
+var _mask_node: MaskNode
+var _rim_rect: ColorRect
+var _rim_sprite: Sprite2D
+var _rim_origin := Vector2.ZERO
+var _rim_scale := 1.0
+var _rim_bakes := 0
+var _free_token := 0
 
 func setup(p_data: PuzzleLevelData, p_grid: PuzzleGrid, p_theme: WorldTheme,
 		p_view: Vector2 = Vector2(720, 1280), p_key: String = "", p_level_id: String = "") -> void:
@@ -89,11 +101,11 @@ func setup(p_data: PuzzleLevelData, p_grid: PuzzleGrid, p_theme: WorldTheme,
 	welt = N7Stil.welt_of(theme_res)
 	_seed = absi(room_key.hash()) % 65521
 	_boden = N7Stil.tex(N7Stil.boden_pfad(welt))
-	_tex_stand = N7Stil.tex(N7Stil.strich_pfad("standflaeche"))
-	_tex_rim = N7Stil.tex(N7Stil.strich_pfad("rand"))
 	if welt == 2:
 		_tex_rolle = N7Stil.tex(N7Stil.ROLLE)
-		_tex_hole = N7Stil.tex(N7Stil.BRANDLOCH_RAND)
+		_tex_holes.clear()
+		for k in HOLE_SHAPES:
+			_tex_holes.append(N7Stil.tex(N7Stil.brandloch_rand(k)))
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	for ch in get_children():
 		ch.queue_free()
@@ -121,13 +133,7 @@ func setup(p_data: PuzzleLevelData, p_grid: PuzzleGrid, p_theme: WorldTheme,
 	_floor_node.name = "Boden"
 	_floor_node.p = self
 	add_child(_floor_node)
-	_rim_node = Node2D.new()
-	_rim_node.name = "Rand"
-	add_child(_rim_node)
-	_stand_node = StandNode.new()
-	_stand_node.name = "Standflaeche"
-	_stand_node.p = self
-	add_child(_stand_node)
+	_build_rim()
 	_rebuild_rim()
 
 func _is_wall(cell: Vector2i) -> bool:
@@ -144,7 +150,6 @@ func set_override(o: Dictionary) -> void:
 	override = o.duplicate()
 	if _floor_node != null:
 		_floor_node.queue_redraw()
-		_stand_node.queue_redraw()
 		_rebuild_rim()
 
 ## Wird die Zelle gerade als Wand gezeichnet? (Darstellung und Tests)
@@ -285,70 +290,163 @@ func contour() -> Array:
 		out.append(pts)
 	return out
 
-## Anteil der Texturhöhe, auf dem die Tinte sichtbar ist (Alpha über 0,5 in der Mitte der Länge).
-static func _ink_ratio(tex: Texture2D, fallback: float) -> float:
-	if tex == null:
-		return fallback
-	var img := tex.get_image()
-	if img == null or img.is_empty():
-		return fallback
-	if img.is_compressed():
-		img.decompress()
-	var w := img.get_width()
-	var rows := 0
-	for y in img.get_height():
-		var sum := 0.0
-		for x in range(0, w, 4):
-			sum += img.get_pixel(x, y).a
-		if sum / float(ceili(w / 4.0)) > 0.5:
-			rows += 1
-	return clampf(float(rows) / float(img.get_height()), 0.2, 1.0) if rows > 0 else fallback
+# ---------------------------------------------------------------- Rand (Lauf N8)
 
-## Verschiebt einen Linienzug (Boden im Uhrzeigersinn rechts davon) um `d` nach außen, an Ecken mit Gehrung.
-static func _shift_out(pts: PackedVector2Array, d: float) -> PackedVector2Array:
-	var n := pts.size()
-	if n < 2:
-		return pts
-	var closed := pts[0].is_equal_approx(pts[n - 1]) and n > 2
-	var out := PackedVector2Array()
-	var cnt := n - 1 if closed else n
-	for i in cnt:
-		var prev_i := (i - 1 + cnt) % cnt if closed else maxi(i - 1, 0)
-		var next_i := (i + 1) % cnt if closed else mini(i + 1, n - 1)
-		var d1 := (pts[i] - pts[prev_i])
-		var d2 := (pts[next_i] - pts[i])
-		var n1 := Vector2(d1.y, -d1.x).normalized() if d1.length() > 0.001 else Vector2.ZERO
-		var n2 := Vector2(d2.y, -d2.x).normalized() if d2.length() > 0.001 else Vector2.ZERO
-		if n1 == Vector2.ZERO:
-			n1 = n2
-		if n2 == Vector2.ZERO:
-			n2 = n1
-		var m := n1 + n2
-		var k := 1.0 + n1.dot(n2)
-		out.append(pts[i] + (m / maxf(k, 0.35)) * d)
-	if closed:
-		out.append(out[0])
-	return out
+const RIM_SHADER := "
+shader_type canvas_item;
+render_mode blend_disabled;
+uniform sampler2D boden_maske : filter_linear, repeat_disable;
+uniform sampler2D rauschen : filter_linear, repeat_enable;
+uniform vec4 farbe = vec4(0.0, 0.0, 0.0, 1.0);
+uniform float rand_px = 10.0;        // 0.10 * Zelle in Pixeln der Backtextur
+uniform float stand_px = 18.0;       // 0.18 * Zelle in Pixeln
+uniform float rauschen_skala = 0.001; // Kacheln je Pixel
+void fragment() {
+	vec2 px = 1.0 / vec2(textureSize(boden_maske, 0));
+	float m = texture(boden_maske, UV).a;
+	float h = 0.0;
+	for (int i = 0; i < 24; i++) {
+		float a = 6.2831853 * float(i) / 24.0;
+		vec2 d = vec2(cos(a), sin(a));
+		// y wächst nach unten: d.y < 0 sucht nach OBEN, dort liegt der Boden über einem Pixel der Standfläche
+		float ry = d.y < 0.0 ? stand_px : rand_px;
+		for (int k = 1; k <= 3; k++) {
+			float f = float(k) / 3.0;
+			h = max(h, texture(boden_maske, UV + vec2(d.x * rand_px, d.y * ry) * f * px).a);
+		}
+	}
+	float rand = clamp(h - m, 0.0, 1.0);
+	vec2 n = texture(rauschen, FRAGCOORD.xy * rauschen_skala).rg;
+	rand = clamp(rand * (0.78 + 0.45 * (0.6 * n.r + 0.4 * n.g)) * 1.25, 0.0, 1.0);
+	rand = clamp((rand - 0.12) * 1.5, 0.0, 1.0);
+	COLOR = vec4(farbe.rgb, farbe.a * rand);
+}
+"
+static var _rim_shader: Shader
+## Nur für Messungen (`tools/dev/n8_r_perf.gd`): Der Rand wird nicht gebacken, sondern der Shader läuft
+## in jedem Bild über das Rechteck des Rasters. Im Spiel immer aus.
+static var rim_live := false
 
-func _rebuild_rim() -> void:
-	for ch in _rim_node.get_children():
-		_rim_node.remove_child(ch)
-		ch.free()
-	var rim_tex := _tex_rim
+## Rechteck (Raumpunkte) der Backtextur: das Raster samt Rand.
+func rim_rect() -> Rect2:
+	return grid_rect().grow(RIM_MARGIN)
+
+## Maßstab der Backtextur (Pixel je Raumpunkt): wie der Raum am Schirm erscheint, höchstens bis zu einer
+## Obergrenze an Pixeln.
+func _rim_px_scale() -> float:
+	var zoom := 1.0
+	var par := get_parent()
+	if par != null and "zoom" in par:
+		zoom = float(par.zoom)
+	var win := 720.0
+	if is_inside_tree():
+		win = float(get_tree().root.size.x)
+	var s := clampf(win / maxf(view.x, 1.0) * zoom, 1.0, 2.5)
+	var r := rim_rect()
+	var px := r.size.x * r.size.y * s * s
+	if px > float(RIM_MAX_PIXELS):
+		s *= sqrt(float(RIM_MAX_PIXELS) / px)
+	return maxf(s, 0.75)
+
+func _build_rim() -> void:
+	var r := rim_rect()
+	_rim_origin = r.position
+	_rim_scale = _rim_px_scale()
+	var size := Vector2i(ceili(r.size.x * _rim_scale), ceili(r.size.y * _rim_scale))
+	_rim_vp = SubViewport.new()
+	_rim_vp.name = "RandBacken"
+	_rim_vp.size = size
+	_rim_vp.transparent_bg = true
+	_rim_vp.disable_3d = true
+	_rim_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(_rim_vp)
+	_rim_rect = ColorRect.new()
+	_rim_rect.name = "RandShader"
+	_rim_rect.size = Vector2(size)
+	_rim_rect.color = Color.WHITE
+	_rim_vp.add_child(_rim_rect)
+	if _rim_shader == null:
+		_rim_shader = Shader.new()
+		_rim_shader.code = RIM_SHADER
+	var m := ShaderMaterial.new()
+	m.shader = _rim_shader
 	var col := N7Stil.dunkel(welt)
-	for pts in contour():
-		var l := Line2D.new()
-		l.points = _shift_out(pts, RIM_SHIFT)
-		l.width = PuzzleGrid.CELL_SIZE * RIM_WIDTH / _ink_ratio(rim_tex, RIM_INK_FALLBACK)
-		l.default_color = col
-		l.texture = rim_tex
-		l.texture_mode = Line2D.LINE_TEXTURE_TILE
-		l.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-		l.joint_mode = Line2D.LINE_JOINT_ROUND
-		l.begin_cap_mode = Line2D.LINE_CAP_ROUND
-		l.end_cap_mode = Line2D.LINE_CAP_ROUND
-		l.antialiased = false
-		_rim_node.add_child(l)
+	m.set_shader_parameter("farbe", Vector4(col.r, col.g, col.b, col.a))
+	m.set_shader_parameter("rand_px", PuzzleGrid.CELL_SIZE * RIM_WIDTH * _rim_scale)
+	m.set_shader_parameter("stand_px", PuzzleGrid.CELL_SIZE * STAND_HEIGHT * _rim_scale)
+	m.set_shader_parameter("rauschen", N7Stil.tex(N7Stil.RAND_RAUSCHEN))
+	m.set_shader_parameter("rauschen_skala", 1.0 / (PuzzleGrid.CELL_SIZE * RIM_NOISE_TILE * _rim_scale))
+	_rim_rect.material = m
+	if rim_live:
+		# Messfassung: derselbe Shader, jedes Bild, direkt im Raum (UV 0..1 über dem Rechteck)
+		_rim_rect.get_parent().remove_child(_rim_rect)
+		_rim_rect.position = _rim_origin
+		_rim_rect.size = r.size
+		add_child(_rim_rect)
+		_rim_sprite = Sprite2D.new()
+		_rim_sprite.name = "Rand"
+		add_child(_rim_sprite)
+		return
+	_rim_sprite = Sprite2D.new()
+	_rim_sprite.name = "Rand"
+	_rim_sprite.centered = false
+	_rim_sprite.position = _rim_origin
+	_rim_sprite.scale = Vector2.ONE / _rim_scale
+	_rim_sprite.texture = _rim_vp.get_texture()
+	_rim_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	add_child(_rim_sprite)
+
+## Boden hat sich geändert (oder erster Aufbau): Maske und Ergebnis einmal neu rendern.
+func _rebuild_rim() -> void:
+	if _rim_vp == null:
+		return
+	_rim_bakes += 1
+	if _mask_vp == null:
+		_mask_vp = SubViewport.new()
+		_mask_vp.name = "BodenMaske"
+		_mask_vp.size = _rim_vp.size
+		_mask_vp.transparent_bg = true
+		_mask_vp.disable_3d = true
+		_mask_node = MaskNode.new()
+		_mask_node.name = "Maske"
+		_mask_node.p = self
+		_mask_vp.add_child(_mask_node)
+		_rim_vp.add_child(_mask_vp)   # Kind: wird vor dem Elternteil gerendert
+		_mask_vp.canvas_transform = Transform2D(Vector2(_rim_scale, 0.0), Vector2(0.0, _rim_scale),
+			-_rim_origin * _rim_scale)
+	else:
+		_mask_node.queue_redraw()
+	(_rim_rect.material as ShaderMaterial).set_shader_parameter("boden_maske", _mask_vp.get_texture())
+	_mask_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_mask_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_rim_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_rim_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_free_mask_later()
+
+## Die Maske wird nur zum Backen gebraucht: zwei Bilder nach dem letzten Backen freigeben.
+func _free_mask_later() -> void:
+	_free_token += 1
+	var token := _free_token
+	if not is_inside_tree() or rim_live:
+		return
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	if not is_instance_valid(self) or token != _free_token or _mask_vp == null:
+		return
+	_mask_vp.queue_free()
+	_mask_vp = null
+	_mask_node = null
+
+## Ergebnis der Backtextur als Bild (Tests, Bilder; nur mit echtem Renderer).
+func rim_image() -> Image:
+	if _rim_vp == null:
+		return null
+	return _rim_vp.get_texture().get_image()
+
+## Raumpunkt -> Pixel der Backtextur.
+func rim_px(p: Vector2) -> Vector2:
+	return (p - _rim_origin) * _rim_scale
 
 # ---------------------------------------------------------------- Boden: Zeichnung
 
@@ -358,10 +456,10 @@ func _uv(p: Vector2, ts: Vector2) -> Vector2:
 	var off := (view - ts * k) * 0.5
 	return (p - off) / (ts * k)
 
-func _draw_floor(ci: CanvasItem) -> void:
-	if _boden == null:
+func _draw_floor(ci: CanvasItem, mask := false) -> void:
+	if _boden == null and not mask:
 		return
-	var ts := _boden.get_size()
+	var ts := _boden.get_size() if _boden != null else Vector2.ONE
 	var white4 := PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE])
 	# Zeilenweise Läufe: ein Viereck je Lauf.
 	for r in data.rows:
@@ -379,7 +477,10 @@ func _draw_floor(ci: CanvasItem) -> void:
 			var uvs := PackedVector2Array()
 			for p in pts:
 				uvs.append(_uv(p, ts))
-			ci.draw_polygon(pts, white4, uvs, _boden)
+			if mask:
+				ci.draw_colored_polygon(pts, Color.WHITE)
+			else:
+				ci.draw_polygon(pts, white4, uvs, _boden)
 	# Die unregelmäßige Kante: nur nach außen (in die Wand), nie über Boden.
 	for e in _edges():
 		var pts := _edge_points(e)
@@ -397,37 +498,10 @@ func _draw_floor(ci: CanvasItem) -> void:
 		for p in poly:
 			uvs.append(_uv(p, ts))
 			cols.append(Color.WHITE)
-		ci.draw_polygon(poly, cols, uvs, _boden)
-
-func _draw_stand(ci: CanvasItem) -> void:
-	var tex := _tex_stand
-	if tex == null:
-		return
-	var cs := PuzzleGrid.CELL_SIZE
-	var vis := cs * STAND_HEIGHT                       # sichtbare Höhe der Tinte
-	var h := vis / _ink_ratio(tex, STAND_INK_FALLBACK)  # Höhe des Bildes samt durchsichtigem Rand
-	var col := N7Stil.dunkel(welt)
-	var stands := {}
-	for cell in stand_cells():
-		stands[cell] = true
-	for r in data.rows:
-		var c := 0
-		while c < data.cols:
-			if not stands.has(Vector2i(c, r)):
-				c += 1
-				continue
-			var c0 := c
-			while c < data.cols and stands.has(Vector2i(c, r)):
-				c += 1
-			# Läufe in Stücke zu höchstens zwei Zellen: Der Strich bleibt Strich, wird nicht gezerrt.
-			var a := c0
-			while a < c:
-				var b := mini(a + 2, c)
-				var x0 := grid.cell_top_left(Vector2i(a, r)).x - (STAND_OVER if a == c0 else 0.0)
-				var x1 := grid.cell_top_left(Vector2i(b, r)).x + (STAND_OVER if b == c else 0.0)
-				var y := grid.cell_top_left(Vector2i(a, r + 1)).y
-				ci.draw_texture_rect(tex, Rect2(x0, y - cs * 0.04 + vis * 0.5 - h * 0.5, x1 - x0, h), false, col)
-				a = b
+		if mask:
+			ci.draw_colored_polygon(poly, Color.WHITE)
+		else:
+			ci.draw_polygon(poly, cols, uvs, _boden)
 
 # ---------------------------------------------------------------- Wand-Tönung
 
@@ -450,18 +524,28 @@ uniform vec3 wseed = vec3(0.0);
 uniform float wavek = 0.09;
 uniform vec4 tint = vec4(1.0);
 uniform bool on_rolle = false;
-uniform sampler2D mask : filter_linear, repeat_disable;
-uniform vec3 holes[5];
+uniform sampler2D mask1 : filter_linear, repeat_disable;
+uniform sampler2D mask2 : filter_linear, repeat_disable;
+uniform sampler2D mask3 : filter_linear, repeat_disable;
+uniform vec4 holes[4];       // Mitte x, y, Größe, Drehung (Bogenmaß)
+uniform float shapes[4];     // Form 0, 1, 2
 uniform int hole_count = 0;
 varying vec2 lp;
 void vertex() { lp = VERTEX; }
 float cut_at(vec2 p) {
 	float cut = 0.0;
-	for (int i = 0; i < 5; i++) {
+	for (int i = 0; i < 4; i++) {
 		if (i >= hole_count) { break; }
-		vec2 uv = (p - holes[i].xy) / holes[i].z + 0.5;
+		vec2 d = p - holes[i].xy;
+		float cs = cos(holes[i].w);
+		float sn = sin(holes[i].w);
+		// Umkehrung der Drehung des Bilds (draw_set_transform dreht um +w)
+		vec2 q = vec2(cs * d.x + sn * d.y, -sn * d.x + cs * d.y);
+		vec2 uv = q / holes[i].z + 0.5;
 		if (uv.x >= 0.0 && uv.x <= 1.0 && uv.y >= 0.0 && uv.y <= 1.0) {
-			cut = max(cut, texture(mask, uv).r);
+			float sh = shapes[i];
+			float v = sh < 0.5 ? texture(mask1, uv).r : (sh < 1.5 ? texture(mask2, uv).r : texture(mask3, uv).r);
+			cut = max(cut, v);
 		}
 	}
 	return cut;
@@ -518,17 +602,22 @@ func _soft_material(on_rolle: bool, with_tint: bool) -> ShaderMaterial:
 	var t := toenung() if with_tint else Color(0, 0, 0, 0)
 	m.set_shader_parameter("tint", Vector4(t.r, t.g, t.b, t.a))
 	if on_rolle:
-		m.set_shader_parameter("mask", N7Stil.tex(N7Stil.BRANDLOCH_MASKE))
-		m.set_shader_parameter("hole_count", holes.size())
-		var arr := PackedVector3Array()
-		for i in 5:
+		for k in HOLE_SHAPES:
+			m.set_shader_parameter("mask%d" % (k + 1), N7Stil.tex(N7Stil.brandloch_maske(k)))
+		m.set_shader_parameter("hole_count", mini(holes.size(), HOLE_MAX_N))
+		var arr := PackedVector4Array()
+		var shp := PackedFloat32Array()
+		for i in HOLE_MAX_N:
 			if i < holes.size():
 				var hd: Dictionary = holes[i]
 				var hc: Vector2 = hd["c"]
-				arr.append(Vector3(hc.x, hc.y, float(hd["size"])))
+				arr.append(Vector4(hc.x, hc.y, float(hd["size"]), float(hd["rot"])))
+				shp.append(float(hd["shape"]))
 			else:
-				arr.append(Vector3.ZERO)
+				arr.append(Vector4.ZERO)
+				shp.append(0.0)
 		m.set_shader_parameter("holes", arr)
+		m.set_shader_parameter("shapes", shp)
 	return m
 
 class TintNode:
@@ -546,11 +635,12 @@ class FloorNode:
 	func _draw() -> void:
 		p._draw_floor(self)
 
-class StandNode:
+## Die Bodenmaske für das Backen des Rands: dieselbe Fläche wie der Boden, weiß auf durchsichtig.
+class MaskNode:
 	extends Node2D
 	var p: WallPainter
 	func _draw() -> void:
-		p._draw_stand(self)
+		p._draw_floor(self, true)
 
 # ---------------------------------------------------------------- Welt 2: Rolle, Brandlöcher
 
@@ -586,13 +676,14 @@ class HoleRims:
 	extends Node2D
 	var p: WallPainter
 	func _draw() -> void:
-		var tex := p._tex_hole
-		if tex == null:
-			return
 		for h: Dictionary in p.holes:
-			var s: float = h["size"]
-			var c: Vector2 = h["c"]
-			draw_texture_rect(tex, Rect2(c - Vector2(s, s) * 0.5, Vector2(s, s)), false)
+			var tex: Texture2D = p._tex_holes[int(h["shape"])]
+			if tex == null:
+				continue
+			var sz: float = h["size"]
+			draw_set_transform(h["c"], float(h["rot"]), Vector2.ONE)
+			draw_texture_rect(tex, Rect2(Vector2(-sz, -sz) * 0.5, Vector2(sz, sz)), false)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 ## Anzahl Brandlöcher des Raums: Welt 2 nach Fortschritt, sonst (Optik von Welt 2 in einem
 ## anderen Level, `look`/`skin`) nach dem Fortschritt dieses Levels in seiner eigenen Welt.
@@ -609,9 +700,74 @@ func hole_count() -> int:
 		last = LevelCatalog.number_of(ids[ids.size() - 1])
 	return N7Stil.brandloecher(LevelCatalog.number_of(id), first, last)
 
-## Lage der Brandlöcher: fest pro Raum (Hash des Schlüssels), nie über einer offenen Zelle und die
-## Lochkante mindestens eine Zelle davon entfernt, bevorzugt nahe den Seitenrändern, keine zwei
-## Löcher übereinander.
+## Umriss einer Brandzone je Form als Halbmesser nach Winkel (Anteil der Bildbreite): `kind` 0 = das Loch
+## (Maske über 0,5), 1 = die Brandzone samt Hof (Rand-Alpha über 0,25). 96 Strahlen, je der größte Halbmesser
+## der Nachbarstrahlen (kein Spalt zwischen zwei Zacken). Einmal berechnet, dann gemerkt.
+const PROFILE_N := 96
+static var _profiles: Dictionary = {}
+
+static func hole_profile(shape: int, kind: int) -> PackedFloat32Array:
+	var key := shape * 2 + kind
+	if _profiles.has(key):
+		return _profiles[key]
+	var out := PackedFloat32Array()
+	out.resize(PROFILE_N)
+	var tex: Texture2D = N7Stil.tex(N7Stil.brandloch_maske(shape) if kind == 0 else N7Stil.brandloch_rand(shape))
+	var img: Image = tex.get_image() if tex != null else null
+	if img != null and img.is_compressed():
+		img.decompress()
+	if img == null or img.is_empty():
+		out.fill(0.5)
+		_profiles[key] = out
+		return out
+	var w := img.get_width()
+	var raw := PackedFloat32Array()
+	raw.resize(PROFILE_N)
+	for i in PROFILE_N:
+		var a := TAU * float(i) / float(PROFILE_N)
+		var dir := Vector2(cos(a), sin(a))
+		var last := 0.0
+		var rr := 0.0
+		while rr < 0.5 * float(w):
+			var pt := Vector2(w, w) * 0.5 + dir * rr
+			var px := img.get_pixel(clampi(int(pt.x), 0, w - 1), clampi(int(pt.y), 0, w - 1))
+			var v := px.r if kind == 0 else px.a
+			if v > (0.5 if kind == 0 else 0.25):
+				last = rr
+			rr += 1.0
+		raw[i] = last / float(w)
+	for i in PROFILE_N:
+		out[i] = maxf(raw[i], maxf(raw[(i + 1) % PROFILE_N], raw[(i + PROFILE_N - 1) % PROFILE_N]))
+	_profiles[key] = out
+	return out
+
+## Eckpunkte einer Brandzone (Raumpunkte): Mitte `c`, Bildgröße `size`, Drehung `rot`.
+static func hole_outline(shape: int, kind: int, c: Vector2, size: float, rot: float) -> PackedVector2Array:
+	var prof := hole_profile(shape, kind)
+	var pts := PackedVector2Array()
+	for i in PROFILE_N:
+		var a := TAU * float(i) / float(PROFILE_N) + rot
+		pts.append(c + Vector2(cos(a), sin(a)) * prof[i] * size)
+	return pts
+
+static func _rect_dist(pt: Vector2, r: Rect2) -> float:
+	var d := (pt - r.get_center()).abs() - r.size * 0.5
+	return Vector2(maxf(d.x, 0.0), maxf(d.y, 0.0)).length() + minf(maxf(d.x, d.y), 0.0)
+
+## Kleinster Abstand zwischen dem Umriss und dem Rechteck; negativ, wenn sich beide überdecken.
+static func outline_rect_dist(pts: PackedVector2Array, c: Vector2, r: Rect2) -> float:
+	var best := INF
+	for pt in pts:
+		best = minf(best, _rect_dist(pt, r))
+	# Rechteck ganz im Umriss: seine Ecken liegen innen
+	if Geometry2D.is_point_in_polygon(r.get_center(), pts):
+		return -1.0
+	return best
+
+## Lage der Brandlöcher: fest pro Raum (Hash des Schlüssels). Je Loch Form (eine von dreien), Drehung
+## und Größe 1,5 bis 2,2 Zellen, fest. Die Brandzone (Loch samt Hof) berührt nie einen Holzstab (Abstand
+## mindestens 0,25 Zellen), das Loch selbst hält mindestens 0,5 Zellen zu jeder offenen Zelle; passt die
+## Anzahl nicht, gibt es weniger Löcher. Bevorzugt an den Seitenrändern, keine zwei Löcher übereinander.
 func compute_holes(count: int) -> Array:
 	var out: Array = []
 	if count <= 0:
@@ -624,38 +780,51 @@ func compute_holes(count: int) -> Array:
 			if data.at(Vector2i(c, r)) != "#":   # auch Glut und rissige Wand: sie werden offen
 				open.append(grid.cell_rect(Vector2i(c, r)))
 	var rod := ROLLE_ROD * view.x / 1080.0
-	# Zwei Durchgänge: erst nur auf dem Pergament zwischen den Stäben, nur wenn dort die Anzahl nicht
-	# erreicht wird, darf ein Loch in den Stab ragen (`rod: true`).
-	for pass_i in 2:
+	var rods: Array[Rect2] = [Rect2(0.0, rr.position.y, view.x, rod), Rect2(0.0, rr.end.y - rod, view.x, rod)]
+	var cands: Array = []
+	for i in 900:
+		var size := cs * lerpf(HOLE_MIN, HOLE_MAX, _h01(_seed, i, 3))
+		var x := lerpf(0.0, view.x, _h01(_seed, i, 1))
+		var y := lerpf(rr.position.y, rr.end.y, _h01(_seed, i, 2))
+		var side := minf(x, view.x - x)
+		cands.append({"c": Vector2(x, y), "size": size, "shape": mini(int(_h01(_seed, i, 5) * HOLE_SHAPES), HOLE_SHAPES - 1),
+			"rot": _h01(_seed, i, 6) * TAU, "score": side + _h01(_seed, i, 4) * cs * 1.2})
+	cands.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["score"] < b["score"])
+	for cd: Dictionary in cands:
 		if out.size() >= count:
 			break
-		var cands: Array = []
-		for i in 600:
-			var size := cs * lerpf(HOLE_MIN, HOLE_MAX, _h01(_seed, i, 3))
-			var rad := size * 0.5
-			var x := lerpf(rad, view.x - rad, _h01(_seed, i, 1))
-			var y0 := rr.position.y + rad + (rod if pass_i == 0 else 0.0)
-			var y1 := rr.end.y - rad - (rod if pass_i == 0 else 0.0)
-			var pos := Vector2(x, lerpf(y0, y1, _h01(_seed, i, 2)))
-			var ok := true
-			for o in open:
-				var d := (pos - o.get_center()).abs() - o.size * 0.5
-				var dist := Vector2(maxf(d.x, 0.0), maxf(d.y, 0.0)).length() + minf(maxf(d.x, d.y), 0.0)
-				if dist < rad + cs:
-					ok = false
-					break
-			if ok:
-				var side := minf(x, view.x - x)
-				cands.append({"c": pos, "size": size, "score": side + _h01(_seed, i, 4) * cs * 1.2})
-		cands.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["score"] < b["score"])
-		for cd: Dictionary in cands:
-			if out.size() >= count:
+		var c: Vector2 = cd["c"]
+		var size: float = cd["size"]
+		var shape: int = cd["shape"]
+		var rot: float = cd["rot"]
+		var zone := hole_outline(shape, 1, c, size, rot)
+		var hole := hole_outline(shape, 0, c, size, rot)
+		var fine := true
+		for pt in zone:
+			if pt.x < 0.0 or pt.x > view.x:
+				fine = false
 				break
-			var fine := true
-			for h: Dictionary in out:
-				if (cd["c"] as Vector2).distance_to(h["c"]) < (float(cd["size"]) + float(h["size"])) * 0.5 + cs * 0.25:
-					fine = false
-					break
-			if fine:
-				out.append({"c": cd["c"], "size": cd["size"], "rod": pass_i == 1})
+		if not fine:
+			continue
+		for rd in rods:
+			if outline_rect_dist(zone, c, rd) < cs * HOLE_ROD_GAP:
+				fine = false
+				break
+		if not fine:
+			continue
+		var reach := size * 0.5 * 1.45 + cs * HOLE_OPEN_GAP + cs
+		for o in open:
+			if o.get_center().distance_to(c) > reach + o.size.x:
+				continue
+			if outline_rect_dist(hole, c, o) < cs * HOLE_OPEN_GAP:
+				fine = false
+				break
+		if not fine:
+			continue
+		for h: Dictionary in out:
+			if c.distance_to(h["c"]) < (size + float(h["size"])) * 0.5 + cs * 0.25:
+				fine = false
+				break
+		if fine:
+			out.append({"c": c, "size": size, "shape": shape, "rot": rot})
 	return out

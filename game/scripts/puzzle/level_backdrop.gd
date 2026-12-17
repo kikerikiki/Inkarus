@@ -37,6 +37,12 @@ static var dark_level_override := 0
 static func dark_alpha(level: int) -> float:
 	return clampf(float(level - DARK_FIRST) / float(DARK_FULL - DARK_FIRST), 0.0, 1.0)
 
+## Lauf N8: Deckkraft des dunklen Rands: Level 1 = 0, gleichmäßig bis Level 11 = 0,85, danach 0,85.
+const DARK_MAX := 0.85
+
+static func dark_opacity(level: int) -> float:
+	return dark_alpha(level) * DARK_MAX
+
 ## Nummer des Levels für das Dunkel am Rand: aus der Level-ID `wWW_LL`.
 static func dark_level(level_id: String) -> int:
 	if dark_level_override > 0:
@@ -103,10 +109,19 @@ func _ready() -> void:
 	if not plain and scene.manifest != null and SheetDrawing.applies_to(id):
 		drawing = _add_drawing(SheetDrawing.texture(id), "cover", id)
 	if not plain and n == 1 and has_eater(id):
-		eater = _add(N7Stil.tex(N7Stil.TINTENFRESSER), "cover_top", 1.0, 0.0)
+		# Lauf N8: der gemalte große Tintenfresser (1080 x 900), oben und rechts bündig, auf voller Breite.
+		eater = _add(N7Stil.tex(N7Stil.TINTENFRESSER), "breite_oben", 1.0, 0.0)
 		if eater != null:
 			eater.name = "Tintenfresser"
-			eater.ref_h = 1920.0   # wie der alte Abschlussgrund (1080 x 1920): gleiche Lage auf jedem Schirm
+	# Lauf N8 (Teil 6): Welt 4: der dunkle Rand liegt bildschirmfüllend über dem Hintergrund (und der
+	# Heftseite, die es dort nicht gibt), unter Tönung und Boden, und wird von Level zu Level dunkler.
+	# Räume mit `look`/`skin` (plain) zeigen ihn wie vor N7 nicht.
+	if not plain and n == 4:
+		dark = _add(N7Stil.tex(N7Stil.DUNKEL_RAND), "cover", 1.0, 0.0)
+		if dark != null:
+			dark.name = "DarkFrame"
+			dark.modulate.a = dark_opacity(dark_level(id))
+			dark.visible = dark.modulate.a > 0.0
 	if not plain and scene.manifest != null and scene.manifest.type == "boss" and theme_res.boss_layer != "":
 		boss = _add(load(theme_res.boss_layer) as Texture2D, "top", OVERSIZE, FACTOR_MIDDLE, FIELD_BOSS)
 		boss.drop = theme_res.boss_drop
@@ -205,6 +220,7 @@ func _process(delta: float) -> void:
 
 ## Eine Ebene. Sie hält ihre Textur selbst fest (`_draw` tut das nicht).
 ##   cover  deckt den Schirm, mittig; bewegt sich in beide Richtungen
+##   breite_oben  auf voller Breite, oben und rechts bündig (Lauf N8: der große Tintenfresser)
 ##   cover_top  wie cover, aber oben bündig (beschnitten wird nur unten); nur der Abschluss-Grund von Welt 1
 ##   top    hängt an der Oberkante (Auge, Lampe, das Leuchten über Welt 5); bewegt sich nur waagerecht
 ##   split  obere Hälfte an der Oberkante, untere an der Unterkante (Rollen,
@@ -225,7 +241,7 @@ class Layer:
 	func _k() -> float:
 		var ts := tex.get_size()
 		var k := view.x / ts.x
-		if fit != "split":
+		if fit != "split" and fit != "breite_oben":
 			k = maxf(k, view.y / (ref_h if ref_h > 0.0 else ts.y))
 		return k * scale_f
 
@@ -247,6 +263,9 @@ class Layer:
 				draw_texture_rect(tex, Rect2(x, (view.y - ts.y * k) * 0.5, w, ts.y * k), false)
 			"cover_top":
 				draw_texture_rect(tex, Rect2(x, 0.0, w, ts.y * k), false)
+			"breite_oben":
+				# Lauf N8: volle Bildschirmbreite, oben und rechts bündig (der Tintenfresser von w01_12)
+				draw_texture_rect(tex, Rect2(view.x - w, 0.0, w, ts.y * k), false)
 			"top":
 				draw_texture_rect(tex, Rect2(x, drop, w, ts.y * k), false)
 			_:

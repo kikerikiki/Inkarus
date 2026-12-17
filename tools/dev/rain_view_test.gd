@@ -852,10 +852,11 @@ func _backdrop() -> void:
 	check(even, "Deckkraft Level 1 bis 13 in elf gleichen Stufen: %s" % str(steps))
 	check(bd.dark_level("w04_05") == 5 and bd.dark_level("w04_12") == 12 and bd.dark_level("regen_dach") == 0,
 		"die Nummer kommt aus der Level-ID")
-	# Lauf N7 R: Das Dunkel am Rand ist mit dem neuen gemalten Hintergrund von Welt 4 entfallen (die
-	# Stimmung steckt im Bild); die Rechenfunktionen oben bleiben, gezeichnet wird die Ebene nicht mehr.
+	# Lauf N8 (Teil 6): Der dunkle Rand kommt zurück (`dunkel_rand.png`), bildschirmfüllend über dem
+	# Hintergrund, Deckkraft von 0 (Level 1) gleichmäßig bis 0,85 (Level 11).
 	await fixture("regen_dach", 4)
-	check(scene.backdrop.dark == null, "Welt 4: keine Dunkelheits-Ebene am Rand mehr (neuer Hintergrund)")
+	check(scene.backdrop.dark != null and scene.backdrop.dark.tex.resource_path.ends_with("welt4/dunkel_rand.png"),
+		"Welt 4: Ebene mit dunkel_rand.png (Lauf N8)")
 	check(scene.backdrop.back != null and scene.backdrop.back.tex.resource_path.ends_with("hintergrund/welt4.webp"),
 		"Welt 4: Hintergrund hintergrund/welt4.webp")
 	await fixture("regen_dach", 1)

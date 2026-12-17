@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dyqtthil0rx5r"
-path="res://.godot/imported/welt1_tintenfresser.png-d0c7c6f52497ec190f90f484e8a0e587.ctex"
+uid="uid://ce6ivgcxr56rm"
+path="res://.godot/imported/brandloch_rand_1.png-ac11fc69c9b53bfc4abb03d7eae574a3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/n7/hintergrund/welt1_tintenfresser.png"
-dest_files=["res://.godot/imported/welt1_tintenfresser.png-d0c7c6f52497ec190f90f484e8a0e587.ctex"]
+source_file="res://textures/n7/welt2_rolle/brandloch_rand_1.png"
+dest_files=["res://.godot/imported/brandloch_rand_1.png-ac11fc69c9b53bfc4abb03d7eae574a3.ctex"]
 
 [params]
 

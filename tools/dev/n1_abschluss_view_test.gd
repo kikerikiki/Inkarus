@@ -72,14 +72,14 @@ func _run() -> void:
 	var level_cls: GDScript = load("res://scripts/puzzle/puzzle_level.gd")
 	var backdrop_cls: GDScript = load("res://scripts/puzzle/level_backdrop.gd")
 
-	print("== Thema (Lauf N7: der Grund ist der neue Hintergrund, der Tintenfresser liegt freigestellt darüber) ==")
+	print("== Thema (Lauf N7: der Grund ist der neue Hintergrund, der gemalte Tintenfresser liegt darüber) ==")
 	var t1 := load("res://themes/world_1.tres") as WorldTheme
 	# Das alte Bild bleibt im Projekt (Messgrundlage), wird aber nicht mehr geladen und nicht mehr exportiert.
 	var boss_tex := load("res://textures/worlds/w1_raum_abschluss.webp") as Texture2D
 	check(boss_tex != null and boss_tex.get_size() == Vector2(1080, 1920), "alter Abschluss-Grund 1080x1920 als Messbild")
 	check(t1.room_background == null and t1.room_background_boss == null, "world_1.tres verweist nicht mehr auf alte Raumgründe")
 	var eater_tex := load(N7Stil.TINTENFRESSER) as Texture2D
-	check(eater_tex != null and eater_tex.get_size() == Vector2(1080, 560), "Tintenfresser freigestellt, 1080x560")
+	check(eater_tex != null and eater_tex.get_size() == Vector2(1080, 900), "Tintenfresser gemalt (Lauf N8), 1080x900")
 	var boss_id: String = cat.boss_of(1)
 	check(boss_id == "w01_12", "Abschluss von Welt 1 ist w01_12")
 	check(backdrop_cls.call("has_eater", "w01_12") and not backdrop_cls.call("has_eater", "w01_11")
@@ -108,8 +108,8 @@ func _run() -> void:
 		check(b != null and b.fit == "cover" and b.scale_f == 1.0 and b.factor == 0.0, "%s: cover, mittig, ohne Parallaxe" % id)
 		var e = sc.backdrop.eater
 		if id == boss_id:
-			check(e != null and e.tex == eater_tex and e.fit == "cover_top" and e.ref_h == 1920.0 and e.factor == 0.0,
-				"%s: Tintenfresser oben bündig wie der alte Grund, ohne Parallaxe" % id)
+			check(e != null and e.tex == eater_tex and e.fit == "breite_oben" and e.factor == 0.0,
+				"%s: Tintenfresser oben und rechts bündig auf voller Breite, ohne Parallaxe (Lauf N8)" % id)
 		else:
 			check(e == null, "%s: kein Tintenfresser" % id)
 		check(sc.backdrop.middle == null and sc.backdrop.boss == null, "%s: keine Mittel- und Boss-Ebene" % id)
@@ -147,8 +147,9 @@ func _run() -> void:
 			free_eyes = free_eyes and not er.intersects(zones[z])
 		check(free_eyes, "%s: Augen frei von Pause, Levelkarte, Rückgängig, Neustart" % a[0])
 		var lay = current_scene.backdrop.eater
-		# Der Ausschnitt (1080 x 560) rechnet nach der Höhe des alten Bildes (1920): gleicher Maßstab, oben bündig.
-		check(lay != null and absf(lay._k() - ek) < 0.0001 and absf(lay.position.y) < 0.01,
-			"%s: Tintenfresser wie der alte Grund: Maßstab %.3f, oben bündig (Versatz y %.1f)" % [a[0], ek, lay.position.y])
+		# Lauf N8: das gemalte Bild (1080 x 900) füllt die Bildschirmbreite, oben und rechts bündig.
+		# (Die Augen-Rechtecke oben messen noch am alten Abschlussgrund und sind nur Altmaß.)
+		check(lay != null and absf(lay._k() - view.x / 1080.0) < 0.0001 and absf(lay.position.y) < 0.01,
+			"%s: Tintenfresser auf voller Breite: Maßstab %.3f, oben bündig (Versatz y %.1f)" % [a[0], view.x / 1080.0, lay.position.y])
 	print("== %d Fehler ==" % failures)
 	quit(1 if failures > 0 else 0)

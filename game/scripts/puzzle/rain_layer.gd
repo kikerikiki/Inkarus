@@ -59,13 +59,22 @@ var _sig := ""
 ## Flacher Raum: aller Regen liegt in der Zeile direkt unter der Wolke.
 var _flat := false
 
-## Lauf N7 R: Der Regen hat die Farbe `N7Stil.REGEN_FARBE` (#96aad0); Form, Streifen und Deckkraft
-## bleiben. Ein Farbtausch im Shader: Alpha bleibt, nur die Farbe der Streifen wird die neue.
+## Lauf N7 R: Der Regen hat die Farbe `N7Stil.REGEN_FARBE`; Lauf N8 (Teil 6): `#b4c6e8`, Deckkraft 40 % höher
+## (gekappt bei 1), Strichbreite x 1,5. Form, Streifen und Logik bleiben. Ein Farbtausch im Shader: Die Striche
+## (5 von 144 Bildpunkten breit) werden je Seite um 1,25 Bildpunkte verbreitert (5 + 2 x 1,25 = 7,5 = x 1,5),
+## das Alpha (samt dem Einblenden unter der Wolke, das in der Eckenfarbe steckt) wird mit 1,4 multipliziert.
+const STRIPE_PX := 5.0
 const TINT_SHADER := "
 shader_type canvas_item;
-uniform vec3 rain = vec3(0.5882, 0.6667, 0.8157);
+uniform vec3 rain = vec3(0.7059, 0.7765, 0.9098);
+uniform float alpha_k = 1.4;
+uniform float widen = 1.25;     // Bildpunkte der Streifen je Seite
+varying vec4 vcol;
+void vertex() { vcol = COLOR; }
 void fragment() {
-	COLOR.rgb = rain;
+	vec2 dx = vec2(TEXTURE_PIXEL_SIZE.x * widen, 0.0);
+	float a = max(texture(TEXTURE, UV).a, max(texture(TEXTURE, UV + dx).a, texture(TEXTURE, UV - dx).a));
+	COLOR = vec4(rain, min(a * vcol.a * alpha_k, 1.0));
 }
 "
 static var _tint_mat: ShaderMaterial
@@ -78,6 +87,8 @@ static func tint_material() -> ShaderMaterial:
 		_tint_mat.shader = sh
 		var c := N7Stil.REGEN_FARBE
 		_tint_mat.set_shader_parameter("rain", Vector3(c.r, c.g, c.b))
+		_tint_mat.set_shader_parameter("alpha_k", N7Stil.REGEN_ALPHA_K)
+		_tint_mat.set_shader_parameter("widen", STRIPE_PX * (N7Stil.REGEN_BREITE_K - 1.0) * 0.5)
 	return _tint_mat
 
 func setup(p_room: RoomView) -> void:

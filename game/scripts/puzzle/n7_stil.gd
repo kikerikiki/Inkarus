@@ -66,9 +66,6 @@ static func element_pfad(n: int, name: String) -> String:
 	var p := "%selemente/welt%d/%s.png" % [DIR, clampi(n, 1, 5), name]
 	return p if ResourceLoader.exists(p) else ""
 
-static func strich_pfad(name: String) -> String:
-	return "%sstriche/%s.png" % [DIR, name]
-
 # ---------------------------------------------------------------- Bedienung (Teil 5)
 
 ## Die Maße in stil.json (Karte, Knöpfe) gelten für die Bezugsbreite 1080; das Spiel
@@ -155,18 +152,28 @@ static func dunkel_drehung(cell: Vector2i) -> float:
 	return float(posmod(h >> 7, 4)) * PI * 0.5
 # ---------------------------------------------------------------- Strang R (Raumebenen)
 
-## Der Tintenfresser aus dem alten Abschlussgrund von Welt 1 (w01_12), freigestellt, 1080 x 560,
-## oben bündig auf dem Schirm wie der alte Grund (`cover_top`).
-const TINTENFRESSER := "res://textures/n7/hintergrund/welt1_tintenfresser.png"
+## Lauf N8: der gemalte große Tintenfresser von w01_12 (1080 x 900), oben und rechts bündig,
+## auf voller Bildschirmbreite (`breite_oben`).
+const TINTENFRESSER := "res://textures/n7/hintergrund/tintenfresser_gross.png"
+## Lauf N8: Rauschen für den Rand-Shader (R fein, G grob) und der dunkle Rand von Welt 4.
+const RAND_RAUSCHEN := "res://textures/n7/rand/rand_rauschen.png"
+const DUNKEL_RAND := "res://textures/n7/welt4/dunkel_rand.png"
 ## Schriftrolle, Brandloch (Welt 2).
 const ROLLE := "res://textures/n7/welt2_rolle/rolle.webp"
-const BRANDLOCH_MASKE := "res://textures/n7/welt2_rolle/brandloch_maske.png"
-const BRANDLOCH_RAND := "res://textures/n7/welt2_rolle/brandloch_rand.png"
+## Lauf N8: drei Formen (k = 0, 1, 2 -> Dateien 1 bis 3).
+static func brandloch_maske(k: int) -> String:
+	return "res://textures/n7/welt2_rolle/brandloch_maske_%d.png" % (clampi(k, 0, 2) + 1)
+
+static func brandloch_rand(k: int) -> String:
+	return "res://textures/n7/welt2_rolle/brandloch_rand_%d.png" % (clampi(k, 0, 2) + 1)
+
 ## Maße der Vorlage: Zelle 136 px. Alle Maße des Auftrags (px) gelten für diese Zelle und werden auf
 ## die Spielzelle (PuzzleGrid.CELL_SIZE) umgerechnet.
 const VORLAGE_ZELLE := 136.0
-## Regenfarbe Welt 4.
-const REGEN_FARBE := Color("#96aad0")
+## Regenfarbe Welt 4 (Lauf N8: heller, `#b4c6e8`), Deckkraft 40 % höher (gekappt bei 1), Strichbreite x 1,5.
+const REGEN_FARBE := Color("#b4c6e8")
+const REGEN_ALPHA_K := 1.4
+const REGEN_BREITE_K := 1.5
 
 ## Die Welt (1 bis 5), deren Optik ein Thema zeigt: aus dem Dateinamen `world_N.tres`.
 static func welt_of(theme: Resource) -> int:
@@ -181,12 +188,18 @@ static func welt_of(theme: Resource) -> int:
 static func px(v: float) -> float:
 	return v * 72.0 / VORLAGE_ZELLE
 
-## Anzahl Brandlöcher der Schriftrolle in Welt 2 nach Fortschritt: Level 1 = 0, letztes Level des
-## Hauptpfads = 5, dazwischen gleichmäßig steigend. Bonuslevel (und alles darüber) = 5.
+## Lauf N8: Anzahl Brandlöcher der Schriftrolle in Welt 2 im Raum eines Levels (jeder Raum des Levels
+## bekommt dieselbe Zahl): Level 1 bis 12 = 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3; Bonuslevel (und alles
+## darüber) = 3. `first`/`last`: erstes und letztes Level des Hauptpfads.
+const BRANDLOECHER := [0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3]
+const BRANDLOECHER_BONUS := 3
+
 static func brandloecher(level_number: int, first: int, last: int) -> int:
 	if last <= first:
 		return 0
-	return clampi(roundi(5.0 * float(level_number - first) / float(last - first)), 0, 5)
+	if level_number > last:
+		return BRANDLOECHER_BONUS
+	return int(BRANDLOECHER[clampi(level_number - first, 0, BRANDLOECHER.size() - 1)])
 
 static func tex(path: String) -> Texture2D:
 	return load(path) as Texture2D
