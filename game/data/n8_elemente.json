@@ -1,0 +1,68 @@
+{
+ "bild": 192,
+ "zelle_im_bild": [
+  32,
+  32,
+  128,
+  128
+ ],
+ "ausnahmen": {
+  "welt4/wolke.png": "448x192, deckt 3 Zellen plus je 32 px Rand, Mitte ueber der Wolkenzelle K"
+ },
+ "zeichen": {
+  "welt1": {
+   "x": "radiergummi",
+   "o": "platzierungspunkt",
+   "i": "tintenfass",
+   "R": "rift",
+   "N": "sticky_note",
+   "k": "tintenfresser",
+   "D": "tuer",
+   "F": "tuer2",
+   "H": "leiter"
+  },
+  "welt2": {
+   "a": "sand",
+   "O": "brocken",
+   "%": "rissige_wand",
+   "g": "glut",
+   "D": "tuer",
+   "F": "tuer2",
+   "H": "leiter"
+  },
+  "welt3": {
+   "p": [
+    "seidenpapier",
+    "seidenpapier_gerissen"
+   ],
+   "L": [
+    "schere",
+    "schere_zu",
+    "schere_warnung"
+   ]
+  },
+  "welt4": {
+   "K": "wolke",
+   "I": "stopper",
+   "u": "weichpapier",
+   "v": "loeschblatt",
+   "D": "tuer",
+   "F": "tuer2",
+   "H": "leiter"
+  },
+  "welt5": {
+   "l": "lampe",
+   "z": "presse",
+   "e": "pinselpunkt",
+   "w": "pinselpunkt (gespiegelt)",
+   "n": "pinselpunkt (um -90 Grad gedreht)",
+   "Y": [
+    "bambus_stamm",
+    "bambus_spitze"
+   ],
+   "D": "tuer",
+   "F": "tuer2",
+   "H": "leiter"
+  }
+ }
+}
