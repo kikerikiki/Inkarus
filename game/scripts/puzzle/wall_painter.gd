@@ -61,10 +61,24 @@ const TINT_CORNER := 34.0
 const ROLLE_ROD := 135.0         ## Holzstab samt dunklem Saum oben und unten, in Bildpunkten der Rolle
 const ROLLE_FIXED := 190.0       ## Holzstab oben und unten, in Bildpunkten der Rolle
 const ROLLE_OVER := 1.25         ## so weit reicht die Rolle über das Raster hinaus (Zellen)
-const HOLE_MIN := 1.5            ## Lauf N8: Größe des Lochbilds in Zellen
-const HOLE_MAX := 2.2
+const HOLE_MIN := 1.3            ## Lauf N9: Größe des Lochbilds samt Kohlering in Zellen (N8: 1,5 bis 2,2)
+const HOLE_MAX := 1.8
 const HOLE_ROD_GAP := 0.25       ## Abstand der Brandzone zum Holzstab (Zellen)
 const HOLE_OPEN_GAP := 0.5       ## Abstand des Lochs zur nächsten offenen Zelle (Zellen)
+## Lauf N9: Loch samt Kohlering liegt ganz auf dem Papier: mindestens so weit (Zellen) vom verbrannten
+## Seitenrand der Rolle. Der Ruß läuft weich aus; als Ausdehnung des Rand-Bilds gilt Alpha über `HOLE_ALPHA`.
+const HOLE_SIDE_GAP := 0.2
+const HOLE_ALPHA := 0.05
+## Der verbrannte Seitenrand der Rolle: von der gezackten Außenkante (Alpha 0,5, je Bildzeile gemessen) so
+## viele Bildpunkte des Rollenbilds (1080 breit) nach innen (gemessen: dunkles Band 16 bis 43 Punkte).
+const ROLLE_BURN := 43.0
+## Lauf N9, Teil 1: Die Bodenmaske wird vor dem Rand-Schritt geglättet (Weichzeichnen mit Halbmesser
+## `MASK_SMOOTH` Zellen, dann bei 0,5 schneiden), und die Verwacklung der Bodenkante wird innerhalb
+## `CORNER_CALM` Zellen um echte Ecken halbiert. Die zwei Schalter nur für Messungen (Vergleich mit N8).
+const MASK_SMOOTH := 0.03
+const CORNER_CALM := 0.15
+static var smooth_rim := true
+static var calm_corners := true
 const HOLE_SHAPES := 3
 const HOLE_MAX_N := 4
 
@@ -82,6 +96,10 @@ var _seed := 0
 ## (Kind von `_rim_vp`, wird zuerst gerendert) die Bodenmaske.
 var _rim_vp: SubViewport
 var _mask_vp: SubViewport
+var _smooth_vp: SubViewport
+var _smooth_rect: ColorRect
+## Lauf N9: Räume mit Regen behalten die geglättete Bodenmaske (RainLayer).
+var keep_mask := false
 var _mask_node: MaskNode
 var _rim_rect: ColorRect
 var _rim_sprite: Sprite2D
@@ -244,7 +262,46 @@ func _offset(e: Dictionary, i: int) -> float:
 		return amp + span * _h01(corner.x * 7 + n.x * 3 + _seed, corner.y * 5 + n.y * 3, 61)
 	var lo := Vector2i(mini(a.x, b.x), mini(a.y, b.y))
 	var k := i if (b.x > a.x or b.y > a.y) else 8 - i      # unabhängig von der Laufrichtung
-	return amp + span * _h01(lo.x * 11 + n.x * 2 + _seed, lo.y * 13 + n.y * 2, 100 + k)
+	var off := amp + span * _h01(lo.x * 11 + n.x * 2 + _seed, lo.y * 13 + n.y * 2, 100 + k)
+	# Lauf N9: Nahe einer echten Ecke (die Kante läuft dort nicht weiter) halbe Verwacklung (Abweichung vom
+	# mittleren Versatz). Punkt i liegt i/8 Zellen von a entfernt.
+	if calm_corners:
+		var near_a := float(i) / 8.0 <= CORNER_CALM and not _continues(e, false)
+		var near_b := float(8 - i) / 8.0 <= CORNER_CALM and not _continues(e, true)
+		if near_a or near_b:
+			var mean := amp + span * 0.5
+			off = mean + (off - mean) * 0.5
+	return off
+
+## Lauf N9: Versatz einer echten Ecke (Gitterpunkt `corner`) für die Kante mit Außenrichtung `n`.
+func _corner_off(corner: Vector2i, n: Vector2i) -> float:
+	var amp := N7Stil.px(3.0)
+	var span := N7Stil.px(2.0)
+	var h := _h01(corner.x * 7 + n.x * 3 + _seed, corner.y * 5 + n.y * 3, 61)
+	if calm_corners:
+		h = 0.5 + (h - 0.5) * 0.5
+	return amp + span * h
+
+## Lauf N9: Wo zwei Kanten aufeinandertreffen (die Kante läuft nicht weiter), sitzt die Ecke dort, wo sich
+## beide um ihren Versatz verschobenen Kanten schneiden (Gehrung), statt fest auf dem Gitterpunkt: Vorher blieb
+## die Ecke stehen, während die Kanten zurückwichen, und ragte als spitzer Zipfel heraus.
+func _corner_shift(e: Dictionary, at_end: bool) -> Vector2:
+	var s: int = e["side"]
+	var dir: Vector2i = SIDES[s]
+	var along := Vector2i(-dir.y, dir.x)
+	var step := along if at_end else -along
+	var nb: Vector2i = (e["cell"] as Vector2i) + step
+	var nbf := is_floor(nb)
+	var nbdf := is_floor(nb + dir)
+	var nrm: Vector2i
+	if not nbf and not nbdf:
+		nrm = step           # Außenecke des Bodens: die andere Kante schaut in Laufrichtung
+	elif nbf and nbdf:
+		nrm = -step          # Innenecke: die andere Kante schaut zurück
+	else:
+		return Vector2.ZERO  # zwei Böden berühren sich nur diagonal: Ecke bleibt fest
+	var corner: Vector2i = e["b"] if at_end else e["a"]
+	return Vector2(dir) * _corner_off(corner, dir) + Vector2(nrm) * _corner_off(corner, nrm)
 
 ## Die Punkte der Kante (9 Stück) mit Versatz nach außen.
 func _edge_points(e: Dictionary) -> PackedVector2Array:
@@ -254,7 +311,10 @@ func _edge_points(e: Dictionary) -> PackedVector2Array:
 	var pts := PackedVector2Array()
 	for i in 9:
 		var p := pa.lerp(pb, float(i) / 8.0)
-		pts.append(p + nv * _offset(e, i))
+		if (i == 0 or i == 8) and not _continues(e, i == 8):
+			pts.append(p + (_corner_shift(e, i == 8) if calm_corners else Vector2.ZERO))
+		else:
+			pts.append(p + nv * _offset(e, i))
 	return pts
 
 ## Linienzüge der Kontur (Umlaufsinn): Array von PackedVector2Array, geschlossene enden auf ihrem Anfang.
@@ -295,7 +355,8 @@ func contour() -> Array:
 const RIM_SHADER := "
 shader_type canvas_item;
 render_mode blend_disabled;
-uniform sampler2D boden_maske : filter_linear, repeat_disable;
+uniform sampler2D boden_maske : filter_linear, repeat_disable;   // geglättet (Lauf N9)
+uniform sampler2D maske_roh : filter_linear, repeat_disable;     // wie gezeichnet, ohne Glättung
 uniform sampler2D rauschen : filter_linear, repeat_enable;
 uniform vec4 farbe = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float rand_px = 10.0;        // 0.10 * Zelle in Pixeln der Backtextur
@@ -303,7 +364,10 @@ uniform float stand_px = 18.0;       // 0.18 * Zelle in Pixeln
 uniform float rauschen_skala = 0.001; // Kacheln je Pixel
 void fragment() {
 	vec2 px = 1.0 / vec2(textureSize(boden_maske, 0));
-	float m = texture(boden_maske, UV).a;
+	// Lauf N9: Der Rand wächst aus der geglätteten Maske. Als \"Boden\" zählt, was in beiden Masken Boden ist:
+	// Eine Zipfelspitze der Bodenfläche außerhalb der geglätteten Kante liegt im Rand (und wird vom Rand
+	// überdeckt), eine ausgefüllte Innenecke wird Rand (kein Spalt zwischen Boden und Linie).
+	float m = min(texture(boden_maske, UV).a, texture(maske_roh, UV).a);
 	float h = 0.0;
 	for (int i = 0; i < 24; i++) {
 		float a = 6.2831853 * float(i) / 24.0;
@@ -322,6 +386,33 @@ void fragment() {
 	COLOR = vec4(farbe.rgb, farbe.a * rand);
 }
 "
+## Lauf N9: Die Glättung der Bodenmaske: gewichtetes Mittel über drei Ringe (je 12 Proben) um den Punkt,
+## dann bei 0,5 geschnitten (mit schmalem Übergang für eine glatte Kante). Gerade Kanten bleiben, wo sie sind.
+const SMOOTH_SHADER := "
+shader_type canvas_item;
+render_mode blend_disabled;
+uniform sampler2D maske : filter_linear, repeat_disable;
+uniform float sigma_px = 2.0;
+void fragment() {
+	vec2 px = 1.0 / vec2(textureSize(maske, 0));
+	float s = texture(maske, UV).a * 0.5;
+	float ws = 0.5;
+	if (sigma_px > 0.01) {
+		for (int r = 1; r <= 3; r++) {
+			float rad = sigma_px * 0.9 * float(r);
+			float w = float(r) * exp(-0.5 * pow(0.9 * float(r), 2.0));
+			for (int i = 0; i < 12; i++) {
+				float a = 6.2831853 * (float(i) + 0.5 * float(r)) / 12.0;
+				s += w * texture(maske, UV + vec2(cos(a), sin(a)) * rad * px).a;
+				ws += w;
+			}
+		}
+	}
+	float b = s / ws;
+	COLOR = vec4(1.0, 1.0, 1.0, smoothstep(0.35, 0.65, b));
+}
+"
+static var _smooth_shader: Shader
 static var _rim_shader: Shader
 ## Nur für Messungen (`tools/dev/n8_r_perf.gd`): Der Rand wird nicht gebacken, sondern der Shader läuft
 ## in jedem Bild über das Rechteck des Rasters. Im Spiel immer aus.
@@ -396,34 +487,64 @@ func _build_rim() -> void:
 	_rim_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(_rim_sprite)
 
-## Boden hat sich geändert (oder erster Aufbau): Maske und Ergebnis einmal neu rendern.
+## Boden hat sich geändert (oder erster Aufbau): Maske, geglättete Maske und Ergebnis einmal neu rendern.
+## Lauf N9: Kette von drei SubViewports (Kinder werden vor dem Elternteil gerendert):
+## `_rim_vp` (Rand) <- `_smooth_vp` (geglättete Bodenmaske) <- `_mask_vp` (Bodenmaske wie gezeichnet).
 func _rebuild_rim() -> void:
 	if _rim_vp == null:
 		return
 	_rim_bakes += 1
+	if _smooth_vp == null:
+		_smooth_vp = SubViewport.new()
+		_smooth_vp.name = "BodenMaskeGlatt"
+		_smooth_vp.size = _rim_vp.size
+		_smooth_vp.transparent_bg = true
+		_smooth_vp.disable_3d = true
+		_smooth_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		_smooth_rect = ColorRect.new()
+		_smooth_rect.name = "Glaetten"
+		_smooth_rect.size = Vector2(_rim_vp.size)
+		_smooth_rect.color = Color.WHITE
+		if _smooth_shader == null:
+			_smooth_shader = Shader.new()
+			_smooth_shader.code = SMOOTH_SHADER
+		var sm := ShaderMaterial.new()
+		sm.shader = _smooth_shader
+		sm.set_shader_parameter("sigma_px", PuzzleGrid.CELL_SIZE * MASK_SMOOTH * _rim_scale if smooth_rim else 0.0)
+		_smooth_rect.material = sm
+		_smooth_vp.add_child(_smooth_rect)
+		_rim_vp.add_child(_smooth_vp)
 	if _mask_vp == null:
 		_mask_vp = SubViewport.new()
 		_mask_vp.name = "BodenMaske"
 		_mask_vp.size = _rim_vp.size
 		_mask_vp.transparent_bg = true
 		_mask_vp.disable_3d = true
+		_mask_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		_mask_node = MaskNode.new()
 		_mask_node.name = "Maske"
 		_mask_node.p = self
 		_mask_vp.add_child(_mask_node)
-		_rim_vp.add_child(_mask_vp)   # Kind: wird vor dem Elternteil gerendert
+		_smooth_vp.add_child(_mask_vp)
 		_mask_vp.canvas_transform = Transform2D(Vector2(_rim_scale, 0.0), Vector2(0.0, _rim_scale),
 			-_rim_origin * _rim_scale)
 	else:
 		_mask_node.queue_redraw()
-	(_rim_rect.material as ShaderMaterial).set_shader_parameter("boden_maske", _mask_vp.get_texture())
+	(_smooth_rect.material as ShaderMaterial).set_shader_parameter("maske", _mask_vp.get_texture())
+	var rm := _rim_rect.material as ShaderMaterial
+	rm.set_shader_parameter("boden_maske", _smooth_vp.get_texture())
+	rm.set_shader_parameter("maske_roh", _mask_vp.get_texture())
 	_mask_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_mask_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_smooth_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_smooth_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_rim_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_rim_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_free_mask_later()
 
-## Die Maske wird nur zum Backen gebraucht: zwei Bilder nach dem letzten Backen freigeben.
+## Die Masken werden nur zum Backen gebraucht: drei Bilder nach dem letzten Backen freigeben. Ausnahme
+## (Lauf N9, Teil 3): Raum mit Regen (`keep_mask`) behält die geglättete Bodenmaske, der Regen färbt sich
+## damit über dem Boden dunkler.
 func _free_mask_later() -> void:
 	_free_token += 1
 	var token := _free_token
@@ -437,6 +558,19 @@ func _free_mask_later() -> void:
 	_mask_vp.queue_free()
 	_mask_vp = null
 	_mask_node = null
+	if not keep_mask and _smooth_vp != null:
+		_smooth_vp.queue_free()
+		_smooth_vp = null
+		_smooth_rect = null
+
+## Raum mit Regen: Die geglättete Bodenmaske bleibt dauerhaft stehen. Gibt ihre Textur zurück.
+func keep_floor_mask() -> Texture2D:
+	keep_mask = true
+	return _smooth_vp.get_texture() if _smooth_vp != null else null
+
+## Raumpunkte, die die Bodenmaske (Textur 0..1) abdeckt.
+func mask_rect() -> Rect2:
+	return Rect2(_rim_origin, Vector2(_rim_vp.size) / _rim_scale) if _rim_vp != null else Rect2()
 
 ## Ergebnis der Backtextur als Bild (Tests, Bilder; nur mit echtem Renderer).
 func rim_image() -> Image:
@@ -701,7 +835,8 @@ func hole_count() -> int:
 	return N7Stil.brandloecher(LevelCatalog.number_of(id), first, last)
 
 ## Umriss einer Brandzone je Form als Halbmesser nach Winkel (Anteil der Bildbreite): `kind` 0 = das Loch
-## (Maske über 0,5), 1 = die Brandzone samt Hof (Rand-Alpha über 0,25). 96 Strahlen, je der größte Halbmesser
+## (Maske über 0,5), 1 = die Brandzone samt Kohlering und auslaufendem Ruß (Rand-Alpha über `HOLE_ALPHA` =
+## 0,05; der Ruß läuft bis an den Bildrand aus, das ganze Bild ist also die Ausdehnung). 96 Strahlen, je der größte Halbmesser
 ## der Nachbarstrahlen (kein Spalt zwischen zwei Zacken). Einmal berechnet, dann gemerkt.
 const PROFILE_N := 96
 static var _profiles: Dictionary = {}
@@ -723,18 +858,21 @@ static func hole_profile(shape: int, kind: int) -> PackedFloat32Array:
 	var w := img.get_width()
 	var raw := PackedFloat32Array()
 	raw.resize(PROFILE_N)
+	var hh := img.get_height()
 	for i in PROFILE_N:
 		var a := TAU * float(i) / float(PROFILE_N)
 		var dir := Vector2(cos(a), sin(a))
 		var last := 0.0
 		var rr := 0.0
-		while rr < 0.5 * float(w):
-			var pt := Vector2(w, w) * 0.5 + dir * rr
-			var px := img.get_pixel(clampi(int(pt.x), 0, w - 1), clampi(int(pt.y), 0, w - 1))
-			var v := px.r if kind == 0 else px.a
-			if v > (0.5 if kind == 0 else 0.25):
-				last = rr
+		while rr < 0.75 * float(w):
+			var pt := Vector2(w, hh) * 0.5 + dir * rr
 			rr += 1.0
+			if pt.x < 0.0 or pt.y < 0.0 or pt.x >= float(w) or pt.y >= float(hh):
+				continue
+			var px := img.get_pixel(int(pt.x), int(pt.y))
+			var v := px.r if kind == 0 else px.a
+			if v > (0.5 if kind == 0 else HOLE_ALPHA):
+				last = rr - 1.0
 		raw[i] = last / float(w)
 	for i in PROFILE_N:
 		out[i] = maxf(raw[i], maxf(raw[(i + 1) % PROFILE_N], raw[(i + PROFILE_N - 1) % PROFILE_N]))
@@ -764,8 +902,99 @@ static func outline_rect_dist(pts: PackedVector2Array, c: Vector2, r: Rect2) -> 
 		return -1.0
 	return best
 
+## Lauf N9: Der Papierrand der Rolle je Bildzeile des Rollenbilds: x, ab dem das Papier wirklich beginnt
+## (von links: erste Zeile mit Alpha >= 0,5 plus `ROLLE_BURN`) und x, an dem es endet (von rechts).
+## Einmal gemessen, dann gemerkt. Leer, wenn das Bild fehlt.
+static var _paper: Dictionary = {}
+
+static func paper_edges() -> Dictionary:
+	if not _paper.is_empty():
+		return _paper
+	var tex: Texture2D = N7Stil.tex(N7Stil.ROLLE)
+	var img: Image = tex.get_image() if tex != null else null
+	if img != null and img.is_compressed():
+		img.decompress()
+	if img == null or img.is_empty():
+		return _paper
+	var w := img.get_width()
+	var h := img.get_height()
+	var l := PackedFloat32Array()
+	var r := PackedFloat32Array()
+	l.resize(h)
+	r.resize(h)
+	for y in h:
+		var x0 := 0
+		while x0 < w / 2 and img.get_pixel(x0, y).a < 0.5:
+			x0 += 1
+		var x1 := w - 1
+		while x1 > w / 2 and img.get_pixel(x1, y).a < 0.5:
+			x1 -= 1
+		l[y] = float(x0) + ROLLE_BURN
+		r[y] = float(x1 + 1) - ROLLE_BURN
+	_paper = {"l": l, "r": r, "w": w, "h": h}
+	return _paper
+
+## Zeile des Rollenbilds, die in der Bildzeile `y` (Raumpunkte) gezeichnet wird (wie `RolleNode._draw`).
+func _rolle_row(y: float, rr: Rect2, ts: Vector2) -> float:
+	var sx := rr.size.x / ts.x
+	var band := minf(ROLLE_FIXED * sx, rr.size.y * 0.5)
+	var src_band := band / sx
+	if y < rr.position.y + band:
+		return (y - rr.position.y) / sx
+	if y >= rr.end.y - band:
+		return ts.y - src_band + (y - (rr.end.y - band)) / sx
+	return src_band + (y - rr.position.y - band) / (rr.size.y - band * 2.0) * (ts.y - src_band * 2.0)
+
+## Je Bildzeile (1 Raumpunkt Abstand, ab `rr.position.y`) die Grenzen, innerhalb derer ein Mittelpunkt mit
+## `gap` Abstand zu beiden Papierrändern liegen darf: x-links (Maximum über das Fenster ± gap) und x-rechts
+## (Minimum). Leere Felder, wenn das Rollenbild fehlt.
+func paper_limits(rr: Rect2, gap: float) -> Dictionary:
+	var pe := paper_edges()
+	if pe.is_empty():
+		return {}
+	var ts := Vector2(float(pe["w"]), float(pe["h"]))
+	var sx := rr.size.x / ts.x
+	var n := int(ceilf(rr.size.y)) + 1
+	var base_l := PackedFloat32Array()
+	var base_r := PackedFloat32Array()
+	base_l.resize(n)
+	base_r.resize(n)
+	for i in n:
+		var row := clampi(int(_rolle_row(rr.position.y + float(i), rr, ts)), 0, int(ts.y) - 1)
+		base_l[i] = (pe["l"] as PackedFloat32Array)[row] * sx
+		base_r[i] = (pe["r"] as PackedFloat32Array)[row] * sx
+	var g := int(ceilf(gap))
+	var out_l := PackedFloat32Array()
+	var out_r := PackedFloat32Array()
+	out_l.resize(n)
+	out_r.resize(n)
+	for i in n:
+		var lm := 0.0
+		var rm := INF
+		for j in range(maxi(i - g, 0), mini(i + g, n - 1) + 1):
+			lm = maxf(lm, base_l[j])
+			rm = minf(rm, base_r[j])
+		out_l[i] = lm
+		out_r[i] = rm
+	return {"l": out_l, "r": out_r, "y0": rr.position.y}
+
+## Liegt der Umriss mit `gap` Abstand ganz auf dem Papier (zwischen den verbrannten Seitenrändern)?
+static func on_paper(zone: PackedVector2Array, lim: Dictionary, gap: float) -> bool:
+	if lim.is_empty():
+		return true
+	var l: PackedFloat32Array = lim["l"]
+	var r: PackedFloat32Array = lim["r"]
+	for pt in zone:
+		var i := int(roundf(pt.y - float(lim["y0"])))
+		if i < 0 or i >= l.size():
+			return false
+		if pt.x - gap < l[i] or pt.x + gap > r[i]:
+			return false
+	return true
+
 ## Lage der Brandlöcher: fest pro Raum (Hash des Schlüssels). Je Loch Form (eine von dreien), Drehung
-## und Größe 1,5 bis 2,2 Zellen, fest. Die Brandzone (Loch samt Hof) berührt nie einen Holzstab (Abstand
+## und Größe 1,3 bis 1,8 Zellen, fest. Die Brandzone (Loch samt Kohlering) liegt ganz auf dem Papier
+## (mindestens 0,2 Zellen vom verbrannten Seitenrand) und berührt nie einen Holzstab (Abstand
 ## mindestens 0,25 Zellen), das Loch selbst hält mindestens 0,5 Zellen zu jeder offenen Zelle; passt die
 ## Anzahl nicht, gibt es weniger Löcher. Bevorzugt an den Seitenrändern, keine zwei Löcher übereinander.
 func compute_holes(count: int) -> Array:
@@ -780,6 +1009,7 @@ func compute_holes(count: int) -> Array:
 			if data.at(Vector2i(c, r)) != "#":   # auch Glut und rissige Wand: sie werden offen
 				open.append(grid.cell_rect(Vector2i(c, r)))
 	var rod := ROLLE_ROD * view.x / 1080.0
+	var paper := paper_limits(rr, cs * HOLE_SIDE_GAP)
 	var rods: Array[Rect2] = [Rect2(0.0, rr.position.y, view.x, rod), Rect2(0.0, rr.end.y - rod, view.x, rod)]
 	var cands: Array = []
 	for i in 900:
@@ -799,11 +1029,7 @@ func compute_holes(count: int) -> Array:
 		var rot: float = cd["rot"]
 		var zone := hole_outline(shape, 1, c, size, rot)
 		var hole := hole_outline(shape, 0, c, size, rot)
-		var fine := true
-		for pt in zone:
-			if pt.x < 0.0 or pt.x > view.x:
-				fine = false
-				break
+		var fine := on_paper(zone, paper, cs * HOLE_SIDE_GAP)
 		if not fine:
 			continue
 		for rd in rods:
