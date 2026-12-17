@@ -75,6 +75,8 @@ var dark: Layer
 var pencil: Layer
 ## Lauf N3 (B): Zeichnung der Heftseite des Levels auf dem großen Blatt (Welt 1), gleich über `back`.
 var drawing: Layer
+## Lauf N7 R: der Tintenfresser des Abschluss-Levels von Welt 1 (freigestellt), über dem neuen Grund.
+var eater: Layer
 var _shift := Vector2.ZERO      # geglätteter Abstand Inkys zur Raummitte
 var _field := Vector2.ZERO      # geglättete halbe Feldgröße
 var _mid := Vector2.ZERO
@@ -83,54 +85,42 @@ var _t := 0.0
 
 func _ready() -> void:
 	layer = -1
-	if theme_res.room_background != null:
-		# Lauf W1 (Welt 1): ein einziges Bild, cover, ohne Parallaxe. Mittel-, Vorder- und
-		# Boss-Ebene gibt es nicht (sie werden nicht gebaut, nicht nur überdeckt).
-		# Lauf N1: im Abschluss-Level (w01_12) mit eigenem Grund und dem Tintenfresser.
-		# Lauf N2: der Abschluss-Grund sitzt oben bündig (der Tintenfresser steht am oberen Rand; auf
-		# 3:4 wird sonst oben die Augen abgeschnitten), beschnitten wird nur unten.
-		var bg_tex := room_background_for(theme_res, scene.manifest.id if scene.manifest != null else "")
-		var bg_fit := "cover_top" if bg_tex != theme_res.room_background else "cover"
-		back = _add(bg_tex, bg_fit, 1.0, 0.0)
-		if not plain and scene.manifest != null and SheetDrawing.applies_to(scene.manifest.id):
-			drawing = _add_drawing(SheetDrawing.texture(scene.manifest.id), bg_fit, scene.manifest.id)
-	elif theme_res.background != null:
-		back = _add(theme_res.background, "top" if theme_res.background_top else "cover",
-			OVERSIZE_BACK, FACTOR_BACK)
-		back.modulate = theme_res.background_modulate
-	else:
+	# Lauf N7 (Strang R): Ein gemalter Hintergrund je Welt (`hintergrund/welt<n>.webp`), cover, mittig,
+	# ohne Parallaxe. Er ersetzt den alten Raumgrund samt Mittel- und Vorderebene und dem Dunkel am Rand
+	# von Welt 4 (die Stimmung steckt jetzt im Bild). Was ein Level darüber an Sonderem hat, bleibt über
+	# dem neuen Grund: der Tintenfresser des Abschlussraums w01_12 (freigestellt aus dem alten Abschluss-
+	# grund), die Boss-Ebene (Auge, Kraniche, Lampe), die halbe Zeichnung von Welt 1 und die Zeichnung
+	# der Heftseite. `n` ist die Optik des Raums (Thema, auch bei `look`/`skin`).
+	var n := N7Stil.welt_of(theme_res)
+	var id := scene.manifest.id if scene.manifest != null else ""
+	back = _add(N7Stil.tex(N7Stil.hintergrund_pfad(n)), "cover", 1.0, 0.0)
+	if back == null:
 		var solid := ColorRect.new()
 		solid.color = theme_res.background_modulate
 		solid.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		solid.set_anchors_preset(Control.PRESET_FULL_RECT)
 		add_child(solid)
-	middle = _add(theme_res.layer_middle, "cover", OVERSIZE, FACTOR_MIDDLE, FIELD_MIDDLE)
+	if not plain and scene.manifest != null and SheetDrawing.applies_to(id):
+		drawing = _add_drawing(SheetDrawing.texture(id), "cover", id)
+	if not plain and n == 1 and has_eater(id):
+		eater = _add(N7Stil.tex(N7Stil.TINTENFRESSER), "cover_top", 1.0, 0.0)
+		if eater != null:
+			eater.name = "Tintenfresser"
+			eater.ref_h = 1920.0   # wie der alte Abschlussgrund (1080 x 1920): gleiche Lage auf jedem Schirm
 	if not plain and scene.manifest != null and scene.manifest.type == "boss" and theme_res.boss_layer != "":
 		boss = _add(load(theme_res.boss_layer) as Texture2D, "top", OVERSIZE, FACTOR_MIDDLE, FIELD_BOSS)
 		boss.drop = theme_res.boss_drop
-	front = _add(theme_res.layer_front, "split",
-		1.0 if theme_res.front_still else OVERSIZE,
-		0.0 if theme_res.front_still else FACTOR_FRONT, FIELD_FRONT)
 	if not plain and scene.manifest != null and HalfDrawing.stage_of(scene.manifest.id) > 0:
 		pencil = _add(HalfDrawing.texture(HalfDrawing.stage_of(scene.manifest.id)), "cover",
 			OVERSIZE, HalfDrawing.FACTOR)
 		pencil.name = "HalfDrawing"
-	if theme_res.dark_frame != null and not plain:
-		dark = _add(theme_res.dark_frame, "cover", 1.0, 0.0, FIELD_DARK, DARK_FEATHER)
-		dark.name = "DarkFrame"
-		var level := dark_level(scene.manifest.id if scene.manifest != null else "")
-		dark.modulate.a = dark_alpha(level)
-		dark.visible = dark.modulate.a > 0.0
 	get_viewport().size_changed.connect(_resize)
 	_resize()
 
-## Der Raumgrund für ein Level: im Abschluss-Level (BOSS_NUMBER) `room_background_boss`, wenn das
-## Thema einen hat, sonst `room_background`.
-static func room_background_for(t: WorldTheme, level_id: String) -> Texture2D:
-	if t.room_background_boss != null and LevelCatalog.number_of(level_id) == LevelCatalog.BOSS_NUMBER \
-			and LevelCatalog.world_of(level_id) > 0:
-		return t.room_background_boss
-	return t.room_background
+## Hat das Level den Tintenfresser im Hintergrund? Der Abschluss-Level von Welt 1.
+static func has_eater(level_id: String) -> bool:
+	return level_id.begins_with("w") and level_id.contains("_") \
+		and LevelCatalog.world_of(level_id) == 1 and LevelCatalog.number_of(level_id) == LevelCatalog.BOSS_NUMBER
 
 func _add(tex: Texture2D, fit: String, scale_f: float, factor: float, inside := 1.0,
 		feather := 34.0) -> Layer:
@@ -152,8 +142,9 @@ func _add(tex: Texture2D, fit: String, scale_f: float, factor: float, inside := 
 	add_child(l)
 	return l
 
-## Lauf N3 (B): Die Zeichnung der Heftseite (SheetDrawing). 80 % auf dem Blatt, im Feld des Raums 35 %
-## (die Maske von `_add` blendet das Feld auf 35/80 ab, `field` folgt dem Raum wie bei den anderen Ebenen).
+## Lauf N3 (B), N7 R: Die Zeichnung der Heftseite (SheetDrawing), scharf, 80 %, fest am Bildschirm,
+## über dem Grund und unter Wand-Tönung und Boden (die liegen im Raum). Kein Maskieren im Feld mehr:
+## Der Boden deckt die Zeichnung dort ab.
 func _add_drawing(tex: Texture2D, fit: String, level_id: String = "") -> Layer:
 	if tex == null:
 		return null
@@ -162,13 +153,6 @@ func _add_drawing(tex: Texture2D, fit: String, level_id: String = "") -> Layer:
 	l.tex = tex
 	l.fit = fit
 	l.level_id = level_id
-	var sh := Shader.new()
-	sh.code = MASK_SHADER
-	var mat := ShaderMaterial.new()
-	mat.shader = sh
-	mat.set_shader_parameter("inside", SheetDrawing.ALPHA_FIELD / SheetDrawing.ALPHA_OUT)
-	mat.set_shader_parameter("feather", SheetDrawing.FEATHER)
-	l.material = mat
 	l.modulate.a = SheetDrawing.ALPHA_OUT
 	add_child(l)
 	return l
@@ -177,7 +161,7 @@ func _resize() -> void:
 	# Das Signal kann beim Szenenwechsel nach dem Entfernen noch kommen.
 	if not is_inside_tree():
 		return
-	for l: Layer in [back, drawing, middle, boss, front, pencil, dark]:
+	for l: Layer in [back, drawing, eater, middle, boss, front, pencil, dark]:
 		if l != null:
 			l.view = get_viewport().get_visible_rect().size
 			l.queue_redraw()
@@ -211,7 +195,7 @@ func _process(delta: float) -> void:
 	_mid = mid
 	_shift = _shift.lerp(want, k)
 	_field = _field.lerp(half, k)
-	for l: Layer in [back, drawing, middle, boss, front, pencil, dark]:
+	for l: Layer in [back, drawing, eater, middle, boss, front, pencil, dark]:
 		if l == null:
 			continue
 		l.place(_shift)
@@ -234,12 +218,15 @@ class Layer:
 	var factor := 0.0
 	var drop := 0.0
 	var view := Vector2(720, 1280)
+	## Lauf N7 R: Höhe des Bildes, nach der „cover“ rechnet, wenn das Bild nur ein Ausschnitt eines
+	## größeren Bildes ist (Tintenfresser: 1080 x 560 aus 1080 x 1920). 0 = die eigene Höhe.
+	var ref_h := 0.0
 
 	func _k() -> float:
 		var ts := tex.get_size()
 		var k := view.x / ts.x
 		if fit != "split":
-			k = maxf(k, view.y / ts.y)
+			k = maxf(k, view.y / (ref_h if ref_h > 0.0 else ts.y))
 		return k * scale_f
 
 	## Nie weiter, als die Ebene über den Schirm hinausreicht.
@@ -285,4 +272,4 @@ class DrawingLayer:
 		position = Vector2.ZERO
 
 	func _draw() -> void:
-		draw_texture_rect(tex, SheetDrawing.screen_rect(view, fit, tex.get_size()), false)
+		draw_texture_rect(tex, SheetDrawing.n7_rect(view, tex.get_size()), false)

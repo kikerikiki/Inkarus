@@ -144,7 +144,7 @@ func _run() -> void:
 	check(now[0] >= 0.0 and now[0] <= old[0] + slack, "erste Eingabe nicht später")
 	check(now[1] >= 0.0 and now[1] <= old[1] + slack, "ganzer Übergang nicht länger")
 	check(scene.room_index == 1, "Raum 2 ist da")
-	check(is_equal_approx(scene.backdrop.front.modulate.a, 1.0), "Rollen des Hintergrunds wieder da")
+	check(scene.backdrop.front == null, "Lauf N7: keine Vorderebene mehr im Hintergrund (die Rolle liegt im Raum)")
 	# Eingabe, während die Rollen noch auslaufen
 	await load_level("w02_01")
 	await play_room()
@@ -178,7 +178,7 @@ func _run() -> void:
 	scene.restart_level()
 	# Aufrollen dauert MEET_TIME + OPEN_TIME (0,4 s); 0,7 s Spielzeit reichen.
 	await wait_time(0.7)
-	check(not scene.wipe.is_running() and is_equal_approx(scene.backdrop.front.modulate.a, 1.0),
+	check(not scene.wipe.is_running() and scene.backdrop.front == null,
 		"Neustart im Aufrollen: am Ende ist alles aufgeräumt")
 	# Pause ist während des Zurollens antippbar
 	await load_level("w02_01")

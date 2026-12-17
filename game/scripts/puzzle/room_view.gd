@@ -39,6 +39,8 @@ var theme_res: WorldTheme
 
 var board: Board
 var wall_painter: WallPainter
+## Lauf N7 R: helle Funken in Welt 2 (höchstens SparkLayer.MAX), nur außerhalb der Bodenfläche.
+var sparks: SparkLayer
 var exit_node: ExitCell
 var drop_node: DropCell
 var _runs: Array[ElementRun] = []
@@ -168,7 +170,13 @@ func setup(p_scene: PuzzleLevelScene, p_index: int, p_data: PuzzleLevelData,
 		# Welt 5: die Wandfüllung wird mit der Levelnummer heller.
 		wall_painter.fill_tint = PinselArt.fill_tint(PinselArt.step_of(
 			scene.manifest.id if scene != null and scene.manifest != null else "", data.free))
-	wall_painter.setup(data, grid, theme_res)
+	var lid := scene.manifest.id if scene != null and scene.manifest != null else ""
+	wall_painter.setup(data, grid, theme_res, viewport_size, "%s_%d" % [lid, index], lid)
+	if wall_painter.welt == 2:
+		sparks = SparkLayer.new()
+		sparks.name = "Funken"
+		sparks.room = self
+		add_child(sparks)
 	if data.has_ember or data.has_crack:
 		ember_layer = EmberArt.EmberLayer.new()
 		add_child(ember_layer)
@@ -243,27 +251,9 @@ static func cue_from(n: Node, slot: String) -> void:
 # ---------------------------------------------------------------- Aufbau
 
 func _build_paper() -> void:
-	# Ein Rückfall-Raum (`look`) liegt auf dem Blatt seiner Welt, nicht auf
-	# der herausgerissenen Seite.
-	var is_bonus := scene != null and scene.manifest != null and scene.manifest.type == "bonus" 		and data.appearance() <= 0
-	if is_bonus:
-		# Bonuslevel spielen auf der herausgerissenen Seite selbst: ein
-		# vergilbtes Blatt mit Risskanten rundum statt des sauberen Feldes.
-		var m := PuzzleGrid.CELL_SIZE * 0.35
-		var torn := TornSheet.new()
-		torn.rect = Rect2(grid.cell_top_left(Vector2i.ZERO) - Vector2(m, m),
-			Vector2(data.cols, data.rows) * PuzzleGrid.CELL_SIZE + Vector2(m, m) * 2.0)
-		add_child(torn)
-		# Lauf N3 (B): Die Zeichnung der Heftseite liegt auch hier über dem Blatt (35 %), unter der Wand.
-		if scene != null and scene.manifest != null and SheetDrawing.applies_to(scene.manifest.id):
-			SheetDrawing.add_inline(self, scene.manifest.id, torn.rect)
-		return
-	if theme_res.field_sheet.a <= 0.0:
-		return
-	var margin := PuzzleGrid.CELL_SIZE * 0.35
-	add_child(UiKit.paper_sheet(Rect2(grid.cell_top_left(Vector2i.ZERO) - Vector2(margin, margin),
-		Vector2(data.cols, data.rows) * PuzzleGrid.CELL_SIZE + Vector2(margin, margin) * 2.0),
-		theme_res.field_sheet))
+	# Lauf N7 R: Kein Blatt und keine herausgerissene Seite mehr hinter dem Feld: Boden und Rand
+	# zeichnet der WallPainter, die Heftseiten-Zeichnung liegt im Hintergrund (LevelBackdrop).
+	pass
 
 ## Das Blatt eines Bonuslevels: die herausgerissene letzte Seite.
 class TornSheet:

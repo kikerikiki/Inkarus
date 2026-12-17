@@ -72,24 +72,18 @@ func _run() -> void:
 	var level_cls: GDScript = load("res://scripts/puzzle/puzzle_level.gd")
 	var backdrop_cls: GDScript = load("res://scripts/puzzle/level_backdrop.gd")
 
-	print("== Thema ==")
+	print("== Thema (Lauf N7: der Grund ist der neue Hintergrund, der Tintenfresser liegt freigestellt darüber) ==")
 	var t1 := load("res://themes/world_1.tres") as WorldTheme
-	var boss_tex := t1.room_background_boss
-	check(boss_tex != null and boss_tex.get_size() == Vector2(1080, 1920), "Abschluss-Grund 1080x1920 in world_1.tres")
-	check(boss_tex != t1.room_background, "ein anderes Bild als der normale Grund")
+	# Das alte Bild bleibt im Projekt (Messgrundlage), wird aber nicht mehr geladen und nicht mehr exportiert.
+	var boss_tex := load("res://textures/worlds/w1_raum_abschluss.webp") as Texture2D
+	check(boss_tex != null and boss_tex.get_size() == Vector2(1080, 1920), "alter Abschluss-Grund 1080x1920 als Messbild")
+	check(t1.room_background == null and t1.room_background_boss == null, "world_1.tres verweist nicht mehr auf alte Raumgründe")
+	var eater_tex := load(N7Stil.TINTENFRESSER) as Texture2D
+	check(eater_tex != null and eater_tex.get_size() == Vector2(1080, 560), "Tintenfresser freigestellt, 1080x560")
 	var boss_id: String = cat.boss_of(1)
 	check(boss_id == "w01_12", "Abschluss von Welt 1 ist w01_12")
-	var others := 0
-	for id: String in cat.all_ids():
-		var w: int = cat.world_of(id)
-		var th := load("res://themes/world_%d.tres" % w) as WorldTheme if ResourceLoader.exists("res://themes/world_%d.tres" % w) else null
-		if th == null:
-			continue
-		var want: Texture2D = boss_tex if id == boss_id else th.room_background
-		if backdrop_cls.call("room_background_for", th, id) != want:
-			others += 1
-			print("   falscher Grund für ", id)
-	check(others == 0, "Nur w01_12 nimmt den Abschluss-Grund, jedes andere Level seinen eigenen")
+	check(backdrop_cls.call("has_eater", "w01_12") and not backdrop_cls.call("has_eater", "w01_11")
+		and not backdrop_cls.call("has_eater", "w02_12"), "Nur w01_12 hat den Tintenfresser")
 	for w in range(2, 6):
 		var tw := load("res://themes/world_%d.tres" % w) as WorldTheme
 		check(tw.room_background_boss == null, "Welt %d hat keinen eigenen Abschluss-Grund" % w)
@@ -110,10 +104,14 @@ func _run() -> void:
 		await wait(1.2)
 		var sc: Node = current_scene
 		var b = sc.backdrop.back
-		var expect: Texture2D = boss_tex if id == boss_id else t1.room_background
-		check(b != null and b.tex == expect, "%s: Grund ist %s" % [id, "der Abschluss-Grund" if id == boss_id else "der normale Grund"])
-		var want_fit := "cover_top" if id == boss_id else "cover"
-		check(b != null and b.fit == want_fit and b.scale_f == 1.0 and b.factor == 0.0, "%s: %s, ohne Parallaxe" % [id, "cover, oben bündig" if id == boss_id else "cover, mittig"])
+		check(b != null and b.tex.resource_path.ends_with("hintergrund/welt1.webp"), "%s: Grund ist der neue Hintergrund von Welt 1" % id)
+		check(b != null and b.fit == "cover" and b.scale_f == 1.0 and b.factor == 0.0, "%s: cover, mittig, ohne Parallaxe" % id)
+		var e = sc.backdrop.eater
+		if id == boss_id:
+			check(e != null and e.tex == eater_tex and e.fit == "cover_top" and e.ref_h == 1920.0 and e.factor == 0.0,
+				"%s: Tintenfresser oben bündig wie der alte Grund, ohne Parallaxe" % id)
+		else:
+			check(e == null, "%s: kein Tintenfresser" % id)
 		check(sc.backdrop.middle == null and sc.backdrop.boss == null, "%s: keine Mittel- und Boss-Ebene" % id)
 
 	print("== Lesbarkeit (Messung am Bild) ==")
@@ -148,9 +146,9 @@ func _run() -> void:
 		for z: String in zones:
 			free_eyes = free_eyes and not er.intersects(zones[z])
 		check(free_eyes, "%s: Augen frei von Pause, Levelkarte, Rückgängig, Neustart" % a[0])
-		var lay: Node2D = current_scene.backdrop.back
-		check(absf(lay.position.y) < 0.01 and absf(float(lay.tex.get_height()) * ek - view.y) >= -0.01, "%s: Bild sitzt oben bündig (Versatz y %.1f, Bild %.0f hoch)" % [a[0], lay.position.y, lay.tex.get_height() * ek])
-		if a[0] == "3:4":
-			check(lay.tex.get_height() * ek > view.y + 100.0, "3:4: unten wird beschnitten (%.0f von %.0f px sichtbar)" % [view.y, lay.tex.get_height() * ek])
+		var lay = current_scene.backdrop.eater
+		# Der Ausschnitt (1080 x 560) rechnet nach der Höhe des alten Bildes (1920): gleicher Maßstab, oben bündig.
+		check(lay != null and absf(lay._k() - ek) < 0.0001 and absf(lay.position.y) < 0.01,
+			"%s: Tintenfresser wie der alte Grund: Maßstab %.3f, oben bündig (Versatz y %.1f)" % [a[0], ek, lay.position.y])
 	print("== %d Fehler ==" % failures)
 	quit(1 if failures > 0 else 0)
