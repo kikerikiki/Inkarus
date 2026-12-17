@@ -76,8 +76,8 @@ static func strich_pfad(name: String) -> String:
 const TINTENFRESSER := "res://textures/n7/hintergrund/welt1_tintenfresser.png"
 ## Schriftrolle, Brandloch (Welt 2).
 const ROLLE := "res://textures/n7/welt2_rolle/rolle.webp"
-const BRANDLOCH_MASKE := "res://textures/n7/welt2_rolle/brandloch_oval_maske.png"
-const BRANDLOCH_RAND := "res://textures/n7/welt2_rolle/brandloch_oval_rand.png"
+const BRANDLOCH_MASKE := "res://textures/n7/welt2_rolle/brandloch_maske.png"
+const BRANDLOCH_RAND := "res://textures/n7/welt2_rolle/brandloch_rand.png"
 ## Maße der Vorlage: Zelle 136 px. Alle Maße des Auftrags (px) gelten für diese Zelle und werden auf
 ## die Spielzelle (PuzzleGrid.CELL_SIZE) umgerechnet.
 const VORLAGE_ZELLE := 136.0

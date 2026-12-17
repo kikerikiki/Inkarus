@@ -42,9 +42,6 @@ var fill_tint := Color(0, 0, 0, 0)
 
 ## Brandlöcher (Welt 2): Array von {c: Vector2 (Mitte), size: float (Durchmesser)}.
 var holes: Array = []
-## Wie weit die Rolle über das Raster hinausreicht (Zellen). Reicht der Platz auf dem Pergament nicht
-## für alle Brandlöcher (dichte Räume), wächst sie in Schritten von 0,3 Zellen bis `ROLLE_OVER_MAX`.
-var over_cells := ROLLE_OVER
 
 const STEP := 9.0                ## Teilung einer Zellkante für die unregelmäßige Kante (72 / 8)
 const RIM_WIDTH := 0.10          ## Breite des Rands in Zellen
@@ -61,13 +58,10 @@ const TINT_PAD := 44.0
 const TINT_WOBBLE := 10.0
 const TINT_CORNER := 34.0
 const ROLLE_ROD := 135.0         ## Holzstab samt dunklem Saum oben und unten, in Bildpunkten der Rolle
-const ROLLE_OVER_MAX := 2.7
 const ROLLE_FIXED := 190.0       ## Holzstab oben und unten, in Bildpunkten der Rolle
-const ROLLE_OVER := 1.45         ## so weit reicht die Rolle über das Raster hinaus (Zellen)
-const HOLE_MIN := 1.2             ## Durchmesser des Bildes in Zellen (Öffnung ist rund 2/3 davon)
-const HOLE_MAX := 1.8
-const HOLE_HALF_W := 0.46        ## Halbbreite und Halbhöhe des Lochs samt Halo im Verhältnis zum Bild
-const HOLE_HALF_H := 0.37
+const ROLLE_OVER := 1.25         ## so weit reicht die Rolle über das Raster hinaus (Zellen)
+const HOLE_MIN := 0.8             ## Durchmesser des Lochbilds in Zellen
+const HOLE_MAX := 1.4
 
 var _boden: Texture2D
 ## Texturen werden beim Aufbau geladen, nie erst in `_draw` (dort geladen, zeigt die Engine sie weiß).
@@ -234,7 +228,7 @@ func _continues(e: Dictionary, at_end: bool) -> bool:
 ## Versatz (nach außen) des Punkts i (0..8) der Kante e in Bildpunkten.
 func _offset(e: Dictionary, i: int) -> float:
 	var amp := N7Stil.px(3.0)
-	var span := N7Stil.px(5.0)
+	var span := N7Stil.px(2.0)
 	var a: Vector2i = e["a"]
 	var b: Vector2i = e["b"]
 	var n: Vector2i = e["n"]
@@ -560,10 +554,10 @@ class StandNode:
 
 # ---------------------------------------------------------------- Welt 2: Rolle, Brandlöcher
 
-## Rechteck der Rolle: bildschirmbreit, 1,6 Zellen über das Raster hinaus (oben und unten).
+## Rechteck der Rolle: bildschirmbreit, 1,25 Zellen über das Raster hinaus (oben und unten).
 func rolle_rect() -> Rect2:
 	var gr := grid_rect()
-	var over := PuzzleGrid.CELL_SIZE * over_cells
+	var over := PuzzleGrid.CELL_SIZE * ROLLE_OVER
 	return Rect2(0.0, gr.position.y - over, view.x, gr.size.y + over * 2.0)
 
 class RolleNode:
@@ -619,14 +613,6 @@ func hole_count() -> int:
 ## Lochkante mindestens eine Zelle davon entfernt, bevorzugt nahe den Seitenrändern, keine zwei
 ## Löcher übereinander.
 func compute_holes(count: int) -> Array:
-	over_cells = ROLLE_OVER
-	var out := _place_holes(count)
-	while out.size() < count and over_cells + 0.3 <= ROLLE_OVER_MAX + 0.001:
-		over_cells += 0.3
-		out = _place_holes(count)
-	return out
-
-func _place_holes(count: int) -> Array:
 	var out: Array = []
 	if count <= 0:
 		return out
@@ -638,34 +624,38 @@ func _place_holes(count: int) -> Array:
 			if data.at(Vector2i(c, r)) != "#":   # auch Glut und rissige Wand: sie werden offen
 				open.append(grid.cell_rect(Vector2i(c, r)))
 	var rod := ROLLE_ROD * view.x / 1080.0
-	var cands: Array = []
-	for i in 900:
-		var size := cs * lerpf(HOLE_MIN, HOLE_MAX, _h01(_seed, i, 3))
-		var hw := size * HOLE_HALF_W
-		var hh := size * HOLE_HALF_H
-		# nur auf dem Pergament zwischen den Stäben (die Stäbe liegen im Überhang über dem Raster)
-		var x := lerpf(hw + 8.0, view.x - hw - 8.0, _h01(_seed, i, 1))
-		var y := lerpf(rr.position.y + rod + hh + 4.0, rr.end.y - rod - hh - 4.0, _h01(_seed, i, 2))
-		var pos := Vector2(x, y)
-		var ok := true
-		for o in open:
-			var d := (pos - o.get_center()).abs() - o.size * 0.5
-			var dist := Vector2(maxf(d.x, 0.0), maxf(d.y, 0.0)).length() + minf(maxf(d.x, d.y), 0.0)
-			if dist < hh + cs * 0.3:
-				ok = false
-				break
-		if ok:
-			var side := minf(x, view.x - x)
-			cands.append({"c": pos, "size": size, "score": side + _h01(_seed, i, 4) * cs * 1.2})
-	cands.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["score"] < b["score"])
-	for cd: Dictionary in cands:
+	# Zwei Durchgänge: erst nur auf dem Pergament zwischen den Stäben, nur wenn dort die Anzahl nicht
+	# erreicht wird, darf ein Loch in den Stab ragen (`rod: true`).
+	for pass_i in 2:
 		if out.size() >= count:
 			break
-		var fine := true
-		for h: Dictionary in out:
-			if (cd["c"] as Vector2).distance_to(h["c"]) < (float(cd["size"]) + float(h["size"])) * HOLE_HALF_W + cs * 0.2:
-				fine = false
+		var cands: Array = []
+		for i in 600:
+			var size := cs * lerpf(HOLE_MIN, HOLE_MAX, _h01(_seed, i, 3))
+			var rad := size * 0.5
+			var x := lerpf(rad, view.x - rad, _h01(_seed, i, 1))
+			var y0 := rr.position.y + rad + (rod if pass_i == 0 else 0.0)
+			var y1 := rr.end.y - rad - (rod if pass_i == 0 else 0.0)
+			var pos := Vector2(x, lerpf(y0, y1, _h01(_seed, i, 2)))
+			var ok := true
+			for o in open:
+				var d := (pos - o.get_center()).abs() - o.size * 0.5
+				var dist := Vector2(maxf(d.x, 0.0), maxf(d.y, 0.0)).length() + minf(maxf(d.x, d.y), 0.0)
+				if dist < rad + cs:
+					ok = false
+					break
+			if ok:
+				var side := minf(x, view.x - x)
+				cands.append({"c": pos, "size": size, "score": side + _h01(_seed, i, 4) * cs * 1.2})
+		cands.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["score"] < b["score"])
+		for cd: Dictionary in cands:
+			if out.size() >= count:
 				break
-		if fine:
-			out.append({"c": cd["c"], "size": cd["size"]})
+			var fine := true
+			for h: Dictionary in out:
+				if (cd["c"] as Vector2).distance_to(h["c"]) < (float(cd["size"]) + float(h["size"])) * 0.5 + cs * 0.25:
+					fine = false
+					break
+			if fine:
+				out.append({"c": cd["c"], "size": cd["size"], "rod": pass_i == 1})
 	return out

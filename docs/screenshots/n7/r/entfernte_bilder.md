@@ -44,12 +44,6 @@ Hintergründe 5 Dateien rund 756 KB, Böden 5 Dateien rund 560 KB, `rolle.webp` 
 ## Neue Einträge für `exclude_filter` (an das Ende anhängen, durch Komma getrennt)
 
 ```
-textures/worlds/w1_raum_hintergrund.png,textures/worlds/w1_raum_abschluss.webp,textures/worlds/w2_3_vorne.png,textures/worlds/w3_3_vorne.png,textures/worlds/w4_3_vorne.png,textures/worlds/w5_3_vorne.png,textures/worlds/w4_dunkel_rand_hintergrund.png,textures/walls/w1_schraffur_voll.png,textures/walls/w2_sandstein_voll.png,textures/walls/w3_falt_voll.png,textures/walls/w4_regen_voll.png,textures/walls/w5_tusche_voll.png,textures/walls/w2_sandstein_linien.png,textures/walls/w4_regen_linien.png,textures/n7/welt2_rolle/brandloch_rand.png,textures/n7/welt2_rolle/brandloch_maske.png
+textures/worlds/w1_raum_hintergrund.png,textures/worlds/w1_raum_abschluss.webp,textures/worlds/w2_3_vorne.png,textures/worlds/w3_3_vorne.png,textures/worlds/w4_3_vorne.png,textures/worlds/w5_3_vorne.png,textures/worlds/w4_dunkel_rand_hintergrund.png,textures/walls/w1_schraffur_voll.png,textures/walls/w2_sandstein_voll.png,textures/walls/w3_falt_voll.png,textures/walls/w4_regen_voll.png,textures/walls/w5_tusche_voll.png,textures/walls/w2_sandstein_linien.png,textures/walls/w4_regen_linien.png
 ```
 
-## Nachtrag (Nacharbeit R)
-
-Die Brandloch-Bilder der Regie (`brandloch_rand.png`, `brandloch_maske.png`, blattförmig, Halo weich und breit) sind
-durch `brandloch_oval_rand.png` und `brandloch_oval_maske.png` ersetzt: ovale, leicht unregelmäßige Öffnung, dünner
-Halo mit hartem Pinselrand, feine helle Glutlinie auf der Öffnungskante, Maske = Öffnung bis zur Mitte der Glutlinie.
-Die alten zwei Dateien bleiben im Repo, stehen aber im `exclude_filter` (beide Presets) und kommen nicht in die APK.
