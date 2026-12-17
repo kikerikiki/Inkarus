@@ -1,0 +1,80 @@
+{
+ "hinweis": "Farben je Welt fuer Lauf N7. wand = Toenung ueber dem Hintergrund im Rasterbereich (Farbe + Deckkraft). dunkel = Raender, Standflaeche, Knoepfe. akzent = Echo-Toenung im Raum, Block. In Welt 2 liegt die Wand-Toenung auf der Schriftrolle.",
+ "karte": {
+  "flaeche": "#fcf6e6",
+  "deckkraft": 0.93,
+  "randbreite": 6,
+  "eckenradius": 34
+ },
+ "knopf": {
+  "ring": "#fcf6e6",
+  "ringbreite": 5
+ },
+ "welten": {
+  "1": {
+   "name": "Notizbuch",
+   "phase": "Leugnen",
+   "hintergrund": "hintergrund/welt1.webp",
+   "boden": "boden/welt1.webp",
+   "boden_farbe": "#fcfaf4",
+   "wand_farbe": "#96a0c4",
+   "wand_deckkraft": 0.78,
+   "dunkel": "#464c6e",
+   "akzent": "#788cc8",
+   "ui_tinte": "#464c6e",
+   "elemente": "elemente/welt1/"
+  },
+  "2": {
+   "name": "Wüste",
+   "phase": "Wut",
+   "hintergrund": "hintergrund/welt2.webp",
+   "boden": "boden/welt2.webp",
+   "boden_farbe": "#fceac4",
+   "wand_farbe": "#965c32",
+   "wand_deckkraft": 0.4,
+   "dunkel": "#280c16",
+   "akzent": "#e65a28",
+   "ui_tinte": "#100e1c",
+   "elemente": "elemente/welt2/"
+  },
+  "3": {
+   "name": "Origami",
+   "phase": "Verhandeln",
+   "hintergrund": "hintergrund/welt3.webp",
+   "boden": "boden/welt3.webp",
+   "boden_farbe": "#f6f0fa",
+   "wand_farbe": "#38747e",
+   "wand_deckkraft": 0.78,
+   "dunkel": "#1e4050",
+   "akzent": "#a082b8",
+   "ui_tinte": "#1e4050",
+   "elemente": "elemente/welt3/"
+  },
+  "4": {
+   "name": "Regen",
+   "phase": "Depression",
+   "hintergrund": "hintergrund/welt4.webp",
+   "boden": "boden/welt4.webp",
+   "boden_farbe": "#aab8d0",
+   "wand_farbe": "#242e4e",
+   "wand_deckkraft": 0.78,
+   "dunkel": "#0e1224",
+   "akzent": "#5a74b0",
+   "ui_tinte": "#100e1c",
+   "elemente": "elemente/welt4/"
+  },
+  "5": {
+   "name": "Tusche",
+   "phase": "Akzeptanz",
+   "hintergrund": "hintergrund/welt5.webp",
+   "boden": "boden/welt5.webp",
+   "boden_farbe": "#fff6de",
+   "wand_farbe": "#466e54",
+   "wand_deckkraft": 0.78,
+   "dunkel": "#1a322c",
+   "akzent": "#60a05a",
+   "ui_tinte": "#1a322c",
+   "elemente": "elemente/welt5/"
+  }
+ }
+}

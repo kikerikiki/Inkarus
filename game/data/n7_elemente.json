@@ -1,0 +1,34 @@
+{
+ "bild": 192,
+ "zelle_im_bild": [
+  32,
+  32,
+  128,
+  128
+ ],
+ "namen": [
+  "ausgang",
+  "block",
+  "dunkel",
+  "faltboden",
+  "haken",
+  "koi",
+  "platte",
+  "stacheln",
+  "tropfen",
+  "waagschale",
+  "wasser"
+ ],
+ "hinweis": "Jedes Bild 192x192. Die Spielzelle ist das mittlere Feld 128x128 (ab 32,32); der Rand ist Platz fuer Ueberstand (Haken, Dunkel, Glut). Ein Ordner je Welt, Farben schon passend zur Welt. Welt 3 hat zusaetzliche Bilder (welt3_zusatz); faecher.png ist 320x192 und kein Zellbild.",
+ "welt3_zusatz": [
+  "tuer",
+  "seidenpapier",
+  "leiter",
+  "schere",
+  "schiffchen",
+  "leere_stelle",
+  "platte2",
+  "faltboden2",
+  "faecher"
+ ]
+}
