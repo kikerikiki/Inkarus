@@ -160,6 +160,22 @@ static func kontur_material(n: int) -> ShaderMaterial:
 		_kontur_mats[k] = m
 	return _kontur_mats[k]
 
+static var _tinte_mats: Dictionary = {}
+
+## Lauf N10 R: Kante in `ui_tinte` der Welt (Shader n10_kante, Breite `KANTE_TINTE_PX` Bildpunkte des 192er Bilds),
+## für das Weichpapier in Welt 4. Das Bild selbst bleibt unverändert, die Kante entsteht aus seiner Maske.
+const KANTE_TINTE_PX := 2.0
+
+static func kante_tinte_material(n: int) -> ShaderMaterial:
+	var k := clampi(n, 1, 5)
+	if not _tinte_mats.has(k):
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/n10_kante.gdshader")
+		m.set_shader_parameter("kante_farbe", ui_tinte(k))
+		m.set_shader_parameter("breite", KANTE_TINTE_PX)
+		_tinte_mats[k] = m
+	return _tinte_mats[k]
+
 static var _tex: Dictionary = {}
 
 ## Das Elementbild als Textur, null, wenn es für diese Welt keines gibt.

@@ -522,6 +522,10 @@ class SoftCell:
 		art.parts = [[Rect2(-PaperArt.CS * 0.5, -PaperArt.CS * 0.5, PaperArt.CS, PaperArt.CS), ObjectArt.FULL]]
 		art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		art.n7_welt = n7_welt
+		# Lauf N10 R: Kante in `ui_tinte` von Welt 4 um das ganze Papier (heil, belastet, gerissen: gleiches
+		# Material), damit die Fetzen auf dem Boden nicht verschwimmen
+		if n7_welt == 4:
+			art.material = N7Stil.kante_tinte_material(4)
 		# Lauf N8 E: heil und belastet (Bild 1 und 2) zeigen das gemalte Bild; das Reißen und die Reste
 		# (Bild 3 und 4, blass) bleiben wie heute
 		art.set_n7("weichpapier")
