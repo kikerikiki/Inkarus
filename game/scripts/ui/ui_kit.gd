@@ -86,9 +86,10 @@ static func cover_background(tex: Texture2D, tint := Color.WHITE) -> TextureRect
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	return bg
 
-const MENU_BACKGROUND := "res://textures/menu/hintergrund_menue.jpg"
+## Lauf N10 R: das gemalte, linierte Papier von Welt 1 (vorher das Linienpapier mit Klecksen aus `textures/menu`).
+const MENU_BACKGROUND := "res://textures/n7/hintergrund/welt1.webp"
 
-## Der Hintergrund aller Menüs: Papier mit Tinte in den Ecken, bis zum Rand.
+## Der Hintergrund aller Menüs (Einstellungen, Skins, Notizen, Abspann, Bildfolgen-Unterlage): gemaltes Papier, bis zum Rand.
 static func menu_background() -> TextureRect:
 	var bg := cover_background(load(MENU_BACKGROUND) as Texture2D)
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE   # das Bild ist größer als die Bühne
