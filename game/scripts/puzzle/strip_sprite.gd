@@ -90,6 +90,14 @@ func set_n7(name: String) -> void:
 func n7_name_jetzt() -> String:
 	if n7_tex() == null or frame > n7_bis:
 		return ""
+	return n7_wechsel_name()
+
+## Lauf N9 E: Name des Bildes beim jetzigen Bild. Ein Eintrag "Streifen:Bildnummer" gilt vor
+## dem für die bloße Bildnummer.
+func n7_wechsel_name() -> String:
+	var key := "%s:%d" % [strip, frame]
+	if n7_wechsel.has(key):
+		return str(n7_wechsel[key])
 	return str(n7_wechsel.get(frame, n7))
 
 ## Das gemalte Bild, null = der alte Streifen.
@@ -222,9 +230,10 @@ static func n7_rect() -> Rect2:
 func _draw_n7(tex: Texture2D, off: Vector2) -> void:
 	var mod := Color.WHITE.darkened(n7_dunkel_jetzt())
 	mod.a *= float(n7_alpha.get(frame, 1.0))
-	if n7_wechsel.has(frame):
+	var wname := n7_wechsel_name()
+	if wname != n7:
 		var w := n7_welt if n7_welt > 0 else _n7_world
-		var other := N7Stil.element_tex(w, str(n7_wechsel[frame]))
+		var other := N7Stil.element_tex(w, wname)
 		if other != null:
 			tex = other
 	off += n7_versatz_jetzt()
