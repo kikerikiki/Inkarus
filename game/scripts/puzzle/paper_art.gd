@@ -732,7 +732,7 @@ class SealCell:
 	func _built() -> void:
 		art = _strip("siegel_ruhe")
 		art.set_n7("presse")
-		art.n7_dy = MechCell.PRESSE_DY
+		MechCell.presse_bilder(art, "siegel", n7_welt)
 		_hang()
 
 	func is_open_shown() -> bool:

@@ -64,37 +64,63 @@ var _flat := false
 ## (5 von 144 Bildpunkten breit) werden je Seite um 1,25 Bildpunkte verbreitert (5 + 2 x 1,25 = 7,5 = x 1,5),
 ## das Alpha (samt dem Einblenden unter der Wolke, das in der Eckenfarbe steckt) wird mit 1,4 multipliziert.
 const STRIPE_PX := 5.0
+## Lauf N9 (Teil 3): Über dem Boden bekommt der Regen die dunklere Farbe `N7Stil.REGEN_BODEN` (`#4a5a86`), sonst
+## gleich (Deckkraft, Breite, Form). Über Hintergrund und Wand bleibt es `#b4c6e8`. Ob ein Bildpunkt über dem
+## Boden liegt, sagt die geglättete Bodenmaske des Rand-Schritts (`WallPainter.keep_floor_mask`): Der Shader
+## tastet sie an der Raumstelle des Strichs ab (VERTEX im Raumraum); sie ist dieselbe Fläche, auf der der Rand
+## sitzt. Sie wird neu gerendert, wenn sich der Boden ändert, die Textur bleibt dieselbe. Ohne Maske (kein
+## WallPainter) bleibt alles hell.
 const TINT_SHADER := "
 shader_type canvas_item;
 uniform vec3 rain = vec3(0.7059, 0.7765, 0.9098);
+uniform vec3 rain_floor = vec3(0.2902, 0.3529, 0.5255);
 uniform float alpha_k = 1.4;
 uniform float widen = 1.25;     // Bildpunkte der Streifen je Seite
+uniform bool use_mask = false;
+uniform sampler2D floor_mask : filter_linear, repeat_disable;
+uniform vec4 mask_rect = vec4(0.0, 0.0, 1.0, 1.0);   // Raumpunkte: x, y, Breite, Höhe der Maske
 varying vec4 vcol;
-void vertex() { vcol = COLOR; }
+varying vec2 lp;
+void vertex() { vcol = COLOR; lp = VERTEX; }
 void fragment() {
 	vec2 dx = vec2(TEXTURE_PIXEL_SIZE.x * widen, 0.0);
 	float a = max(texture(TEXTURE, UV).a, max(texture(TEXTURE, UV + dx).a, texture(TEXTURE, UV - dx).a));
-	COLOR = vec4(rain, min(a * vcol.a * alpha_k, 1.0));
+	float f = 0.0;
+	if (use_mask) {
+		vec2 mu = (lp - mask_rect.xy) / mask_rect.zw;
+		f = texture(floor_mask, mu).a;
+	}
+	COLOR = vec4(mix(rain, rain_floor, smoothstep(0.3, 0.7, f)), min(a * vcol.a * alpha_k, 1.0));
 }
 "
-static var _tint_mat: ShaderMaterial
+static var _tint_shader: Shader
 
-static func tint_material() -> ShaderMaterial:
-	if _tint_mat == null:
-		var sh := Shader.new()
-		sh.code = TINT_SHADER
-		_tint_mat = ShaderMaterial.new()
-		_tint_mat.shader = sh
-		var c := N7Stil.REGEN_FARBE
-		_tint_mat.set_shader_parameter("rain", Vector3(c.r, c.g, c.b))
-		_tint_mat.set_shader_parameter("alpha_k", N7Stil.REGEN_ALPHA_K)
-		_tint_mat.set_shader_parameter("widen", STRIPE_PX * (N7Stil.REGEN_BREITE_K - 1.0) * 0.5)
-	return _tint_mat
+## Material einer Regen-Ebene: Farben, Deckkraft und Strichbreite wie N8, dazu die Bodenmaske des Raums.
+static func tint_material(wp: WallPainter = null) -> ShaderMaterial:
+	if _tint_shader == null:
+		_tint_shader = Shader.new()
+		_tint_shader.code = TINT_SHADER
+	var m := ShaderMaterial.new()
+	m.shader = _tint_shader
+	var c := N7Stil.REGEN_FARBE
+	m.set_shader_parameter("rain", Vector3(c.r, c.g, c.b))
+	var cf := N7Stil.REGEN_BODEN
+	m.set_shader_parameter("rain_floor", Vector3(cf.r, cf.g, cf.b))
+	m.set_shader_parameter("alpha_k", N7Stil.REGEN_ALPHA_K)
+	m.set_shader_parameter("widen", STRIPE_PX * (N7Stil.REGEN_BREITE_K - 1.0) * 0.5)
+	if wp != null:
+		var tex := wp.keep_floor_mask()
+		if tex != null:
+			var r := wp.mask_rect()
+			m.set_shader_parameter("floor_mask", tex)
+			m.set_shader_parameter("mask_rect", Vector4(r.position.x, r.position.y, r.size.x, r.size.y))
+			m.set_shader_parameter("use_mask", true)
+	return m
 
 func setup(p_room: RoomView) -> void:
 	room = p_room
 	name = "Rain"
-	material = tint_material()
+	material = tint_material(room.wall_painter)
 	z_index = 3
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var d := room.data
@@ -116,7 +142,7 @@ func setup(p_room: RoomView) -> void:
 	set_process(d.rain > 0)
 	_back_node = Node2D.new()
 	_back_node.name = "RainBack"
-	_back_node.material = tint_material()
+	_back_node.material = material
 	_back_node.z_index = -3   # 3 (diese Ebene) - 3 = 0: hinter den Echos, die später im Baum stehen
 	_back_node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_back_node.draw.connect(_draw_back)

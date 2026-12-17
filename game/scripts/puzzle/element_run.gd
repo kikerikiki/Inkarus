@@ -20,6 +20,7 @@ var silk := false
 var n7_welt := 0
 var _flags: Dictionary = {}      # Zelle -> bool (Sand gefüllt, Papier gerissen)
 var _spr: Dictionary = {}        # Zelle -> StripSprite
+var _loose_parts: Dictionary = {}   # Lauf N9 E: Zelle -> Bildteile des losen gemalten Sands
 
 ## Zerlegt die Zellen eines Zeichens in Läufe: Leitern senkrecht, alles
 ## andere waagrecht (Sand zusätzlich zeilenweise, Flächen grenzen aneinander).
@@ -81,6 +82,7 @@ func setup(p_kind: String, p_cells: Array[Vector2i], p_grid: PuzzleGrid,
 					var cut := 44.0 / N7Stil.ELEMENT_BILD
 					s.n7_parts = [[Rect2(-side * 0.5, -cs * 0.5, side, side * 0.5 + cs * 0.5),
 						Rect2(0, cut, 1, 1.0 - cut)]]
+				_loose_parts[c] = s.n7_parts
 				s.loop()
 			"^":
 				s.rotation = _spike_angle()
@@ -92,6 +94,31 @@ func setup(p_kind: String, p_cells: Array[Vector2i], p_grid: PuzzleGrid,
 				s.show_behind_parent = true
 		add_child(s)
 		_spr[c] = s
+
+## Lauf N9 E: Bildteile des gemalten festen Sands. `sand_fest` ist ein Sandkasten mit Tinte; die Tinte
+## endet im Bild bei Bildpunkt 128 (die Zelle bei 160), darunter ist es leer. Damit nichts klafft,
+## wird die Tinte bis zur Zellkante weitergeführt (ein Streifen aus der Mitte der Tinte, in
+## Originalgröße). Liegt Sand darüber, besteht die Zelle nur aus dieser Tinte, damit keine
+## Sandkante mitten in der Säule steht.
+const FEST_TINTE_VON := 84.0
+const FEST_TINTE_BIS := 116.0
+const FEST_BODEN := 128.0
+
+func _fest_parts(c: Vector2i) -> Array:
+	var k := cs / N7Stil.ELEMENT_ZELLE
+	var full := N7Stil.ELEMENT_BILD
+	var out: Array = []
+	var strip_h := FEST_TINTE_BIS - FEST_TINTE_VON
+	var y := FEST_BODEN if data.at(c + Vector2i.UP) != "a" else 32.0
+	if data.at(c + Vector2i.UP) != "a":
+		out.append([Rect2(-full * k * 0.5, (0.0 - full * 0.5) * k, full * k, FEST_BODEN * k),
+			Rect2(0, 0, 1, FEST_BODEN / full)])
+	while y < 160.0 - 0.01:
+		var h := minf(strip_h, 160.0 - y)
+		out.append([Rect2(-full * k * 0.5, (y - full * 0.5) * k, full * k, h * k),
+			Rect2(0, FEST_TINTE_VON / full, 1, h / full)])
+		y += h
+	return out
 
 ## Stacheln stehen dort, wo sie befestigt sind. An der Decke (Wand darüber,
 ## Luft darunter) hängen sie mit der Spitze nach unten, an einer Seitenwand
@@ -137,7 +164,12 @@ func refresh(s: PuzzleState, snap: bool = false, held: Dictionary = {}, pending:
 		var spr: StripSprite = _spr[c]
 		if kind == "a":
 			spr.swap("sand_fest" if flag else "sand")
-			spr.n7_unter = flag      # gemalter Sand darunter, darüber wie heute die Tinte im Sand
+			# Lauf N9 E: gibt es das gemalte `sand_fest` der Welt, ersetzt es den Sand samt Tinte;
+			# sonst liegt wie bisher die alte Tinte über dem gemalten Sand.
+			var painted := flag and N7Stil.hat_element(n7_welt, "sand_fest")
+			spr.set_n7("sand_fest" if painted else "sand")
+			spr.n7_unter = flag and not painted
+			spr.n7_parts = _fest_parts(c) if painted else (_loose_parts.get(c, []) as Array)
 			if flag:
 				spr.still(0)
 			else:

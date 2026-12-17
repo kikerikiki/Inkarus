@@ -111,7 +111,10 @@ func _n8_bilder() -> void:
 	match ch:
 		"i":
 			_art.set_n7("tintenfass")
-			_art.n7_bis = 0          # eingesammelt (Bild 2): wie heute das leere Glas
+			if N7Stil.hat_element(n7_welt, "tintenfass_leer"):
+				_art.n7_wechsel = {1: "tintenfass_leer"}   # Lauf N9 E: eingesammelt (Bild 2): das leere Glas
+			else:
+				_art.n7_bis = 0          # eingesammelt (Bild 2): wie heute das leere Glas
 		"R":
 			_art.set_n7("rift")
 			_art.n7_spin = TAU / N8_RIFT_UMLAUF
@@ -122,7 +125,7 @@ func _n8_bilder() -> void:
 			_art.set_n7("lampe")
 		"z":
 			_art.set_n7("presse")
-			_art.n7_dy = PRESSE_DY
+			presse_bilder(_art, "presse", n7_welt)
 
 ## Eine Umdrehung des Rifts in Sekunden.
 const N8_RIFT_UMLAUF := 6.0
@@ -139,6 +142,26 @@ const PRESSE_DY := {
 	"siegel_schlag:0": PRESSE_OBEN, "siegel_schlag:1": PRESSE_OBEN, "siegel_schlag:2": -0.15,
 	"siegel_schlag:3": 0.0, "siegel_schlag:4": 0.0, "siegel_schlag:5": -0.15,
 }
+
+## Lauf N9 E: Presse und Siegel mit den zwei Bildern `presse` (unten) und `presse_oben`. Beide bleiben
+## in der Zelle. Hängt der Stempel (Ruhe, Schlag Bild 0 bis 2, hochfahren Bild 5), zeigt es
+## `presse_oben`, auf dem Weg nach unten und nach oben (Bild 2 und 5) um `PRESSE_WEG` Zellen
+## abgesenkt; beim Aufschlag (Bild 3 und 4) `presse`. Gibt es `presse_oben` in der Welt nicht, bleibt
+## das Anheben aus N8.
+const PRESSE_WEG := 0.2
+
+static func presse_bilder(art: StripSprite, name: String, welt: int) -> void:
+	if not N7Stil.hat_element(welt, "presse_oben"):
+		art.n7_dy = PRESSE_DY
+		return
+	var k := "presse" if name == "presse" else "siegel"
+	var w := {}
+	for i in 4:
+		w["%s_ruhe:%d" % [k, i]] = "presse_oben"
+	for i: int in [0, 1, 2, 5]:
+		w["%s_schlag:%d" % [k, i]] = "presse_oben"
+	art.n7_wechsel = w
+	art.n7_dy = {"%s_schlag:2" % k: PRESSE_WEG, "%s_schlag:5" % k: PRESSE_WEG}
 
 ## Offene Presse: hängt oben und zittert. Im geraden Takt steht immer der
 ## Schlag bevor (die nächste Aktion), also zittert sie hier stets stark.

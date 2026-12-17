@@ -330,7 +330,7 @@ func _run() -> void:
 	print("  kleinster Abstand Brandzone zum Stab: %.1f Punkte (%.2f Zellen), Loch zur offenen Zelle: %.1f Punkte (%.2f Zellen)" % [min_rod, min_rod / csz, min_open, min_open / csz])
 	check(counts == want_first.slice(0, counts.size()) and counts.size() == 13, "Anzahl im ersten Raum je Level 1 bis 12 und Bonus: %s" % str(counts))
 	check(over_soll == 0, "nie mehr Löcher als Soll")
-	check(bad_size == 0, "Größe 1,5 bis 2,2 Zellen")
+	check(bad_size == 0, "Größe 1,3 bis 1,8 Zellen (Lauf N9, vorher 1,5 bis 2,2)")
 	check(bad_view == 0, "Brandzone liegt ganz im Bild (links/rechts)")
 	check(bad_rod == 0, "Brandzone hält überall mindestens 0,25 Zellen Abstand zu jedem Holzstab")
 	check(bad_open == 0, "Loch hält überall mindestens 0,5 Zellen Abstand zur nächsten offenen Zelle")
