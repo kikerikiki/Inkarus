@@ -66,9 +66,11 @@ const HOLE_MAX := 1.8
 const HOLE_ROD_GAP := 0.25       ## Abstand der Brandzone zum Holzstab (Zellen)
 const HOLE_OPEN_GAP := 0.5       ## Abstand des Lochs zur nächsten offenen Zelle (Zellen)
 ## Lauf N9: Loch samt Kohlering liegt ganz auf dem Papier: mindestens so weit (Zellen) vom verbrannten
-## Seitenrand der Rolle. Der Ruß läuft weich aus; als Ausdehnung des Rand-Bilds gilt Alpha über `HOLE_ALPHA`.
+## Seitenrand der Rolle. Lauf N10: Als Ausdehnung des Rand-Bilds zählt nur Loch plus Kohlering (Alpha ab
+## `HOLE_ALPHA` = 0,5). Der weiche Ruß darunter darf über den verbrannten Seitenrand auslaufen, wird aber an
+## der Papiermaske der Rolle (und an den Holzstäben) abgeschnitten (`HOLE_RIM_SHADER`).
 const HOLE_SIDE_GAP := 0.2
-const HOLE_ALPHA := 0.05
+const HOLE_ALPHA := 0.5
 ## Der verbrannte Seitenrand der Rolle: von der gezackten Außenkante (Alpha 0,5, je Bildzeile gemessen) so
 ## viele Bildpunkte des Rollenbilds (1080 breit) nach innen (gemessen: dunkles Band 16 bis 43 Punkte).
 const ROLLE_BURN := 43.0
@@ -806,18 +808,77 @@ class RolleNode:
 		draw_texture_rect_region(tex, Rect2(rr.position + Vector2(0, rr.size.y - band), Vector2(rr.size.x, band)),
 			Rect2(0, ts.y - src_band, ts.x, src_band))
 
+## Lauf N10: Der Ruß der Rand-Bilder wird an der Papiermaske der Rolle abgeschnitten: Alpha der Rolle an
+## derselben Stelle (gleiche Abbildung auf das Rollenbild wie `RolleNode`) mal Alpha des Rand-Bilds. Über den
+## Holzstäben (oben und unten `rod` Raumpunkte) bleibt nichts stehen.
+const HOLE_RIM_SHADER := "
+shader_type canvas_item;
+uniform sampler2D rolle : filter_linear, repeat_disable;
+uniform vec4 rrect = vec4(0.0);     // Rolle: x, y, Breite, Höhe (Raumpunkte)
+uniform vec4 band = vec4(0.0);      // Band (Raumpunkte), Band im Bild (Bildpunkte), Bildhöhe, Bildpunkte je Raumpunkt
+uniform float rod = 0.0;
+uniform float clip = 1.0;           // 1 = abschneiden (Spiel), 0 nur für die Gegenprobe im Test
+varying vec2 lp;
+void vertex() { lp = VERTEX; }
+float row_of(float y) {
+	float b = band.x;
+	float sb = band.y;
+	float row;
+	if (y < rrect.y + b) {
+		row = (y - rrect.y) * band.w;
+	} else if (y >= rrect.y + rrect.w - b) {
+		row = band.z - sb + (y - (rrect.y + rrect.w - b)) * band.w;
+	} else {
+		row = sb + (y - rrect.y - b) / (rrect.w - b * 2.0) * (band.z - sb * 2.0);
+	}
+	return row / band.z;
+}
+void fragment() {
+	vec4 c = texture(TEXTURE, UV);
+	float pa = texture(rolle, vec2((lp.x - rrect.x) / rrect.z, row_of(lp.y))).a;
+	float k = smoothstep(0.2, 0.8, pa);
+	if (lp.y < rrect.y + rod || lp.y > rrect.y + rrect.w - rod) { k = 0.0; }
+	k = mix(1.0, k, clip);
+	COLOR = vec4(c.rgb, c.a * k);
+}
+"
+
+static var _hole_rim_shader: Shader
+
+func _hole_rim_material() -> ShaderMaterial:
+	if _hole_rim_shader == null:
+		_hole_rim_shader = Shader.new()
+		_hole_rim_shader.code = HOLE_RIM_SHADER
+	var m := ShaderMaterial.new()
+	m.shader = _hole_rim_shader
+	var rr := rolle_rect()
+	var ts := _tex_rolle.get_size() if _tex_rolle != null else Vector2(1080.0, 1600.0)
+	var sx := rr.size.x / ts.x
+	var b := minf(ROLLE_FIXED * sx, rr.size.y * 0.5)
+	m.set_shader_parameter("rolle", _tex_rolle)
+	m.set_shader_parameter("rrect", Vector4(rr.position.x, rr.position.y, rr.size.x, rr.size.y))
+	m.set_shader_parameter("band", Vector4(b, b / sx, ts.y, 1.0 / sx))
+	m.set_shader_parameter("rod", ROLLE_ROD * view.x / 1080.0)
+	return m
+
 class HoleRims:
 	extends Node2D
 	var p: WallPainter
+	func _ready() -> void:
+		material = p._hole_rim_material()
 	func _draw() -> void:
 		for h: Dictionary in p.holes:
 			var tex: Texture2D = p._tex_holes[int(h["shape"])]
 			if tex == null:
 				continue
 			var sz: float = h["size"]
-			draw_set_transform(h["c"], float(h["rot"]), Vector2.ONE)
-			draw_texture_rect(tex, Rect2(Vector2(-sz, -sz) * 0.5, Vector2(sz, sz)), false)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			var c: Vector2 = h["c"]
+			var rot := float(h["rot"])
+			var corners := PackedVector2Array()
+			for q: Vector2 in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)]:
+				corners.append(c + (q * sz).rotated(rot))
+			draw_polygon(corners, PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE]),
+				PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]), tex)
 
 ## Anzahl Brandlöcher des Raums: Welt 2 nach Fortschritt, sonst (Optik von Welt 2 in einem
 ## anderen Level, `look`/`skin`) nach dem Fortschritt dieses Levels in seiner eigenen Welt.
@@ -835,8 +896,8 @@ func hole_count() -> int:
 	return N7Stil.brandloecher(LevelCatalog.number_of(id), first, last)
 
 ## Umriss einer Brandzone je Form als Halbmesser nach Winkel (Anteil der Bildbreite): `kind` 0 = das Loch
-## (Maske über 0,5), 1 = die Brandzone samt Kohlering und auslaufendem Ruß (Rand-Alpha über `HOLE_ALPHA` =
-## 0,05; der Ruß läuft bis an den Bildrand aus, das ganze Bild ist also die Ausdehnung). 96 Strahlen, je der größte Halbmesser
+## (Maske über 0,5), 1 = die Brandzone, also Loch samt Kohlering (Rand-Alpha ab `HOLE_ALPHA` = 0,5; der weiche
+## Ruß außerhalb zählt nicht mehr dazu, Lauf N10). 96 Strahlen, je der größte Halbmesser
 ## der Nachbarstrahlen (kein Spalt zwischen zwei Zacken). Einmal berechnet, dann gemerkt.
 const PROFILE_N := 96
 static var _profiles: Dictionary = {}
@@ -1023,34 +1084,74 @@ func compute_holes(count: int) -> Array:
 	for cd: Dictionary in cands:
 		if out.size() >= count:
 			break
-		var c: Vector2 = cd["c"]
-		var size: float = cd["size"]
-		var shape: int = cd["shape"]
-		var rot: float = cd["rot"]
-		var zone := hole_outline(shape, 1, c, size, rot)
-		var hole := hole_outline(shape, 0, c, size, rot)
-		var fine := on_paper(zone, paper, cs * HOLE_SIDE_GAP)
-		if not fine:
-			continue
-		for rd in rods:
-			if outline_rect_dist(zone, c, rd) < cs * HOLE_ROD_GAP:
-				fine = false
+		if _hole_fits(cd, open, paper, rods, out):
+			out.append({"c": cd["c"], "size": cd["size"], "shape": cd["shape"], "rot": cd["rot"]})
+	if out.size() < count:
+		# Lauf N10: Reichen die 900 Würfe nicht, wird das Papier im festen Raster abgesucht (nur die Punkte, die weit
+		# genug von jeder offenen Zelle liegen), dieselben Regeln, dieselbe Reihenfolge nach Rand-Nähe.
+		var step := float(cs) / 6.0
+		var thr := cs * HOLE_OPEN_GAP + _min_hole_radius() * cs * HOLE_MIN
+		var grid_cands: Array = []
+		var j := 0
+		var y := rr.position.y + rod
+		while y < rr.end.y - rod:
+			var x := step * 0.5
+			while x < view.x:
+				var blocked := false
+				for o in open:
+					if _rect_dist(Vector2(x, y), o) < thr:
+						blocked = true
+						break
+				if not blocked:
+					var size := cs * lerpf(HOLE_MIN, HOLE_MAX, _h01(_seed, 1000 + j, 3) * 0.5)
+					var side := minf(x, view.x - x)
+					grid_cands.append({"c": Vector2(x, y), "size": size,
+						"shape": mini(int(_h01(_seed, 1000 + j, 5) * HOLE_SHAPES), HOLE_SHAPES - 1),
+						"rot": _h01(_seed, 1000 + j, 6) * TAU, "score": side + _h01(_seed, 1000 + j, 4) * cs * 1.2})
+				j += 1
+				x += step
+			y += step
+		grid_cands.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["score"] < b["score"])
+		for cd: Dictionary in grid_cands:
+			if out.size() >= count:
 				break
-		if not fine:
-			continue
-		var reach := size * 0.5 * 1.45 + cs * HOLE_OPEN_GAP + cs
-		for o in open:
-			if o.get_center().distance_to(c) > reach + o.size.x:
-				continue
-			if outline_rect_dist(hole, c, o) < cs * HOLE_OPEN_GAP:
-				fine = false
-				break
-		if not fine:
-			continue
-		for h: Dictionary in out:
-			if c.distance_to(h["c"]) < (size + float(h["size"])) * 0.5 + cs * 0.25:
-				fine = false
-				break
-		if fine:
-			out.append({"c": c, "size": size, "shape": shape, "rot": rot})
+			if _hole_fits(cd, open, paper, rods, out):
+				out.append({"c": cd["c"], "size": cd["size"], "shape": cd["shape"], "rot": cd["rot"]})
 	return out
+
+static var _min_r := -1.0
+
+## Kleinster Halbmesser des Lochs (Anteil der Bildbreite) über alle Formen und Strahlen.
+static func _min_hole_radius() -> float:
+	if _min_r < 0.0:
+		_min_r = 1.0
+		for k in HOLE_SHAPES:
+			for v in hole_profile(k, 0):
+				_min_r = minf(_min_r, v)
+	return _min_r
+
+## Passt die Brandzone `cd` (c, size, shape, rot) auf das Papier, hält Abstand zu Stäben, offenen Zellen und
+## den schon gesetzten Löchern `placed`?
+func _hole_fits(cd: Dictionary, open: Array[Rect2], paper: Dictionary, rods: Array[Rect2], placed: Array) -> bool:
+	var cs := PuzzleGrid.CELL_SIZE
+	var c: Vector2 = cd["c"]
+	var size: float = cd["size"]
+	var shape: int = cd["shape"]
+	var rot: float = cd["rot"]
+	for h: Dictionary in placed:
+		if c.distance_to(h["c"]) < (size + float(h["size"])) * 0.5 + cs * 0.25:
+			return false
+	var zone := hole_outline(shape, 1, c, size, rot)
+	if not on_paper(zone, paper, cs * HOLE_SIDE_GAP):
+		return false
+	for rd in rods:
+		if outline_rect_dist(zone, c, rd) < cs * HOLE_ROD_GAP:
+			return false
+	var hole := hole_outline(shape, 0, c, size, rot)
+	var reach := size * 0.5 * 1.45 + cs * HOLE_OPEN_GAP + cs
+	for o in open:
+		if o.get_center().distance_to(c) > reach + o.size.x:
+			continue
+		if outline_rect_dist(hole, c, o) < cs * HOLE_OPEN_GAP:
+			return false
+	return true
