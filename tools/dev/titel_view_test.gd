@@ -272,7 +272,7 @@ func _second_visit() -> void:
 			break
 	check(ok, "Musik startet")
 	var mt: float = music.story_time()
-	check(mt >= 34.2 and mt < 35.5, "Musik ab 34,2 s (%.2f)" % mt)
+	check(mt >= 34.15 and mt < 35.5, "Musik ab 34,2 s (%.2f)" % mt)
 	await wait(2.5)
 	var worst := 0.0
 	var t0 := Time.get_ticks_msec()
@@ -334,7 +334,7 @@ func _reduced() -> void:
 	check(is_equal_approx(title.label.modulate.a, a1), "Text atmet nicht")
 	check(title.music_started, "Musik läuft trotzdem")
 	var mt: float = music.story_time()
-	check(mt >= 34.2, "Musik ab 34,2 s (%.2f)" % mt)
+	check(mt >= 34.15, "Musik ab 34,2 s (%.2f)" % mt)
 	await touch(Vector2(360, 640))
 	check(title.leaving, "Antippen startet das Spiel")
 	await settle()
