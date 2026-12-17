@@ -6,6 +6,9 @@ extends Control
 ## hoch (Zeichnung über dem Text, im Raum) und breit (kleine Zeichnung neben
 ## dem Titel, Notizen-Bildschirm). Nur Darstellung; frisst keine Eingaben.
 ## Eine Karte ohne Zeichnung zeigt ihr gezeichnetes Symbol.
+## Lauf N9, K: Fläche `#fcf6e6`, Rand und Schrift in `ui_tinte` einer Welt (wie Levelkarte und
+## Knöpfe, N7Stil). Im Raum gilt die Welt der Raumoptik (`world`, vom HUD gesetzt), im Notizen-
+## Bildschirm (`world` = 0) die Heimatwelt der Karte (N7Stil.karten_welt).
 
 const LIST_WIDTH := 600.0
 const TALL_WIDTH := 300.0
@@ -15,6 +18,8 @@ const ART_RATIO := 300.0 / 480.0
 const DANGER := Color(0.72, 0.15, 0.12)
 
 var note_id := ""
+## Lauf N9, K: Welt, deren `ui_tinte` Rand und Schrift tragen; 0 = Heimatwelt der Karte.
+var world := 0
 var unknown := false   # noch nicht gesehen (Notizen-Bildschirm)
 var tall := false
 var _width := LIST_WIDTH
@@ -35,6 +40,13 @@ func _init(p_id: String = "", p_unknown: bool = false, p_tall: bool = false,
 
 func has_art() -> bool:
 	return _art != null
+
+## Welt (1 bis 5), deren Stil der Zettel trägt.
+func tinte_welt() -> int:
+	return world if world > 0 else N7Stil.karten_welt(note_id)
+
+func tinte() -> Color:
+	return N7Stil.ui_tinte(tinte_welt())
 
 func _ready() -> void:
 	var font := load(UiKit.BUTTON_FONT) as Font
@@ -67,7 +79,7 @@ func _label(text: String, font: Font, fs: int, at: Rect2, alpha: float) -> float
 		l.add_theme_font_override("font", font)
 	l.add_theme_font_size_override("font_size", fs)
 	l.add_theme_constant_override("line_spacing", 0)
-	l.add_theme_color_override("font_color", Color(UiKit.COLOR_INK, alpha))
+	l.add_theme_color_override("font_color", Color(tinte(), alpha))
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if tall:
@@ -80,12 +92,51 @@ func _label(text: String, font: Font, fs: int, at: Rect2, alpha: float) -> float
 	return h
 
 func _draw() -> void:
-	UiKit.paper_slip(self, Rect2(Vector2(4, 2), size - Vector2(8, 8)), 0.45,
-		0.6 if unknown else 1.0)
+	# Dieselbe Fläche wie vorher (4, 2 bis Größe - 8): Größe und Lage der Karte bleiben.
+	draw_style_box(N7Stil.zettel_style(tinte_welt(), 0.6 if unknown else 1.0),
+		Rect2(Vector2(4, 2), size - Vector2(8, 8)))
 	if unknown:
 		return
 	if _art != null:
 		draw_texture_rect(_art, _art_rect, false)
+		draw_rect(_art_rect, Color(tinte(), 0.85), false, N7Stil.zettel_bildrahmen())
 	else:
 		Notes.draw_symbol(self, note_id, _art_rect.get_center(), 56.0,
-			UiKit.COLOR_INK, UiKit.COLOR_ACCENT, DANGER)
+			tinte(), UiKit.COLOR_ACCENT, DANGER)
+
+## Lauf N9, K: der Klebestreifen oben auf dem Zettel. Ein Streifen in `ui_tinte` der Welt (Füllung
+## und etwas dunklere Kante, die Enden leicht eingerissen), statt des gelblichen Bildes. Ein
+## Control wie das TextureRect davor: gleiche Größe und Lage, frisst keine Eingaben.
+class Tape:
+	extends Control
+
+	var world := 1
+	var seed_n := 0
+
+	func _init(p_world: int = 1, p_seed: int = 0) -> void:
+		world = p_world
+		seed_n = p_seed
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	## Umriss: oben und unten gerade, links und rechts eine gezackte Reißkante.
+	func outline() -> PackedVector2Array:
+		var pts := PackedVector2Array()
+		var teeth := 4
+		var amp := size.y * 0.12
+		for i in teeth + 1:
+			var y := size.y * float(i) / float(teeth)
+			var jag := amp * (1.0 if (i + seed_n) % 2 == 0 else -1.0)
+			pts.append(Vector2(amp + jag, y))
+		for i in range(teeth, -1, -1):
+			var y := size.y * float(i) / float(teeth)
+			var jag := amp * (1.0 if (i + seed_n + 1) % 2 == 0 else -1.0)
+			pts.append(Vector2(size.x - amp - jag, y))
+		return pts
+
+	func _draw() -> void:
+		var pts := outline()
+		draw_colored_polygon(pts, N7Stil.zettel_streifen_fuellung(world))
+		var closed := pts.duplicate()
+		closed.append(pts[0])
+		draw_polyline(closed, N7Stil.zettel_streifen_kante(world), 1.5, true)
+

@@ -93,6 +93,39 @@ static func knopf_ring() -> Color:
 
 static func knopf_ringbreite() -> float:
 	return ui_px(float(knopf().get("ringbreite", 5)))
+# ---------------------------------------------------------------- Lauf N9, Strang K (Erklärkarten)
+
+## Heimatwelt einer Erklärkarte (die Welt ihres Bildes), 1 bis 5. Der Notizen-Bildschirm
+## zeigt Karten aus allen Welten nebeneinander; Rand und Schrift tragen dort `ui_tinte`
+## dieser Welt, passend zum Bild. Unbekannte Karte (oder "") = Welt 1.
+static func karten_welt(id: String) -> int:
+	var m: Dictionary = data().get("karten_welt", {})
+	return clampi(int(m.get(id, 1)), 1, 5)
+
+## Der Zettel: Fläche, Rand und Ecken wie die Levelkarte, Rand in `ui_tinte` der Welt.
+## `alpha` blasst alles gemeinsam aus (noch nicht gesehene Karte).
+static func zettel_style(welt: int, alpha := 1.0) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	var f := karte_flaeche()
+	f.a *= alpha
+	sb.bg_color = f
+	sb.border_color = Color(ui_tinte(welt), alpha)
+	sb.set_border_width_all(roundi(karte_randbreite()))
+	sb.set_corner_radius_all(roundi(karte_eckenradius()))
+	sb.anti_aliasing = true
+	return sb
+
+## Der Klebestreifen auf dem Zettel: ein Streifen in `ui_tinte` (Füllung) mit etwas dunklerer Kante.
+static func zettel_streifen_fuellung(welt: int) -> Color:
+	return Color(ui_tinte(welt), float(data().get("zettel", {}).get("streifen_deckkraft", 0.3)))
+
+static func zettel_streifen_kante(welt: int) -> Color:
+	return Color(ui_tinte(welt), float(data().get("zettel", {}).get("streifen_kante", 0.55)))
+
+## Breite des dünnen Rahmens um das Kartenbild.
+static func zettel_bildrahmen() -> float:
+	return float(data().get("zettel", {}).get("bildrahmen", 2))
+
 # ---------------------------------------------------------------- Lauf N7, Strang E (Elemente)
 
 ## Elemente, die alle Welten gemeinsam haben (je Welt ein eigenes Bild).
