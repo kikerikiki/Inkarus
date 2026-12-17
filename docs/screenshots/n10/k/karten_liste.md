@@ -2,7 +2,7 @@
 
 Zeile je Karte: Raum | Zustand im Bild | gelieferter Pfeil. Das Zeichen ⚠ markiert Karten, die die Regel ohne Text nicht erklären (ehrliche Einschätzung).
 
-- **laufen** (w01_01_01, Welt 1, Ausschnitt 4.0 Zellen): Inky unten links, Stufen nach oben rechts; Pfeil: gerade von Inky zur Zielstelle.
+- **laufen** (w01_01_01, Welt 1, Ausschnitt 4.0 Zellen): Inky unten links, Stufen nach oben rechts; Pfeil: gerade von Inky zur Zielstelle, dazu tipp (Ring mit Punkt) am Ziel.
 - **fallen** (w01_01_02, Welt 1, Ausschnitt 3.4 Zellen): Inky auf der Kante, Schacht darunter; Pfeil: fall in den Schacht.
 - **tropfen** (w01_01_03, Welt 1, Ausschnitt 2.5 Zellen): ein Tintentropfen, Inky nicht im Bild; Pfeil: –.
 - **sterne** (w01_01_03, Welt 1, Fenster): Ende-Tafel mit drei Sternen (wie N9); Pfeil: –.
@@ -13,7 +13,7 @@ Zeile je Karte: Raum | Zustand im Bild | gelieferter Pfeil. Das Zeichen ⚠ mark
 - **letztes** (w01_03_02, Welt 1, Ausschnitt 3.2 Zellen): Inky und Echo, hohe Wand rechts; Pfeil: bogen über die Wand. ⚠ Das Auflösen beim Selbstwurf ist nicht im Bild, nicht ohne Text.
 - **undo** (w01_03_02, Welt 1, Fenster): Knöpfe Zurück und Neustart (HUD, wie N9); Pfeil: –.
 - **platte** (w01_04_01, Welt 1, Ausschnitt 4.0 Zellen): Platte, Inky, Echo, Tür geschlossen und offen; Pfeil: –. ⚠ Tür offen/zu nur an einem Zustand, nicht ohne Text.
-- **pfuetze** (w01_05_01, Welt 1, Ausschnitt 2.6 Zellen): Inky vor der Pfütze; Pfeil: –. ⚠ Tod und Füllen durch ein Echo nicht im Bild.
+- **pfuetze** (w01_05_01, Welt 1, Ausschnitt 3.6 Zellen): Inky auf der Kante, Pfütze ganz und mittig; Pfeil: –. ⚠ Tod und Füllen durch ein Echo nicht im Bild.
 - **radierer** (w01_06_01, Welt 1, Ausschnitt 2.8 Zellen): Radiergummi im roten Rahmen; Pfeil: –. ⚠ Wirkung (Löschen) nicht im Bild.
 - **leiter** (w01_07_01, Welt 1, Ausschnitt 3.2 Zellen): Inky am Fuß der Leiter; Pfeil: hoch neben der Leiter.
 - **block** (w01_08_01, Welt 1, Ausschnitt 3.4 Zellen): Inky links, Schiebeblock rechts; Pfeil: gerade in Schieberichtung.

@@ -105,9 +105,15 @@ func _run() -> void:
 				regs.append({"x": 240 * i, "y": 0, "w": 240, "h": 300, "fx": float(xy[0]), "fy": float(xy[1]), "wz": wz})
 		else:
 			regs.append({"x": 0, "y": 0, "w": 480, "h": 300, "fx": float(e["fokus"][0]), "fy": float(e["fokus"][1]), "wz": wz})
+		var kz := ziel_px
 		for p: Dictionary in pf:
 			var g := float(p.get("g", 1.0))
-			if g < 0.8 - 0.001 or g > 1.25 + 0.001:
+			if str(p["b"]) == "tipp":
+				# tipp: Ring mit Punkt, 0,6 bis 0,7 Zellen groß; die Strichdicke ergibt sich aus dieser Größe
+				var dm := 214.0 * 10.0 / 8.0 * g / kz
+				if dm < 0.55 or dm > 0.75:
+					pfeil_dicke.append("%s (tipp %.2f Zellen)" % [id, dm])
+			elif g < 0.8 - 0.001 or g > 1.25 + 0.001:
 				pfeil_dicke.append("%s (g %.2f)" % [id, g])
 			var rg: Dictionary = regs[mini(int(p.get("h", 0)), regs.size() - 1)]
 			var rr: Rect2i = lib.rect_von(p, rg)
