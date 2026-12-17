@@ -53,8 +53,9 @@ func _run() -> void:
 
 	print("== Welt 1: Theme ==")
 	var t1 := load("res://themes/world_1.tres") as WorldTheme
-	check(t1.room_background != null and t1.room_background.get_size() == Vector2(1080, 1920),
-		"Raum-Hintergrund 1080x1920 gesetzt")
+	var room_bg := load(N7Stil.hintergrund_pfad(1)) as Texture2D
+	check(t1.room_background == null and room_bg != null and room_bg.get_size() == Vector2(1080, 2400),
+		"Lauf N7: Raum-Hintergrund ist hintergrund/welt1.webp 1080x2400 (nicht mehr im Thema)")
 	check(t1.map_ground != null and t1.map_ground.get_size().x > 0 and t1.map_pages, "Karten-Untergrund und Seiten gesetzt")
 	check(t1.layer_middle == null and t1.layer_front == null and t1.boss_layer == "",
 		"Ebenen 2, 3 und Boss-Ebene von Welt 1 sind abgeschaltet")
@@ -62,7 +63,7 @@ func _run() -> void:
 		var tw := load("res://themes/world_%d.tres" % w) as WorldTheme
 		check(tw.room_background == null and tw.map_ground == null and not tw.map_pages and tw.background != null
 			and tw.layer_middle != null, "Welt %d: Thema unberührt (keine neuen Felder gesetzt)" % w)
-	var mem := float(t1.room_background.get_width() * t1.room_background.get_height()) * 4.0 \
+	var mem := float(room_bg.get_width() * room_bg.get_height()) * 4.0 \
 		+ float(t1.map_ground.get_width() * t1.map_ground.get_height()) * 4.0
 	for i in range(MP.COUNT):
 		var tp: String = MP.tex_path(i, "karte")
@@ -70,7 +71,7 @@ func _run() -> void:
 		var pt := load(tp) as Texture2D
 		mem += float(pt.get_width() * pt.get_height()) * 4.0 * 4.0 / 3.0
 	print("  Speicher (RGBA8, Seiten mit Mipmaps): Raum %s, Untergrund %s, Seite %s; zusammen %.1f MB" % [
-		t1.room_background.get_size(), t1.map_ground.get_size(), (load(MP.tex_path(0, "karte")) as Texture2D).get_size(), mem / 1048576.0])
+		room_bg.get_size(), t1.map_ground.get_size(), (load(MP.tex_path(0, "karte")) as Texture2D).get_size(), mem / 1048576.0])
 
 	print("== Wahl und Lage fest an der Kennung ==")
 	var path = LC.path_ids(1)
@@ -241,7 +242,7 @@ func _run() -> void:
 		check(bd != null and bd.back != null and bd.middle == null and bd.front == null and bd.boss == null,
 			"%s: nur eine Ebene (hinten), keine Mitte, keine Front, kein Boss" % asp[0])
 		var tex: Texture2D = bd.back.tex
-		check(tex.resource_path.ends_with("w1_raum_hintergrund.png"), "%s: das neue Bild" % asp[0])
+		check(tex.resource_path.ends_with("hintergrund/welt1.webp"), "%s: das neue Bild (N7)" % asp[0])
 		var k = bd.back._k()
 		var size = tex.get_size() * k
 		check(size.x >= view.x - 0.01 and size.y >= view.y - 0.01, "%s: deckt den Schirm (%.0f x %.0f für %.0f x %.0f)" % [asp[0], size.x, size.y, view.x, view.y])

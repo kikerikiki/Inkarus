@@ -852,31 +852,12 @@ func _backdrop() -> void:
 	check(even, "Deckkraft Level 1 bis 13 in elf gleichen Stufen: %s" % str(steps))
 	check(bd.dark_level("w04_05") == 5 and bd.dark_level("w04_12") == 12 and bd.dark_level("regen_dach") == 0,
 		"die Nummer kommt aus der Level-ID")
+	# Lauf N7 R: Das Dunkel am Rand ist mit dem neuen gemalten Hintergrund von Welt 4 entfallen (die
+	# Stimmung steckt im Bild); die Rechenfunktionen oben bleiben, gezeichnet wird die Ebene nicht mehr.
 	await fixture("regen_dach", 4)
-	check(scene.backdrop.dark != null and not scene.backdrop.dark.visible, "Thema Welt 4 ohne Levelnummer: Ebene da, unsichtbar")
-	for l: int in [1, 6, 11, 13]:
-		bd.dark_level_override = l
-		await fixture("regen_dach", 4)
-		var layer: Node = scene.backdrop.dark
-		check(layer != null and is_equal_approx(layer.modulate.a, bd.dark_alpha(l)) and layer.visible == (l > 1),
-			"Level %d: Deckkraft %.1f" % [l, layer.modulate.a])
-		if l == 11:
-			check(scene.backdrop.layer == -1 and layer.get_index() == scene.backdrop.get_child_count() - 1
-				and layer.material != null and layer.tex.resource_path.ends_with("w4_dunkel_rand_hintergrund.png"),
-				"die Ebene liegt über allen Hintergrund-Ebenen und hinter dem Spielfeld, im Feld ausgeblendet")
-			check(is_equal_approx(float(layer.material.get_shader_parameter("inside")), bd.FIELD_DARK) and bd.FIELD_DARK <= 0.2,
-				"im Spielfeld bleibt höchstens %.0f %% davon" % (bd.FIELD_DARK * 100.0))
-	bd.dark_level_override = 0
-	if FileAccess.file_exists("res://levels/w04_05.level"):
-		cls.theme_override_world = 0
-		cls.next_level_path = "res://levels/w04_05.level"
-		change_scene_to_file("res://scenes/puzzle/puzzle_level.tscn")
-		await process_frame
-		await process_frame
-		scene = current_scene
-		scene.hud.hide_notes()
-		check(scene.backdrop.dark != null and is_equal_approx(scene.backdrop.dark.modulate.a, 0.4),
-			"Level w04_05 im Spiel: Deckkraft 0,4")
+	check(scene.backdrop.dark == null, "Welt 4: keine Dunkelheits-Ebene am Rand mehr (neuer Hintergrund)")
+	check(scene.backdrop.back != null and scene.backdrop.back.tex.resource_path.ends_with("hintergrund/welt4.webp"),
+		"Welt 4: Hintergrund hintergrund/welt4.webp")
 	await fixture("regen_dach", 1)
 	check(scene.backdrop.dark == null, "andere Welt: keine Ebene")
 

@@ -59,9 +59,31 @@ var _sig := ""
 ## Flacher Raum: aller Regen liegt in der Zeile direkt unter der Wolke.
 var _flat := false
 
+## Lauf N7 R: Der Regen hat die Farbe `N7Stil.REGEN_FARBE` (#96aad0); Form, Streifen und Deckkraft
+## bleiben. Ein Farbtausch im Shader: Alpha bleibt, nur die Farbe der Streifen wird die neue.
+const TINT_SHADER := "
+shader_type canvas_item;
+uniform vec3 rain = vec3(0.5882, 0.6667, 0.8157);
+void fragment() {
+	COLOR.rgb = rain;
+}
+"
+static var _tint_mat: ShaderMaterial
+
+static func tint_material() -> ShaderMaterial:
+	if _tint_mat == null:
+		var sh := Shader.new()
+		sh.code = TINT_SHADER
+		_tint_mat = ShaderMaterial.new()
+		_tint_mat.shader = sh
+		var c := N7Stil.REGEN_FARBE
+		_tint_mat.set_shader_parameter("rain", Vector3(c.r, c.g, c.b))
+	return _tint_mat
+
 func setup(p_room: RoomView) -> void:
 	room = p_room
 	name = "Rain"
+	material = tint_material()
 	z_index = 3
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var d := room.data
@@ -76,6 +98,7 @@ func setup(p_room: RoomView) -> void:
 	set_process(d.rain > 0)
 	_back_node = Node2D.new()
 	_back_node.name = "RainBack"
+	_back_node.material = tint_material()
 	_back_node.z_index = -3   # 3 (diese Ebene) - 3 = 0: hinter den Echos, die später im Baum stehen
 	_back_node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_back_node.draw.connect(_draw_back)

@@ -153,3 +153,40 @@ static func welt_des_raums(appearance: int, own_world: int) -> int:
 static func dunkel_drehung(cell: Vector2i) -> float:
 	var h := (cell.x * 73856093) ^ (cell.y * 19349663) ^ 0x5bd1e995
 	return float(posmod(h >> 7, 4)) * PI * 0.5
+# ---------------------------------------------------------------- Strang R (Raumebenen)
+
+## Der Tintenfresser aus dem alten Abschlussgrund von Welt 1 (w01_12), freigestellt, 1080 x 560,
+## oben bündig auf dem Schirm wie der alte Grund (`cover_top`).
+const TINTENFRESSER := "res://textures/n7/hintergrund/welt1_tintenfresser.png"
+## Schriftrolle, Brandloch (Welt 2).
+const ROLLE := "res://textures/n7/welt2_rolle/rolle.webp"
+const BRANDLOCH_MASKE := "res://textures/n7/welt2_rolle/brandloch_maske.png"
+const BRANDLOCH_RAND := "res://textures/n7/welt2_rolle/brandloch_rand.png"
+## Maße der Vorlage: Zelle 136 px. Alle Maße des Auftrags (px) gelten für diese Zelle und werden auf
+## die Spielzelle (PuzzleGrid.CELL_SIZE) umgerechnet.
+const VORLAGE_ZELLE := 136.0
+## Regenfarbe Welt 4.
+const REGEN_FARBE := Color("#96aad0")
+
+## Die Welt (1 bis 5), deren Optik ein Thema zeigt: aus dem Dateinamen `world_N.tres`.
+static func welt_of(theme: Resource) -> int:
+	if theme == null:
+		return 1
+	var p := theme.resource_path.get_file().get_basename()   # world_3
+	if p.begins_with("world_") and p.substr(6).is_valid_int():
+		return clampi(int(p.substr(6)), 1, 5)
+	return 1
+
+## Auftragsmaß (px bei Zelle 136) in Spielpunkten.
+static func px(v: float) -> float:
+	return v * 72.0 / VORLAGE_ZELLE
+
+## Anzahl Brandlöcher der Schriftrolle in Welt 2 nach Fortschritt: Level 1 = 0, letztes Level des
+## Hauptpfads = 5, dazwischen gleichmäßig steigend. Bonuslevel (und alles darüber) = 5.
+static func brandloecher(level_number: int, first: int, last: int) -> int:
+	if last <= first:
+		return 0
+	return clampi(roundi(5.0 * float(level_number - first) / float(last - first)), 0, 5)
+
+static func tex(path: String) -> Texture2D:
+	return load(path) as Texture2D

@@ -233,7 +233,7 @@ func _run() -> void:
 		if s.has("bildfolge"):
 			by_scene.append(str(s["id"]))
 		else:
-			thresholds.append(int(s["stars"]))
+			thresholds.append(int(s.get("stars", 0)))
 	check(ids == ["schwarz", "bleistift", "radiert", "asche", "origami", "brief", "regen", "frosch", "tusche", "morgenlicht", "erste_skizze"],
 		"Lauf S1: Standard-Inky und zehn Skins in der Reihenfolge der Regie (%s)" % str(ids))
 	check(thresholds == [0, 15, 30, 50, 70, 90, 110, 135, 194], "Skin-Schwellen: %s" % str(thresholds))
@@ -247,12 +247,13 @@ func _run() -> void:
 			check(theme.scroll_wipe == (w == 2), "Welt %d: Raumwechsel %s" % [w, "Schriftrolle" if w == 2 else "Tintenwisch"])
 			if w == 1:
 				# Lauf W1: Welt 1 hat ein einziges Raum-Hintergrundbild (keine Ebenen), einen Karten-Untergrund und Seiten.
-				check(theme.room_background != null and theme.map_ground != null and theme.map_pages
+				# Lauf N7 R: Raum-Hintergrund und Wandfüllung stehen nicht mehr im Thema (N7Stil), nur noch Karte und Seiten.
+				check(theme.room_background == null and theme.map_ground != null and theme.map_pages
 					and theme.layer_middle == null and theme.layer_front == null
-					and theme.wall_fill_texture != null, "Welt 1: Raum-Hintergrund, Karten-Untergrund, Seiten und Wandfüllung")
+					and theme.wall_fill_texture == null, "Welt 1: Karten-Untergrund und Seiten (Raumgrund und Wandfüllung aus N7Stil)")
 			else:
-				check(theme.background != null and theme.layer_middle != null and theme.layer_front != null
-					and theme.wall_fill_texture != null, "Welt %d: Hintergrund in drei Ebenen und Wandfüllung" % w)
+				check(theme.background != null and theme.layer_middle != null and theme.layer_front == null
+					and theme.wall_fill_texture == null, "Welt %d: Hintergrund und Mittelebene für die Karte (Vorderebene und Wandfüllung entfallen, N7)" % w)
 			# Lauf N1: Die Weltkarte zeigt Bildfolge (frei) und Skizze (gesperrt) statt eines Weltbilds.
 			check(ResourceLoader.exists("res://textures/map/icons/gesperrt/welt%d_skizze.webp" % w)
 				and ResourceLoader.exists(WorldIcon.frame_path(w, int(WorldIcon.files_of(w)[0])))

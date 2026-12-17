@@ -156,10 +156,10 @@ func _raeume() -> void:
 		tex_ok = tex_ok and dr.tex != null and dr.tex.resource_path == MP.drawing_path(page)
 		if dr.tex == null or dr.tex.resource_path != MP.drawing_path(page):
 			bad.append(tag + ": falsche Zeichnung")
-		# Deckkraft: 80 % auf dem Blatt, im Feld 0,8 * inside = 35 %
-		var inside: float = (dr.material as ShaderMaterial).get_shader_parameter("inside")
+		# Lauf N7 R: Deckkraft 80 %, scharf, ohne Maske (der Boden im Raum deckt die Zeichnung im Feld ab)
 		var a_out: float = dr.modulate.a
-		var good_a := absf(a_out - 0.8) < 0.001 and absf(a_out * inside - 0.35) < 0.001
+		var inside := 1.0
+		var good_a := absf(a_out - 0.8) < 0.001 and dr.material == null
 		dim_ok = dim_ok and good_a
 		if not good_a:
 			bad.append("%s: Deckkraft %.3f / %.3f" % [tag, a_out, a_out * inside])
@@ -178,20 +178,10 @@ func _raeume() -> void:
 		if not good_l:
 			bad.append(tag + ": Ebene gegenüber den Wänden")
 		var inl: Node = room.get_node_or_null("SheetDrawing")
-		if rr[0] == "w01_13":
-			var torn: Node = null
-			for c in room.get_children():
-				if c.get_script() != null and "rect" in c and not c is Label:
-					torn = c
-			var good_i: bool = inl != null and torn != null and torn.get_index() < inl.get_index() and inl.get_index() < wp.get_index() \
-				and absf(inl.modulate.a - 0.35) < 0.001 and inl.tex.resource_path == MP.drawing_path(12)
-			inline_ok = inline_ok and good_i
-			if not good_i:
-				bad.append(tag + ": Zeichnung über dem gerissenen Blatt")
-		else:
-			inline_ok = inline_ok and inl == null
-			if inl != null:
-				bad.append(tag + ": Zeichnung im Raum, obwohl das Feld kein deckendes Blatt hat")
+		# Lauf N7 R: Auch im Bonuslevel keine Zeichnung im Raum mehr (kein gerissenes Blatt): nur im Hintergrund.
+		inline_ok = inline_ok and inl == null
+		if inl != null:
+			bad.append(tag + ": Zeichnung im Raum")
 		if sc.hud.get("page_slip") != null or sc.hud.get_node_or_null("PageSlip") != null:
 			slip_free = false
 		if sc.hud.get_node_or_null("PageViewer") != null:
@@ -199,17 +189,18 @@ func _raeume() -> void:
 	for b in bad:
 		print("     ", b)
 	check(tex_ok, "jeder Raum: Zeichnung der Heftseite seines Levels")
-	check(dim_ok, "jeder Raum: 80 % auf dem Blatt, 35 % auf den Feldern")
+	check(dim_ok, "jeder Raum: 80 %, scharf, ohne Maske (N7)")
 	check(order_ok, "jeder Raum: Zeichnung über dem Grund, unter der halben Zeichnung")
 	check(layer_ok, "jeder Raum: Zeichnung im Hintergrund (Ebene -1), Räume, Wände, Objekte, Echos, Inky darüber (Ebene 0)")
-	check(inline_ok, "Level 13: Zeichnung über dem gerissenen Blatt und unter der Wand (35 %); sonst nirgends im Raum")
+	check(inline_ok, "Zeichnung nirgends im Raum (auch Level 13 nicht), nur im Hintergrund unter Tönung und Boden")
 	check(slip_free, "kein Zettel und keine Großansicht im Raum")
 	check(bad.is_empty(), "keine Auffälligkeit in 41 Räumen")
 	# Ebenenreihenfolge im Raum 13: Wand und Objekte liegen nach der Zeichnung
 	# Abschluss: Grund oben bündig, Zeichnung gleich
 	var s12 := await _open("w01_12", 0)
-	check(s12.backdrop.drawing != null and s12.backdrop.drawing.fit == "cover_top" and s12.backdrop.back.fit == "cover_top",
-		"Abschluss (w01_12): Zeichnung liegt über dem Tintenfresser-Grund, gleiche Einpassung")
+	check(s12.backdrop.drawing != null and s12.backdrop.drawing.fit == "cover" and s12.backdrop.back.fit == "cover" and s12.backdrop.eater != null
+		and s12.backdrop.drawing.get_index() < s12.backdrop.eater.get_index(),
+		"Abschluss (w01_12): Zeichnung über dem neuen Grund, der Tintenfresser darüber")
 	# Weitere Welten
 	for id in ["w02_01", "w03_01", "w04_01", "w05_01"]:
 		if not FileAccess.file_exists(load("res://scripts/puzzle/level_catalog.gd").call("path_for", id)):
@@ -225,7 +216,7 @@ func _raeume() -> void:
 			var view := root.get_visible_rect().size
 			var d: Node = sc.backdrop.drawing
 			var SD: GDScript = load("res://scripts/puzzle/sheet_drawing.gd")
-			check(d != null and d.view == view and (d.fit == "cover_top") == (id == "w01_12"), "%s %s: Ebene an die Größe angepasst" % [asp[0], id])
+			check(d != null and d.view == view and d.fit == "cover", "%s %s: Ebene an die Größe angepasst" % [asp[0], id])
 	root.size = ASPECTS[0][1]
 	await frames(2)
 

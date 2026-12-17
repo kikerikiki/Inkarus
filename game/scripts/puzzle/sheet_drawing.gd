@@ -79,6 +79,16 @@ static func screen_rect(view: Vector2, fit: String, tex_size: Vector2 = Vector2(
 	var top_left := origin + (SHEET.get_center() - PAGE_CENTER * s) * k
 	return Rect2(top_left, tex_size * s * k)
 
+## Lauf N7 R: Lage der Zeichnung auf dem neuen Hintergrund (liniertes Blatt, 1080 x 2400, cover). Die Seite
+## (Mitte `PAGE_CENTER`, halbe Breite `PAGE_HALF.x`) füllt `N7_PAGE_WIDTH` der Schirmbreite und liegt
+## mittig auf dem Schirm; die Zeichnung bleibt scharf (kein Weichzeichnen), 80 % (`ALPHA_OUT`).
+const N7_PAGE_WIDTH := 0.92
+
+static func n7_rect(view: Vector2, tex_size: Vector2 = Vector2(860, 1100)) -> Rect2:
+	var s := view.x * N7_PAGE_WIDTH / (PAGE_HALF.x * 2.0)
+	var top_left := view * 0.5 - PAGE_CENTER * s
+	return Rect2(top_left, tex_size * s)
+
 ## Das große Blatt des Hintergrunds auf dem Schirm.
 static func sheet_on_screen(view: Vector2, fit: String) -> Rect2:
 	var k := bg_scale(view)
