@@ -1,0 +1,8 @@
+# name: N9 Nass auf der Platte
+# par: 0
+# ink: 2
+# wet: on
+##########
+#........#
+#S.P.D..E#
+##########

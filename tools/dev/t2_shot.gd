@@ -5,8 +5,13 @@ extends SceneTree
 ## Ohne Auswahl alle Abschnitte. Räume: tools/dev/fixtures_t1/ und fixtures_t2/,
 ## gezeigt im Thema von Welt 4.
 ## Ergebnis: build/t2_shot/<name>.png; mit `doc` nach docs/screenshots/t2/<name>.png.
-## Abschnitt `karten` schreibt außerdem die Platzhalterbilder der sechs
-## Erklärkarten nach game/textures/notes/<id>.png (480 x 300).
+## Abschnitt `karten` (Lauf N9, Strang K): erzeugt die Bilder ALLER Erklärkarten (480 x 300) aus
+## Spielausschnitten, gesteuert von tools/dev/n9_karten.json (je Karte Raum, Welt, Vorzüge,
+## Ausschnitt). Aufruf:
+##   godot --path game --script res://../tools/dev/t2_shot.gd -- karten --ausgabe=<ABSOLUTER Ordner> [--nur=id1,id2] [--katalog=<anderer Katalog>]
+## Ohne --ausgabe schreibt er nach game/textures/notes/<id>.png (die echten Kartenbilder). Mit
+## `doc` zusätzlich nach docs/screenshots/t2/karte_<id>.png. Die HUD-Ebene bleibt aus, Tipp und
+## Hinweis auch, damit nichts den Ausschnitt verdeckt.
 
 const OUT := "res://../build/t2_shot/"
 const DOC := "res://../docs/screenshots/t2/"
@@ -27,7 +32,10 @@ func grab(crop := Rect2i()) -> Image:
 	await RenderingServer.frame_post_draw
 	var img := root.get_texture().get_image()
 	if crop.size != Vector2i.ZERO:
-		img = img.get_region(crop)
+		# Fensterpixel -> Bildpunkte (Windows-Skalierung: das Bild ist größer als root.size)
+		var k := float(img.get_width()) / float(root.size.x)
+		var r := Rect2(Vector2(crop.position) * k, Vector2(crop.size) * k)
+		img = img.get_region(Rect2i(r).intersection(Rect2i(Vector2i.ZERO, img.get_size())))
 	return img
 
 ## `crop`: Ausschnitt in Fensterpixeln (leer = ganzes Bild).
@@ -134,6 +142,156 @@ func until_frame(node_name: String, frame: int) -> bool:
 		if fx != null and not fx.is_queued_for_deletion() and fx.frame >= frame:
 			return true
 	return false
+
+# ---------------------------------------------------------------- Erklärkarten (Lauf N9, K)
+
+const KATALOG := "res://../tools/dev/n9_karten.json"
+const ROOMS := "res://levels/rooms/"
+const KARTE_FENSTER := Vector2i(1080, 1920)
+var karten_aus := ""
+
+func karten_pfad(raum: String) -> String:
+	if raum.begins_with("fix:"):
+		return "res://../tools/dev/" + raum.substr(4) + ".txt"
+	return ROOMS + raum + ".txt"
+
+## Alles, was den Ausschnitt verdecken könnte, aus: Kopfzeile, Knöpfe, Tipp, Hinweis, Klecks-Vorführung.
+func karten_leer() -> void:
+	s.hud.visible = false
+	s.hud.set_tip("")
+	var rm: Node = s.current_room()
+	if rm.hint != null:
+		rm.hint.visible = false
+
+func act_c(a: Array) -> void:
+	if a[0] == "c":
+		s.act_walk([["c", int(a[1])]])
+	else:
+		act(a)
+
+## Ausschnitt in Bruchteilen des Fensters: [Mitte x, Mitte y, Breite] (für Karten, die ein Teil der Bedienung zeigen).
+func card_fenster(id: String, f: Array) -> void:
+	var sz := Vector2(root.size)
+	var w := float(f[2]) * sz.x
+	var size := Vector2(w, w * 300.0 / 480.0)
+	var c := Vector2(float(f[0]) * sz.x, float(f[1]) * sz.y)
+	var r := Rect2i(Rect2(c - size * 0.5, size))
+	await card_speichern(id, await grab(r))
+
+func card_speichern(id: String, img: Image) -> void:
+	img.resize(480, 300, Image.INTERPOLATE_LANCZOS)
+	img.save_png(karten_aus + id + ".png")
+	if doc_too:
+		img.save_png(DOC + "karte_" + id + ".png")
+	print("Karte: ", id)
+
+## Zoom des Raums ändern (der Raum füllt sonst den Schirm; für weite Ausschnitte muss er kleiner sein).
+func zoom_to(z: float) -> void:
+	var rm: Node = s.current_room()
+	var center: Vector2 = s.get_viewport_rect().size * 0.5
+	s.zoom = z
+	s.world.scale = Vector2(z, z)
+	s.world.position = center * (1.0 - z) - rm.position * z + s._room_shift()
+
+func zelle_rect(cell: Vector2, w: float) -> Rect2i:
+	var tf := root.get_final_transform()
+	var px: float = PuzzleGrid.CELL_SIZE * s.zoom * tf.get_scale().x
+	var c: Vector2 = tf * (s.cell_screen(Vector2i(0, 0)) + cell * PuzzleGrid.CELL_SIZE * s.zoom)
+	var size := Vector2(w, w * 300.0 / 480.0) * px
+	return Rect2i(Rect2(c - size * 0.5, size))
+
+func card_zelle(id: String, cell: Vector2, w: float) -> void:
+	var r := zelle_rect(cell, w)
+	var tries := 0
+	while not Rect2i(Vector2i.ZERO, root.size).encloses(r) and tries < 14:
+		zoom_to(s.zoom * 0.93)
+		await process_frame
+		r = zelle_rect(cell, w)
+		tries += 1
+	if tries > 0:
+		await wait(0.3)
+		r = zelle_rect(cell, w)
+	if not Rect2i(Vector2i.ZERO, root.size).encloses(r):
+		printerr("WARNUNG ", id, ": Ausschnitt ragt aus dem Fenster")
+	print("   ", id, ": Zoom ", snappedf(s.zoom, 0.01), " (", tries, " Schritte kleiner)")
+	await card_speichern(id, await grab(r.intersection(Rect2i(Vector2i.ZERO, root.size))))
+
+func karten_lauf(args: PackedStringArray) -> void:
+	karten_aus = NOTES
+	var katalog := KATALOG
+	var nur := PackedStringArray()
+	for a: String in args:
+		if a.begins_with("--ausgabe="):
+			karten_aus = a.substr(10)
+			if not karten_aus.ends_with("/"):
+				karten_aus += "/"
+		elif a.begins_with("--nur="):
+			nur = a.substr(6).split(",")
+		elif a.begins_with("--katalog="):
+			katalog = a.substr(10)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(karten_aus))
+	root.size = KARTE_FENSTER
+	var cat: Array = JSON.parse_string(FileAccess.get_file_as_string(katalog))
+	for e: Dictionary in cat:
+		var id: String = e["id"]
+		if not nur.is_empty() and not nur.has(id):
+			continue
+		await room_file(karten_pfad(String(e["raum"])), int(e["welt"]))
+		s.hud.hide_notes()
+		await wait(float(e.get("warte", 0.6)))
+		for a: Array in e.get("vor", []):
+			match String(a[0]):
+				"!":   # Aktion ohne Abwarten (Bild mitten in der Bewegung)
+					act_c(a[1])
+				"u":   # warten, bis der Streifen a[1] auf Bild a[2] steht
+					await until_frame(String(a[1]), int(a[2]))
+				"w":
+					await wait(float(a[1]))
+				_:
+					act_c(a)
+					await settle()
+		if e.has("inky"):
+			await put_inky(v(int(e["inky"][0]), int(e["inky"][1])))
+		if e.has("zielen"):
+			# Wurfvorschau wie beim Ziehen: vom Finger auf Inky bis zur Zielzelle (blau = gültig, blass = ungültig)
+			var z: Array = e["zielen"]
+			var gst = s.input.gesture
+			var from: Vector2 = s.grid.cell_center(s.state.player)
+			var to: Vector2 = s.grid.cell_center(Vector2i(int(z[0]), int(z[1])))
+			gst.begin(0, from, s.figure_at(from))
+			gst.classify(s.state.player, s.state)
+			gst.move(0, to)
+			s.input.call("_preview")
+			await wait(0.3)
+		var sonder := String(e.get("sonder", ""))
+		if sonder == "sterne":
+			s.hud.visible = true
+			s.hud.show_level_end(s.level_name(), [true, true, true] as Array[bool], [false, false, false] as Array[bool], true, false)
+			await wait(2.6)
+		else:
+			karten_leer()
+		await wait(float(e.get("danach", 0.4)))
+		if e.has("fenster"):
+			if sonder != "sterne":
+				s.hud.visible = true
+			await card_fenster(id, e["fenster"])
+		else:
+			var fk := Vector2.ZERO
+			var bw := 6.0
+			if e.has("zeige"):
+				# Zellbereich [x0, y0, x1, y1] (einschließlich), der ganz zu sehen sein muss, plus Rand.
+				var z: Array = e["zeige"]
+				var rand := float(e.get("rand", 1.0))
+				fk = Vector2((float(z[0]) + float(z[2])) * 0.5, (float(z[1]) + float(z[3])) * 0.5)
+				bw = maxf(float(z[2]) - float(z[0]) + 1.0 + rand, (float(z[3]) - float(z[1]) + 1.0) * 1.6 + rand)
+			if e.has("fokus"):
+				fk = Vector2(float(e["fokus"][0]), float(e["fokus"][1]))
+			if e.has("w"):
+				bw = float(e["w"])
+			await card_zelle(id, fk, bw)
+		if e.get("voll", false):
+			await snap("karte_voll_" + id)
+
 
 func _run() -> void:
 	await process_frame
@@ -328,23 +486,5 @@ func _run() -> void:
 		await wait(0.6)
 
 	if all or args.has("karten"):
-		# Platzhalter der sechs Erklärkarten: je ein Ausschnitt der Mechanik
-		await fixture("regen_dach")
-		await play([["t", [3, 3]], ["m", 1]])
-		await card("regen", Vector2(4.0, 2.75), 5.6)
-		await fixture2("haken")
-		await play([["t", [3, 1]]])
-		await card("haken", Vector2(3.5, 2.3), 5.2)
-		await fixture("weichpapier")
-		await play([["m", 1], ["m", 1]])
-		await card("weichpapier", Vector2(4.0, 2.0), 5.2)
-		await fixture("loeschblatt")
-		await play([["t", [4, 2]], ["t", [3, 2]]])
-		await card("loeschblatt", Vector2(4.0, 2.3), 5.2)
-		await fixture("wolke")
-		await play([["m", 1]])
-		await card("wolke", Vector2(3.0, 1.9), 6.0)
-		await fixture2("dunkel_rand")
-		await play([["m", 1], ["m", 1]])
-		await card("dunkel", Vector2(5.0, 1.75), 5.2)
+		await karten_lauf(args)
 	quit(0)
