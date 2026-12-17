@@ -146,7 +146,7 @@ func until_frame(node_name: String, frame: int) -> bool:
 # ---------------------------------------------------------------- Erklärkarten (Lauf N9/N10, K)
 ## Lauf N10: Nahaufnahme. Je Karte `fokus` [x, y] (Mitte des Ausschnitts in Zellkoordinaten, ganze Zahl = Mitte
 ## der Zelle) und `w` (Breite des Ausschnitts in Zellen, höchstens 4; die Höhe ist w * 300 / 480). Das Fenster
-## ist 1440 x 2560 (zwei Fensterpunkte je Spieleinheit, also 144 je Zelle bei Zoom 1); der Raum wird so weit
+## ist 2160 x 3840 (drei Fensterpunkte je Spieleinheit, also 216 je Zelle bei Zoom 1); der Raum wird so weit
 ## vergrößert, dass die Aufnahme mindestens so viele Punkte hat, wie das Bild braucht (kein Hochskalieren
 ## im Bild). Zweigeteilt: "teil": {"w": 1.6, "links": [x, y], "rechts": [x, y], "dann": [Aktionen]}, links
 ## der Zustand nach `vor`, dann die Aktionen `dann`, rechts der Zustand danach; dazwischen ein Strich in
@@ -156,7 +156,7 @@ func until_frame(node_name: String, frame: int) -> bool:
 
 const KATALOG := "res://../tools/dev/n9_karten.json"
 const ROOMS := "res://levels/rooms/"
-const KARTE_FENSTER := Vector2i(1440, 2560)
+const KARTE_FENSTER := Vector2i(2160, 3840)
 const KARTE_FENSTER_HUD := Vector2i(1080, 1920)   # `fenster`-Karten (sterne, undo) wie in N9
 const KARTE_B := 480
 const KARTE_H := 300
@@ -262,6 +262,12 @@ func karte_backen(id: String, roh: Image, regionen: Array, pfeile: Array) -> voi
 	var rects: Array = []
 	if not pfeile.is_empty():
 		rects = pfeile_lib.backen(img, pfeile, regionen, tinte)
+		for i in pfeile.size():
+			var rg: Dictionary = regionen[int(pfeile[i].get("h", 0))]
+			var ok := Rect2i(int(rg["x"]) + pfeile_lib.RAND_PX, int(rg["y"]) + pfeile_lib.RAND_PX,
+				int(rg["w"]) - 2 * pfeile_lib.RAND_PX, int(rg["h"]) - 2 * pfeile_lib.RAND_PX)
+			if not ok.encloses(rects[i]):
+				print("PFEILRAND ", id, " Pfeil ", i, " ", rects[i])
 	img.convert(Image.FORMAT_RGB8)
 	img.save_png(karten_aus + id + ".png")
 	if doc_too:

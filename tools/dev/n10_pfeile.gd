@@ -110,6 +110,17 @@ static func zelle_zu_bild(reg: Dictionary, cell: Vector2) -> Vector2:
 	return Vector2(float(reg["x"]) + float(reg["w"]) * 0.5 + (cell.x - float(reg["fx"])) * k,
 		float(reg["y"]) + float(reg["h"]) * 0.5 + (cell.y - float(reg["fy"])) * k)
 
+## Rechteck eines Pfeils samt Lichthof im Bild (Bildpunkte) für eine Region.
+static func rect_von(p: Dictionary, reg: Dictionary) -> Rect2i:
+	var m := maske(p)
+	var used := m.get_used_rect()
+	var mitte: Vector2 = zelle_zu_bild(reg, Vector2(float(p["z"][0]), float(p["z"][1])))
+	var pos := Vector2i((mitte - Vector2(used.get_center())).round())
+	return Rect2i(pos + used.position, used.size).grow(int(HALO_PX))
+
+## Abstand zum Bildrand (der Region), den ein Pfeil samt Lichthof mindestens haben muss.
+const RAND_PX := 8
+
 ## Backt alle Pfeile in `img` (480 x 300, RGBA8). Gibt je Pfeil das Rechteck (Bildpunkte, mit Lichthof) zurück.
 static func backen(img: Image, pfeile: Array, regionen: Array, tinte: Color) -> Array:
 	var rects: Array = []

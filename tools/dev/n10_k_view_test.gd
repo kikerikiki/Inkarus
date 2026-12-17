@@ -7,8 +7,8 @@ extends SceneTree
 ##  - jede Karte hat einen Eintrag; Ausschnitt höchstens 4 x 2,5 Zellen (sterne, undo ausgenommen); bei
 ##    zweigeteilten Karten je Hälfte höchstens 2 x 2,5 Zellen (zusammen also höchstens 4 x 2,5),
 ##  - die Mechanik (`mech`, Zellkanten) füllt im Ausschnitt mindestens ein Viertel der Bildfläche,
-##  - Bild 480 x 300 lädt; die Aufnahme hat mindestens so viele Punkte wie das Bild (Fenster 1440 x 2560:
-##    144 Punkte je Zelle, also nie weniger als 160 Bildpunkte je Zelle bei w = 3 hochskaliert),
+##  - Bild 480 x 300 lädt; die Aufnahme hat mindestens so viele Punkte wie das Bild (Fenster 2160 x 3840:
+##    216 Punkte je Zelle, also höchstens 216 Bildpunkte je Zelle im Bild, nie hochskaliert),
 ##  - Pflichtkarten haben einen oder zwei Pfeile, alle Pfeile verweisen auf vorhandene Dateien,
 ##  - zweigeteilt nur die erlaubten Karten,
 ##  - Pfeile werden mit der Strichdicke 8 bis 12 Bildpunkte, in ui_tinte der Welt und mit Lichthof #fcf6e6
@@ -58,6 +58,9 @@ func _run() -> void:
 	var pfeil_datei: Array[String] = []
 	var pfeil_art: Array[String] = []
 	var anzahl_pfeile := 0
+	var pfeil_rand: Array[String] = []
+	var pfeil_dicke: Array[String] = []
+	var aufnahme_klein: Array[String] = []
 	var nahe := 0
 	for id: String in ids:
 		var e: Dictionary = by_id.get(id, {})
@@ -90,6 +93,27 @@ func _run() -> void:
 			w = float(e["w"])
 			wz = w
 		var h := w * 300.0 / 480.0 if not teil else wz * 1.25
+		# Aufnahme-Maßstab (Fenster 2160 x 3840 = 216 Punkte je Zelle) mindestens so groß wie der Bildmaßstab
+		var ziel_px := 240.0 / wz if teil else 480.0 / wz
+		if ziel_px > 216.0 + 0.01:
+			aufnahme_klein.append("%s (%.0f px je Zelle)" % [id, ziel_px])
+		# Pfeile liegen samt Lichthof mit mindestens RAND_PX Abstand im Bild (bei Hälften: in ihrer Hälfte)
+		var regs: Array = []
+		if teil:
+			for i in 2:
+				var xy: Array = e["teil"]["links" if i == 0 else "rechts"]
+				regs.append({"x": 240 * i, "y": 0, "w": 240, "h": 300, "fx": float(xy[0]), "fy": float(xy[1]), "wz": wz})
+		else:
+			regs.append({"x": 0, "y": 0, "w": 480, "h": 300, "fx": float(e["fokus"][0]), "fy": float(e["fokus"][1]), "wz": wz})
+		for p: Dictionary in pf:
+			var g := float(p.get("g", 1.0))
+			if g < 0.8 - 0.001 or g > 1.25 + 0.001:
+				pfeil_dicke.append("%s (g %.2f)" % [id, g])
+			var rg: Dictionary = regs[mini(int(p.get("h", 0)), regs.size() - 1)]
+			var rr: Rect2i = lib.rect_von(p, rg)
+			var ok := Rect2i(int(rg["x"]) + lib.RAND_PX, int(rg["y"]) + lib.RAND_PX, int(rg["w"]) - 2 * lib.RAND_PX, int(rg["h"]) - 2 * lib.RAND_PX)
+			if not ok.encloses(rr):
+				pfeil_rand.append("%s %s" % [id, rr])
 		if w > 4.0001 or h > 2.5001:
 			zu_gross.append("%s (%.1f x %.2f)" % [id, w, h])
 		if not e.has("mech"):
@@ -119,6 +143,9 @@ func _run() -> void:
 	check(zu_gross.is_empty(), "Ausschnitt höchstens 4 x 2,5 Zellen (zu groß: %s)" % [zu_gross])
 	check(ohne_mech.is_empty(), "Jede Nahaufnahme nennt die Mechanik (`mech`) (fehlt: %s)" % [ohne_mech])
 	check(zu_klein.is_empty(), "Mechanik füllt mindestens ein Viertel des Ausschnitts (kleiner: %s)" % [zu_klein])
+	check(aufnahme_klein.is_empty(), "Aufnahme nie hochskaliert: Bildmaßstab höchstens 216 Punkte je Zelle (zu groß: %s)" % [aufnahme_klein])
+	check(pfeil_dicke.is_empty(), "Pfeilgröße g 0,8 bis 1,25, also Strichdicke 8 bis 12 Bildpunkte (abweichend: %s)" % [pfeil_dicke])
+	check(pfeil_rand.is_empty(), "Jeder Pfeil samt Lichthof mindestens 8 Bildpunkte vom Rand (verletzt: %s)" % [pfeil_rand])
 	check(geteilt_falsch.is_empty(), "Zweigeteilt nur bei den erlaubten Karten (abweichend: %s)" % [geteilt_falsch])
 	check(pfeil_zahl.is_empty(), "Pflichtkarten: ein oder zwei Pfeile, sonst höchstens zwei (abweichend: %s)" % [pfeil_zahl])
 	check(pfeil_art.is_empty(), "Pfeilart bekannt (unbekannt: %s)" % [pfeil_art])
