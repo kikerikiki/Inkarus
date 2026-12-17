@@ -425,3 +425,16 @@ einige stumme Töne.
 8. Welt 2: Gefallen die größeren Brandlöcher? Fehlen sie dir in `w02_12_01` und `w02_04_03`?
 9. Welt 4: Wird es von Level 1 bis 11 spürbar dunkler, und siehst du den Regen auf dem Boden?
 10. Handy: Laufen große Räume (`w02_12_01`, `w05_13`) flüssig, auch wenn Glut eine Wand frisst?
+
+## Aufräumen nach N8 (neu in Lauf N9)
+
+1. Rand: Siehst du an irgendeiner Ecke noch eine Spitze oder einen Spalt zwischen Boden und Linie?
+2. Welt 2: Wirken die Brandlöcher jetzt wie Löcher im Papier? Fehlen sie dir in `w02_12`?
+3. Welt 4: Ist der Regen über dem Boden gut zu sehen, ohne zu stören?
+4. Sand mit Tinte (`w02_11_01`): Passt das neue Bild an Sand und Boden, ohne Naht?
+5. Presse (`w05_09_01`): Sitzt sie oben und unten sauber in der Zelle?
+6. Weichpapier gerissen und Löschblatt (Welt 4): Sind beide auf dem Boden gut zu lesen?
+7. Erklärkarten: Verstehst du jede Karte beim ersten Erscheinen, auch ohne die alten Pfeile? Besonders `laufen`, `werfen`, `saugen`, `schere`, `risswand`.
+8. Erklärkarten: Passen Zettel, Rand und der neue Klebestreifen zur Levelkarte?
+9. Notizen-Bildschirm: Stört es, dass Karten verschiedener Welten verschiedene Randfarben haben?
+10. Handy: Läuft Welt 4 mit Regen flüssig, auch beim Raumwechsel?
