@@ -386,3 +386,16 @@ einige stumme Töne.
 9. Eigene Tinte: Gefällt dir der neue Skin bei voller und bei leerer Tinte?
 10. Levelauswahl: Brennt die Rolle in Welt 2 schön ab, fallen die Kraniche in Welt 3 auf, fehlt dir in Welt 5 das
     Einmalen?
+
+## Katze, Einmalen, kleine App (neu in Lauf N6)
+
+1. Neun Leben: Steht die Katze in jedem Moment genau wie Inky (Laufen, Springen, Landen, Tod)? Sieht man die Pfoten?
+2. Katze freischalten: Kommt die Karte nach dem ersten Tropfen-Stern in Welt 1, ohne dass der Skin sich anlegt?
+3. Welt 5: Gefällt das Einmalen über dem neuen Kartenbild, oder deckt es die Karte zu stark zu?
+4. Titel: Läuft das Intro ohne Hänger in die Schleife?
+5. Bildfolgen: Fallen die kleineren Videos auf (Unschärfe, Blockbildung)?
+6. Bildfolge Welt 1: Klingt die laute Stelle um 16–20 s sauber?
+7. Ruckeln: Läuft das Spiel mit dem eigenen Template genauso flüssig wie vorher (ohne Swappy)?
+8. Weltkarte: Sehen die Welt-Icons mit halber Auflösung noch scharf aus?
+9. Kraniche und Quaken: Sind die Kraniche jetzt gut zu sehen? Ist das Quaken passend leise?
+10. Regenwelt `w04_10_01`: Ist die Säule unter der Wolke jetzt deutlich genug?

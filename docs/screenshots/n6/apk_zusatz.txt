@@ -1,0 +1,16 @@
+Vergleich: N5 Release arm64 105,3 MB -> N6 58,0 MB (-47,3 MB). Ziel <= 60 MB erreicht.
+
+Punkt | MB vorher | MB nachher
+1 Story-Videos | 105,35 | ca. 93,2
+2 Titel | ca. 93,2 | 90,64
+3 Musik | 90,64 | 86,90
+4 Inky-Blaetter (keine 512er im Spiel) | 86,90 | 86,90
+5 Welt-Icons | 86,90 | 78,03
+6 vorzeichnung.png | 78,03 | 70,77
+7 Texturen ueber 300 KB | 70,77 | 67,98
+4.5 Tusche-Texturen ausgeschlossen | 67,98 | 67,97
+Katze, Einmalen, Kraniche | 67,97 | ca. 68,3
+8 eigenes Engine-Template (ohne Swappy) | ca. 68,3 | 57,99
+
+Anteil Katzen-Skin: rund 0,25 MB (importierte Streifen 229 KB plus Import-Dateien und Skript).
+Signiert mit dem Debug-Keystore. Nicht installiert.
