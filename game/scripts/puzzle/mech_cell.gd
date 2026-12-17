@@ -43,6 +43,8 @@ const PAN_TOP := 115.0 / 144.0
 const PAN_TOP_N7 := 86.0 / 128.0
 ## Unterkante der Glühbirne im Bild der Lampe.
 const BULB := 100.0 / 144.0
+## Lauf N8 E: Unterkante des Schirms der gemalten Lampe (Zeile 140 von 192, Zelle ab 32 von 128).
+const BULB_N8 := 108.0 / 128.0
 
 const SPRITES := {
 	"L": "res://textures/quirks/redlamp.png",
@@ -84,6 +86,7 @@ func setup(p_ch: String, p_cell: Vector2i, top_left: Vector2,
 				_art.n7_welt = n7_welt
 				_art.set_n7("waagschale")
 				_extra.visible = false
+		_n8_bilder()
 		add_child(_art)
 	match ch:
 		"R":
@@ -98,6 +101,44 @@ func setup(p_ch: String, p_cell: Vector2i, top_left: Vector2,
 		"<", ">":
 			_set_pan(0.0)
 	queue_redraw()
+
+## Lauf N8 E: die gemalten Bilder von Tintenfass, Rift, Haftnotiz, Lampe und Presse. Die Streifen
+## laufen weiter (Bildnummer, Takt, Rückrufe), gezeichnet wird das eine Bild.
+func _n8_bilder() -> void:
+	if _art == null or _n7_pan:
+		return
+	_art.n7_welt = n7_welt
+	match ch:
+		"i":
+			_art.set_n7("tintenfass")
+			_art.n7_bis = 0          # eingesammelt (Bild 2): wie heute das leere Glas
+		"R":
+			_art.set_n7("rift")
+			_art.n7_spin = TAU / N8_RIFT_UMLAUF
+		"N":
+			_art.set_n7("sticky_note")
+			_art.n7_alpha = {2: 0.6, 3: 0.3}   # sie fällt ab: das Bild blendet in zwei Schritten aus
+		"l":
+			_art.set_n7("lampe")
+		"z":
+			_art.set_n7("presse")
+			_art.n7_dy = PRESSE_DY
+
+## Eine Umdrehung des Rifts in Sekunden.
+const N8_RIFT_UMLAUF := 6.0
+## Presse und Siegel mit gemaltem Bild: Das Bild zeigt den Stempel unten (Aufschlag), hängt er oben,
+## ist es um so viele Zellen angehoben. Schlüssel "Streifen:Bildnummer".
+const PRESSE_OBEN := -0.3
+const PRESSE_DY := {
+	"presse_ruhe:0": PRESSE_OBEN, "presse_ruhe:1": PRESSE_OBEN, "presse_ruhe:2": PRESSE_OBEN,
+	"presse_ruhe:3": PRESSE_OBEN,
+	"presse_schlag:0": PRESSE_OBEN, "presse_schlag:1": PRESSE_OBEN, "presse_schlag:2": -0.15,
+	"presse_schlag:3": 0.0, "presse_schlag:4": 0.0, "presse_schlag:5": -0.15,
+	"siegel_ruhe:0": PRESSE_OBEN, "siegel_ruhe:1": PRESSE_OBEN, "siegel_ruhe:2": PRESSE_OBEN,
+	"siegel_ruhe:3": PRESSE_OBEN,
+	"siegel_schlag:0": PRESSE_OBEN, "siegel_schlag:1": PRESSE_OBEN, "siegel_schlag:2": -0.15,
+	"siegel_schlag:3": 0.0, "siegel_schlag:4": 0.0, "siegel_schlag:5": -0.15,
+}
 
 ## Offene Presse: hängt oben und zittert. Im geraden Takt steht immer der
 ## Schlag bevor (die nächste Aktion), also zittert sie hier stets stark.
@@ -148,7 +189,8 @@ func _set_cone(depth: int) -> void:
 		var part := 2 if i == depth - 1 else (0 if i == 0 else 1)
 		var r := Rect2(0, cs * float(i + 1), cs, cs)
 		if i == 0:
-			r = Rect2(0, cs * BULB, cs, cs * (2.0 - BULB))
+			var bulb := BULB_N8 if N7Stil.hat_element(n7_welt, "lampe") else BULB
+			r = Rect2(0, cs * bulb, cs, cs * (2.0 - bulb))
 		parts.append([r, ObjectArt.FULL, part])
 	_extra.set_parts(parts)
 	queue_redraw()
@@ -269,6 +311,16 @@ func _refresh_note(s: PuzzleState, snap: bool) -> void:
 		_art.show()
 		_art.still(1 if s.player == cell + Vector2i.UP else 0)
 
+## Lauf N8 E: 2-px-Kontur (N7Stil.KONTUR) um die gezeichneten Flächen von Sperrzone und
+## Klebestreifen, in `dunkel` der Welt, die der Raum zeigt.
+## Wurde die Kontur gezeichnet (Tests)?
+var kontur_gezeichnet := false
+
+func _kontur_rahmen(r: Rect2, name: String) -> void:
+	if n7_welt > 0 and N7Stil.kontur_an(name):
+		kontur_gezeichnet = true
+		draw_rect(r, N7Stil.dunkel(n7_welt), false, N7Stil.px(N7Stil.KONTUR_PX))
+
 func _h(i: int) -> float:
 	return WallPainter._hs(cell.x, cell.y, i)
 
@@ -332,10 +384,12 @@ func _draw() -> void:
 					Vector2(minf(cs, k + cs), minf(cs, cs - k)),
 					Color(0.8, 0.2, 0.15, 0.4), 2.0, true)
 				k += step
+			_kontur_rahmen(Rect2(1, 1, cs - 2, cs - 2), "sperrzone")
 		"t":
 			# Klebestreifen: gelbes Band am Zellboden
 			draw_rect(Rect2(1, cs - 12, cs - 2, 10), Color(0.62, 0.70, 0.78, 0.7))
 			draw_line(Vector2(1, cs - 12), Vector2(cs - 1, cs - 12), Color(ink, 0.5), 1.5, true)
+			_kontur_rahmen(Rect2(1, cs - 12, cs - 2, 10), "klebestreifen")
 		"m":
 			# Magnet: Hufeisen
 			draw_arc(center + Vector2(0, -3), cs * 0.26, PI, TAU, 14, Color(0.75, 0.2, 0.2), 5.0, true)

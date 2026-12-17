@@ -368,6 +368,8 @@ class EmberLayer:
 
 	func _add_fire(cell: Vector2i) -> StripSprite:
 		var s := StripSprite.make("glut_ruhig", room.grid.cell_center(cell))
+		s.n7_welt = room.n7_welt
+		s.set_n7("glut")   # Lauf N8 E: das gemalte Bild; ruhig und lodernd sehen gleich aus
 		s.name = "Glut_%d_%d" % [cell.x, cell.y]
 		s.set_meta("cell", cell)
 		add_child(s)
@@ -411,6 +413,9 @@ class EmberLayer:
 			var f := StripSprite.make("glut_frisst", room.grid.cell_center(c))
 			f.name = "Frisst_%d_%d" % [c.x, c.y]
 			f.scale.x = -1.0 if from.x > c.x else 1.0   # das Bild frisst von links her
+			f.n7_welt = room.n7_welt
+			f.set_n7("glut")
+			f.n7_wisch = true   # Lauf N8 E: das gemalte Bild wächst von der Seite in die Zelle
 			add_child(f)
 			_eating[c] = f
 			f.once(PackedInt32Array(range(ObjectArt.frames("glut_frisst"))), _end_eat.bind(c))
@@ -559,6 +564,12 @@ class EmberLayer:
 
 	## Die rissige Wand, heil: das Bild `risswand` über die ganze Zelle.
 	func _draw_crack(_c: Vector2i, rect: Rect2) -> void:
+		var tex := N7Stil.element_tex(room.n7_welt, "rissige_wand")
+		if tex != null:
+			# Lauf N8 E: das gemalte Bild (192, Zelle = Mitte 128) deckt die ganze Zelle
+			var pad := rect.size.x * (N7Stil.ELEMENT_BILD - N7Stil.ELEMENT_ZELLE) * 0.5 / N7Stil.ELEMENT_ZELLE
+			draw_texture_rect(tex, rect.grow(pad), false)
+			return
 		ObjectArt.draw(self, "risswand", 0, rect)
 
 # ---------------------------------------------------------------- Neustart

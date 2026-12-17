@@ -210,11 +210,12 @@ func _world3() -> void:
 	# Schere
 	var sc = rv.paper_at(v(6, 1))
 	check(sc != null and sc.art.n7 == "schere" and path_of(sc.art) == want(3, "schere"), "Schere L: gemaltes Bild")
-	check(is_equal_approx(sc.art.n7_stauchung[2], 0.35) and is_equal_approx(sc.art.n7_stauchung[3], 0.35)
-		and not sc.art.n7_stauchung.has(0) and not sc.art.n7_stauchung.has(1),
-		"Schere: offen ganz, zugeschnappt (Bild 3 und 4) auf 35 % Breite")
+	# Lauf N8: zugeschnappt zeigt das Bild schere_zu (kein Stauchen mehr), die Schraffur entfällt (n8_e_view_test)
+	check(sc.art.n7_stauchung.is_empty() and sc.art.n7_wechsel.get(2) == "schere_zu" and sc.art.n7_wechsel.get(3) == "schere_zu"
+		and not sc.art.n7_wechsel.has(0) and not sc.art.n7_wechsel.has(1),
+		"Schere: offen schere.png, zugeschnappt (Bild 3 und 4) schere_zu.png")
 	sc.art.still(2)
-	check(is_equal_approx(sc.art.n7_xscale(), 0.35), "Schere zugeschnappt: Breite 35 %% (%.2f)" % sc.art.n7_xscale())
+	check(sc.art.n7_xscale() == 1.0, "Schere zugeschnappt: keine Stauchung mehr (%.2f)" % sc.art.n7_xscale())
 	sc.art.still(0)
 	check(sc.art.n7_xscale() == 1.0, "Schere offen: Breite 100 %")
 	# Schiffchen: auf dem Wasser
@@ -235,8 +236,8 @@ func _silk() -> void:
 	print("== Seidenpapier, leere Stelle ==")
 	await load_room("w3seide", "##########\n#S.p.p..E#\n##########", 3)
 	var silk := with_n7("seidenpapier")
-	check(silk.size() == 2 and path_of(silk[0]) == want(3, "seidenpapier") and silk[0].n7_bis == 0,
-		"Seidenpapier p: heil das Bild, gerissen wie bisher")
+	check(silk.size() == 2 and path_of(silk[0]) == want(3, "seidenpapier") and silk[0].n7_wechsel.get(2) == "seidenpapier_gerissen",
+		"Seidenpapier p: heil das Bild, gerissen seidenpapier_gerissen.png (Lauf N8)")
 	# Raum mit leerer Stelle
 	await load_room("leer", "##########\n#S...._.E#\n#.......##\n##########", 3)
 	var empty := with_n7("leere_stelle")
@@ -299,22 +300,22 @@ func _look() -> void:
 
 func _old() -> void:
 	print("== Alte Elemente, Kontur-Schalter ==")
-	var text := "##########\n#S.x...zE#\n###a######\n##########"
+	var text := "##########\n#S.....zE#\n###a######\n##########"
 	await load_room("alt", text, 1)
 	var old := 0
 	for s in strips(room()):
-		if s.strip == "radiergummi" or s.strip == "presse_ruhe":
+		if s.strip == "sand" or s.strip == "presse_ruhe":
 			old += 1
 			check(s.n7_tex() == null and s.material == null, "%s bleibt der alte Streifen, ohne Kontur" % s.strip)
-	check(old >= 2, "Radiergummi und Presse stehen (%d)" % old)
-	check(N7.KONTUR.is_empty(), "Kontur ist für kein altes Element eingeschaltet (KONTUR leer)")
-	N7.kontur_extra.append("radiergummi")
+	check(old >= 2, "Sand und Presse stehen in Welt 1 ohne Bild (%d)" % old)
+	check(N7.KONTUR == ["sperrzone", "klebestreifen"], "Kontur (Lauf N8): nur Sperrzone und Klebestreifen")
+	N7.kontur_extra.append("sand")
 	await load_room("alt2", text, 1)
 	var found := false
 	for s in strips(room()):
-		if s.strip == "radiergummi":
+		if s.strip == "sand":
 			found = s.material is ShaderMaterial and (s.material as ShaderMaterial).get_shader_parameter("kontur_farbe") == N7.dunkel(1)
-	check(found, "Schalter an: der Radiergummi trägt die Kontur in `dunkel` von Welt 1")
+	check(found, "Schalter an: der Sand trägt die Kontur in `dunkel` von Welt 1")
 	N7.kontur_extra.clear()
 	await load_room("ohne_welt", text, 0)
 	check(room().n7_welt == 0 or room().n7_welt >= 1, "Raum ohne Welt: n7_welt = %d" % room().n7_welt)

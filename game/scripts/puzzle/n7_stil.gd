@@ -104,12 +104,13 @@ const ELEMENT_NAMEN := ["ausgang", "block", "dunkel", "faltboden", "haken", "koi
 
 ## Alte Elemente ohne neues Bild, die eine dunkle Kontur von 2 px (in `dunkel` der Welt) bekommen,
 ## wenn sie auf dem neuen Boden schlecht zu lesen sind. Namen der Streifen (object_strips.json).
-## Bewusst leer: Über Kontur entscheidet die Regie nach dem Zusammenführen. Ein Name genügt, dann
+## Lauf N8: an für Sperrzone und Klebestreifen (beide sind gezeichnete Flächen, die Kontur ist dort
+## ein Rahmen in `dunkel`; der Streifen `klebestreifen` auf dem Schiff trägt sie über den Shader). Ein Name genügt, dann
 ## zeichnet jeder StripSprite mit diesem Streifen die Kontur (Schalter je Element).
 ## Mögliche Namen: radiergummi, gefahr_rand, lichtkegel, lampe, laterne, presse_ruhe, presse_schlag,
 ## kaffeefleck, sand, sand_fest, duennes_papier, brocken, tintenfass, sticky_note, rift, zahnluecke,
 ## faltfrosch, strich_waagerecht, strich_leiter, bambus_spross, bambus_spitze, wolken_stopper.
-const KONTUR: Array[String] = []
+const KONTUR: Array[String] = ["sperrzone", "klebestreifen"]
 const KONTUR_PX := 2.0   # bei 136 px Zelle
 ## Nur für Tests: zusätzliche Namen, die jetzt Kontur tragen.
 static var kontur_extra: Array[String] = []

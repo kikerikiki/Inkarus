@@ -41,6 +41,18 @@ var n7_versatz := Vector2.ZERO
 var n7_dunkel := 0.0
 ## Eigene Ziele [Rect2 um den Node, Ausschnitt 0..1] statt der Zelle (Waagschale).
 var n7_parts: Array = []
+## Lauf N8, Strang E: Bildnummer -> Name eines anderen Bildes der Welt (Schere zu, Seidenpapier
+## gerissen). Bildnummer -> Deckkraft (Haftnotiz fällt). "Streifen:Bildnummer" -> Versatz in
+## Zellen nach unten (Presse hängt oben). Drehung in rad/s, solange `n7` gilt (Rift; nicht bei
+## „Bewegung reduzieren“, dann steht das Bild). `n7_wisch`: Das Bild erscheint von links her, so
+## weit wie der Streifen fortgeschritten ist (Glut frisst). `n7_unter`: Das alte Bild des Streifens
+## wird über das gemalte gelegt (Sand, der fest geworden ist).
+var n7_wechsel: Dictionary = {}
+var n7_alpha: Dictionary = {}
+var n7_dy: Dictionary = {}
+var n7_spin := 0.0
+var n7_wisch := false
+var n7_unter := false
 var _n7_world := 0
 var _n7_checked := false
 var _n7_tex: Texture2D
@@ -73,6 +85,13 @@ func set_n7(name: String) -> void:
 	_n7_checked = false
 	queue_redraw()
 
+## Name des gemalten Bildes, das beim jetzigen Bild des Streifens gezeichnet wird, "" = der alte
+## Streifen (Tests).
+func n7_name_jetzt() -> String:
+	if n7_tex() == null or frame > n7_bis:
+		return ""
+	return str(n7_wechsel.get(frame, n7))
+
 ## Das gemalte Bild, null = der alte Streifen.
 func n7_tex() -> Texture2D:
 	if not _n7_checked:
@@ -83,7 +102,9 @@ func n7_tex() -> Texture2D:
 
 ## Ändert sich das Bild nur mit der Bildnummer des Streifens?
 func _n7_fest() -> bool:
-	return n7_tex() != null and n7_bis >= 99 and n7_stauchung.is_empty() and n7_dark_free()
+	return n7_tex() != null and n7_bis >= 99 and n7_stauchung.is_empty() and n7_dark_free() \
+		and n7_wechsel.is_empty() and n7_alpha.is_empty() and n7_dy.is_empty() and not n7_wisch \
+		and not n7_unter
 
 func n7_dark_free() -> bool:
 	return n7_dunkel <= 0.0 and n7_versatz == Vector2.ZERO
@@ -126,6 +147,8 @@ func is_playing_once() -> bool:
 	return _mode == 2
 
 func tick(delta: float, clock: float, reduced: bool, on_screen: bool) -> void:
+	if n7_spin != 0.0 and n7_tex() != null:
+		rotation = 0.0 if reduced else fposmod(clock * n7_spin * float(_dir), TAU)
 	if _mode == 1:
 		if reduced:
 			_beat = 0
@@ -163,7 +186,11 @@ func _draw() -> void:
 	var tex := n7_tex()
 	if tex != null and frame <= n7_bis:
 		_draw_n7(tex, off)
-		return
+		if not n7_unter:
+			return
+	_draw_alt(off)
+
+func _draw_alt(off: Vector2) -> void:
 	for p: Array in parts:
 		var r: Rect2 = p[0]
 		r.position += off
@@ -194,7 +221,14 @@ static func n7_rect() -> Rect2:
 
 func _draw_n7(tex: Texture2D, off: Vector2) -> void:
 	var mod := Color.WHITE.darkened(n7_dunkel_jetzt())
+	mod.a *= float(n7_alpha.get(frame, 1.0))
+	if n7_wechsel.has(frame):
+		var w := n7_welt if n7_welt > 0 else _n7_world
+		var other := N7Stil.element_tex(w, str(n7_wechsel[frame]))
+		if other != null:
+			tex = other
 	off += n7_versatz_jetzt()
+	off.y += float(n7_dy.get("%s:%d" % [strip, frame], 0.0)) * PuzzleGrid.CELL_SIZE
 	var sx := n7_xscale()
 	var ps: Array = n7_parts if not n7_parts.is_empty() else [[n7_rect(), ObjectArt.FULL]]
 	for p: Array in ps:
@@ -207,5 +241,12 @@ func _draw_n7(tex: Texture2D, off: Vector2) -> void:
 		r.position += off
 		var tw := float(tex.get_width())
 		var th := float(tex.get_height())
+		if n7_wisch:
+			# von links her: das Bild ab der linken Zellkante bis zum Anteil des Streifens
+			var last := maxi(ObjectArt.frames(strip) - 1, 1)
+			var f := clampf(float(frame + 1) / float(last + 1), 0.0, 1.0)
+			var cut := (32.0 + N7Stil.ELEMENT_ZELLE * f) / N7Stil.ELEMENT_BILD if f < 1.0 else 1.0
+			src = Rect2(src.position.x, src.position.y, src.size.x * cut, src.size.y)
+			r.size.x *= cut
 		draw_texture_rect_region(tex, r, Rect2(tw * src.position.x, th * src.position.y,
 			tw * src.size.x, th * src.size.y), mod)

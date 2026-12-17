@@ -629,11 +629,48 @@ class ScissorCell:
 	## Wie oft sie geschnappt hat (Tests).
 	var snips := 0
 
+	## Lauf N8 E: Pulsieren des roten Scheins (Deckkraft 0,45 bis 1,0, Periode 0,8 s).
+	const GLOW_MIN := 0.45
+	const GLOW_MAX := 1.0
+	const GLOW_PERIOD := 0.8
+	## Bei „Bewegung reduzieren“ steht der Schein still.
+	const GLOW_STILL := 0.8
+	var _glow: Sprite2D
+	var _glow_t := 0.0
+
 	func _built() -> void:
 		art = _strip("schere")
 		art.set_n7("schere")
-		# zugeschnappt (Bild 3 und 4 des Streifens): beide Klingen zusammen
-		art.n7_stauchung = {2: PaperArt.SCISSOR_SHUT, 3: PaperArt.SCISSOR_SHUT}
+		# zugeschnappt (Bild 3 und 4 des Streifens): das Bild `schere_zu`
+		art.n7_wechsel = {2: "schere_zu", 3: "schere_zu"}
+		var gtex := N7Stil.element_tex(n7_welt, "schere_warnung")
+		if gtex != null:
+			# Warnung „schnappt als Nächstes“: der Schein liegt unter der Schere, sie trägt ihn mit
+			_glow = Sprite2D.new()
+			_glow.name = "Warnschein"
+			_glow.texture = gtex
+			_glow.show_behind_parent = true
+			var side := PaperArt.CS * N7Stil.ELEMENT_BILD / N7Stil.ELEMENT_ZELLE
+			_glow.scale = Vector2.ONE * side / float(gtex.get_width())
+			_glow.visible = false
+			art.add_child(_glow)
+
+	## Deckkraft des Warnscheins jetzt (Tests), 0 wenn er nicht zu sehen ist.
+	func glow_alpha() -> float:
+		return _glow.modulate.a if _glow != null and _glow.visible else 0.0
+
+	func glow_node() -> Sprite2D:
+		return _glow
+
+	func _update_glow() -> void:
+		if _glow == null:
+			return
+		_glow.visible = _warn and not snapping()
+		if ObjectArt.reduced():
+			_glow.modulate.a = GLOW_STILL
+		else:
+			var mid := (GLOW_MIN + GLOW_MAX) * 0.5
+			_glow.modulate.a = mid + (GLOW_MAX - GLOW_MIN) * 0.5 * sin(_glow_t * TAU / GLOW_PERIOD)
 
 	func warns() -> bool:
 		return _warn
@@ -665,9 +702,12 @@ class ScissorCell:
 		set_process(warn)
 		if now or not snapping():
 			_rest()
+		_update_glow()
 		queue_redraw()
 
 	func _process(delta: float) -> void:
+		_glow_t += delta
+		_update_glow()
 		if ObjectArt.reduced() or snapping():
 			art.position.x = PaperArt.CS * 0.5
 			return
@@ -678,7 +718,8 @@ class ScissorCell:
 			art.position.x = PaperArt.CS * 0.5 + (-1.3 if right else 1.3)
 
 	func _draw() -> void:
-		if _warn:
+		# Lauf N8 E: mit dem gemalten Warnschein entfällt die rote Schraffur
+		if _warn and _glow == null:
 			PaperArt.strike_zone(self, Vector2.ZERO, Rect2(7, 5, 58, 63), true)
 
 ## Siegel: die Presse 'z' in Welt 5. Streifen und Ablauf wie die Presse
@@ -690,6 +731,8 @@ class SealCell:
 
 	func _built() -> void:
 		art = _strip("siegel_ruhe")
+		art.set_n7("presse")
+		art.n7_dy = MechCell.PRESSE_DY
 		_hang()
 
 	func is_open_shown() -> bool:
@@ -739,6 +782,16 @@ class BrushCell:
 	func _built() -> void:
 		var up := ch == "n"
 		art = _strip("pinselpunkt_hoch" if up else "pinselpunkt_rechts")
+		if N7Stil.hat_element(n7_welt, "pinselpunkt"):
+			# Lauf N8 E: ein Bild für alle drei: Es zeigt nach rechts; `w` ist gespiegelt, `n` um -90 Grad
+			# gedreht. Blass wird das ganze Bild, solange ein Echo darauf steht.
+			art.set_n7("pinselpunkt")
+			art.loop(ObjectArt.start_of(art.strip, cell))
+			if up:
+				art.rotation = -PI * 0.5
+			else:
+				art.scale.x = float(PuzzleRules.stroke_dir(data, cell).x)
+			return
 		_base = _strip(art.strip)
 		var h := PaperArt.CS
 		art.parts = [[Rect2(-h * 0.5, -h * 0.5, h, h * BASE_FROM), Rect2(0, 0, 1, BASE_FROM)]]
@@ -753,7 +806,7 @@ class BrushCell:
 		var dim := s.statues.has(cell) or s.wet.has(cell)
 		if dim != _dim:
 			_dim = dim
-			art.modulate.a = 0.35 if dim else 1.0
+			art.modulate.a = (0.4 if _base == null else 0.35) if dim else 1.0
 
 ## Bambus 'Y': Spross und alles, was über ihm gewachsen ist. Schlafend (Regel
 ## Lauf B, 0.6) lehnt er blass und still zur Seite; wach steht er gerade. Wächst
@@ -856,9 +909,36 @@ class BambooCell:
 			ObjectArt.draw(self, "bambus", frame, Rect2(0, top + cut * cs, cs, (1.0 - cut) * cs),
 				Rect2(0, cut, 1, 1.0 - cut), tone)
 
+	## Lauf N8 E: gemalt. Jedes Stück über dem Spross ist `bambus_stamm`, das oberste `bambus_spitze`.
+	## Wächst er bei der nächsten Aktion, wippt die Spitze (statt `bambus_waechst_gleich`).
+	## Die Bilder von unten nach oben, wie sie gezeichnet werden (Tests): Stämme, zuoberst die Spitze.
+	func n8_pieces() -> PackedStringArray:
+		var out := PackedStringArray()
+		for i in ceili(_shown - 0.001):
+			out.append("bambus_stamm")
+		out.append("bambus_spitze")
+		return out
+
+	func _draw_n8(stamm: Texture2D, spitze: Texture2D, tone: Color) -> void:
+		var cs := PaperArt.CS
+		var foot := Vector2(cs * 0.5, cs)
+		draw_set_transform(foot - foot.rotated(tilt()), tilt(), Vector2.ONE)
+		var side := cs * N7Stil.ELEMENT_BILD / N7Stil.ELEMENT_ZELLE
+		var pad := (side - cs) * 0.5
+		for i in ceili(_shown - 0.001):
+			draw_texture_rect(stamm, Rect2(-pad, -cs * float(i) - pad, side, side), false, tone)
+		var wob := -cs * 0.05 if _next and _frame == 1 else 0.0
+		draw_texture_rect(spitze, Rect2(-pad, -cs * _shown - pad + wob, side, side), false, tone)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
 	func _draw() -> void:
 		var cs := PaperArt.CS
 		var tone := Color.WHITE.lerp(PaperArt.SLEEP_TONE, clampf(_sleep, 0.0, 1.0))
+		var stamm := N7Stil.element_tex(n7_welt, "bambus_stamm")
+		var spitze := N7Stil.element_tex(n7_welt, "bambus_spitze")
+		if stamm != null and spitze != null:
+			_draw_n8(stamm, spitze, tone)
+			return
 		# gekippt um den Fuß des Sprosses
 		var foot := Vector2(cs * 0.5, cs)
 		draw_set_transform(foot - foot.rotated(tilt()), tilt(), Vector2.ONE)

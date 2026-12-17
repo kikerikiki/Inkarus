@@ -319,7 +319,7 @@ func _build_elements() -> void:
 				continue
 			match ch:
 				"x":
-					_add_strip(holder, "radiergummi", cell)
+					_add_strip(holder, "radiergummi", cell).set_n7("radiergummi")
 					if data.at(cell + Vector2i.DOWN) != "#":
 						# frei in der Luft: der rote Rand zeigt die ganze Zelle
 						_add_strip(holder, "gefahr_rand", cell)
@@ -375,7 +375,7 @@ func _build_elements() -> void:
 						exit_node.setup(cell, grid.cell_top_left(cell))
 					elif ch == "o" and data.has_placement_points:
 						point_cells.append(cell)
-						_add_strip(holder, "wurfpunkt", cell)
+						_add_strip(holder, "wurfpunkt", cell).set_n7("platzierungspunkt")
 	_build_runs(holder, run_cells)
 	# Lauf T4 B: die leere Stelle (`_`), ein nasser Fleck, wo ein Frosch säße.
 	# Reine Deko, die Zelle ist Luft; der Fleck liegt unten in der Zelle auf
@@ -613,6 +613,7 @@ static func abyss_spikes(d: PuzzleLevelData, cell: Vector2i) -> bool:
 ## Ein Streifen in einer Zelle, der immer läuft (Startbild aus der Zelle).
 func _add_strip(holder: Node2D, strip: String, cell: Vector2i) -> StripSprite:
 	var spr := StripSprite.make(strip, grid.cell_center(cell))
+	spr.n7_welt = n7_welt
 	spr.loop(ObjectArt.start_of(strip, cell))
 	if strip == "stacheln":
 		spr.set_n7("stacheln")   # Abgrund: Spitzen nach oben, wie die Streifen
@@ -734,6 +735,10 @@ func door_at(cell: Vector2i) -> DoorCell:
 
 func plate_at(cell: Vector2i) -> PlateCell:
 	return _plates.get(cell)
+
+## Lauf N8: die gezeichnete Mechanik-Zelle (Tintenfass, Rift, Haftnotiz, Lampe, Presse, Sperrzone ...).
+func mech_at(cell: Vector2i) -> MechCell:
+	return _mechs.get(cell)
 
 func fold_at(cell: Vector2i) -> PaperArt.FoldCell:
 	return _folds.get(cell)
@@ -1633,6 +1638,13 @@ func _roll(n: Node2D, from_x: int, to_x: int) -> void:
 	var spr := n.get_child(0) as StripSprite
 	if spr == null or ObjectArt.reduced():
 		return
+	if spr.n7_tex() != null:
+		# Lauf N8 E: das gemalte Bild rollt: ein Umlauf auf den Umfang (rund 2,7 Zellen)
+		var turn := float(to_x - from_x) * TAU / 2.7
+		var start_rot := spr.rotation
+		n.create_tween().tween_method(func(v: float) -> void: spr.rotation = start_rot + v,
+			0.0, turn, clampf(0.05 * absf(float(to_x - from_x)), 0.1, 0.25))
+		return
 	var start := spr.frame
 	var total := float(to_x - from_x) * 6.0 / 2.7
 	var step := func(v: float) -> void:
@@ -1669,8 +1681,18 @@ func _make_object_node(kind: String) -> Node2D:
 			blk.set_n7("block")
 			n.add_child(blk)
 		"o":
-			n.add_child(StripSprite.make("brocken"))
+			var rock := StripSprite.make("brocken")
+			rock.n7_welt = n7_welt
+			rock.set_n7("brocken")
+			n.add_child(rock)
 		"k":
+			if N7Stil.hat_element(n7_welt, "tintenfresser"):
+				# Lauf N8 E: gemalt; gespiegelt wird der Node nach der Laufrichtung (sync_objects)
+				var eater := StripSprite.make("dunkel")
+				eater.n7_welt = n7_welt
+				eater.set_n7("tintenfresser")
+				n.add_child(eater)
+				return n
 			var spr := Sprite2D.new()
 			var ktex := load("res://textures/quirks/InkEater.png") as Texture2D
 			spr.texture = ktex
