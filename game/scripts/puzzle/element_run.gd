@@ -63,16 +63,24 @@ func setup(p_kind: String, p_cells: Array[Vector2i], p_grid: PuzzleGrid,
 				s.set_n7("leiter")       # kachelt senkrecht, Bild für Bild
 			"^":
 				s.set_n7("stacheln")     # Decke, Wand und Boden drehen das Bild wie den Streifen
+			"a":
+				s.set_n7("sand")
 			"p":
 				if silk:
 					s.set_n7("seidenpapier")
-					s.n7_bis = 0          # heil: das Bild; Riss und Rest bleiben, wie sie waren
+					# Lauf N8: nach dem Reißen (Bild 1 und 2 des Streifens) das Bild `seidenpapier_gerissen`
+					s.n7_wechsel = {1: "seidenpapier_gerissen", 2: "seidenpapier_gerissen"}
 		match kind:
 			"a":
 				# Alle Sandzellen laufen gemeinsam, sonst sieht man Nähte. Die
 				# Oberkante zeigt nur die oberste Zelle einer Säule.
 				if data.at(c + Vector2i.UP) == "a":
 					s.parts = [[Rect2(-cs * 0.5, -cs * 0.5, cs, cs), Rect2(0, 0.1, 1, 0.9)]]
+					# gemalt: ohne die Wellenkante oben, sonst klafft die Naht zur Zelle darüber
+					var side := cs * N7Stil.ELEMENT_BILD / N7Stil.ELEMENT_ZELLE
+					var cut := 44.0 / N7Stil.ELEMENT_BILD
+					s.n7_parts = [[Rect2(-side * 0.5, -cs * 0.5, side, side * 0.5 + cs * 0.5),
+						Rect2(0, cut, 1, 1.0 - cut)]]
 				s.loop()
 			"^":
 				s.rotation = _spike_angle()
@@ -129,6 +137,7 @@ func refresh(s: PuzzleState, snap: bool = false, held: Dictionary = {}, pending:
 		var spr: StripSprite = _spr[c]
 		if kind == "a":
 			spr.swap("sand_fest" if flag else "sand")
+			spr.n7_unter = flag      # gemalter Sand darunter, darüber wie heute die Tinte im Sand
 			if flag:
 				spr.still(0)
 			else:

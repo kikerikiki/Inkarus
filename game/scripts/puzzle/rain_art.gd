@@ -519,6 +519,11 @@ class SoftCell:
 		art.position = Vector2(PaperArt.CS, PaperArt.CS) * 0.5
 		art.parts = [[Rect2(-PaperArt.CS * 0.5, -PaperArt.CS * 0.5, PaperArt.CS, PaperArt.CS), ObjectArt.FULL]]
 		art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		art.n7_welt = n7_welt
+		# Lauf N8 E: heil und belastet (Bild 1 und 2) zeigen das gemalte Bild; das Reißen und die Reste
+		# (Bild 3 und 4, blass) bleiben wie heute
+		art.set_n7("weichpapier")
+		art.n7_bis = 1
 		add_child(art)
 
 	## Der Streifen mit dunklem Rand (Lauf T2): Das Bild liegt achtmal um
@@ -531,6 +536,9 @@ class SoftCell:
 		const RIM_INK := Color(0.16, 0.16, 0.22, 0.9)
 
 		func _draw() -> void:
+			if n7_tex() != null and frame <= n7_bis:
+				super()   # Lauf N8 E: das gemalte Bild bringt seinen Rand mit
+				return
 			for p: Array in parts:
 				for i in 8:
 					var r: Rect2 = p[0]
@@ -575,6 +583,8 @@ class BlotCell:
 
 	func _built() -> void:
 		art = _strip("loeschblatt")
+		art.set_n7("loeschblatt")
+		art.n7_dunkel = 0.3   # Lauf N8 E: ein Bild für alle Zustände; vollgesogen ist es dunkler
 
 	func bound() -> bool:
 		return _bound
@@ -600,6 +610,7 @@ class StopperCell:
 
 	func _built() -> void:
 		art = _strip("wolken_stopper")
+		art.set_n7("stopper")
 
 ## Haken 'J' (Lauf T2, 2.1; Streifen `haken`): Bild 1 leer, Bild 2 belastet
 ## (ein Echo hängt in der Zelle; es ist HOOK_DROP tiefer gezeichnet, siehe

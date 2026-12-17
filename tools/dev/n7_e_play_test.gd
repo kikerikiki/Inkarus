@@ -14,6 +14,22 @@ const ROOMS := [
 	["w02_10", 2, "w02_10_03", "Tropfen, Waage, Stacheln, Wasser"],
 	["w04_06", 2, "w04_06_03", "Tropfen, Block, Tuer, Haken, Platte"],
 	["w05_07", 1, "w05_07_02", "Tropfen, Stacheln, Koi, Wasser"],
+	# Lauf N8, Strang E: Räume mit den neuen Elementbildern, je Welt mindestens zwei
+	["w01_13", 2, "w01_13_03", "Tuer D/F, Radiergummi"],
+	["w01_12", 0, "w01_12_01", "Leiter, Rift"],
+	["w01_11", 1, "w01_11_02", "Tuer, Tintenfresser"],
+	["w01_09", 1, "w01_09_02", "Tuer, Platzierungspunkt"],
+	["w02_11", 1, "w02_11_02", "Tuer D/F, Brocken"],
+	["w02_12", 1, "w02_12_02", "Brocken, Sand, Glut"],
+	["w02_10", 1, "w02_10_02", "rissige Wand, Tuer, Brocken"],
+	["w03_11", 0, "w03_11_01", "Seidenpapier, Schere"],
+	["w03_09", 1, "w03_09_02", "Seidenpapier, Schere"],
+	["w04_10", 2, "w04_10_03", "Wolke, Weichpapier, Tuer"],
+	["w04_08", 2, "w04_08_03", "Tuer, Loeschblatt"],
+	["w04_10", 0, "w04_10_01", "Wolke, Stopper"],
+	["w05_12", 1, "w05_12_02", "Tuer, Leiter, Lampe, Pinselpunkt"],
+	["w05_12", 4, "w05_12_05", "Pinselpunkte e/w/n"],
+	["w05_12", 0, "w05_12_01", "Bambus, Presse"],
 ]
 
 var failures := 0

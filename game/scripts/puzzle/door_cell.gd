@@ -39,6 +39,10 @@ var _art: StripSprite
 var n7_welt := 0
 ## Welt 3: die Tür ist eine gemalte Ziehharmonika (`tuer`), in allen Bauformen dasselbe Bild.
 var _n7 := false
+## Lauf N8 E: Welten 1, 2, 4, 5: Die Tür ist das gemalte Bild `tuer` (Gruppe 1: Raute) oder
+## `tuer2` (Gruppe 2: Ring), in allen Bauformen dasselbe. Offen = dasselbe Bild mit 25 % Deckkraft.
+var _n8 := false
+const N8_OFFEN_ALPHA := 0.25
 
 func setup(p_cell: Vector2i, top_left: Vector2, p_theme: WorldTheme,
 		p_data: PuzzleLevelData) -> void:
@@ -57,8 +61,16 @@ func setup(p_cell: Vector2i, top_left: Vector2, p_theme: WorldTheme,
 	else:
 		kind = Kind.TRAP
 		hinge_right = _hinge_right(p_data)
-	_n7 = N7Stil.hat_element(n7_welt, "tuer")
-	if _n7:
+	var n8name := "tuer2" if group == 1 else "tuer"
+	_n8 = n7_welt != 3 and N7Stil.hat_element(n7_welt, n8name)
+	_n7 = not _n8 and n7_welt == 3 and N7Stil.hat_element(n7_welt, "tuer")
+	if _n8:
+		_art = StripSprite.make("tuer_auf", Vector2(cs, cs) * 0.5)
+		_art.show_behind_parent = true
+		_art.n7_welt = n7_welt
+		_art.set_n7(n8name)
+		add_child(_art)
+	elif _n7:
 		# Offen schiebt sich das Bild auf 15 % der Zellbreite zusammen, zur Seite der Angel.
 		hinge_right = _hinge_right(p_data)
 		_art = StripSprite.make("tuer_auf", Vector2(cs, cs) * 0.5)
@@ -124,6 +136,8 @@ func _set_open(v: float) -> void:
 		_art.still(_frame())
 	if _n7:
 		_place_accordion()
+	if _n8:
+		_art.modulate.a = lerpf(1.0, N8_OFFEN_ALPHA, _open)
 	queue_redraw()
 
 ## Breite der Ziehharmonika in Anteilen der Zellbreite (1 = zu, 0,15 = offen).
@@ -139,6 +153,8 @@ func _frame() -> int:
 	return clampi(roundi(_open * 5.0), 0, 5)
 
 func _draw() -> void:
+	if _n8:
+		return   # das Zeichen der Gruppe ist im Bild
 	if _n7:
 		# Das Gruppenzeichen sitzt auf der Mitte des Bildes, solange es zu sehen ist.
 		if _open < 0.5:

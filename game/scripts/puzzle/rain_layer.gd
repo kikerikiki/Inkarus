@@ -104,6 +104,13 @@ func setup(p_room: RoomView) -> void:
 		cloud.name = "Cloud"
 		cloud.set_parts([[Rect2(-cs * 1.5, -cs * 0.5, cs * 3.0, cs), ObjectArt.FULL]])
 		cloud.loop(0)
+		cloud.n7_welt = room.n7_welt
+		if N7Stil.hat_element(room.n7_welt, "wolke"):
+			# Lauf N8 E: Das Bild (448 x 192) deckt drei Zellen plus je 32 px Rand, seine Mitte liegt
+			# über der Wolkenzelle.
+			var k := cs / N7Stil.ELEMENT_ZELLE
+			cloud.n7_parts = [[Rect2(-224.0 * k, -96.0 * k, 448.0 * k, 192.0 * k), ObjectArt.FULL]]
+			cloud.set_n7("wolke")
 		add_child(cloud)
 		_cloud_col = d.cloud.x
 	set_process(d.rain > 0)
