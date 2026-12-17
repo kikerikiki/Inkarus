@@ -42,15 +42,32 @@ var fill_tint := Color(0, 0, 0, 0)
 
 ## Brandlöcher (Welt 2): Array von {c: Vector2 (Mitte), size: float (Durchmesser)}.
 var holes: Array = []
+## Wie weit die Rolle über das Raster hinausreicht (Zellen). Reicht der Platz auf dem Pergament nicht
+## für alle Brandlöcher (dichte Räume), wächst sie in Schritten von 0,3 Zellen bis `ROLLE_OVER_MAX`.
+var over_cells := ROLLE_OVER
 
 const STEP := 9.0                ## Teilung einer Zellkante für die unregelmäßige Kante (72 / 8)
 const RIM_WIDTH := 0.10          ## Breite des Rands in Zellen
 const STAND_HEIGHT := 0.18       ## Höhe der Standfläche in Zellen
-const STAND_OVER := 4.0          ## so weit ragt sie links und rechts über die Zelle
+const STAND_OVER := 8.0          ## so weit ragt sie links und rechts über die Zelle
+## Sichtbare Tinte der Striche (Alpha > 0,5) im Verhältnis zur Texturhöhe; wird beim Aufbau aus
+## den Bildern gemessen, damit die Breite am Ende wirklich 10 % bzw. 18 % einer Zelle ist.
+const RIM_INK_FALLBACK := 0.46
+const STAND_INK_FALLBACK := 0.53
+const RIM_SHIFT := 2.2           ## Rand-Mitte nach außen, damit die Tinte nicht auf dem Boden liegt
+## Wand-Tönung: Breite des Übergangs und Versatz der Außenkante (in Pixeln der 136er Vorlage)
+const TINT_FEATHER := 44.0       ## Smoothstep über 44 px: 10 bis 90 % auf etwa 26 px
+const TINT_PAD := 44.0
+const TINT_WOBBLE := 10.0
+const TINT_CORNER := 34.0
+const ROLLE_ROD := 135.0         ## Holzstab samt dunklem Saum oben und unten, in Bildpunkten der Rolle
+const ROLLE_OVER_MAX := 2.7
 const ROLLE_FIXED := 190.0       ## Holzstab oben und unten, in Bildpunkten der Rolle
-const ROLLE_OVER := 1.25         ## so weit reicht die Rolle über das Raster hinaus (Zellen)
-const HOLE_MIN := 0.8
-const HOLE_MAX := 1.4
+const ROLLE_OVER := 1.45         ## so weit reicht die Rolle über das Raster hinaus (Zellen)
+const HOLE_MIN := 1.2             ## Durchmesser des Bildes in Zellen (Öffnung ist rund 2/3 davon)
+const HOLE_MAX := 1.8
+const HOLE_HALF_W := 0.46        ## Halbbreite und Halbhöhe des Lochs samt Halo im Verhältnis zum Bild
+const HOLE_HALF_H := 0.37
 
 var _boden: Texture2D
 ## Texturen werden beim Aufbau geladen, nie erst in `_draw` (dort geladen, zeigt die Engine sie weiß).
@@ -217,7 +234,7 @@ func _continues(e: Dictionary, at_end: bool) -> bool:
 ## Versatz (nach außen) des Punkts i (0..8) der Kante e in Bildpunkten.
 func _offset(e: Dictionary, i: int) -> float:
 	var amp := N7Stil.px(3.0)
-	var span := N7Stil.px(2.0)
+	var span := N7Stil.px(5.0)
 	var a: Vector2i = e["a"]
 	var b: Vector2i = e["b"]
 	var n: Vector2i = e["n"]
@@ -274,6 +291,51 @@ func contour() -> Array:
 		out.append(pts)
 	return out
 
+## Anteil der Texturhöhe, auf dem die Tinte sichtbar ist (Alpha über 0,5 in der Mitte der Länge).
+static func _ink_ratio(tex: Texture2D, fallback: float) -> float:
+	if tex == null:
+		return fallback
+	var img := tex.get_image()
+	if img == null or img.is_empty():
+		return fallback
+	if img.is_compressed():
+		img.decompress()
+	var w := img.get_width()
+	var rows := 0
+	for y in img.get_height():
+		var sum := 0.0
+		for x in range(0, w, 4):
+			sum += img.get_pixel(x, y).a
+		if sum / float(ceili(w / 4.0)) > 0.5:
+			rows += 1
+	return clampf(float(rows) / float(img.get_height()), 0.2, 1.0) if rows > 0 else fallback
+
+## Verschiebt einen Linienzug (Boden im Uhrzeigersinn rechts davon) um `d` nach außen, an Ecken mit Gehrung.
+static func _shift_out(pts: PackedVector2Array, d: float) -> PackedVector2Array:
+	var n := pts.size()
+	if n < 2:
+		return pts
+	var closed := pts[0].is_equal_approx(pts[n - 1]) and n > 2
+	var out := PackedVector2Array()
+	var cnt := n - 1 if closed else n
+	for i in cnt:
+		var prev_i := (i - 1 + cnt) % cnt if closed else maxi(i - 1, 0)
+		var next_i := (i + 1) % cnt if closed else mini(i + 1, n - 1)
+		var d1 := (pts[i] - pts[prev_i])
+		var d2 := (pts[next_i] - pts[i])
+		var n1 := Vector2(d1.y, -d1.x).normalized() if d1.length() > 0.001 else Vector2.ZERO
+		var n2 := Vector2(d2.y, -d2.x).normalized() if d2.length() > 0.001 else Vector2.ZERO
+		if n1 == Vector2.ZERO:
+			n1 = n2
+		if n2 == Vector2.ZERO:
+			n2 = n1
+		var m := n1 + n2
+		var k := 1.0 + n1.dot(n2)
+		out.append(pts[i] + (m / maxf(k, 0.35)) * d)
+	if closed:
+		out.append(out[0])
+	return out
+
 func _rebuild_rim() -> void:
 	for ch in _rim_node.get_children():
 		_rim_node.remove_child(ch)
@@ -282,8 +344,8 @@ func _rebuild_rim() -> void:
 	var col := N7Stil.dunkel(welt)
 	for pts in contour():
 		var l := Line2D.new()
-		l.points = pts
-		l.width = PuzzleGrid.CELL_SIZE * RIM_WIDTH
+		l.points = _shift_out(pts, RIM_SHIFT)
+		l.width = PuzzleGrid.CELL_SIZE * RIM_WIDTH / _ink_ratio(rim_tex, RIM_INK_FALLBACK)
 		l.default_color = col
 		l.texture = rim_tex
 		l.texture_mode = Line2D.LINE_TEXTURE_TILE
@@ -348,7 +410,8 @@ func _draw_stand(ci: CanvasItem) -> void:
 	if tex == null:
 		return
 	var cs := PuzzleGrid.CELL_SIZE
-	var h := cs * STAND_HEIGHT
+	var vis := cs * STAND_HEIGHT                       # sichtbare Höhe der Tinte
+	var h := vis / _ink_ratio(tex, STAND_INK_FALLBACK)  # Höhe des Bildes samt durchsichtigem Rand
 	var col := N7Stil.dunkel(welt)
 	var stands := {}
 	for cell in stand_cells():
@@ -369,7 +432,7 @@ func _draw_stand(ci: CanvasItem) -> void:
 				var x0 := grid.cell_top_left(Vector2i(a, r)).x - (STAND_OVER if a == c0 else 0.0)
 				var x1 := grid.cell_top_left(Vector2i(b, r)).x + (STAND_OVER if b == c else 0.0)
 				var y := grid.cell_top_left(Vector2i(a, r + 1)).y
-				ci.draw_texture_rect(tex, Rect2(x0, y - h * 0.3, x1 - x0, h), false, col)
+				ci.draw_texture_rect(tex, Rect2(x0, y - cs * 0.04 + vis * 0.5 - h * 0.5, x1 - x0, h), false, col)
 				a = b
 
 # ---------------------------------------------------------------- Wand-Tönung
@@ -387,6 +450,10 @@ shader_type canvas_item;
 uniform vec4 box = vec4(0.0);      // Raster: links, oben, rechts, unten
 uniform float pad = 5.0;
 uniform float feather = 14.0;
+uniform float wobble = 5.0;
+uniform float corner = 18.0;
+uniform vec3 wseed = vec3(0.0);
+uniform float wavek = 0.09;
 uniform vec4 tint = vec4(1.0);
 uniform bool on_rolle = false;
 uniform sampler2D mask : filter_linear, repeat_disable;
@@ -408,8 +475,14 @@ float cut_at(vec2 p) {
 void fragment() {
 	vec2 c = (box.xy + box.zw) * 0.5;
 	vec2 h = (box.zw - box.xy) * 0.5;
-	vec2 d = abs(lp - c) - h;
-	float sd = length(max(d, vec2(0.0))) + min(max(d.x, d.y), 0.0);
+	float rc = min(corner, min(h.x, h.y));
+	vec2 d = abs(lp - c) - (h - vec2(rc));
+	float sd = length(max(d, vec2(0.0))) + min(max(d.x, d.y), 0.0) - rc;
+	// niederfrequentes Wackeln der Außenkante, je Raum fest
+	float w = sin(lp.x * wavek + wseed.x) + sin(lp.y * wavek * 1.13 + wseed.y)
+		+ sin((lp.x - lp.y) * wavek * 0.8 + wseed.z) * 0.8
+		+ 0.6 * (sin(lp.x * wavek * 2.4 + wseed.y) + sin(lp.y * wavek * 2.9 + wseed.z));
+	sd += w * wobble * 0.4;
 	float soft = 1.0 - smoothstep(pad - feather * 0.5, pad + feather * 0.5, sd);
 	if (on_rolle) {
 		float k = 1.0 - cut_at(lp);
@@ -434,9 +507,19 @@ func _soft_material(on_rolle: bool, with_tint: bool) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = _soft_shader
 	var gr := grid_rect()
-	m.set_shader_parameter("box", Vector4(gr.position.x, gr.position.y, gr.end.x, gr.end.y))
-	m.set_shader_parameter("pad", N7Stil.px(10.0))
-	m.set_shader_parameter("feather", N7Stil.px(26.0))
+	# Reicht das Raster bis an den Bildrand, läuft die Tönung dort aus, statt als Band bis zum Rand zu gehen.
+	var inset := N7Stil.px(TINT_PAD + 30.0)
+	var x0 := maxf(gr.position.x, inset)
+	var x1 := minf(gr.end.x, view.x - inset)
+	var y0 := maxf(gr.position.y, inset)
+	var y1 := minf(gr.end.y, view.y - inset)
+	m.set_shader_parameter("box", Vector4(x0, y0, maxf(x1, x0 + 1.0), maxf(y1, y0 + 1.0)))
+	m.set_shader_parameter("pad", N7Stil.px(TINT_PAD))
+	m.set_shader_parameter("feather", N7Stil.px(TINT_FEATHER))
+	m.set_shader_parameter("wobble", N7Stil.px(TINT_WOBBLE))
+	m.set_shader_parameter("corner", N7Stil.px(TINT_CORNER))
+	m.set_shader_parameter("wavek", 0.045 * 136.0 / float(PuzzleGrid.CELL_SIZE) * 0.55)
+	m.set_shader_parameter("wseed", Vector3(_h01(_seed, 1, 71), _h01(_seed, 2, 71), _h01(_seed, 3, 71)) * TAU)
 	m.set_shader_parameter("on_rolle", on_rolle)
 	var t := toenung() if with_tint else Color(0, 0, 0, 0)
 	m.set_shader_parameter("tint", Vector4(t.r, t.g, t.b, t.a))
@@ -460,7 +543,7 @@ class TintNode:
 	func _ready() -> void:
 		material = p._soft_material(false, true)
 	func _draw() -> void:
-		var r := p.grid_rect().grow(N7Stil.px(10.0 + 26.0) + 2.0)
+		var r := p.grid_rect().grow(N7Stil.px(WallPainter.TINT_PAD + WallPainter.TINT_FEATHER * 0.5 + WallPainter.TINT_WOBBLE * 1.6) + 2.0)
 		draw_rect(r, Color.WHITE)
 
 class FloorNode:
@@ -477,10 +560,10 @@ class StandNode:
 
 # ---------------------------------------------------------------- Welt 2: Rolle, Brandlöcher
 
-## Rechteck der Rolle: bildschirmbreit, 1,25 Zellen über das Raster hinaus (oben und unten).
+## Rechteck der Rolle: bildschirmbreit, 1,6 Zellen über das Raster hinaus (oben und unten).
 func rolle_rect() -> Rect2:
 	var gr := grid_rect()
-	var over := PuzzleGrid.CELL_SIZE * ROLLE_OVER
+	var over := PuzzleGrid.CELL_SIZE * over_cells
 	return Rect2(0.0, gr.position.y - over, view.x, gr.size.y + over * 2.0)
 
 class RolleNode:
@@ -536,6 +619,14 @@ func hole_count() -> int:
 ## Lochkante mindestens eine Zelle davon entfernt, bevorzugt nahe den Seitenrändern, keine zwei
 ## Löcher übereinander.
 func compute_holes(count: int) -> Array:
+	over_cells = ROLLE_OVER
+	var out := _place_holes(count)
+	while out.size() < count and over_cells + 0.3 <= ROLLE_OVER_MAX + 0.001:
+		over_cells += 0.3
+		out = _place_holes(count)
+	return out
+
+func _place_holes(count: int) -> Array:
 	var out: Array = []
 	if count <= 0:
 		return out
@@ -546,18 +637,21 @@ func compute_holes(count: int) -> Array:
 		for c in data.cols:
 			if data.at(Vector2i(c, r)) != "#":   # auch Glut und rissige Wand: sie werden offen
 				open.append(grid.cell_rect(Vector2i(c, r)))
+	var rod := ROLLE_ROD * view.x / 1080.0
 	var cands: Array = []
-	for i in 600:
+	for i in 900:
 		var size := cs * lerpf(HOLE_MIN, HOLE_MAX, _h01(_seed, i, 3))
-		var rad := size * 0.5
-		var x := lerpf(rad, view.x - rad, _h01(_seed, i, 1))
-		var y := lerpf(rr.position.y + rad, rr.end.y - rad, _h01(_seed, i, 2))
+		var hw := size * HOLE_HALF_W
+		var hh := size * HOLE_HALF_H
+		# nur auf dem Pergament zwischen den Stäben (die Stäbe liegen im Überhang über dem Raster)
+		var x := lerpf(hw + 8.0, view.x - hw - 8.0, _h01(_seed, i, 1))
+		var y := lerpf(rr.position.y + rod + hh + 4.0, rr.end.y - rod - hh - 4.0, _h01(_seed, i, 2))
 		var pos := Vector2(x, y)
 		var ok := true
 		for o in open:
 			var d := (pos - o.get_center()).abs() - o.size * 0.5
 			var dist := Vector2(maxf(d.x, 0.0), maxf(d.y, 0.0)).length() + minf(maxf(d.x, d.y), 0.0)
-			if dist < rad + cs:
+			if dist < hh + cs * 0.3:
 				ok = false
 				break
 		if ok:
@@ -569,7 +663,7 @@ func compute_holes(count: int) -> Array:
 			break
 		var fine := true
 		for h: Dictionary in out:
-			if (cd["c"] as Vector2).distance_to(h["c"]) < (float(cd["size"]) + float(h["size"])) * 0.5 + cs * 0.25:
+			if (cd["c"] as Vector2).distance_to(h["c"]) < (float(cd["size"]) + float(h["size"])) * HOLE_HALF_W + cs * 0.2:
 				fine = false
 				break
 		if fine:

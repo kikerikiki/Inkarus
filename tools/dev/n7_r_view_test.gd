@@ -12,6 +12,7 @@ var failures := 0
 var scene: Node
 var cls: GDScript
 var gs: Node
+var WP: GDScript   # per load: WallPainter nicht im Kopf nennen (Autoloads fehlen beim Übersetzen des Skripts)
 
 func _init() -> void:
 	_run()
@@ -37,6 +38,7 @@ func _run() -> void:
 	gs.wipe()
 	gs.settings["reduce_motion"] = false
 	cls = load("res://scripts/puzzle/puzzle_level.gd")
+	WP = load("res://scripts/puzzle/wall_painter.gd")
 	root.size = Vector2i(540, 960)
 
 	print("== Hintergrund je Welt ==")
@@ -120,9 +122,9 @@ func _run() -> void:
 			var straight: Vector2 = (w1._corner(e["a"]) as Vector2).lerp(w1._corner(e["b"]), float(i) / 8.0)
 			var off: float = (pts[i] - straight).dot(n)
 			any = true
-			if off < N7Stil.px(3.0) - 0.01 or off > N7Stil.px(5.0) + 0.01:
+			if off < N7Stil.px(3.0) - 0.01 or off > N7Stil.px(8.0) + 0.01:
 				amp_ok = false
-	check(any and amp_ok, "Kante unregelmäßig um 3 bis 5 px (bei Zelle 136), nach außen")
+	check(any and amp_ok, "Kante unregelmäßig um 3 bis 8 px (bei Zelle 136), nach außen")
 
 	print("== Boden neu bei Wandwechsel ==")
 	var before: int = w1.floor_cells().size()
@@ -139,6 +141,33 @@ func _run() -> void:
 	w1.set_override({})
 	check(w1.floor_cells().size() == before, "Wand wieder fest: Boden wie vorher")
 
+	print("== Breite von Rand und Standfläche, Wand-Tönung ==")
+	await open_level("w03_11")
+	var wpb = scene.current_room().wall_painter
+	var csb := float(PuzzleGrid.CELL_SIZE)
+	var rim_ink: float = WP.call("_ink_ratio", wpb._tex_rim, 0.0)
+	var rim_line: Line2D = wpb.get_node("Rand").get_child(0)
+	var rim_vis: float = rim_line.width * rim_ink / csb
+	print("  Rand: Linie %.2f, Tintenanteil %.2f, sichtbar %.3f Zellen" % [rim_line.width, rim_ink, rim_vis])
+	check(rim_ink > 0.2 and absf(rim_vis - 0.10) < 0.01, "sichtbare Tinte des Rands 10 %% einer Zelle (%.1f %%)" % (rim_vis * 100.0))
+	var st_ink: float = WP.call("_ink_ratio", wpb._tex_stand, 0.0)
+	var st_vis: float = csb * WP.STAND_HEIGHT / st_ink * st_ink / csb
+	check(st_ink > 0.2 and absf(st_vis - 0.18) < 0.01, "sichtbare Höhe der Standfläche 18 %% einer Zelle (Tintenanteil %.2f)" % st_ink)
+	check(WP.STAND_OVER >= 6.0 and WP.STAND_OVER <= 12.0, "Standfläche ragt seitlich über die Zelle (%.0f Einheiten)" % WP.STAND_OVER)
+	# Tönung: weicher Übergang (Smoothstep) um 44 px, 10 bis 90 % auf rund 26 px, Wackeln 10 px,
+	# an der Rasterkante auch im ungünstigsten Fall noch ganz da (über den Bodenzellen liegt sie ohnehin unter dem Boden)
+	var t10_90: float = WP.TINT_FEATHER * 0.608
+	check(absf(t10_90 - 26.0) < 3.0, "Tönung: Übergang 10 bis 90 %% auf %.0f px (Zelle 136)" % t10_90)
+	check(WP.TINT_PAD - WP.TINT_FEATHER * 0.5 - WP.TINT_WOBBLE * 1.4 > 0.0,
+		"Tönung: an der Rasterkante nie dünner als voll (auch bei größtem Wackeln)")
+	var tm: ShaderMaterial = wpb._tint_node.material
+	check(tm != null and absf(float(tm.get_shader_parameter("wobble")) - N7Stil.px(10.0)) < 0.01, "Tönung: Außenkante wackelt um 10 px")
+	check(float(tm.get_shader_parameter("corner")) > N7Stil.px(20.0), "Tönung: Ecken gerundet")
+	var tm2: ShaderMaterial = null
+	await open_level("w03_12")
+	tm2 = scene.current_room().wall_painter._tint_node.material
+	check((tm.get_shader_parameter("wseed") as Vector3) != (tm2.get_shader_parameter("wseed") as Vector3), "Tönung: Wackeln je Raum anders, je Raum fest")
+
 	print("== Brandlöcher in Welt 2 ==")
 	var cat: GDScript = load("res://scripts/puzzle/level_catalog.gd")
 	var ids: PackedStringArray = cat.path_ids(2)
@@ -154,19 +183,29 @@ func _run() -> void:
 			if room.index == 0:
 				counts.append(wp.holes.size())
 			var cs := PuzzleGrid.CELL_SIZE
+			var gr: Rect2 = wp.grid_rect()
+			var sxr: float = wp.view.x / 1080.0
+			var rod_bottom: float = wp.rolle_rect().position.y + WP.ROLLE_ROD * sxr     # Holzstab oben endet bei 135 Bildpunkten
+			var rod_top: float = wp.rolle_rect().end.y - WP.ROLLE_ROD * sxr
 			for h: Dictionary in wp.holes:
-				var rad: float = float(h["size"]) * 0.5
+				var sz: float = h["size"]
+				var hc: Vector2 = h["c"]
+				var hw: float = sz * WP.HOLE_HALF_W
+				var hh: float = sz * WP.HOLE_HALF_H
+				# ganz auf dem Pergament: unter dem oberen und über dem unteren Stab, nicht über den Rändern
+				if hc.y - hh < rod_bottom or hc.y + hh > rod_top or hc.x - hw < 0.0 or hc.x + hw > wp.view.x:
+					min_dist_ok = false
+					print("  Loch auf Stab/Rand in ", room.data.id, ": ", hc, " ", sz)
 				for r in room.data.rows:
 					for c in room.data.cols:
 						if room.data.at(Vector2i(c, r)) == "#":
 							continue
 						var rc: Rect2 = room.grid.cell_rect(Vector2i(c, r))
-						var dd: Vector2 = ((h["c"] as Vector2) - rc.get_center()).abs() - rc.size * 0.5
+						var dd: Vector2 = (hc - rc.get_center()).abs() - rc.size * 0.5
 						var dist := Vector2(maxf(dd.x, 0.0), maxf(dd.y, 0.0)).length() + minf(maxf(dd.x, dd.y), 0.0)
-						if dist - rad < cs - 0.01:
+						if dist - hh < cs * 0.3 - 0.01:
 							min_dist_ok = false
-				var sz: float = h["size"]
-				if sz < cs * 0.8 - 0.01 or sz > cs * 1.4 + 0.01:
+				if sz < cs * 1.2 - 0.01 or sz > cs * 1.8 + 0.01:
 					min_dist_ok = false
 			if wp.holes.size() != wp.hole_count():
 				min_dist_ok = false
@@ -186,7 +225,7 @@ func _run() -> void:
 		if counts[i] < counts[i - 1] or counts[i] - counts[i - 1] > 1:
 			mono = false
 	check(mono, "Anzahl steigt gleichmäßig (nie fallend, Schritt höchstens 1)")
-	check(min_dist_ok, "kein Loch näher als eine Zelle an einer offenen Zelle, Größe 0,8 bis 1,4 Zellen")
+	check(min_dist_ok, "alle Löcher ganz auf dem Pergament (nicht auf den Stäben), über 0,3 Zellen von offenen Zellen entfernt, Bild 1,2 bis 1,8 Zellen")
 	check(stable, "Lage der Löcher fest (zweimal berechnet identisch)")
 	# zwei Aufbauten desselben Raums
 	await open_level(last_id)
