@@ -143,12 +143,26 @@ func until_frame(node_name: String, frame: int) -> bool:
 			return true
 	return false
 
-# ---------------------------------------------------------------- Erklärkarten (Lauf N9, K)
+# ---------------------------------------------------------------- Erklärkarten (Lauf N9/N10, K)
+## Lauf N10: Nahaufnahme. Je Karte `fokus` [x, y] (Mitte des Ausschnitts in Zellkoordinaten, ganze Zahl = Mitte
+## der Zelle) und `w` (Breite des Ausschnitts in Zellen, höchstens 4; die Höhe ist w * 300 / 480). Das Fenster
+## ist 1440 x 2560 (zwei Fensterpunkte je Spieleinheit, also 144 je Zelle bei Zoom 1); der Raum wird so weit
+## vergrößert, dass die Aufnahme mindestens so viele Punkte hat, wie das Bild braucht (kein Hochskalieren
+## im Bild). Zweigeteilt: "teil": {"w": 1.6, "links": [x, y], "rechts": [x, y], "dann": [Aktionen]}, links
+## der Zustand nach `vor`, dann die Aktionen `dann`, rechts der Zustand danach; dazwischen ein Strich in
+## ui_tinte der Welt der Karte. Pfeile: "pfeile": [...] (siehe n10_pfeile.gd), eingebacken nach der Aufnahme.
+## Ausgabe: <ausgabe>/<id>.png (fertig) und <ausgabe>/roh/<id>.png + .json (ohne Pfeile, mit den
+## Ausschnitten). Mit `--pfeile-nur` werden die Pfeile nur neu auf die Rohbilder gebacken (ohne Raumlauf).
 
 const KATALOG := "res://../tools/dev/n9_karten.json"
 const ROOMS := "res://levels/rooms/"
-const KARTE_FENSTER := Vector2i(1080, 1920)
+const KARTE_FENSTER := Vector2i(1440, 2560)
+const KARTE_FENSTER_HUD := Vector2i(1080, 1920)   # `fenster`-Karten (sterne, undo) wie in N9
+const KARTE_B := 480
+const KARTE_H := 300
+const TRENNER_PX := 2
 var karten_aus := ""
+var pfeile_lib: GDScript
 
 func karten_pfad(raum: String) -> String:
 	if raum.begins_with("fix:"):
@@ -169,23 +183,30 @@ func act_c(a: Array) -> void:
 	else:
 		act(a)
 
+func vor_aktionen(liste: Array) -> void:
+	for a: Array in liste:
+		match String(a[0]):
+			"!":   # Aktion ohne Abwarten (Bild mitten in der Bewegung)
+				act_c(a[1])
+			"u":   # warten, bis der Streifen a[1] auf Bild a[2] steht
+				await until_frame(String(a[1]), int(a[2]))
+			"w":
+				await wait(float(a[1]))
+			_:
+				act_c(a)
+				await settle()
+
 ## Ausschnitt in Bruchteilen des Fensters: [Mitte x, Mitte y, Breite] (für Karten, die ein Teil der Bedienung zeigen).
-func card_fenster(id: String, f: Array) -> void:
+func card_fenster(f: Array) -> Image:
 	var sz := Vector2(root.size)
 	var w := float(f[2]) * sz.x
 	var size := Vector2(w, w * 300.0 / 480.0)
 	var c := Vector2(float(f[0]) * sz.x, float(f[1]) * sz.y)
-	var r := Rect2i(Rect2(c - size * 0.5, size))
-	await card_speichern(id, await grab(r))
+	var img: Image = await grab(Rect2i(Rect2(c - size * 0.5, size)))
+	img.resize(KARTE_B, KARTE_H, Image.INTERPOLATE_LANCZOS)
+	return img
 
-func card_speichern(id: String, img: Image) -> void:
-	img.resize(480, 300, Image.INTERPOLATE_LANCZOS)
-	img.save_png(karten_aus + id + ".png")
-	if doc_too:
-		img.save_png(DOC + "karte_" + id + ".png")
-	print("Karte: ", id)
-
-## Zoom des Raums ändern (der Raum füllt sonst den Schirm; für weite Ausschnitte muss er kleiner sein).
+## Zoom des Raums ändern.
 func zoom_to(z: float) -> void:
 	var rm: Node = s.current_room()
 	var center: Vector2 = s.get_viewport_rect().size * 0.5
@@ -193,33 +214,65 @@ func zoom_to(z: float) -> void:
 	s.world.scale = Vector2(z, z)
 	s.world.position = center * (1.0 - z) - rm.position * z + s._room_shift()
 
-func zelle_rect(cell: Vector2, w: float) -> Rect2i:
+## Nahaufnahme: Mitte `fk` (Zellen), `w` Zellen breit, Zielgröße bw x bh Bildpunkte. Gibt das Bild in dieser Größe zurück.
+func ausschnitt(fk: Vector2, w: float, bw: int, bh: int) -> Image:
 	var tf := root.get_final_transform()
-	var px: float = PuzzleGrid.CELL_SIZE * s.zoom * tf.get_scale().x
-	var c: Vector2 = tf * (s.cell_screen(Vector2i(0, 0)) + cell * PuzzleGrid.CELL_SIZE * s.zoom)
-	var size := Vector2(w, w * 300.0 / 480.0) * px
-	return Rect2i(Rect2(c - size * 0.5, size))
+	var sc: float = tf.get_scale().x
+	var ziel := float(bw) / w                      # Bildpunkte je Zelle im fertigen Bild
+	var p := maxf(PuzzleGrid.CELL_SIZE * sc, ziel)  # Fensterpunkte je Zelle: nie unter der Textur (144), nie unter dem Ziel
+	var z := p / (PuzzleGrid.CELL_SIZE * sc)
+	zoom_to(z)
+	await process_frame
+	var c: Vector2 = tf * (s.cell_screen(Vector2i(0, 0)) + fk * PuzzleGrid.CELL_SIZE * z)
+	s.world.position += (Vector2(root.size) * 0.5 - c) / sc
+	await wait(0.3)
+	var size := Vector2(w * p, w * p * float(bh) / float(bw))
+	var r := Rect2i(Rect2(Vector2(root.size) * 0.5 - size * 0.5, size))
+	var img: Image = await grab(r)
+	print("   ausschnitt fokus ", fk, " w ", w, " Zoom ", snappedf(z, 0.01), " Aufnahme ", img.get_size(), " -> ", bw, "x", bh)
+	if img.get_size() != Vector2i(bw, bh):
+		img.resize(bw, bh, Image.INTERPOLATE_LANCZOS)
+	img.convert(Image.FORMAT_RGBA8)
+	return img
 
-func card_zelle(id: String, cell: Vector2, w: float) -> void:
-	var r := zelle_rect(cell, w)
-	var tries := 0
-	while not Rect2i(Vector2i.ZERO, root.size).encloses(r) and tries < 14:
-		zoom_to(s.zoom * 0.93)
-		await process_frame
-		r = zelle_rect(cell, w)
-		tries += 1
-	if tries > 0:
-		await wait(0.3)
-		r = zelle_rect(cell, w)
-	if not Rect2i(Vector2i.ZERO, root.size).encloses(r):
-		printerr("WARNUNG ", id, ": Ausschnitt ragt aus dem Fenster")
-	print("   ", id, ": Zoom ", snappedf(s.zoom, 0.01), " (", tries, " Schritte kleiner)")
-	await card_speichern(id, await grab(r.intersection(Rect2i(Vector2i.ZERO, root.size))))
+func karten_tinte(id: String) -> Color:
+	var st: GDScript = load("res://scripts/puzzle/n7_stil.gd")
+	return st.ui_tinte(st.karten_welt(id))
+
+## Rohbild und Ausschnitte speichern, dann Pfeile backen und das fertige Bild speichern.
+func karte_fertig(id: String, roh: Image, regionen: Array, pfeile: Array, welt: int) -> void:
+	var roh_dir := karten_aus + "roh/"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(roh_dir))
+	roh.save_png(roh_dir + id + ".png")
+	var f := FileAccess.open(roh_dir + id + ".json", FileAccess.WRITE)
+	f.store_string(JSON.stringify({"regionen": regionen, "welt": welt}))
+	f.close()
+	karte_backen(id, roh, regionen, pfeile)
+
+func karte_backen(id: String, roh: Image, regionen: Array, pfeile: Array) -> void:
+	var img: Image = roh.duplicate()
+	img.convert(Image.FORMAT_RGBA8)
+	var tinte := karten_tinte(id)
+	if regionen.size() > 1:
+		# dünner Strich zwischen den Hälften (nur in der Ausdehnung des Bildes, kein Pfeil liegt darunter)
+		var x0 := int(regionen[1]["x"]) - TRENNER_PX / 2
+		for y in KARTE_H:
+			for dx in TRENNER_PX:
+				img.set_pixel(x0 + dx, y, tinte)
+	var rects: Array = []
+	if not pfeile.is_empty():
+		rects = pfeile_lib.backen(img, pfeile, regionen, tinte)
+	img.convert(Image.FORMAT_RGB8)
+	img.save_png(karten_aus + id + ".png")
+	if doc_too:
+		img.save_png(DOC + "karte_" + id + ".png")
+	print("Karte: ", id, " Pfeile ", pfeile.size(), " ", rects)
 
 func karten_lauf(args: PackedStringArray) -> void:
 	karten_aus = NOTES
 	var katalog := KATALOG
 	var nur := PackedStringArray()
+	var nur_pfeile := false
 	for a: String in args:
 		if a.begins_with("--ausgabe="):
 			karten_aus = a.substr(10)
@@ -229,29 +282,30 @@ func karten_lauf(args: PackedStringArray) -> void:
 			nur = a.substr(6).split(",")
 		elif a.begins_with("--katalog="):
 			katalog = a.substr(10)
+		elif a == "--pfeile-nur":
+			nur_pfeile = true
+	pfeile_lib = load("res://../tools/dev/n10_pfeile.gd")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(karten_aus))
-	root.size = KARTE_FENSTER
 	var cat: Array = JSON.parse_string(FileAccess.get_file_as_string(katalog))
 	for e: Dictionary in cat:
 		var id: String = e["id"]
 		if not nur.is_empty() and not nur.has(id):
 			continue
+		var pf: Array = e.get("pfeile", [])
+		if nur_pfeile:
+			var rp := karten_aus + "roh/" + id
+			var roh := Image.load_from_file(ProjectSettings.globalize_path(rp + ".png"))
+			var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(rp + ".json"))
+			karte_backen(id, roh, meta["regionen"], pf)
+			continue
+		var sonder := String(e.get("sonder", ""))
+		root.size = KARTE_FENSTER_HUD if e.has("fenster") else KARTE_FENSTER
 		await room_file(karten_pfad(String(e["raum"])), int(e["welt"]))
 		s.hud.hide_notes()
 		await wait(float(e.get("warte", 0.6)))
-		for a: Array in e.get("vor", []):
-			match String(a[0]):
-				"!":   # Aktion ohne Abwarten (Bild mitten in der Bewegung)
-					act_c(a[1])
-				"u":   # warten, bis der Streifen a[1] auf Bild a[2] steht
-					await until_frame(String(a[1]), int(a[2]))
-				"w":
-					await wait(float(a[1]))
-				_:
-					act_c(a)
-					await settle()
 		if e.has("inky"):
 			await put_inky(v(int(e["inky"][0]), int(e["inky"][1])))
+		await vor_aktionen(e.get("vor", []))
 		if e.has("zielen"):
 			# Wurfvorschau wie beim Ziehen: vom Finger auf Inky bis zur Zielzelle (blau = gültig, blass = ungültig)
 			var z: Array = e["zielen"]
@@ -263,7 +317,6 @@ func karten_lauf(args: PackedStringArray) -> void:
 			gst.move(0, to)
 			s.input.call("_preview")
 			await wait(0.3)
-		var sonder := String(e.get("sonder", ""))
 		if sonder == "sterne":
 			s.hud.visible = true
 			s.hud.show_level_end(s.level_name(), [true, true, true] as Array[bool], [false, false, false] as Array[bool], true, false)
@@ -271,24 +324,35 @@ func karten_lauf(args: PackedStringArray) -> void:
 		else:
 			karten_leer()
 		await wait(float(e.get("danach", 0.4)))
+		var regionen: Array = []
+		var roh: Image
 		if e.has("fenster"):
 			if sonder != "sterne":
 				s.hud.visible = true
-			await card_fenster(id, e["fenster"])
+			roh = await card_fenster(e["fenster"])
+			regionen.append({"x": 0, "y": 0, "w": KARTE_B, "h": KARTE_H, "fx": 0.0, "fy": 0.0, "wz": 3.0})
+		elif e.has("teil"):
+			var t: Dictionary = e["teil"]
+			var wh := float(t["w"])
+			var hw := KARTE_B / 2
+			roh = Image.create(KARTE_B, KARTE_H, false, Image.FORMAT_RGBA8)
+			var l: Array = t["links"]
+			var li: Image = await ausschnitt(Vector2(float(l[0]), float(l[1])), wh, hw, KARTE_H)
+			roh.blit_rect(li, Rect2i(0, 0, hw, KARTE_H), Vector2i(0, 0))
+			regionen.append({"x": 0, "y": 0, "w": hw, "h": KARTE_H, "fx": float(l[0]), "fy": float(l[1]), "wz": wh})
+			await vor_aktionen(t.get("dann", []))
+			karten_leer()
+			await wait(0.3)
+			var rr: Array = t["rechts"]
+			var ri: Image = await ausschnitt(Vector2(float(rr[0]), float(rr[1])), wh, hw, KARTE_H)
+			roh.blit_rect(ri, Rect2i(0, 0, hw, KARTE_H), Vector2i(hw, 0))
+			regionen.append({"x": hw, "y": 0, "w": hw, "h": KARTE_H, "fx": float(rr[0]), "fy": float(rr[1]), "wz": wh})
 		else:
-			var fk := Vector2.ZERO
-			var bw := 6.0
-			if e.has("zeige"):
-				# Zellbereich [x0, y0, x1, y1] (einschließlich), der ganz zu sehen sein muss, plus Rand.
-				var z: Array = e["zeige"]
-				var rand := float(e.get("rand", 1.0))
-				fk = Vector2((float(z[0]) + float(z[2])) * 0.5, (float(z[1]) + float(z[3])) * 0.5)
-				bw = maxf(float(z[2]) - float(z[0]) + 1.0 + rand, (float(z[3]) - float(z[1]) + 1.0) * 1.6 + rand)
-			if e.has("fokus"):
-				fk = Vector2(float(e["fokus"][0]), float(e["fokus"][1]))
-			if e.has("w"):
-				bw = float(e["w"])
-			await card_zelle(id, fk, bw)
+			var fk := Vector2(float(e["fokus"][0]), float(e["fokus"][1]))
+			var bw := float(e["w"])
+			roh = await ausschnitt(fk, bw, KARTE_B, KARTE_H)
+			regionen.append({"x": 0, "y": 0, "w": KARTE_B, "h": KARTE_H, "fx": fk.x, "fy": fk.y, "wz": bw})
+		await karte_fertig(id, roh, regionen, pf, int(e["welt"]))
 		if e.get("voll", false):
 			await snap("karte_voll_" + id)
 

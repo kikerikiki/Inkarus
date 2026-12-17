@@ -1,0 +1,6 @@
+# name: N10 Rissige Wand
+# par: 0
+# ink: 1
+#########
+#SO.%..E#
+#########
