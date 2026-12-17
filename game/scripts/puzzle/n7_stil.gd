@@ -173,6 +173,8 @@ static func brandloch_rand(k: int) -> String:
 const VORLAGE_ZELLE := 136.0
 ## Regenfarbe Welt 4 (Lauf N8: heller, `#b4c6e8`), Deckkraft 40 % höher (gekappt bei 1), Strichbreite x 1,5.
 const REGEN_FARBE := Color("#b4c6e8")
+## Lauf N9: Über dem Boden dunkler, damit er auf dem hellen Boden zu sehen ist.
+const REGEN_BODEN := Color("#4a5a86")
 const REGEN_ALPHA_K := 1.4
 const REGEN_BREITE_K := 1.5
 
