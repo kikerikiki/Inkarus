@@ -508,6 +508,8 @@ class SoftCell:
 	extends PaperArt.Cell
 	## Die Reste des gerissenen Papiers bleiben blass stehen.
 	const TORN_ALPHA := 0.5
+	## Lauf N9 E: gerissen wird mit dem gemalten Bild gezeichnet (volle Deckkraft).
+	var _torn_painted := false
 	## 0 heil, 1 belastet, 2 gerissen
 	var _look := 0
 	## Wie oft es gerissen ist (Tests).
@@ -523,7 +525,13 @@ class SoftCell:
 		# Lauf N8 E: heil und belastet (Bild 1 und 2) zeigen das gemalte Bild; das Reißen und die Reste
 		# (Bild 3 und 4, blass) bleiben wie heute
 		art.set_n7("weichpapier")
-		art.n7_bis = 1
+		if N7Stil.hat_element(n7_welt, "weichpapier_gerissen"):
+			# Lauf N9 E: auch das Reißen (Bild 3) und die Reste (Bild 4) sind gemalt: zwei Fetzen an den
+			# Nadeln, in voller Deckkraft; sie bleiben bis zum Ende des Raums
+			art.n7_wechsel = {2: "weichpapier_gerissen", 3: "weichpapier_gerissen"}
+			_torn_painted = true
+		else:
+			art.n7_bis = 1
 		add_child(art)
 
 	## Der Streifen mit dunklem Rand (Lauf T2): Das Bild liegt achtmal um
@@ -573,7 +581,7 @@ class SoftCell:
 	func _show_look(now: int) -> void:
 		_look = now
 		art.still([0, 1, 3][now])
-		art.modulate.a = TORN_ALPHA if now == 2 else 1.0
+		art.modulate.a = TORN_ALPHA if now == 2 and not _torn_painted else 1.0
 
 ## Löschblatt 'v' aus dem Streifen `loeschblatt`: Bild 1 leer, Bild 2 saugt,
 ## Bild 3 vollgesogen (ein Echo ist hier gebunden).

@@ -303,6 +303,10 @@ class EmberLayer:
 		var s: StripSprite = _fire.get(cell)
 		return s.strip if s != null else ""
 
+	## Lauf N9 E: Mit welchem gemalten Bild die gelöschte Glut gezeichnet wird ("" = altes Bild).
+	func charred_image() -> String:
+		return "glut_geloescht" if room.n7_welt > 0 and N7Stil.hat_element(room.n7_welt, "glut_geloescht") else ""
+
 	func warn_cells() -> Array[Vector2i]:
 		return _warn
 
@@ -507,7 +511,14 @@ class EmberLayer:
 			var rect := g.cell_rect(c)
 			match st:
 				CHARRED:
-					ObjectArt.draw(self, "glut_geloescht", CHAR_FRAME, rect, CHAR_PART)
+					var gl := N7Stil.element_tex(room.n7_welt, charred_image()) if charred_image() != "" else null
+					if gl != null:
+						# Lauf N9 E: das gemalte Bild (192 Bildpunkte, die Mitte 128 ist die Zelle)
+						var side := rect.size.x * N7Stil.ELEMENT_BILD / N7Stil.ELEMENT_ZELLE
+						draw_texture_rect(gl, Rect2(rect.get_center() - Vector2(side, side) * 0.5,
+							Vector2(side, side)), false)
+					else:
+						ObjectArt.draw(self, "glut_geloescht", CHAR_FRAME, rect, CHAR_PART)
 				BURNT:
 					_draw_rim(c, rect)
 				CRACK:

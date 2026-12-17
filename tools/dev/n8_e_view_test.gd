@@ -143,7 +143,7 @@ func _world1() -> void:
 	var fass = rv.mech_at(_find(rv, "i"))._art
 	check(fass.n7_name_jetzt() == "tintenfass", "Tintenfass i: Bild tintenfass")
 	fass.still(1)
-	check(fass.n7_name_jetzt() == "", "Tintenfass eingesammelt (Bild 2): wie heute das leere Glas")
+	check(fass.n7_name_jetzt() == "tintenfass_leer", "Tintenfass eingesammelt (Bild 2): seit N9 das gemalte leere Glas")
 	# Rift: beide Zellen dasselbe Bild, dreht, in die Gegenrichtung
 	var rifts := with_n7("rift")
 	check(rifts.size() == 2, "Rift R: beide Zellen mit dem Bild (%d)" % rifts.size())
@@ -194,9 +194,10 @@ func _world2() -> void:
 	var s = PR.initial_state(rv.data)
 	s.filled[_find(rv, "a")] = true
 	run.refresh(s, true)
-	check(spr.n7_unter and spr.strip == "sand_fest", "Sand fest (Tinte): das neue Bild darunter, darüber wie heute die Tinte")
+	check(not spr.n7_unter and spr.n7 == "sand_fest" and spr.strip == "sand_fest" and path_of(spr) == want(2, "sand_fest"),
+		"Sand fest (Tinte): seit N9 das gemalte sand_fest.png, nichts darüber")
 	run.refresh(PR.initial_state(rv.data), true)
-	check(not spr.n7_unter and spr.strip == "sand", "Sand wieder leer")
+	check(not spr.n7_unter and spr.n7 == "sand" and spr.strip == "sand", "Sand wieder leer")
 	# Brocken: Bild, Drehung beim Rollen
 	var rock: Node2D = rv._make_object_node("o")
 	rv.add_child(rock)
@@ -324,7 +325,7 @@ func _world4() -> void:
 	soft.art.still(1)
 	check(soft.art.n7_name_jetzt() == "weichpapier", "Weichpapier belastet: gemalt")
 	soft.art.still(3)
-	check(soft.art.n7_name_jetzt() == "", "Weichpapier gerissen: wie heute (alter Streifen, blass)")
+	check(soft.art.n7_name_jetzt() == "weichpapier_gerissen", "Weichpapier gerissen: seit N9 das gemalte Bild")
 	soft.art.still(0)
 	var blot = rv.paper_at(_find(rv, "v"))
 	check(blot.art.n7_name_jetzt() == "loeschblatt" and path_of(blot.art) == want(4, "loeschblatt"), "Löschblatt v: gemalt")
@@ -351,8 +352,15 @@ func _world5() -> void:
 	dim.refresh(s, true)
 	check(is_equal_approx(dim.art.modulate.a, 0.4), "Pinselpunkt blass, solange ein Echo darauf steht")
 	var seal = rv.paper_at(_find(rv, "z"))
-	check(seal.art.n7_name_jetzt() == "presse" and path_of(seal.art) == want(5, "presse"), "Presse z (Siegel): gemalt")
-	check(seal.art.n7_dy.get("siegel_ruhe:0", 0.0) < 0.0 and seal.art.n7_dy.get("siegel_schlag:4", 1.0) == 0.0, "Presse: oben angehoben, beim Aufschlag unten")
+	check(seal.art.n7 == "presse" and path_of(seal.art) == want(5, "presse") and seal.art.n7_name_jetzt() in ["presse", "presse_oben"],
+		"Presse z (Siegel): gemalt (seit N9 oben = presse_oben)")
+	seal.art.swap("siegel_ruhe")
+	seal.art.still(0)
+	check(seal.art.n7_name_jetzt() == "presse_oben" and seal.art.n7_dy.get("siegel_ruhe:0", 0.0) == 0.0,
+		"Presse oben: das Bild presse_oben, nicht mehr angehoben")
+	seal.art.swap("siegel_schlag")
+	seal.art.still(4)
+	check(seal.art.n7_name_jetzt() == "presse", "Presse beim Aufschlag unten: presse.png")
 	var lamp = rv.mech_at(_find(rv, "l"))
 	check(lamp._art.n7_name_jetzt() == "lampe" and path_of(lamp._art) == want(5, "lampe"), "Lampe l: gemalt")
 	check(lamp._extra != null and lamp._extra.strip == "lichtkegel", "Lichtkegel der Lampe bleibt")
