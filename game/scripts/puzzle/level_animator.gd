@@ -1133,7 +1133,7 @@ func _throw(events: Array, index: int, owned: Dictionary) -> void:
 			and KoiCatch.field_of(_play_before, fx.rest) != KoiCatch.NONE:
 		# Lauf N5, K: Das Echo landet auf einem Koi. Es liegt tiefer (wie auf Deck gezeichnet),
 		# und die Koi schwimmen erst, wenn das Geschoss da ist.
-		fx.rest_drop = PaperArt.KOI_DROP
+		fx.rest_drop = PaperArt.koi_drop(room.n7_welt)
 		fx.catches = true
 		_catch_fx = fx
 	if fx.outcome == "statue":

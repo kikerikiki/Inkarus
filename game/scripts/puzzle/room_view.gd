@@ -14,6 +14,9 @@ var scene: PuzzleLevelScene
 ## Die Einkleidung der Welt des Levels (WorldTheme.look), unabhängig von der
 ## Optik des Raums (`skin`, `look`): bestimmt Schere, Siegel, Seidenpapier, Fächer.
 var own_look := 0
+## Lauf N7 E: Welt, deren gemalte Elementbilder der Raum zeigt (`look`/`skin`, sonst die eigene
+## Welt; 0 = Testraum ohne Welt, dann bleiben die alten Bilder).
+var n7_welt := 0
 ## Klebestreifen auf Faltboden und Schiff (Lauf T4 B): -1 keiner, 0 oder 1.
 var tape_stage := -1
 ## Für Tests und Bilder: diese Levelnummer statt der aus der Level-ID (0 = aus).
@@ -98,6 +101,8 @@ var _folds: Dictionary = {}     # Vector2i -> PaperArt.FoldCell
 var _papers: Dictionary = {}    # Vector2i -> PaperArt.Cell (Frosch, Schere, Siegel, Pinselpunkt, Bambus)
 var stroke_layer: PaperArt.StrokeLayer
 var fan: StripSprite
+## Lauf N7 E: die Windlinien neben dem gemalten Fächer (Welt 3); null = alte Windanzeige.
+var wind_lines: FanArt.WindLines
 var _floaters: Node2D           # Schiffe und Koi: über dem Wasser, unter den Objekten
 var _ship_nodes: Dictionary = {}   # Vector2i -> PaperArt.ShipNode
 var _koi_nodes: Array[PaperArt.KoiNode] = []   # in der Reihenfolge von state.koi
@@ -151,6 +156,7 @@ func setup(p_scene: PuzzleLevelScene, p_index: int, p_data: PuzzleLevelData,
 	# Optik (theme_res: Wände, Hintergrund, Gefühl) kann von `skin`/`look` kommen;
 	# was die Dinge sind (Schere, Seidenpapier, Fächer), bestimmt die Welt des Levels.
 	own_look = scene.theme_res.look if scene != null and scene.theme_res != null else p_theme.look
+	n7_welt = N7Stil.welt_des_raums(data.appearance(), scene._world_number() if scene != null else 0)
 	tape_stage = tape_stage_for(scene.manifest.id if scene != null and scene.manifest != null else "",
 		scene.manifest.type if scene != null and scene.manifest != null else "normal",
 		data.appearance(), own_look)
@@ -329,6 +335,7 @@ func _build_elements() -> void:
 						_add_strip(holder, "gefahr_rand", cell)
 				"~":
 					var puddle := PuddleCell.new()
+					puddle.n7_welt = n7_welt
 					holder.add_child(puddle)
 					var first := cell
 					while data.at(first + Vector2i.LEFT) == "~":
@@ -337,11 +344,13 @@ func _build_elements() -> void:
 					_puddles[cell] = puddle
 				"P", "Q":
 					var plate := PlateCell.new()
+					plate.n7_welt = n7_welt
 					holder.add_child(plate)
 					plate.setup(cell, grid.cell_top_left(cell), theme_res, data)
 					_plates[cell] = plate
 				"D", "F":
 					var door := DoorCell.new()
+					door.n7_welt = n7_welt
 					holder.add_child(door)
 					door.setup(cell, grid.cell_top_left(cell), theme_res, data)
 					_doors[cell] = door
@@ -353,6 +362,7 @@ func _build_elements() -> void:
 				"i", "V", "L", "R", "N", "c", "l", "z", \
 				"f", "G", "j", "m", "h", "t", "[", "]", "<", ">":
 					var mech := MechCell.new()
+					mech.n7_welt = n7_welt
 					holder.add_child(mech)
 					if ch == "<" or ch == ">":
 						holder.move_child(mech, 0)  # die Kette hängt hinter allem
@@ -361,6 +371,7 @@ func _build_elements() -> void:
 				"*":
 					drop_node = DropCell.new()
 					holder.add_child(drop_node)
+					drop_node.n7_welt = n7_welt
 					drop_node.setup(grid.cell_center(cell),
 						"traene" if scene != null and scene.theme_res != null and scene.theme_res.pinsel else "fetzen")
 				"X":
@@ -369,6 +380,7 @@ func _build_elements() -> void:
 				_:
 					if cell == data.exit_cell:
 						exit_node = ExitCell.new()
+						exit_node.n7_welt = n7_welt
 						holder.add_child(exit_node)
 						exit_node.setup(cell, grid.cell_top_left(cell))
 					elif ch == "o" and data.has_placement_points:
@@ -381,6 +393,7 @@ func _build_elements() -> void:
 	for spot: Vector2i in data.empty_spots:
 		var mark := StripSprite.make("leere_stelle", grid.cell_center(spot))
 		mark.name = "EmptySpot"
+		mark.set_n7("leere_stelle")
 		mark.still(0)
 		holder.add_child(mark)
 		holder.move_child(mark, 0)
@@ -416,6 +429,7 @@ func _add_paper(holder: Node2D, ch: String, cell: Vector2i) -> bool:
 				node = PaperArt.SealCell.new()
 	if node == null:
 		return false
+	node.n7_welt = n7_welt
 	holder.add_child(node)
 	node.setup(ch, cell, grid.cell_top_left(cell), theme_res, data)
 	if node is PaperArt.FoldCell:
@@ -427,6 +441,7 @@ func _add_paper(holder: Node2D, ch: String, cell: Vector2i) -> bool:
 		# Lauf T4 B: Taucht der Frosch ab, ist seine Zelle Wasser. Die Pfütze
 		# liegt schon da, unsichtbar, und gehört dem Frosch (er zeigt sie).
 		var puddle := PuddleCell.new()
+		puddle.n7_welt = n7_welt
 		holder.add_child(puddle)
 		puddle.setup(cell, grid.cell_top_left(cell), theme_res, cell, data)
 		puddle.visible = false
@@ -444,16 +459,36 @@ func _build_fan() -> void:
 	var dir := signi(data.wind)
 	var col := 0 if dir > 0 else data.cols - 1
 	var row := data.rows / 2
+	var gemalt := N7Stil.hat_element(n7_welt, "faecher")
 	for k in data.rows:
 		var r := row + (k + 1) / 2 * (1 if k % 2 == 0 else -1)
-		if r >= 1 and r < data.rows - 1 and data.at(Vector2i(col, r)) == "#":
+		if r >= 1 and r < data.rows - 1 and data.at(Vector2i(col, r)) == "#" \
+				and (not gemalt or (data.at(Vector2i(col, r - 1)) == "#" and data.at(Vector2i(col, r + 1)) == "#")):
 			row = r
 			break
 	fan = StripSprite.make("faecher", grid.cell_center(Vector2i(col, row)))
 	fan.name = "Fan"
-	fan.scale = Vector2(FAN_SIZE * float(-dir), FAN_SIZE)
 	fan.z_index = 4
 	fan.loop()
+	if gemalt:
+		# Lauf N7 E: der gemalte Fächer steht mit seiner flachen Seite an der Außenkante der
+		# Wandzelle, sein Bogen zeigt in den Raum, daneben drei Windlinien. Das ersetzt die
+		# Wellen und den Fächer-Streifen.
+		var edge := grid.cell_top_left(Vector2i(col, row)) + Vector2(0.0 if dir > 0 else PuzzleGrid.CELL_SIZE,
+			PuzzleGrid.CELL_SIZE * 0.5)
+		fan.position = edge
+		fan.rotation = FanArt.rotation_for(dir)
+		fan.n7_welt = n7_welt
+		fan.n7_parts = FanArt.parts()
+		fan.set_n7("faecher")
+		add_child(fan)
+		wind_lines = FanArt.WindLines.new()
+		add_child(wind_lines)
+		wind_lines.setup(self, edge)
+		if wind_layer != null:
+			wind_layer.hide_waves()
+		return
+	fan.scale = Vector2(FAN_SIZE * float(-dir), FAN_SIZE)
 	add_child(fan)
 	if wind_layer != null:
 		wind_layer.set_fan_cell(Vector2i(col, row))
@@ -556,6 +591,7 @@ func _build_runs(holder: Node2D, run_cells: Dictionary) -> void:
 	for ch: String in run_cells:
 		for run: Array[Vector2i] in ElementRun.runs_of(ch, run_cells[ch]):
 			var node := ElementRun.new()
+			node.n7_welt = n7_welt
 			holder.add_child(node)
 			node.setup(ch, run, grid, theme_res, data, own_look)
 			_runs.append(node)
@@ -588,6 +624,8 @@ static func abyss_spikes(d: PuzzleLevelData, cell: Vector2i) -> bool:
 func _add_strip(holder: Node2D, strip: String, cell: Vector2i) -> StripSprite:
 	var spr := StripSprite.make(strip, grid.cell_center(cell))
 	spr.loop(ObjectArt.start_of(strip, cell))
+	if strip == "stacheln":
+		spr.set_n7("stacheln")   # Abgrund: Spitzen nach oben, wie die Streifen
 	holder.add_child(spr)
 	return spr
 
@@ -1213,7 +1251,7 @@ func _dissolve_in_water(n: Node2D, water: Vector2i) -> void:
 	n.set_meta("dissolving", true)
 	var cs := PuzzleGrid.CELL_SIZE
 	# auf dem Wasser: die Unterkante an der Wasserlinie
-	var top := grid.cell_center(water) + Vector2(0, PaperArt.WATERLINE - cs * 0.5)
+	var top := grid.cell_center(water) + Vector2(0, PaperArt.waterline(n7_welt) - cs * 0.5)
 	var melt := func() -> void:
 		cue("dissolve")
 		n.queue_free()
@@ -1299,6 +1337,7 @@ func _sync_floaters(state: PuzzleState, animate: bool) -> void:
 				clampf(0.05 * float(absi(best.x - cell.x)), 0.05, 0.25))
 	for cell in missing:
 		var ship := PaperArt.ShipNode.new()
+		ship.n7_welt = n7_welt
 		ship.tape = tape_stage
 		ship.cell = cell
 		ship.position = grid.cell_center(cell)
@@ -1313,6 +1352,7 @@ func _sync_floaters(state: PuzzleState, animate: bool) -> void:
 	while _koi_nodes.size() < state.koi.size():
 		var k: Array = state.koi[_koi_nodes.size()]
 		var node := PaperArt.KoiNode.new()
+		node.n7_welt = n7_welt
 		node.position = grid.cell_center(k[0])
 		node.cell = k[0]
 		node.face(int(k[1]), true)
@@ -1635,7 +1675,9 @@ func _make_object_node(kind: String) -> Node2D:
 	var n := Node2D.new()
 	match kind:
 		"b":
-			n.add_child(StripSprite.make("schiebeblock"))
+			var blk := StripSprite.make("schiebeblock")
+			blk.set_n7("block")
+			n.add_child(blk)
 		"o":
 			n.add_child(StripSprite.make("brocken"))
 		"k":
@@ -1670,12 +1712,15 @@ class DropCell:
 	var _home := Vector2.ZERO
 	## Streifen des Tropfens: der Fetzen, in Welt 5 (Lauf T5) die Träne.
 	var strip := "fetzen"
+	var n7_welt := 0
 
 	func setup(center: Vector2, p_strip: String = "fetzen") -> void:
 		_home = center
 		position = center
 		strip = p_strip
 		var spr := StripSprite.make(strip)
+		spr.n7_welt = n7_welt
+		spr.set_n7("tropfen")
 		spr.loop()
 		add_child(spr)
 		var bob := create_tween().set_loops()
@@ -1693,6 +1738,7 @@ class DropCell:
 			if target != Vector2.INF and get_parent() != null:
 				var scrap := ScrapFlutter.new()
 				scrap.strip = strip
+				scrap.n7 = N7Stil.element_tex(n7_welt, "tropfen")
 				scrap.position = _home
 				scrap.z_index = 30
 				get_parent().add_child(scrap)
@@ -1706,6 +1752,7 @@ class DropCell:
 class ScrapFlutter:
 	extends Node2D
 	var strip := "fetzen"
+	var n7: Texture2D
 	func fly_to(target: Vector2) -> void:
 		var tw := create_tween().set_parallel(true)
 		tw.tween_property(self, "position", target, 0.5) 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -1715,6 +1762,10 @@ class ScrapFlutter:
 		tw.chain().tween_callback(queue_free)
 	func _draw() -> void:
 		var cs := PuzzleGrid.CELL_SIZE
+		if n7 != null:
+			var side := cs * N7Stil.ELEMENT_BILD / N7Stil.ELEMENT_ZELLE
+			draw_texture_rect(n7, Rect2(-side * 0.5, -side * 0.5, side, side), false)
+			return
 		ObjectArt.draw(self, strip, 0, Rect2(-cs * 0.5, -cs * 0.5, cs, cs))
 
 ## Textloser Gesten-Hinweis für die Lehrräume von Welt 1 (F3: ohne jeden
@@ -1808,6 +1859,7 @@ class ExitCell:
 	extends Node2D
 	var cell: Vector2i
 	var cs: float
+	var n7_welt := 0
 	var _reachable := false
 	var _pulse := 0.0
 
@@ -1816,6 +1868,8 @@ class ExitCell:
 		cs = PuzzleGrid.CELL_SIZE
 		position = top_left
 		var spr := StripSprite.make("ausgang", Vector2(cs, cs) * 0.5)
+		spr.n7_welt = n7_welt
+		spr.set_n7("ausgang")
 		spr.loop()
 		add_child(spr)
 		queue_redraw()
@@ -1907,7 +1961,7 @@ class Board:
 	## Er steht still: keine Bewegung, also nichts, was „Bewegung reduzieren“ ändern müsste.
 	func _draw_water_ring(cell: Vector2i) -> void:
 		var cs := PuzzleGrid.CELL_SIZE
-		var c := room.grid.cell_center(cell) + Vector2(0, PaperArt.KOI_SINK * 0.5)
+		var c := room.grid.cell_center(cell) + Vector2(0, PaperArt.waterline(room.n7_welt) + 7.0 * PaperArt.U if PaperArt.n7_koi(room.n7_welt) else PaperArt.KOI_SINK * 0.5)
 		draw_set_transform(c, 0.0, Vector2(1.0, 0.34))
 		draw_arc(Vector2.ZERO, cs * 0.46, 0.0, TAU, 40, Color(PuzzleLevelScene.COLOR_ACCENT, 0.85), 3.5, true)
 		draw_arc(Vector2.ZERO, cs * 0.27, 0.0, TAU, 32, Color(PuzzleLevelScene.COLOR_ACCENT, 0.55), 2.5, true)

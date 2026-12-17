@@ -107,6 +107,19 @@ static func sprite_local(n: Node) -> Rect2:
 
 ## Sichtbarer Teil eines StripSprite (Streifen der Objekte, 144-px-Bilder).
 static func strip_local(s: StripSprite) -> Rect2:
+	# Lauf N7 E: Elemente mit gemaltem Bild messen am gemalten Bild (die alten Streifen liegen nicht mehr im Spiel)
+	var nt := s.n7_tex()
+	if nt != null:
+		var u7 := used_rect(nt)
+		if u7.size == Vector2.ZERO:
+			return Rect2()
+		var part: Array = s.n7_parts[0] if not s.n7_parts.is_empty() else [StripSprite.n7_rect(), ObjectArt.FULL]
+		var tr: Rect2 = part[0]
+		var src: Rect2 = part[1]
+		var tw := float(nt.get_width())
+		var th := float(nt.get_height())
+		var k7 := Vector2(tr.size.x / (tw * src.size.x), tr.size.y / (th * src.size.y))
+		return Rect2(tr.position + (u7.position - Vector2(tw * src.position.x, th * src.position.y)) * k7, u7.size * k7)
 	var tex := ObjectArt.tex(s.strip)
 	if tex == null or s.parts.is_empty():
 		return Rect2()

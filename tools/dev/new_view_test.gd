@@ -458,7 +458,7 @@ func _koi() -> void:
 	await settle()
 	check(scene.state.player == v(3, 2) and inky_at_state(), "der Koi hat Inky eine Zelle getragen")
 	check(koi_match() and scene.state.koi[0][0] == v(3, 3), "der Koi steht, wo der Zustand ihn nennt")
-	check(is_equal_approx(scene.stand_drop(), art.KOI_DROP), "Inky steht auf dem Rücken des Koi (Versatz %.1f)" % scene.stand_drop())
+	check(is_equal_approx(scene.stand_drop(), art.koi_drop(5)), "Inky steht auf dem Rücken des Koi (Versatz %.1f)" % scene.stand_drop())
 	await key(KEY_Z)
 	check(scene.state.player == v(1, 2) and inky_at_state() and koi_match() and scene.state.koi[0][0] == v(2, 3),
 		"Undo: Inky am Ufer, der Koi am Start")
@@ -713,24 +713,25 @@ func _wind() -> void:
 #........#
 #S......E#
 ##########"
+	# Lauf N7 E: In Welt 3 ersetzen die gemalten Windlinien die Wellen, darum laufen die Wellen-Tests in Welt 2
 	await load_room("wind1", open, 2, "# wind: 1
-", 3)
+", 2)
 	var w1: Array = await _waves(2.0)
 	check(w1[0] >= 4 and w1[0] <= 11 and w1[1] <= 6 and is_equal_approx(room().wind_layer.travel(), 1.5),
 		"Wind Stärke 1: alle 0,2 bis 0,4 s eine Welle (%d in 2 s), höchstens 6 zugleich (%d), 1,5 Zellen" % w1)
 	gs.settings["reduce_motion"] = true
 	await create_timer(0.1).timeout
-	var fan_still: int = room().fan.frame
+	var fan_still: int = room().fan.frame if room().fan != null else 0
 	var exit_still: int = room().exit_node.get_child(0).frame
 	var calm: Array = await _waves(1.0)
-	check(calm[1] == 0 and room().fan.frame == fan_still and fan_still == 0
+	check(calm[1] == 0 and (room().fan == null or room().fan.frame == fan_still) and fan_still == 0
 		and room().exit_node.get_child(0).frame == exit_still and exit_still == 0,
 		"Bewegung reduzieren im offenen Raum: keine Wellen, Fächer und Wirbel stehen auf Bild 1")
 	gs.settings["reduce_motion"] = false
 	var back: Array = await _waves(1.0)
 	check(back[0] > 0, "Bewegung wieder an: die Wellen kommen zurück")
 	await load_room("wind2", open, 2, "# wind: 2
-", 3)
+", 2)
 	var w2: Array = await _waves(2.0)
 	check(w2[0] >= 8 and w2[0] <= 21 and w2[1] <= 10 and w2[0] > w1[0] and is_equal_approx(room().wind_layer.travel(), 2.5),
 		"Wind Stärke 2: alle 0,1 bis 0,2 s (%d in 2 s), höchstens 10 zugleich (%d), 2,5 Zellen" % w2)

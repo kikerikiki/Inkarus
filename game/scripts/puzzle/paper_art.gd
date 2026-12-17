@@ -25,6 +25,24 @@ const SHIP_DROP := 9.0 * U
 const KOI_SINK := 38.0 * U
 const WATERLINE := 12.0 * U
 const KOI_DROP := 6.0 * U + KOI_SINK
+## Lauf N7 E: Das gemalte Koi-Bild schwimmt an der Oberfläche (Rücken bei Zeile 34 von 128), die
+## Wasserlinie des gemalten Wassers liegt bei Zeile 36 von 128. Sein Bild ist nicht abgesenkt.
+const KOI_DROP_N7 := 34.0 / 128.0 * CS
+const WATERLINE_N7 := 36.0 / 128.0 * CS - CS * 0.5
+
+static func n7_koi(welt: int) -> bool:
+	return N7Stil.hat_element(welt, "koi")
+
+## Versatz von Fracht auf dem Koi in der Welt `welt` (0 = alte Bilder).
+static func koi_drop(welt: int = 0) -> float:
+	return KOI_DROP_N7 if n7_koi(welt) else KOI_DROP
+
+static func koi_sink(welt: int = 0) -> float:
+	return 0.0 if n7_koi(welt) else KOI_SINK
+
+## Wasserlinie relativ zur Zellmitte (Auflösen im Wasser).
+static func waterline(welt: int = 0) -> float:
+	return WATERLINE_N7 if N7Stil.hat_element(welt, "wasser") else WATERLINE
 const FROG_DROP := 23.0 * U
 
 ## Der Frosch füllt im Streifen nur gut die halbe Zelle: so breit gezeichnet,
@@ -49,6 +67,11 @@ const PREVIEW_ALPHA := 0.5
 const PREVIEW_ALPHA_WET := 0.3
 ## Unterkante der Blätter im Bild der Bambusspitze: Darüber ist kein Halm.
 const BAMBOO_NECK := 46.0 / 144.0
+
+## Lauf N7 E: Das gemalte Bild der Schere, zugeschnappt, um die Mitte auf diese Breite gestaucht.
+const SCISSOR_SHUT := 0.35
+## Lauf N7 E: Die Tür in Welt 3 (Ziehharmonika), offen auf diesen Anteil der Zellbreite.
+const DOOR_OPEN_WIDTH := 0.15
 
 ## Dauer der kurzen Bewegungen. Nichts davon hält eine Aktion auf.
 const FOLD_TIME := 0.19
@@ -200,6 +223,8 @@ class Cell:
 	var cell: Vector2i
 	var data: PuzzleLevelData
 	var ink := Color(0.10, 0.09, 0.08)
+	## Lauf N7 E: Welt der gemalten Elementbilder (RoomView.n7_welt), 0 = alte Streifen.
+	var n7_welt := 0
 	var _known := false
 	var art: StripSprite
 
@@ -219,6 +244,7 @@ class Cell:
 
 	func _strip(strip: String) -> StripSprite:
 		var s := StripSprite.make(strip, Vector2(PaperArt.CS, PaperArt.CS) * 0.5)
+		s.n7_welt = n7_welt
 		add_child(s)
 		return s
 
@@ -243,6 +269,8 @@ class FoldCell:
 	var _amount := 0.0
 	var _solid := false
 	var _tween: Tween
+	## Lauf N7 E: so viel von `dunkel` füllt den festen Faltboden.
+	const N7_FILL := 0.55
 
 	func _built() -> void:
 		group = 1 if ch == "W" else 0
@@ -280,7 +308,43 @@ class FoldCell:
 		_amount = v
 		queue_redraw()
 
+	## Lauf N7 E: Name des gemalten Bildes (Gruppe 2 hat in Welt 3 ein eigenes), "" = alter Streifen.
+	func n7_name() -> String:
+		if group == 1 and N7Stil.hat_element(n7_welt, "faltboden2"):
+			return "faltboden2"
+		return "faltboden" if N7Stil.hat_element(n7_welt, "faltboden") else ""
+
+	## Gemalt: geliefert ist der offene Zustand (gestrichelt). Fest ist dasselbe Bild voll deckend,
+	## dazu die Fläche zu 55 % in `dunkel` gefüllt.
+	func _draw_n7(tex: Texture2D) -> void:
+		var cs := PaperArt.CS
+		var side := cs * N7Stil.ELEMENT_BILD / N7Stil.ELEMENT_ZELLE
+		var img := Rect2(-cs * 0.25, -cs * 0.25, side, side)
+		draw_texture_rect(tex, img, false)
+		var a := clampf(_amount, 0.0, 1.0)
+		if a > 0.0:
+			draw_texture_rect(tex, img, false, Color(1, 1, 1, a))
+			var inset := cs * 4.0 / N7Stil.ELEMENT_ZELLE
+			draw_rect(Rect2(inset, inset, cs - inset * 2.0, cs - inset * 2.0),
+				Color(N7Stil.dunkel(n7_welt), N7_FILL * a))
+		var mid := Vector2(cs, cs) * 0.5
+		if group == 1 and N7Stil.hat_element(n7_welt, "faltboden2"):
+			pass   # eigenes Bild: die Farbe trägt die Gruppe
+		elif N7Stil.hat_element(n7_welt, "faltboden2") and group == 0:
+			pass
+		elif frame() == 3:
+			GroupStyle.draw_badge(self, mid, 10.5, group, ink)
+		elif frame() == 0:
+			GroupStyle.draw_mark(self, mid, 8.0, group, Color(GroupStyle.color(group).darkened(0.1), 0.7))
+		if tape >= 0 and frame() >= 2:
+			ObjectArt.draw(self, "klebestreifen", tape, Rect2(0, 0, cs, cs), ObjectArt.FULL,
+				Color(1, 1, 1, 1.0 if frame() == 3 else 0.6))
+
 	func _draw() -> void:
+		var n7name := n7_name()
+		if n7name != "":
+			_draw_n7(N7Stil.element_tex(n7_welt, n7name))
+			return
 		var f := frame()
 		var col := GroupStyle.color(group)
 		var r := Rect2(0, 0, PaperArt.CS, PaperArt.CS)
@@ -567,6 +631,9 @@ class ScissorCell:
 
 	func _built() -> void:
 		art = _strip("schere")
+		art.set_n7("schere")
+		# zugeschnappt (Bild 3 und 4 des Streifens): beide Klingen zusammen
+		art.n7_stauchung = {2: PaperArt.SCISSOR_SHUT, 3: PaperArt.SCISSOR_SHUT}
 
 	func warns() -> bool:
 		return _warn
@@ -818,9 +885,12 @@ class ShipNode:
 	var move: Tween
 	## Klebestreifen auf dem Schiff (Lauf T4 B): -1 keiner, 0 oder 1.
 	var tape := -1
+	var n7_welt := 0
 
 	func _ready() -> void:
 		var art := StripSprite.make("papierschiff")
+		art.n7_welt = n7_welt
+		art.set_n7("schiffchen")   # ohne Wasser gemalt: Es liegt auf dem Wasser der Zelle (PuddleCell)
 		art.loop(ObjectArt.start_of("papierschiff", cell))
 		add_child(art)
 		if tape >= 0:
@@ -841,6 +911,7 @@ class KoiNode:
 	extends Node2D
 	var cell: Vector2i
 	var dir := 1
+	var n7_welt := 0
 	## Über der Wasserlinie: der Rücken. Darunter blass der Leib im Wasser.
 	var art := StripSprite.make("koi", Vector2(0, KOI_SINK))
 	var under := StripSprite.make("koi", Vector2(0, KOI_SINK))
@@ -850,6 +921,17 @@ class KoiNode:
 
 	func _ready() -> void:
 		var start := ObjectArt.start_of("koi", cell)
+		if PaperArt.n7_koi(n7_welt):
+			# Lauf N7 E: gemalt, ganz im Bild und an der Oberfläche; das Wasser liegt darunter
+			# (PuddleCell). Kein Absenken, keine Maske, kein blasser Leib.
+			art.position = Vector2.ZERO
+			art.n7_welt = n7_welt
+			art.set_n7("koi")
+			art.loop(start)
+			add_child(art)
+			under.visible = false
+			add_child(under)
+			return
 		# Die Masken schneiden an der Wasserlinie und am Zellboden ab.
 		var low := Clip.new(Rect2(-CS, WATERLINE, 2.0 * CS, CS * 0.5 - WATERLINE))
 		var top := Clip.new(Rect2(-CS, -CS, 2.0 * CS, CS + WATERLINE))
