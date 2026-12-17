@@ -438,3 +438,16 @@ einige stumme Töne.
 8. Erklärkarten: Passen Zettel, Rand und der neue Klebestreifen zur Levelkarte?
 9. Notizen-Bildschirm: Stört es, dass Karten verschiedener Welten verschiedene Randfarben haben?
 10. Handy: Läuft Welt 4 mit Regen flüssig, auch beim Raumwechsel?
+
+## Karten nah mit Pfeilen, Brandlöcher, Weichpapier, Menüs (neu in Lauf N10)
+
+1. Erklärkarten: Verstehst du `laufen`, `werfen`, `saugen`, `steigen` beim ersten Erscheinen allein aus Bild und Pfeil?
+2. Zweigeteilte Karten (`fass`, `sand`, `weichpapier`, `glut_loeschen`): Liest du links vorher und rechts nachher?
+3. Welche der ⚠-Karten stört dich am meisten? Besonders `letztes`, `waage`, `risswand`, `schere`.
+4. `nass_schieben`: Stören die zwei Pfeile?
+5. `laufen`: Ist das Antipp-Zeichen zu fein?
+6. Sind die Karten im Raum scharf genug, auch die mit nassen Figuren (`nass`, `kaffee`, `bambus`)?
+7. Welt 2: Sitzen die Brandlöcher gut, und läuft nirgends Ruß auf den roten Hintergrund?
+8. Welt 2: Fehlt dir in `w02_12_01` und `w02_12_04` ein Loch?
+9. Welt 4: Hebt sich das Weichpapier ganz und gerissen klar vom Boden ab?
+10. Menüs: Passt das gemalte Papier mit der blassen Sonne für Notizen, Einstellungen, Skins und Abspann?
