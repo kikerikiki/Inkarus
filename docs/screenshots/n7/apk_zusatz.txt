@@ -1,0 +1,3 @@
+Vergleich: N6 Release arm64 57 990 298 Byte (58,0 MB) -> N7 59 886 546 Byte (59,9 MB), +1 896 248 Byte (+1,9 MB). Erlaubt waren +3 MB.
+Groesste neue Posten: titel_intro.ogv +0,68 MB, Hintergruende ca. 0,76 MB, Boeden ca. 0,56 MB, Rolle 0,18 MB, Elemente ca. 0,46 MB.
+Diff-Waechter (game/levels/rooms, tools/solver, tools/dev/solutions.json gegen 1429d2f2): leer.

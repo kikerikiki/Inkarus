@@ -399,3 +399,16 @@ einige stumme Töne.
 8. Weltkarte: Sehen die Welt-Icons mit halber Auflösung noch scharf aus?
 9. Kraniche und Quaken: Sind die Kraniche jetzt gut zu sehen? Ist das Quaken passend leise?
 10. Regenwelt `w04_10_01`: Ist die Säule unter der Wolke jetzt deutlich genug?
+
+## Gemalter Stil in den Räumen (neu in Lauf N7)
+
+1. Lesbarkeit: Erkennst du in jeder Welt auf einen Blick Boden, Wand und worauf Inky stehen kann?
+2. Elemente: Sind Block, Ausgang, Platte, Haken, Stacheln und Faltboden (offen und fest) in jeder Welt klar?
+3. Welt 2: Gefallen die Brandlöcher, auch dort, wo eines in einen Holzstab ragt (`w02_12_01`)?
+4. Welt 2: Brennt eine Wand weg, entsteht der Boden dort sauber neu, ohne Flackern?
+5. Welt 3: Liest man Tür (zu und offen), Schere (offen und zu), Seidenpapier und den Fächer mit Windrichtung?
+6. Welt 1: Sitzen die Heftseiten richtig, und fehlt dir das gerissene Blatt im Bonuslevel?
+7. w01_12: Sieht der freigestellte Tintenfresser auf dem neuen Hintergrund gut aus?
+8. Welt 4: Fehlt dir das dunkler werdende Randbild? Ist der Regen in der neuen Farbe gut zu sehen?
+9. Bedienung: Passen Karte und Knöpfe, oder soll die Karte kompakt werden wie in der Vorlage?
+10. Handy: Läuft ein großer Raum (`w02_12_01`, `w05_13`) flüssig, und sind die Bilder scharf?

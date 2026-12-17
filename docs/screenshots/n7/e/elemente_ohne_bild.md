@@ -4,8 +4,8 @@ Alles, was im Spiel noch im alten Stil gezeichnet wird (Lauf N7, Teil 2 und 4b e
 Stacheln, Platte, Haken, Waagschale, Faltboden, Dunkel, Wasser, Koi und in Welt 3 zusätzlich Tür, Seidenpapier,
 Leiter, Schere, Schiffchen, leere Stelle, Fächer). Jede Zeile hat einen Ausschnitt (4 x 4 Zellen) in
 `ohne_bild/<Datei>.png` und einen Satz zur Lesbarkeit. Die Sammelblätter `ohne_bild/blatt_01..04.png` zeigen
-alle Ausschnitte nebeneinander (Reihenfolge wie unten). Die Bilder stehen noch auf dem alten Boden; der neue
-Boden aus Strang R kommt erst nach dem Zusammenführen.
+alle Ausschnitte nebeneinander (Reihenfolge wie unten). Die Bilder stehen auf dem neuen Boden (nach dem Zusammenführen neu erzeugt,
+mit `APPDATA` unter `build/n7/haupt`).
 
 Erzeugen (ein Lauf, ein Fenster, alle Bilder):
 

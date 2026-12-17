@@ -188,7 +188,7 @@ func run_surfaces(size_name: String, win: Vector2i) -> void:
 			var cf: Font = load("res://addons/coldrock-theme/assets/fonts/clean-bold.ttf")
 			if cf.get_string_size(cost, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x > c.custom_minimum_size.x - 12.0 - 38.0:
 				overflow.append("%s Skins: Bedingung „%s“ passt nicht in die Karte" % [tag, cost])
-	check(cards == 11, "%s: elf Skin-Karten geprüft (%d)" % [tag, cards])
+	check(cards == 12, "%s: zwölf Skin-Karten (mit Katze, N6) geprüft (%d)" % [tag, cards])
 	# --- Weltkarte: Levelkarte und Übersicht
 	gs.progress = {}
 	for w in range(1, 4):
