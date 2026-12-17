@@ -412,3 +412,16 @@ einige stumme Töne.
 8. Welt 4: Fehlt dir das dunkler werdende Randbild? Ist der Regen in der neuen Farbe gut zu sehen?
 9. Bedienung: Passen Karte und Knöpfe, oder soll die Karte kompakt werden wie in der Vorlage?
 10. Handy: Läuft ein großer Raum (`w02_12_01`, `w05_13`) flüssig, und sind die Bilder scharf?
+
+## Rand, Elemente, Welt 2 und 4 (neu in Lauf N8)
+
+1. Rand: Ist die Linie überall geschlossen, und erkennst du an der dickeren Kante, wo Inky stehen kann?
+2. Rand: Soll die Linie unruhiger werden wie in der Vorlage, oder passt sie so?
+3. Welt 3: Liest du das Seidenpapier-Band (heil und gerissen) und den pulsierenden Warnschein der Schere?
+4. Elemente: Erkennst du in Welt 1, 2, 4 und 5 jedes Element auf einen Blick, vor allem Löschblatt, Stopper und Pinselpunkt?
+5. Tür: Reichen 25 % Deckkraft, um „offen“ klar von „zu“ zu trennen?
+6. Presse (Welt 5) und Sand mit Tinte (Welt 2): Stören das angehobene Bild und der alte Sand-Stil?
+7. `w01_12`: Sitzt der große Tintenfresser richtig, und bleibt die Karte oben lesbar?
+8. Welt 2: Gefallen die größeren Brandlöcher? Fehlen sie dir in `w02_12_01` und `w02_04_03`?
+9. Welt 4: Wird es von Level 1 bis 11 spürbar dunkler, und siehst du den Regen auf dem Boden?
+10. Handy: Laufen große Räume (`w02_12_01`, `w05_13`) flüssig, auch wenn Glut eine Wand frisst?
