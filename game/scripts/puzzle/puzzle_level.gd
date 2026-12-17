@@ -373,6 +373,7 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 	hud.layer = 2   # über der Schriftrolle (ScrollWipe, 1)
 	add_child(hud)
 	hud.build(level_name(), rooms.size(), _has_drop)
+	hud.set_world(_hud_world(room_data[0] if not room_data.is_empty() else null))
 	hud.menu_pressed.connect(hud.open_pause)
 	hud.leave_pressed.connect(_leave_to_map)
 	hud.note_pressed.connect(func() -> void:
@@ -410,6 +411,14 @@ func theme_for_look(look: int) -> WorldTheme:
 	if look <= 0:
 		return theme_res
 	return WorldTheme.for_level("w%02d_01" % look)
+
+## Lauf N7, Teil 5: Welt, deren Farben Levelkarte und runde Knöpfe tragen: die Optik des
+## Raums (`skin`, `look`), sonst die eigene Welt des Levels.
+func _hud_world(d: PuzzleLevelData) -> int:
+	var lk := d.appearance() if d != null else 0
+	if lk > 0:
+		return lk
+	return clampi(Notes.world, 1, 5)
 
 ## Der Hintergrund des aktuellen Raums ist sichtbar, die anderen nicht.
 func _show_backdrop() -> void:
@@ -577,6 +586,7 @@ func _enter_room(index: int) -> void:
 	SoundBank.hush = data.end_dark
 	Ink.set_budget(data.ink)
 	hud.set_par(data.par, LevelCatalog.has_thrifty(manifest.id))
+	hud.set_world(_hud_world(data))
 	hud.solution_ok = SolutionPlayer.has(data.id)
 	sync_board()
 	_update_hud()

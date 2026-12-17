@@ -52,6 +52,9 @@ var budget_label: Label
 ## Blatt), entfallen „Ziel: N“ und der zweite Platz im Level-Ende.
 var has_thrifty_star := true
 var _title_lift := 0.0
+## Lauf N7, Teil 5: Welt, deren Optik der Raum zeigt (1 bis 5); bestimmt `ui_tinte` von
+## Karte und runden Knöpfen. Die Szene setzt sie je Raum (`set_world`).
+var world := 1
 ## So weit rückt der Titel nach unten, wenn „Ziel: N“ fehlt.
 const TITLE_DROP := 16.0
 var feedback: Label
@@ -102,7 +105,7 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 	title = Label.new()
 	title.text = level_name
 	title.add_theme_font_size_override("font_size", 34)
-	title.add_theme_color_override("font_color", PuzzleLevelScene.COLOR_INK)
+	title.add_theme_color_override("font_color", N7Stil.ui_tinte(world))
 	title.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.offset_top = 58
@@ -111,7 +114,7 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 
 	budget_label = Label.new()
 	budget_label.add_theme_font_size_override("font_size", 22)
-	budget_label.add_theme_color_override("font_color", Color(PuzzleLevelScene.COLOR_INK, 0.55))
+	budget_label.add_theme_color_override("font_color", Color(N7Stil.ui_tinte(world), 0.75))
 	budget_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	budget_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	budget_label.offset_top = 98
@@ -155,6 +158,7 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 	back_button = UiKit.IconButton.new("menu", 84.0)
 	back_button.custom_minimum_size = Vector2(84, 84)
 	back_button.halo = true
+	back_button.n7_welt = world
 	back_button.position = Vector2(16, 48)
 	back_button.pressed.connect(func() -> void: menu_pressed.emit())
 	add_child(back_button)
@@ -163,6 +167,7 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 	help_button = UiKit.IconButton.new("help", 84.0)
 	help_button.custom_minimum_size = Vector2(84, 84)
 	help_button.halo = true
+	help_button.n7_welt = world
 	help_button.anchor_left = 1.0
 	help_button.anchor_right = 1.0
 	help_button.offset_left = -100
@@ -257,6 +262,7 @@ func _bottom_button(glyph: String, left: float) -> UiKit.IconButton:
 	var b := UiKit.IconButton.new(glyph, 104.0)
 	b.custom_minimum_size = Vector2(104, 104)
 	b.halo = true
+	b.n7_welt = world
 	b.anchor_left = 0.5
 	b.anchor_right = 0.5
 	b.anchor_top = 1.0
@@ -278,6 +284,18 @@ func set_par(par: int, thrifty_star: bool = true) -> void:
 	var lift := 0.0 if thrifty_star else TITLE_DROP
 	title.offset_top += lift - _title_lift
 	_title_lift = lift
+	head_paper.queue_redraw()
+
+## Lauf N7, Teil 5: Die Optik des Raums (Welt 1 bis 5) färbt Karte und runde Knöpfe.
+func set_world(n: int) -> void:
+	world = clampi(n, 1, 5)
+	if title == null:
+		return
+	title.add_theme_color_override("font_color", N7Stil.ui_tinte(world))
+	budget_label.add_theme_color_override("font_color", Color(N7Stil.ui_tinte(world), 0.75))
+	for b: UiKit.IconButton in [back_button, help_button, undo_button, restart_button]:
+		if b != null:
+			b.n7_welt = world
 	head_paper.queue_redraw()
 
 func set_undo_available(available: bool) -> void:
@@ -803,6 +821,7 @@ func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
 
 	var again := UiKit.IconButton.new("restart", 92.0)
 	again.name = "Again"
+	again.n7_welt = world
 	again.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	again.pressed.connect(func() -> void: again_pressed.emit())
 	buttons.add_child(again)
@@ -816,6 +835,7 @@ func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
 	# und nach einem Abschlusslevel die Bildfolge mit.
 	var map_btn := UiKit.IconButton.new("map", 92.0)
 	map_btn.name = "ToMap"
+	map_btn.n7_welt = world
 	map_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	map_btn.pressed.connect(func() -> void: map_pressed.emit())
 	buttons.add_child(map_btn)
@@ -868,12 +888,17 @@ class HeadPaper:
 		w = maxf(w, float(hud.dots.room_count) * 30.0 + 40.0)
 		# zwischen die beiden runden Knöpfe
 		w = clampf(w + 56.0, 260.0, size.x - 236.0)
+		draw_style_box(style(), Rect2((size.x - w) * 0.5, 54.0, w, LevelHud.HEAD_BOTTOM - 54.0))
+
+	## Lauf N7, Teil 5: Fläche, Rahmen und Ecken laut stil.json, Rahmen in ui_tinte der Welt.
+	func style() -> StyleBoxFlat:
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.972, 0.952, 0.905, 0.88)
-		sb.set_corner_radius_all(22)
-		sb.shadow_color = Color(0, 0, 0, 0.16)
-		sb.shadow_size = 5
-		draw_style_box(sb, Rect2((size.x - w) * 0.5, 54.0, w, LevelHud.HEAD_BOTTOM - 54.0))
+		sb.bg_color = N7Stil.karte_flaeche()
+		sb.border_color = N7Stil.ui_tinte(hud.world)
+		sb.set_border_width_all(roundi(N7Stil.karte_randbreite()))
+		sb.set_corner_radius_all(roundi(N7Stil.karte_eckenradius()))
+		sb.anti_aliasing = true
+		return sb
 
 ## Räume des Levels als Punkte: geschafft = gefüllt, aktuell = Akzentring,
 ## offen = blass. Rechts daneben der Fetzen (blass / gefunden).

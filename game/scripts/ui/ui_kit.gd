@@ -306,6 +306,12 @@ class IconButton:
 	const ICON_CENTERS := {"zurueck": Vector2(65, 62), "neustart": Vector2(66, 65.7)}
 	var glyph := "menu"
 	var halo := false            # heller Papierkreis dahinter (über dunklem Grund)
+	## Lauf N7, Teil 5: > 0 = gemalter Stil dieser Welt (Scheibe in ui_tinte, heller Ring).
+	var n7_welt := 0:
+		set(v):
+			n7_welt = v
+			if _face != null:
+				_face.queue_redraw()
 	var dimmed := false:
 		set(v):
 			dimmed = v
@@ -329,7 +335,7 @@ class RoundFace:
 		var b := get_parent() as IconButton
 		if b == null:
 			return
-		var now := [b.dimmed, b.disabled, b.get_draw_mode(), size]
+		var now := [b.dimmed, b.disabled, b.get_draw_mode(), size, b.n7_welt]
 		if now != _seen:
 			_seen = now
 			queue_redraw()
@@ -338,6 +344,9 @@ class RoundFace:
 		var b := get_parent() as IconButton
 		var mode := b.get_draw_mode()
 		var pressed := mode == BaseButton.DRAW_PRESSED or mode == BaseButton.DRAW_HOVER_PRESSED
+		if b.n7_welt > 0:
+			_draw_n7(b, pressed)
+			return
 		var form: int = UiKit.ROUND_FORMS.get(b.glyph, 1)
 		var tex := UiKit.menu_tex("knopf_rund" + UiKit.form_suffix(form)
 			+ ("_gedrueckt" if pressed else ""))
@@ -361,6 +370,33 @@ class RoundFace:
 			var w := font.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			draw_string(font, c + Vector2(-w * 0.5, (font.get_ascent(fs) - font.get_descent(fs)) * 0.5), "?",
 				HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(UiKit.COLOR_PAPER, tint.a))
+
+	## Lauf N7, Teil 5: Scheibe in `ui_tinte` der Welt, heller Ring, Symbol hell. Größe und
+	## Lage des Knopfs wie vorher (Scheibe = alter Kreis, der Ring sitzt auf seinem Rand).
+	func _draw_n7(b: IconButton, pressed: bool) -> void:
+		var d := minf(size.x, size.y)
+		var c := size * 0.5
+		var a := 0.4 if b.dimmed or b.disabled else 1.0
+		var disc := N7Stil.ui_tinte(b.n7_welt)
+		if pressed:
+			disc = disc.lerp(Color.WHITE, 0.18)
+		var ring := N7Stil.knopf_ring()
+		var rw := N7Stil.knopf_ringbreite()
+		disc.a = a
+		ring.a = a
+		draw_circle(c, d * 0.5, disc, true, -1.0, true)
+		draw_arc(c, d * 0.5, 0.0, TAU, 64, ring, rw, true)
+		if IconButton.ICONS.has(b.glyph):
+			var s := d * 0.66
+			var name: String = IconButton.ICONS[b.glyph]
+			var mid: Vector2 = IconButton.ICON_CENTERS.get(name, Vector2(64, 64))
+			draw_texture_rect(UiKit.icon(name, true), Rect2(c - mid * s / 128.0, Vector2(s, s)), false, Color(1, 1, 1, a))
+		else:
+			var font := load(UiKit.BUTTON_FONT) as Font
+			var fs := int(d * 0.56)
+			var w := font.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			draw_string(font, c + Vector2(-w * 0.5, (font.get_ascent(fs) - font.get_descent(fs)) * 0.5), "?",
+				HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(ring, a))
 
 ## Kleiner Papierzettel aus karte_dialog (Papier, Schatten, Risskante unten),
 ## ohne Heftlinien und Randlinie. `r`: das Papier, `k`: Maßstab der Grafik.

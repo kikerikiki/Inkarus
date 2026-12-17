@@ -68,3 +68,31 @@ static func element_pfad(n: int, name: String) -> String:
 
 static func strich_pfad(name: String) -> String:
 	return "%sstriche/%s.png" % [DIR, name]
+
+# ---------------------------------------------------------------- Bedienung (Teil 5)
+
+## Die Maße in stil.json (Karte, Knöpfe) gelten für die Bezugsbreite 1080; das Spiel
+## rechnet in 720 x 1280 (Stretch canvas_items).
+const BEZUG_SKALA := 720.0 / 1080.0
+
+static func ui_px(v: float) -> float:
+	return v * BEZUG_SKALA
+
+## Fläche der Levelkarte samt Deckkraft im Alpha.
+static func karte_flaeche() -> Color:
+	var k := karte()
+	var c := Color(str(k.get("flaeche", "#fcf6e6")))
+	c.a = float(k.get("deckkraft", 0.93))
+	return c
+
+static func karte_randbreite() -> float:
+	return ui_px(float(karte().get("randbreite", 6)))
+
+static func karte_eckenradius() -> float:
+	return ui_px(float(karte().get("eckenradius", 34)))
+
+static func knopf_ring() -> Color:
+	return Color(str(knopf().get("ring", "#fcf6e6")))
+
+static func knopf_ringbreite() -> float:
+	return ui_px(float(knopf().get("ringbreite", 5)))
