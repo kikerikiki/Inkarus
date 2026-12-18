@@ -74,7 +74,7 @@ const SCISSOR_SHUT := 0.35
 const DOOR_OPEN_WIDTH := 0.15
 
 ## Dauer der kurzen Bewegungen. Nichts davon hält eine Aktion auf.
-const FOLD_TIME := 0.19
+const FOLD_TIME := 0.3   # Lauf N12 W (C1): faltet sich in 0,3 s
 ## Lauf T7, B2: Koi, Froschflug und Anstoßen tragen Inky: sie laufen im Tempo
 ## von LevelAnimator.INKY_TEMPO.
 const KOI_TIME := 0.16 * LevelAnimator.INKY_TEMPO
@@ -266,6 +266,10 @@ class FoldCell:
 	var _amount := 0.0
 	var _solid := false
 	var _tween: Tween
+	## Lauf N12 W (C1): Fortschritt des Faltens 0..1 (-1 = keine Animation). Bis 0,5 klappt der alte Zustand zu,
+	## ab 0,5 der neue wieder auf.
+	var _fold_t := -1.0
+	var _fold_tw: Tween
 	## Lauf N7 E: so viel von `dunkel` füllt den festen Faltboden.
 	const N7_FILL := 0.55
 
@@ -294,16 +298,44 @@ class FoldCell:
 		if _tween != null:
 			_tween.kill()
 			_tween = null
+		_stop_fold()
 		if instant:
 			_set_amount(target)
 			return
 		RoomView.cue_from(self, "fold")
 		_tween = create_tween()
 		_tween.tween_method(_set_amount, _amount, target, PaperArt.FOLD_TIME)
+		if n7_name() != "" and not ObjectArt.reduced():
+			_fold_tw = create_tween()
+			_fold_tw.tween_method(_set_fold_t, 0.0, 1.0, PaperArt.FOLD_TIME)
+			_fold_tw.tween_callback(_stop_fold)
 
 	func _set_amount(v: float) -> void:
 		_amount = v
 		queue_redraw()
+
+	func _set_fold_t(v: float) -> void:
+		_fold_t = v
+		queue_redraw()
+
+	func _stop_fold() -> void:
+		if _fold_tw != null:
+			_fold_tw.kill()
+			_fold_tw = null
+		if _fold_t >= 0.0:
+			_fold_t = -1.0
+			queue_redraw()
+
+	## Springt ans Ende der Animation (der Spieler macht weiter).
+	func finish() -> void:
+		if _tween != null and _tween.is_running():
+			_tween.kill()
+			_tween = null
+			_set_amount(1.0 if _solid else 0.0)
+		_stop_fold()
+
+	func folding() -> bool:
+		return _fold_t >= 0.0
 
 	## Lauf N7 E: Name des gemalten Bildes (Gruppe 2 hat in Welt 3 ein eigenes), "" = alter Streifen.
 	func n7_name() -> String:
@@ -317,6 +349,9 @@ class FoldCell:
 		var cs := PaperArt.CS
 		var side := cs * N7Stil.ELEMENT_BILD / N7Stil.ELEMENT_ZELLE
 		var img := Rect2(-cs * 0.25, -cs * 0.25, side, side)
+		if _fold_t >= 0.0:
+			_draw_folding(tex, img)
+			return
 		draw_texture_rect(tex, img, false)
 		var a := clampf(_amount, 0.0, 1.0)
 		if a > 0.0:
@@ -336,6 +371,21 @@ class FoldCell:
 		if tape >= 0 and frame() >= 2:
 			ObjectArt.draw(self, "klebestreifen", tape, Rect2(0, 0, cs, cs), ObjectArt.FULL,
 				Color(1, 1, 1, 1.0 if frame() == 3 else 0.6))
+
+	## Lauf N12 W (C1): Der Faltboden klappt an der Mitte zu (alter Zustand, bis 0,5) und wieder auf (neuer Zustand):
+	## zwei Hälften, links heller, rechts dunkler. Fest = Bild plus `dunkel`-Füllung wie im Stand.
+	func _draw_folding(tex: Texture2D, img: Rect2) -> void:
+		var cs := PaperArt.CS
+		var phi := 1.0 - absf(_fold_t * 2.0 - 1.0)
+		var was_solid := _solid if _fold_t >= 0.5 else not _solid
+		var c := N12Fold.width_k(phi)
+		var s := N12Fold.tilt(phi)
+		N12Fold.draw(self, tex, img, c, s)
+		if was_solid:
+			var inset := cs * 4.0 / N7Stil.ELEMENT_ZELLE
+			N12Fold.draw(self, tex, img, c, s)
+			N12Fold.draw(self, null, Rect2(inset, inset, cs - inset * 2.0, cs - inset * 2.0), c, s,
+				Color(N7Stil.dunkel(n7_welt), N7_FILL))
 
 	func _draw() -> void:
 		var n7name := n7_name()
@@ -442,6 +492,14 @@ class FrogCell:
 	func diving() -> bool:
 		return _diving
 
+	## Lebende Staubwölkchen des Abgangs (Tests).
+	func puff_count() -> int:
+		var n := 0
+		for p in _puffs:
+			if is_instance_valid(p) and p.is_inside_tree():
+				n += 1
+		return n
+
 	func spring(left: int = -1) -> void:
 		if _gone:
 			return
@@ -518,10 +576,27 @@ class FrogCell:
 
 	func _stop_dive() -> void:
 		_diving = false
+		if _leave_tw != null:
+			_leave_tw.kill()
+			_leave_tw = null
+		for p in _puffs:
+			if is_instance_valid(p):
+				(p as Node).queue_free()
+		_puffs.clear()
 		art.position = Vector2(PaperArt.CS, PaperArt.CS) * 0.5
+		art.rotation = 0.0
+		art.scale = Vector2(float(dir), 1.0)
+		art.modulate = Color.WHITE
+		art.z_index = 0
 
-	## Das Ereignis `frog_dive`: Anlauf, Sprung, kopfüber ins Wasser, Ringe. Mit
-	## „Bewegung reduzieren“ ist er einfach weg und das Wasser da.
+	## Lauf N12 W (C4): Das Ereignis `frog_dive` (sein letzter Wurf ist getan): Er duckt sich, springt in einem
+	## Bogen aus dem Bild (0,5 s) und hinterlässt zwei Staubwölkchen; danach ist die Zelle Wasser. Mit „Bewegung
+	## reduzieren“ ist er einfach weg und das Wasser da. Rückgängig/Neuaufbau (`_set_gone`) bricht alles ab.
+	const LEAVE_DUCK := 0.1
+	const LEAVE_FLIGHT := 0.4
+	var _leave_tw: Tween
+	var _puffs: Array = []
+
 	func dive() -> void:
 		if _gone:
 			return
@@ -533,24 +608,90 @@ class FrogCell:
 		_diving = true
 		if _tag != null:
 			_tag.visible = false
-		art.swap("frosch_abtauchen")
-		art.once(PackedInt32Array([0, 1, 2, 3, 4, 5, 6, 7, 8]), _dive_done)
-		var tw := create_tween()
-		tw.tween_interval(float(DIVE_SPLASH_FRAME) / ObjectArt.fps("frosch_abtauchen"))
-		tw.tween_callback(_splash)
+		art.swap(_rest_strip())
+		art.still(1)   # geduckt
+		art.z_index = 2   # über dem Wasser, das unter ihm erscheint
+		var base := Vector2(PaperArt.CS, PaperArt.CS) * 0.5
+		art.position = base
+		var dx := float(dir) * PaperArt.CS * 1.6
+		# Ziel: oberhalb des Bildschirms (Zeichenfläche), in Zellkoordinaten
+		var inv := get_global_transform_with_canvas().affine_inverse()
+		var up := minf((inv * Vector2(get_global_transform_with_canvas().origin.x, -160.0)).y - base.y,
+			-PaperArt.CS * 2.0)
+		_leave_tw = create_tween()
+		_leave_tw.tween_property(art, "scale", Vector2(float(dir) * 1.12, 0.82), LEAVE_DUCK)
+		_leave_tw.tween_callback(_leave_launch)
+		_leave_tw.tween_method(func(t: float) -> void:
+			var arch := -PaperArt.CS * 0.9 * 4.0 * t * (1.0 - t)
+			art.position = base + Vector2(dx * t, up * t * t * (3.0 - 2.0 * t) + arch)
+			art.rotation = float(dir) * 0.9 * t
+			art.scale = Vector2(float(dir) * lerpf(0.9, 1.0, t), lerpf(1.2, 1.0, t)), 0.0, 1.0, LEAVE_FLIGHT) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		_leave_tw.tween_callback(_dive_done)
 
-	func _splash() -> void:
-		if not _diving:
-			return
-		art.position.y += DIVE_SHIFT * PaperArt.FROG_RECT.size.y / 144.0
+	## Abflug: Staubwölkchen links und rechts der Füße; die Zelle wird Wasser.
+	func _leave_launch() -> void:
+		art.still(3)   # gestreckt
 		if water != null:
 			water.visible = true
+		var feet := Vector2(PaperArt.CS * 0.5, PaperArt.CS * 0.3)
+		for side in [-1.0, 1.0]:
+			var puff := DustPuff.new()
+			puff.position = feet + Vector2(side * PaperArt.CS * 0.22, 0.0)
+			puff.side = side
+			puff.tint = N7Stil.boden_farbe(3) if get_parent() != null else Color.WHITE
+			puff.edge = N7Stil.dunkel(3)
+			add_child(puff)
+			_puffs.append(puff)
+
+	## Ein Staubwölkchen: wächst, treibt nach außen und blendet in 0,45 s aus; danach weg.
+	class DustPuff:
+		extends Node2D
+		var side := 1.0
+		var tint := Color(0.96, 0.94, 0.98)
+		var edge := Color(0.12, 0.25, 0.31)
+		var _t := 0.0
+		var _x0 := 0.0
+
+		func _ready() -> void:
+			z_index = 3
+			_x0 = position.x
+			var tw := create_tween()
+			tw.tween_method(func(v: float) -> void:
+				_t = v
+				scale = Vector2.ONE * lerpf(0.5, 1.5, v)
+				position.x = _x0 + side * PaperArt.CS * 0.2 * v
+				queue_redraw(), 0.0, 1.0, 0.45)
+			tw.tween_callback(queue_free)
+
+		func _draw() -> void:
+			var a := 0.85 * (1.0 - _t)
+			var r := PaperArt.CS * 0.13
+			draw_circle(Vector2.ZERO, r, Color(tint, a))
+			draw_circle(Vector2(side * r * 0.9, -r * 0.5), r * 0.7, Color(tint, a))
+			draw_arc(Vector2.ZERO, r, 0.0, TAU, 18, Color(edge, a * 0.6), 1.6, true)
+
+	## Springt ans Ende des Abgangs (der Spieler macht weiter).
+	func finish() -> void:
+		if _diving:
+			if _leave_tw != null:
+				_leave_tw.kill()
+				_leave_tw = null
+			for p in _puffs:
+				if is_instance_valid(p):
+					(p as Node).queue_free()
+			_puffs.clear()
+			_dive_done()
 
 	func _dive_done() -> void:
 		if not _diving:
 			return
 		_diving = false
 		art.visible = false
+		art.z_index = 0
+		art.position = Vector2(PaperArt.CS, PaperArt.CS) * 0.5
+		art.rotation = 0.0
+		art.scale = Vector2(float(dir), 1.0)
 		if water != null:
 			water.visible = true
 
@@ -575,7 +716,7 @@ class FrogCell:
 	func action_end(s: PuzzleState, pending: bool = false) -> void:
 		# Der Frosch ist laut Zustand abgetaucht, sein Ereignis kam nicht an.
 		if PuzzleRules.frog_gone(data, s, cell) and not _gone:
-			_set_gone(true)
+			dive()   # Lauf N12 W (C4): er geht mit Animation (reduziert: sofort weg)
 		if _gone:
 			return
 		var now := _above(s)
@@ -1082,6 +1223,7 @@ class KoiNode:
 			art.n7_welt = n7_welt
 			art.set_n7("koi")
 			art.loop(start)
+			art.material = N12Anim.koi_material(cell)   # Lauf N12 W (D3): schlängelt, zieht hin und her
 			add_child(art)
 			under.visible = false
 			add_child(under)

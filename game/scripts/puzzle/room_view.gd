@@ -424,7 +424,7 @@ func _add_paper(holder: Node2D, ch: String, cell: Vector2i) -> bool:
 	node.setup(ch, cell, grid.cell_top_left(cell), theme_res, data)
 	if node is PaperArt.FoldCell:
 		_folds[cell] = node
-		(node as PaperArt.FoldCell).tape = tape_stage
+		(node as PaperArt.FoldCell).tape = -1   # Lauf N12 W (C3): Pflaster trägt nur der Frosch
 	else:
 		_papers[cell] = node
 	if node is PaperArt.FrogCell and data.frog_uses > 0:
@@ -471,6 +471,7 @@ func _build_fan() -> void:
 		fan.n7_welt = n7_welt
 		fan.n7_parts = FanArt.parts()
 		fan.set_n7("faecher")
+		fan.material = N12Anim.fan_material()   # Lauf N12 W (C2): schwenkt +-8 Grad in 1,2 s
 		add_child(fan)
 		wind_lines = FanArt.WindLines.new()
 		add_child(wind_lines)
@@ -743,6 +744,17 @@ func mech_at(cell: Vector2i) -> MechCell:
 
 func fold_at(cell: Vector2i) -> PaperArt.FoldCell:
 	return _folds.get(cell)
+
+## Lauf N12 W: Türen, Faltböden und der abgehende Frosch springen ans Ende ihrer Animation (der Spieler macht
+## weiter). Der Regelzustand ist längst da; das ändert nur die Ansicht.
+func finish_elements() -> void:
+	for cell: Vector2i in _doors:
+		(_doors[cell] as DoorCell).finish()
+	for cell: Vector2i in _folds:
+		(_folds[cell] as PaperArt.FoldCell).finish()
+	for cell: Vector2i in _papers:
+		if _papers[cell] is PaperArt.FrogCell:
+			(_papers[cell] as PaperArt.FrogCell).finish()
 
 ## Frosch, Schere, Siegel, Pinselpunkt oder Bambus einer Zelle (null = keins).
 func paper_at(cell: Vector2i) -> PaperArt.Cell:
@@ -1334,7 +1346,7 @@ func _sync_floaters(state: PuzzleState, animate: bool) -> void:
 	for cell in missing:
 		var ship := PaperArt.ShipNode.new()
 		ship.n7_welt = n7_welt
-		ship.tape = tape_stage
+		ship.tape = -1   # Lauf N12 W (C3): das Schiffchen hat nie ein Pflaster
 		ship.cell = cell
 		ship.position = grid.cell_center(cell)
 		_floaters.add_child(ship)

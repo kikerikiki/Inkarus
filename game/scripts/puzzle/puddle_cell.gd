@@ -28,6 +28,11 @@ var _water: StripSprite
 ## Lauf N7 E: Welt der gemalten Elementbilder (RoomView.n7_welt), 0 = alte Streifen.
 var n7_welt := 0
 var _n7 := false
+var _data: PuzzleLevelData
+var _left_water := false
+var _right_water := false
+var _ink_layer: Node2D
+var _steg_layer: Node2D
 
 func setup(p_cell: Vector2i, top_left: Vector2, p_theme: WorldTheme,
 		run_start: Vector2i, p_data: PuzzleLevelData) -> void:
@@ -45,16 +50,21 @@ func setup(p_cell: Vector2i, top_left: Vector2, p_theme: WorldTheme,
 	_water.set_n7("wasser")
 	_n7 = N7Stil.hat_element(n7_welt, "wasser")
 	if _n7:
-		# Wasser neben Wasser stößt an der Zellgrenze zusammen (kein weicher Rand dazwischen);
-		# sonst reicht das Bild ein Stück über die Zelle hinaus (Zeilen 25 bis 166 von 192).
-		var left := p_data.in_bounds(cell + Vector2i.LEFT) and p_data.at(cell + Vector2i.LEFT) == "~"
-		var right := p_data.in_bounds(cell + Vector2i.RIGHT) and p_data.at(cell + Vector2i.RIGHT) == "~"
-		var x0 := 30.0 if left else 25.0     # 2 Bildpunkte Überlappung gegen Haarlinien an der Naht
-		var x1 := 162.0 if right else 166.0
-		var k := cs / N7Stil.ELEMENT_ZELLE
-		_water.n7_parts = [[Rect2((x0 - 96.0) * k, -96.0 * k, (x1 - x0) * k, N7Stil.ELEMENT_BILD * k),
-			Rect2(x0 / 192.0, 0.0, (x1 - x0) / 192.0, 1.0)]]
+		# Lauf N12 W (A3): Das gemalte Wasser zeichnet die Zelle selbst (N12Wasser): eine Fläche über alle
+		# Wasserfelder, eine Wellenlinie, Steg an offenen Seiten, Tinte im neuen Stil. Der Streifen bleibt als
+		# unsichtbarer Träger des Bildnamens (Tests, Werkzeuge).
+		_data = p_data
+		_water.visible = false
+		texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_left_water = _is_water(cell + Vector2i.LEFT)
+		_right_water = _is_water(cell + Vector2i.RIGHT)
+		_ink_layer = N12Wasser.Layer.new(self, 0)
+		_steg_layer = N12Wasser.Layer.new(self, 1)
 	add_child(_water)
+	if _n7:
+		add_child(_ink_layer)
+		add_child(_steg_layer)
 	# Rahmen, wo das Wasser sonst offen endete (Korrektur C8). Er hängt nur am
 	# Raumplan: Füllen und Undo ändern nichts daran. Das gemalte Wasser hat seinen Rand selbst.
 	for side in ([] if _n7 else frame_sides(p_data, cell)):
@@ -97,8 +107,11 @@ func fill_animated(impact_rel_x: float) -> void:
 
 func _set_progress(v: float) -> void:
 	_progress = v
-	_water.visible = v < 1.0
+	_water.visible = v < 1.0 and not _n7
 	queue_redraw()
+	if _n7:
+		_ink_layer.queue_redraw()
+		_steg_layer.queue_redraw()
 
 func _h(i: int) -> float:
 	return WallPainter._hs(cell.x, cell.y, i)
@@ -110,6 +123,9 @@ const WATER_TOP_N7 := 36.0 / 128.0
 const FILLED_TOP := 0.0
 
 func _draw() -> void:
+	if _n7:
+		_draw_water_n7()
+		return
 	var surface := cs * 0.5
 	if _n7:
 		surface = WATER_TOP_N7 * cs - 10.0   # gemalt liegt die Oberfläche bei Zeile 36 von 128
@@ -145,3 +161,56 @@ func _draw_ink(surface: float) -> void:
 			var x := cs * float(i) / 6.0
 			pts.append(Vector2(x, y + absf(_h(50 + i)) * 1.5))
 		draw_polyline(pts, ink, edge_width, true)
+
+# ---------------------------------------------------------------- Lauf N12 W (A3): gemaltes Wasser
+
+func _is_water(c: Vector2i) -> bool:
+	return _data != null and _data.in_bounds(c) and _data.at(c) == "~"
+
+## Linke und rechte Kante des Zeichenstücks: Wasser-Nachbarn werden um OVERLAP überlappt.
+func _x_range() -> Vector2:
+	return Vector2(-N12Wasser.OVERLAP if _left_water else 0.0, cs + N12Wasser.OVERLAP if _right_water else cs)
+
+## Das offene Wasser: Fläche und Wellenlinie, solange nicht ganz mit Tinte gefüllt.
+func _draw_water_n7() -> void:
+	if _progress >= 1.0:
+		return
+	var tex := N12Wasser.body_tex(n7_welt)
+	if tex == null:
+		return
+	var xr := _x_range()
+	var top := N12Wasser.surface_y(cs)
+	var b: Array = N12Wasser.body(n7_welt, position.x, xr.x, xr.y, top, cs)
+	draw_polygon(b[0], PackedColorArray([Color.WHITE]), b[1], tex)
+	var line := N12Wasser.wave_line(position.x, xr.x, xr.y, top, cs)
+	draw_polyline(line, Color(0.86, 0.93, 0.96, 0.92), cs * 0.05, true)
+
+## Tinte (Kind-Ebene mit dem Tönungs-Shader): breitet sich von der Aufschlagstelle aus, steigt bis zur Zelloberkante.
+func n12_draw_ink(ci: CanvasItem) -> void:
+	if _progress <= 0.0:
+		return
+	var tex := N12Wasser.body_tex(n7_welt)
+	if tex == null:
+		return
+	var p := _progress
+	var xr := _x_range()
+	var cx := _impact_x * cs
+	var half_w := lerpf(6.0, maxf(cx, cs - cx) + 2.0, p)
+	var left := xr.x if p >= 1.0 else maxf(xr.x, cx - half_w)
+	var right := xr.y if p >= 1.0 else minf(xr.y, cx + half_w)
+	var top := lerpf(N12Wasser.surface_y(cs) + cs * 0.14, FILLED_TOP + cs * 0.06, p)
+	var b: Array = N12Wasser.body(n7_welt, position.x, left, right, top, cs)
+	ci.draw_polygon(b[0], PackedColorArray([Color.WHITE]), b[1], tex)
+	# dieselbe Wellenlinie oben, im Tönungs-Shader heller als die Fläche
+	ci.draw_polyline(N12Wasser.wave_line(position.x, left, right, top, cs), Color(1, 1, 1, 0.9), cs * 0.05, true)
+
+## Der Steg an jeder Seite, an der eine offene Zelle liegt (keine Wand, kein Wasser, kein Sand). Er bleibt
+## etwas höher als der Wasserspiegel (bei gefüllter Tinte als Zelloberkante).
+func n12_draw_steg(ci: CanvasItem) -> void:
+	var top := lerpf(N12Wasser.surface_y(cs) - N12Wasser.STEG_UEBER * cs, FILLED_TOP, _progress)
+	for side: int in frame_sides(_data, cell):
+		N12Wasser.draw_steg(ci, n7_welt, side, top, cs)
+
+## Seiten mit Steg (Tests).
+func steg_sides() -> Array[int]:
+	return frame_sides(_data, cell) if _n7 and _data != null else ([] as Array[int])

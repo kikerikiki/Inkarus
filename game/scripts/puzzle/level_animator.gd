@@ -264,6 +264,7 @@ func play(events: Array) -> Dictionary:
 	SoundBank.begin_action(action_seq)
 	stop_slip()
 	_settle_carry()
+	scene.current_room().finish_elements()   # Lauf N12 W: Tür, Faltboden, Frosch springen ans Ende
 	_catch_fx = null
 	koi_started_at = -1.0
 	catch_landed_at = -1.0
@@ -2035,6 +2036,15 @@ func room_transition(from_room: RoomView, to_room: RoomView, echoes: Array[Vecto
 	# entsteht nichts mehr.
 	for shot in shots():
 		shot.queue_free()
+	# Lauf N12 W (A4): Inky verlässt den Raum mit der Animation der Welt (höchstens 0,6 s), danach geht es wie
+	# bisher weiter. Bewegung reduzieren: der alte kurze Abgang.
+	var leave := N12Exit.start(scene, from_room.n7_welt)
+	if leave != null:
+		var lt := tween()
+		lt.tween_method(leave.set_t, 0.0, 1.0, N12Exit.DUR)
+		await lt.finished
+		if my_run != run_id:
+			return false
 	from_room.release_holds()
 	for cell in echoes:
 		# Echos zerfließen und fliegen als Geschoss zu Inky zurück.
@@ -2054,10 +2064,12 @@ func room_transition(from_room: RoomView, to_room: RoomView, echoes: Array[Vecto
 	if scene.wipe.lead() > 0.0:
 		out.tween_interval(scene.wipe.lead())
 	scene.wipe.cover(out)
-	var shrink := tween()
-	shrink.tween_property(node, "scale", Vector2(0.2, 0.2), 0.14) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-	shrink.tween_callback(node.hide)
+	var shrink: Tween = null
+	if leave == null:
+		shrink = tween()
+		shrink.tween_property(node, "scale", Vector2(0.2, 0.2), 0.14) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		shrink.tween_callback(node.hide)
 	await out.finished
 	if my_run != run_id:
 		return false
@@ -2065,7 +2077,7 @@ func room_transition(from_room: RoomView, to_room: RoomView, echoes: Array[Vecto
 	for effect in scene.effects.get_children():
 		effect.queue_free()
 	scene.fx.clear()
-	if shrink.is_valid():
+	if shrink != null and shrink.is_valid():
 		shrink.kill()
 	scene.apply_camera(scene.rooms.find(to_room))
 	enter.call()

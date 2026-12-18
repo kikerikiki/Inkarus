@@ -21,7 +21,11 @@ extends Node2D
 
 enum Kind { FRAMED, STEP, TRAP }
 
-const OPEN_TIME := 0.2
+## Lauf N12 W (A2): Auf/Zu dauert 0,3 s. Das gemalte Blatt schiebt sich nach oben in die Wand (SLIDE Zellen,
+## am Zellrand abgeschnitten) bzw. kommt herunter, mit kurzem Nachfedern; in Welt 3 faltet es sich (N12Fold).
+const OPEN_TIME := 0.3
+const SLIDE := 0.8
+const CLIP_TOP := -0.03   # Anteil der Zellhöhe über der Zelloberkante, ab dem das Blatt abgeschnitten wird
 const LEAF_BOTTOM := [72.0, 61.0, 50.0, 38.5, 27.0, 15.5]   # Unterkante des Blatts je Bild
 
 var cell: Vector2i
@@ -32,7 +36,8 @@ var kind := Kind.FRAMED
 var group := 0
 var hinge_right := false   # Falltür: Scharnier rechts statt links
 
-var _open := 0.0  # 0 = zu, 1 = offen
+var _open := 0.0  # 0 = zu, 1 = offen (kurz darüber/darunter beim Nachfedern)
+var _target := 0.0
 var _tween: Tween
 var _art: StripSprite
 ## Lauf N7 E: Welt der gemalten Elementbilder (RoomView.n7_welt), 0 = alte Streifen.
@@ -69,6 +74,7 @@ func setup(p_cell: Vector2i, top_left: Vector2, p_theme: WorldTheme,
 		_art.show_behind_parent = true
 		_art.n7_welt = n7_welt
 		_art.set_n7(n8name)
+		_art.visible = false   # Lauf N12 W: das Blatt zeichnet die Zelle selbst (schiebt sich in die Wand)
 		add_child(_art)
 	elif _n7:
 		# Offen schiebt sich das Bild auf 15 % der Zellbreite zusammen, zur Seite der Angel.
@@ -77,6 +83,7 @@ func setup(p_cell: Vector2i, top_left: Vector2, p_theme: WorldTheme,
 		_art.show_behind_parent = true
 		_art.n7_welt = n7_welt
 		_art.set_n7("tuer")
+		_art.visible = false   # Lauf N12 W: die Zelle zeichnet die gefaltete Tür selbst (N12Fold)
 		add_child(_art)
 		_place_accordion()
 	elif kind != Kind.TRAP:
@@ -119,30 +126,48 @@ func open_amount() -> float:
 ## instant = true beim Reset/Neuaufbau.
 func set_solid(solid: bool, instant := false) -> void:
 	var target := 0.0 if solid else 1.0
-	if is_equal_approx(_open, target) and (_tween == null or not _tween.is_running()):
+	var running := _tween != null and _tween.is_running()
+	if not instant and running and is_equal_approx(_target, target):
+		return   # läuft schon dorthin
+	if is_equal_approx(_open, target) and not running:
+		_target = target
 		return
 	if _tween != null:
 		_tween.kill()
+		_tween = null
+	_target = target
 	if instant:
 		_set_open(target)
 		return
 	_tween = create_tween()
 	_tween.tween_method(_set_open, _open, target, OPEN_TIME) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+## Springt ans Ende der Animation (der Spieler macht weiter).
+func finish() -> void:
+	if _tween != null and _tween.is_running():
+		_tween.kill()
+		_tween = null
+		_set_open(_target)
+
+## Läuft die Animation noch?
+func moving() -> bool:
+	return _tween != null and _tween.is_running()
 
 func _set_open(v: float) -> void:
 	_open = v
+	var k := clampf(v, 0.0, 1.0)
 	if _art != null:
 		_art.still(_frame())
 	if _n7:
 		_place_accordion()
 	if _n8:
-		_art.modulate.a = lerpf(1.0, N8_OFFEN_ALPHA, _open)
+		_art.modulate.a = lerpf(1.0, N8_OFFEN_ALPHA, k)
 	queue_redraw()
 
 ## Breite der Ziehharmonika in Anteilen der Zellbreite (1 = zu, 0,15 = offen).
 func accordion_width() -> float:
-	return lerpf(1.0, PaperArt.DOOR_OPEN_WIDTH, _open)
+	return lerpf(1.0, PaperArt.DOOR_OPEN_WIDTH, clampf(_open, 0.0, 1.0))
 
 func _place_accordion() -> void:
 	var w := accordion_width()
@@ -154,8 +179,10 @@ func _frame() -> int:
 
 func _draw() -> void:
 	if _n8:
-		return   # das Zeichen der Gruppe ist im Bild
+		_draw_slide()   # das Zeichen der Gruppe ist im Bild
+		return
 	if _n7:
+		_draw_folded()
 		# Das Gruppenzeichen sitzt auf der Mitte des Bildes, solange es zu sehen ist.
 		if _open < 0.5:
 			GroupStyle.draw_badge(self, Vector2(_art.position.x, cs * 0.5), 9.5, group, ink)
@@ -216,3 +243,39 @@ func _draw_trap() -> void:
 	# Scharnier
 	draw_circle(pivot, 6.0, ink)
 	draw_circle(pivot, 2.4, Color(0.75, 0.75, 0.78))
+
+## Lauf N12 W (A2): das gemalte Blatt (Welten 1, 2, 4, 5), nach oben in die Wand geschoben. Offen bleibt wie
+## bisher ein blasses Bild (25 %), nur ein Stück ragt noch aus der Wand. Am Zellrand oben abgeschnitten.
+func _draw_slide() -> void:
+	var tex := _art.n7_tex()
+	if tex == null:
+		return
+	var rect := StripSprite.n7_rect()
+	rect.position += Vector2(cs, cs) * 0.5 - Vector2(0.0, _open * SLIDE * cs)
+	var src := Rect2(0.0, 0.0, 1.0, 1.0)
+	var clip := CLIP_TOP * cs
+	if rect.position.y < clip:
+		var cut := (clip - rect.position.y) / rect.size.y
+		src.position.y = cut
+		src.size.y = 1.0 - cut
+		rect.size.y -= clip - rect.position.y
+		rect.position.y = clip
+	var tw := float(tex.get_width())
+	var th := float(tex.get_height())
+	draw_texture_rect_region(tex, rect, Rect2(tw * src.position.x, th * src.position.y, tw * src.size.x,
+		th * src.size.y), Color(1, 1, 1, _art.modulate.a))
+
+## Lauf N12 W (A2, C1): Welt 3: die Ziehharmonika faltet sich an der Mittelnaht (hellere und dunklere Hälfte) und
+## sitzt offen schmal an der Seite der Angel (`_place_accordion`).
+func _draw_folded() -> void:
+	var tex := _art.n7_tex()
+	if tex == null:
+		return
+	var w := clampf((_art.scale.x), 0.05, 1.0)
+	var phi := (1.0 - w) / (1.0 - PaperArt.DOOR_OPEN_WIDTH)
+	var rect := StripSprite.n7_rect()
+	rect.position += _art.position
+	if phi <= 0.001:
+		draw_texture_rect(tex, rect, false)   # zu: das ganze Bild, ohne Naht
+		return
+	N12Fold.draw(self, tex, rect, w, N12Fold.tilt(phi))
