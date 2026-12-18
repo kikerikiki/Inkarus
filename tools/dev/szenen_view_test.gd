@@ -198,7 +198,7 @@ func _event_scenes() -> void:
 			play_action(actions[i])
 			# Der Zustand der Aktion steht sofort fest; die Szene darf ihn nicht ändern.
 			var after_rules: String = scene.state.key()
-			await settle(6.0)
+			await settle(14.0 if id == "w4_dunkel" else 6.0)   # N12 C7: davor läuft die lange Szene mit der goldenen Träne
 			if SS.started.has(id) and seen_at < 0:
 				seen_at = i
 				face_ok = scene.facing() == signi(scene.data.exit_cell.x - scene.state.player.x)

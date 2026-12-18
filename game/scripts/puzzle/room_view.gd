@@ -688,7 +688,8 @@ func refresh_elements(state: PuzzleState) -> void:
 			_door_moved = maxf(_door_moved, PaperArt.FOLD_TIME)
 			_trace("fold")
 	for cell: Vector2i in _papers:
-		(_papers[cell] as PaperArt.Cell).refresh(state, snap)
+		# Lauf N12 C (C5): Das Löschblatt wird erst dunkel, wenn das Echo darauf gelandet ist (wie die Platte).
+		(_papers[cell] as PaperArt.Cell).refresh(ps if _papers[cell] is RainArt.BlotCell else state, snap)
 	if stroke_layer != null:
 		stroke_layer.sync(state, ps, snap)
 	if rain_layer != null:
