@@ -544,13 +544,15 @@ func _check_styles() -> void:
 	for i in range(40, 65):   # 195 Sterne: alle Skins mit Sternschwelle frei
 		gs.progress["x%02d" % i] = {"done": true, "thrifty": true, "drop": true}
 	gs.notes["seq:welt3"] = true    # der Frosch kommt mit der Bildfolge
+	# Lauf N12: Bambus hängt am Sammelstück von Welt 5
+	gs.progress["w05_01"] = {"done": true, "drop": true}
 	var ink: Material = skins.material_for("schwarz")
 	var inky: GDScript = load("res://scripts/ui/inky_sprite.gd")
 	var me := Vector2i(4, 2)
 	var cell := Vector2i(6, 2)
 	var styles := 0
 	for skin: Dictionary in skins.all():
-		if str(skin["id"]) == "schwarz":
+		if str(skin["id"]) == "schwarz" or str(skin["id"]) == "katze":   # die Katze ist gezeichnet (kein Shader): katze_view_test
 			continue
 		styles += 1
 		var id := str(skin["id"])
@@ -595,7 +597,7 @@ func _check_styles() -> void:
 			check(seen.has(a), "Stil %s: %s kam vor" % [id, a])
 		check(wrong == 0, "Skin %s: Skin-Shader und Standardstreifen in jedem Bild richtig (%d falsch)" % [id, wrong])
 		check(ps.animation == &"idle" and style_look_ok(id, ps), "Skin %s: nach Undo wieder im Skin-Shader" % id)
-	check(styles == 10, "zehn Skins geladen (%d)" % styles)
+	check(styles == 11, "elf Skins mit Shader geladen (%d)" % styles)
 	# Abbruch mitten im Wurf: das Material bleibt das des Skins
 	var last_id := str(skins.current()["id"])
 	await load_room("stil_abbruch", FLAT)

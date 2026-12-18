@@ -234,9 +234,9 @@ func _run() -> void:
 			by_scene.append(str(s["id"]))
 		else:
 			thresholds.append(int(s.get("stars", 0)))
-	check(ids == ["schwarz", "bleistift", "radiert", "asche", "origami", "brief", "regen", "frosch", "tusche", "morgenlicht", "erste_skizze"],
-		"Lauf S1: Standard-Inky und zehn Skins in der Reihenfolge der Regie (%s)" % str(ids))
-	check(thresholds == [0, 15, 30, 50, 70, 90, 110, 135, 194], "Skin-Schwellen: %s" % str(thresholds))
+	check(ids == ["schwarz", "bleistift", "radiert", "asche", "origami", "brief", "regen", "frosch", "tusche", "bambus", "morgenlicht", "erste_skizze", "katze"],
+		"Lauf N12: Standard-Inky und zwölf Skins in der Reihenfolge der Regie (%s)" % str(ids))
+	check(thresholds == [0, 15, 30, 0, 70, 90, 0, 135, 0, 194, 0], "Skin-Schwellen: %s" % str(thresholds))
 	check(by_scene == ["frosch", "morgenlicht"], "Nur Frosch (Welt 3) und Erstes Licht (Welt 4, Lauf N5) kommen mit einer Bildfolge, nicht über Sterne")
 	check(thresholds.max() <= catalog.max_stars_total() and catalog.max_stars_total() == 194, "Jeder Skin ist mit allen 194 Sternen (65 Level) erreichbar")
 	for w in range(1, WORLDS + 1):

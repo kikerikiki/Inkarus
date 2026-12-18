@@ -598,6 +598,12 @@ class BlotCell:
 		art.set_n7("loeschblatt")
 		art.n7_dunkel = 0.3   # Lauf N8 E: ein Bild für alle Zustände; vollgesogen ist es dunkler
 
+	## Lauf N12: Der Ton kommt ein Bild nach der Landung, sonst schluckt ihn der Landeton des Echos
+	## (SoundBank spielt je Bild nur die höchste Stufe).
+	func _cue_blot() -> void:
+		if is_inside_tree():
+			RoomView.cue_from(self, "blot")
+
 	func bound() -> bool:
 		return _bound
 
@@ -607,7 +613,7 @@ class BlotCell:
 			# Lauf N12 C5: Das Echo ist gelandet (`sync_board` ruft mit snap): Jetzt saugt das Blatt,
 			# nicht schon beim Abwurf. Rückgängig/Neustart führen nie von „trocken“ nach „vollgesogen“.
 			_bound = true
-			RoomView.cue_from(self, "blot")
+			_cue_blot.call_deferred()
 			if ObjectArt.reduced():
 				art.still(2)
 			else:
@@ -618,7 +624,7 @@ class BlotCell:
 		elif now != _bound:
 			_bound = now
 			if now:
-				RoomView.cue_from(self, "blot")
+				_cue_blot.call_deferred()
 				art.once(PackedInt32Array([1, 2]))
 			else:
 				art.still(0)
