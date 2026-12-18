@@ -107,9 +107,8 @@ func recall(cell: Vector2i, what: String, ok := true) -> void:
 		rules.apply_suck(scene.data, want, cell)
 	print("   Inky %s (gezeichnet über Zelle %s), Echo %s (gezeichnet über Zelle %s)" % [scene.state.player,
 		scene.grid.world_to_cell(scene.to_field(inky())), cell, scene.grid.world_to_cell(scene.to_field(echo(cell)))])
-	scene.hud.clear_message()
 	await drag(echo(cell), inky())
-	var said: String = scene.feedback.text
+	var said := ""
 	await still()
 	check(scene.state.key() == want.key(), "%s: Zug vom Echo auf Inky%s" % [what, "" if said == "" else " (Meldung: %s)" % said])
 

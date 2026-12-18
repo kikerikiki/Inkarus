@@ -11,6 +11,8 @@ const MAX_ROWS := 14
 ## nennt sie vielleicht noch; geladen werden sie nicht). „Das letzte Stück“ kommt
 ## beim ersten Auflösen (puzzle_level.gd, on_death).
 const EVENT_NOTES := ["letztes"]
+## Lauf N12 (D4): Karten, die der Spieler nie sieht (siehe Notes.HIDDEN); der Raum nennt sie weiter, die Anzeige nicht.
+const HIDDEN_NOTES := ["offenes_blatt"]
 
 var id: String = ""
 var display_name: String = ""
@@ -155,7 +157,7 @@ static func parse(text: String, p_id: String) -> PuzzleLevelData:
 				"note":
 					for n in value.split(","):
 						# Lauf R1, A3: Ereigniskarten kommen nicht beim Betreten (nur bei dem Ereignis)
-						if n.strip_edges() != "" and not EVENT_NOTES.has(n.strip_edges()):
+						if n.strip_edges() != "" and not EVENT_NOTES.has(n.strip_edges()) and not HIDDEN_NOTES.has(n.strip_edges()):
 							d.notes.append(n.strip_edges())
 				"demo":
 					var dxy := value.split(",")

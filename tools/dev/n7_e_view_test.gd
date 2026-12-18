@@ -87,7 +87,8 @@ func _ground() -> void:
 		check(blocks.size() == 1 and path_of(blocks[0]) == want(w, "block"), "Welt %d: Block (B) = block.png" % w)
 		check(rv.exit_node != null and rv.exit_node.get_child(0).n7 == "ausgang"
 			and path_of(rv.exit_node.get_child(0)) == want(w, "ausgang"), "Welt %d: Ausgang (E)" % w)
-		check(rv.drop_node != null and path_of(rv.drop_node.get_child(0)) == want(w, "tropfen"), "Welt %d: Tropfen (*)" % w)
+		# Lauf N12 (A1): das Sammelstück ist der Papierfetzen (eine getönte Textur je Welt), nicht mehr tropfen.png
+		check(rv.drop_node != null and rv.drop_node.get_child(0).n7_tex() == load("res://scripts/puzzle/fetzen_art.gd").tex(w), "Welt %d: Papierfetzen (*)" % w)
 		var sp := with_n7("stacheln")
 		check(sp.size() >= 2 and path_of(sp[0]) == want(w, "stacheln"), "Welt %d: Stacheln (^), %d Zellen" % [w, sp.size()])
 		var pl := with_n7("platte") + with_n7("platte2")

@@ -35,7 +35,7 @@ func _init() -> void:
 func fresh() -> Array[String]:
 	var out: Array[String] = []
 	for id: String in load("res://scripts/universally/skins.gd").newly_unlocked():
-		if id != "katze":
+		if id != "katze" and id != "bambus":   # neue Skins (N6, N12): Ihre Karte soll einmal kommen
 			out.append(id)
 	return out
 
@@ -227,8 +227,8 @@ func _run() -> void:
 	check(gs.has_secret(4) and not gs.has_secret(5) and gs.map_pos == {"world": 4, "level": "w04_05"},
 		"Version 4: Fund und Kartenposition in Welt 4 bleiben in Welt 4")
 	check(gs.setting("skin") == "schwarz" and gs.skins_shown.is_empty() and not skins.is_unlocked("bleistift")
-		and fresh().is_empty(),
-		"Version 4: owned_skins verfällt, Standard-Inky, bei 8 Sternen noch kein Skin frei")
+		and fresh() == ["regen"],   # N12: der Tropfen-Stern in Welt 4 schaltet Die Wolke frei (Karte kommt einmal)
+		"Version 4: owned_skins verfällt, Standard-Inky, bei 8 Sternen kein Sternen-Skin frei (nur Die Wolke über den Tropfen in Welt 4)")
 	var after: Dictionary = on_disk()
 	var orig := JSON.parse_string(raw) as Dictionary
 	check(int(after["version"]) == 9 and not after.has("picture") and not after.has("owned_skins")

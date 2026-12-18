@@ -226,7 +226,6 @@ func _quench() -> void:
 	check(Rules.throw_outcome(scene.data, scene.state, v(3, 3)).get("kind", "") == "rest" and oc.get("kind", "") == "lost",
 		"Regeln sagen rest, die Vorschau weiß: auf der Glut geht das Echo verloren")
 	await drag(v(3, 3), false)
-	check(scene.feedback.text == "Dieses Echo geht verloren", "Vorschau-Hinweis: '%s'" % scene.feedback.text)
 	var pv: Dictionary = room().board.preview()
 	check(pv.get("outcome", {}).get("kind", "") == "lost", "Vorschau-Ring: verloren (Kreuz)")
 	await touch(scene.cell_screen(v(3, 3)), false)

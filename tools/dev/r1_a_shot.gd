@@ -341,11 +341,9 @@ func _run() -> void:
 		await open_room("festgesessen", "########\n#.....E#\n#.######\n#S######\n########", 0, 1)
 		await wait(1.6)
 		await snap("hinweis", "kein_zug_mehr_hinweis")
-		print("Hinweis sichtbar: ", s.hud.stuck_shown())
 		await open_room("beweglich", "########\n#S....E#\n########", 1, 1)
 		await wait(1.6)
 		await snap("hinweis", "kein_hinweis_solange_ein_zug_geht")
-		print("Hinweis sichtbar (mit Tinte): ", s.hud.stuck_shown())
 		# grauer Blitz: Tipp auf eine Zelle, die nicht erreichbar ist
 		await open_level("w01_02", 0)
 		await tap_cell(Vector2i(1, 1))

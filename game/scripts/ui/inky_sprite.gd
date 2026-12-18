@@ -41,6 +41,8 @@ static func build(height: float, skin_id: String = "", large_dir: String = "") -
 	if char_h <= 0.0:
 		char_h = frame_h
 	var sc := height / char_h
+	if large_dir == "":
+		sc *= Skins.height_k(str(skin["id"]))   # Lauf N12 (A5): Alter Gefährte ist kleiner gezeichnet
 	spr.scale = Vector2(sc, sc)
 	# Füße stehen auf dem Ursprung des Sprites
 	spr.offset = Vector2(0, -frame_h * 0.5)

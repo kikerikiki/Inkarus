@@ -28,13 +28,25 @@ static func _load() -> void:
 			_order.append(str(entry["id"]))
 			_by_id[str(entry["id"])] = entry
 
+## Lauf N12 (D4): Karten, die der Spieler nie sieht (nicht als Karte im Raum, nicht in den Notizen, nicht als
+## Tipp). „Das offene Blatt“ („Hier gibt es keine Gefahr ...“, letzter Raum von Welt 5): Der Spieler soll es selbst
+## merken. Der Text bleibt in notes.json und texte.csv stehen, nur die Anzeige ist aus.
+const HIDDEN: Array = PuzzleLevelData.HIDDEN_NOTES
+
+static func is_hidden(id: String) -> bool:
+	return HIDDEN.has(id)
+
 static func ids() -> PackedStringArray:
 	_load()
-	return _order
+	var out := PackedStringArray()
+	for id in _order:
+		if not HIDDEN.has(id):
+			out.append(id)
+	return out
 
 static func has(id: String) -> bool:
 	_load()
-	return _by_id.has(id)
+	return _by_id.has(id) and not HIDDEN.has(id)
 
 ## In welcher Welt gerade gespielt wird (0 = keine, z. B. im Notizen-
 ## Bildschirm). Die Level-Szene setzt es beim Laden und nimmt es beim
@@ -64,6 +76,8 @@ static func text(id: String) -> String:
 ## oben in der Mitte (PuzzleLevelScene._offer_tip).
 static func tip(id: String) -> String:
 	_load()
+	if HIDDEN.has(id):
+		return ""
 	var german := str((_by_id.get(id, {}) as Dictionary).get("tip", ""))
 	return Lang.t_or("NOTE_%s_TIP" % id.to_upper(), german) if german != "" else ""
 

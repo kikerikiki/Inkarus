@@ -378,6 +378,10 @@ func skin_free(id: String) -> bool:
 	if d.has("tropfen_welt"):
 		# Lauf N6: der erste Tropfen-Stern der Welt (egal in welchem Level). Wird aus dem Fortschritt gelesen:
 		# Alte Spielstände mit so einem Stern haben den Skin damit ohne Migration (Karte: SkinReveal).
+		# Lauf N12 (A5): Nachglut und die Wolke hingen vorher an Sternen (Welt 2 und 4); wer sie schon gezeigt
+		# bekommen oder behalten hat oder die alte Sternschwelle (`stars_alt`) erreicht hat, behält sie.
+		if skins_shown.has(id) or skins_kept.has(id) or (d.has("stars_alt") and total_stars() >= int(d["stars_alt"])):
+			return true
 		return drop_star_in_world(int(d["tropfen_welt"]))
 	if d.has("bildfolge"):
 		# Lauf N5: Erstes Licht hing vorher an Sternen (`stars_alt`). Wer den Skin damit schon hatte
@@ -488,7 +492,9 @@ func _save() -> void:
 		return
 	var f := FileAccess.open(save_path, FileAccess.WRITE)
 	if f == null:
-		push_warning("Savefile nicht schreibbar: " + save_path)
+		# Lauf N12 (A1): Logcat-tauglich (Tag „Spielstand“), mit Fehlercode; ohne Speichern gibt es keinen Fetzen.
+		push_warning("Spielstand: Savefile nicht schreibbar: %s (Fehler %d), Fortschritt geht beim Beenden verloren" % [
+			save_path, FileAccess.get_open_error()])
 		return
 	f.store_string(JSON.stringify({
 		"version": SAVE_VERSION, "levels": progress, "secrets": secrets,
@@ -515,16 +521,20 @@ func _load(write_back := true) -> void:
 		return
 	var f := FileAccess.open(save_path, FileAccess.READ)
 	if f == null:
+		push_warning("Spielstand: Savefile nicht lesbar: %s (Fehler %d), es startet leer" % [save_path, FileAccess.get_open_error()])
 		return
 	var json := JSON.new()
 	if json.parse(f.get_as_text()) != OK:
+		push_warning("Spielstand: Savefile kaputt (JSON, Zeile %d): %s, es startet leer" % [json.get_error_line(), save_path])
 		return
 	var parsed: Variant = json.data
 	if typeof(parsed) != TYPE_DICTIONARY:
+		push_warning("Spielstand: Savefile ohne Wörterbuch: " + save_path)
 		return  # kaputtes Savefile: leer starten statt crashen
 	var root: Dictionary = parsed
 	var version := int(root.get("version", 0))
 	if version < 2 or version > SAVE_VERSION:
+		push_warning("Spielstand: Version %d unbekannt (erwartet 2 bis %d), der Stand wird verworfen" % [version, SAVE_VERSION])
 		return  # noch älterer (oder unbekannter) Spielstand: verwerfen
 	if version == 3:
 		root = migrate_v3(root)
@@ -794,7 +804,7 @@ static func migrate_v7(root: Dictionary) -> Dictionary:
 			var id := str(e.get("id", ""))
 			if id == "" or id == SKIN_DEFAULT:
 				continue
-			if e.has("tropfen_welt"):
+			if e.has("tropfen_welt") and not e.has("stars_alt"):   # N12: Nachglut und Wolke haben die alte Sternschwelle weiter
 				continue    # Lauf N6: Neun Leben ist neu: Seine Karte soll einmal kommen (kein „schon gezeigt“)
 			var free := false
 			if e.has("bildfolge"):
@@ -807,7 +817,7 @@ static func migrate_v7(root: Dictionary) -> Dictionary:
 				if e.has("stars_alt") and stars >= int(e["stars_alt"]):
 					free = true    # Lauf N5: Erstes Licht hing vorher an Sternen
 			else:
-				free = stars >= int(V8_STARS.get(id, e.get("stars", 0)))
+				free = stars >= int(V8_STARS.get(id, e.get("stars", e.get("stars_alt", 0))))
 			if free:
 				shown[id] = true
 	out["skins_shown"] = shown

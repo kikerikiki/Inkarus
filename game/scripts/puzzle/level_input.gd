@@ -49,7 +49,6 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		gesture.clear()
 		if scene != null and scene.hud != null:
-			scene.hud.clear_message()
 			scene.redraw_board()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -89,7 +88,6 @@ func _release(event: InputEventScreenTouch) -> void:
 		# eine vorgemerkte Eingabe an die Reihe kommt (der Koi schwimmt weiter).
 		raw["onto"] = scene.figure_at(at)
 	scene.redraw_board()
-	scene.hud.clear_message()
 	if raw.is_empty():
 		return
 	if scene.is_busy():
@@ -176,7 +174,6 @@ func _execute(raw: Dictionary) -> void:
 		# (blass grau gestrichelt) und das Zittern seiner Spitze.
 		scene.reject_aim(cell, source, action["position"])
 		return
-	scene.hud.clear_message()
 	if action["kind"] == "throw":
 		scene.act_throw(cell)
 	else:
@@ -185,7 +182,6 @@ func _execute(raw: Dictionary) -> void:
 func _walk(cell: Vector2i) -> void:
 	var state := scene.state
 	if cell == state.player:
-		scene.hud.message(Lang.t("MSG_DRAG_TO_THROW"))
 		return
 	# Tap auf etwas Schiebbares (Block, Boulder, nasses Echo) heißt: hingehen
 	# und einmal dagegen laufen.
@@ -202,7 +198,6 @@ func _walk(cell: Vector2i) -> void:
 	# Frosch, Schiff oder Koi heißt: auf die Zelle darüber (Lauf D, 2.3).
 	cell = TapPath.tap_cell(scene.data, state, cell)
 	if cell == state.player:
-		scene.hud.message(Lang.t("MSG_DRAG_TO_THROW"))
 		return
 	# Ein Tipp ist ein Auftrag (Lauf D, Teil 2): kürzester Weg, kein Warten,
 	# auch in den Tod.
@@ -214,7 +209,7 @@ func _walk(cell: Vector2i) -> void:
 				and state.boulders.has(cell + Vector2i.DOWN):
 			scene.slip(side)
 			return
-		scene.reject(cell, Lang.t("MSG_NO_PATH"))
+		scene.reject(cell)
 		return
 	scene.act_walk(moves)
 
@@ -224,12 +219,12 @@ func _push(cell: Vector2i) -> void:
 	var approach := cell - Vector2i(dir, 0)
 	var moves: Array = []
 	if dir == 0:
-		scene.reject(cell, Lang.t("MSG_PUSH_SIDE"))
+		scene.reject(cell)
 		return
 	if approach != state.player:
 		var way := TapPath.search(scene.data, state, approach)
 		if way.is_empty():
-			scene.reject(cell, Lang.t("MSG_NO_PATH"))
+			scene.reject(cell)
 			return
 		moves = way["moves"]
 		if int(way["ghost"]) >= 0:
@@ -255,7 +250,7 @@ func _push(cell: Vector2i) -> void:
 			if state.boulders.has(cell):
 				scene.slip(dir)
 				return
-			scene.reject(cell, Lang.t("MSG_CANT_PUSH"))
+			scene.reject(cell)
 			return
 	moves.append(["m", dir])
 	scene.act_walk(moves)

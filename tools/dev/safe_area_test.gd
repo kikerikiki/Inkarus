@@ -208,7 +208,6 @@ func _case(view: Vector2) -> void:
 		var lv: Node = current_scene
 		var hud: Node = lv.hud
 		hud.help_button.visible = true
-		hud.message("Zu weit. Wirf kürzer.", false)
 		var cards: Rect2 = rect_of(hud.card_box)
 		if hud.notes_visible():
 			inside(cards, "Erklärkarten")

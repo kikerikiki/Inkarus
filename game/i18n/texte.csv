@@ -26,17 +26,8 @@ SET_WIPE_DONE,Fortschritt gelöscht,Progress deleted
 SET_STARS,Gesammelte Sterne: %d,Stars collected: %d
 SET_TEST_ON,Testmodus: an,Test mode: on
 SET_TEST_OFF,Testmodus: aus,Test mode: off
-HUD_STUCK,Kein Zug mehr: Geh zurück oder starte neu.,No moves left: go back or restart.
 HUD_GOAL,Ziel: %d,Goal: %d
 HUD_PAUSE,Pause,Paused
-MSG_DRAG_TO_THROW,Ziehen: Tinte werfen,Drag to throw ink
-MSG_NO_PATH,Kein Weg,No way through
-MSG_PUSH_SIDE,Von der Seite schieben,Push from the side
-MSG_CANT_PUSH,Lässt sich nicht weiterschieben,It won't budge
-MSG_ECHO_STAYS,Dieses Echo bleibt,This echo stays
-MSG_NO_WAY_ON,Hier geht es nicht weiter,No way on from here
-MSG_ROUND,"Zu rund, Inky rutscht ab","Too round, Inky slips off"
-MSG_ROOM_START,Raumanfang,Start of the room
 RULE_RANGE,Wurfweite %d,Throw range %d
 RULE_WIND_R,Wind nach rechts,Wind to the right
 RULE_WIND_L,Wind nach links,Wind to the left
@@ -105,6 +96,7 @@ SKIN_FROSCH,Alter Gefährte,Old Companion
 SKIN_TUSCHE,Eigene Tinte,Ink of My Own
 SKIN_MORGENLICHT,Erstes Licht,First Light
 SKIN_ERSTE_SKIZZE,Neubeginn,New Beginning
+SKIN_BAMBUS,Bambus,Bamboo
 SKIN_KATZE,Neun Leben,Nine Lives
 NOTES_TITLE,Notizen,Notes
 NOTES_COUNT_CARDS,%d von %d entdeckt,%d of %d discovered

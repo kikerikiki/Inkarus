@@ -70,8 +70,6 @@ var anim: LevelAnimator
 var input: LevelInput
 var gesture: InkGesture:
 	get: return input.gesture
-var feedback: Label:
-	get: return hud.feedback
 var win_overlay: Control:
 	get: return hud.win_overlay
 
@@ -172,48 +170,10 @@ func current_room() -> RoomView:
 func is_busy() -> bool:
 	return _busy
 
-# ---------------------------------------------------------------- Kein Zug mehr (Lauf R1, B7)
-
-## So lange muss alles stillstehen, bevor geprüft wird (die Prüfung ist teurer
-## als ein Bild und soll keine Animation stören).
-const STUCK_DELAY := 0.6
-var _stuck_key := ""
-var _stuck_wait := 0.0
-## -1 = noch nicht geprüft, 0 = es geht noch ein Zug, 1 = es geht keiner.
-var _stuck_result := -1
-
-func _process(delta: float) -> void:
-	_stuck_tick(delta)
+func _process(_delta: float) -> void:
+	# Lauf N12 (A6): Der Hinweis „Kein Zug mehr“ unten im Raum ist weg (und damit seine Prüfung).
 	if arcs != null:
 		arcs.tick()
-
-## Zeigt den Hinweis erst, wenn die Animationen stehen, und nimmt ihn mit der
-## nächsten Aktion, mit Zurück und mit Neustart wieder weg (der Zustand ändert
-## sich dann). Geprüft wird je Zustand nur einmal.
-func _stuck_tick(delta: float) -> void:
-	if hud == null or state == null or data == null:
-		return
-	var calm := not _busy and not _transitioning and not level_done and not state.dead \
-		and not state.won and not hud.pause_open() and not hud.note_open() and not demo_active
-	if not calm:
-		_stuck_wait = 0.0
-		if hud.stuck_shown():
-			hud.set_stuck(false)
-		return
-	var key := "%s|%d|%s" % [data.id, room_index, state.key()]
-	if key != _stuck_key:
-		_stuck_key = key
-		_stuck_wait = 0.0
-		_stuck_result = -1
-		if hud.stuck_shown():
-			hud.set_stuck(false)
-	if _stuck_result < 0:
-		_stuck_wait += delta
-		if _stuck_wait < STUCK_DELAY:
-			return
-		_stuck_result = 0 if StuckCheck.has_move(data, state) else 1
-	if _stuck_result == 1 and not hud.stuck_shown():
-		hud.set_stuck(true)
 
 ## Kamera (Runde 5, F4): Der Raum-Container wird um die Bildschirmmitte
 ## vergrößert, sodass der aktuelle Raum den Bildschirm nutzt. `zoom` ist die
@@ -458,7 +418,7 @@ func _build_player_sprite() -> AnimatedSprite2D:
 	# Zellhöhe ein — sie ist das einzige, was der Spieler verfolgt.
 	# Runde 5, F3: Die Figur ist 80 % einer Zelle hoch und steht auf dem
 	# Boden. Eine volle Zelle ist damit sichtbar größer als Inky.
-	var sc := PuzzleGrid.CELL_SIZE * INKY_HEIGHT / char_h
+	var sc := PuzzleGrid.CELL_SIZE * INKY_HEIGHT / char_h * Skins.height_k(Skins.current_id())   # N12: Alter Gefährte ist größer gezogen
 	spr.scale = Vector2(sc, sc)
 	spr.position = Vector2(0, PuzzleGrid.CELL_SIZE * 0.5 - frame_h * sc * 0.5)
 	# Einmal-Animationen (jump/land) laufen in den Idle zurück; der Tod wird
@@ -753,7 +713,6 @@ func _place_player() -> void:
 func _reset_room() -> void:
 	PinselArt.finish_reform(self)
 	input.clear()
-	hud.clear_message()
 	anim.cancel()
 	_busy = false
 	current_room().clear_objects()
@@ -842,11 +801,9 @@ func undo() -> void:
 	if _transitioning or level_done or state == null or demo_active:
 		return
 	if _undo.is_empty():
-		hud.message(Lang.t("MSG_ROOM_START"))
 		return
 	PinselArt.finish_reform(self)
 	input.clear()
-	hud.clear_message()
 	anim.cancel()
 	_busy = false
 	state = _undo.pop_back()
@@ -1031,7 +988,6 @@ func old_echo_no(cell: Vector2i) -> bool:
 	for e: Dictionary in events:
 		if str(e["t"]) == "reject":
 			SoundBank.play("reject")
-			hud.message(Lang.t("MSG_ECHO_STAYS"))
 			if not _busy:
 				anim.shake_head(signi(int(e["at"].x) - state.player.x))
 	return not events.is_empty()
@@ -1040,9 +996,9 @@ func old_echo_no(cell: Vector2i) -> bool:
 ## grau gestrichelt stehen, seine Spitze zittert leicht (bei „Bewegung reduzieren“ nicht).
 func reject_aim(cell: Vector2i, source: Vector2i, tip: Vector2) -> void:
 	current_room().board.flash_invalid(source, tip, cargo_drop(source))
-	reject(cell, "", false)
+	reject(cell)
 
-func reject(cell: Vector2i, reason: String = "", with_text := true) -> void:
+func reject(cell: Vector2i) -> void:
 	current_room().board.flash_reject(cell)
 	# Steht Inky vor einer Wand, die zwei Zellen hoch ist, streckt er sich
 	# kurz und gibt auf: Man sieht, dass es an der Höhe liegt.
@@ -1053,8 +1009,6 @@ func reject(cell: Vector2i, reason: String = "", with_text := true) -> void:
 				and PuzzleRules.is_solid(data, state, side + Vector2i(0, -1)):
 			anim.strain(dir)
 	SoundBank.play("reject")
-	if with_text:
-		hud.message(reason if reason != "" else Lang.t("MSG_NO_WAY_ON"))
 
 func act_step(dx: int) -> void:
 	if _busy or state.dead or state.won or level_done:
@@ -1068,7 +1022,6 @@ func act_step(dx: int) -> void:
 ## Auf einen Brocken kommt Inky nicht (Korrektur C6): Er greift hinauf und
 ## rutscht ab. Keine Aktion: kein Zug, kein Undo, kein Takt, hält nichts auf.
 func slip(dir: int) -> void:
-	hud.message(Lang.t("MSG_ROUND"))
 	SoundBank.play("reject")
 	anim.slip(dir)
 

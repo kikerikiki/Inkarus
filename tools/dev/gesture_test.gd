@@ -136,10 +136,10 @@ func _run() -> void:
 		check(scene.anim.last_death == "dissolve", "Throwing the last piece is allowed and dissolves Inky")
 		scene.restart_level()
 		await drag(from, scene.cell_screen(Vector2i(7, 1)))
-		check(scene.feedback.text == "" and scene.state.statues.is_empty(), "Distance rejection: no text (Lauf N5, K), nothing thrown")
+		check(scene.state.statues.is_empty(), "Distance rejection: no text (Lauf N5, K), nothing thrown")
 		scene.data.radius = 20
 		await drag(from, scene.cell_screen(Vector2i(4, 6)))
-		check(scene.feedback.text == "" and scene.state.statues.is_empty(), "Occlusion rejection: no text (Lauf N5, K), nothing thrown")
+		check(scene.state.statues.is_empty(), "Occlusion rejection: no text (Lauf N5, K), nothing thrown")
 		scene.data.radius = 3
 		scene.data.wet_on = true
 		scene.restart_level()
