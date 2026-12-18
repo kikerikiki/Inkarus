@@ -127,11 +127,17 @@ var _fresh_level := 0
 ## Hintergrund-Aufgabe, die die Ebenen zusammenlegt (reine Image-Arbeit; Texturen entstehen im Hauptthread).
 var _job := -1
 var _job_steps: Array = []
-var _job_out: Array = []
+var _box: _Box
+var _todo: Array = []
+var _plan: Array = []
+var _base: Image
+var _fresh_n := -1
+var _loaded: Dictionary = {}
+var _loading := false
 var _redo := false
 ## Dauer der letzten Zusammenlegung im Thread (ms; Tests und Bericht).
 var last_compose_ms := 0
-var _fresh_path := ""
+var _fresh_tex: ImageTexture
 
 signal composed
 
@@ -252,27 +258,35 @@ static func layer_path(n: int) -> String:
 static func _key(levels: Array) -> String:
 	return ",".join(levels.map(func(n: int) -> String: return str(n)))
 
-## Läuft im Hintergrund-Thread: legt für jeden Schritt (Liste von Ebenen) die Ebenen übereinander und
-## hängt das Bild an `_job_out`. Kommen Ebenen nur dazu, baut es auf dem vorigen Bild weiter.
-func _run_job(steps: Array, base: Image, base_levels: Array) -> void:
+## Ergebnis einer Hintergrund-Aufgabe. Die Aufgabe hält nur diese Kiste (nie den Knoten): Verlässt man die Karte
+## mittendrin, kann der Knoten frei werden, ohne dass der Thread auf freigegebene Objekte zugreift.
+class _Box:
+	extends RefCounted
+	var out: Array = []
+	var fresh_img: Image
+	var ms := 0
+	var done := false
+
+## Läuft im Hintergrund-Thread: legt nach `plan` (je Schritt: neu anfangen? welche Ebenen dazu?) die Ebenen
+## übereinander und hängt jedes Bild an `box.out`. Reine Image-Arbeit, kein Aufruf an den RenderingServer: Die Bilder
+## hat der Hauptthread geladen (`imgs`). Der Thread wartet nie auf ihn, darum darf der Szenenwechsel ihn abwarten
+## (ein `get_image()` im Thread würde auf den Hauptthread warten und beim Abwarten festhängen).
+static func _run_job(plan: Array, base: Image, fresh_n: int, box: _Box, imgs: Dictionary) -> void:
 	var t0 := Time.get_ticks_msec()
 	var img := base
-	var have: Array = base_levels
-	for st: Array in steps:
-		if img == null or st.size() < have.size() or st.slice(0, have.size()) != have:
+	for item: Dictionary in plan:
+		if item["reset"] or img == null:
 			img = Image.create(int(IMG.x), int(IMG.y), false, Image.FORMAT_RGBA8)
-			have = []
-		for n in st.slice(have.size()):
-			var t := load(layer_path(n)) as Texture2D
-			if t == null:
+		for n: int in item["add"]:
+			var im: Image = imgs.get(n)
+			if im == null:
 				continue
-			var im := t.get_image()
-			if im.get_format() != Image.FORMAT_RGBA8:
-				im.convert(Image.FORMAT_RGBA8)
+			if n == fresh_n:
+				box.fresh_img = im.duplicate()
 			img.blend_rect(im, Rect2i(0, 0, im.get_width(), im.get_height()), Vector2i.ZERO)
-		have = st.duplicate()
-		_job_out.append(img.duplicate())
-	last_compose_ms = Time.get_ticks_msec() - t0
+		box.out.append(img.duplicate())
+	box.ms = Time.get_ticks_msec() - t0
+	box.done = true
 
 ## Bestellt die Bilder für `steps` (kleinste zuerst); was schon fertig ist, kommt aus dem Zwischenspeicher.
 func _request(steps: Array) -> void:
@@ -286,29 +300,65 @@ func _request(steps: Array) -> void:
 			need = true
 	if not need:
 		return
-	if _job >= 0:
+	if _job >= 0 or _loading:
 		_redo = true
 		return
 	_job_steps = steps
-	_job_out = []
+	_box = _Box.new()
+	_fresh_tex = null
+	_todo = []
 	var base: Image = _overlay_img.duplicate() if _overlay_img != null else null
-	_job = WorkerThreadPool.add_task(_run_job.bind(steps, base, _overlay_levels.duplicate()))
+	var have: Array = _overlay_levels.duplicate() if base != null else []
+	var plan: Array = []
+	var fresh_n := LevelCatalog.number_of(hold_id) if hold_id != "" else -1
+	for st: Array in steps:
+		var reset := base == null and plan.is_empty() or st.size() < have.size() or st.slice(0, have.size()) != have
+		if reset:
+			have = []
+		var add := st.slice(have.size())
+		plan.append({"reset": reset, "add": add})
+		for n: int in add:
+			if not _todo.has(n):
+				_todo.append(n)
+		have = st.duplicate()
+	_plan = plan
+	_base = base
+	_fresh_n = fresh_n
+	_loaded = {}
+	_loading = true      # `_process` lädt die Ebenen eine je Bild, dann legt der Thread sie zusammen
 
 func is_composing() -> bool:
-	return _job >= 0 or _redo
+	return _job >= 0 or _loading or _redo
 
 func _process(_delta: float) -> void:
-	if _job >= 0 and WorkerThreadPool.is_task_completed(_job):
+	if _loading:
+		if _todo.is_empty():
+			_loading = false
+			_job = WorkerThreadPool.add_task(_run_job.bind(_plan, _base, _fresh_n, _box, _loaded))
+			_base = null
+		else:
+			var n: int = _todo.pop_front()
+			var t := load(layer_path(n)) as Texture2D
+			if t != null:
+				var im := t.get_image()
+				if im.get_format() != Image.FORMAT_RGBA8:
+					im.convert(Image.FORMAT_RGBA8)
+				_loaded[n] = im
+	if _job >= 0 and _box != null and _box.done:
 		_collect()
 
 func _collect() -> void:
-	WorkerThreadPool.wait_for_task_completion(_job)
+	WorkerThreadPool.wait_for_task_completion(_job)     # fertig: kehrt sofort zurück
 	_job = -1
+	last_compose_ms = _box.ms
+	var out: Array = _box.out
 	for i in _job_steps.size():
-		_cache[_key(_job_steps[i])] = ImageTexture.create_from_image(_job_out[i])
-	_overlay_img = _job_out[_job_out.size() - 1]
+		_cache[_key(_job_steps[i])] = ImageTexture.create_from_image(out[i])
+	_overlay_img = out[out.size() - 1]
+	if _box.fresh_img != null:
+		_fresh_tex = ImageTexture.create_from_image(_box.fresh_img)
 	_overlay_levels.assign(_job_steps[_job_steps.size() - 1])
-	_job_out = []
+	_box = null
 	if _redo:
 		_redo = false
 		if not moment_running:
@@ -325,6 +375,7 @@ func _display_overlay() -> void:
 	(rect.material as ShaderMaterial).set_shader_parameter("overlay", tex if tex != null else blank_texture())
 
 func _exit_tree() -> void:
+	# Die Aufgabe ist reine Image-Arbeit ohne Bezug zum Hauptthread: abwarten ist gefahrlos (Lauf W1: sonst Absturz).
 	if _job >= 0:
 		WorkerThreadPool.wait_for_task_completion(_job)
 		_job = -1
@@ -378,8 +429,6 @@ func _show_state() -> void:
 	if hold_id != "":
 		# Das Bild MIT der neuen Ebene wird mit vorbereitet, damit der Moment nicht ruckelt.
 		steps.append(solved_levels())
-		_fresh_path = layer_path(LevelCatalog.number_of(hold_id))
-		ResourceLoader.load_threaded_request(_fresh_path)
 	_request(steps)
 	_display_overlay()
 	var mat := rect.material as ShaderMaterial
@@ -419,9 +468,7 @@ func play_moment() -> void:
 		_finish()
 		return
 	_fresh_level = n
-	var fresh: Texture2D = null
-	if ResourceLoader.load_threaded_get_status(_fresh_path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
-		fresh = ResourceLoader.load_threaded_get(_fresh_path) as Texture2D
+	var fresh: Texture2D = _fresh_tex
 	if fresh == null:
 		fresh = load(layer_path(n)) as Texture2D
 	mat.set_shader_parameter("fresh", fresh)
