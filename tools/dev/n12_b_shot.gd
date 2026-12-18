@@ -155,7 +155,7 @@ func shot_waage() -> void:
 
 ## Fünf Seiten im Raum, vorher (Original aus _archive) und nachher nebeneinander (2160 x 1920).
 func shot_zeichnungen() -> void:
-	for n: String in ["01", "04", "05", "06", "08"]:
+	for n: String in ["01", "04", "05", "08", "09"]:
 		cls.next_level_path = "res://levels/w01_%s.level" % n
 		change_scene_to_file("res://scenes/puzzle/puzzle_level.tscn")
 		await wait(1.0)
@@ -167,6 +167,11 @@ func shot_zeichnungen() -> void:
 		print("Seite ", n, " Zeichnung im Raum: ", dr != null)
 		if dr == null:
 			continue
+		dr.visible = false
+		await wait(0.2)
+		var none := await grab()
+		dr.visible = true
+		await wait(0.2)
 		var after := await grab()
 		var orig := Image.load_from_file(ProjectSettings.globalize_path(
 			"res://textures/_archive/zeichnung_original/zeichnung_%s.webp" % n))
@@ -174,9 +179,23 @@ func shot_zeichnungen() -> void:
 		dr.queue_redraw()
 		await wait(0.3)
 		var before := await grab()
+		print("Strichanteil Seite ", n, " im Raum: vorher %.2f %%, nachher %.2f %%" % [_share(none, before), _share(none, after)])
 		var pair := Image.create(2160, 1920, false, Image.FORMAT_RGB8)
 		before.convert(Image.FORMAT_RGB8)
 		after.convert(Image.FORMAT_RGB8)
 		pair.blit_rect(before, Rect2i(0, 0, 1080, 1920), Vector2i(0, 0))
 		pair.blit_rect(after, Rect2i(0, 0, 1080, 1920), Vector2i(1080, 0))
 		save_jpg(pair, "zeichnung_%s_im_raum_vorher_nachher" % n)
+
+## Anteil der Bildpunkte (in Prozent), die sich durch die Zeichnung sichtbar (Unterschied > 10 von 255) ändern.
+func _share(a: Image, b: Image) -> float:
+	var n := 0
+	var tot := 0
+	for y in range(0, a.get_height(), 2):
+		for x in range(0, a.get_width(), 2):
+			tot += 1
+			var c := a.get_pixel(x, y)
+			var d := b.get_pixel(x, y)
+			if maxf(absf(c.r - d.r), maxf(absf(c.g - d.g), absf(c.b - d.b))) > 10.0 / 255.0:
+				n += 1
+	return 100.0 * float(n) / float(tot)

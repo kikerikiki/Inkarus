@@ -105,6 +105,9 @@ func test_zeichnungen() -> void:
 		if not f.ends_with(".webp"):
 			continue
 		n += 1
+		# bewusst im Original gelassen (siehe KEEP_ORIGINAL in n12_zeichnung.py)
+		if f in ["zeichnung_06.webp", "zeichnung_06_en.webp", "zeichnung_07.webp"]:
+			continue
 		var img := Image.load_from_file(ProjectSettings.globalize_path(dir + f))
 		check(img != null and img.get_size() == Vector2i(860, 1100), "%s: 860 x 1100" % f)
 		if img == null:

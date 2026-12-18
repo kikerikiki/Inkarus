@@ -32,13 +32,32 @@ STIL = os.path.join(ROOT, "game", "data", "n7_stil.json")
 
 SS = 3                 # Hochrechnen (Zeichnen in doppelter Aufloesung, dann zurueck)
 LINE_W = 2.6           # Strichstaerke in Bildpunkten der 860er Datei
-LINE_ALPHA = 0.82      # Deckkraft der Linien
+LINE_ALPHA = 0.9       # Deckkraft der Linien
+SOLID_THR = 0.60       # Vollflaeche: Tintenstaerke ...
+SOLID_R = 2.5          # ... und dicker als 2 x so viele Bildpunkte
+MIN_FILL = 1500        # Flaechen kleiner als das (Bildpunkte) sind Linienwerk (Gekritzel), keine Flaeche
+FILL_THR = 0.12        # Flaechen brauchen mindestens diese (geglaettete) Tintenstaerke
+FILL_KEEP = 4.0        # Rand der Flaeche (Bildpunkte), in dem die Umrisslinie erhalten bleibt
+LV_FULL = 0.60         # Tintenstaerke ab der eine Flaeche Vollflaeche ist (Inky, Pupille)
+LV_DARK = 0.27         # ab hier dunkle Flaeche
+TONE_LIGHT = 0.22      # Deckkraft heller Flaechen
+TONE_GREEN = 0.34      # gruenliche helle Flaeche (Wiese), damit sie neben blaeulichen (Himmel) unterscheidbar bleibt
+TONE_DARK = 0.45       # Deckkraft dunkler Flaechen
+PALE_LEN = 70          # Linien laenger als das (Bildpunkte) und blasser als PALE_PEAK sind Hilfslinien
+PALE_PEAK = 0.15
+PALE_W = 0.55
 FILL_R = 10.0           # Breiter als ca. 2 x FILL_R Bildpunkte = Flaeche
 INK_LOW = 0.03         # unter dieser Tintenstaerke ist es Papier
 INK_PEAK = 0.11        # ein Fleck zaehlt nur, wenn er irgendwo mindestens so stark ist
 MIN_AREA = 5           # kleinere Flecken (in Bildpunkten der Datei) nur, wenn sie kraeftig sind
 STRONG = 0.45
 BLOB_RATIO = 2.6      # Flaeche / (Mittellinie x Strichbreite): darueber ist es ein Fleck, keine Linie
+
+
+# Seiten, bei denen die Aufbereitung schlechter waere als das Original (Lauf N12): bleiben unveraendert.
+#   06 / 06_en: Inky ist dort ein hellgraues Papierstueck mit blassem Text; als Flaeche wird er ein dunkler Klumpen.
+#   07: dicke, rauhe Pinselstriche (Rahmen, Strichliste) zerfallen in doppelte, gebrochene Linien.
+KEEP_ORIGINAL = {"06", "06_en", "07"}
 
 
 def tinte() -> tuple:
@@ -145,11 +164,25 @@ def process(rgba: np.ndarray) -> np.ndarray:
     mask_abs = low
     mask = low & (blur > 0.5 * lm)
 
-    # 2. Flaechen (breit) und Linien (schmal)
-    thick = ndi.binary_opening(mask_abs, structure=disk(FILL_R * SS))
-    fill = ndi.binary_dilation(thick, structure=disk(2.5 * SS)) & mask_abs
+    # 2. Flaechen (breit) und Linien (schmal). Flaechen nur, wo wirklich Tinte liegt (FILL_THR): Gekritzel
+    #    mit hellen Zwischenraeumen bleibt Linie.
+    # Vollflaechen (Inky, Pupille): kraeftig dunkel und dicker als ein Strich -> 100 %, ohne Umrisslinie.
+    dark = blur > SOLID_THR
+    core = ndi.binary_opening(dark, structure=disk(SOLID_R * SS))
+    solid = dark & ndi.binary_dilation(core, structure=disk((SOLID_R + 1.0) * SS))
+    sl, ns0 = ndi.label(solid, structure=np.ones((3, 3)))
+    if ns0:
+        ar = ndi.sum(solid, sl, np.arange(1, ns0 + 1)) / (SS * SS)
+        solid = (np.concatenate([[False], ar >= MIN_AREA]))[sl]
+    solid_zone = ndi.binary_dilation(solid, structure=disk(1.5 * SS))
+    thick = ndi.binary_opening(mask_abs & (blur > FILL_THR), structure=disk(FILL_R * SS))
+    fill = ndi.binary_dilation(thick, structure=disk(2.5 * SS)) & mask_abs & (blur > FILL_THR * 0.6)
     fill = ndi.binary_closing(fill, structure=disk(2 * SS))
-    lines = mask & ~ndi.binary_erosion(fill, structure=disk(2.5 * SS))
+    fl, nf = ndi.label(fill)
+    if nf:
+        ar = ndi.sum(fill, fl, np.arange(1, nf + 1)) / (SS * SS)
+        fill = (np.concatenate([[False], ar >= MIN_FILL]))[fl]
+    lines = mask & ~ndi.binary_erosion(fill, structure=disk(FILL_KEEP * SS)) & ~solid_zone
 
     # 2b. kleine, kompakte Flaechen (Inky-Haekchen in Seite 5, Punkte): zu dick fuer eine Linie -> Flaeche
     lab2, n2 = ndi.label(lines, structure=np.ones((3, 3)))
@@ -160,8 +193,11 @@ def process(rgba: np.ndarray) -> np.ndarray:
         l2 = np.maximum(ndi.sum(sk_all, lab2, idx2), 1.0)
         blob = (a2 / (l2 * LINE_W * SS)) > BLOB_RATIO
         isblob = np.concatenate([[False], blob])[lab2]
-        fill = fill | ndi.binary_closing(isblob, structure=disk(1.5 * SS))
+        small = ndi.binary_closing(isblob, structure=disk(1.5 * SS))
+        fill = fill | small
         lines = lines & ~isblob
+    else:
+        small = np.zeros_like(fill)
     # 3. Linien: Mittellinie, dann mit einheitlicher Staerke neu gezogen
     skel = thin(lines)
     skel = prune(skel, 2 * SS)
@@ -170,18 +206,58 @@ def process(rgba: np.ndarray) -> np.ndarray:
     line_a = np.clip(r + 0.5 - dist, 0.0, 1.0)
     line_a = ndi.gaussian_filter(line_a, 0.4 * SS)
     line_a = np.clip((line_a - 0.15) / 0.7, 0.0, 1.0)
-    # Gewicht: kraeftige Striche voll, helle Hilfslinien halb (Abstufung bleibt, Farbe und Staerke nicht)
-    near = ndi.maximum_filter(np.where(skel, ndi.maximum_filter(blur, size=3 * SS), 0.0), footprint=disk(r + 2))
-    weight = 0.5 + 0.5 * np.clip((near - 0.08) / 0.25, 0.0, 1.0)
+    # Gewicht je zusammenhaengender Linie: nur lange, blasse Hilfslinien (Achsenkreuz) bleiben duenner und
+    # blasser; alles andere, auch kleine Zeichen, Ziffern und Punkte, hat volle Staerke.
+    skl, ns = ndi.label(skel, structure=np.ones((3, 3)))
+    wmap = np.zeros(skel.shape, np.float32)
+    if ns:
+        idx3 = np.arange(1, ns + 1)
+        length = ndi.sum(skel, skl, idx3)
+        peak3 = ndi.maximum(blur, skl, idx3)
+        wcomp = np.where((length > PALE_LEN * SS) & (peak3 < PALE_PEAK), PALE_W, 1.0).astype(np.float32)
+        wmap = np.where(skl > 0, wcomp[np.maximum(skl - 1, 0)], 0.0).astype(np.float32)
+    weight = ndi.maximum_filter(wmap, footprint=disk(r + 2))
     line_a = line_a * weight * LINE_ALPHA
 
-    # 4. Flaechen: glatte Kante, Toenung aus der Tintenstaerke
-    edge = ndi.gaussian_filter(fill.astype(np.float32), 1.2 * SS)
-    edge = np.clip((edge - 0.25) / 0.5, 0.0, 1.0)
-    tone_src = ndi.gaussian_filter(np.where(fill, ink, 0.0), 2.0 * SS)
-    norm = ndi.gaussian_filter(fill.astype(np.float32), 2.0 * SS) + 1e-4
-    tone = np.clip(tone_src / norm * 1.25, 0.14, 1.0)
-    fill_a = edge * tone
+    # 4. Flaechen: je zusammenhaengender Flaeche EINE feste Deckkraft (Stufen), scharfe, glatte Kante.
+    rgb = big[..., :3].astype(np.float32)
+    warm = np.maximum(rgb[..., 0] - (rgb[..., 1] + rgb[..., 2]) / 2.0, 0.0)
+    eff = ink + 0.004 * warm
+    hue = rgb[..., 2] - rgb[..., 1]
+    ff = fill.astype(np.float32)
+
+    def mavg(x: np.ndarray, sg: float) -> np.ndarray:
+        return ndi.gaussian_filter(np.where(fill, x, 0.0), sg) / (ndi.gaussian_filter(ff, sg) + 1e-4)
+
+    eff_s = mavg(eff, 3 * SS)
+    hue_s = mavg(hue, 3 * SS)
+    # Farbton trennt Himmel (blaeulich) und Wiese (gruenlich); je zusammenhaengender Flaeche dann EINE Stufe.
+    fill_f = fill & ~solid
+    hue_s = mavg(hue, 4 * SS)
+    tones = np.array([0.0, TONE_LIGHT, TONE_GREEN, TONE_DARK, 1.0], np.float32)
+    label = np.zeros(fill.shape, np.int8)
+    for hc in (1, 2):
+        region = fill_f & ((hue_s < -8.0) == (hc == 2))
+        rl, nr = ndi.label(region)
+        if nr:
+            idxr = np.arange(1, nr + 1)
+            m = ndi.mean(eff, rl, idxr)
+            lv = np.where(m >= LV_DARK, 3, hc).astype(np.int8)
+            label = np.where(rl > 0, np.concatenate([[0], lv])[rl], label).astype(np.int8)
+    label = np.where(small & fill, 4, label).astype(np.int8)
+    fm = ndi.gaussian_filter(ff, 0.8 * SS)
+    edge = np.clip((fm - 0.5) * 4.0 + 0.5, 0.0, 1.0)
+    fill_a = edge * tones[label] * (label > 0)
+    sm = ndi.gaussian_filter(solid.astype(np.float32), 0.8 * SS)
+    fill_a = np.maximum(fill_a, np.clip((sm - 0.5) * 4.0 + 0.5, 0.0, 1.0))
+    # duenne Linie zwischen zwei verschieden getoenten Nachbarflaechen (Himmel / Wiese)
+    d1 = ndi.binary_dilation(label == 1, structure=np.ones((3, 3)))
+    d2 = ndi.binary_dilation(label == 2, structure=np.ones((3, 3)))
+    bnd = (d1 & (label == 2)) | (d2 & (label == 1))
+    if bnd.any():
+        bd = ndi.distance_transform_edt(~bnd)
+        ba = np.clip(r * 0.8 + 0.5 - bd, 0.0, 1.0)
+        line_a = np.maximum(line_a, ndi.gaussian_filter(ba, 0.4 * SS) * LINE_ALPHA)
 
     alpha = np.maximum(line_a, fill_a)
     out_a = np.array(Image.fromarray((alpha * 255).astype(np.uint8), "L").resize((w, h), Image.LANCZOS))
@@ -222,9 +298,13 @@ def main(argv: list) -> int:
     for n in names:
         src = os.path.join(SRC, "zeichnung_%s.webp" % n)
         arr = np.array(Image.open(src).convert("RGBA"))
-        out = process(arr)
+        out = arr if n in KEEP_ORIGINAL else process(arr)
         dst = os.path.join(DST, "zeichnung_%s.webp" % n)
-        save(dst, out)
+        if n in KEEP_ORIGINAL:
+            import shutil
+            shutil.copyfile(src, dst)
+        else:
+            save(dst, out)
         print("%s  %d -> %d Byte" % (n, os.path.getsize(src), os.path.getsize(dst)))
         if folder:
             vergleich(folder, n, arr, out)
