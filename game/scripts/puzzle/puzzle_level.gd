@@ -1233,6 +1233,10 @@ func _finish_level() -> void:
 		room.exit_node.pulse()
 	var ending := is_final_room()
 	if not ending:
+		var leave := N12Exit.start(self, room.n7_welt)   # Lauf N12 W (A4): Inky geht, die Karte kommt gleichzeitig
+		if leave != null:
+			leave.play_alone()
+	if not ending:
 		SoundBank.play("level_clear")
 	var kept := GameState.star_flags(manifest.id)
 	_stars_before = kept
