@@ -311,7 +311,8 @@ func refresh(s: PuzzleState, snap: bool = false) -> void:
 						if ch == "<":
 							RoomView.cue_from(self, "plate")   # Waage: einmal für beide Schalen
 						_pan_tween = create_tween()
-						_pan_tween.tween_method(_set_pan, _pan_y, float(off), LevelAnimator.SCALE_TIME)
+						_pan_tween.tween_method(_set_pan, _pan_y, float(off), LevelAnimator.SCALE_TIME) \
+							.set_trans(ScaleMotion.trans()).set_ease(ScaleMotion.ease_type())
 		_:
 			pass
 	if changed:

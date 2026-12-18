@@ -348,6 +348,10 @@ func _check_lost() -> void:
 		for n: Node2D in echo_nodes():
 			if n.fig.animation == &"echo_dissolve":
 				saw_dissolve = true
+		# Lauf N12 B1: Im Radiergummi wischt EraserFx das Echo weg (statt echo_dissolve).
+		for e in scene.effects.get_children():
+			if e.name.begins_with("EraserFx"):
+				saw_dissolve = true
 		for fx: Node in scene.anim.shots():
 			if fx.kind == "return":
 				saw_return = true
