@@ -111,6 +111,8 @@ func _part(r: Rect2, uv: Rect2, col := Color.WHITE) -> void:
 func _world(p: Vector2) -> Vector2:
 	return xf * p
 
+var _gum: Sprite2D = null
+
 ## 1: Radiergummi wischt von unten nach oben (zweimal hin und her).
 func _eraser() -> void:
 	var k := ease_io(t)
@@ -125,10 +127,17 @@ func _eraser() -> void:
 	var et := N7Stil.element_tex(1, "radiergummi")
 	if et != null:
 		var inky_w := rect.size.x * absf(xf.get_scale().x)
-		var size := maxf(inky_w, cs * 0.55) / 0.59   # der Block ist 114 von 192 Pixeln breit
-		draw_set_transform(Vector2(mid.x + wob * cs * 0.18, mid.y - size * 0.1), -0.28 + wob * 0.07, Vector2.ONE)
-		draw_texture_rect(et, Rect2(-size * 0.5, -size * 0.5, size, size), false, Color(1, 1, 1, a))
-		draw_set_transform_matrix(Transform2D.IDENTITY)
+		var size := maxf(inky_w, cs * 0.4) / 0.59   # der Block ist 114 von 192 Pixeln breit
+		# Eigenes Kind ohne Material: Dieser Knoten trägt Inkys Skin-Shader, der das Bild grau färben würde.
+		if _gum == null:
+			_gum = Sprite2D.new()
+			_gum.texture = et
+			_gum.use_parent_material = false
+			add_child(_gum)
+		_gum.position = Vector2(mid.x + wob * cs * 0.18, mid.y - size * 0.1)
+		_gum.rotation = -0.28 + wob * 0.07
+		_gum.scale = Vector2.ONE * (0.6 * size / float(et.get_width()))
+		_gum.modulate = Color(1, 1, 1, a)
 	# ein paar Krümel hinter dem Radiergummi
 	for n in 8:
 		var h := _hash(n, 3)

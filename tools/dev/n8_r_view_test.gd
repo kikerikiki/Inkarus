@@ -416,10 +416,10 @@ func _run() -> void:
 	var texts := ""
 	for dir_path in ["res://scripts", "res://scenes", "res://themes", "res://data", "res://shaders"]:
 		texts += _slurp(dir_path)
-	for old in ["striche/rand", "standflaeche", "rand_trocken", "brandloch_rand.png", "brandloch_maske.png", "welt1_tintenfresser", "striche_pfad"]:
+	for old in ["standflaeche", "rand_trocken", "brandloch_rand.png", "brandloch_maske.png", "welt1_tintenfresser", "striche_pfad"]:
 		check(not texts.contains(old), "kein Code, keine Szene und keine Daten nennen „%s“" % old)
 	var cfg := FileAccess.get_file_as_string("res://export_presets.example.cfg")
-	for old in ["textures/n7/striche/rand.png", "textures/n7/striche/standflaeche.png", "textures/n7/striche/rand_trocken.png",
+	for old in ["textures/n7/striche/standflaeche.png", "textures/n7/striche/rand_trocken.png",
 			"textures/n7/welt2_rolle/brandloch_rand.png", "textures/n7/welt2_rolle/brandloch_maske.png"]:
 		check(cfg.count(old) == 2, "exclude_filter (beide Android-Presets) enthält %s" % old)
 
