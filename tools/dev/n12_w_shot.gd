@@ -102,7 +102,7 @@ func _run() -> void:
 	if want("exit"):
 		for e: Array in [["w01_01_01", "welt1_notizbuch"], ["w02_01_01", "welt2_wueste"], ["w03_01_01", "welt3_origami"],
 				["w04_01_01", "welt4_regen"], ["w05_01_01", "welt5_tusche"]]:
-			await exit_phases(e[0], [0.02, 0.2, 0.4], "a4_raum_verlassen_" + e[1])
+			await exit_phases(e[0], [0.08, 0.22, 0.38], "a4_raum_verlassen_" + e[1])
 	if want("tuer"):
 		# Welt 1 (Blatt schiebt sich in die Wand), Welt 3 (faltet sich)
 		for e: Array in [["w01_04_01", "welt1"], ["w03_02_01", "welt3"]]:
@@ -146,14 +146,17 @@ func _run() -> void:
 		await open_in_level("w05_06_01")
 		await wait(0.3)
 		var imgs: Array = []
+		Engine.time_scale = 0.1
 		var t0 := Time.get_ticks_msec()
-		for t: float in [0.0, 2.4, 4.9]:
-			while float(Time.get_ticks_msec() - t0) / 1000.0 < t:
+		for k in 8:
+			var tt := float(k) * 0.12
+			while float(Time.get_ticks_msec() - t0) / 1000.0 * 0.1 < tt:
 				await process_frame
 			imgs.append(await grab())
-		strip(imgs, "d3_koi")
+		Engine.time_scale = 1.0
+		strip(imgs.slice(0, 3), "d3_koi")
 		var kc: Vector2i = room().koi_nodes()[0].cell
-		near_strip(imgs, cell_pos(kc), 2.4, "d3_koi_nah")
+		near_strip(imgs, cell_pos(kc), 1.8, "d3_koi_nah")
 	if want("fan"):
 		await open_in_level("w03_09_01")
 		await wait(0.5)

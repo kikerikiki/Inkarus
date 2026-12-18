@@ -23,6 +23,8 @@ var rect := Rect2()                  # Bild in Bildkoordinaten
 var t := 0.0
 var _alpha_cells: Array = []         # je Kästchen: deckt es etwas?
 var _tween: Tween
+var _player: Node = null
+var base_mod := Color.WHITE         # Welt 5: nur Inky trägt die Tönung des Sprites, der Strich nicht
 
 ## Startet die Animation für Inky in `scene`. null: „Bewegung reduzieren“ (dann bleibt der alte Abgang) oder kein Bild.
 static func start(scene: PuzzleLevelScene, p_welt: int) -> N12Exit:
@@ -43,10 +45,14 @@ static func start(scene: PuzzleLevelScene, p_welt: int) -> N12Exit:
 	fx.rect = Rect2(-sz * 0.5, sz)
 	fx.position = scene.player_node.position
 	fx.modulate = spr.modulate
+	if fx.welt == 5:
+		fx.base_mod = spr.modulate
+		fx.modulate = Color.WHITE
 	fx.material = spr.material
 	fx.z_index = 6
 	fx.name = "N12Exit"
 	scene.effects.add_child(fx)
+	fx._player = scene.player_node
 	scene.player_node.hide()
 	fx._grid()
 	return fx
@@ -113,16 +119,18 @@ func _eraser() -> void:
 		_part(Rect2(rect.position, Vector2(rect.size.x, rect.size.y * keep)), Rect2(0, 0, 1, keep))
 	var y := rect.position.y + rect.size.y * keep
 	var mid := _world(Vector2(0.0, y))
-	var wob := sin(t * TAU * 2.0) * cs * 0.16
-	var e := Rect2(mid.x - cs * 0.3 + wob, mid.y - cs * 0.1, cs * 0.6, cs * 0.2)
-	var pink := Color("#f0a8b4")
-	var ink := N7Stil.dunkel(1)
+	# hin und her wischend, leicht schräg; das gemalte Bild des Raums (Block etwa so breit wie Inky)
+	var wob := sin(t * TAU * 2.5)
 	var a := clampf((1.0 - t) * 4.0, 0.0, 1.0) if t > 0.75 else 1.0
-	draw_rect(e, Color(pink, a))
-	draw_rect(Rect2(e.position.x + e.size.x * 0.3, e.position.y, e.size.x * 0.4, e.size.y), Color("#5878c8", a))
-	draw_rect(e, Color(ink, a), false, 2.0)
+	var et := N7Stil.element_tex(1, "radiergummi")
+	if et != null:
+		var inky_w := rect.size.x * absf(xf.get_scale().x)
+		var size := maxf(inky_w, cs * 0.55) / 0.59   # der Block ist 114 von 192 Pixeln breit
+		draw_set_transform(Vector2(mid.x + wob * cs * 0.18, mid.y - size * 0.1), -0.28 + wob * 0.07, Vector2.ONE)
+		draw_texture_rect(et, Rect2(-size * 0.5, -size * 0.5, size, size), false, Color(1, 1, 1, a))
+		draw_set_transform_matrix(Transform2D.IDENTITY)
 	# ein paar Krümel hinter dem Radiergummi
-	for n in 6:
+	for n in 8:
 		var h := _hash(n, 3)
 		var cy := mid.y + cs * (0.1 + 0.35 * h) * t
 		draw_circle(Vector2(mid.x + (h - 0.5) * cs * 0.8, cy), 1.6 + 1.6 * h, Color(0.93, 0.93, 0.95, 0.8 * (1.0 - t)))
@@ -148,9 +156,9 @@ func _ember() -> void:
 			if q >= 1.0:
 				continue
 			var p0 := _world(cell.position + cell.size * 0.5)
-			var rise := q * cs * (0.9 + 0.8 * h)
+			var rise := q * cs * (1.0 + 0.9 * h)
 			var pos := p0 + Vector2(sin(h * 40.0 + q * 5.0) * cs * 0.12 * q, -rise)
-			var r := maxf(1.0, cs * 0.075 * (1.0 - q * 0.6))
+			var r := maxf(1.5, cs * 0.115 * (1.0 - q * 0.6))
 			draw_circle(pos, r * 2.1, Color(ember, 0.35 * (1.0 - q)))
 			draw_circle(pos, r, Color(gold, 1.0 - q * q))
 
@@ -167,35 +175,78 @@ func _poly(pts: PackedVector2Array, uv: PackedVector2Array, col: Color) -> void:
 			out.append((at.region.position + u * at.region.size) / bs)
 	draw_polygon(pts, PackedColorArray([col]), out, base)
 
-## 3: Origami: erst ein senkrechter Knick (Breite zu), dann ein waagerechter (Höhe zu), dann verschwindet das Päckchen.
+## 3: Origami: drei sichtbare Faltschritte (links über rechts, oben über unten, zum Dreieck), helle und dunkle Hälfte,
+## am Ende ein kleines gefaltetes Dreieck, das verschwindet.
 func _origami() -> void:
-	var kx := 1.0 - 0.86 * ease_io(t / 0.4)
-	var ky := 1.0 - 0.86 * ease_io((t - 0.4) / 0.4)
-	var gone := ease_io((t - 0.8) / 0.2)
-	var sx := 1.0 - 0.9 * gone
-	var fx := 1.0 - kx
-	var fy := 1.0 - ky
 	var c := rect.get_center()
 	var hw := rect.size.x * 0.5
 	var hh := rect.size.y * 0.5
+	var f1 := ease_io(t / 0.27)
+	var f2 := ease_io((t - 0.27) / 0.27)
+	var f3 := ease_io((t - 0.54) / 0.24)
+	var gone := ease_io((t - 0.8) / 0.2)
 	var a := 1.0 - gone
+	var sc := 1.0 - 0.75 * gone
 	draw_set_transform_matrix(xf)
-	for qy in 2:
-		for qx in 2:
-			var sxn := -1.0 if qx == 0 else 1.0
-			var syn := -1.0 if qy == 0 else 1.0
-			var x1 := c.x + sxn * hw * kx
-			var y1 := c.y + syn * hh * ky
-			var xs := PackedVector2Array([Vector2(c.x, c.y), Vector2(x1, c.y), Vector2(x1, y1), Vector2(c.x, y1)])
-			var ux := 1.0 if qx == 1 else 0.0
-			var vy := 1.0 if qy == 1 else 0.0
-			var uv := PackedVector2Array([Vector2(0.5, 0.5), Vector2(ux, 0.5), Vector2(ux, vy), Vector2(0.5, vy)])
-			# links heller / rechts dunkler, oben heller / unten dunkler
-			var shade := 1.0 + (0.14 if qx == 0 else -0.34) * fx + (0.08 if qy == 0 else -0.2) * fy
-			for k in 4:
-				xs[k] = c + (xs[k] - c) * sx
-			_poly(xs, uv, Color(shade, shade, shade, a))
+	# Schritt 1 und 2 nur solange das Blatt nicht schon ein Viertel ist; das Päckchen sitzt unten rechts vom Mittelpunkt
+	var ang1 := PI * f1
+	var ang2 := PI * f2
+	# Breite des Stapels nach Schritt 1: Rechte Hälfte (x 0..hw); linke Hälfte klappt um die Mittellinie
+	# Basis-Hälfte rechts (u 0.5..1), unten (v 0.5..1) nach Schritt 2
+	if t < 0.54:
+		# die Teile des Blatts als Rechtecke in Koordinaten (x: -hw..hw, y: -hh..hh); jedes Viertel klappt zur Mitte
+		for qy in 2:
+			for qx in 2:
+				var sxn := -1.0 if qx == 0 else 1.0
+				var syn := -1.0 if qy == 0 else 1.0
+				var kx := 1.0
+				var ky := 1.0
+				var shade := 1.0
+				if qx == 0:
+					kx = cos(ang1)
+					shade += 0.14 * cos(ang1) if ang1 < PI * 0.5 else -0.28 * (-cos(ang1))
+				else:
+					shade -= 0.12 * sin(ang1)
+				if qy == 0:
+					ky = cos(ang2)
+					shade += 0.1 * cos(ang2) if ang2 < PI * 0.5 else -0.2 * (-cos(ang2))
+				else:
+					shade -= 0.1 * sin(ang2)
+				var x1 := c.x + sxn * hw * kx
+				var y1 := c.y + syn * hh * ky
+				var xs := PackedVector2Array([Vector2(c.x, c.y), Vector2(x1, c.y), Vector2(x1, y1), Vector2(c.x, y1)])
+				var ux := 1.0 if qx == 1 else 0.0
+				var vy := 1.0 if qy == 1 else 0.0
+				var uv := PackedVector2Array([Vector2(0.5, 0.5), Vector2(ux, 0.5), Vector2(ux, vy), Vector2(0.5, vy)])
+				if kx < 0.0 or ky < 0.0:
+					# nach der Kante: umgedreht, Punktfolge wenden
+					xs.reverse()
+					uv.reverse()
+				shade = clampf(shade, 0.45, 1.25)
+				# die Stapel-Knicke liegen auf der Mittellinie, das Päckchen schrumpft dabei zur Ecke hin
+				_safe_tex(xs, uv, Color(shade, shade, shade, a))
+	else:
+		# Schritt 3: das Viertel (unten rechts) wird zum Dreieck: eine Ecke klappt an die Diagonale
+		var m := f3
+		var q0 := Vector2(c.x, c.y)
+		var q1 := Vector2(c.x + hw, c.y)
+		var q2 := Vector2(c.x + hw, c.y + hh)
+		var q3 := Vector2(c.x, c.y + hh)
+		var mid := (q1 + q3) * 0.5
+		var p0 := q0.lerp(mid, m * 0.97)
+		var xs := PackedVector2Array([p0, q1, q2, q3])
+		var uv := PackedVector2Array([Vector2(0.5, 0.5), Vector2(1, 0.5), Vector2(1, 1), Vector2(0.5, 1)])
+		var shade := 0.86 - 0.12 * m
+		var cc := c + Vector2(hw * 0.25, hh * 0.25)
+		for k in 4:
+			xs[k] = cc + (xs[k] - cc) * sc
+		_safe_tex(xs, uv, Color(shade, shade, shade, a))
 	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+func _safe_tex(pts: PackedVector2Array, uv: PackedVector2Array, col: Color) -> void:
+	if Geometry2D.triangulate_polygon(pts).is_empty():
+		return
+	_poly(pts, uv, col)
 
 ## 4: Zerfließen: Streifen sinken auf den Boden, werden flach und breit und gehen in eine Pfütze über.
 func _melt() -> void:
@@ -206,9 +257,9 @@ func _melt() -> void:
 	# Pfütze am Boden
 	var grow := ease_io(t / 0.75)
 	var fade := 1.0 - ease_io((t - 0.85) / 0.15)
-	var pw := cs * (0.1 + 0.5 * grow)
-	_ellipse(Vector2(wf.x, wf.y - cs * 0.02), pw, cs * 0.07 * (0.3 + grow), Color(water, 0.85 * fade))
-	_ellipse(Vector2(wf.x, wf.y - cs * 0.03), pw * 0.75, cs * 0.045 * (0.3 + grow), Color(0.85, 0.9, 0.97, 0.7 * fade))
+	var pw := cs * (0.15 + 0.78 * grow)
+	_ellipse(Vector2(wf.x, wf.y - cs * 0.02), pw, cs * 0.105 * (0.3 + grow), Color(water, 0.9 * fade))
+	_ellipse(Vector2(wf.x, wf.y - cs * 0.03), pw * 0.75, cs * 0.07 * (0.3 + grow), Color(0.85, 0.9, 0.97, 0.7 * fade))
 	for j in n:
 		var jf := float(j) / float(n - 1)
 		var sh := rect.size.y / float(n)
@@ -229,42 +280,53 @@ func _ellipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
 		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
 	_safe_poly(pts, col)
 
-## 5: Pinselstrich: Inky wird schmal wie ein Strich, der Strich schwingt nach oben in die Tür und verjüngt sich.
+## 5: Pinselstrich: Inky wird flach und dunkel, aus ihm zieht sich ein kräftiger Strich (`pinselstrich`/`_ende` des
+## Raums) in die Türmitte, wird dabei kürzer und verschwindet.
 func _brush() -> void:
-	var ink := N7Stil.ui_tinte(5)
 	var sq := ease_io(t / 0.3)
 	if t < 0.34:
-		var w := rect.size.x * lerpf(1.0, 0.08, sq)
-		var col := Color(1, 1, 1).lerp(Color(0.2, 0.55, 0.45), sq * 0.55)
-		_part(Rect2(-w * 0.5, rect.position.y, w, rect.size.y), Rect2(0, 0, 1, 1), col)
-	var side := 1.0 if xf.get_scale().x >= 0.0 else -1.0
-	# Der Strich bleibt in der Tür (Mitte der Zelle = Ursprung des Effekts): von unten seitlich hinein, nach oben in den Bogen.
-	var p0 := Vector2(-side * cs * 0.3, cs * 0.42)
-	var p1 := Vector2(side * cs * 0.5, cs * 0.05)
-	var p2 := Vector2(0.0, -cs * 0.3)
-	var head := ease_io((t - 0.18) / 0.6)
-	var tail := ease_io((t - 0.5) / 0.5) * 0.95
-	if head <= 0.0:
+		var h := rect.size.y * lerpf(1.0, 0.12, sq)
+		var w := rect.size.x * lerpf(1.0, 1.25, sq)
+		var col := Color(1, 1, 1).lerp(Color(0.16, 0.2, 0.2), sq)
+		col *= base_mod
+		col.a *= 1.0 - ease_io((t - 0.22) / 0.12)
+		_part(Rect2(-w * 0.5, rect.end.y - h, w, h), Rect2(0, 0, 1, 1), col)
+	var mid_tex := N7Stil.element_tex(5, "pinselstrich")
+	var end_tex := N7Stil.element_tex(5, "pinselstrich_ende")
+	if mid_tex == null or end_tex == null:
 		return
-	var steps := 18
-	var left := PackedVector2Array()
-	var right := PackedVector2Array()
-	for i in steps + 1:
-		var u := lerpf(tail, head, float(i) / float(steps))
-		var pt := p0.lerp(p1, u).lerp(p1.lerp(p2, u), u)
-		var tg := ((p1 - p0).lerp(p2 - p1, u)).normalized()
-		var nrm := Vector2(-tg.y, tg.x)
-		var wv := cs * 0.13 * sin(PI * clampf((float(i) / float(steps)) * 0.85 + 0.1, 0.0, 1.0))
-		wv *= 1.0 - 0.5 * ease_io((t - 0.6) / 0.4)
-		left.append(pt + nrm * wv)
-		right.append(pt - nrm * wv)
-	right.reverse()
-	left.append_array(right)
-	if left.size() >= 3:
-		_safe_poly(left, Color(ink, 0.95))
+	var side := 1.0 if xf.get_scale().x >= 0.0 else -1.0
+	var p0 := _world(Vector2(-side * rect.size.x * 0.3, rect.end.y - 6.0))
+	var p2 := _world(Vector2(0.0, rect.position.y + rect.size.y * 0.35))
+	var p1 := p0 + Vector2(side * cs * 0.55, -cs * 0.12)
+	var head := ease_io((t - 0.16) / 0.6)
+	var tail := minf(ease_io((t - 0.5) / 0.5), 1.0) * head
+	if head <= 0.01 or head - tail < 0.02:
+		return
+	var steps := 7
+	var a := 1.0 - ease_io((t - 0.9) / 0.1)
+	for i in steps:
+		var u0 := lerpf(tail, head, float(i) / float(steps))
+		var u1 := lerpf(tail, head, float(i + 1) / float(steps))
+		var q0 := p0.lerp(p1, u0).lerp(p1.lerp(p2, u0), u0)
+		var q1 := p0.lerp(p1, u1).lerp(p1.lerp(p2, u1), u1)
+		var d := q1 - q0
+		var ln := d.length()
+		if ln < 0.5:
+			continue
+		var th := cs * 0.55 * lerpf(1.0, 0.6, float(i) / float(steps)) * (1.0 - 0.45 * ease_io((t - 0.6) / 0.4))
+		draw_set_transform((q0 + q1) * 0.5, d.angle(), Vector2.ONE)
+		var tx := end_tex if i == steps - 1 else mid_tex
+		draw_texture_rect(tx, Rect2(-ln * 0.7, -th * 0.5, ln * 1.4, th), false, Color(1, 1, 1, a))
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 ## Zeichnet nur, was sich zerlegen lässt (entartete Vielecke am Anfang der Animation lassen sonst Fehler im Log).
 func _safe_poly(pts: PackedVector2Array, col: Color) -> void:
 	if pts.size() < 3 or Geometry2D.triangulate_polygon(pts).is_empty():
 		return
 	draw_colored_polygon(pts, col)
+
+## Wird der Effekt mitten drin abgebrochen (`LevelAnimator.cancel()` räumt die Effekte weg), steht Inky wieder da.
+func _exit_tree() -> void:
+	if t < 1.0 and _player != null and is_instance_valid(_player):
+		_player.show()
