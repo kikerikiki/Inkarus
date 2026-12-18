@@ -59,7 +59,11 @@ static func applies_to(level_id: String) -> bool:
 
 static func texture(level_id: String) -> Texture2D:
 	var path := MapPages.page_drawing_path(level_id, lang if lang != "" else Lang.current())
-	if path == "" or not ResourceLoader.exists(path):
+	if path == "":
+		return null
+	if not ResourceLoader.exists(path):
+		# Lauf N11: auf dem Geraet stand hier bisher nichts im Log, wenn die Zeichnung fehlte.
+		push_warning("Heftseiten-Zeichnung fehlt: " + path)
 		return null
 	return load(path) as Texture2D
 

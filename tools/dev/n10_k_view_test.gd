@@ -18,8 +18,9 @@ extends SceneTree
 
 const KATALOG := "res://../tools/dev/n9_karten.json"
 const PFEILE := "res://../tools/dev/pfeile/"
+## Lauf N11: nass_schieben ist keine Pflichtkarte mehr (null Pfeile: der Pfeil des Spiels im Bild genuegt).
 const PFLICHT := ["laufen", "fallen", "werfen", "steigen", "saugen", "budget", "letztes", "riss", "block",
-	"nass_schieben", "wind", "wind_rechts", "wind_links", "frosch_wurf", "frosch_aufprall", "boulder", "risswand",
+	"wind", "wind_rechts", "wind_links", "frosch_wurf", "frosch_aufprall", "boulder", "risswand",
 	"faltboden", "falt_verkehrt", "weichpapier", "wurfweite", "pinsel_hoch", "pinsel_weg"]
 const GETEILT := ["fass", "weichpapier", "sand", "glut_loeschen", "loeschblatt", "notiz", "nassplatte", "faltboden"]
 const OHNE_AUSSCHNITT := ["sterne", "undo"]
