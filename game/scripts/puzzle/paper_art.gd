@@ -80,6 +80,9 @@ const FOLD_TIME := 0.19
 const KOI_TIME := 0.16 * LevelAnimator.INKY_TEMPO
 const STROKE_DRAW := 0.25
 const STROKE_BACK := 0.15
+## Lauf N12 C (D2): Ein neuer Bambus-Abschnitt wächst in dieser Zeit heraus, das Blatt klappt danach aus.
+const GROW_TIME := 0.25
+const LEAF_TIME := 0.2
 const WAKE_TIME := 0.22
 ## Neigung und Ton des schlafenden Bambus.
 const SLEEP_TILT := 0.17
@@ -154,36 +157,38 @@ static func stroke_preview(ci: CanvasItem, grid: PuzzleGrid, owner: Vector2i, ce
 	draw_ansatz(ci, grid, owner, cells, 1.0, mod)
 	draw_stroke(ci, grid, owner, cells, float(cells.size()), mod)
 
-## Der Ansatz in der Pinselpunkt-Zelle `owner`: Der Schwung zieht die Tinte aus
-## dem Echo in den Strich. `amount` 0..1: so weit vom Echo her aufgezogen.
-## Nach links gespiegelt; nach oben ein eigenes Bild (nach unten gespiegelt).
-static func draw_ansatz(ci: CanvasItem, grid: PuzzleGrid, owner: Vector2i, cells: Array,
-		amount: float, mod: Color = Color.WHITE) -> void:
-	if cells.is_empty() or amount <= 0.0:
+## Lauf N12 C (D1): Der Ansatz entfällt. Der neue Pinselpunkt zeigt selbst in die
+## Strichrichtung, der Strich beginnt in der Nachbarzelle. (Die Funktion bleibt, damit
+## Aufrufer und Tests unverändert laufen.)
+static func draw_ansatz(_ci: CanvasItem, _grid: PuzzleGrid, _owner: Vector2i, _cells: Array,
+		_amount: float, _mod: Color = Color.WHITE) -> void:
+	return
+
+## Lauf N12 C (D1): Die Bilder des Pinselstrichs (128 x 64, eine Zelle breit, waagrecht kachelbar):
+## `pinselstrich` für Anfang und Mitte, `pinselstrich_ende` mit der Spitze für das Ende. Immer die
+## Bilder von Welt 5, auch wenn ein anderes Thema den Strich zeigt.
+static func strich_tex(ende: bool) -> Texture2D:
+	return N7Stil.element_tex(5, "pinselstrich_ende" if ende else "pinselstrich")
+
+## Oberkante der Tuschefläche im Bild (Zeile 12 von 128 Zellbreiten): Sie liegt auf der Oberkante
+## der Zelle, dort stehen Inky und Echos.
+const STRICH_TOP := 12.0 / 128.0
+
+## Ein Stück des Strichs im Zellraster der gedrehten/gespiegelten Zeichnung: `x` und Breite `w` in
+## Punkten entlang des Strichs, `part` der Anteil des Bildes (von links nach rechts).
+static func _strich_stueck(ci: CanvasItem, ende: bool, vertical: bool, x: float, w: float,
+		part_from: float, part_w: float, mod: Color) -> void:
+	var t := strich_tex(ende)
+	if t == null or w <= 0.0:
 		return
-	var a := clampf(amount, 0.0, 1.0)
-	var first: Vector2i = cells[0]
-	var top := grid.cell_top_left(owner)
-	if first.y == owner.y:
-		var sx := 1.0 if first.x > owner.x else -1.0
-		ci.draw_set_transform(Vector2(top.x + (0.0 if sx > 0.0 else CS), top.y - TREAD * CS),
-			0.0, Vector2(sx, 1.0))
-		ObjectArt.draw(ci, "strich_ansatz", 0, Rect2(0, 0, CS * a, CS), Rect2(0, 0, a, 1), mod)
-	else:
-		# Lauf F, 2.2: eigenes Bild. Die Spitze steckt im Kopf des Echos, die
-		# breite Seite trifft an der Oberkante der Zelle den Halm; aufgezogen
-		# wird vom Kopf her. Nach unten senkrecht gespiegelt.
-		var sy := -1.0 if first.y < owner.y else 1.0
-		ci.draw_set_transform(Vector2(top.x, top.y + (0.0 if sy < 0.0 else CS)), 0.0, Vector2(1.0, -sy))
-		var h := ANSATZ_UP_LEN * a
-		ObjectArt.draw(ci, "strich_ansatz_hoch", 0, Rect2(0, CS * (ANSATZ_UP_LEN - h), CS, CS * h),
-			Rect2(0, ANSATZ_UP_LEN - h, 1, h), mod)
-	ci.draw_set_transform(Vector2.ZERO)
+	var y := -CS * 0.25 if vertical else -CS * STRICH_TOP
+	ci.draw_texture_rect_region(t, Rect2(x, y, w, CS * 0.5),
+		Rect2(128.0 * part_from, 0.0, 128.0 * part_w, 64.0), mod)
 
 ## Der Strich selbst, `head` Zellen weit aufgezogen (0..Zellzahl). Gezeichnet
-## wird von der Quelle weg: Anfang, Mitte (beliebig oft) und immer zuvorderst
-## das Ende, das mit dem Strich hinausläuft. Eine einzelne Zelle nimmt nur das
-## Ende. Nach links gespiegelt; nach oben die Leiter (unten, Mitte, oben).
+## wird von der Quelle weg: Anfang und Mitte (`pinselstrich`, beliebig oft) und immer zuvorderst
+## das Ende (`pinselstrich_ende`), das mit dem Strich hinausläuft. Eine einzelne Zelle nimmt nur das
+## Ende. Nach links gespiegelt; nach oben um 90 Grad gedreht.
 static func draw_stroke(ci: CanvasItem, grid: PuzzleGrid, owner: Vector2i, cells: Array,
 		head: float, mod: Color = Color.WHITE) -> void:
 	if cells.is_empty() or head <= 0.0:
@@ -192,25 +197,17 @@ static func draw_stroke(ci: CanvasItem, grid: PuzzleGrid, owner: Vector2i, cells
 	var body := maxf(head - 1.0, 0.0)     # davor das Ende
 	var ends := clampf(head, 0.0, 1.0)
 	var top := grid.cell_top_left(first)
-	if first.y == owner.y:
+	var vertical := first.y != owner.y
+	if not vertical:
 		var sx := 1.0 if first.x > owner.x else -1.0
-		ci.draw_set_transform(Vector2(top.x + (0.0 if sx > 0.0 else CS), top.y - TREAD * CS),
-			0.0, Vector2(sx, 1.0))
-		for i in ceili(body):
-			var f := minf(1.0, body - float(i))
-			ObjectArt.draw(ci, "strich_waagerecht", 0 if i == 0 else 1,
-				Rect2(CS * float(i), 0, CS * f, CS), Rect2(0, 0, f, 1), mod)
-		ObjectArt.draw(ci, "strich_waagerecht", 2,
-			Rect2(CS * body, 0, CS * ends, CS), Rect2(1.0 - ends, 0, ends, 1), mod)
+		ci.draw_set_transform(Vector2(top.x + (0.0 if sx > 0.0 else CS), top.y), 0.0, Vector2(sx, 1.0))
 	else:
-		# die Leiter steht auf der Oberkante der Quelle
-		ci.draw_set_transform(Vector2(top.x, top.y + CS))
-		for i in ceili(body):
-			var f := minf(1.0, body - float(i))
-			ObjectArt.draw(ci, "strich_leiter", 0 if i == 0 else 1,
-				Rect2(0, -CS * (float(i) + f), CS, CS * f), Rect2(0, 1.0 - f, 1, f), mod)
-		ObjectArt.draw(ci, "strich_leiter", 2,
-			Rect2(0, -CS * head, CS, CS * ends), Rect2(0, 0, 1, ends), mod)
+		# nach oben: Das Bild zeigt (um -90 Grad gedreht) nach oben, die Mitte der Zelle trägt es
+		ci.draw_set_transform(Vector2(top.x + CS * 0.5, top.y + CS), -PI * 0.5)
+	for i in ceili(body):
+		var f := minf(1.0, body - float(i))
+		_strich_stueck(ci, false, vertical, CS * float(i), CS * f, 0.0, f, mod)
+	_strich_stueck(ci, true, vertical, CS * body, CS * ends, 1.0 - ends, ends, mod)
 	ci.draw_set_transform(Vector2.ZERO)
 
 # ---------------------------------------------------------------- Zellen
@@ -822,6 +819,9 @@ class BambooCell:
 	var _wake_tween: Tween
 	var _t := 0.0
 	var _frame := 0
+	## Lauf N12 C (D2): Blätter der Abschnitte. Abschnitt i -> wie weit das Blatt ausgeklappt ist (0..1).
+	var _leaf: Dictionary = {}
+	var _full := 0         # so viele Abschnitte sind ganz herausgewachsen
 
 	func shown_height() -> int:
 		return _height
@@ -845,16 +845,20 @@ class BambooCell:
 			_set_next(PuzzleRules.bamboo_grows_next(data, s, cell))
 		if h == _height and not snap:
 			return
+		var prev := _height
 		_height = h
 		if _tween != null:
 			_tween.kill()
 			_tween = null
-		if snap or h < _shown:
-			_set_shown(float(h))
+		if snap or h < _shown or ObjectArt.reduced():
+			_set_shown(float(h), snap or ObjectArt.reduced() or h < int(ceilf(_shown)))
 		else:
 			_set_next(false)
+			# Lauf N12 C (D2): Tippt der Spieler weiter, springt das Wachsen davor ans Ende.
+			if _shown < float(prev):
+				_set_shown(float(prev))
 			_tween = create_tween()
-			_tween.tween_method(_set_shown, _shown, float(h), 0.18) \
+			_tween.tween_method(_set_shown, _shown, float(h), PaperArt.GROW_TIME) \
 				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 	func action_end(s: PuzzleState, _pending: bool = false) -> void:
@@ -882,17 +886,59 @@ class BambooCell:
 			_t = 0.0
 			_frame = 0
 			queue_redraw()
-		set_process(on)
+		set_process(on or _leaf_busy())
 
 	func _set_sleep(v: float) -> void:
 		_sleep = v
 		queue_redraw()
 
-	func _set_shown(v: float) -> void:
+	## `instant`: alle Blätter sofort ganz offen (Sprung, Rückgang, Bewegung reduzieren).
+	func _set_shown(v: float, instant: bool = false) -> void:
 		_shown = v
+		var full := int(floorf(v + 0.001))
+		if instant:
+			_leaf.clear()
+			for i in full:
+				_leaf[i] = 1.0
+		else:
+			for i in range(_full, full):
+				_leaf[i] = 0.0   # klappt aus, sobald der Abschnitt ganz heraus ist
+		for k: int in _leaf.keys():
+			if k >= full:
+				_leaf.erase(k)
+		_full = full
+		set_process(_next or _leaf_busy())
 		queue_redraw()
 
+	func _leaf_busy() -> bool:
+		for k: int in _leaf:
+			if float(_leaf[k]) < 1.0:
+				return true
+		return false
+
+	## Welches Blatt trägt Abschnitt i: unten (i = 0) rechts, dann abwechselnd (Lauf N12 C, D2).
+	static func leaf_side(i: int) -> String:
+		return "bambus_blatt_rechts" if i % 2 == 0 else "bambus_blatt_links"
+
+	## Die Blätter von unten nach oben, wie sie gezeichnet werden (Tests): Abschnitt -> Name des Bildes.
+	func leaves() -> PackedStringArray:
+		var out := PackedStringArray()
+		for i in ceili(_shown - 0.001):
+			out.append(leaf_side(i))
+		return out
+
+	## Wie weit das Blatt von Abschnitt i aufgeklappt ist (0..1, Tests).
+	func leaf_open(i: int) -> float:
+		return float(_leaf.get(i, 0.0))
+
 	func _process(delta: float) -> void:
+		for k: int in _leaf.keys():
+			if float(_leaf[k]) < 1.0:
+				_leaf[k] = minf(1.0, float(_leaf[k]) + delta / PaperArt.LEAF_TIME)
+				queue_redraw()
+		if not _next:
+			set_process(_leaf_busy())
+			return
 		_t += delta
 		var f := 0 if ObjectArt.reduced() else int(_t * ObjectArt.fps("bambus_waechst_gleich")) % 2
 		if f != _frame:
@@ -925,8 +971,36 @@ class BambooCell:
 		draw_set_transform(foot - foot.rotated(tilt()), tilt(), Vector2.ONE)
 		var side := cs * N7Stil.ELEMENT_BILD / N7Stil.ELEMENT_ZELLE
 		var pad := (side - cs) * 0.5
+		var k := side / N7Stil.ELEMENT_BILD
 		for i in ceili(_shown - 0.001):
-			draw_texture_rect(stamm, Rect2(-pad, -cs * float(i) - pad, side, side), false, tone)
+			# Lauf N12 C (D2): Ein neuer Abschnitt wächst von unten nach oben aus dem darunter heraus.
+			var f := clampf(_shown - float(i), 0.0, 1.0)
+			var r := Rect2(-pad, -cs * float(i) - pad, side, side)
+			if f >= 1.0:
+				draw_texture_rect(stamm, r, false, tone)
+			else:
+				var cut := (N7Stil.ELEMENT_BILD - N7Stil.ELEMENT_ZELLE) * 0.5 + N7Stil.ELEMENT_ZELLE * (1.0 - f)
+				draw_texture_rect_region(stamm, Rect2(r.position.x, r.position.y + cut * k, side, side - cut * k),
+					Rect2(0, cut, N7Stil.ELEMENT_BILD, N7Stil.ELEMENT_BILD - cut), tone)
+		var tilt_xf := Transform2D(tilt(), foot - foot.rotated(tilt()))
+		for i in ceili(_shown - 0.001):
+			var lt := float(_leaf.get(i, 0.0)) if i < _full else 0.0
+			if lt <= 0.0:
+				continue
+			var right := i % 2 == 0
+			var leaf := N7Stil.element_tex(n7_welt, "bambus_blatt_rechts" if right else "bambus_blatt_links")
+			if leaf == null:
+				continue
+			# Das Blatt klappt um seinen Ansatz am Halm aus: wächst, dreht sich aus dem Halm heraus.
+			var piv := (Vector2(115.0, 100.0) if right else Vector2(77.0, 101.0)) * k + Vector2(-pad, -cs * float(i) - pad)
+			var e := 1.0 - pow(1.0 - lt, 3.0)
+			var sc := lerpf(0.25, 1.0, e) * (1.0 + 0.08 * sin(lt * PI))
+			var rot := (1.0 - e) * (0.9 if right else -0.9)
+			var xf := tilt_xf * Transform2D(0.0, piv) * Transform2D(rot, Vector2.ZERO) \
+				* Transform2D(Vector2(sc, 0), Vector2(0, sc), Vector2.ZERO) * Transform2D(0.0, -piv)
+			draw_set_transform_matrix(xf)
+			draw_texture_rect(leaf, Rect2(-pad, -cs * float(i) - pad, side, side), false, Color(tone, tone.a * minf(1.0, lt * 3.0)))
+		draw_set_transform(foot - foot.rotated(tilt()), tilt(), Vector2.ONE)
 		var wob := -cs * 0.05 if _next and _frame == 1 else 0.0
 		draw_texture_rect(spitze, Rect2(-pad, -cs * _shown - pad + wob, side, side), false, tone)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

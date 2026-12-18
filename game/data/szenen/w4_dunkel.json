@@ -2,21 +2,14 @@
  "id": "w4_dunkel",
  "welt": 4,
  "wo": "Level 12, Raum 5",
- "szene": "Das Dunkel erreicht Inky und schließt sich. Die Träne leuchtet.",
+ "szene": "Das Dunkel erreicht Inky und schließt sich. Die goldene Träne fließt aus dem Dunkel, fällt, und ihr Licht löst das Dunkel auf (Lauf N12, DarkEndScene).",
  "raum": "w04_12_05",
  "ausloeser": "ereignis:dark_end",
  "schritte": [
   {
-   "art": "objekt",
-   "was": "traene",
-   "animation": "leuchtet",
-   "ziel": "ereignis",
-   "dauer": 1.6
-  },
-  {
    "art": "pause",
-   "dauer": 0.3
+   "dauer": 0.6
   }
  ],
- "hinweis": "Am Ende, als Teil des Siegs: Das Schließen des Dunkels spielt die Aktion (`tod_dunkel`, seit T2); danach leuchtet die Träne, dann kommt das Level-Ende."
+ "hinweis": "Am Ende, als Teil des Siegs: Das Schließen des Dunkels spielt die Aktion (`tod_dunkel`, seit T2); danach spielt DarkEndScene (Lauf N12 C7) die lange Träne-und-Licht-Szene, die nur nach einmaligem Sehen durch Tippen abgekürzt werden darf. Diese stumme Szene setzt nur den Merker `w4_dunkel` (gesehen) und lässt das Level-Ende folgen."
 }

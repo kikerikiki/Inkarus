@@ -603,7 +603,16 @@ class BlotCell:
 
 	func refresh(s: PuzzleState, snap: bool = false) -> void:
 		var now := s.statues.has(cell) or s.wet.has(cell)
-		if snap or not _known:
+		if _known and snap and now and not _bound:
+			# Lauf N12 C5: Das Echo ist gelandet (`sync_board` ruft mit snap): Jetzt saugt das Blatt,
+			# nicht schon beim Abwurf. Rückgängig/Neustart führen nie von „trocken“ nach „vollgesogen“.
+			_bound = true
+			RoomView.cue_from(self, "blot")
+			if ObjectArt.reduced():
+				art.still(2)
+			else:
+				art.once(PackedInt32Array([1, 2]))
+		elif snap or not _known:
 			_bound = now
 			art.still(2 if now else 0)
 		elif now != _bound:
@@ -693,6 +702,11 @@ class DarkLayer:
 	## Wie oft `dunkel_frisst` gestartet ist (Tests).
 	var eats := 0
 	var snaps := 0
+	## Lauf N12 C (C6): die zusammenhängende Fläche (null: altes Bild je Zelle) und ob ihre Maske neu gebacken muss.
+	var field: DarkField
+	var _mask_dirty := true
+	## Das Wachsen einer Zelle dauert so lange (Lauf N12 C): von der Kante her über die Zelle.
+	const EAT_TIME := 0.4
 
 	func setup(p_room: RoomView) -> void:
 		room = p_room
@@ -785,6 +799,7 @@ class DarkLayer:
 		_held.clear()
 		for c: Vector2i in cells:
 			_held[c] = true
+		_mask_dirty = true
 
 	## Ereignis `dark`: Die Zellen werden dunkel (`dunkel_frisst`). Die Zelle,
 	## in der Inky dabei steht, bleibt hell, bis `tod_dunkel` sie schließt.
@@ -831,11 +846,17 @@ class DarkLayer:
 
 	func _uncover() -> void:
 		_covered = Vector2i(-1, -1)
+		if field != null:
+			field.set_dissolve(Vector2.ZERO, -1.0)   # Lauf N12 C (C7): Neustart, die Dunkelheit steht wieder
+			field.set_fade(1.0)
+			field.speed = 1.0
+		fill.modulate.a = 1.0
 		if _cover_fx != null and is_instance_valid(_cover_fx) and not _cover_fx.is_queued_for_deletion():
 			_cover_fx.queue_free()
 		_cover_fx = null
 
 	func _redraw() -> void:
+		_mask_dirty = true
 		queue_redraw()
 		fill.queue_redraw()
 
@@ -857,6 +878,20 @@ class DarkLayer:
 		if _eat.has(cell):
 			return clampf((float(_eat[cell]) + 0.5) / float(ObjectArt.frames("dunkel_frisst")), 0.05, 0.95)
 		return 1.0
+
+	## Lauf N12 C: wie weit die Zelle dunkel ist (0 bis 1): dunkel = 1, beim Wachsen der Anteil über die Zelle
+	## (in `EAT_TIME` von der Kante her), beim Schnappen nach einem Echo dasselbe hin und zurück.
+	func growth_of(cell: Vector2i) -> float:
+		var v := 0.0
+		if shown(cell):
+			v = 1.0
+			if _eat.has(cell):
+				v = clampf(float(_eat[cell]) / float(ObjectArt.frames("dunkel_frisst")), 0.0, 1.0)
+		if _snaps.has(cell):
+			var seq: Array = SNAP_SEQ
+			var i := mini(int(float((_snaps[cell] as Array)[0])), seq.size() - 1)
+			v = maxf(v, float(seq[i]) / float(SNAP_GONE))
+		return v
 
 	func eating(cell: Vector2i) -> bool:
 		return _eat.has(cell)
@@ -911,8 +946,9 @@ class DarkLayer:
 	func _process(delta: float) -> void:
 		var busy := false
 		var dirty := false
-		var per := ObjectArt.fps("dunkel_frisst")
 		var last := float(ObjectArt.frames("dunkel_frisst"))
+		var per := last / EAT_TIME   # Lauf N12 C: in 0,4 s über die Zelle
+		var smooth := field != null
 		for cell: Vector2i in _eat.keys():
 			var before := int(float(_eat[cell]))
 			_eat[cell] = float(_eat[cell]) + delta * per
@@ -936,7 +972,13 @@ class DarkLayer:
 			else:
 				busy = true
 				dirty = dirty or int(float(sn[0])) != before
+		if smooth and field.bounds.size.x > 0.0 and not ObjectArt.reduced():
+			busy = true
+			field.tick(delta)   # die Fläche wabert und zieht Schlieren: nur der Shader rechnet
+		if smooth and (not _eat.is_empty() or not _snaps.is_empty()):
+			dirty = true   # die Fläche wächst stetig: jedes Bild neu backen (nur in diesen 0,4 s)
 		if dirty:
+			_mask_dirty = true
 			fill.queue_redraw()
 		var loops := not _edges.is_empty() or _warn
 		if loops and not ObjectArt.reduced():
@@ -961,6 +1003,8 @@ class DarkLayer:
 		var box := Rect2(-cs * 0.5, -cs * 0.5, cs, cs)
 		var n := ObjectArt.frames("dunkel_rand")
 		for e: Array in _edges:
+			if field != null:
+				break   # Lauf N12 C: Die Fläche hat ihren eigenen weichen Rand
 			var cell: Vector2i = e[0]
 			draw_set_transform(g.cell_center(cell), edge_angle(int(e[1])))
 			# je Zelle und Seite um ein Bild versetzt: Die Ränder wabern nicht im Takt
@@ -994,6 +1038,19 @@ class DarkLayer:
 			var g := layer.room.grid
 			var last := ObjectArt.frames("dunkel_frisst") - 1
 			var tile := N7Stil.element_tex(layer.room.n7_welt, "dunkel")
+			if tile != null:
+				# Lauf N12 C (C6): eine zusammenhängende Fläche statt Kacheln je Zelle
+				if layer.field == null:
+					layer.field = DarkField.new()
+					layer.field.setup(layer)
+					material = layer.field.material
+					layer.set_process(true)
+				if layer._mask_dirty:
+					layer._mask_dirty = false
+					layer.field.bake()
+				if layer.field.bounds.size.x > 0.0:
+					draw_rect(layer.field.bounds, Color.WHITE)
+				return
 			for cell: Vector2i in layer._dark:
 				if not layer.shown(cell):
 					continue

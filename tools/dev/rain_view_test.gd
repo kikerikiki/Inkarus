@@ -965,6 +965,7 @@ func _sound() -> void:
 	check(bank.asked.has("soft_tear"), "Weichpapier reißt: soft_tear gerufen")
 	await fixture("loeschblatt")
 	await throw_at(v(3, 2))
+	await create_timer(2.0).timeout   # Lauf N12 C5: das Löschblatt saugt erst, wenn das Echo landet
 	check(bank.asked.has("blot"), "Echo auf dem Löschblatt: blot gerufen")
 	await fixture("dunkel")
 	await step(1)

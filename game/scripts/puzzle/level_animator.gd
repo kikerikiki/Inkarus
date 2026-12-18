@@ -1639,6 +1639,16 @@ func _dark_end(cell: Vector2i) -> void:
 	var dur := RainArt.dark_death(scene.current_room(), cell, int(sx))
 	scene.player_node.visible = false
 	dark_ends += 1
+	if DarkEndScene.applies():
+		# Lauf N12 C (C7): Es wird ruhig, die goldene Träne fließt aus dem Dunkel, fällt, und das Licht löst das
+		# Dunkel auf. Die Szene hat ihre eigene Zeit (kein Tempo des Animators) und ist nicht abkürzbar, außer sie
+		# wurde schon gesehen.
+		await _wait(dur)
+		if my_run != run_id:
+			return
+		var end_scene := DarkEndScene.start(scene, cell)
+		await end_scene.done
+		return
 	await _wait(dur + RainArt.TEAR_HOLD)
 	if my_run != run_id:
 		return
