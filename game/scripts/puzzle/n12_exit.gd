@@ -227,7 +227,7 @@ func _ellipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
 	for i in 20:
 		var a := TAU * float(i) / 20.0
 		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
-	draw_colored_polygon(pts, col)
+	_safe_poly(pts, col)
 
 ## 5: Pinselstrich: Inky wird schmal wie ein Strich, der Strich schwingt nach oben in die Tür und verjüngt sich.
 func _brush() -> void:
@@ -261,4 +261,10 @@ func _brush() -> void:
 	right.reverse()
 	left.append_array(right)
 	if left.size() >= 3:
-		draw_colored_polygon(left, Color(ink, 0.95))
+		_safe_poly(left, Color(ink, 0.95))
+
+## Zeichnet nur, was sich zerlegen lässt (entartete Vielecke am Anfang der Animation lassen sonst Fehler im Log).
+func _safe_poly(pts: PackedVector2Array, col: Color) -> void:
+	if pts.size() < 3 or Geometry2D.triangulate_polygon(pts).is_empty():
+		return
+	draw_colored_polygon(pts, col)
