@@ -170,8 +170,8 @@ func _run() -> void:
 	print("== Levelauswahl Welt 5: Kartenbild statt Blatt (Lauf N5, Strang M) ==")
 	await open_map(5, "w05_01")
 	var canvas = scene.canvas
-	check(canvas.is_picture() and canvas.sheet != null and canvas.tusche != null,
-		"Levelauswahl Welt 5 zeigt das Kartenbild mit den Stücken darüber (Lauf N6, E)")
+	check(canvas.is_picture() and canvas.sheet == null and canvas.berg != null,
+		"Levelauswahl Welt 5 zeigt das Bild „Vom Rauen zum Klaren“ (Lauf N12, E; vorher Kartenbild mit Stücken)")
 	var vw: float = scene.get_viewport_rect().size.x
 	var sep_ok := true
 	var edge_ok := true
@@ -249,8 +249,8 @@ func _run() -> void:
 		await process_frame
 		if not scene._busy_intro:
 			break
-	check(not scene._busy_intro and canvas.sheet != null and gs.unpainted_pieces().is_empty(),
-		"frisch geschafftes Level: die Stücke sind eingemalt, der Merker steht (Lauf N6, E)")
+	check(not scene._busy_intro and canvas.berg.hold_id == "" and canvas.berg.shown_levels == [1],
+		"frisch geschafftes Level: die Ebene ist eingemalt (Lauf N12, E; das Einmalen der Stücke auf der Karte entfällt)")
 	gs.wipe()
 
 	print("== Ende zeigt das Bild, wie es gemalt ist (Lauf S2, B1) ==")
