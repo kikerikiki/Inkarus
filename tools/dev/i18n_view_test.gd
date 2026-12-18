@@ -188,7 +188,7 @@ func run_surfaces(size_name: String, win: Vector2i) -> void:
 			var cf: Font = load("res://addons/coldrock-theme/assets/fonts/clean-bold.ttf")
 			if cf.get_string_size(cost, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x > c.custom_minimum_size.x - 12.0 - 38.0:
 				overflow.append("%s Skins: Bedingung „%s“ passt nicht in die Karte" % [tag, cost])
-	check(cards == 12, "%s: zwölf Skin-Karten (mit Katze, N6) geprüft (%d)" % [tag, cards])
+	check(cards == 13, "%s: dreizehn Skin-Karten (mit Katze N6 und Bambus N12) geprüft (%d)" % [tag, cards])
 	# --- Weltkarte: Levelkarte und Übersicht
 	gs.progress = {}
 	for w in range(1, 4):
@@ -233,23 +233,7 @@ func run_surfaces(size_name: String, win: Vector2i) -> void:
 	var lv: Node = current_scene
 	if lv != null and lv.get("hud") != null:
 		var hud: Node = lv.hud
-		# Hinweise: jeder Text im Bild und im Feld
-		var view := root.get_visible_rect()
-		var msgs := 0
-		for r: Array in csv_rows():
-			if (r[0] as String).begins_with("MSG_") or r[0] == "HUD_STUCK":
-				msgs += 1
-				hud.message(LangC.t(r[0]), false)
-				hud.stuck_label.text = LangC.t(r[0])
-				var f: Font = hud.feedback.get_theme_font("font")
-				var w: float = f.get_string_size(hud.feedback.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
-				if w > view.size.x - 40.0:
-					overflow.append("%s Hinweis: „%s“ ist %.0f breit (Bild %.0f)" % [tag, hud.feedback.text, w, view.size.x])
-				var sf: Font = hud.stuck_label.get_theme_font("font")
-				if sf.get_string_size(LangC.t(r[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x > view.size.x - 40.0 and r[0] == "HUD_STUCK":
-					overflow.append("%s Hinweis (kein Zug mehr): zu breit" % tag)
-		check(msgs >= 5, "%s: %d Hinweistexte gegen die Bildbreite geprüft" % [tag, msgs])
-		hud.message("", false)
+		# Lauf N12 (A6): Es gibt keine Hinweistexte unten mehr (MSG_*, HUD_STUCK).
 		hud.open_pause()
 		await create_timer(0.8).timeout
 		seen += scan(hud.pause_overlay, tag + " Pause")

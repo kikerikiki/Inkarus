@@ -83,19 +83,7 @@ func _run() -> void:
 	await load_room("fest", "", "########\n#.....E#\n#.######\n#S######\n########", 0)
 	check(not Rules.is_solid(scene.data, scene.state, Vector2i(1, 2)), "Raum fest: Schacht offen")
 	check(not Stuck.has_move(scene.data, scene.state), "ohne Tinte im Schacht: kein Zug (nur das letzte Stück geht)")
-	await later(1.4)
-	check(scene.hud.stuck_shown(), "Hinweis steht da, wenn alles ruht")
-	check(scene.hud.stuck_label.text.split(" ", false).size() <= 12, "Hinweis: höchstens zwölf Wörter")
-	check(scene.hud.stuck_label.get_theme_color("font_color").r < 0.3, "Hinweis ruhig, nicht rot")
-	scene._busy = true   # eine Aktion läuft
-	for i in 3:
-		await process_frame
-	check(not scene.hud.stuck_shown(), "läuft eine Aktion, verschwindet der Hinweis")
-	scene._busy = false
-	await load_room("beweglich", "", "########\n#S....E#\n########", 1)
-	await later(1.4)
-	print("   Ziele: ", Rules.valid_throw_targets(scene.data, scene.state), " Tinte ", scene.data.ink, " has_move ", Stuck.has_move(scene.data, scene.state), " shown ", scene.hud.stuck_shown(), " res ", scene._stuck_result)
-	check(Stuck.has_move(scene.data, scene.state) and not scene.hud.stuck_shown(), "mit Tinte geht ein Wurf: kein Hinweis")
+	check(scene.hud.get("stuck_label") == null, "Lauf N12 (A6): kein Hinweis „Kein Zug mehr“ unten (die Prüfung StuckCheck bleibt)")
 
 	print("== Kein Zug mehr: Waage-Raum (w02_08_03 aus Zweig r1-w02-l08) ==")
 	await load_room("waage", "", "#########\n##....###\n##H##.###\n##.##.###\n#S..#..X#\n##<....E#\n###>^#~##\n#########", 2)
@@ -106,7 +94,6 @@ func _run() -> void:
 	print("   nach Wurf (3,4): Zug vorhanden = ", after_has, " (Echos: ", st.statues.size(), ")")
 	check(not after_has or Rules.can_suck(scene.data, st, st.statues.keys()[0] if not st.statues.is_empty() else Vector2i(-1, -1)),
 		"nach dem falschen Wurf: entweder kein Zug oder Zurückholen geht (zählt als Zug)")
-	check(scene.hud.stuck_label != null and scene.hud.stuck_label.text != "", "Hinweistext vorhanden")
 
 	print("== Karte „Das letzte Stück“: nur beim ersten Auflösen ==")
 	check(not ResourceLoader.exists("res://textures/menu/tinte_voll.png"), "alte Tintenbilder sind raus")

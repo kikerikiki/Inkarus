@@ -56,13 +56,11 @@ var _title_lift := 0.0
 var world := 1
 ## So weit rückt der Titel nach unten, wenn „Ziel: N“ fehlt.
 const TITLE_DROP := 16.0
-var feedback: Label
 var dots: RoomDots
 var undo_button: UiKit.IconButton
 var restart_button: UiKit.IconButton
 var back_button: UiKit.IconButton
 var win_overlay: Control
-var _feedback_tween: Tween
 ## Lauf T3, A2.1: der Tipp eines Raums, oben in der Mitte unter der
 ## Kopfzeile (dort, wo sonst die Erklärkarte liegt). Solange eine Karte
 ## liegt, ist er weg; geht sie, steht er da, bis die Szene ihn nimmt.
@@ -76,10 +74,6 @@ var _note_ids := PackedStringArray()
 var _note_index := 0
 var _card_next: Tween
 var rules_label: Label
-## Lauf R1, B7: der ruhige Hinweis, wenn kein Zug mehr geht (Neustart oder zurück).
-var stuck_label: Label
-var _stuck_tween: Tween
-const STUCK_KEY := "HUD_STUCK"
 var ink_row: InkRow
 var pause_overlay: Control
 ## Lauf N5, Teil 3: Gibt es für den Raum eine Lösung (Knopf im Pausenmenü)? Die Szene setzt es je Raum.
@@ -193,34 +187,6 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 	restart_button = _bottom_button("restart", 12.0)
 	restart_button.pressed.connect(func() -> void: restart_pressed.emit())
 
-	feedback = Label.new()
-	feedback.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	feedback.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	feedback.offset_top = -202
-	feedback.offset_bottom = -158
-	feedback.add_theme_font_size_override("font_size", 26)
-	feedback.add_theme_color_override("font_color", PuzzleLevelScene.COLOR_INK)
-	feedback.add_theme_color_override("font_outline_color", PuzzleLevelScene.COLOR_PAPER)
-	feedback.add_theme_constant_override("outline_size", 8)
-	add_child(feedback)
-
-	stuck_label = Label.new()
-	stuck_label.name = "Stuck"
-	stuck_label.text = Lang.t(STUCK_KEY)
-	stuck_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stuck_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	stuck_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	stuck_label.offset_top = -254
-	stuck_label.offset_bottom = -208
-	stuck_label.add_theme_font_size_override("font_size", 24)
-	stuck_label.add_theme_color_override("font_color", Color(PuzzleLevelScene.COLOR_INK, 0.8))
-	stuck_label.add_theme_color_override("font_outline_color", PuzzleLevelScene.COLOR_PAPER)
-	stuck_label.add_theme_constant_override("outline_size", 8)
-	stuck_label.modulate.a = 0.0
-	stuck_label.visible = false
-	add_child(stuck_label)
-
 	demo_badge = Label.new()
 	demo_badge.name = "DemoBadge"
 	demo_badge.text = Lang.t("HUD_SOLUTION")
@@ -242,7 +208,7 @@ func build(level_name: String, room_count: int, has_drop: bool) -> void:
 
 func _apply_safe_area() -> void:
 	SafeArea.fit([head_paper, title, budget_label, ink_row, rules_label, dots, back_button, help_button,
-		undo_button, restart_button, feedback, stuck_label, demo_badge], SafeArea.level_push(SafeArea.view_of(self)))
+		undo_button, restart_button, demo_badge], SafeArea.level_push(SafeArea.view_of(self)))
 	_place_tip()
 
 ## Überlagerungen (Pause, Levelende): die Mitte des sicheren Bereichs.
@@ -300,48 +266,13 @@ func set_world(n: int) -> void:
 func set_undo_available(available: bool) -> void:
 	undo_button.dimmed = not available
 
-# ---------------------------------------------------------------- Meldungen
-
-func message(text: String, fade: bool = true) -> void:
-	if _feedback_tween != null:
-		_feedback_tween.kill()
-	feedback.text = text
-	feedback.modulate.a = 1.0
-	if fade:
-		_feedback_tween = create_tween()
-		_feedback_tween.tween_interval(1.8)
-		_feedback_tween.tween_property(feedback, "modulate:a", 0.0, 0.25)
-
-## Lauf R1, B7: Hinweis „kein Zug mehr“ ein- oder ausblenden. Ruhig: weich ein
-## (bei „Bewegung reduzieren“ sofort), nie rot, ohne Ton.
-func set_stuck(on: bool) -> void:
-	if stuck_label == null:
-		return
-	if _stuck_tween != null:
-		_stuck_tween.kill()
-		_stuck_tween = null
-	if on:
-		stuck_label.visible = true
-		if bool(GameState.setting("reduce_motion")):
-			stuck_label.modulate.a = 1.0
-		else:
-			_stuck_tween = create_tween()
-			_stuck_tween.tween_property(stuck_label, "modulate:a", 1.0, 0.5)
-	else:
-		stuck_label.modulate.a = 0.0
-		stuck_label.visible = false
-
-func stuck_shown() -> bool:
-	return stuck_label != null and stuck_label.visible
-
-func clear_message() -> void:
-	if feedback != null:
-		feedback.text = ""
+## Lauf N12 (A6): Die Textzeile unten im Raum (Meldungen wie „Kein Weg“, „Raumanfang“ und der Hinweis „Kein Zug
+## mehr“) gibt es nicht mehr. Der Tipp oben in der Mitte und das Gedanken-Symbol bleiben.
 
 # ---------------------------------------------------------------- Tipp
 
 ## Der Tipp des Raums ("" = keiner). Er bleibt stehen, bis er leer gesetzt
-## wird; Meldungen (`message`) schreiben woanders (unten) und stören ihn nicht.
+## wird; Es gibt keine Textzeile unten mehr (Lauf N12, A6).
 func set_tip(text: String) -> void:
 	_tip = text
 	if text != "":

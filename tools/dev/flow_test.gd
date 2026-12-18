@@ -430,7 +430,7 @@ func _pass() -> void:
 	await wait(0.5)
 	check(is_scene("skin_select.gd"), "Skins öffnet die Auswahl")
 	var grid: Control = current_scene.grid
-	check(grid.get_child_count() == 11, "Elf Skins in der Auswahl")
+	check(grid.get_child_count() == 13, "Dreizehn Skins in der Auswahl (N12: mit Bambus)")
 	await tap_at(grid.get_child(1).get_global_transform_with_canvas() * (grid.get_child(1).size * 0.5))
 	check(gs.setting("skin") == "schwarz" and current_scene.info.text.contains("Noch"),
 		"Gesperrte Farbe nennt die Schwelle: " + current_scene.info.text)

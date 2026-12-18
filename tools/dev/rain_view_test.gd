@@ -1258,10 +1258,9 @@ func _t3_tip() -> void:
 	check(absf(r.get_center().x - view.x * 0.5) < 2.0 and r.position.y >= hud_cls.card_top(view)
 		and r.end.y < hud_cls.card_top(view) + 110.0 and r.position.x >= 0.0 and r.end.x <= view.x,
 		"oben in der Mitte, direkt unter der Kopfzeile, ganz im Bild (%s)" % str(r))
-	hud.message("Raumanfang")
 	await process_frame
-	check(hud.tip_visible() and hud.tip_text() == tip and hud.feedback.text == "Raumanfang",
-		"eine Meldung (unten) nimmt den Tipp nicht weg")
+	check(hud.tip_visible() and hud.tip_text() == tip and hud.get("feedback") == null,
+		"der Tipp steht, und es gibt keine Meldungszeile unten mehr (Lauf N12, A6)")
 	scene._toggle_notes()
 	await create_timer(0.3).timeout
 	check(hud.notes_visible() and not hud.tip_visible() and hud.tip_slip.modulate.a < 0.05, "Karte über das Fragezeichen: Der Tipp weicht ihr")

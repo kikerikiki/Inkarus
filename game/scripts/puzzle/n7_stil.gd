@@ -180,6 +180,8 @@ static var _tex: Dictionary = {}
 
 ## Das Elementbild als Textur, null, wenn es für diese Welt keines gibt.
 static func element_tex(n: int, name: String) -> Texture2D:
+	if name == "tropfen":
+		return FetzenArt.tex(n)   # Lauf N12 (A1): das Sammelstück ist ein Papierfetzen, Rand in ui_tinte der Welt
 	var key := "%d/%s" % [n, name]
 	if not _tex.has(key):
 		var p := element_pfad(n, name)

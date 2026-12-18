@@ -215,6 +215,8 @@ func _select() -> void:
 	gs.progress = {}
 	for i in 40:
 		gs.progress["x%02d" % i] = {"done": true, "thrifty": true, "drop": true}
+	gs.progress["w02_01"] = {"done": true, "thrifty": false, "drop": true}   # N12: Nachglut und Wolke hängen am Tropfen-Stern
+	gs.progress["w04_01"] = {"done": true, "thrifty": false, "drop": true}
 	gs.settings["skin"] = "schwarz"
 	var scene: Control = load("res://scripts/ui/skin_select.gd").new()
 	root.add_child(scene)

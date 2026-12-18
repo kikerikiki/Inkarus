@@ -8,9 +8,9 @@ extends SceneTree
 ##   godot --headless --path game --script res://../tools/dev/s1_view_test.gd
 
 const SAVE := "res://../build/s1/view_test.save"
-const NEW := ["bleistift", "radiert", "asche", "origami", "brief", "regen", "frosch", "tusche", "morgenlicht", "erste_skizze"]
+const NEW := ["bleistift", "radiert", "asche", "origami", "brief", "regen", "frosch", "tusche", "bambus", "morgenlicht", "erste_skizze"]
 const OLD := ["nachtblau", "rot", "gruen", "violett", "petrol", "kuli", "aquarell", "pixel", "tippex", "stempel", "leuchtstift"]
-const WITH_FX := ["bleistift", "radiert", "asche", "origami", "brief", "regen", "frosch", "tusche", "morgenlicht", "erste_skizze"]
+const WITH_FX := ["bleistift", "radiert", "asche", "origami", "brief", "regen", "frosch", "tusche", "bambus", "morgenlicht", "erste_skizze"]
 ## Dateien der Regie (nach Skin geordnet) mit ihren Maßen.
 const FILES := {
 	"bleistift/schraffur_eng": [256, 256], "bleistift/schraffur_kreuz": [256, 256],
@@ -76,14 +76,14 @@ func _run() -> void:
 func _data() -> void:
 	print("== Daten ==")
 	var all: Array = skins.all()
-	check(all.size() == 11 and all[0]["id"] == "schwarz" and all[0]["name"] == "Inky", "schwarz plus zehn Skins, Standard heißt „Inky“")
+	check(all.size() == 13 and all[0]["id"] == "schwarz" and all[0]["name"] == "Inky", "schwarz plus zwölf Skins (mit Katze N6 und Bambus N12), Standard heißt „Inky“")
 	var ids := PackedStringArray()
 	for s: Dictionary in all:
 		ids.append(str(s["id"]))
-	check(Array(ids).slice(1) == NEW, "Reihenfolge der Regie")
+	check(Array(ids).slice(1, 12) == NEW, "Reihenfolge der Regie (Katze steht zuletzt)")
 	var complete := true
 	for s: Dictionary in all:
-		complete = complete and s.has("name") and s.has("color") and (s.has("stars") or s.has("bildfolge"))
+		complete = complete and s.has("name") and s.has("color") and (s.has("stars") or s.has("bildfolge") or s.has("tropfen_welt"))
 		if s["id"] != "schwarz":
 			complete = complete and str(s.get("phase", "")) != ""
 	check(complete, "jeder Skin hat id, Name, Farbe für „schwarz“, Schwelle (Sterne oder Bildfolge) und Phase")
@@ -189,7 +189,7 @@ func _unlock() -> void:
 		if skins.is_unlocked(str(s["id"])):
 			free_ids.append(str(s["id"]))
 	check(free_ids == ["schwarz"], "ohne Sterne ist nur der Standard-Inky frei (%s)" % str(free_ids))
-	var plan := [["bleistift", 15], ["radiert", 30], ["asche", 50], ["origami", 70], ["brief", 90], ["regen", 110],
+	var plan := [["bleistift", 15], ["radiert", 30], ["origami", 70], ["brief", 90],
 		["tusche", 135], ["erste_skizze", 194]]
 	var ok := true
 	for step: Array in plan:
@@ -198,10 +198,10 @@ func _unlock() -> void:
 		var before: bool = skins.is_unlocked(id)
 		_set_stars(int(step[1]))
 		ok = ok and not before and skins.is_unlocked(id) and gs.total_stars() == int(step[1])
-	check(ok, "jede Sternschwelle: frei genau ab dem Wert (15, 30, 50, 70, 90, 110, 135, 194; Erstes Licht: Lauf N5, Bildfolge Welt 4)")
+	check(ok, "jede Sternschwelle: frei genau ab dem Wert (15, 30, 70, 90, 135, 194; Nachglut, Wolke, Bambus: Lauf N12, Tropfen-Stern; Erstes Licht: Lauf N5, Bildfolge Welt 4)")
 	gs.progress = {}
-	check(skins.stars_missing("regen") == 110 and skins.missing_text("regen") == "Noch 110 Sterne" and skins.condition_text("regen") == "110 Sterne",
-		"Anzeige „was fehlt“: Noch 110 Sterne / Bedingung 110 Sterne")
+	check(skins.stars_missing("tusche") == 135 and skins.missing_text("tusche") == "Noch 135 Sterne" and skins.condition_text("tusche") == "135 Sterne",
+		"Anzeige „was fehlt“: Noch 135 Sterne / Bedingung 135 Sterne")
 	check(skins.missing_text("frosch") == "Ende von Welt 3" and skins.condition_text("frosch") == "Ende von Welt 3" and skins.stars_missing("frosch") == 0,
 		"Anzeige für den Frosch: Ende von Welt 3")
 	check(not skins.select("regen") and gs.setting("skin") == "schwarz", "gesperrt lässt sich nicht wählen")
@@ -456,13 +456,13 @@ func _select() -> void:
 	await process_frame
 	var sel: Node = current_scene
 	var cards: Array = sel.grid.get_children()
-	check(cards.size() == 11, "elf Karten")
+	check(cards.size() == 13, "dreizehn Karten")
 	var real := true
 	var dim_ok := true
 	for c: Node in cards:
 		var id: String = c.skin_id
 		real = real and c.inky is AnimatedSprite2D and c.inky.animation == &"idle" \
-			and (id == "schwarz" or (c.inky.material is ShaderMaterial and (c.inky.material as ShaderMaterial).shader.resource_path.ends_with("%s.gdshader" % id)))
+			and (id == "schwarz" or id == "katze" or (c.inky.material is ShaderMaterial and (c.inky.material as ShaderMaterial).shader.resource_path.ends_with("%s.gdshader" % id)))
 		dim_ok = dim_ok and (c.inky.modulate.a < 1.0) == not skins.is_unlocked(id)
 	check(real, "jede Karte zeigt einen echten Inky im Stand (InkySprite.build), keine Vorschaubilder")
 	check(dim_ok, "gesperrte Karten: Inky blass; freie: voll")
@@ -470,7 +470,7 @@ func _select() -> void:
 	for c: Node in cards:
 		if fx_cls.of(c.inky) != null:
 			fx_cards += 1
-	check(fx_cards == WITH_FX.size(), "Effekte laufen auf den Karten (%d Skins mit Effekt)" % WITH_FX.size())
+	check(fx_cards == WITH_FX.size() + 1, "Effekte laufen auf den Karten (%d Skins mit Effekt, dazu Neun Leben)" % WITH_FX.size())
 	sel._on_chosen("tusche")
 	check(sel.info.text.contains("Noch 15 Sterne bis Eigene Tinte"), "gesperrt: nennt die Sterne (%s)" % sel.info.text)
 	sel._on_chosen("frosch")

@@ -171,8 +171,7 @@ func _run() -> void:
 	var start: String = scene.state.key()
 	await tap(Vector2i(4, 1))
 	await idle()
-	check(scene.state.key() == start and scene.feedback.text == "Kein Weg",
-		"Tipp hinter die Pfütze: kein Schritt, 'Kein Weg' (war '%s')" % scene.feedback.text)
+	check(scene.state.key() == start, "Tipp hinter die Pfütze: kein Schritt (Lauf N12: kein Text mehr)")
 	scene.anim.last_death = ""
 	await tap(Vector2i(3, 1))
 	await idle()
@@ -196,7 +195,6 @@ func _run() -> void:
 	# Schlechter Wurf: Vorschau sagt es, Wurf ist gültig, Tinte bleibt weg.
 	await load_room("verloren", "#######\n#S.x.E#\n#######", 2)
 	await drag_to(Vector2i(3, 1), false)
-	check(scene.feedback.text == "Dieses Echo geht verloren", "Vorschau: 'Dieses Echo geht verloren' (war '%s')" % scene.feedback.text)
 	await touch(scene.cell_screen(Vector2i(3, 1)), false)
 	await idle()
 	check(scene.state.spent == 1 and scene.state.statues.is_empty() and not scene.state.dead,
@@ -217,7 +215,6 @@ func _run() -> void:
 	await idle()
 	check(not gs.note_seen("letztes") and not scene.hud.notes_visible(), "normaler Wurf: keine Karte „Das letzte Stück“")
 	await drag_to(Vector2i(2, 2), false)
-	check(scene.feedback.text == "Loslassen: werfen", "Vorschau vor dem letzten Wurf: kein Hinweis auf das letzte Stück (war '%s')" % scene.feedback.text)
 	await touch(scene.cell_screen(Vector2i(2, 2)), false)
 	await idle()
 	for i in 5:

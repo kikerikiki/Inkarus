@@ -146,6 +146,12 @@ static func newly_unlocked() -> Array[String]:
 static func strips_dir(id: String) -> String:
 	return str(get_skin(id).get("streifen", ""))
 
+## Lauf N12 (A5): Maßstab des Skins gegen Inky (`hoehe` in skins.json, Standard 1). Der Alte Gefährte hat keine
+## Kapuze und ist darum kleiner geraten; mit dem Faktor passen Höhe und Standlinie (die Füße bleiben auf dem
+## Ursprung des Sprites) zu den anderen Skins. Gilt im Level und in den Menüs.
+static func height_k(id: String) -> float:
+	return float(get_skin(id).get("hoehe", 1.0))
+
 static func has_own_strips(id: String) -> bool:
 	return strips_dir(id) != ""
 

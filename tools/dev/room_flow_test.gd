@@ -143,8 +143,8 @@ func _run() -> void:
 	await press(scene.hud.undo_button)
 	check(scene.state.player == scene.data.spawn, "Undo nimmt den ganzen Laufweg zurück")
 	await press(scene.hud.undo_button)
-	check(scene.state.player == scene.data.spawn and scene.feedback.text == "Raumanfang",
-		"Undo am Raumanfang ändert nichts und sagt es")
+	check(scene.state.player == scene.data.spawn,
+		"Undo am Raumanfang ändert nichts (Lauf N12: und sagt nichts)")
 	await solve_room_1()
 	check(scene.room_index == 1 and camera_on(1), "Raum 1 geschafft: Kamera steht auf Raum 2")
 	check(scene.state.spent == 0 and scene.state.statues.is_empty() \
