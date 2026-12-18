@@ -189,7 +189,7 @@ func _run() -> void:
 	change_scene_to_file("res://scenes/ui/world_map.tscn")
 	await create_timer(1.0).timeout
 	var canvas = current_scene.canvas
-	check(canvas.is_picture() and canvas.sheet != null and canvas.tusche != null, "Levelauswahl Welt 5: Kartenbild mit Stücken darüber (Lauf N6, E)")
+	check(canvas.is_picture() and canvas.sheet == null and canvas.berg != null, "Levelauswahl Welt 5: das Bild „Vom Rauen zum Klaren“ (Lauf N12, E)")
 	var sc = current_scene.scroll
 	check(sc.scroll_vertical >= sc.limit() - 4.0 or sc.scroll_vertical > 0, "Start unten")
 	gs.map_pos = {"world": 1}

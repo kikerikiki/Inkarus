@@ -401,12 +401,16 @@ func _show_world(w: int) -> void:
 		current_id = str(pending_result["id"])
 	if not canvas.points.has(current_id) or not LevelCatalog.is_unlocked(current_id):
 		current_id = LevelCatalog.frontier(w)
+	if canvas.berg != null and MapBerg.test_k >= 0:       # Lauf N12 E: Prüf-Schalter für k
+		current_id = MapBerg.stand_id()
 	inky = InkySprite.build(78.0)
 	_outline(inky)
 	inky.z_index = 3
 	canvas.add_child(inky)
 	inky.position = canvas.stand_point(current_id)
 	_arrive(current_id, false)
+	if canvas.berg != null and MapBerg.all_done() and current_id == MapBerg.stand_id():
+		InkySprite.face(inky, -1)       # Lauf N12 E: auf dem Gipfel, Blick zur Sonne (links)
 	_center_on.call_deferred(current_id, false)
 
 func _center_on(id: String, animate: bool) -> void:
@@ -420,6 +424,8 @@ func is_walking() -> bool:
 
 func _on_node_tapped(id: String) -> void:
 	if _busy_intro:
+		if canvas != null and canvas.berg != null:
+			canvas.berg.finish_moment()     # Lauf N12 E: Tippen springt ans Ende des Moments
 		return
 	# Ein zweiter Tap überspringt die Bewegung.
 	if is_walking():
@@ -534,6 +540,12 @@ func _play_result() -> void:
 	if canvas != null and canvas.burn != null:
 		canvas.burn_done = burn_count(world, {})
 		canvas.burn.show_level(MapBurn.share(canvas.burn_done), MapBurn.FADE_SECONDS)
+	# Lauf N12 E: Welt 5 malt die Ebene des neuen Levels ein (der Moment, 1,6 s).
+	if canvas != null and canvas.berg != null and canvas.berg.hold_id == id:
+		await canvas.berg.play_moment()
+		if not is_inside_tree() or canvas == null:
+			return
+		canvas.queue_redraw()
 	# Lauf R1, Teil C: Die neuen Stücke des Bildes werden eingemalt; ist die Träne
 	# dieses Levels neu, leuchtet danach ihr Licht.
 	if canvas != null and canvas.sheet != null:
@@ -578,6 +590,8 @@ func _play_result() -> void:
 	_busy_intro = false
 	if nxt != "" and LevelCatalog.is_unlocked(nxt):
 		walk_to(nxt)
+	elif canvas.berg != null and MapBerg.all_done():
+		InkySprite.face(inky, -1)       # Lauf N12 E: oben, Blick zur Sonne
 	elif LevelCatalog.type_of(id) == "boss":
 		hint.text = Lang.t("MAP_WORLD_DONE")
 		if not bool(before[0]):
@@ -839,9 +853,9 @@ class MapCanvas:
 	var burn_done := -1
 	## Welt 5 (Lauf T5, 4.1): das Blatt mit dem Bild aus den Strichen statt des
 	## Pfads. Die Knoten sind klein und sitzen am Rand der Felder.
-	var sheet: PictureSheet     # Lauf N6, E: das Blatt der Stücke in `tusche.pieces`
-	## Welt 5 (Lauf N5, M): Kartenbild mit dem Frosch.
-	var tusche: MapTusche
+	var sheet: PictureSheet     # seit Lauf N12 E immer null (das Blatt der Stücke ist auf der Karte entfallen)
+	## Welt 5 (Lauf N12, E): das Bild „Vom Rauen zum Klaren“.
+	var berg: MapBerg
 	var _made_for := []
 
 	## Welt 5: Das Blatt ist die Karte (kein Pfad, kein Weltbild dahinter).
@@ -974,33 +988,38 @@ class MapCanvas:
 			out.append(q + by)
 		return out
 
-	## Welt 5 (Lauf N5, M): Das Kartenbild (1080 x 3840) in voller Breite des Schirms, Start unten;
-	## Platz darüber für die Kopfzeile und darunter für Startleiste und Knöpfe. Ist die Karte
-	## höher als das Bild, geht oben der Himmel in seiner Farbe weiter. Die Knoten sitzen fest in
-	## Bildkoordinaten (`MapTusche.NODES`), der Frosch auf dem großen Seerosenblatt.
+	## Welt 5 (Lauf N12, E): Das Bild „Vom Rauen zum Klaren“ (1080 x 3400) in voller Breite des Schirms;
+	## die Knoten sitzen fest in Bildkoordinaten (`MapBerg.NODES`).
 	func _setup_picture(view: Vector2, by: Vector4) -> void:
-		var top := MARGIN_TOP + by.x
-		var below := MARGIN_BOTTOM + by.y
-		var img_h := MapTusche.image_height(view.x)
-		var height := maxf(view.y, top + img_h + below)
+		# Unter dem Bild nur ein schmaler Streifen (der Boden spiegelt sich): Knoten 1 liegt im Bild schon
+		# 520 Bildpunkte über dem Rand, also über Startleiste und Knöpfen.
+		var below := 110.0
+		var sk := view.x / MapBerg.IMG.x
+		var height := maxf(view.y, MapBerg.IMG.y * sk + below)
 		custom_minimum_size = Vector2(view.x, height)
 		size = custom_minimum_size
 		bonus_id = LevelCatalog.bonus_of(world)
-		if bonus_id != "":
-			bonus_from = _secret_level()
-		if tusche == null:
-			tusche = MapTusche.new()
-			add_child(tusche)
-		tusche.setup(view.x, height, height - below - img_h, bonus_from)
 		if ground != null:
 			ground.queue_free()
 			ground = null
-		# Lauf N6, E: Das Blatt mit den Stücken liegt in der Karte (Einmalen, Merker „eingemalt“).
-		sheet = tusche.pieces.sheet
-		var at := tusche.node_points()
+		sheet = null
+		if berg == null:
+			berg = MapBerg.new()
+			add_child(berg)
+		berg.setup(view.x, height, _hold_id())
 		for id in LevelCatalog.ids_for_world(world):
-			if at.has(id):
-				points[id] = at[id]
+			points[id] = berg.node_point(LevelCatalog.number_of(id))
+
+	## Ein eben zum ersten Mal geschafftes Level von Welt 5, dessen Ebene noch eingemalt wird.
+	static func _hold_id() -> String:
+		var r := WorldMap.pending_result
+		if MapBerg.test_k >= 0 or r.is_empty():
+			return ""
+		var id := str(r["id"])
+		var before: Array = r.get("before", [false, false, false])
+		if LevelCatalog.world_of(id) == MapBerg.WORLD and not bool(before[0]) and GameState.is_solved(id):
+			return id
+		return ""
 
 	func _secret_level() -> String:
 		for id in ids:
@@ -1012,9 +1031,13 @@ class MapCanvas:
 		return ""
 
 	func bonus_visible() -> bool:
+		if is_picture() and MapBerg.test_k >= 0:
+			return bonus_id != "" and points.has(bonus_id)
 		return bonus_id != "" and points.has(bonus_id) and LevelCatalog.bonus_shown(world)
 
 	func stand_point(id: String) -> Vector2:
+		if is_picture() and berg != null:
+			return points[id] + Vector2(0, 16.0 * berg.sk)
 		return points[id] + Vector2(0, 30)
 
 	## Plätze der Sterne unter einem Knoten: drei, oder zwei ohne Stern „sparsam“
@@ -1029,8 +1052,8 @@ class MapCanvas:
 		var slots := star_slots(id)
 		var dx := (float(maxi(slots.find(slot), 0)) - float(slots.size() - 1) * 0.5)
 		if is_picture():
-			var r := PIC_NODE_BOSS * 0.5 if LevelCatalog.type_of(id) == "boss" else PIC_NODE * 0.5
-			return points[id] + Vector2(dx * PIC_STAR_GAP, r + 8.0 + PIC_STAR * 0.5)
+			var psk := berg.sk if berg != null else 0.667
+			return points[id] + Vector2(dx * 30.0 * psk, 52.0 * psk + 8.0 + 18.0 * psk)
 		var drop: float = {"boss": 112.0, "bonus": 88.0}.get(LevelCatalog.type_of(id), 70.0)   # unter den Tropfen
 		return points[id] + Vector2(dx * 32.0, drop)
 
@@ -1079,12 +1102,27 @@ class MapCanvas:
 
 	func _radius(id: String) -> float:
 		if is_picture():
-			return (PIC_NODE_BOSS if LevelCatalog.type_of(id) == "boss" else PIC_NODE) * 0.5
+			return 56.0 * (berg.sk if berg != null else 0.667)
 		return 50.0 if LevelCatalog.type_of(id) == "boss" else 36.0
 
 	## Standpunkte entlang des Pfads von `from_id` nach `to_id`.
 	func route(from_id: String, to_id: String) -> Array:
 		var out: Array = []
+		if is_picture():
+			# Welt 5: die Knoten der Reihe nach, das Bonuslevel hängt am letzten (Gipfel).
+			var all := LevelCatalog.ids_for_world(world)
+			var pa := all.find(from_id)
+			var pb := all.find(to_id)
+			if pa < 0 or pb < 0:
+				return [stand_point(to_id)]
+			var pstep := 1 if pb >= pa else -1
+			var j := pa
+			while true:
+				out.append(stand_point(all[j]))
+				if j == pb:
+					break
+				j += pstep
+			return out
 		var a := ids.find(from_id)
 		var b := ids.find(to_id)
 		if from_id == bonus_id:
@@ -1106,9 +1144,6 @@ class MapCanvas:
 
 	func tap(at: Vector2) -> void:
 		var hit := node_at(at)
-		if hit == "" and tusche != null and tusche.frog != null and tusche.frog.hits(at):
-			tusche.frog.hop()
-			return
 		node_tapped.emit(hit)
 
 	func node_at(pos: Vector2) -> String:
@@ -1129,10 +1164,8 @@ class MapCanvas:
 			pages.set_bonus_shown(bonus_visible())
 			pages.refresh_locks()
 		if is_picture():
-			for id: String in points:
-				if id == bonus_id and not bonus_visible():
-					continue
-				_draw_node(id)
+			if berg != null:
+				berg.paint(self)
 			return
 		_draw_light()
 		# Pfad: offene Strecke in Tintenpunkten, der Rest blass
