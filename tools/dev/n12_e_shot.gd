@@ -62,6 +62,10 @@ func _run() -> void:
 		await wait(0.5)
 		save_jpg(await grab(), "levelauswahl_k%02d" % k)
 		print("Bild k=", k, " Rolle ", scene.scroll.scroll_vertical, " / ", scene.scroll.limit())
+		if k == 4:
+			scene.scroll.scroll_vertical = 0.0
+			await wait(0.3)
+			save_jpg(await grab(), "levelauswahl_k04_oben")
 		if k == 13:
 			scene.scroll.scroll_vertical = 0.0
 			await wait(0.3)

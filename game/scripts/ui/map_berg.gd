@@ -103,8 +103,9 @@ static var _shader: Shader
 static var _noise: ImageTexture
 static var _blank: ImageTexture
 ## Zusammengelegtes Bild der Ebenen (Schlüssel: die Liste der Ebenen), damit ein Neuaufbau nichts neu rechnet.
-static var _overlay_key := ""
-static var _overlay_tex: ImageTexture
+## Fertige zusammengelegte Bilder (Schlüssel: Liste der Ebenen -> ImageTexture); nur die der letzten Anfrage bleiben.
+static var _cache: Dictionary = {}
+## Das zuletzt fertige Bild (Image) und seine Ebenen: Ausgangspunkt, wenn nur Ebenen dazukommen.
 static var _overlay_img: Image
 static var _overlay_levels: Array[int] = []
 
@@ -123,6 +124,16 @@ var hold_id := ""
 var moment_running := false
 var _tween: Tween
 var _fresh_level := 0
+## Hintergrund-Aufgabe, die die Ebenen zusammenlegt (reine Image-Arbeit; Texturen entstehen im Hauptthread).
+var _job := -1
+var _job_steps: Array = []
+var _job_out: Array = []
+var _redo := false
+## Dauer der letzten Zusammenlegung im Thread (ms; Tests und Bericht).
+var last_compose_ms := 0
+var _fresh_path := ""
+
+signal composed
 
 signal moment_done
 
@@ -238,32 +249,85 @@ static func blank_texture() -> ImageTexture:
 static func layer_path(n: int) -> String:
 	return DIR + "ebene_%02d.webp" % n
 
-## Die Ebenen `levels` in der Reihenfolge übereinander gelegt, ein Bild.
-static func compose(levels: Array[int]) -> ImageTexture:
-	var key := ",".join(levels.map(func(n: int) -> String: return str(n)))
-	if _overlay_tex != null and key == _overlay_key:
-		return _overlay_tex
-	var img: Image
-	var todo := levels
-	# Kommen nur Ebenen oben drauf (der Moment), baut das alte Bild weiter, statt alles neu zu laden.
-	if _overlay_img != null and levels.size() > _overlay_levels.size() and levels.slice(0, _overlay_levels.size()) == _overlay_levels:
-		img = _overlay_img
-		todo = levels.slice(_overlay_levels.size())
+static func _key(levels: Array) -> String:
+	return ",".join(levels.map(func(n: int) -> String: return str(n)))
+
+## Läuft im Hintergrund-Thread: legt für jeden Schritt (Liste von Ebenen) die Ebenen übereinander und
+## hängt das Bild an `_job_out`. Kommen Ebenen nur dazu, baut es auf dem vorigen Bild weiter.
+func _run_job(steps: Array, base: Image, base_levels: Array) -> void:
+	var t0 := Time.get_ticks_msec()
+	var img := base
+	var have: Array = base_levels
+	for st: Array in steps:
+		if img == null or st.size() < have.size() or st.slice(0, have.size()) != have:
+			img = Image.create(int(IMG.x), int(IMG.y), false, Image.FORMAT_RGBA8)
+			have = []
+		for n in st.slice(have.size()):
+			var t := load(layer_path(n)) as Texture2D
+			if t == null:
+				continue
+			var im := t.get_image()
+			if im.get_format() != Image.FORMAT_RGBA8:
+				im.convert(Image.FORMAT_RGBA8)
+			img.blend_rect(im, Rect2i(0, 0, im.get_width(), im.get_height()), Vector2i.ZERO)
+		have = st.duplicate()
+		_job_out.append(img.duplicate())
+	last_compose_ms = Time.get_ticks_msec() - t0
+
+## Bestellt die Bilder für `steps` (kleinste zuerst); was schon fertig ist, kommt aus dem Zwischenspeicher.
+func _request(steps: Array) -> void:
+	var keys := steps.map(func(st: Array) -> String: return _key(st))
+	for k: String in _cache.keys():
+		if not keys.has(k):
+			_cache.erase(k)
+	var need := false
+	for k: String in keys:
+		if not _cache.has(k):
+			need = true
+	if not need:
+		return
+	if _job >= 0:
+		_redo = true
+		return
+	_job_steps = steps
+	_job_out = []
+	var base: Image = _overlay_img.duplicate() if _overlay_img != null else null
+	_job = WorkerThreadPool.add_task(_run_job.bind(steps, base, _overlay_levels.duplicate()))
+
+func is_composing() -> bool:
+	return _job >= 0 or _redo
+
+func _process(_delta: float) -> void:
+	if _job >= 0 and WorkerThreadPool.is_task_completed(_job):
+		_collect()
+
+func _collect() -> void:
+	WorkerThreadPool.wait_for_task_completion(_job)
+	_job = -1
+	for i in _job_steps.size():
+		_cache[_key(_job_steps[i])] = ImageTexture.create_from_image(_job_out[i])
+	_overlay_img = _job_out[_job_out.size() - 1]
+	_overlay_levels.assign(_job_steps[_job_steps.size() - 1])
+	_job_out = []
+	if _redo:
+		_redo = false
+		if not moment_running:
+			_show_state()
 	else:
-		img = Image.create(int(IMG.x), int(IMG.y), false, Image.FORMAT_RGBA8)
-	for n in todo:
-		var t := load(layer_path(n)) as Texture2D
-		if t == null:
-			continue
-		var im := t.get_image()
-		if im.get_format() != Image.FORMAT_RGBA8:
-			im.convert(Image.FORMAT_RGBA8)
-		img.blend_rect(im, Rect2i(0, 0, im.get_width(), im.get_height()), Vector2i.ZERO)
-	_overlay_key = key
-	_overlay_levels = levels.duplicate()
-	_overlay_img = img
-	_overlay_tex = ImageTexture.create_from_image(img)
-	return _overlay_tex
+		_display_overlay()
+	composed.emit()
+
+## Zeigt das Bild der geschafften Ebenen, sobald es fertig ist; bis dahin der Himmel allein (nie ein alter Stand).
+func _display_overlay() -> void:
+	if rect == null:
+		return
+	var tex: Texture2D = _cache.get(_key(shown_levels), null)
+	(rect.material as ShaderMaterial).set_shader_parameter("overlay", tex if tex != null else blank_texture())
+
+func _exit_tree() -> void:
+	if _job >= 0:
+		WorkerThreadPool.wait_for_task_completion(_job)
+		_job = -1
 
 # ---------------------------------------------------------------- Aufbau
 
@@ -310,8 +374,15 @@ func _show_state() -> void:
 		levels.erase(hn)
 		kf = float(levels.size())
 	shown_levels = levels
+	var steps: Array = [levels]
+	if hold_id != "":
+		# Das Bild MIT der neuen Ebene wird mit vorbereitet, damit der Moment nicht ruckelt.
+		steps.append(solved_levels())
+		_fresh_path = layer_path(LevelCatalog.number_of(hold_id))
+		ResourceLoader.load_threaded_request(_fresh_path)
+	_request(steps)
+	_display_overlay()
 	var mat := rect.material as ShaderMaterial
-	mat.set_shader_parameter("overlay", compose(levels))
 	mat.set_shader_parameter("fresh", blank_texture())
 	mat.set_shader_parameter("fresh_p", -1.0)
 	_apply(kf)
@@ -341,11 +412,19 @@ func play_moment() -> void:
 	moments_played += 1
 	var n := LevelCatalog.number_of(hold_id)
 	var mat := rect.material as ShaderMaterial
+	# Erst starten, wenn der alte und der neue Stand als Bild bereitliegen.
+	while is_composing():
+		await composed
 	if ObjectArt.reduced():
 		_finish()
 		return
 	_fresh_level = n
-	mat.set_shader_parameter("fresh", load(layer_path(n)))
+	var fresh: Texture2D = null
+	if ResourceLoader.load_threaded_get_status(_fresh_path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		fresh = ResourceLoader.load_threaded_get(_fresh_path) as Texture2D
+	if fresh == null:
+		fresh = load(layer_path(n)) as Texture2D
+	mat.set_shader_parameter("fresh", fresh)
 	moment_running = true
 	var from := k_shown
 	var to := float(solved_levels().size())
@@ -395,14 +474,11 @@ func node_state(id: String, cur := "") -> String:
 func paint(ci: Control) -> void:
 	var ids := LevelCatalog.ids_for_world(WORLD)
 	var pts: Dictionary = ci.points
-	var bonus_ok: bool = ci.bonus_visible() or test_k >= 0
 	var dark := N7Stil.dunkel(WORLD)
 	var brush := load("res://textures/n7/striche/rand.png") as Texture2D
 	for i in range(1, ids.size()):
 		var a_id := ids[i - 1]
 		var b_id := ids[i]
-		if b_id == LevelCatalog.bonus_of(WORLD) and not bonus_ok:
-			continue
 		var a: Vector2 = pts[a_id]
 		var b: Vector2 = pts[b_id]
 		if _shown_done(a_id) and _shown_done(b_id):
@@ -414,8 +490,6 @@ func paint(ci: Control) -> void:
 			ci.draw_line(a, b, Color(1, 1, 1, 0.42), maxf(2.0, 4.0 * sk), true)
 	var cur := current_id()
 	for id: String in pts:
-		if id == LevelCatalog.bonus_of(WORLD) and not bonus_ok:
-			continue
 		var p: Vector2 = pts[id]
 		var state := node_state(id, cur)
 		var done := state == "siegel"

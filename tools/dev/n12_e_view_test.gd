@@ -2,7 +2,7 @@ extends SceneTree
 
 ## Lauf N12, Teil E: Levelauswahl von Welt 5 „Vom Rauen zum Klaren“ (MapBerg).
 ##   export APPDATA="C:\dev\Inkarus\build\n12\e\appdata"; export INKARUS_LANG=de
-##   godot --headless --fixed-fps 60 --path game --script res://../tools/dev/n12_e_view_test.gd
+##   godot --headless --path game --script res://../tools/dev/n12_e_view_test.gd   (ohne --fixed-fps: der Thread läuft in Echtzeit)
 ## Geprüft: Formeln je k (Sättigung, Helligkeit, Verwacklung, Kratzer, Korn, Nebel, Regen, Dämmerung, Sonne),
 ## Ebenen-Sichtbarkeit je k, Shader-Parameter je k, Knotenzustände, Rolle beim Öffnen, Antippen, Inky auf dem
 ## Gipfel, der Moment (einmal, nur beim ersten Schaffen, Überspringen, „Bewegung reduzieren“). Exit-Code 0 = grün.
@@ -13,6 +13,7 @@ var checks := 0
 var gs: Node
 var MB: GDScript
 var WM: GDScript
+var LC: GDScript
 var scene: Node
 
 func _init() -> void:
@@ -62,6 +63,7 @@ func _run() -> void:
 		quit(1))
 	MB = load("res://scripts/ui/map_berg.gd")
 	WM = load("res://scripts/ui/world_map.gd")
+	LC = load("res://scripts/puzzle/level_catalog.gd")
 	gs = root.get_node("GameState")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../build/n12/e"))
 	gs.save_path = SAVE
@@ -97,9 +99,13 @@ func _run() -> void:
 	var mat: ShaderMaterial = cv.berg.rect.material
 	check(near(cv.custom_minimum_size.y, 3400.0 * 720.0 / 1080.0 + 110.0, 0.5), "Inhalt: Bild in voller Breite, höher als der Schirm (%.0f)" % cv.custom_minimum_size.y)
 	var t_start := Time.get_ticks_usec()
+	var compose_ms: Array = []
 	for k in [0, 1, 2, 3, 4, 7, 8, 9, 11, 12, 13]:
 		MB.set("test_k", k)
 		cv.berg._show_state()
+		while cv.berg.is_composing():
+			await create_timer(0.02).timeout
+		compose_ms.append(cv.berg.last_compose_ms)
 		var want := range_to(k)
 		check(cv.berg.shown_levels == want, "k=%d: sichtbar sind genau die Ebenen 1..%d" % [k, k])
 		var pr: Dictionary = MB.params_int(k)
@@ -117,8 +123,33 @@ func _run() -> void:
 		check(states["siegel"] == k and states["aktuell"] == (1 if k < 13 else 0) and states["leer"] == 13 - k - (1 if k < 13 else 0), "k=%d: Knoten %s" % [k, states])
 		if k < 13:
 			check(cv.berg.node_state(cur) == "aktuell", "k=%d: Knoten %d ist der aktuelle" % [k, k + 1])
-	print("   Aufbau dieser Stände (11 Wechsel, Ebenen neu zusammengelegt): %.0f ms je Wechsel" % ((Time.get_ticks_usec() - t_start) / 11000.0))
+	print("   Zusammenlegen im Thread je Stand (ms, Thread-Zeit): ", compose_ms)
+	print("   Wechsel samt Warten: %.0f ms je Stand" % ((Time.get_ticks_usec() - t_start) / 11000.0))
+	check(cv.berg.rect.material.get_shader_parameter("overlay") != MB.blank_texture(), "Bild der Ebenen liegt nach dem Zusammenlegen im Shader")
 	MB.set("test_k", -1)
+
+	print("== Gipfelknoten 13 (Bonuslevel, ohne Fund) ==")
+	MB.set("test_k", -1)
+	gs.wipe()
+	await open_map("w05_01")
+	cv = scene.canvas
+	check(cv.points.has("w05_13") and cv.berg.node_state("w05_13") == "leer" and not cv.bonus_visible(), "frischer Spielstand: Knoten 13 ist da, als leerer Ring, Bonus nicht freigeschaltet")
+	var hit0 := []
+	cv.node_tapped.connect(func(id: String) -> void: hit0.append(id))
+	var path_before: String = str((load("res://scripts/puzzle/puzzle_level.gd") as GDScript).get("next_level_path"))
+	scene.scroll.tapped.emit(cv.points["w05_13"])
+	await create_timer(0.3).timeout
+	check(hit0 == [""] and str((load("res://scripts/puzzle/puzzle_level.gd") as GDScript).get("next_level_path")) == path_before, "Antippen von Knoten 13 tut nichts (kein Level, keine Meldung)")
+	check(not scene.start_title.text.contains(LC.name_of("w05_13")) and not scene.hint.text.contains(LC.name_of("w05_13")), "kein Titel des Bonuslevels verraten")
+	check(cv.berg.node_state("w05_13") == "leer" and not LC.is_unlocked("w05_13"), "Knoten 13: keine Sterne, nicht offen")
+	gs.secrets["5"] = true
+	for i in 12:
+		gs.progress["w05_%02d" % (i + 1)] = {"done": true, "thrifty": true, "drop": false, "room": 0}
+	await open_map("w05_12")
+	cv = scene.canvas
+	check(cv.bonus_visible() and cv.berg.node_state("w05_13") == "aktuell", "Bonus gefunden und Level 12 geschafft: Knoten 13 ist der aktuelle")
+	gs.secrets.clear()
+	gs.wipe()
 
 	print("== Rolle beim Öffnen, Knoten, Antippen ==")
 	for k in [0, 5, 8]:
