@@ -317,6 +317,47 @@ func _raum_verlassen() -> void:
 		await wait(EX.DUR * 0.8)
 		check(not is_instance_valid(fx), "A4 Welt %d: nach DUR ist der Effekt weg (%.2f s)" % [w, float(Time.get_ticks_msec() - t0) / 1000.0])
 		scene.player_node.visible = true
+	# Eingabe mitten im Effekt: Rückgängig und Neustart sind im Raumwechsel gesperrt (`_transitioning`), der
+	# Effekt läuft ungestört zu Ende; `LevelAnimator.cancel()` räumt ihn weg und Inky steht wieder da.
+	var abort_rooms := {"undo": "w01_01_01", "restart": "w02_01_01", "cancel": "w04_01_01"}
+	for how in ["undo", "restart", "cancel"]:
+		var arid: String = abort_rooms[how]
+		await open_in_level(arid)
+		var found := {"fx": false}
+		var i := await fire_until(arid, func() -> bool:
+			for ch in scene.effects.get_children():
+				if ch.has_method("set_t") and ch.t > 0.1:
+					found["fx"] = true
+					return true
+			return false)
+		check(found["fx"], "A4 Abbruch (%s): Effekt läuft nach dem letzten Zug" % how)
+		var key_before: String = scene.state.key()
+		if how == "undo":
+			scene.undo()
+		elif how == "restart":
+			scene.restart_level()
+		else:
+			scene.anim.cancel()
+		await process_frame
+		await process_frame
+		var left := 0
+		for ch in scene.effects.get_children():
+			if ch.has_method("set_t") and not ch.is_queued_for_deletion():
+				left += 1
+		if how == "cancel":
+			check(left == 0, "A4 Abbruch (cancel): der Effekt ist weg, kein Geisterbild (%d)" % left)
+			check(scene.player_node.visible, "A4 Abbruch (cancel): Inky ist wieder sichtbar")
+		else:
+			check(scene.state.key() == key_before, "A4 Abbruch (%s): im Raumwechsel gesperrt, der Zustand bleibt" % how)
+			check(left <= 1, "A4 Abbruch (%s): höchstens ein Effekt, keine Doppelung (%d)" % [how, left])
+		await settle()
+		if how != "cancel":   # cancel() allein setzt _busy nicht zurück; das tun seine Aufrufer (undo, Neustart)
+			check(not scene._busy, "A4 Abbruch (%s): nichts hängt" % how)
+		var stray := 0
+		for ch in scene.effects.get_children():
+			if ch.has_method("set_t") and not ch.is_queued_for_deletion():
+				stray += 1
+		check(stray == 0, "A4 Abbruch (%s): am Ende liegt kein Effekt mehr herum (%d)" % [how, stray])
 	# reduzierte Bewegung: kein Effekt, Raumwechsel wie vorher
 	gs.settings["reduce_motion"] = true
 	check(EX.start(scene, 1) == null, "A4: mit Bewegung reduzieren gibt es keinen Effekt")

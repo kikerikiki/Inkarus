@@ -40,13 +40,11 @@ void fragment() {
 		l.x = (l.x - off * ausschlag) / (groesse * fa);
 		l.y = l.y / groesse;
 		vec2 s = drehpunkt + l;
-		// Schwanzwurzel: je weiter hinten, desto stärker schlägt die Flosse
-		float w = smoothstep(0.40, 0.24, s.x);
-		float a = radians(tail_deg) * sin(TIME * TAU / tail_period + phase * 5.0) * w;
-		vec2 d = s - gelenk;
-		float ca = cos(-a);
-		float sa = sin(-a);
-		s = gelenk + vec2(ca * d.x - sa * d.y, sa * d.x + ca * d.y);
+		// Biegung nur hinter dem Drehpunkt am Schwanzansatz (gelenk.x), stetig: der Winkel wächst mit dem Abstand von
+		// 0 an bis tail_deg am Schwanzende (u = 0,3); vor dem Gelenk (Leib, Rückenflosse) bewegt sich nichts.
+		float a = radians(tail_deg) * sin(TIME * TAU / tail_period + phase * 5.0);
+		float u = max(gelenk.x - s.x, 0.0);
+		s.y -= tan(a) * u * u / 0.6;
 		// ein wenig Schlängeln im Leib
 		s.y += sin(s.x * 24.0 - TIME * 5.0 + phase * 3.0) * 0.004 * (1.0 - smoothstep(0.1, 0.6, s.x));
 		uv = s;
