@@ -34,7 +34,7 @@ const LADDER_TIME := 0.11 * INKY_TEMPO
 const FALL_TIME := 0.055 * INKY_TEMPO
 const FALL_MIN := 0.05 * INKY_TEMPO
 const FALL_MAX := 0.3 * INKY_TEMPO
-const SCALE_TIME := 0.12 * INKY_TEMPO
+const SCALE_TIME := ScaleMotion.TIME   # Lauf N12 B5: 0,35 s, nicht mit INKY_TEMPO skaliert
 const HURRY_SCALE := 1.7
 ## Tempo eines Nachlaufs, sobald schon die nächste Aktion läuft.
 const RUSH := 3.0
@@ -385,7 +385,7 @@ func play(events: Array) -> Dictionary:
 				# und Brocken bewegt der Objekt-Abgleich).
 				for c: Dictionary in e["cargo"]:
 					if c["kind"] == "player":
-						await _player_to(c["to"], SCALE_TIME, Tween.TRANS_SINE)
+						await _player_to(c["to"], SCALE_TIME, ScaleMotion.trans(), ScaleMotion.ease_type())
 			"death":
 				scene.current_room().action_end(scene.state)
 				await _death(str(e.get("cause", "")))
@@ -1155,6 +1155,21 @@ func _throw(events: Array, index: int, owned: Dictionary) -> void:
 				break
 	if fx.outcome == "statue" and fx.carry_to.x < 0:
 		_tear_after(fx, events, index, owned)
+	if fx.outcome == "statue" and fx.carry_to.x < 0 and fx.tear_cell.x < 0:
+		# Lauf N12 B5: Landet das Echo auf einer Waagschale, fährt es danach mit ihr (scale_ride):
+		# Es entsteht dort, wo es landet, und der Objekt-Abgleich fährt es mit der Schale. Bis zur
+		# Landung bleibt auch die Zielzelle leer (sonst stünde es schon vor der Landung unten).
+		for j in range(index + 1, events.size()):
+			var ev: Dictionary = events[j]
+			if ev["t"] != "scale_ride":
+				continue
+			for c: Dictionary in ev["cargo"]:
+				if (c["kind"] == "s" or c["kind"] == "w") and c["from"] == fx.rest:
+					fx.ride_to = c["to"]
+					room.hold_echo(fx.ride_to, action_seq)
+					break
+			if fx.ride_to.x >= 0:
+				break
 	if fx.outcome == "statue" and scene.data.has_ember:
 		# Welt 2: Das Echo landet auf der Glut und löscht sie. Das zeigt das
 		# Geschoss bei seiner Ankunft (EmberArt.quench).
@@ -1245,6 +1260,7 @@ class ShotFx:
 	var entry := Vector2i.ZERO   # Zielzelle des Bogens (Wurf) / Echo-Zelle (Rückflug)
 	var rest := Vector2i.ZERO    # wo die Tinte am Ende liegt
 	var outcome := ""            # "statue", "fill", "lost", "" (Klemme)
+	var ride_to := Vector2i(-1, -1)   # Lauf N12 B5: Zelle, in die die Waagschale das gelandete Echo fährt
 	var fill_from := Vector2i.ZERO
 	var echo: EchoSprite         # das zerfließende Echo (Rückflug)
 	var catch_anim := true       # Rückflug endet mit `suck`
@@ -1600,7 +1616,7 @@ class ShotFx:
 						scene.sync_board()
 					return
 				SoundBank.event("statue")
-				room.spawn_echo(spawn_cell(), scene.state if current else null, facing, boost)
+				room.spawn_echo(spawn_cell(), scene.state if current else null, facing, boost, ride_to)
 				if wut and current:
 					EmberArt.echo_landed(scene, room, spawn_cell())
 				if current:
@@ -1916,6 +1932,9 @@ var last_death := ""
 ## Ein Echo geht verloren (R3): Die Tinte zerfließt dort, wo sie verschwindet
 ## (`echo_dissolve`, kein Rückflug), dazu das rote Kreuz.
 func _echo_lost(room: RoomView, cell: Vector2i, facing: int, boost: float = 1.0) -> void:
+	if room.data.at(cell) == "x":
+		EraserFx.play(scene, room, cell, facing)   # Lauf N12 B1: Radiergummi wischt das Echo weg
+		return
 	var at := room.cell_center(cell)
 	var echo := EchoSprite.make(facing)
 	echo.position = at

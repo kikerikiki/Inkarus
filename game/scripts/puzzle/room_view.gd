@@ -1094,14 +1094,19 @@ func _echo_pending() -> bool:
 ## Das Geschoss ist angekommen: Das Echo wächst aus der Lache (echo_spawn).
 ## Steht laut Regeln dort keines (mehr), passiert nichts; den Rest gleicht
 ## der Resync ab.
-func spawn_echo(cell: Vector2i, state: PuzzleState, facing: int, boost: float = 1.0) -> void:
+func spawn_echo(cell: Vector2i, state: PuzzleState, facing: int, boost: float = 1.0,
+		ride_to: Vector2i = Vector2i(-1, -1)) -> void:
 	_echo_holds.erase(cell)
+	_echo_holds.erase(ride_to)
 	_echo_facing[cell] = facing
 	var key := "e:%s" % cell
 	if state == null or _obj_nodes.has(key):
 		return
-	var is_wet := state.wet.has(cell)
-	if not is_wet and not state.statues.has(cell):
+	# Lauf N12 B5: Landet es auf einer Waagschale, steht es laut Regeln schon in `ride_to`
+	# (die Schale fährt mit ihm); gezeichnet wird es erst dort, wo es landet.
+	var at := ride_to if ride_to.x >= 0 else cell
+	var is_wet := state.wet.has(at)
+	if not is_wet and not state.statues.has(at):
 		return
 	var n := _add_echo(cell)
 	_sink_object(n, scene.cargo_drop(cell), false)
@@ -1110,7 +1115,7 @@ func spawn_echo(cell: Vector2i, state: PuzzleState, facing: int, boost: float = 
 		frog.duck()   # gelandet und liegen geblieben: sein Bogen ist blockiert
 	n.spawn(is_wet, boost)
 	if is_wet:
-		n.set_drops(_drops_left(state, cell))
+		n.set_drops(_drops_left(state, at))
 
 func _add_echo(cell: Vector2i) -> EchoSprite:
 	var n := EchoSprite.make(int(_echo_facing.get(cell, 1)))
@@ -1605,7 +1610,7 @@ func _move_objects(desired: Dictionary) -> void:
 		if _scale_moves.has(dest) and dx == 0 and dy != 0:
 			# Die Fracht einer Waage fährt mit Inky und der Schale im selben Takt.
 			tw.tween_property(n, "position:y", grid.cell_center(dest).y, float(_scale_moves[dest])) \
-				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+				.set_trans(ScaleMotion.trans()).set_ease(ScaleMotion.ease_type())
 		elif dy > 0 and _crack_stops.has(dest):
 			# Lauf T7, B4: Der Brocken fällt bis auf die rissige Wand, sie bricht,
 			# dann fällt er durch die Lücke weiter bis dorthin, wo er liegt.

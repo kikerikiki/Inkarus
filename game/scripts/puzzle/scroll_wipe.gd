@@ -1,44 +1,44 @@
 class_name ScrollWipe
 extends InkWipe
 
-## Raumwechsel in Welt 2: Die Schriftrolle rollt sich zur Mitte zu und wieder
-## auf (docs/auftraege/rollen_uebergang). Liegt über Raum und Hintergrund, unter
-## dem HUD, ohne Shader. Das Zurollen ist die Wartezeit des Raumwechsels; ab dem
-## Zusammenstoß nimmt der neue Raum Eingaben an, Stoß und Aufrollen laufen
-## nebenher. Bei "Bewegung reduzieren" blendet wie bei InkWipe Papier aus.
+## Raumwechsel in Welt 2 (Lauf N12, B4): die echte Rolle des Raums. Ihre beiden Stäbe fahren aufeinander zu,
+## das Papier samt Raum, Brandlöchern und Figuren wird dabei zusammengeschoben (abgeschnitten, nicht
+## gestaucht), dann geht dieselbe Rolle mit dem neuen Raum wieder auf. Keine zweite Rolle, kein Überblenden.
+##
+## So geht das: Die ganze Welt (`scene.world` mit Räumen, Inky und Effekten) wird auf das Fenster zwischen den
+## Stäben beschnitten (`RenderingServer.canvas_item_set_clip`). Das Papier der Rolle (`WallPainter.RolleNode`)
+## bleibt unverändert gezeichnet und wird so mit beschnitten. Die Stäbe selbst zeichnet diese Ebene aus
+## demselben Bild (`rolle.webp`, oberes und unteres Randstück wie `RolleNode`) an den wandernden Rändern des
+## Fensters. Ruht die Rolle, ist der Beschnitt aus und es läuft nichts mit.
+##
+## Dauer wie bisher: Zufahren `CLOSE_TIME` (0,3 s, das ist die Wartezeit des Raumwechsels), danach Stoß
+## `MEET_TIME` (0,1 s) und Aufgehen `OPEN_TIME` (0,3 s); ab dem Zusammenstoß nimmt der neue Raum Eingaben an,
+## Stoß und Aufgehen laufen nebenher. Bei "Bewegung reduzieren" blendet wie bei InkWipe Papier aus.
+##
+## Einhänge-Stelle für die Raum-verlassen-Animation (Lauf N12, A4): `LevelAnimator.room_transition`, direkt vor
+## `scene.wipe.cover(out)`; ihre Wartezeit gehört in `lead()` (hier 0) oder davor in `out`.
 
 const CLOSE_TIME := 0.3
 const MEET_TIME := 0.1
 const OPEN_TIME := 0.3
-## Dicke der Rollen in w2_3_vorne.png (1288 breit) und wie dick sie werden.
-const REST := 168.0 / 1288.0
-const KNOB := 58.0 / 1288.0
-const THICK := 2.3
-const OVERHANG := 0.05
 const BOUNCE := 7.0
-const SHADOW := 16.0
-const BACKING := Color8(120, 88, 48)
 ## Lauf T7, B5: Holz hinter der Rolle, nicht mehr fast schwarz (vorher 40, 26, 14).
 const GROUND := Color8(104, 72, 42)
-
-static var _body: Texture2D
-static var _knob: StyleBoxTexture
+const ROLLE_TEX := "res://textures/n7/welt2_rolle/rolle.webp"
 
 var scene: PuzzleLevelScene
 var _rolls := Node2D.new()
-var _amount := 0.0      # 0 = am Rand, 1 = in der Mitte
+var _amount := 0.0      # 0 = die Rolle steht wie im Raum, 1 = die Stäbe berühren sich
 var _from := 0.0
-var _back := 0.0        # Zurückfedern in px
+var _back := 0.0        # Zurückfedern in px (Bildschirm)
 var _opening := false
+var _center := 0.0      # Bildschirmhöhe, an der sich die Stäbe treffen
+var _clipped := false
+var _tex: Texture2D
 
 func _ready() -> void:
 	super()
 	layer = 1            # über Raum und Hintergrund; das HUD liegt auf 2
-	if _body == null:
-		_body = load(UiKit.EFFECT_TEX + "rolle_koerper.png")
-		_knob = StyleBoxTexture.new()
-		_knob.texture = load(UiKit.EFFECT_TEX + "rolle_knauf.png")
-		_knob.set_texture_margin_all(20)
 	_rolls.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_rolls.visible = false
 	_rolls.draw.connect(_draw_rolls)
@@ -54,12 +54,14 @@ func cover(tw: Tween) -> void:
 	if ObjectArt.reduced():
 		super(tw)
 		return
-	# Läuft noch ein Aufrollen, geht es von dort wieder zu.
+	# Läuft noch ein Aufgehen, geht es von dort wieder zu.
 	_from = _amount if _rolls.visible else 0.0
 	if _reveal != null:
 		_reveal.kill()
 		_reveal = null
 	_opening = false
+	if not _rolls.visible:
+		_center = _natural().get_center().y
 	_rolls.visible = true
 	_set_roll(_from)
 	tw.tween_method(func(v: float) -> void: _set_roll(lerpf(_from, 1.0, v)), 0.0, 1.0, CLOSE_TIME) \
@@ -89,51 +91,87 @@ func _stop() -> void:
 	_amount = 0.0
 	_back = 0.0
 	_rolls.visible = false
-	_hide_frame(0.0)
+	_clip(false)
+
+func _exit_tree() -> void:
+	_clip(false)
 
 func _set_roll(v: float) -> void:
 	_amount = v
-	_hide_frame(v)
+	_apply()
+
+# ---------------------------------------------------------------- Lage der Rolle
+
+## Rolle des gezeigten Raums auf dem Bildschirm (natürliche Lage, ruhend).
+func _natural() -> Rect2:
+	var room := scene.current_room() if scene != null else null
+	if room == null or room.wall_painter == null:
+		return Rect2(0, 0, 720, 1280)
+	var rr: Rect2 = room.wall_painter.rolle_rect()
+	var tf: Transform2D = scene.world.get_global_transform()
+	return Rect2(tf * (room.position + rr.position), rr.size * tf.get_scale())
+
+## Höhe eines Stabs auf dem Bildschirm (`WallPainter.ROLLE_FIXED`, wie `RolleNode`).
+func _band(nat: Rect2) -> float:
+	var ts := _roll_tex().get_size() if _roll_tex() != null else Vector2(1080, 1600)
+	var sx := nat.size.x / ts.x
+	return minf(WallPainter.ROLLE_FIXED * sx, nat.size.y * 0.5)
+
+func _roll_tex() -> Texture2D:
+	if _tex == null:
+		_tex = N7Stil.tex(ROLLE_TEX)
+	return _tex
+
+## Oberer und unterer Stab: [Oberkante oben, Unterkante unten, Stabhöhe] auf dem Bildschirm.
+func _edges() -> Array:
+	var nat := _natural()
+	var band := _band(nat)
+	var top := lerpf(nat.position.y, _center - band, _amount) - _back
+	var bottom := lerpf(nat.end.y, _center + band, _amount) + _back
+	return [top, bottom, band, nat]
+
+## Das Fenster zwischen den Stäben ist alles, was von Raum und Papier zu sehen ist.
+func _apply() -> void:
+	if scene == null or scene.world == null:
+		return
+	var e := _edges()
+	var top: float = e[0] + e[2]
+	var bottom: float = e[1] - e[2]
+	_clip(true, top, maxf(bottom, top))
 	_rolls.queue_redraw()
 
-## Die Rollen der vorderen Hintergrund-Ebene weichen, solange diese sich
-## bewegen. Ihr Schatten geht weich weg und kommt weich wieder.
-func _hide_frame(v: float) -> void:
-	if scene != null and scene.backdrop != null and scene.backdrop.front != null:
-		scene.backdrop.front.modulate.a = 1.0 - smoothstep(0.0, 0.08, v)
+func _clip(on: bool, top := 0.0, bottom := 0.0) -> void:
+	if scene == null or scene.world == null or not is_instance_valid(scene.world):
+		return
+	var rid := scene.world.get_canvas_item()
+	if not on:
+		if _clipped:
+			RenderingServer.canvas_item_set_clip(rid, false)
+			RenderingServer.canvas_item_set_custom_rect(rid, false)
+			_clipped = false
+		return
+	# Fenster (Bildschirm) in die Koordinaten von `world`; waagrecht weit offen
+	var tf := scene.world.get_global_transform().affine_inverse()
+	var a := tf * Vector2(-4000.0, top)
+	var b := tf * Vector2(24000.0, bottom)
+	RenderingServer.canvas_item_set_custom_rect(rid, true, Rect2(a, b - a))
+	RenderingServer.canvas_item_set_clip(rid, true)
+	_clipped = true
 
 func _draw_rolls() -> void:
-	var view := _rolls.get_viewport_rect().size
-	_draw_roll(Transform2D.IDENTITY, view)
-	_draw_roll(Transform2D(Vector2(1, 0), Vector2(0, -1), Vector2(0, view.y)), view)
-
-## Die obere Rolle; `base` spiegelt sie für die untere.
-func _draw_roll(base: Transform2D, view: Vector2) -> void:
-	var rest := view.x * REST
-	var thick := rest * lerpf(1.0, THICK, _amount)
-	var inner := lerpf(rest, view.y * 0.5, _amount) - _back
-	var top := inner - thick
-	_rolls.draw_set_transform_matrix(base)
-	if top > 0.0:
-		_rolls.draw_rect(Rect2(0, 0, view.x, top + 1.0), GROUND)
-	# weicher Schatten auf dem Pergament, weg, sobald sie sich berühren
-	var reach := minf(SHADOW, view.y * 0.5 - inner)
-	if reach > 0.0 and _amount > 0.0:
-		var dark := Color(0, 0, 0, 0.6)
-		var clear := Color(0, 0, 0, 0)
-		_rolls.draw_polygon(PackedVector2Array([Vector2(0, inner), Vector2(view.x, inner),
-			Vector2(view.x, inner + reach), Vector2(0, inner + reach)]),
-			PackedColorArray([dark, dark, clear, clear]))
-	# Das Bild ist an seinen Linien durchscheinend: deckende Farbe dahinter.
-	_rolls.draw_rect(Rect2(0, top, view.x, thick), BACKING)
-	_rolls.draw_texture_rect(_body, Rect2(0, top, view.x, thick), false)
-	# Knäufe: am Rand ohne Überstand (so sitzen sie im Hintergrund), und an der
-	# Innenseite wieder ohne, wenn sie sich treffen.
-	var over := thick * OVERHANG * smoothstep(0.0, 0.1, _amount)
-	var y0 := top - over
-	var y1 := inner + minf(over, maxf(0.0, view.y * 0.5 - inner))
-	var s := view.x * KNOB / 64.0
-	for x: float in [0.0, view.x - 64.0 * s]:
-		_rolls.draw_set_transform_matrix(base * Transform2D(Vector2(s, 0), Vector2(0, s), Vector2(x, y0)))
-		_rolls.draw_style_box(_knob, Rect2(0, 0, 64, (y1 - y0) / s))
-	_rolls.draw_set_transform_matrix(Transform2D.IDENTITY)
+	var tex := _roll_tex()
+	if tex == null or scene == null or scene.world == null:
+		return
+	var e := _edges()
+	var nat: Rect2 = e[3]
+	var band: float = e[2]
+	var ts := tex.get_size()
+	var src_band := band / (nat.size.x / ts.x)
+	var x := nat.position.x
+	var w := nat.size.x
+	# weicher Schatten des oberen und unteren Stabs auf dem Papier
+	var top: float = e[0]
+	var bottom: float = e[1]
+	_rolls.draw_texture_rect_region(tex, Rect2(x, top, w, band), Rect2(0, 0, ts.x, src_band))
+	_rolls.draw_texture_rect_region(tex, Rect2(x, bottom - band, w, band),
+		Rect2(0, ts.y - src_band, ts.x, src_band))
