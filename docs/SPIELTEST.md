@@ -451,3 +451,16 @@ einige stumme Töne.
 8. Welt 2: Fehlt dir in `w02_12_01` und `w02_12_04` ein Loch?
 9. Welt 4: Hebt sich das Weichpapier ganz und gerissen klar vom Boden ab?
 10. Menüs: Passt das gemalte Papier mit der blassen Sonne für Notizen, Einstellungen, Skins und Abspann?
+
+## Animationen, Fetzen, Skins, Levelauswahl Welt 5 (neu in Lauf N12)
+
+1. Sammle in Level 1 den Fetzen: Steht er danach in Notizen → Geschichte? Und in Level 2?
+2. Raum verlassen: Passt die Animation in jeder Welt, und ist sie nicht zu lang?
+3. Levelauswahl Welt 5: Wird das Bild mit jedem Level sichtbar heller, und ruckelt „Der Moment“ auf dem Handy?
+4. Letzter Raum Welt 4: Wirkt die Szene mit Träne und Licht, und stört, dass sie beim ersten Mal nicht abkürzbar ist?
+5. Dunkelheit: Läuft Welt 4 damit flüssig?
+6. Wasser: Sieht es irgendwo noch so aus, als könnte es wegfließen?
+7. Zeichnungen Welt 1: Sind sie im Raum jetzt gut genug zu sehen?
+8. Skins: Bekommst du Nachglut, Die Wolke und Bambus beim ersten Sammelstück der Welt?
+9. Waage und Löschblatt: Reagieren sie erst, wenn das Echo gelandet ist?
+10. Koi und Fächer: Stört die Bewegung beim Rätseln?
