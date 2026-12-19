@@ -464,3 +464,16 @@ einige stumme Töne.
 8. Skins: Bekommst du Nachglut, Die Wolke und Bambus beim ersten Sammelstück der Welt?
 9. Waage und Löschblatt: Reagieren sie erst, wenn das Echo gelandet ist?
 10. Koi und Fächer: Stört die Bewegung beim Rätseln?
+
+## Abspann als Film, neues Endbild (neu in Lauf N13)
+
+1. Letzten Raum von Welt 5 lösen: Bildfolge, letztes Bild läuft als Film einmal durch und bleibt stehen. Ruckelt es?
+2. Danach startet der Abspann: Film und Musik zusammen, keine andere Musik.
+3. Tippen während des ersten Abspanns tut nichts, kein Knopf.
+4. Texte: zur richtigen Zeit, lesbar auf dem hellen Papier am Anfang, nichts abgeschnitten.
+5. Titel am Ende: „Inkarus“, „Tales of Ink“, Credits-Zeile.
+6. Nach dem Abspann: Weltkarte als Übersicht, Musik der Karte läuft wieder.
+7. Einstellungen: Zeile „Abspann ansehen“ ist da; dort erscheint nach 3 s „Überspringen“.
+8. Sprache auf Englisch: Texte und Knopf englisch.
+9. Handy quer zur Norm (sehr schmal oder Tablet): Film nicht verzerrt.
+10. Notizen: Die Schluss-Bildfolge zeigt als letztes Bild das neue.
