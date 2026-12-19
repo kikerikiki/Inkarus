@@ -1202,21 +1202,20 @@ func _finish_level() -> void:
 	hud.show_level_end(level_name(), flags, kept, _has_drop, run_secret,
 		Story.scrap_text(manifest.id), manifest.type == "bonus", _left_via_secret and not flags[0])
 
-## Das Ende des Spiels (EndScroll): das fertige Bild, der Abspann, das leere
-## Blatt mit dem ersten Strich; danach die Weltkarte. Die Musik läuft weiter.
-var end_scroll: EndScroll
+## Das Ende des Spiels (Lauf N13): der Abspann-Film (AbspannFilm, 90 s, Text und Musik); danach
+## die Weltkarte (Übersicht), wohin der Abspann auch vorher geführt hat. Die Musik gehört in
+## dieser Zeit dem Film, danach gilt wieder, was für die Karte üblich ist.
+var end_scroll: AbspannFilm
 
 func _play_end() -> void:
 	# Lauf T6, B6: Beim ersten Mal kommt vorher die Bildfolge `finale` (Ende von
-	# Welt 5, noch Platzhalter).
+	# Welt 5).
 	if not Story.seen("finale") and not Story.frames("finale").is_empty():
 		var seq := StorySequence.play(hud, "finale")
 		seq.name = "Finale"
 		await seq.finished
-	end_scroll = EndScroll.new()
-	add_child(end_scroll)
-	end_scroll.start(get_viewport_rect().size)
-	end_scroll.finished.connect(_end_done)
+	end_scroll = AbspannFilm.play(self, get_viewport_rect().size)
+	end_scroll.finished.connect(func(_ok: bool) -> void: _end_done())
 
 func _end_done() -> void:
 	WorldMap.open_overview = true
