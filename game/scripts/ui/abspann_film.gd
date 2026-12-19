@@ -31,7 +31,7 @@ const MUSIC_NAME := "abspann"
 const SEEN_NOTE := "abspann:ganz"
 const FILM := Vector2(540, 990)
 const REF_HEIGHT := 1320.0        ## `groesse` der Texte gilt bei dieser Filmhöhe
-const TITLE_SIZES := [110, 46, 34, 34]   ## Titelblock: Inkarus, Tales of Ink, Leerzeile, Credits
+const TITLE_SIZES := [110, 46, 20, 34]   ## Titelblock: Inkarus, Tales of Ink, Leerzeile (Höhe nach der Referenz), Credits
 const TEXT_COLOR := Color("fcf6e6")
 const GLOW_COLOR := Color(0.07, 0.06, 0.09)
 ## Weicher Schein: drei Hüllen, groß und schwach bis klein und kräftiger (px bei 1320 Filmhöhe, Deckkraft).
@@ -173,6 +173,7 @@ func _load_blocks() -> void:
 				label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				label.add_theme_font_override("font", _font)
 				label.set_meta("ref_size", sizes[i])
+				label.set_meta("block_size", size)
 				label.set_meta("glow", float(layer_def[0]))
 				var glow_alpha := float(layer_def[1])
 				if float(layer_def[0]) > 0.0:
@@ -226,6 +227,9 @@ func _layout() -> void:
 				label.custom_minimum_size = Vector2(w, 0.0)
 				var px := int(round(float(label.get_meta("ref_size")) * k))
 				label.add_theme_font_size_override("font_size", maxi(px, 8))
+				if int(label.get_meta("block_size")) > 0:
+					# Zeilenabstand wie in der Referenz (1,21 statt der 1,33 der Schrift)
+					label.add_theme_constant_override("line_spacing", -int(round(float(px) * 0.125)))
 				var glow := float(label.get_meta("glow")) * k
 				label.add_theme_constant_override("outline_size", int(round(glow)))
 				if label.text == "":
