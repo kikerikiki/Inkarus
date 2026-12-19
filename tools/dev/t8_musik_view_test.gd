@@ -619,7 +619,8 @@ func _echtes_ende() -> void:
 	await until(func() -> bool: return fin_done[0], 4.0)
 	await idle(0.3)
 	# Lauf N13: Der Abspann ist der Film (AbspannFilm); seine Musik ist das Stück `abspann`.
-	var film: AbspannFilm = level_scene.end_scroll
+	await until(func() -> bool: return level_scene.end_scroll != null, 8.0)
+	var film = level_scene.end_scroll
 	await until(func() -> bool: return film.music_started, 8.0)
 	await idle(0.3)
 	check(film != null and music.story_player() != null and music.story_player().stream.resource_path.ends_with("abspann.ogg")
