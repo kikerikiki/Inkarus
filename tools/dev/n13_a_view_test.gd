@@ -30,7 +30,7 @@ func _run() -> void:
 	gs.progress = {}
 	gs.settings["reduce_motion"] = false
 	root.size = Vector2i(540, 960)
-	print("(Fenster: %s, Export: %s)" % [DisplayServer.get_name(), not OS.has_feature("editor")])
+	print("(Fenster: %s, res:// = %s)" % [DisplayServer.get_name(), ProjectSettings.globalize_path("res://")])
 	_dateien()
 	_git()
 	await _lauf()
@@ -61,11 +61,11 @@ func _dateien() -> void:
 
 func _git() -> void:
 	print("== die anderen 19 Bilder unverändert (nur Editor) ==")
-	if not OS.has_feature("editor"):
-		print("       (Export: übersprungen)")
+	var root_dir := ProjectSettings.globalize_path("res://").path_join("..")
+	if not OS.has_feature("editor") or not FileAccess.file_exists(root_dir.path_join(".git")) and not DirAccess.dir_exists_absolute(root_dir.path_join(".git")):
+		print("       (Paketdatei, kein Git-Ordner neben res://: übersprungen)")
 		return
 	var out: Array = []
-	var root_dir := ProjectSettings.globalize_path("res://").path_join("..")
 	OS.execute("git", ["-C", root_dir, "diff", "--name-only", BASIS, "--", "game/textures/geschichte", "game/data/story.json", "game/textures/story"], out)
 	var changed := str(out[0]).strip_edges().split("\n", false) if out.size() > 0 else PackedStringArray()
 	var ok := true
