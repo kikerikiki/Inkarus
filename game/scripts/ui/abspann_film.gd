@@ -297,7 +297,11 @@ func _update_blocks(t: float) -> void:
 		if show != node.visible:
 			node.visible = show
 		if show:
+			# Höhe immer auf das Kleinste zurücksetzen: Ein Container wächst, schrumpft aber nicht von
+			# selbst (zuerst, bei Breite 0, bricht der Text auf einen Buchstaben je Zeile um).
 			var box: VBoxContainer = b["text_box"]
+			for child: Control in node.get_children():
+				child.size = Vector2(child.size.x, 0.0)
 			var h := box.size.y
 			var top := r.size.y * float(b["mid"]) - h * 0.5 + r.position.y
 			for child: Control in node.get_children():

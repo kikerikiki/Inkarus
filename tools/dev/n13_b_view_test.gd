@@ -181,6 +181,10 @@ func _blocks() -> void:
 		# Lage in der Mitte des Fensters
 		film.jump_to((von + bis) * 0.5)
 		await wait(0.35)
+		var rows := 0
+		for l: Label in box.get_children():
+			rows += l.get_line_count()
+		check(box.size.y < float(rows) * float(sz) * 1.6 + 8.0, "Block %d: Höhe %.0f passt zu %d Zeilen (Schrift %d)" % [i, box.size.y, rows, sz])
 		var cy := (box.position.y + box.size.y * 0.5) / rect.size.y
 		check(absf(cy - float(e["mitte_y"])) < 0.006, "Block %d: Mitte bei %.3f der Filmhöhe (erwartet %.2f)" % [i, cy, float(e["mitte_y"])])
 		check(absf(box.position.x + box.size.x * 0.5 - film.view.x * 0.5) < 0.6, "Block %d: mittig" % i)
