@@ -1,0 +1,96 @@
+{
+ "hinweis": "Zeiten in Sekunden ab Filmstart. mitte_y = Mitte des Textblocks als Anteil der Filmhoehe. groesse = Schriftgroesse bei 1320 px Filmhoehe; 0 = Titelblock (Inkarus 110, Tales of Ink 46, Credits-Zeile 34).",
+ "dauer": 90.0,
+ "ein_aus": 0.9,
+ "breite": 0.72,
+ "texte": [
+  {
+   "von": 2.5,
+   "bis": 12.5,
+   "mitte_y": 0.25,
+   "groesse": 44,
+   "de": "Selbst wenn Umstände passieren, die es so aussehen lassen, als würde dein Weg nicht weitergehen, als würde die Zeichnung einfach mitten im Strich aufhören.",
+   "en": "Even when things happen that make it look as if your path won't go on, as if the drawing simply stopped in the middle of a stroke."
+  },
+  {
+   "von": 15.0,
+   "bis": 19.4,
+   "mitte_y": 0.27,
+   "groesse": 46,
+   "de": "Wenn du dagegen ankämpfst, von Wut überwältigt wirst.",
+   "en": "When you fight against it, when anger overwhelms you."
+  },
+  {
+   "von": 21.8,
+   "bis": 26.4,
+   "mitte_y": 0.27,
+   "groesse": 44,
+   "de": "Dich fragst, was gewesen wäre, hättest du anders gehandelt oder mehr gegeben.",
+   "en": "When you ask yourself what might have been, had you acted differently or given more."
+  },
+  {
+   "von": 28.8,
+   "bis": 33.6,
+   "mitte_y": 0.27,
+   "groesse": 44,
+   "de": "Du von einer Regenwolke verfolgt wirst, die alles in düsterer Stimmung erscheinen lässt.",
+   "en": "When a rain cloud follows you and makes everything look bleak."
+  },
+  {
+   "von": 34.4,
+   "bis": 39.4,
+   "mitte_y": 0.23,
+   "groesse": 44,
+   "de": "Die Finsternis dich verschlingt & dafür sorgt, dass jede noch so vibrante Farbe in Grau erscheint.",
+   "en": "When the darkness swallows you & turns even the most vibrant colour to grey."
+  },
+  {
+   "von": 45.8,
+   "bis": 48.4,
+   "mitte_y": 0.32,
+   "groesse": 60,
+   "de": "Vergiss nicht:",
+   "en": "Don't forget:"
+  },
+  {
+   "von": 49.2,
+   "bis": 57.4,
+   "mitte_y": 0.25,
+   "groesse": 44,
+   "de": "Die Sonne geht erneut auf, du hast die Kraft, neue Striche zu ziehen & neue Abenteuer zu zeichnen.",
+   "en": "The sun rises again, and you have the strength to draw new strokes & new adventures."
+  },
+  {
+   "von": 58.2,
+   "bis": 66.4,
+   "mitte_y": 0.79,
+   "groesse": 42,
+   "de": "Das, was vergangen ist, kann nicht rückgängig gemacht werden, aber es kann akzeptiert werden, als Teil des Weges.",
+   "en": "What has passed cannot be undone, but it can be accepted, as part of the path."
+  },
+  {
+   "von": 67.4,
+   "bis": 73.6,
+   "mitte_y": 0.68,
+   "groesse": 52,
+   "de": "Es ist jedoch nie das Ende des Weges.",
+   "en": "It is never the end of the path, though."
+  },
+  {
+   "von": 75.0,
+   "bis": 80.2,
+   "mitte_y": 0.68,
+   "groesse": 60,
+   "de": "Mit Liebe, K.",
+   "en": "With love, K."
+  },
+  {
+   "von": 81.5,
+   "bis": 88.0,
+   "mitte_y": 0.67,
+   "groesse": 0,
+   "de": "Inkarus\nTales of Ink\n\nIdee, Design & Umsetzung von Kiki",
+   "en": "Inkarus\nTales of Ink\n\nIdea, design & development by Kiki"
+  }
+ ]
+}

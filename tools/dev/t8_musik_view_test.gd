@@ -618,30 +618,25 @@ func _echtes_ende() -> void:
 	fin._skip.pressed.emit()
 	await until(func() -> bool: return fin_done[0], 4.0)
 	await idle(0.3)
-	check(level_scene.end_scroll != null and music.story_state() == 3 and not world_audible(),
-		"EndScroll beginnt, das Stück klingt noch aus, Weltmusik noch nicht da")
-	await until(func() -> bool: return is_idle(), 3.0)
+	# Lauf N13: Der Abspann ist der Film (AbspannFilm); seine Musik ist das Stück `abspann`.
+	await until(func() -> bool: return level_scene.end_scroll != null, 8.0)
+	var film = level_scene.end_scroll
+	await until(func() -> bool: return film.music_started, 8.0)
+	await idle(0.3)
+	check(film != null and music.story_player() != null and music.story_player().stream.resource_path.ends_with("abspann.ogg")
+		and not world_audible(), "Abspann: eigenes Stück, Weltmusik aus")
+	var film_done := [false]
+	film.finished.connect(func(_ok: bool) -> void: film_done[0] = true)
+	film.jump_to(86.5)
+	await until(func() -> bool: return film_done[0], 20.0)
+	await until(func() -> bool: return is_idle(), 4.0)
 	await idle(0.8)
 	check(music.world == 5 and world_audible() and music.starts == w_starts + 1,
 		"danach Welt 5, genau ein Start (Starts +%d)" % (music.starts - w_starts))
-	check(not music.is_silenced() and absf(active_target_db()) < 0.01 and not music.is_quiet(),
-		"im EndScroll wie vorher: gleiche Lautstärke (Ziel %.1f dB), nicht stumm, nicht leiser" % active_target_db())
-	var pl: AudioStreamPlayer = music.active_player()
-	check(pl != null and pl.volume_db > -1.0 and pl.playing, "… und sie klingt wirklich (%.1f dB)" % pl.volume_db)
-	var es = level_scene.end_scroll
-	var es_done := [false]
-	es.finished.connect(func() -> void: es_done[0] = true)
-	es.speed = 6.0
-	await until(func() -> bool: return es.total > 2.5, 5.0)
-	for i in 3:
-		es.advance()
-		await idle(0.4)
-	await until(func() -> bool: return es_done[0], 15.0)
 	await until(func() -> bool: return current_scene != null and current_scene.has_method("_show_overview"), 8.0)
 	await idle(1.2)
 	check(world_audible() and music.world == 5 and music.is_quiet() and music.starts == w_starts + 1,
 		"Karte: Menümusik (leise), die Musik läuft durch, kein neuer Start (Starts +%d)" % (music.starts - w_starts))
-	load("res://scripts/ui/end_scroll.gd").speed = 1.0
 
 	# Welt 2 und 3: Abschluss mit Folge, danach die Karte
 	await _welt_abschluss("w02_12", 4, ["w02_12_05"], 2)

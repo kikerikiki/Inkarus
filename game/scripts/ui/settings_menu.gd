@@ -19,6 +19,9 @@ var volume_icon: TextureRect
 var music_slider: HSlider
 var music_icon: TextureRect
 var stars_label: Label
+## Lauf N13: „Abspann ansehen“, nur wenn er einmal ganz gesehen ist (sonst null).
+var credits_btn: Button
+var credits_film: AbspannFilm
 ## Lauf N3: Beschriftungen, die beim Sprachwechsel neu gesetzt werden, und die beiden Knöpfe DE / EN.
 var title_label: Label
 var effects_label: Label
@@ -100,10 +103,12 @@ func _retranslate() -> void:
 	_refresh_stars()
 	if test_btn != null:
 		_refresh_test()
+	if credits_btn != null:
+		credits_btn.text = Lang.t("SET_WATCH_CREDITS")
 	wipe_btn.text = Lang.t("SET_WIPE_CONFIRM") if _confirm_armed else Lang.t("BTN_WIPE")
 	if wipe_btn.disabled:
 		wipe_btn.text = Lang.t("SET_WIPE_DONE")
-	for b: Button in [haptics_btn, motion_btn, wipe_btn, back_btn, test_btn]:
+	for b: Button in [haptics_btn, motion_btn, credits_btn, wipe_btn, back_btn, test_btn]:
 		if b != null:
 			var pill := b.get_node_or_null("Pill") as Control
 			if pill != null:
@@ -205,6 +210,13 @@ func _ready() -> void:
 		lang_btns[code] = lb
 	_refresh_language()
 
+	# Lauf N13: Der Abspann ist ein Film; wer ihn einmal ganz gesehen hat, kann ihn hier wieder ansehen.
+	if GameState.note_seen(AbspannFilm.SEEN_NOTE):
+		credits_btn = UiKit.button("SET_WATCH_CREDITS", Vector2(364, 72), 26, false, "PILL_CREDITS")
+		credits_btn.name = "WatchCredits"
+		credits_btn.pressed.connect(_on_watch_credits)
+		box.add_child(credits_btn)
+
 	wipe_btn = UiKit.button("BTN_WIPE", Vector2(364, 84), 28)
 	wipe_btn.pressed.connect(_on_wipe)
 	box.add_child(wipe_btn)
@@ -226,6 +238,15 @@ func _ready() -> void:
 	box.add_child(back)
 	SafeArea.watch(self, func() -> void:
 		SafeArea.fit([title, box], SafeArea.push(SafeArea.view_of(self), Vector4(120, 120, 60, 60))))
+
+func _on_watch_credits() -> void:
+	if credits_film != null and is_instance_valid(credits_film):
+		return
+	SoundBank.play("ui_tap")
+	credits_film = AbspannFilm.play(self, get_viewport_rect().size)
+	credits_film.finished.connect(func(_ok: bool) -> void:
+		credits_film.queue_free()
+		credits_film = null)
 
 func _on_wipe() -> void:
 	if not _confirm_armed:
