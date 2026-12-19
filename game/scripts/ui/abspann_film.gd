@@ -33,9 +33,9 @@ const FILM := Vector2(540, 990)
 const REF_HEIGHT := 1320.0        ## `groesse` der Texte gilt bei dieser Filmhöhe
 const TITLE_SIZES := [110, 46, 20, 34]   ## Titelblock: Inkarus, Tales of Ink, Leerzeile (Höhe nach der Referenz), Credits
 const TEXT_COLOR := Color("fcf6e6")
-const GLOW_COLOR := Color(0.07, 0.06, 0.09)
-## Weicher Schein: drei Hüllen, groß und schwach bis klein und kräftiger (px bei 1320 Filmhöhe, Deckkraft).
-const GLOW := [[26.0, 0.07], [16.0, 0.10], [8.0, 0.16]]
+const GLOW_COLOR := Color(0.13, 0.13, 0.15)
+## Weicher Schein: sechs Hüllen, groß und schwach bis klein und kräftiger (px bei 1320 Filmhöhe, Deckkraft).
+const GLOW := [[50.0, 0.05], [40.0, 0.06], [31.0, 0.07], [23.0, 0.08], [16.0, 0.09], [9.0, 0.10]]
 const SKIP_AFTER := 3.0
 const SKIP_FADE := 0.4
 const MAX_DRIFT := 0.10
@@ -61,6 +61,7 @@ var music_started := false
 var clock := 0.0              ## eigene Zeit seit dem Start: nur für Rückfälle und Schonfristen
 var running_since := 0.0      ## Zeit auf `clock`, als der Film wirklich lief
 var max_drift := 0.0
+var last_t := 0.0             ## Filmzeit, nach der die Texte zuletzt gesetzt wurden (Tests)
 var reseeks := 0
 var track_enabled := true
 var done := false
@@ -105,6 +106,11 @@ func start(p_view: Vector2) -> void:
 	text_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root_ctl.add_child(text_layer)
 	_font = load(FONT) as Font
+	# Wie der EndScroll: Die Stücke des Bildes gelten als gezeigt, die Levelauswahl malt sie danach nicht
+	# noch einmal ein (dieselben Stücke, am Anfang wie dort; gilt für Ende, Überspringen und Abbruch).
+	var sheet := PictureSheet.new()
+	GameState.mark_painted(sheet.piece_set())
+	sheet.free()
 	_load_blocks()
 	# Musik zuerst anmelden: Weltmusik aus. Sie startet, sobald das erste Bild steht.
 	Music.story_begin(self, MUSIC_NAME)
@@ -275,6 +281,7 @@ func _process(delta: float) -> void:
 		elif _wait > FIRST_FRAME_LIMIT:
 			_fail_video()
 	var t := film_time()
+	last_t = t
 	_update_blocks(t)
 	_update_skip(t)
 	_track(t)

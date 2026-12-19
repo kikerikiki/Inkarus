@@ -88,6 +88,7 @@ func _run() -> void:
 	await _settings()
 	await _old_save()
 	await _reduced_motion()
+	await _painted()
 	gs.wipe()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 	print("== %d Prüfungen, %d Fehler ==" % [checks, failures])
@@ -167,7 +168,7 @@ func _blocks() -> void:
 		for s: Array in samples:
 			film.jump_to(float(s[0]))
 			await wait(0.35)
-			var t: float = film.film_time()
+			var t: float = film.last_t
 			var a_expect: float = film.block_alpha(i, t)
 			var a_node := node.modulate.a if node.visible else 0.0
 			var near := absf(a_node - a_expect) < 0.03
@@ -301,3 +302,17 @@ func _reduced_motion() -> void:
 	_drop(film)
 	gs.settings["reduce_motion"] = false
 	await wait(0.4)
+
+# ---------------------------------------------------------------- Bild gilt als gezeigt (wie der alte EndScroll)
+
+func _painted() -> void:
+	print("-- Stücke des Bildes gelten nach dem Abspann als eingemalt --")
+	gs.wipe()
+	for rid in ["w05_01_01", "w05_01_02", "w05_02_01"]:
+		gs.mark_piece(rid)
+	check(gs.unpainted_pieces().size() == 3, "vorher: drei Stücke warten auf das Einmalen (%d)" % gs.unpainted_pieces().size())
+	var film = _new_film()
+	await until(func() -> bool: return film.music_started, 8.0)
+	check(gs.unpainted_pieces().is_empty(), "Film gestartet: nichts wird in der Levelauswahl noch eingemalt (%d offen)" % gs.unpainted_pieces().size())
+	_drop(film)
+	await wait(0.3)
