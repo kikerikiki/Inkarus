@@ -258,7 +258,7 @@ func _run() -> void:
 			if f.ends_with(".ctex") and (f.begins_with("ebene_") or f.begins_with("sonne.png") or f.begins_with("daemmerung.png") or f.begins_with("kratzer.png") or f.begins_with("knoten_aktuell") or f.begins_with("knoten_leer") or f.begins_with("knoten_siegel")):
 				total += FileAccess.get_file_as_bytes("res://.godot/imported/" + f).size()
 		print("   .ctex der Kunst von Teil E zusammen: %.2f MB" % (total / 1048576.0))
-		check(total > 0 and total < 2.4 * 1048576.0, "Kunst bleibt unter 2,4 MB (%.2f MB)" % (total / 1048576.0))
+		check(total > 0 and total < 3.4 * 1048576.0, "Kunst bleibt unter 3,4 MB (seit N14 mit Vögeln und neuen Ebenen; %.2f MB)" % (total / 1048576.0))
 
 	print("\nGeprüft: %d, Fehler: %d" % [checks, failures])
 	quit(1 if failures > 0 else 0)
