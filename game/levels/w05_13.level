@@ -1,17 +1,27 @@
 # name: Die leere Seite
 # type: bonus
-w05_13_01 | Hier ist die Falte umgekehrt: Was auf der Platte liegt, öffnet den Boden. Deine Stufe an der Wand liegt auf der Platte, also geh vorher vom Faltboden herunter.
-# irrweg w05_13_01: Der Spieler wirft seine Stufe gleich vom Start an den Fuß der Wand, wie er es kennt. Dort liegt die Platte: Der Faltboden unter ihm klappt weg, und er fällt in eine Grube, aus der er nicht mehr herauskommt.
-# gedanke w05_13_01: Die Platte öffnet hier, statt zu schließen. Tritt einen Schritt nach rechts auf festen Boden und wirf erst dann: Das Echo ist Stufe und Gewicht zugleich. Über die Mauer gehst du zum Ausgang, und der Boden über ihm ist schon offen.
-# strafe w05_13_01: Sackgasse in der Grube unter dem Start.
-# art w05_13_01: umdeutung
-w05_13_02 | Die Platte öffnet ein Loch im Boden, und durch das Loch wächst der Bambus zu dir herauf. Wecken musst du ihn von oben.
-# irrweg w05_13_02: Der Spieler läuft vom Start nach links und fällt in den rechten Schacht, oder er steht auf der Platte und wartet, dass der Bambus von selbst kommt.
-# gedanke w05_13_02: Zuerst brauchst du einen Hocker im rechten Schacht, sonst kommst du nicht zur Platte. Auf der Platte klappt der Boden links weg. Leg ein Echo neben den Spross und eins auf seine Spitze, dann hol das obere zurück: Was die Spitze verlässt, weckt ihn, und er wächst dir durch das Loch entgegen.
-# strafe w05_13_02: Ohne Hocker sitzt du im Schacht fest.
-# art w05_13_02: stuetze
-w05_13_03 | Es regnet wieder. Im Regen wiegt ein Echo nichts, erst ein zweites darüber gibt ihm ein Dach. Und das hält nur drei Züge.
-# irrweg w05_13_03: Der Spieler steigt gleich selbst hinunter auf die Platte, wie in den Räumen davor. Der Boden über dem Ausgang klappt zwar weg, aber die Platte liegt unten in einer Grube: Hinauf kommt er nicht mehr, und zum Ausgang auch nicht.
-# gedanke w05_13_03: Ein Echo allein bleibt im Regen nass und drückt nicht. Wirf es vom Trockenen in die Grube, tritt in den Regen und wirf das zweite obendrauf: Unter ihm trocknet das erste, und der Boden über dem Ausgang klappt weg. Das obere verläuft nach drei Zügen, also geh sofort zum Ausgang, mit dem nächsten Schritt wieder ins Trockene. Beide vom Trockenen aus geworfen, kommst du zu spät; beide aus dem Regen, verläufst du selbst.
-# strafe w05_13_03: Wer in die Grube steigt, sitzt dort ohne Zug fest; nur Neustart hilft.
-# art w05_13_03: stoeren
+w05_13_01 | Notizbuch: Zwei Echos, drei Aufgaben. Eins füllt das Wasser unter der Falltür, das andere hält die Platte und wird danach deine Stufe. Zurück holst du es durch den Radiergummi hindurch.
+# irrweg w05_13_01: Der Spieler wirft sein Echo gleich auf die Platte, wie er es von jeder Tür kennt. Er steht dabei selbst auf der Falltür: Sie klappt auf, und er fällt ins Wasser darunter. Wer danach vorsichtig wird und das Echo neben die Platte wirft, trifft den Radiergummi und hat es verloren (nach T4,3 unlösbar).
+# gedanke w05_13_01: Tritt von der Falltür herunter und leg dein erstes Echo auf sie. Öffnet das zweite auf der Platte die Tür, fällt das erste ins Wasser und füllt es. Unten gehst du unter dem Radiergummi durch und steigst dahinter wieder herauf. Durch den Radiergummi kommst du nicht, dein Griff schon: Hol das Echo von der Platte durch ihn hindurch zurück, es ist deine Stufe zum Ausgang.
+# strafe w05_13_01: Tod im Wasser unter der Falltür und im Radiergummi. Ein Echo, das in den Radiergummi fällt, ist weg, und dann fehlt die Stufe am Ausgang.
+# art w05_13_01: knappheit
+w05_13_02 | Wüste: Lösch nicht die Glut, lösch den Boden neben ihr. Sie brennt dir das Loch nach unten, und dein Echo hält das Feuer von deinen Füßen fern. Das zweite fällt durch das Loch in den Sand.
+# irrweg w05_13_02: Der Spieler sieht die Glut und wirft sein Echo sofort darauf, wie er es in der Wüste gelernt hat. Die Glut ist aus, aber sie war der einzige Weg nach unten: Der Boden bleibt zu, und oben gibt es keinen Ausgang.
+# gedanke w05_13_02: Die Glut soll brennen. Leg dein Echo auf den Boden neben sie: Wenn das Feuer überspringt, erstickt es dort, und der Boden bleibt als verkohlter Steg stehen. Wo die Glut war, ist jetzt ein Loch. Wirf das zweite Echo hindurch, es füllt den Sand darunter, und spring hinterher.
+# strafe w05_13_02: Sackgasse oben, wenn die Glut gelöscht ist. Wer neben der Glut stehen bleibt, verbrennt, wenn sie überspringt. Wer ohne gefüllten Sand springt, fällt durch ihn in die Dornen.
+# art w05_13_02: gefahr_als_werkzeug
+w05_13_03 | Origami: Der Frosch wirft weiter als du. Dein erstes Echo fliegt über ihn in den Schacht, landet auf der Platte und faltet den Boden darüber zu. Erst dann springst du selbst.
+# irrweg w05_13_03: Der Spieler springt selbst auf den Frosch, der Ausgang liegt ja drüben. Er landet auf dem offenen Faltboden, fällt durch den Schacht auf die Platte, und über ihm faltet sich der Boden zu.
+# gedanke w05_13_03: Die Platte liegt zu weit weg für deinen Wurf, aber nicht für den Frosch. Gib ihm dein erstes Echo: Es fällt durch den offenen Boden auf die Platte und bleibt dort, du bekommst es nicht wieder. Gib ihm auch das zweite: Es landet auf dem gefalteten Boden und ist deine Stufe. Dann springst du, kommst kurz davor auf und steigst über das Echo zum Ausgang.
+# strafe w05_13_03: Sackgasse im Schacht unter dem Faltboden: Du hältst die Platte selbst gedrückt, und der Boden über dir ist zu.
+# art w05_13_03: opfern
+w05_13_04 | Regen: Wirf vom trockenen Sims in den Regen und schieb das nasse Echo im Gehen bis auf das Löschblatt. Deine zweite Stufe bleibt nur unter der Finsternis trocken, und die kommt herunter.
+# irrweg w05_13_04: Der Spieler springt zuerst vom Sims in den Regen, um näher an das Löschblatt zu kommen, und wirft von unten. Der Wurf kostet einen Zug im Regen: Auf der Stufe, einen Schritt vor dem Dach, zerfließt er. Zurück auf den Sims kommt er nicht.
+# gedanke w05_13_04: Vom Sims reicht kein Wurf bis zum Löschblatt. Aber im Regen bleibt ein Echo nass, und ein nasses lässt sich schieben. Wirf es vom Sims in den Regen, spring hinunter und schieb es mit jedem Schritt vor dir her, bis es auf dem Löschblatt liegt: Dort ist es trocken und trägt dich auf die Mauer, genau im letzten Zug. Drüben regnet es überall, außer unter der Finsternis. Leg die zweite Stufe in ihre Spalte und steig hinauf, bevor sie dich erreicht.
+# strafe w05_13_04: Wer fünf Züge im Regen steht, zerfließt. Wer trödelt, findet die Finsternis schon über der Stufe: Sie schluckt den Weg zum Ausgang.
+# art w05_13_04: zeit
+w05_13_05 | Tusche: Ruhe am Ende. Die Brücke hat zwei Hälften: Die eine malst du, die andere wächst. Weck erst den Bambus in der Grube, dann wirf dein Echo auf den Pinselpunkt.
+# irrweg w05_13_05: Der Spieler wirft sofort auf den Pinselpunkt und geht über die Ranke. Hinter der Mauer fehlt der Boden, und er fällt in die Grube, auf den schlafenden Spross. Verloren ist nichts, aber sein Echo liegt jetzt über der Treppe im Weg: Er muss es zurückholen und noch einmal werfen.
+# gedanke w05_13_05: Die Ranke reicht nur bis zur Mauer, das letzte Stück muss wachsen. Solange das Echo auf dem Pinselpunkt liegt, versperrt es die Treppe nach unten. Geh also zuerst hinunter bis neben den Spross: Das weckt ihn. Geh zurück, er wächst hinter dir bis unter den Weg. Dann wirf das Echo auf den Pinselpunkt und geh über Echo, Ranke, Mauer und Bambus hinaus.
+# strafe w05_13_05: Keine. Wer zu früh wirft, fällt weich, holt sein Echo zurück und geht den Weg noch einmal. Hier läuft keine Uhr, und nichts geht verloren.
+# art w05_13_05: stoeren
