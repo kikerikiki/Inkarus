@@ -596,30 +596,31 @@ E...#####
 ######.###
 ######P###
 ##########
--- Regen: Wirf aus dem Trockenen und schieb das nasse Echo im Gehen auf das Löschblatt. Deine zweite Stufe bleibt nur unter der Finsternis trocken, und die kommt herunter.
-! irrweg: Der Spieler springt zuerst vom Sims in den Regen, um näher an die Wand zu kommen, und wirft von unten auf das Löschblatt. Das kostet einen Zug im Regen zu viel: Auf der Stufe zerfließt er. Zurück auf den Sims kommt er nicht, und wer unten wartet, verliert das Rennen gegen die Finsternis.
-! gedanke: Im Regen bleibt ein Echo nass, und nur ein nasses lässt sich schieben. Wirf es vom Sims vor deine Füße in den Regen, spring hinunter und schieb es mit dem nächsten Schritt auf das Löschblatt: Dort ist es trocken und trägt dich auf die Mauer. Drüben regnet es überall, außer unter der Finsternis. Leg die zweite Stufe in ihre Spalte und steig hinauf, bevor sie dich erreicht.
-! strafe: Wer vier Züge im Regen steht, zerfließt. Wer trödelt, findet die Finsternis schon über der Stufe: Sie schluckt den Weg zum Ausgang.
+-- Regen: Wirf vom trockenen Sims in den Regen und schieb das nasse Echo im Gehen bis auf das Löschblatt. Deine zweite Stufe bleibt nur unter der Finsternis trocken, und die kommt herunter.
+! irrweg: Der Spieler springt zuerst vom Sims in den Regen, um näher an das Löschblatt zu kommen, und wirft von unten. Der Wurf kostet einen Zug im Regen: Auf der Stufe, einen Schritt vor dem Dach, zerfließt er. Zurück auf den Sims kommt er nicht.
+! gedanke: Vom Sims reicht kein Wurf bis zum Löschblatt. Aber im Regen bleibt ein Echo nass, und ein nasses lässt sich schieben. Wirf es vom Sims in den Regen, spring hinunter und schieb es mit jedem Schritt vor dir her, bis es auf dem Löschblatt liegt: Dort ist es trocken und trägt dich auf die Mauer, genau im letzten Zug. Drüben regnet es überall, außer unter der Finsternis. Leg die zweite Stufe in ihre Spalte und steig hinauf, bevor sie dich erreicht.
+! strafe: Wer fünf Züge im Regen steht, zerfließt. Wer trödelt, findet die Finsternis schon über der Stufe: Sie schluckt den Weg zum Ausgang.
 ! art: zeit
-@ par 2 ink 2 rain 4 dark 3 skin 4 trap m2,6
-##...#.d##
-##.....###
-##......E#
-##.....###
-#S.....###
-##...#####
-##..v#####
+@ par 2 ink 2 rain 5 dark 3 skin 4 trap m2,6
+##....#.d#
+##......##
+##.......E
+##......##
+#S......##
+##....####
+##...v####
 ##########
--- Tusche: Ruhe am Ende. Stell dich auf den Spross und zieh die Ranke bis an deine Füße. Dann geh auf ihr auf und ab, bis der Bambus neben dir hoch genug ist.
-! irrweg: Der Spieler zieht die Ranke vom Boden aus: Sie wächst über den Spross hinweg bis zur Wand und hält ihn wie ein Deckel unten. Das kostet nur Züge, er holt sein Echo zurück. Schwerer wiegt der zweite Reflex: Er steigt auf den Spross, sieht von dort nichts Neues und steigt wieder herunter. Jetzt ist der Bambus wach und wächst ohne ihn davon. Fehler mitten im Raum: nach R R ist L unlösbar.
-! gedanke: Die Ranke endet vor allem, was ihr im Weg steht, auch vor dir. Steig auf den Spross und wirf von dort auf den Pinselpunkt: Die Ranke wächst bis an deine Füße. Geh auf ihr hin und her. Sobald du den Spross verlässt, wacht er auf und wächst neben der Ranke nach oben. Ist er eine Stufe höher als sie, steigst du auf ihn und gehst zum Ausgang. Für den Fetzen legst du dein zweites Echo auf die Ranke.
-! strafe: Sackgasse neben dem ausgewachsenen Bambus, wenn du ihn weckst und ohne Ranke verlässt. Töten kann hier nichts.
+-- Tusche: Ruhe am Ende. Die Brücke hat zwei Hälften: Die eine malst du, die andere wächst. Weck erst den Bambus in der Grube, dann wirf dein Echo auf den Pinselpunkt.
+! irrweg: Der Spieler wirft sofort auf den Pinselpunkt und geht über die Ranke. Hinter der Mauer fehlt der Boden, und er fällt in die Grube, auf den schlafenden Spross. Verloren ist nichts, aber sein Echo liegt jetzt über der Treppe im Weg: Er muss es zurückholen und noch einmal werfen.
+! gedanke: Die Ranke reicht nur bis zur Mauer, das letzte Stück muss wachsen. Solange das Echo auf dem Pinselpunkt liegt, versperrt es die Treppe nach unten. Geh also zuerst hinunter bis neben den Spross: Das weckt ihn. Geh zurück, er wächst hinter dir bis unter den Weg. Dann wirf das Echo auf den Pinselpunkt und geh über Echo, Ranke, Mauer und Bambus hinaus.
+! strafe: Keine. Wer zu früh wirft, fällt weich, holt sein Echo zurück und geht den Weg noch einmal. Hier läuft keine Uhr, und nichts geht verloren.
 ! art: stoeren
-@ par 1 ink 2
+@ par 1 ink 1
 #########
-###*..E##
-##...####
-#....####
-#e...####
-#.S.Y####
+#*.######
+#.S.....E
+###.e.#.#
+####....#
+#####...#
+######.Y#
 #########
