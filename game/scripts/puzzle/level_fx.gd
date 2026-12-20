@@ -126,7 +126,9 @@ func death(cause: String, at: Vector2) -> void:
 ## ihm. Nur auf fester Wand, sonst schwebt er, sobald das Echo weg ist.
 func on_step(from: Vector2i, to: Vector2i) -> void:
 	# Lauf T6, B2, Welt 2: bei jedem Schritt ein Spritzer am Fußpunkt (unter Inky).
-	if scene._world_number() == 2 and not ObjectArt.reduced():
+	# Lauf N14 (C): die Welt, deren Optik der Raum trägt (`skin`), nicht die des Levels.
+	var look_world: int = scene.current_room().n7_welt if not scene.rooms.is_empty() else scene._world_number()
+	if look_world == 2 and not ObjectArt.reduced():
 		InkyTraits.splash(ground, scene.cell_pos(to) + Vector2(0, _half() - 1.0))
 	_cells += 1
 	if _cells % 2 != 0 or ObjectArt.reduced():

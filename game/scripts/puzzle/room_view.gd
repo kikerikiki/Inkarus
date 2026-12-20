@@ -363,7 +363,7 @@ func _build_elements() -> void:
 					holder.add_child(drop_node)
 					drop_node.n7_welt = n7_welt
 					drop_node.setup(grid.cell_center(cell),
-						"traene" if scene != null and scene.theme_res != null and scene.theme_res.pinsel else "fetzen")
+						"traene" if theme_res != null and theme_res.pinsel else "fetzen")
 				"X":
 					# Geheimer Ausgang: ein Riss im Papier, klein und ruhig.
 					_add_strip(holder, "ausgang_geheim", cell)
