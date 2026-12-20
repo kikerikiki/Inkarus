@@ -10,7 +10,8 @@ extends SceneTree
 ##   godot --headless --path game --script res://../tools/dev/papier_skins_view_test.gd
 
 const SAVE := "res://../build/s1/papier_view_test.save"
-const SKINS := ["origami", "brief", "tusche", "morgenlicht"]
+## Lauf N14: Gefaltete Hoffnung (origami) ist kein Shader-Skin mehr (fertige Bilder, n14_b_view_test).
+const SKINS := ["brief", "tusche", "morgenlicht"]
 const ANIMS := ["idle", "run", "jump", "fall", "land", "death", "throw", "suck"]
 
 var failures := 0
@@ -106,7 +107,7 @@ func _spawn(id: String) -> AnimatedSprite2D:
 func _eye_and_marke() -> void:
 	var eyes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/inky_eye.json"))
 	var brust: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/inky_brust.json"))
-	for id: String in ["origami", "brief"]:
+	for id: String in ["brief"]:
 		var spr := _spawn(id)
 		await process_frame
 		await process_frame
@@ -172,15 +173,15 @@ func _glow() -> void:
 
 ## Welt 5 tauscht das Material gegen die weiche Ausführung: Der Effekt nimmt das neue wieder auf.
 func _material_swap() -> void:
-	var spr := _spawn("origami")
+	var spr := _spawn("brief")
 	await process_frame
 	await process_frame
-	inky.call("dress", spr, "origami", true)
+	inky.call("dress", spr, "brief", true)
 	await process_frame
 	await process_frame
 	var mat := spr.material as ShaderMaterial
-	check(mat != skins.call("body_material", "origami", true), "origami: nach dem Tausch wieder ein eigenes Material")
-	check(float(mat.get_shader_parameter("soft")) == 1.5, "origami: weicher Rand bleibt erhalten")
-	check(mat.get_shader_parameter("eye") is Vector3, "origami: Auge nach dem Tausch gesetzt")
+	check(mat != skins.call("body_material", "brief", true), "brief: nach dem Tausch wieder ein eigenes Material")
+	check(float(mat.get_shader_parameter("soft")) == 1.5, "brief: weicher Rand bleibt erhalten")
+	check(mat.get_shader_parameter("eye") is Vector3, "brief: Auge nach dem Tausch gesetzt")
 	spr.queue_free()
 	await process_frame

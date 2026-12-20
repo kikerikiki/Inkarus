@@ -310,6 +310,15 @@ func _fade_checks(scene: Control) -> void:
 	await create_timer(0.8).timeout
 	check(scene.list.scroll_vertical % int(scene.PITCH) == 0, "die Liste rastet auf eine ganze Reihe ein (%d)" % scene.list.scroll_vertical)
 
+## Lauf N14, B3: wartet, bis der Block die Frage „Wechseln / Behalten“ zeigt (ein Tipp blättert die Pause weiter).
+func _wait_question(rv: Node) -> void:
+	var n := 0
+	while not rv.choice_row.visible and n < 1500:
+		await process_frame
+		if rv._waiting:
+			rv._tapped.emit()
+		n += 1
+
 func _reveal() -> void:
 	print("== Siegbildschirm: neue Skins ==")
 	skins.set("all_free", false)
@@ -362,7 +371,9 @@ func _reveal() -> void:
 		gs.progress = {}
 		gs.skins_shown = {}
 		gs.settings["skin"] = "schwarz"
-		var want := "radiert" if variant == "Tipp mit zwei" else "bleistift"
+		# Lauf N14, B3: Am Siegbildschirm wird nichts von selbst angezogen; „Wechseln“ legt an, „Behalten“ nicht.
+		var want := "schwarz"
+		var final := "radiert" if variant == "Tipp mit zwei" else ("bleistift" if variant == "Tipp" else "schwarz")
 		for i in 10 if variant == "Tipp mit zwei" else 5:
 			gs.progress["x%02d" % i] = {"done": true, "thrifty": true, "drop": true}
 		var hud: Node = load("res://scripts/puzzle/level_hud.gd").new()
@@ -374,13 +385,20 @@ func _reveal() -> void:
 		var rv: Node = hud.win_overlay.find_child("SkinReveal", true, false)
 		check(rv != null, "%s: Siegbildschirm zeigt den Block „Neuer Skin“" % variant)
 		check(str(gs.setting("skin")) == want and gs.skin_shown("bleistift") and (variant != "Tipp mit zwei" or gs.skin_shown("radiert")),
-			"%s: Skin sofort angezogen (%s) und als gezeigt gemerkt, noch vor jeder Eingabe" % [variant, want])
+			"%s: nichts angezogen (%s), aber als gezeigt gemerkt, noch vor jeder Eingabe" % [variant, want])
+		var cont: Control = hud.win_overlay.find_child("Continue", true, false)
+		check(not cont.is_visible_in_tree(), "%s: „Weiter“ ist erst nach der Antwort da" % variant)
 		match variant:
 			"Weiter":
-				hud.win_overlay.find_child("Continue", true, false).emit_signal("pressed")
-				check(pressed[0] == 1, "Weiter gilt sofort")
+				await _wait_question(rv)
+				check(rv.switch_button.text == "Wechseln" and rv.keep_button.text == "Behalten", "Knöpfe heißen Wechseln und Behalten")
+				rv.keep_button.emit_signal("pressed")
+				await process_frame
+				check(cont.is_visible_in_tree() and not rv.choice_row.visible, "Behalten: die Knöpfe des Siegbildschirms sind da")
+				cont.emit_signal("pressed")
+				check(pressed[0] == 1, "Weiter gilt")
 			"sofort weg":
-				hud.close_win_overlay()          # wie Nochmal (replay_level) oder Karte
+				hud.close_win_overlay()          # wie Nochmal (replay_level) oder Karte: ohne Antwort
 				await process_frame
 			_:
 				var ev := InputEventMouseButton.new()
@@ -388,11 +406,19 @@ func _reveal() -> void:
 				ev.pressed = true
 				rv._input(ev)                    # ein Tipp überspringt den Wechsel
 				check(not rv.change.is_running(), "%s: ein Tipp überspringt den laufenden Wechsel" % variant)
+				if variant == "Tipp mit zwei":
+					await _wait_question(rv)
+					rv.keep_button.emit_signal("pressed")
+				await _wait_question(rv)
+				rv.switch_button.emit_signal("pressed")
+				await process_frame
+				check(cont.is_visible_in_tree(), "%s: nach der letzten Antwort sind die Knöpfe da" % variant)
 		hud.queue_free()
 		await process_frame
+		check(str(gs.setting("skin")) == final, "%s: nach den Antworten trägt Inky %s (%s)" % [variant, final, str(gs.setting("skin"))])
 		gs._load()
-		check(str(gs.setting("skin")) == want and SR.pending_for_win().is_empty(),
-			"%s: nach Neuladen (App war zu) trägt Inky %s, nichts wird noch einmal vorgeführt" % [variant, want])
+		check(str(gs.setting("skin")) == final and SR.pending_for_win().is_empty(),
+			"%s: nach Neuladen (App war zu) trägt Inky %s, nichts wird noch einmal vorgeführt" % [variant, final])
 		# der nächste Sieg: kein Block mehr
 		var hud3: Node = load("res://scripts/puzzle/level_hud.gd").new()
 		root.add_child(hud3)
@@ -516,6 +542,11 @@ func _level_follows() -> void:
 	check(str(spr.get_meta("skin_id")) == "schwarz", "solange die Vorführung noch nicht fertig ist, bleibt Inky im Raum wie er war")
 	var done2 := [false]
 	rv2.finished.connect(func() -> void: done2[0] = true)
+	await _wait_question(rv2)
+	check(str(spr.get_meta("skin_id")) == "schwarz", "Frage offen: Inky im Raum wie er war")
+	rv2.keep_button.emit_signal("pressed")      # bleistift: behalten
+	await _wait_question(rv2)
+	rv2.switch_button.emit_signal("pressed")    # radiert: wechseln
 	var waited := 0
 	while not done2[0] and waited < 1200:
 		await process_frame

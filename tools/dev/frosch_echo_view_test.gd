@@ -110,7 +110,7 @@ func _selection() -> void:
 	var drop_frog: float = ES.head_drop()
 	var old_frog: float = FE.call("old_drop")
 	e.queue_free()
-	for id in ["schwarz", "regen", "asche", "papier", "origami", "tusche"]:
+	for id in ["schwarz", "regen", "asche", "papier", "brief", "tusche"]:
 		if not skins.call("ids").has(id):
 			continue
 		_set_skin(id)
