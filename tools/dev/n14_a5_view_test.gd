@@ -79,7 +79,7 @@ func _run() -> void:
 	root.size = Vector2i(720, 1280)
 
 	print("== Bahn der Vögel gegen voegel.json ==")
-	var jt := FileAccess.get_file_as_string("res://../tools/dev/n14_a5_voegel.json")
+	var jt := FileAccess.get_file_as_string((get_script() as Script).resource_path.get_base_dir() + "/n14_a5_voegel.json")
 	var j: Dictionary = JSON.parse_string(jt)
 	check(j != null and j["voegel"].size() == 5 and near(j["zyklus_s"], MB.BIRD_CYCLE) and near(j["flug_s"], MB.BIRD_FLIGHT) and int(j["ab_stufe"]) == MB.BIRDS_FROM,
 		"json gelesen: 5 Vögel, Zyklus %.1f s, Flug %.1f s, ab Stufe %d" % [j["zyklus_s"], j["flug_s"], j["ab_stufe"]])
