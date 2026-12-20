@@ -555,44 +555,71 @@ E...#####
 #Sn..n.n.#
 ##########
 == w05_13 | Die leere Seite | bonus
--- Hier ist die Falte umgekehrt: Was auf der Platte liegt, öffnet den Boden. Deine Stufe an der Wand liegt auf der Platte, also geh vorher vom Faltboden herunter.
-! irrweg: Der Spieler wirft seine Stufe gleich vom Start an den Fuß der Wand, wie er es kennt. Dort liegt die Platte: Der Faltboden unter ihm klappt weg, und er fällt in eine Grube, aus der er nicht mehr herauskommt.
-! gedanke: Die Platte öffnet hier, statt zu schließen. Tritt einen Schritt nach rechts auf festen Boden und wirf erst dann: Das Echo ist Stufe und Gewicht zugleich. Über die Mauer gehst du zum Ausgang, und der Boden über ihm ist schon offen.
-! strafe: Sackgasse in der Grube unter dem Start.
-! art: umdeutung
-@ par 1 ink 1 fold inverse trap 5,3 note falt_verkehrt
+-- Notizbuch: Zwei Echos, drei Aufgaben. Eins füllt das Wasser unter der Falltür, das andere hält die Platte und wird danach deine Stufe. Zurück holst du es durch den Radiergummi hindurch.
+! irrweg: Der Spieler wirft sein Echo gleich auf die Platte, wie er es von jeder Tür kennt. Er steht dabei selbst auf der Falltür: Sie klappt auf, und er fällt ins Wasser darunter. Wer danach vorsichtig wird und das Echo neben die Platte wirft, trifft den Radiergummi und hat es verloren (nach T4,3 unlösbar).
+! gedanke: Tritt von der Falltür herunter und leg dein erstes Echo auf sie. Öffnet das zweite auf der Platte die Tür, fällt das erste ins Wasser und füllt es. Unten gehst du unter dem Radiergummi durch und steigst dahinter wieder herauf. Durch den Radiergummi kommst du nicht, dein Griff schon: Hol das Echo von der Platte durch ihn hindurch zurück, es ist deine Stufe zum Ausgang.
+! strafe: Tod im Wasser unter der Falltür und im Radiergummi. Ein Echo, das in den Radiergummi fällt, ist weg, und dann fehlt die Stufe am Ausgang.
+! art: knappheit
+@ par 2 ink 2 skin 1 trap 3,2
 ##########
+########.E
 #........#
-#*.....#.#
-##....##U#
-#..S.P##E#
-##UU######
-##..######
+#S.Px....#
+#D##..####
+#....#####
+#~########
 ##########
-
--- Die Platte öffnet ein Loch im Boden, und durch das Loch wächst der Bambus zu dir herauf. Wecken musst du ihn von oben.
-! irrweg: Der Spieler läuft vom Start nach links und fällt in den rechten Schacht, oder er steht auf der Platte und wartet, dass der Bambus von selbst kommt.
-! gedanke: Zuerst brauchst du einen Hocker im rechten Schacht, sonst kommst du nicht zur Platte. Auf der Platte klappt der Boden links weg. Leg ein Echo neben den Spross und eins auf seine Spitze, dann hol das obere zurück: Was die Spitze verlässt, weckt ihn, und er wächst dir durch das Loch entgegen.
-! strafe: Ohne Hocker sitzt du im Schacht fest.
-! art: stuetze
-@ par 2 ink 2 fold inverse trap m7,2
+-- Wüste: Lösch nicht die Glut, lösch den Boden neben ihr. Sie brennt dir das Loch nach unten, und dein Echo hält das Feuer von deinen Füßen fern. Das zweite fällt durch das Loch in den Sand.
+! irrweg: Der Spieler sieht die Glut und wirft sein Echo sofort darauf, wie er es in der Wüste gelernt hat. Die Glut ist aus, aber sie war der einzige Weg nach unten: Der Boden bleibt zu, und oben gibt es keinen Ausgang.
+! gedanke: Die Glut soll brennen. Leg dein Echo auf den Boden neben sie: Wenn das Feuer überspringt, erstickt es dort, und der Boden bleibt als verkohlter Steg stehen. Wo die Glut war, ist jetzt ein Loch. Wirf das zweite Echo hindurch, es füllt den Sand darunter, und spring hinterher.
+! strafe: Sackgasse oben, wenn die Glut gelöscht ist. Wer neben der Glut stehen bleibt, verbrennt, wenn sie überspringt. Wer ohne gefüllten Sand springt, fällt durch ihn in die Dornen.
+! art: gefahr_als_werkzeug
+@ par 2 ink 2 skin 2 trap 5,1
 ##########
-######..##
-##E.###.S#
-###.UP..##
-###..##.##
-#...Y...##
+#.S...####
+#####g####
+#^^^^...E#
+#####a####
+#####^####
 ##########
--- Es regnet wieder. Im Regen wiegt ein Echo nichts, erst ein zweites darüber gibt ihm ein Dach. Und das hält nur drei Züge.
-! irrweg: Der Spieler steigt gleich selbst hinunter auf die Platte, wie in den Räumen davor. Der Boden über dem Ausgang klappt zwar weg, aber die Platte liegt unten in einer Grube: Hinauf kommt er nicht mehr, und zum Ausgang auch nicht.
-! gedanke: Ein Echo allein bleibt im Regen nass und drückt nicht. Wirf es vom Trockenen in die Grube, tritt in den Regen und wirf das zweite obendrauf: Unter ihm trocknet das erste, und der Boden über dem Ausgang klappt weg. Das obere verläuft nach drei Zügen, also geh sofort zum Ausgang, mit dem nächsten Schritt wieder ins Trockene. Beide vom Trockenen aus geworfen, kommst du zu spät; beide aus dem Regen, verläufst du selbst.
-! strafe: Wer in die Grube steigt, sitzt dort ohne Zug fest; nur Neustart hilft.
+-- Origami: Der Frosch wirft weiter als du. Dein erstes Echo fliegt über ihn in den Schacht, landet auf der Platte und faltet den Boden darüber zu. Erst dann springst du selbst.
+! irrweg: Der Spieler springt selbst auf den Frosch, der Ausgang liegt ja drüben. Er landet auf dem offenen Faltboden, fällt durch den Schacht auf die Platte, und über ihm faltet sich der Boden zu.
+! gedanke: Die Platte liegt zu weit weg für deinen Wurf, aber nicht für den Frosch. Gib ihm dein erstes Echo: Es fällt durch den offenen Boden auf die Platte und bleibt dort, du bekommst es nicht wieder. Gib ihm auch das zweite: Es landet auf dem gefalteten Boden und ist deine Stufe. Dann springst du, kommst kurz davor auf und steigst über das Echo zum Ausgang.
+! strafe: Sackgasse im Schacht unter dem Faltboden: Du hältst die Platte selbst gedrückt, und der Boden über dir ist zu.
+! art: opfern
+@ par 2 ink 2 skin 3 trap m3,3
+##########
+#.......E#
+#......###
+#.S....###
+###)##U###
+######.###
+######P###
+##########
+-- Regen: Wirf aus dem Trockenen und schieb das nasse Echo im Gehen auf das Löschblatt. Deine zweite Stufe bleibt nur unter der Finsternis trocken, und die kommt herunter.
+! irrweg: Der Spieler springt zuerst vom Sims in den Regen, um näher an die Wand zu kommen, und wirft von unten auf das Löschblatt. Das kostet einen Zug im Regen zu viel: Auf der Stufe zerfließt er. Zurück auf den Sims kommt er nicht, und wer unten wartet, verliert das Rennen gegen die Finsternis.
+! gedanke: Im Regen bleibt ein Echo nass, und nur ein nasses lässt sich schieben. Wirf es vom Sims vor deine Füße in den Regen, spring hinunter und schieb es mit dem nächsten Schritt auf das Löschblatt: Dort ist es trocken und trägt dich auf die Mauer. Drüben regnet es überall, außer unter der Finsternis. Leg die zweite Stufe in ihre Spalte und steig hinauf, bevor sie dich erreicht.
+! strafe: Wer vier Züge im Regen steht, zerfließt. Wer trödelt, findet die Finsternis schon über der Stufe: Sie schluckt den Weg zum Ausgang.
+! art: zeit
+@ par 2 ink 2 rain 4 dark 3 skin 4 trap m2,6
+##...#.d##
+##.....###
+##......E#
+##.....###
+#S.....###
+##...#####
+##..v#####
+##########
+-- Tusche: Ruhe am Ende. Stell dich auf den Spross und zieh die Ranke bis an deine Füße. Dann geh auf ihr auf und ab, bis der Bambus neben dir hoch genug ist.
+! irrweg: Der Spieler zieht die Ranke vom Boden aus: Sie wächst über den Spross hinweg bis zur Wand und hält ihn wie ein Deckel unten. Das kostet nur Züge, er holt sein Echo zurück. Schwerer wiegt der zweite Reflex: Er steigt auf den Spross, sieht von dort nichts Neues und steigt wieder herunter. Jetzt ist der Bambus wach und wächst ohne ihn davon. Fehler mitten im Raum: nach R R ist L unlösbar.
+! gedanke: Die Ranke endet vor allem, was ihr im Weg steht, auch vor dir. Steig auf den Spross und wirf von dort auf den Pinselpunkt: Die Ranke wächst bis an deine Füße. Geh auf ihr hin und her. Sobald du den Spross verlässt, wacht er auf und wächst neben der Ranke nach oben. Ist er eine Stufe höher als sie, steigst du auf ihn und gehst zum Ausgang. Für den Fetzen legst du dein zweites Echo auf die Ranke.
+! strafe: Sackgasse neben dem ausgewachsenen Bambus, wenn du ihn weckst und ohne Ranke verlässt. Töten kann hier nichts.
 ! art: stoeren
-@ par 2 ink 2 rain 3 skin 4 fold inverse trap m2,3
-##.##.####
-##.##.#..#
-##.......#
-##.S.....#
-##.#####U#
-##P#####E#
-##########
+@ par 1 ink 2
+#########
+#..*..E##
+#....####
+#....####
+#e...####
+#.S.Y####
+#########
