@@ -152,7 +152,8 @@ func _koi() -> void:
 	check(koi[0].art.scale.x > 0.0, "Koi schwimmt nach rechts: Bild nicht gespiegelt")
 	koi[0].face(-1, true)
 	check(koi[0].art.scale.x < 0.0, "Koi schwimmt nach links: Bild gespiegelt")
-	check(koi[0].art.position == Vector2.ZERO and not koi[0].under.visible and koi[0].pic.position.y <= 3.01, "Koi liegt an der Oberfläche (nicht abgesenkt)")
+	# seit N14 A4 sitzt das größere Bild tiefer im Knoten, damit der Rücken auf der alten Linie bleibt
+	check(not koi[0].under.visible and absf(koi[0].pic.position.y) <= 3.01, "Koi liegt an der Oberfläche (nicht abgesenkt)")
 	var wa := with_n7("wasser")
 	check(wa.size() == 5, "Wasser unter dem Koi (fünf Zellen, die Koi-Zelle ist Wasser)")
 	check(is_equal_approx(PA.koi_drop(5), PA.KOI_DROP_N7) and PA.koi_drop(0) == PA.KOI_DROP,

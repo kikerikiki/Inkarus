@@ -430,7 +430,7 @@ func _pass() -> void:
 	await wait(0.5)
 	check(is_scene("skin_select.gd"), "Skins öffnet die Auswahl")
 	var grid: Control = current_scene.grid
-	check(grid.get_child_count() == 13, "Dreizehn Skins in der Auswahl (N12: mit Bambus)")
+	check(grid.get_child_count() == 12, "Zwölf Skins in der Auswahl (N14: ohne Bambus)")
 	await tap_at(grid.get_child(1).get_global_transform_with_canvas() * (grid.get_child(1).size * 0.5))
 	check(gs.setting("skin") == "schwarz" and current_scene.info.text.contains("Noch"),
 		"Gesperrte Farbe nennt die Schwelle: " + current_scene.info.text)
@@ -599,6 +599,12 @@ func _pass() -> void:
 		await wait(3.4)
 		map = current_scene
 		var fin: Node = map.get_node_or_null("WorldDone")
+		# seit N14 A5 zieht die Levelauswahl von Welt 5 erst Weg und Siegel, dann kommt die Bildfolge
+		for _n14 in range(30):
+			if fin != null:
+				break
+			await wait(0.2)
+			fin = map.get_node_or_null("WorldDone")
 		check(fin != null and fin.sequence == "finale", "Nach dem Finale startet die Bildfolge finale")
 		if fin != null:
 			await wait(0.5)

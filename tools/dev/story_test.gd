@@ -223,6 +223,14 @@ func _run() -> void:
 		change_scene_to_file("res://scenes/ui/world_map.tscn")
 		await wait(3.4)
 		var done: Node = current_scene.get_node_or_null("WorldDone")
+		# seit N14 A5 zieht die Levelauswahl von Welt 5 erst Weg und Siegel, dann kommt die Bildfolge
+		for _n14 in range(30):
+			if done != null:
+				break
+			await wait(0.2)
+			done = current_scene.get_node_or_null("WorldDone")
+		if w == catalog.WORLD_COUNT:
+			await wait(1.0)
 		check(done != null and done.sequence == expected[w],
 			"Nach dem Abschlusslevel von Welt %d startet %s" % [w, expected[w]])
 		if done == null:

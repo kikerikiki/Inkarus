@@ -108,7 +108,7 @@ func _run() -> void:
 	var must: PackedStringArray = mandatory_pieces()
 	var all: PackedStringArray = PS.piece_order()
 	var bonus: PackedStringArray = PS.room_ids_of("w05_13")
-	check(catalog.bonus_of(5) == "w05_13" and bonus.size() == 5, "Das Bonuslevel von Welt 5 ist w05_13 (fünf Räume seit N14)")
+	check(catalog.bonus_of(5) == "w05_13" and bonus.size() == 3, "Das Bonuslevel von Welt 5 ist w05_13 (drei Bildstücke; die Räume 4 und 5 aus N14 haben keines)")
 	check(must.size() == 38 and all.size() == 41, "Pflicht: %d Stücke von %d (Hauptpfad w05_01 bis w05_12)" % [must.size(), all.size()])
 	var overlap := false
 	for id in bonus:

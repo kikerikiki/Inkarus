@@ -138,7 +138,16 @@ func _run() -> void:
 	room_files.sort()
 	var sorted_order := order.duplicate()
 	sorted_order.sort()
-	check(room_files == sorted_order, "Stücke und Räume von Welt 5 sind dieselben 41 IDs (Stück hängt nur an der Raum-ID)")
+	# seit N14 hat das Bonuslevel fünf Räume; für w05_13_04 und w05_13_05 gibt es kein Bildstück
+	var ohne_stueck := PackedStringArray()
+	for f2 in room_files:
+		if not sorted_order.has(f2):
+			ohne_stueck.append(f2)
+	var alle_da := true
+	for o in sorted_order:
+		if not room_files.has(o):
+			alle_da = false
+	check(alle_da and ohne_stueck == PackedStringArray(["w05_13_04", "w05_13_05"]), "Jedes der 41 Stücke hat seinen Raum; ohne Stück sind nur w05_13_04 und w05_13_05 (%s)" % str(ohne_stueck))
 	var imgs: Dictionary = {}
 	var sizes_ok := true
 	var inside_ok := true
