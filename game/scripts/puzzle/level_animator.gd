@@ -1230,6 +1230,10 @@ func _suck(from: Vector2i) -> void:
 	if fx.echo != null:
 		room.hold_lift(from)   # die Platte darunter geht erst hoch, wenn es oben ist
 	scene.effects.add_child(fx)
+	if room.stroke_layer != null and room.stroke_layer.owns(from):
+		# Lauf N14 A1: Der Tropfen der Ranke fliegt selbst zu Inky (StrokeLayer); hier fliegt nichts mit.
+		fx.spr.visible = false
+		fx.catch_anim = false
 
 ## Tinte trifft in eine Pfütze: Sie breitet sich von der Aufschlagstelle aus.
 func _fill(room: RoomView, at: Vector2i, from_cell: Vector2i) -> void:

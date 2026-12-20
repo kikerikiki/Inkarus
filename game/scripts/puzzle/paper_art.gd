@@ -157,58 +157,194 @@ static func stroke_preview(ci: CanvasItem, grid: PuzzleGrid, owner: Vector2i, ce
 	draw_ansatz(ci, grid, owner, cells, 1.0, mod)
 	draw_stroke(ci, grid, owner, cells, float(cells.size()), mod)
 
-## Lauf N12 C (D1): Der Ansatz entfällt. Der neue Pinselpunkt zeigt selbst in die
-## Strichrichtung, der Strich beginnt in der Nachbarzelle. (Die Funktion bleibt, damit
-## Aufrufer und Tests unverändert laufen.)
-static func draw_ansatz(_ci: CanvasItem, _grid: PuzzleGrid, _owner: Vector2i, _cells: Array,
-		_amount: float, _mod: Color = Color.WHITE) -> void:
-	return
+## Lauf N14 A1: Tropfen und Ranke. Der Strich ist ein Tintentropfen (liegt am Anfang, hier holt man die Ranke
+## zurück) und eine Ranke, die senkrecht mittig im Feld liegt (Bilder 192 x 192, die Zelle 128 mittig):
+## `ranke_tropfen` (die Datei heißt im Spiel so, weil `tropfen` im Welt-Ordner das alte Sammelstück ist),
+## `ranke` (kachelt), `ranke_ende` (letztes Feld mit der Spitze), `blatt`. Immer die Bilder von Welt 5.
+static func ranke_tex(name: String) -> Texture2D:
+	return N7Stil.element_tex(5, name)
 
-## Lauf N12 C (D1): Die Bilder des Pinselstrichs (128 x 64, eine Zelle breit, waagrecht kachelbar):
-## `pinselstrich` für Anfang und Mitte, `pinselstrich_ende` mit der Spitze für das Ende. Immer die
-## Bilder von Welt 5, auch wenn ein anderes Thema den Strich zeigt.
-static func strich_tex(ende: bool) -> Texture2D:
-	return N7Stil.element_tex(5, "pinselstrich_ende" if ende else "pinselstrich")
+## Zeiten des Entstehens (ab dem Moment, in dem das Echo zum Strich wird) und des Zurückholens, in Sekunden.
+const R_SINK := 0.65          # Echo sinkt zusammen, der Tropfen wächst
+const R_GROW_FROM := 0.5      # Ranke wächst von 0,5 bis 2,0 s
+const R_GROW_TO := 2.0
+const R_STRETCH := 1.45       # der große Tropfen wird beim Start bis so breit gezogen
+const R_LEAF_AT := [0.20, 0.46, 0.72]
+const R_LEAF_DELAY := 0.45    # nach der Spitze
+const R_LEAF_TIME := 0.6
+const R_LEAF_SIZE := 0.62     # Anteil des 192er Bildes
+const R_TIP_PX := 70.0        # kleiner Tropfen an der Spitze
+const R_PULSE := 0.05
+const R_RING_TIME := 0.5
+const R_RING_FROM := 18.0
+const R_RING_TO := 52.0
+const R_BACK_TIME := 0.9
+const R_FOLD_TIME := 0.25
+const R_FOLD_LEAD := 0.3      # das Blatt beginnt so viel vor der Spitze zu falten
+const R_FLIGHT := 0.65
+const R_ARC := 70.0
+const R_INKY_PULSE := 0.10
+const R_INKY_TIME := 0.35
+## Das Bild des Blatts: Stielansatz (Bildpunkt im 192er Bild).
+const R_LEAF_PIVOT := Vector2(98.0, 106.0)
+## Ende der Entstehens-Animation (die späteste Blattspitze ist dann voll da).
+const R_TOTAL_GROW := R_GROW_TO + R_LEAF_DELAY + R_LEAF_TIME
 
-## Oberkante der Tuschefläche im Bild (Zeile 12 von 128 Zellbreiten): Sie liegt auf der Oberkante
-## der Zelle, dort stehen Inky und Echos.
-const STRICH_TOP := 12.0 / 128.0
+static func _sm(u: float) -> float:
+	var x := clampf(u, 0.0, 1.0)
+	return x * x * (3.0 - 2.0 * x)
 
-## Ein Stück des Strichs im Zellraster der gedrehten/gespiegelten Zeichnung: `x` und Breite `w` in
-## Punkten entlang des Strichs, `part` der Anteil des Bildes (von links nach rechts).
-static func _strich_stueck(ci: CanvasItem, ende: bool, vertical: bool, x: float, w: float,
-		part_from: float, part_w: float, mod: Color) -> void:
-	var t := strich_tex(ende)
-	if t == null or w <= 0.0:
+## Umkehrung von `_sm` (0..1 -> 0..1).
+static func _sm_inv(y: float) -> float:
+	var lo := 0.0
+	var hi := 1.0
+	for _i in 24:
+		var mid := (lo + hi) * 0.5
+		if _sm(mid) < y:
+			lo = mid
+		else:
+			hi = mid
+	return (lo + hi) * 0.5
+
+## Weiches Überschwingen (ease out back), 0 bis 1.
+static func _back(u: float) -> float:
+	var x := clampf(u, 0.0, 1.0) - 1.0
+	return 1.0 + 2.2 * x * x * x + 1.2 * x * x
+
+## Anteil der Rankenlänge (0..1), den die Spitze `age` Sekunden nach dem Start erreicht hat.
+static func ranke_growth(age: float) -> float:
+	return _sm((age - R_GROW_FROM) / (R_GROW_TO - R_GROW_FROM))
+
+## Das Blatt `i` (0..2): Anteil des Wegs der Spitze, an dem es sitzt (Zellen: Ranke von 0,5 bis n + 0,5 Zellen).
+static func _leaf_g(i: int, n: int) -> float:
+	var px := 0.5 + float(R_LEAF_AT[i]) * float(n)
+	return px / (float(n) + 0.5)
+
+## Größe (0..1,x) der drei Blätter `age` Sekunden nach dem Start.
+static func leaf_scales(n: int, age: float) -> Array:
+	var out: Array = []
+	for i in 3:
+		var tp := R_GROW_FROM + (R_GROW_TO - R_GROW_FROM) * _sm_inv(_leaf_g(i, n))
+		out.append(_back((age - (tp + R_LEAF_DELAY)) / R_LEAF_TIME) if age > tp + R_LEAF_DELAY else 0.0)
+	return out
+
+## Wie breit der große Tropfen `age` Sekunden nach dem Start gezogen ist (1 = normal).
+static func drop_stretch(age: float) -> float:
+	var u := age - R_GROW_FROM
+	if u <= 0.0:
+		return 1.0
+	if u < 0.25:
+		return 1.0 + (R_STRETCH - 1.0) * _sm(u / 0.25)
+	var v := u - 0.25
+	return 1.0 + (R_STRETCH - 1.0) * exp(-5.0 * v) * cos(14.0 * v)
+
+## Das Bezugssystem des Strichs: Ursprung in der Mitte der Zelle des Pinselpunkts, x läuft den Strich entlang,
+## y quer dazu (nach links gespiegelt, nach oben um -90 Grad gedreht).
+static func ranke_frame(grid: PuzzleGrid, owner: Vector2i, cells: Array) -> Transform2D:
+	var o := grid.cell_center(owner)
+	var first: Vector2i = cells[0]
+	if first.x < owner.x:
+		return Transform2D(Vector2(-1, 0), Vector2(0, 1), o)
+	if first.x > owner.x:
+		return Transform2D(Vector2(1, 0), Vector2(0, 1), o)
+	return Transform2D(Vector2(0, -1), Vector2(1, 0), o)
+
+## Spitze der Ranke in Zellen entlang des Strichs, ab der Mitte des Pinselpunkts, bei Anteil `g`.
+static func ranke_front(n: int, g: float) -> float:
+	return (float(n) + 0.5) * g * CS
+
+## Die Ranke selbst bis Anteil `g` der Länge, mit Blättern (`leaves`: Größe je Blatt) und dem kleinen
+## Tropfen an der Spitze (`tip_a`, `wob`: Schwenk in Bogenmaß). Der große Tropfen gehört nicht dazu (`draw_drop`).
+static func draw_ranke(ci: CanvasItem, grid: PuzzleGrid, owner: Vector2i, cells: Array, g: float,
+		leaves: Array, mod: Color = Color.WHITE, tip_a: float = 0.0, wob: float = 0.0) -> void:
+	if cells.is_empty() or g <= 0.0:
 		return
-	var y := -CS * 0.25 if vertical else -CS * STRICH_TOP
-	ci.draw_texture_rect_region(t, Rect2(x, y, w, CS * 0.5),
-		Rect2(128.0 * part_from, 0.0, 128.0 * part_w, 64.0), mod)
+	var n := cells.size()
+	var k := CS / 128.0
+	var frame := ranke_frame(grid, owner, cells)
+	var front := ranke_front(n, g)
+	ci.draw_set_transform_matrix(frame)
+	var blatt := ranke_tex("blatt")
+	if blatt != null:
+		for i in 3:
+			var sc: float = leaves[i] if i < leaves.size() else 0.0
+			if sc <= 0.001:
+				continue
+			var px := (0.5 + float(R_LEAF_AT[i]) * float(n)) * CS
+			var sz := 192.0 * k * R_LEAF_SIZE * sc
+			var pv := R_LEAF_PIVOT / 192.0
+			ci.draw_texture_rect(blatt, Rect2(px - sz * pv.x, -sz * pv.y, sz, sz), false, mod)
+	for i in n:
+		var tex := ranke_tex("ranke_ende" if i == n - 1 else "ranke")
+		if tex == null:
+			continue
+		var left := (float(i) + 0.25) * CS     # Bildmitte bei (i + 1) Zellen, Bild 1,5 Zellen breit
+		var w := clampf((front - left) / k, 0.0, 192.0)
+		if w <= 0.5:
+			continue
+		ci.draw_texture_rect_region(tex, Rect2(left, -0.75 * CS, w * k, 1.5 * CS), Rect2(0.0, 0.0, w, 192.0), mod)
+	var tip := ranke_tex("ranke_tropfen")
+	if tip != null and tip_a > 0.0:
+		ci.draw_set_transform_matrix(frame * Transform2D(PI * 0.5 + wob, Vector2(front, 0.0)))
+		ci.draw_texture_rect(tip, Rect2(-R_TIP_PX * 0.5, -R_TIP_PX * 0.5, R_TIP_PX, R_TIP_PX), false,
+			Color(mod, mod.a * tip_a))
+	ci.draw_set_transform(Vector2.ZERO)
 
-## Der Strich selbst, `head` Zellen weit aufgezogen (0..Zellzahl). Gezeichnet
-## wird von der Quelle weg: Anfang und Mitte (`pinselstrich`, beliebig oft) und immer zuvorderst
-## das Ende (`pinselstrich_ende`), das mit dem Strich hinausläuft. Eine einzelne Zelle nimmt nur das
-## Ende. Nach links gespiegelt; nach oben um 90 Grad gedreht.
+## Der große Tropfen am Anfang, `size` mal groß, entlang des Strichs `stretch` mal breit, an `at` (Raumpunkt;
+## Standard: Mitte der Zelle des Pinselpunkts). Steht aufrecht, auch am senkrechten Strich.
+static func draw_drop(ci: CanvasItem, grid: PuzzleGrid, owner: Vector2i, cells: Array, size: float,
+		stretch: float, mod: Color = Color.WHITE, at: Vector2 = Vector2.INF) -> void:
+	var tex := ranke_tex("ranke_tropfen")
+	if tex == null or cells.is_empty() or size <= 0.0:
+		return
+	var vertical := (cells[0] as Vector2i).x == owner.x
+	var sc := Vector2(size, size * stretch) if vertical else Vector2(size * stretch, size)
+	ci.draw_set_transform(grid.cell_center(owner) if at == Vector2.INF else at, 0.0, sc)
+	ci.draw_texture_rect(tex, Rect2(-0.75 * CS, -0.75 * CS, 1.5 * CS, 1.5 * CS), false, mod)
+	ci.draw_set_transform(Vector2.ZERO)
+
+static var _ring_tex: Texture2D
+
+## Weicher Ring (`#fffaec`), mit weichen Kanten aus einem Verlauf gezeichnet, kein Vektorstrich.
+static func ring_tex() -> Texture2D:
+	if _ring_tex == null:
+		var n := 128
+		var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+		for y in n:
+			for x in n:
+				var d := Vector2(float(x) + 0.5 - n * 0.5, float(y) + 0.5 - n * 0.5).length() / (n * 0.5)
+				var a := 1.0 - clampf(absf(d - 0.84) / 0.13, 0.0, 1.0)
+				img.set_pixel(x, y, Color(1.0, 0.98, 0.925, a * a * (3.0 - 2.0 * a)))
+		_ring_tex = ImageTexture.create_from_image(img)
+	return _ring_tex
+
+## Der Ring beim Antippen: weitet sich in 0,5 s von 18 auf 52 px Durchmesser und verblasst.
+static func draw_ring(ci: CanvasItem, at: Vector2, t: float) -> void:
+	if t < 0.0 or t >= R_RING_TIME:
+		return
+	var u := t / R_RING_TIME
+	var d := lerpf(R_RING_FROM, R_RING_TO, 1.0 - (1.0 - u) * (1.0 - u))
+	ci.draw_texture_rect(ring_tex(), Rect2(at - Vector2(d, d) * 0.5, Vector2(d, d)), false,
+		Color(1, 1, 1, 1.0 - _sm(u)))
+
+## Vorschau beim Zielen: der Tropfen halb durchsichtig (der Aufruf `draw_ansatz` bleibt, damit nichts anderes
+## angepasst werden muss).
+static func draw_ansatz(ci: CanvasItem, grid: PuzzleGrid, owner: Vector2i, cells: Array,
+		_amount: float, mod: Color = Color.WHITE) -> void:
+	draw_drop(ci, grid, owner, cells, 1.0, 1.0, mod)
+
+## Der Strich in einem Bild (Vorschau, Tests): `head` Zellen weit aufgezogen (0..Zellzahl), Blätter offen,
+## sobald die Spitze an ihnen vorbei ist.
 static func draw_stroke(ci: CanvasItem, grid: PuzzleGrid, owner: Vector2i, cells: Array,
 		head: float, mod: Color = Color.WHITE) -> void:
 	if cells.is_empty() or head <= 0.0:
 		return
-	var first: Vector2i = cells[0]
-	var body := maxf(head - 1.0, 0.0)     # davor das Ende
-	var ends := clampf(head, 0.0, 1.0)
-	var top := grid.cell_top_left(first)
-	var vertical := first.y != owner.y
-	if not vertical:
-		var sx := 1.0 if first.x > owner.x else -1.0
-		ci.draw_set_transform(Vector2(top.x + (0.0 if sx > 0.0 else CS), top.y), 0.0, Vector2(sx, 1.0))
-	else:
-		# nach oben: Das Bild zeigt (um -90 Grad gedreht) nach oben, die Mitte der Zelle trägt es
-		ci.draw_set_transform(Vector2(top.x + CS * 0.5, top.y + CS), -PI * 0.5)
-	for i in ceili(body):
-		var f := minf(1.0, body - float(i))
-		_strich_stueck(ci, false, vertical, CS * float(i), CS * f, 0.0, f, mod)
-	_strich_stueck(ci, true, vertical, CS * body, CS * ends, 1.0 - ends, ends, mod)
-	ci.draw_set_transform(Vector2.ZERO)
+	var n := cells.size()
+	var g := clampf(head / float(n), 0.0, 1.0)
+	var leaves: Array = []
+	for i in 3:
+		leaves.append(1.0 if g >= _leaf_g(i, n) else 0.0)
+	draw_ranke(ci, grid, owner, cells, g, leaves, mod)
 
 # ---------------------------------------------------------------- Zellen
 
@@ -912,6 +1048,7 @@ class SealCell:
 class BrushCell:
 	extends Cell
 	var _dim := false
+	var _gone := false
 	var _base: StripSprite
 
 	## Ab dieser Zeile (126 von 144) ist im Bild nur noch der Sockelstrich.
@@ -940,11 +1077,33 @@ class BrushCell:
 			if not up:
 				sp.scale.x = float(PuzzleRules.stroke_dir(data, cell).x)
 
+	## Lauf N14 A1: Beim Zurückholen bleibt der Punkt unsichtbar, bis der Tropfen bei Inky ist (StrokeLayer).
+	var hold := false
+
+	func hold_hidden() -> void:
+		hold = true
+		art.modulate.a = 0.0
+
+	func release_soft(soft: bool) -> void:
+		hold = false
+		var target := (0.4 if _base == null else 0.35) if _dim else 1.0
+		if _gone:
+			target = 0.0
+		if soft:
+			art.modulate.a = 0.0
+			art.create_tween().tween_property(art, "modulate:a", target, 0.2)
+		else:
+			art.modulate.a = target
+
 	func refresh(s: PuzzleState, _snap: bool = false) -> void:
 		var dim := s.statues.has(cell) or s.wet.has(cell)
-		if dim != _dim:
+		# Lauf N14 A1: Zieht der Punkt eine Ranke, liegt dort der Tropfen; der Punkt mit Pfeil ist unsichtbar.
+		var gone := s.strokes.has(cell) and not (s.strokes[cell] as Array).is_empty()
+		if dim != _dim or gone != _gone:
 			_dim = dim
-			art.modulate.a = (0.4 if _base == null else 0.35) if dim else 1.0
+			_gone = gone
+			if not hold:
+				art.modulate.a = 0.0 if gone else ((0.4 if _base == null else 0.35) if dim else 1.0)
 
 ## Bambus 'Y': Spross und alles, was über ihm gewachsen ist. Schlafend (Regel
 ## Lauf B, 0.6) lehnt er blass und still zur Seite; wach steht er gerade. Wächst
@@ -1320,19 +1479,25 @@ class Clip:
 	func _draw() -> void:
 		draw_rect(rect, Color.WHITE)
 
-## Alle Pinselstriche eines Raums. Ein Strich zieht sich in 0,25 s von der
-## Quelle her auf (zuerst der Ansatz, dann die Zellen der Reihe nach) und in
-## 0,15 s zu ihr zurück. Was steht, sagt der Zustand (`sync`). Der Ansatz liegt
-## über dem Echo im Pinselpunkt (eigener Node über den Objekten).
+## Alle Pinselstriche eines Raums (Lauf N14 A1: Tropfen und Ranke). Entstehen: Das Echo sinkt zusammen und
+## wird durchsichtig, an seiner Stelle erscheint der Tropfen, aus ihm wächst die Ranke (Zeiten R_*). Zurückholen:
+## Ring, Ranke zieht sich zurück, der Tropfen fliegt zu Inky. Was gilt und begehbar ist, sagt allein der
+## Zustand (`sync`), das Bild läuft nur hinterher und hält das Spiel nicht auf. Mit „Bewegung reduzieren“ steht
+## alles sofort, nichts pulsiert, nichts fliegt.
 class StrokeLayer:
 	extends Node2D
 	var grid: PuzzleGrid
 	var data: PuzzleLevelData
-	## Pinsel-Echo-Zelle -> {"cells", "t" (0..1 aufgezogen)}
+	var room: RoomView
+	## Pinsel-Echo-Zelle -> {"cells", "age" (Sekunden seit dem Entstehen)}
 	var _strokes: Dictionary = {}
-	## Striche, die sich zurückziehen und keinem Echo mehr gehören.
+	## Striche, die zurückgeholt werden: {"owner", "cells", "age0", "t" (seit dem Antippen), "leaf0", "g0"}
 	var _fading: Array = []
 	var _over: Node2D
+	var _clock := 0.0
+	var _hidden: Dictionary = {}   # Zellen, deren Echo wir ausgeblendet haben
+	var _pulse := -1.0             # Inky wird kurz breiter (Sekunden seit der Ankunft)
+	var _pulse_factor := 1.0
 
 	func _ready() -> void:
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -1350,74 +1515,234 @@ class StrokeLayer:
 			out[owner] = _strokes[owner]["cells"]
 		return out
 
-	## Wie weit der Strich von `owner` aufgezogen ist (0..1, -1 = keiner).
+	## Wie weit der Strich von `owner` gewachsen ist (0..1 der Entstehens-Animation, -1 = keiner).
 	func progress(owner: Vector2i) -> float:
-		return float(_strokes[owner]["t"]) if _strokes.has(owner) else -1.0
+		return clampf(float(_strokes[owner]["age"]) / PaperArt.R_TOTAL_GROW, 0.0, 1.0) if _strokes.has(owner) else -1.0
+
+	## Sekunden seit dem Entstehen (Tests), -1 = keiner.
+	func age(owner: Vector2i) -> float:
+		return float(_strokes[owner]["age"]) if _strokes.has(owner) else -1.0
 
 	## Wie viele Striche sich gerade zurückziehen (Tests).
 	func leaving() -> int:
 		return _fading.size()
 
+	## Gehört dieser Pinselpunkt noch einem Strich (auch einem, der gerade zurückgeholt wird)?
+	func owns(cell: Vector2i) -> bool:
+		if _strokes.has(cell) and not (_strokes[cell]["cells"] as Array).is_empty():
+			return true
+		for f: Dictionary in _fading:
+			if f["owner"] == cell:
+				return true
+		return false
+
+	## Die Zeiten der Tests: so weit ist alles `age` Sekunden nach dem Start.
+	func still_moving() -> bool:
+		return not _fading.is_empty() or _pulse >= 0.0
+
 	## `state`: Regelzustand. `shown_state`: derselbe, aber ohne Echos, deren
 	## Geschoss noch fliegt (der Strich beginnt, wenn das Echo steht).
 	func sync(state: PuzzleState, shown_state: PuzzleState, snap: bool) -> void:
+		var calm := snap or ObjectArt.reduced()
 		for owner: Vector2i in _strokes.keys():
 			var cells: Array = _strokes[owner]["cells"]
 			if not state.strokes.has(owner) or state.strokes[owner] != cells:
-				if not snap and not cells.is_empty():
-					_fading.append({"owner": owner, "cells": cells, "t": float(_strokes[owner]["t"])})
+				if not calm and not cells.is_empty():
+					var a := float(_strokes[owner]["age"])
+					var n := cells.size()
+					_fading.append({"owner": owner, "cells": cells, "age0": a, "t": 0.0,
+						"leaf0": PaperArt.leaf_scales(n, a), "g0": PaperArt.ranke_growth(a)})
+					_hide_echo(owner, false)
+					_brush_hold(owner, true)
 				_strokes.erase(owner)
 		for owner: Vector2i in state.strokes:
 			if _strokes.has(owner) or not shown_state.statues.has(owner):
 				continue
 			_strokes[owner] = {"cells": (state.strokes[owner] as Array).duplicate(),
-				"t": 1.0 if snap else 0.0}
-			if not snap and not (state.strokes[owner] as Array).is_empty():
+				"age": 1000.0 if calm else 0.0}
+			if not calm and not (state.strokes[owner] as Array).is_empty():
 				RoomView.cue_from(self, "brush")
 		if snap:
+			for f: Dictionary in _fading:
+				_brush_hold(f["owner"], false, false)
 			_fading.clear()
+			_stop_pulse()
 			for owner: Vector2i in _strokes:
-				_strokes[owner]["t"] = 1.0
+				_strokes[owner]["age"] = 1000.0
+		if ObjectArt.reduced():
+			for owner: Vector2i in _strokes:
+				_strokes[owner]["age"] = maxf(float(_strokes[owner]["age"]), 1000.0)
+		_restore_echoes(state)
+		_apply_echoes()
 		_wake()
 		_redraw()
 
 	func _wake() -> void:
-		var busy := not _fading.is_empty()
-		for owner: Vector2i in _strokes:
-			busy = busy or float(_strokes[owner]["t"]) < 1.0
-		set_process(busy)
+		set_process(not _strokes.is_empty() and not ObjectArt.reduced() or not _fading.is_empty() or _pulse >= 0.0)
 
 	func _redraw() -> void:
 		queue_redraw()
 		if _over != null:
 			_over.queue_redraw()
 
+	func _echo_node(owner: Vector2i) -> Node2D:
+		if room == null:
+			return null
+		var n: Variant = room._obj_nodes.get("e:%s" % owner)
+		return n as Node2D if n != null and is_instance_valid(n) else null
+
+	## Das Echo im Pinselpunkt sinkt zusammen (55 % breit, 60 % hoch), wird durchsichtig und wandert zum
+	## Anfang der Ranke; danach ist es weg (der Tropfen steht an seiner Stelle).
+	func _hide_echo(owner: Vector2i, sinking: bool, age_s: float = 0.0, dir := Vector2.ZERO) -> void:
+		var n := _echo_node(owner)
+		if n == null:
+			return
+		if not sinking or age_s >= PaperArt.R_SINK:
+			n.visible = false
+			_hidden[owner] = true
+			return
+		var u := PaperArt._sm(age_s / PaperArt.R_SINK)
+		n.visible = true
+		n.scale = Vector2(lerpf(1.0, 0.55, u), lerpf(1.0, 0.6, u))
+		n.modulate.a = 1.0 - u
+		n.position = grid.cell_center(owner) + dir * PaperArt.CS * 0.25 * u
+		_hidden[owner] = true
+
+	func _apply_echoes() -> void:
+		for owner: Vector2i in _strokes:
+			var cells: Array = _strokes[owner]["cells"]
+			if cells.is_empty():
+				continue
+			var d := Vector2((cells[0] as Vector2i) - owner)
+			_hide_echo(owner, true, float(_strokes[owner]["age"]), d)
+
+	## Steht ein Echo, dem wir die Gestalt genommen haben, ohne Strich da, bekommt es sie zurück.
+	func _restore_echoes(state: PuzzleState) -> void:
+		for owner: Vector2i in _hidden.keys():
+			if _strokes.has(owner) and not (_strokes[owner]["cells"] as Array).is_empty():
+				continue
+			if not (state.statues.has(owner) or state.wet.has(owner)):
+				_hidden.erase(owner)
+				continue
+			var n := _echo_node(owner)
+			if n != null:
+				n.visible = true
+				n.scale = Vector2.ONE
+				n.modulate.a = 1.0
+				n.position = grid.cell_center(owner)
+			_hidden.erase(owner)
+
 	func _process(delta: float) -> void:
+		_clock += delta
 		for owner: Vector2i in _strokes:
 			var st: Dictionary = _strokes[owner]
-			st["t"] = minf(1.0, float(st["t"]) + delta / PaperArt.STROKE_DRAW)
+			st["age"] = float(st["age"]) + delta
 		for i in range(_fading.size() - 1, -1, -1):
-			_fading[i]["t"] = float(_fading[i]["t"]) - delta / PaperArt.STROKE_BACK
-			if float(_fading[i]["t"]) <= 0.0:
+			_fading[i]["t"] = float(_fading[i]["t"]) + delta
+			if float(_fading[i]["t"]) >= PaperArt.R_BACK_TIME + PaperArt.R_FLIGHT:
+				_brush_hold(_fading[i]["owner"], false)
 				_fading.remove_at(i)
+				_start_pulse()
+		_tick_pulse(delta)
+		_apply_echoes()
 		_wake()
 		_redraw()
 
-	## Aufgezogen in Einheiten: 1 für den Ansatz, dann je Zelle eine.
-	static func _units(cells: Array, t: float) -> float:
-		return t * float(cells.size() + 1)
+	## Der leere Pinselpunkt bleibt unsichtbar, solange sein Strich zurückgeholt wird.
+	func _brush_hold(owner: Vector2i, on: bool, soft: bool = true) -> void:
+		var bc: Variant = room.paper_at(owner) if room != null else null
+		if bc == null or not bc.has_method("hold_hidden"):
+			return
+		if on:
+			bc.hold_hidden()
+		else:
+			bc.release_soft(soft and not ObjectArt.reduced())
+
+	## Inky wird beim Ankommen des Tropfens kurz breiter (10 %, 0,35 s).
+	func _start_pulse() -> void:
+		_stop_pulse()
+		_pulse = 0.0
+
+	func _stop_pulse() -> void:
+		var spr := _inky()
+		if spr != null and _pulse_factor != 1.0:
+			spr.scale.x /= _pulse_factor
+		_pulse_factor = 1.0
+		_pulse = -1.0
+
+	func _inky() -> Node2D:
+		if room == null or room.scene == null or room.scene.player_sprite == null:
+			return null
+		return room.scene.player_sprite
+
+	func _tick_pulse(delta: float) -> void:
+		if _pulse < 0.0:
+			return
+		var spr := _inky()
+		if spr == null:
+			_pulse = -1.0
+			return
+		_pulse += delta
+		var f := 1.0 + PaperArt.R_INKY_PULSE * sin(PI * clampf(_pulse / PaperArt.R_INKY_TIME, 0.0, 1.0))
+		spr.scale.x *= f / _pulse_factor
+		_pulse_factor = f
+		if _pulse >= PaperArt.R_INKY_TIME:
+			_pulse = -1.0
+			_pulse_factor = 1.0
+
+	## Wohin der Tropfen fliegt: Inky (Raumpunkt), sonst über den Pinselpunkt.
+	func _inky_point(owner: Vector2i) -> Vector2:
+		if room != null and room.scene != null and room.scene.player_node != null:
+			return room.scene.player_drawn() - room.position
+		return grid.cell_center(owner) + Vector2(0.0, -2.0 * PaperArt.CS)
 
 	func _draw() -> void:
 		for st: Dictionary in _fading:
-			PaperArt.draw_stroke(self, grid, st["owner"], st["cells"],
-				_units(st["cells"], float(st["t"])) - 1.0)
+			var n := (st["cells"] as Array).size()
+			var t := float(st["t"])
+			var g0 := float(st["g0"])
+			var u := PaperArt._sm(t / PaperArt.R_BACK_TIME)
+			var g := g0 * (1.0 - u)
+			var leaves: Array = []
+			for i in 3:
+				var gp := PaperArt._leaf_g(i, n)
+				var reach := 0.0 if gp >= g0 else PaperArt.R_BACK_TIME * PaperArt._sm_inv(1.0 - gp / g0)
+				var fold := PaperArt._sm((t - (reach - PaperArt.R_FOLD_LEAD)) / PaperArt.R_FOLD_TIME)
+				leaves.append(float((st["leaf0"] as Array)[i]) * (1.0 - fold))
+			if g > 0.0:
+				PaperArt.draw_ranke(self, grid, st["owner"], st["cells"], g, leaves, Color.WHITE,
+					1.0 if g0 < 1.0 or g < 0.97 else 0.0, sin(_clock * 14.0) * 0.12)
 		for owner: Vector2i in _strokes:
 			var cells: Array = _strokes[owner]["cells"]
-			PaperArt.draw_stroke(self, grid, owner, cells, _units(cells, float(_strokes[owner]["t"])) - 1.0)
+			var a := float(_strokes[owner]["age"])
+			var g := PaperArt.ranke_growth(a)
+			var tip := 0.0 if g >= 0.97 or g <= 0.0 else 1.0
+			PaperArt.draw_ranke(self, grid, owner, cells, g, PaperArt.leaf_scales(cells.size(), a),
+				Color.WHITE, tip, sin(_clock * 14.0) * 0.12)
 
 	func _draw_over() -> void:
 		for st: Dictionary in _fading:
-			PaperArt.draw_ansatz(_over, grid, st["owner"], st["cells"], _units(st["cells"], float(st["t"])))
+			var owner: Vector2i = st["owner"]
+			var t := float(st["t"])
+			var home := grid.cell_center(owner)
+			PaperArt.draw_ring(_over, home, t)
+			if t < PaperArt.R_BACK_TIME:
+				PaperArt.draw_drop(_over, grid, owner, st["cells"], 1.0, 1.0)
+			else:
+				var u := clampf((t - PaperArt.R_BACK_TIME) / PaperArt.R_FLIGHT, 0.0, 1.0)
+				var e := PaperArt._sm(u)
+				var to := _inky_point(owner)
+				var at := home.lerp(to, e) + Vector2(0.0, -PaperArt.R_ARC * 4.0 * u * (1.0 - u))
+				PaperArt.draw_drop(_over, grid, owner, st["cells"], lerpf(1.0, 0.5, e), 1.0, Color.WHITE, at)
 		for owner: Vector2i in _strokes:
 			var cells: Array = _strokes[owner]["cells"]
-			PaperArt.draw_ansatz(_over, grid, owner, cells, _units(cells, float(_strokes[owner]["t"])))
+			if cells.is_empty():
+				continue
+			var a := float(_strokes[owner]["age"])
+			var size := lerpf(0.6, 1.0, PaperArt._sm(a / PaperArt.R_SINK))
+			var mod := Color(1, 1, 1, clampf(a / 0.25, 0.0, 1.0))
+			var calm := a > PaperArt.R_TOTAL_GROW + 0.4
+			var pulse := 1.0 + PaperArt.R_PULSE * sin(_clock * TAU / 1.8) \
+				* clampf((a - PaperArt.R_TOTAL_GROW) / 0.4, 0.0, 1.0)
+			PaperArt.draw_drop(_over, grid, owner, cells, size * (pulse if not ObjectArt.reduced() else 1.0),
+				1.0 if calm else PaperArt.drop_stretch(a), mod)

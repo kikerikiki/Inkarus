@@ -114,17 +114,17 @@ func _run() -> void:
 func _d1() -> void:
 	print("== D1: Pinselstrich ==")
 	var N7: GDScript = load("res://scripts/puzzle/n7_stil.gd")
-	var st: Texture2D = N7.element_tex(5, "pinselstrich")
-	var en: Texture2D = N7.element_tex(5, "pinselstrich_ende")
-	check(st != null and en != null and st.get_size() == Vector2(128, 64) and en.get_size() == Vector2(128, 64),
-		"pinselstrich und pinselstrich_ende: 128 x 64")
-	for n in ["bambus_stamm", "bambus_spitze", "bambus_blatt_links", "bambus_blatt_rechts", "pinselpunkt"]:
+	# Lauf N14 A1: Tropfen und Ranke ersetzen pinselstrich/pinselstrich_ende (Näheres: n14_a1_view_test.gd)
+	check(N7.element_tex(5, "pinselstrich") == null and N7.element_tex(5, "pinselstrich_ende") == null,
+		"pinselstrich und pinselstrich_ende gibt es nicht mehr")
+	for n in ["bambus_stamm", "bambus_spitze", "bambus_blatt_links", "bambus_blatt_rechts", "pinselpunkt",
+			"ranke", "ranke_ende", "blatt", "ranke_tropfen"]:
 		var t: Texture2D = N7.element_tex(5, n)
 		check(t != null and t.get_size() == Vector2(192, 192), "%s: 192 x 192" % n)
 	var rid := "w05_01_01"
 	await open_real(rid)
 	check(await play_until(rid, func(s): return not s.strokes.is_empty()) > 0, "Raum %s: ein Strich entsteht" % rid)
-	await wait(0.6)
+	await wait(3.4)   # Lauf N14 A1: Entstehen dauert bis etwa 3 s
 	var strokes: Dictionary = room().stroke_layer.shown()
 	check(not strokes.is_empty(), "der Strich steht in der Ansicht")
 	var OA: GDScript = load("res://scripts/puzzle/object_art.gd")
@@ -137,11 +137,11 @@ func _d1() -> void:
 		var cells: Array = strokes[owner]
 		var img := await grab()
 		var mid: Vector2i = cells[mini(1, cells.size() - 1)]
-		var c0: Vector2 = room().grid.cell_top_left(mid) + Vector2(36.0, 0.16 * 72.0)   # Mitte der Tusche im Streifen
-		var c := pixel_at(img, c0)
-		check(c.g > c.r and lum(c) < 0.35, "waagrecht: dunkelgrüne Tusche mitten im Strich (%s)" % c.to_html(false))
-		var above := pixel_at(img, room().grid.cell_top_left(mid) + Vector2(36.0, -6.0))
-		check(lum(above) > lum(c) + 0.15, "über der Oberkante des Strichs ist es hell")
+		var cm: Vector2 = room().grid.cell_center(mid)   # Lauf N14 A1: die Ranke liegt mittig im Feld
+		var g := _greens(img, cm + Vector2(-14.0, -14.0), Vector2(28.0, 28.0))
+		check(g > 40, "waagrecht: grüne Ranke mitten im Feld (%d grüne Punkte)" % g)
+		var below := pixel_at(img, cm + Vector2(0.0, 30.0))
+		check(lum(below) > 0.6 and not (below.g > below.r + 0.08), "unter der Ranke ist es hell (%s)" % below.to_html(false))
 	# senkrecht (n)
 	await open_text("strich_hoch", "# name: Hoch\n# par: 0\n# ink: 1\n########\n#E.....#\n#......#\n#......#\n#n.....#\n#S.....#\n########\n", 5)
 	var up := find_all("n")
@@ -149,17 +149,17 @@ func _d1() -> void:
 	if up.size() == 1:
 		scene.act_throw(up[0])
 		await settle()
-		await wait(0.6)
+		await wait(3.4)
 		var sh: Dictionary = room().stroke_layer.shown()
 		check(sh.has(up[0]) and (sh[up[0]] as Array).size() >= 1 and (sh[up[0]] as Array)[0].x == up[0].x and (sh[up[0]] as Array)[0].y < up[0].y,
 			"senkrechter Strich zieht nach oben")
 		if not headless and sh.has(up[0]):
 			var cell0: Vector2i = (sh[up[0]] as Array)[0]
 			var img := await grab()
-			var cc := pixel_at(img, room().grid.cell_center(cell0))
-			check(cc.g > cc.r and lum(cc) < 0.35, "senkrecht: dunkelgrüne Tusche mitten im Strich (%s)" % cc.to_html(false))
+			var cg := _greens(img, room().grid.cell_center(cell0) + Vector2(-14.0, -14.0), Vector2(28.0, 28.0))
+			check(cg > 40, "senkrecht: grüne Ranke mitten im Feld (%d grüne Punkte)" % cg)
 			var side := pixel_at(img, room().grid.cell_center(cell0) + Vector2(30.0, 0.0))
-			check(lum(side) > lum(cc) + 0.12, "senkrecht: neben dem Strich ist es hell")
+			check(lum(side) > 0.6 and not (side.g > side.r + 0.08), "senkrecht: neben der Ranke ist es hell")
 
 # ---------------------------------------------------------------- D2
 

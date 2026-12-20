@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://lpvek4x7uo0q"
-path="res://.godot/imported/pinselstrich.png-2da3a7fc6ac3f2f652ecb8c6ae624b81.ctex"
+uid="uid://fubwe2jpr0xd"
+path="res://.godot/imported/ranke.png-cbbe8c91e52927df775ff1f8795afc4c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/n7/elemente/welt5/pinselstrich.png"
-dest_files=["res://.godot/imported/pinselstrich.png-2da3a7fc6ac3f2f652ecb8c6ae624b81.ctex"]
+source_file="res://textures/n7/elemente/welt5/ranke.png"
+dest_files=["res://.godot/imported/ranke.png-cbbe8c91e52927df775ff1f8795afc4c.ctex"]
 
 [params]
 
