@@ -258,8 +258,8 @@ func _rueckfall() -> void:
 		s.filled[cell] = true
 		run.refresh(s, true)
 		var sp = run._spr[cell]
-		check(rv.n7_welt == look and sp.n7_name_jetzt() == "" and sp.n7_tex() == null and sp.strip == "sand_fest",
-			"skin %d: Sand fest bleibt der alte Streifen sand_fest" % look)
+		check(rv.n7_welt == look and sp.n7_name_jetzt() == "sand_fest" and sp.n7_tex() != null and not sp.n7_unter,
+			"skin %d: Sand fest zeigt seit N14 das gemalte sand_fest der Welt 2" % look)
 	# Welt 2 selbst in einem Raum mit Optik Welt 1 (z. B. Glut gelöscht): altes Bild
 	await open_text("n9_glut_skin1", "##########\n#S..g...E#\n##########", 2, "# skin: 1\n")
 	if room().ember_layer != null:
