@@ -613,7 +613,7 @@ E...#####
 -- Tusche: Ruhe am Ende. Die Brücke hat zwei Hälften: Die eine malst du, die andere wächst. Weck erst den Bambus in der Grube, dann wirf dein Echo auf den Pinselpunkt.
 ! irrweg: Der Spieler wirft sofort auf den Pinselpunkt und geht über die Ranke. Hinter der Mauer fehlt der Boden, und er fällt in die Grube, auf den schlafenden Spross. Verloren ist nichts, aber sein Echo liegt jetzt über der Treppe im Weg: Er muss es zurückholen und noch einmal werfen.
 ! gedanke: Die Ranke reicht nur bis zur Mauer, das letzte Stück muss wachsen. Solange das Echo auf dem Pinselpunkt liegt, versperrt es die Treppe nach unten. Geh also zuerst hinunter bis neben den Spross: Das weckt ihn. Geh zurück, er wächst hinter dir bis unter den Weg. Dann wirf das Echo auf den Pinselpunkt und geh über Echo, Ranke, Mauer und Bambus hinaus.
-! strafe: Keine. Wer zu früh wirft, fällt weich, holt sein Echo zurück und geht den Weg noch einmal. Hier läuft keine Uhr, und nichts geht verloren.
+! strafe: Fast keine. Wer zu früh wirft, fällt weich, holt sein Echo zurück und geht den Weg noch einmal. Hier läuft keine Uhr. Nur wer ohne Tinte noch einmal wirft, löst sich auf wie überall.
 ! art: stoeren
 @ par 1 ink 1
 #########
