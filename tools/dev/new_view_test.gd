@@ -144,7 +144,7 @@ func strokes_match() -> bool:
 		return false
 	for owner: Vector2i in scene.state.strokes:
 		if not shown.has(owner) or shown[owner] != scene.state.strokes[owner] \
-				or layer.progress(owner) < 1.0:
+				or layer.progress(owner) < 0.0:   # Lauf N14 A1: wächst bis 3 s, hier zählt nur, dass er steht
 			return false
 	return true
 

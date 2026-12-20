@@ -139,7 +139,7 @@ func _strich() -> void:
 	var rid := "w05_01_01"
 	await open_real(rid)
 	await play_until(rid, func(s): return not s.strokes.is_empty())
-	await wait(0.8)
+	await wait(3.4)
 	var img := await shot("pinselstrich_waagrecht")
 	var sh: Dictionary = room().stroke_layer.shown()
 	if not sh.is_empty():
@@ -151,7 +151,7 @@ func _strich() -> void:
 	var up := find_all("n")
 	scene.act_throw(up[0])
 	await settle()
-	await wait(0.8)
+	await wait(3.4)
 	img = await shot("pinselstrich_senkrecht")
 	crop2(img, room().grid.cell_center(up[0] + Vector2i(0, -2)), Vector2(3.0, 5.0), "pinselstrich_senkrecht_2x")
 
@@ -178,7 +178,7 @@ func open_text_file(path: String, world: int) -> void:
 	cls.set("theme_override_world", world)
 	cls.set("next_level_path", path)
 	change_scene_to_file("res://scenes/puzzle/puzzle_level.tscn")
-	await wait(0.8)
+	await wait(3.4)
 	scene = current_scene
 	scene.hud.hide_notes()
 	scene.hud.set_tip("")

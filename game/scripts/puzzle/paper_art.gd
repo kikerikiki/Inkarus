@@ -1077,6 +1077,24 @@ class BrushCell:
 			if not up:
 				sp.scale.x = float(PuzzleRules.stroke_dir(data, cell).x)
 
+	## Lauf N14 A1: Beim Zurückholen bleibt der Punkt unsichtbar, bis der Tropfen bei Inky ist (StrokeLayer).
+	var hold := false
+
+	func hold_hidden() -> void:
+		hold = true
+		art.modulate.a = 0.0
+
+	func release_soft(soft: bool) -> void:
+		hold = false
+		var target := (0.4 if _base == null else 0.35) if _dim else 1.0
+		if _gone:
+			target = 0.0
+		if soft:
+			art.modulate.a = 0.0
+			art.create_tween().tween_property(art, "modulate:a", target, 0.2)
+		else:
+			art.modulate.a = target
+
 	func refresh(s: PuzzleState, _snap: bool = false) -> void:
 		var dim := s.statues.has(cell) or s.wet.has(cell)
 		# Lauf N14 A1: Zieht der Punkt eine Ranke, liegt dort der Tropfen; der Punkt mit Pfeil ist unsichtbar.
@@ -1084,7 +1102,8 @@ class BrushCell:
 		if dim != _dim or gone != _gone:
 			_dim = dim
 			_gone = gone
-			art.modulate.a = 0.0 if gone else ((0.4 if _base == null else 0.35) if dim else 1.0)
+			if not hold:
+				art.modulate.a = 0.0 if gone else ((0.4 if _base == null else 0.35) if dim else 1.0)
 
 ## Bambus 'Y': Spross und alles, was über ihm gewachsen ist. Schlafend (Regel
 ## Lauf B, 0.6) lehnt er blass und still zur Seite; wach steht er gerade. Wächst
@@ -1500,6 +1519,7 @@ class StrokeLayer:
 					_fading.append({"owner": owner, "cells": cells, "age0": a, "t": 0.0,
 						"leaf0": PaperArt.leaf_scales(n, a), "g0": PaperArt.ranke_growth(a)})
 					_hide_echo(owner, false)
+					_brush_hold(owner, true)
 				_strokes.erase(owner)
 		for owner: Vector2i in state.strokes:
 			if _strokes.has(owner) or not shown_state.statues.has(owner):
@@ -1509,6 +1529,8 @@ class StrokeLayer:
 			if not calm and not (state.strokes[owner] as Array).is_empty():
 				RoomView.cue_from(self, "brush")
 		if snap:
+			for f: Dictionary in _fading:
+				_brush_hold(f["owner"], false, false)
 			_fading.clear()
 			_stop_pulse()
 			for owner: Vector2i in _strokes:
@@ -1584,12 +1606,23 @@ class StrokeLayer:
 		for i in range(_fading.size() - 1, -1, -1):
 			_fading[i]["t"] = float(_fading[i]["t"]) + delta
 			if float(_fading[i]["t"]) >= PaperArt.R_BACK_TIME + PaperArt.R_FLIGHT:
+				_brush_hold(_fading[i]["owner"], false)
 				_fading.remove_at(i)
 				_start_pulse()
 		_tick_pulse(delta)
 		_apply_echoes()
 		_wake()
 		_redraw()
+
+	## Der leere Pinselpunkt bleibt unsichtbar, solange sein Strich zurückgeholt wird.
+	func _brush_hold(owner: Vector2i, on: bool, soft: bool = true) -> void:
+		var bc: Variant = room.paper_at(owner) if room != null else null
+		if bc == null or not bc.has_method("hold_hidden"):
+			return
+		if on:
+			bc.hold_hidden()
+		else:
+			bc.release_soft(soft and not ObjectArt.reduced())
 
 	## Inky wird beim Ankommen des Tropfens kurz breiter (10 %, 0,35 s).
 	func _start_pulse() -> void:
