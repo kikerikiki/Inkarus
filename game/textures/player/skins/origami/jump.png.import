@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c3iv3pkl44mtx"
-path="res://.godot/imported/origami_punkte.png-b1e9e6e0175b4f62390e84af73bdeb37.ctex"
+uid="uid://jib2peihd4fe"
+path="res://.godot/imported/jump.png-320aab9f432503ec8ab922db9b273fa2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/player/skins/origami/origami_punkte.png"
-dest_files=["res://.godot/imported/origami_punkte.png-b1e9e6e0175b4f62390e84af73bdeb37.ctex"]
+source_file="res://textures/player/skins/origami/jump.png"
+dest_files=["res://.godot/imported/jump.png-320aab9f432503ec8ab922db9b273fa2.ctex"]
 
 [params]
 

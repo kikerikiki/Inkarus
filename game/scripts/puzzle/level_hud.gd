@@ -726,16 +726,18 @@ func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
 		open.add_theme_color_override("font_color", Color(UiKit.COLOR_INK, 0.7))
 		vbox.add_child(open)
 
-	# Lauf S1, Strang 4 / S2, A2: Ist ein Skin frei geworden, trägt Inky ihn schon
-	# jetzt (gezeigt gemerkt, gespeichert, egal wie der Spieler den Bildschirm
-	# verlässt). Die Vorführung (nach den Sternen) wechselt vom bisherigen zum neuen
-	# Skin und hält nichts auf: die Knöpfe gelten sofort.
+	# Lauf S1, Strang 4 / S2, A2 / N14, B3: Ist ein Skin frei geworden, ist er gezeigt gemerkt
+	# und gespeichert (egal wie der Spieler den Bildschirm verlässt). Die Vorführung (nach den
+	# Sternen) zeichnet den neuen Skin; darunter fragen „Wechseln“ und „Behalten“, für jeden Skin
+	# nacheinander. Erst danach erscheinen die Knöpfe des Siegbildschirms.
 	var fresh := SkinReveal.pending_for_win()
+	var reveal: SkinReveal = null
 	if not fresh.is_empty():
-		var from := SkinReveal.claim(fresh)
-		var reveal := SkinReveal.new()
+		var from := SkinReveal.claim(fresh, false)
+		reveal = SkinReveal.new()
 		reveal.name = "SkinReveal"
 		reveal.hero_height = 120.0
+		reveal.ask = true
 		reveal.setup(fresh, from)
 		reveal.worn.connect(func(_id: String) -> void: skin_worn.emit())
 		vbox.add_child(reveal)
@@ -745,6 +747,9 @@ func show_level_end(level_name: String, flags: Array[bool], kept: Array[bool],
 	buttons.add_theme_constant_override("separation", 26)
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	vbox.add_child(buttons)
+	if reveal != null:
+		buttons.visible = false   # Lauf N14, B3: erst nach der Antwort auf „Wechseln / Behalten“
+		reveal.finished.connect(func() -> void: buttons.visible = true)
 
 	var again := UiKit.IconButton.new("restart", 92.0)
 	again.name = "Again"

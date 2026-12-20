@@ -18,6 +18,11 @@ extends VBoxContainer
 ##                    der Bildfolge am Ende von Welt 3 (der Frosch).
 ## Der Block hält nichts auf: Knöpfe darunter gelten sofort, ein Tipp
 ## irgendwo überspringt den laufenden Wechsel (und blättert zum nächsten).
+##
+## Lauf N14, B3: Am Siegbildschirm (`ask`) trägt `claim` nichts mehr von selbst: Ist ein Skin gezeichnet, fragen
+## „Wechseln“ (sofort anlegen) und „Behalten“ (der bisherige bleibt) darunter, und erst danach (`finished`)
+## erscheinen die Knöpfe des Siegbildschirms. Mehrere neue Skins: die Frage für jeden nacheinander. Verlässt der
+## Spieler den Bildschirm vorher (App zu), gilt „Behalten“; der Skin ist gezeigt und in der Skin-Auswahl frei.
 
 signal finished
 ## Ein Wechsel ist zu Ende (auch übersprungen): der Skin, der jetzt zu sehen ist.
@@ -34,6 +39,14 @@ var pick_label: Label
 var hero_box: Control
 ## Der Skin, bei dem die Vorführung beginnt (der bisher getragene).
 var from_id := ""
+## Lauf N14, B3: fragt nach jedem gezeichneten Skin „Wechseln“ / „Behalten“.
+var ask := false
+var choice_row: HBoxContainer
+var switch_button: Button
+var keep_button: Button
+## id -> "switch" | "keep": die Antworten (für Tests)
+var answers: Dictionary = {}
+signal _answered
 var _waiting := false
 signal _tapped
 var _started := false
@@ -60,10 +73,13 @@ static func _waits_for_sequence(id: String) -> bool:
 
 ## Trägt die Skins `list` sofort: alle gelten als gezeigt, der letzte (der sich anlegen lässt) ist angezogen,
 ## alles gespeichert. Gibt den bisher getragenen Skin zurück (Anfang der Vorführung).
-static func claim(list: Array[String]) -> String:
+## Lauf N14: `wear` = false (Siegbildschirm): nichts wird angezogen, die Wahl trifft der Spieler (Wechseln / Behalten).
+static func claim(list: Array[String], wear_now := true) -> String:
 	var before := Skins.current_id()
 	for id: String in list:
 		GameState.mark_skin_shown(id)
+	if not wear_now:
+		return before
 	# Lauf N6: Neun Leben (`anlegen: false`) wird gezeigt, aber nicht angezogen: Man wählt ihn selbst.
 	var wear := ""
 	for id: String in list:
@@ -109,6 +125,18 @@ func _ready() -> void:
 	pick_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pick_label.visible = false
 	add_child(pick_label)
+	choice_row = HBoxContainer.new()
+	choice_row.name = "Wahl_Knoepfe"
+	choice_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	choice_row.add_theme_constant_override("separation", 26)
+	choice_row.visible = false
+	add_child(choice_row)
+	switch_button = UiKit.button("SKIN_SWITCH", Vector2(250, 84), 34, true)
+	switch_button.name = "Switch"
+	choice_row.add_child(switch_button)
+	keep_button = UiKit.button("SKIN_KEEP", Vector2(250, 84), 34, false)
+	keep_button.name = "Keep"
+	choice_row.add_child(keep_button)
 	_place()
 	change.hold(from_id if from_id != "" else Skins.current_id())
 
@@ -128,15 +156,44 @@ func run(delay := 0.0) -> void:
 			return
 		var id := ids[i]
 		name_label.text = name_text(id)
-		pick_label.visible = not Skins.wear_on_unlock(id)
+		pick_label.visible = not ask and not Skins.wear_on_unlock(id)
 		pick_label.text = Lang.t("SKIN_PICK_HINT") if pick_label.visible else " "
 		await change.change_to(id)
 		if not is_inside_tree():
 			return
-		worn.emit(id)
+		if ask:
+			await _ask(id)
+			if not is_inside_tree():
+				return
+		else:
+			worn.emit(id)
 		if i < ids.size() - 1:
 			await _pause(1.6)
 	finished.emit()
+
+## Lauf N14, B3: Wechseln oder Behalten für den gerade gezeichneten Skin `id`; kehrt nach der Antwort zurück.
+func _ask(id: String) -> void:
+	choice_row.visible = true
+	var on_switch := func() -> void:
+		if not Skins.select(id):
+			return
+		answers[id] = "switch"
+		_answered.emit()
+	var on_keep := func() -> void:
+		answers[id] = "keep"
+		_answered.emit()
+	switch_button.pressed.connect(on_switch, CONNECT_ONE_SHOT)
+	keep_button.pressed.connect(on_keep, CONNECT_ONE_SHOT)
+	await _answered
+	if switch_button.pressed.is_connected(on_switch):
+		switch_button.pressed.disconnect(on_switch)
+	if keep_button.pressed.is_connected(on_keep):
+		keep_button.pressed.disconnect(on_keep)
+	if not is_inside_tree():
+		return
+	choice_row.visible = false
+	if answers.get(id, "") == "switch":
+		worn.emit(id)
 
 ## „Neuer Skin: Name“. Ein langer Name (Gefaltete Hoffnung, Lauf T7) bricht auf
 ## zwei Zeilen um, die Schrift bleibt gleich groß.
