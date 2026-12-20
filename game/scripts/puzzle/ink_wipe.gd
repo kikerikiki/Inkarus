@@ -20,9 +20,14 @@ static var _shader: Shader
 static var _map: Texture2D
 var _mat := ShaderMaterial.new()
 var _reveal: Tween
+## Lauf N14 (C): Welt, deren Tinte der Wischer trägt, wenn er für den Raum einer fremden Optik (`skin`)
+## gebaut wurde (`WipeSwitch`); 0 = die Welt des Levels.
+var ink_world := 0
 
 ## Tinte dieses Wischers: die der Welt des Levels, in dem er liegt.
 func ink_color() -> Color:
+	if ink_world > 0:
+		return WorldInk.ink(ink_world)
 	var level := get_parent()
 	if level != null and level.get("manifest") != null:
 		return WorldInk.ink(LevelCatalog.world_of(str(level.manifest.id)))

@@ -48,10 +48,14 @@ static func cover_rect(t: Texture2D, view: Vector2) -> Rect2:
 	var size := ts * k
 	return Rect2((view - size) * 0.5, size)
 
-## Gilt für diese Level-Szene (Welt 3, nicht in einem Raum mit fremder Optik)?
+## Gilt für den gezeigten Raum (Welt 3, nicht in einem Raum mit fremder Optik; Lauf N14 C: auch ein Raum
+## mit `skin: 3` in einem Level einer anderen Welt)?
 static func applies(scene: PuzzleLevelScene) -> bool:
-	return scene != null and scene.theme_res != null and scene.theme_res.look == LOOK \
-		and scene.data != null and scene.data.appearance() == 0
+	if scene == null or scene.data == null:
+		return false
+	if scene.data.skin == LOOK:
+		return true
+	return scene.theme_res != null and scene.theme_res.look == LOOK and scene.data.appearance() == 0
 
 ## Die Ebenen über dem Raumhintergrund (CanvasLayer -1 hinter den Räumen, nach
 ## den Hintergründen eingehängt, also über ihnen).

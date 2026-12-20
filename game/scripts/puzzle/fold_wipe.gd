@@ -95,6 +95,9 @@ func _draw_sheet() -> void:
 	var bg: Texture2D = null
 	if scene != null and scene.theme_res != null:
 		bg = scene.theme_res.background
+		# Lauf N14 (C): in einem Raum mit fremder Optik (`skin`) ist das Blatt das Papier dieser Optik.
+		if not scene.rooms.is_empty() and scene.current_room().theme_res != null:
+			bg = scene.current_room().theme_res.background
 	var bg_rect := Crumple.cover_rect(bg, view) if bg != null else Rect2(Vector2.ZERO, view)
 	var layers: Array[Texture2D] = []
 	for i in range(1, Crumple.COUNT + 1):

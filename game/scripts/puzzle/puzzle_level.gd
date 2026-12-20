@@ -288,7 +288,10 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 			(look_backdrops[lk] as LevelBackdrop).visible = false
 	# Welt 3 (Lauf T4 B3): Knitterfalten je Versuch, über allen Hintergründen,
 	# unter den Räumen.
-	if theme_res.look == Crumple.LOOK:
+	var _has_fold_skin := false
+	for d in room_data:
+		_has_fold_skin = _has_fold_skin or d.skin == Crumple.LOOK
+	if theme_res.look == Crumple.LOOK or _has_fold_skin:
 		crumple = Crumple.CrumpleLayer.new()
 		crumple.scene = self
 		add_child(crumple)
@@ -321,6 +324,19 @@ func _build_scene(room_data: Array[PuzzleLevelData]) -> void:
 		wipe = InkWipe.new()
 	wipe.name = "Wipe"
 	add_child(wipe)
+	# Lauf N14 (C): Räume mit `skin` (andere Optik) wechseln mit dem Wischer ihrer Welt.
+	_skin_rooms = false
+	for d in room_data:
+		_skin_rooms = _skin_rooms or (d.skin > 0 and d.skin != N7Stil.welt_of(theme_res))
+	if _skin_rooms:
+		var sw := WipeSwitch.new()
+		sw.scene = self
+		sw.own = wipe
+		sw.own_world = N7Stil.welt_of(theme_res)
+		wipe.ink_world = sw.own_world
+		sw.name = "WipeSwitch"
+		add_child(sw)
+		wipe = sw
 
 	anim = LevelAnimator.new()
 	anim.scene = self
@@ -521,6 +537,16 @@ func facing() -> int:
 
 # ---------------------------------------------------------------- Räume
 
+## Lauf N14 (C): Räume mit `skin` spielen die Musik und die Klänge der Welt, deren Optik sie tragen; Räume ohne
+## `skin` die der eigenen Welt (nur in Levels, die überhaupt einen fremden `skin` haben, sonst bleibt alles wie vor N14).
+var _skin_rooms := false
+func _play_room_music() -> void:
+	if not _skin_rooms or data == null or Notes.world <= 0:
+		return
+	var w := data.skin if data.skin > 0 else Notes.world
+	SoundBank.set_world(w)
+	Music.play_world(w)
+
 ## Macht Raum `index` zum aktuellen und setzt seinen frischen Zustand.
 ## Bricht keine Animation ab und stellt den Player nicht um — das macht der
 ## Aufrufer (Start, Reset oder Kamerafahrt).
@@ -537,11 +563,12 @@ func _enter_room(index: int) -> void:
 		arcs.clear()
 	room.clear_objects()
 	_show_backdrop()
+	_play_room_music()
 	# Ein anderer Raum: Die Knitterfalten sind weg.
 	attempts = 0
 	if crumple != null:
 		crumple.set_count(0)
-		crumple.set_shown(data.appearance() == 0)
+		crumple.set_shown(Crumple.applies(self))
 	# Lauf T2: Im Abschlussraum der Trauer (`end: dark`) ist es still.
 	SoundBank.hush = data.end_dark
 	Ink.set_budget(data.ink)

@@ -16,6 +16,8 @@ var headless := DisplayServer.get_name() == "headless"
 var gs: Node
 var cls: GDScript
 var LC: GDScript
+var WT: GDScript
+var CR: GDScript
 var scene: Node
 
 func _init() -> void:
@@ -157,9 +159,12 @@ func _run() -> void:
 	gs.settings["reduce_motion"] = false
 	cls = load("res://scripts/puzzle/puzzle_level.gd")
 	LC = load("res://scripts/puzzle/level_catalog.gd")
+	WT = load("res://scripts/puzzle/world_theme.gd")
+	CR = load("res://scripts/puzzle/crumple.gd")
 	DirAccess.make_dir_recursive_absolute(out)
 	await _rolle()
 	await _auge()
+	await _skins()
 	print("Ergebnis: ", "OK" if failures == 0 else "%d FAIL" % failures, " (", checks, " Prüfungen)")
 	quit(1 if failures > 0 else 0)
 
@@ -270,3 +275,182 @@ func _auge() -> void:
 	if not headless:
 		var img := await grab()
 		save_jpg(img, "w02_12_ohne_auge" if tag == "" else "w02_12_%sauge" % tag)
+
+# ---------------------------------------------------------------- Optik je Raum (`# skin: n`)
+
+const TMP := "user://n14c"
+## Räume aus den echten Welten (nur im Speicher/in user://, nichts unter game/levels): [Welt, Kennzeichen].
+## Kennzeichen: ein Zeichen im Raster oder `#key` für eine Kopfzeile.
+const PICKS := [[1, "x"], [1, "~"], [2, "a"], [2, "g"], [3, "U"], [3, "b"], [3, "("], [4, "#rain"], [4, "#dark"]]
+
+func _room_files(world: int) -> Array[String]:
+	var out_files: Array[String] = []
+	var dir := DirAccess.open("res://levels/rooms")
+	for f in dir.get_files():
+		if f.begins_with("w%02d_" % world) and f.ends_with(".txt") and not f.begins_with("w%02d_13" % world):
+			out_files.append(f)
+	out_files.sort()
+	return out_files
+
+## Erster Raum der Welt mit dem Kennzeichen, als Text mit `# skin: <skin>` (ohne look/skin/note/fold_of).
+func _pick(world: int, mark: String, skin: int) -> String:
+	for f in _room_files(world):
+		var txt := FileAccess.get_file_as_string("res://levels/rooms/" + f).replace("\r", "")
+		var head: Array[String] = []
+		var grid: Array[String] = []
+		for line in txt.split("\n"):
+			if line.begins_with("# "):
+				head.append(line)
+			elif line.strip_edges() != "":
+				grid.append(line)
+		var ok := false
+		if mark.begins_with("#"):
+			for h in head:
+				if h.begins_with("# " + mark.substr(1) + ":"):
+					ok = true
+		else:
+			for g in grid:
+				if g.contains(mark):
+					ok = true
+		if not ok:
+			continue
+		var keep: Array[String] = []
+		for h in head:
+			var key := h.substr(2, h.find(":") - 2)
+			if not ["skin", "look", "note", "fold_of", "name", "trap"].has(key):
+				keep.append(h)
+		keep.append("# skin: %d" % skin if skin > 0 else "# mechanics: eigene Welt")
+		if skin == 0:
+			keep.pop_back()
+		return "\n".join(keep) + "\n" + "\n".join(grid) + "\n"
+	return ""
+
+## Schreibt ein Probelevel `w05_98` (Typ bonus) nach user://; Rückgabe: Raum-IDs mit Optik.
+func _write_probe() -> Array:
+	DirAccess.make_dir_recursive_absolute(TMP + "/rooms")
+	var ids: Array = []
+	var level := "# name: Probe\n# type: bonus\n"
+	var n := 0
+	var specs: Array = []
+	for pk: Array in PICKS:
+		specs.append([int(pk[0]), String(pk[1]), int(pk[0])])
+	specs.append([5, "k", 0])   # eigene Welt (Tusche): irgendein Raum von Welt 5, siehe unten
+	for sp: Array in specs:
+		var txt := ""
+		if int(sp[2]) == 0:
+			txt = _pick_any(5)
+		else:
+			txt = _pick(int(sp[0]), String(sp[1]), int(sp[2]))
+		if txt == "":
+			print("Kein Raum für ", sp)
+			continue
+		n += 1
+		var rid := "w05_98_%02d" % n
+		var f := FileAccess.open("%s/rooms/%s.txt" % [TMP, rid], FileAccess.WRITE)
+		f.store_string("# name: Probe %d\n" % n + txt)
+		f.close()
+		level += "%s | Probe\n" % rid
+		ids.append([rid, int(sp[2]), String(sp[1])])
+	var lf := FileAccess.open(TMP + "/w05_98.level", FileAccess.WRITE)
+	lf.store_string(level)
+	lf.close()
+	return ids
+
+func _pick_any(world: int) -> String:
+	for f in _room_files(world):
+		var txt := FileAccess.get_file_as_string("res://levels/rooms/" + f).replace("\r", "")
+		if not txt.contains("# skin:") and not txt.contains("# look:"):
+			var keep: Array[String] = []
+			for line in txt.split("\n"):
+				if not (line.begins_with("# note") or line.begins_with("# name") or line.begins_with("# fold_of")):
+					keep.append(line)
+			return "\n".join(keep)
+	return ""
+
+func _wipe_class(w: Object) -> String:
+	return String(w.get_script().get_global_name())
+
+## Alle Knoten unter `n`, die eine `n7_welt` tragen: [Anzahl, Anzahl mit anderer Welt, Beispiel].
+func _n7_scan(n: Node, welt: int, acc := []) -> Array:
+	if acc.is_empty():
+		acc = [0, 0, ""]
+	if "n7_welt" in n:
+		acc[0] += 1
+		# StripSprite ohne eigene Welt nimmt die des Raums (`_n7_world`)
+		var w := int(n.get("n7_welt"))
+		if w == 0 and "_n7_world" in n:
+			w = int(n.get("_n7_world"))
+		if w != welt:
+			acc[1] += 1
+			acc[2] = "%s (%s) = %d" % [n.name, n.get_script().get_global_name() if n.get_script() else n.get_class(), int(n.get("n7_welt"))]
+	for c in n.get_children():
+		_n7_scan(c, welt, acc)
+	return acc
+
+func _skins() -> void:
+	var ids := _write_probe()
+	check(ids.size() >= 8, "Probelevel mit %d Räumen aus echten Räumen gebaut" % ids.size())
+	gs.notes = {}
+	cls.set("theme_override_world", 0)
+	cls.set("next_level_path", TMP + "/w05_98.level")
+	change_scene_to_file("res://scenes/puzzle/puzzle_level.tscn")
+	await wait(1.2)
+	scene = current_scene
+	scene.hud.hide_notes()
+	scene.hud.set_tip("")
+	check(scene.rooms.size() == ids.size(), "alle Räume des Probelevels geladen")
+	var sw: Node = scene.wipe
+	check(sw != null and _wipe_class(sw) == "WipeSwitch", "Level mit skin-Räumen hat den WipeSwitch")
+	var expect := {1: "InkWipe", 2: "ScrollWipe", 3: "FoldWipe", 4: "RainWipe", 5: "InkWipe"}
+	var seen := {}
+	for i in ids.size():
+		var rid: String = ids[i][0]
+		var skin: int = ids[i][1]
+		var world: int = skin if skin > 0 else 5
+		if i > 0:
+			# echter Raumwechsel (Wischer des verlassenen Raums zu, des neuen auf), ohne den Raum zu lösen
+			var from_room: Node = scene.current_room()
+			var from_world := int(from_room.n7_welt)
+			scene._transitioning = true
+			scene._busy = true
+			var no_echoes: Array[Vector2i] = []
+			var done: bool = await scene.anim.room_transition(from_room, scene.rooms[i], no_echoes,
+				func() -> void: scene._enter_room(i))
+			scene._transitioning = false
+			scene._place_player()
+			scene._busy = false
+			scene.anim.relax()
+			check(done, "%s: Raumwechsel von Welt-%d-Optik läuft durch" % [rid, from_world])
+			check(_wipe_class(sw.current()) == expect[world], "%s: Raumwechsel öffnet mit dem Wischer von Welt %d (%s)" % [rid, world, _wipe_class(sw.current())])
+			await wait(0.9)
+			check(not sw.is_running(), "%s: Wischer ist nach dem Aufgehen aus" % rid)
+		else:
+			await wait(0.6)
+		var room: Node = scene.current_room()
+		var th: Resource = WT.for_level("w%02d_01" % world)
+		check(room.n7_welt == world, "%s: Optik des Raums = Welt %d (n7_welt %d)" % [rid, world, room.n7_welt])
+		check(room.theme_res == th, "%s: Thema des Raums = world_%d.tres" % [rid, world])
+		check(room.wall_painter != null and room.wall_painter.welt == world, "%s: Boden/Rand gemalt wie Welt %d" % [rid, world])
+		var vis_ok := true
+		if skin > 0:
+			vis_ok = scene.look_backdrops.has(skin) and (scene.look_backdrops[skin] as Node).visible and not scene.backdrop.visible
+		check(vis_ok, "%s: Hintergrund der Welt %d sichtbar (nur er)" % [rid, world])
+		if skin > 0:
+			var bd: Node = scene.look_backdrops[skin]
+			check(bd.theme_res == th, "%s: Hintergrund gehört zum Thema von Welt %d" % [rid, world])
+		var sc := _n7_scan(room, world)
+		check(sc[0] > 0 and sc[1] == 0, "%s: alle %d Zeichenknoten tragen die Welt %d%s" % [rid, sc[0], world, "" if sc[1] == 0 else " (falsch: %s)" % sc[2]])
+		if room.exit_node != null:
+			check(int(room.exit_node.n7_welt) == world, "%s: Ausgang zeigt Welt %d" % [rid, world])
+		check(sw.wipe_for(sw.look_of(room)).get_script().get_global_name() == expect[world], "%s: Wischer des Raums ist der von Welt %d" % [rid, world])
+		var mus: Node = root.get_node("Music")
+		var want_mus := world if mus.has_world(world) else 0   # Welt 4 hat keine Musik: still
+		check(mus.world == want_mus, "%s: Musik läuft von Welt %d (ist %d, erwartet %d)" % [rid, world, mus.world, want_mus])
+		check(root.get_node("SoundBank").world == world, "%s: Klänge von Welt %d (ist %d)" % [rid, world, root.get_node("SoundBank").world])
+		check(scene.hud.world == world if "world" in scene.hud else true, "%s: Kopfzeile in den Farben von Welt %d" % [rid, world])
+		check(CR.applies(scene) == (world == 3), "%s: Knitterfalten nur in Welt-3-Optik" % rid)
+		if not headless:
+			await settle()
+			var img := await grab()
+			var kind: String = str(ids[i][2]).replace("#", "").replace("(", "frosch").replace("~", "wasser")
+			save_jpg(img, "skin%d_%s_%s" % [world, rid, kind] if tag == "" else "skin%d_%s%s" % [world, tag, rid])
