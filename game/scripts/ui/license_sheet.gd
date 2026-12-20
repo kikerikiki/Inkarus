@@ -20,20 +20,20 @@ static func read_text() -> String:
 	var parts := PackedStringArray()
 	for f: String in FILES:
 		if FileAccess.file_exists(f):
-			parts.append(FileAccess.get_file_as_string(f).strip_edges())
+			parts.append(FileAccess.get_file_as_string(f).replace("\r\n", "\n").strip_edges())
 	return "\n\n".join(parts)
 
 func _ready() -> void:
 	name = "LicenseSheet"
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var bg := ColorRect.new()
 	bg.color = COLOR_PAPER
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 	var col := VBoxContainer.new()
-	col.set_anchors_preset(Control.PRESET_FULL_RECT)
+	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	col.offset_top = 110.0
 	col.offset_bottom = -50.0
 	col.offset_left = 40.0

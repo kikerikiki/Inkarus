@@ -208,7 +208,7 @@ func _build_black() -> void:
 	black = ColorRect.new()
 	black.name = "Schwarz"
 	black.color = Color.BLACK
-	black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	black.modulate.a = 0.0
 	root_ctl.add_child(black)
@@ -285,6 +285,10 @@ func _process(delta: float) -> void:
 		elif _wait > FIRST_FRAME_LIMIT:
 			_fail_video()
 	var t := film_time()
+	if _end_at >= 0.0:
+		# Film und Musik sind zu Ende (die Musik meldet dann keine Zeit mehr): Die Texte bleiben,
+		# wie sie am Ende stehen, und blenden nicht noch einmal ein, während das Bild ausblendet.
+		t = duration
 	last_t = t
 	_update_blocks(t)
 	_update_black()

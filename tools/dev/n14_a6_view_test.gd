@@ -190,11 +190,16 @@ func _ending() -> void:
 	film.finished.connect(func(ok: bool) -> void: r["done"] = ok; r["t_done"] = Time.get_ticks_msec() / 1000.0)
 	await until(func() -> bool: return film.music_started, 8.0)
 	check(film.black != null and film.black.get_index() == film.root_ctl.get_child_count() - 1, "Schwarz liegt über Film und Text")
-	film.jump_to(87.0)
+	film.jump_to(84.0)
 	var samples := []
 	var t_start := -1.0
+	var text_seen := 0
 	while not r["done"]:
 		await process_frame
+		if film._end_at >= 0.0:
+			for b: Dictionary in film.blocks:
+				if (b["node"] as Control).visible:
+					text_seen += 1
 		if film._end_at >= 0.0 and t_start < 0.0:
 			t_start = Time.get_ticks_msec() / 1000.0
 		if t_start >= 0.0:
@@ -202,6 +207,7 @@ func _ending() -> void:
 		if Time.get_ticks_msec() / 1000.0 - t_start > 4.0 and t_start > 0.0:
 			break
 	check(r["done"] == true, "Film zu Ende: finished(true)")
+	check(text_seen == 0, "während des Ausblendens steht kein Text (Musik ist schon aus): %d Bilder mit Text" % text_seen)
 	var dur: float = r["t_done"] - t_start
 	check(absf(dur - 1.2) < 0.12, "Ausblenden dauert %.2f s (1,2 s)" % dur)
 	var mono := true
@@ -273,7 +279,7 @@ func _settings_return() -> void:
 	b.pressed.emit()
 	await wait(1.2)
 	film = m.get("credits_film")
-	film.jump_to(87.0)
+	film.jump_to(84.0)
 	var seen := {"layer": false, "alpha_max": 0.0}
 	var guard := 0
 	while m.get("credits_film") != null and guard < 900:
@@ -310,7 +316,9 @@ func _licenses() -> void:
 	var sheet = m.get("license_sheet")
 	check(sheet != null and sheet is Control, "Textblatt geöffnet")
 	var body: Label = sheet.body
-	check(body.text.strip_edges() == want.strip_edges(), "Text ist die Datei, wörtlich")
+	check(sheet.get_global_rect().size.is_equal_approx(view), "Blatt füllt den Schirm (%s von %s)" % [str(sheet.get_global_rect().size), str(view)])
+	check(body.size.x > view.x * 0.75 and absf(sheet.title_label.get_global_rect().get_center().x - view.x * 0.5) < 2.0, "Text so breit wie der Schirm (%.0f), Titel mittig" % body.size.x)
+	check(body.text.strip_edges() == want.replace("\r\n", "\n").strip_edges(), "Text ist die Datei, wörtlich")
 	check(sheet.scroll is ScrollContainer and sheet.scroll.get_v_scroll_bar().max_value > sheet.scroll.size.y, "Blatt ist länger als der Schirm: scrollt")
 	check(sheet.title_label.text == str(LANG.call("t", "SET_LICENSES")), "Titel „%s“" % sheet.title_label.text)
 	check(sheet.back_btn.get_global_rect().end.y <= view.y, "Zurück-Knopf auf dem Blatt auf dem Schirm")
@@ -336,10 +344,11 @@ func _icon() -> void:
 	var want := {"icon_1024": 1024, "icon_512": 512, "icon_192": 192, "adaptiv_vordergrund_432": 432, "adaptiv_hintergrund_432": 432, "adaptiv_einfarbig_432": 432}
 	for n: String in want:
 		var p := "res://textures/icon/%s.png" % n
-		check(FileAccess.file_exists(p) or ResourceLoader.exists(p), "%s vorhanden" % p)
+		if FileAccess.file_exists("res://export_presets.example.cfg"):   # nur im Projekt; im Paket sind die Icons ausgenommen
+			check(FileAccess.file_exists(p), "%s vorhanden" % p)
 	check(str(ProjectSettings.get_setting("application/config/icon")) == "res://textures/icon/icon_1024.png", "Projekt-Icon: icon_1024.png")
 	check(not FileAccess.file_exists("res://icon.svg") and not FileAccess.file_exists("res://icon.svg.import"), "altes icon.svg ist weg")
-	for old in ["android_main_192", "android_adaptive_fg_432", "inkarus_icon_1024"]:
+	for old in ["android_main_192", "android_adaptive_fg_432", "android_adaptive_bg_432", "android_adaptive_mono_432", "inkarus_icon_1024"]:
 		check(not FileAccess.file_exists("res://textures/icon/%s.png" % old), "alt: %s.png ist weg" % old)
 	for cfg in ["res://export_presets.example.cfg", "res://export_presets.ci.cfg"]:
 		if not FileAccess.file_exists(cfg):
