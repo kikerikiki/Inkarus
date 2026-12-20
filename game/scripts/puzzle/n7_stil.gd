@@ -185,6 +185,8 @@ static func element_tex(n: int, name: String) -> Texture2D:
 	var key := "%d/%s" % [n, name]
 	if not _tex.has(key):
 		var p := element_pfad(n, name)
+		if p == "" and name == "sand_fest":
+			p = element_pfad(2, name)   # Lauf N14: das gemalte feste Sand gibt es nur in Welt 2 und gilt in jeder Welt
 		_tex[key] = load(p) as Texture2D if p != "" else null
 	return _tex[key]
 

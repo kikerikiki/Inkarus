@@ -80,9 +80,9 @@ const FOLD_TIME := 0.3   # Lauf N12 W (C1): faltet sich in 0,3 s
 const KOI_TIME := 0.16 * LevelAnimator.INKY_TEMPO
 const STROKE_DRAW := 0.25
 const STROKE_BACK := 0.15
-## Lauf N12 C (D2): Ein neuer Bambus-Abschnitt wächst in dieser Zeit heraus, das Blatt klappt danach aus.
-const GROW_TIME := 0.25
-const LEAF_TIME := 0.2
+## Lauf N14 A2: Jeder neue Bambus-Abschnitt wächst in dieser Zeit heraus, sein Blatt wächst mit; mehrere
+## Abschnitte wachsen nacheinander, von unten nach oben.
+const GROW_TIME := 0.4
 const WAKE_TIME := 0.22
 ## Neigung und Ton des schlafenden Bambus.
 const SLEEP_TILT := 0.17
@@ -960,9 +960,6 @@ class BambooCell:
 	var _wake_tween: Tween
 	var _t := 0.0
 	var _frame := 0
-	## Lauf N12 C (D2): Blätter der Abschnitte. Abschnitt i -> wie weit das Blatt ausgeklappt ist (0..1).
-	var _leaf: Dictionary = {}
-	var _full := 0         # so viele Abschnitte sind ganz herausgewachsen
 
 	func shown_height() -> int:
 		return _height
@@ -998,9 +995,9 @@ class BambooCell:
 			# Lauf N12 C (D2): Tippt der Spieler weiter, springt das Wachsen davor ans Ende.
 			if _shown < float(prev):
 				_set_shown(float(prev))
+			# Lauf N14 A2: 0,4 s je Abschnitt, gleichmäßig, damit sie nacheinander von unten nach oben wachsen.
 			_tween = create_tween()
-			_tween.tween_method(_set_shown, _shown, float(h), PaperArt.GROW_TIME) \
-				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			_tween.tween_method(_set_shown, _shown, float(h), PaperArt.GROW_TIME * (float(h) - _shown))
 
 	func action_end(s: PuzzleState, _pending: bool = false) -> void:
 		_set_awake(s.awake.has(cell), false)
@@ -1027,35 +1024,16 @@ class BambooCell:
 			_t = 0.0
 			_frame = 0
 			queue_redraw()
-		set_process(on or _leaf_busy())
+		set_process(on)
 
 	func _set_sleep(v: float) -> void:
 		_sleep = v
 		queue_redraw()
 
-	## `instant`: alle Blätter sofort ganz offen (Sprung, Rückgang, Bewegung reduzieren).
-	func _set_shown(v: float, instant: bool = false) -> void:
+	## Lauf N14 A2: Das Blatt jedes Abschnitts wächst mit ihm (`_shown`); es gibt keinen eigenen Zustand mehr.
+	func _set_shown(v: float, _instant: bool = false) -> void:
 		_shown = v
-		var full := int(floorf(v + 0.001))
-		if instant:
-			_leaf.clear()
-			for i in full:
-				_leaf[i] = 1.0
-		else:
-			for i in range(_full, full):
-				_leaf[i] = 0.0   # klappt aus, sobald der Abschnitt ganz heraus ist
-		for k: int in _leaf.keys():
-			if k >= full:
-				_leaf.erase(k)
-		_full = full
-		set_process(_next or _leaf_busy())
 		queue_redraw()
-
-	func _leaf_busy() -> bool:
-		for k: int in _leaf:
-			if float(_leaf[k]) < 1.0:
-				return true
-		return false
 
 	## Welches Blatt trägt Abschnitt i: unten (i = 0) rechts, dann abwechselnd (Lauf N12 C, D2).
 	static func leaf_side(i: int) -> String:
@@ -1068,17 +1046,13 @@ class BambooCell:
 			out.append(leaf_side(i))
 		return out
 
-	## Wie weit das Blatt von Abschnitt i aufgeklappt ist (0..1, Tests).
+	## Wie weit das Blatt von Abschnitt i gewachsen ist (0..1, Tests).
 	func leaf_open(i: int) -> float:
-		return float(_leaf.get(i, 0.0))
+		return clampf(_shown - float(i), 0.0, 1.0)
 
 	func _process(delta: float) -> void:
-		for k: int in _leaf.keys():
-			if float(_leaf[k]) < 1.0:
-				_leaf[k] = minf(1.0, float(_leaf[k]) + delta / PaperArt.LEAF_TIME)
-				queue_redraw()
 		if not _next:
-			set_process(_leaf_busy())
+			set_process(false)
 			return
 		_t += delta
 		var f := 0 if ObjectArt.reduced() else int(_t * ObjectArt.fps("bambus_waechst_gleich")) % 2
@@ -1125,7 +1099,7 @@ class BambooCell:
 					Rect2(0, cut, N7Stil.ELEMENT_BILD, N7Stil.ELEMENT_BILD - cut), tone)
 		var tilt_xf := Transform2D(tilt(), foot - foot.rotated(tilt()))
 		for i in ceili(_shown - 0.001):
-			var lt := float(_leaf.get(i, 0.0)) if i < _full else 0.0
+			var lt := leaf_open(i)
 			if lt <= 0.0:
 				continue
 			var right := i % 2 == 0
@@ -1213,9 +1187,19 @@ class KoiNode:
 	var _face := 1.0
 	var move: Tween
 	var _turn: Tween
+	## Lauf N14 A4: der neue Koi der Welt 5 (null = alter Koi)
+	var pic: KoiPic
 
 	func _ready() -> void:
 		var start := ObjectArt.start_of("koi", cell)
+		if n7_welt == 5 and N7Stil.hat_element(5, "koi_schwimmen") and N7Stil.hat_element(5, "koi"):
+			pic = KoiPic.new()
+			pic.phase = float(posmod(cell.x * 7 + cell.y * 13, 10)) / 10.0
+			pic.scale.x = _face
+			add_child(pic)
+			under.visible = false
+			add_child(under)
+			return
 		if PaperArt.n7_koi(n7_welt):
 			# Lauf N7 E: gemalt, ganz im Bild und an der Oberfläche; das Wasser liegt darunter
 			# (PuddleCell). Kein Absenken, keine Maske, kein blasser Leib.
@@ -1273,6 +1257,56 @@ class KoiNode:
 		_face = v
 		art.scale.x = v if absf(v) > 0.12 else (0.12 if v >= 0.0 else -0.12)
 		under.scale.x = art.scale.x
+		if pic != null:
+			pic.scale.x = art.scale.x
+
+## Lauf N14 A4: Der Koi der Welt 5. Acht Bilder `koi_schwimmen` in einer Schleife (10 Bilder/s), dazu hebt und
+## senkt er sich um 3 px (2,4 s je Schwingung). 1,5-mal so groß wie das Bild zuvor, der Rücken bleibt auf der
+## Linie, auf der das Echo steht. Mit „Bewegung reduzieren“ steht das Bild `koi` still. Das Bild ist 192 x 192,
+## sein Kopf schaut nach rechts; nach links schwimmt er gespiegelt (scale.x des Nodes).
+class KoiPic:
+	extends Node2D
+	const FRAMES := 8
+	const FPS := 10.0
+	const BOB := 3.0
+	const BOB_PERIOD := 2.4
+	const SIZE_K := 1.5
+	## Zeile im Bild, auf der der Rücken liegt; Ziel ist die Zeile 66 des alten Bildes (KOI_DROP_N7).
+	const BACK_ROW := 72.0
+	const OLD_BACK_ROW := 66.0
+	var phase := 0.0
+	var _frame := -1
+	var _strip: Texture2D
+	var _still: Texture2D
+
+	func _ready() -> void:
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		_strip = N7Stil.element_tex(5, "koi_schwimmen")
+		_still = N7Stil.element_tex(5, "koi")
+
+	## Bildnummer jetzt (Tests): 0 bei „Bewegung reduzieren“.
+	func frame_now() -> int:
+		return 0 if ObjectArt.reduced() else int(Time.get_ticks_msec() / 1000.0 * FPS + phase * FRAMES) % FRAMES
+
+	func bob_now() -> float:
+		return 0.0 if ObjectArt.reduced() else BOB * sin((Time.get_ticks_msec() / 1000.0 / BOB_PERIOD + phase) * TAU)
+
+	func _process(_delta: float) -> void:
+		position.y = bob_now()
+		var f := frame_now()
+		if f != _frame:
+			_frame = f
+			queue_redraw()
+
+	func _draw() -> void:
+		var k := PuzzleGrid.CELL_SIZE / N7Stil.ELEMENT_ZELLE * SIZE_K
+		var s := N7Stil.ELEMENT_BILD
+		var back := (OLD_BACK_ROW - s * 0.5) * PuzzleGrid.CELL_SIZE / N7Stil.ELEMENT_ZELLE
+		var r := Rect2(-s * 0.5 * k, back - BACK_ROW * k, s * k, s * k)
+		if ObjectArt.reduced() or _strip == null:
+			draw_texture_rect(_still, r, false)
+		else:
+			draw_texture_rect_region(_strip, r, Rect2(float(maxi(_frame, 0)) * s, 0.0, s, s))
 
 ## Zeichnet nur ihre Kinder, und nur innerhalb von `rect` (Koi im Wasser).
 class Clip:

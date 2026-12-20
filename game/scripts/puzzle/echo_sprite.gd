@@ -213,6 +213,7 @@ func _build() -> void:
 	old_art.still(0)
 	add_child(old_art)
 	move_child(old_art, drops.get_index())
+	_fit_wet()
 	fig.animation_finished.connect(_on_finished)
 	fig.frame_changed.connect(_apply_tint)
 	_stand(false)
@@ -222,8 +223,8 @@ func set_facing(dir: int) -> void:
 		return
 	facing = dir
 	fig.scale.x = absf(fig.scale.x) * float(dir)
-	gloss.scale.x = float(dir)
-	wet_form.scale.x = float(dir)
+	gloss.scale.x = float(dir) * _wet_k
+	wet_form.scale.x = float(dir) * _wet_k
 	_place_mark(drops)
 
 # ---------------------------------------------------------------- Zustände
@@ -255,6 +256,26 @@ func _sync_gloss() -> void:
 	wet_form.visible = on and not old
 	wet_form.modulate = wet_tone()
 	fig.visible = not on and not old
+
+## Lauf N14 A3: Die nasse Gestalt (Regenraum) war etwa ein Fünftel kleiner als das normale Echo. Sie wird
+## so vergrößert, dass die sichtbare Figur (Bild 1 der Schleife) so hoch ist wie die des trockenen Echos
+## (Bild 1 von echo_dry), und sitzt mit den Füßen auf derselben Linie wie dieses.
+var _wet_k := 1.0
+
+func _fit_wet() -> void:
+	# Gemessen an den Vorlagen: Die gebackenen Bilder der Skins gibt es erst nach dem ersten Bild.
+	var dry_tex := frames().get_frame_texture(A_DRY, 0)
+	var dry := FigureBounds.used_rect(dry_tex)
+	var wr := FigureBounds.strip_local(StripSprite.make(FroschEcho.strip("echo_nass_form")))
+	if dry.size.y <= 0.0 or wr.size.y <= 0.0:
+		return
+	var sc := art_scale()
+	var dry_h := dry.size.y * sc
+	var dry_bottom := art_offset().y + (dry.end.y - dry_tex.get_size().y * 0.5) * sc
+	_wet_k = clampf(dry_h / wr.size.y, 1.0, 1.6)
+	for n: StripSprite in [wet_form, gloss]:
+		n.scale = Vector2(float(facing) * _wet_k, _wet_k)
+		n.position.y = dry_bottom - wr.end.y * _wet_k
 
 ## Altes Echo oder nicht (nach dem Zustand): zeigt `altes_echo` statt der
 ## Skin-Figur. Ein altes Echo ist nie nass.

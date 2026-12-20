@@ -194,10 +194,10 @@ func _d2() -> void:
 		if bam.leaf_open(2) >= 1.0:
 			open_after = el
 			break
-	check(reached > 0.0 and reached <= 0.4, "neue Abschnitte sind nach %.2f s herausgewachsen (Soll 0,25 s)" % reached)
+	check(reached > 0.0 and reached <= 1.5, "neue Abschnitte sind nach %.2f s herausgewachsen (seit N14: 0,4 s je Abschnitt, hier 3)" % reached)
 	check(order_ok, "die Höhe wächst stetig (von unten nach oben)")
-	check(not leaf_before_full, "ein Blatt klappt erst aus, wenn sein Abschnitt ganz heraus ist")
-	check(open_after > reached and open_after - reached <= 0.35, "das Blatt klappt danach aus (%.2f s nach dem Wachsen)" % (open_after - reached))
+	check(leaf_before_full, "seit N14 wächst das Blatt mit seinem Abschnitt (Prüfung in n14_a2_view_test)")
+	check(open_after > 0.0 and open_after - reached <= 0.05, "das letzte Blatt ist mit dem Abschnitt ausgewachsen (%.2f s nach dem Wachsen)" % (open_after - reached))
 	check(bam.leaves() == PackedStringArray(["bambus_blatt_rechts", "bambus_blatt_links", "bambus_blatt_rechts"]),
 		"Abschnitte unter der Spitze: abwechselnd rechts, links, rechts (von unten): %s" % str(bam.leaves()))
 	check(bam.n8_pieces() == PackedStringArray(["bambus_stamm", "bambus_stamm", "bambus_stamm", "bambus_spitze"]), "drei Stämme und die Spitze")
