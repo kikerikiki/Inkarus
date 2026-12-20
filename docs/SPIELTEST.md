@@ -477,3 +477,19 @@ einige stumme Töne.
 8. Sprache auf Englisch: Texte und Knopf englisch.
 9. Handy quer zur Norm (sehr schmal oder Tablet): Film nicht verzerrt.
 10. Notizen: Die Schluss-Bildfolge zeigt als letztes Bild das neue.
+
+## Ranke, Origami-Skin, offenes Blatt, Bonus-Level (neu in Lauf N14)
+
+
+1. `w05_12` Raum 5: Findest du von selbst mehr als die kurzen Wege rechts? Kommst du auf den Bambus-Weg und den Weg
+   unter der Decke?
+2. `w05_12` Raum 5: Du stehst zu früh auf der Bambusspitze. Verstehst du, dass du absteigen, einen Zug machen und
+   wieder aufsteigen musst?
+3. `w05_12` Raum 5: Ist klar, dass du auf dem Bambus startest und er erst beim Absteigen aufwacht?
+4. `w05_13`: Passt in jedem der fünf Räume die Optik samt Musik und Raumwechsel? Stört die Stille in Raum 4?
+5. `w05_13` Raum 4: Ist der Raum zu streng (Regen, Dunkelheit, kaum ein Fehler erlaubt)?
+6. `w05_13` Raum 5: Fühlt sich das Ende ruhig an?
+7. Ranke: Wirken Entstehen und Zurückholen richtig, auch senkrecht? Stört es, dass Inky leicht über der Ranke steht?
+8. Levelauswahl Welt 5: Weg, Siegel und Vögel nach einem geschafften Level; verdeckt das Titelfeld die Vögel?
+9. Skins: Origami im Raum (Falt-Knick, Echos), und am Levelende „Wechseln“ oder „Behalten“.
+10. Abspann: nicht überspringbar, Zurück-Taste beim Wiederansehen, Übergang zur Weltkarte; neues Icon am Handy.

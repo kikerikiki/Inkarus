@@ -3,7 +3,7 @@
 Erzeugt von `tools/solver/make_levels_md.py` aus den Manifesten und den
 Solver-Kennzahlen. Nicht von Hand ändern. Pro Raum: Ideenzeile, `par`
 (Echos der Minimallösung), Länge der Minimallösung in Aktionen, Mechaniken.
-Stand: 65 Level, 205 Räume.
+Stand: 65 Level, 207 Räume.
 
 ## Welt 1 — Notizbuch
 
@@ -551,7 +551,7 @@ Tropfen: Raum 2 (kostet 5 Aktionen mehr).
 
 ## Welt 5 — Tuschebild
 
-13 Level, 41 Räume.
+13 Level, 43 Räume.
 
 ### w05_01 — Ein Strich
 
@@ -671,7 +671,7 @@ Tropfen: Raum 1 (kostet 4 Aktionen mehr).
 | 2 | Schirm und Brücke: Dein Echo ist zuerst der Schirm unter der Lampe und am Ende die Brücke vor dem Ausgang. Zwei Echos liegen in der Mulde, und nur das untere darf das Licht sehen. | 3 | 16 | lampe, leiter, mehrfach, nass, pinsel_hoch, platte, saugen, spikes, tuer |
 | 3 | Das alte Echo trägt dich über das Wasser, aber eine Stufe zu hoch, und zurückholen kannst du es nicht: Halt ihm den Pinselpunkt zu, dann versinkt es unter dir. Den Zug dafür gibt dir dein eigenes Echo am Ufer. | 2 | 15 | altes_echo, koi, mehrfach, pfuetze, pinsel_hoch, platte, saugen, tuer |
 | 4 | Die Lampe hängt über dem Pinselpunkt hinter dem Teich, nicht über deinem Weg: Nur dort wird eine Stufe trocken, und nur der Koi bringt dich hin. | 3 | 11 | koi, lampe, mehrfach, nass, pfuetze, pinsel |
-| 5 | Das offene Blatt: Keine Wand, nur Pinselpunkte und mehr Tinte, als du brauchst. Mal, was du willst, vier Wege führen hinaus. | 2 | 13 | mehrfach, pinsel, pinsel_hoch |
+| 5 | Das offene Blatt: Pinselpunkte über das ganze Blatt, ein Bambus in der Ecke und mehr Tinte, als du brauchst. Mal, was du willst: Fünf Wege führen hinaus, über die Leiter in der Mitte, über zwei Leitern am rechten Rand, über eine Ranke knapp über dem Boden, über den Bambus oder hoch oben unter der Decke. | 2 | 11 | bambus, leiter, mehrfach, pinsel, pinsel_hoch |
 
 Tropfen: Raum 4 (kostet 1 Echo mehr).
 
@@ -679,8 +679,10 @@ Tropfen: Raum 4 (kostet 1 Echo mehr).
 
 | Raum | Idee | par | Länge | Mechaniken |
 |---|---|---|---|---|
-| 1 | Hier ist die Falte umgekehrt: Was auf der Platte liegt, öffnet den Boden. Deine Stufe an der Wand liegt auf der Platte, also geh vorher vom Faltboden herunter. | 1 | 6 | falt_verkehrt, faltboden, platte |
-| 2 | Die Platte öffnet ein Loch im Boden, und durch das Loch wächst der Bambus zu dir herauf. Wecken musst du ihn von oben. | 2 | 12 | bambus, falt_verkehrt, faltboden, mehrfach, platte, saugen |
-| 3 | Es regnet wieder. Im Regen wiegt ein Echo nichts, erst ein zweites darüber gibt ihm ein Dach. Und das hält nur drei Züge. | 2 | 7 | falt_verkehrt, faltboden, mehrfach, platte, regen |
+| 1 | Notizbuch: Zwei Echos, drei Aufgaben. Eins füllt das Wasser unter der Falltür, das andere hält die Platte und wird danach deine Stufe. Zurück holst du es durch den Radiergummi hindurch. | 2 | 14 | mehrfach, pfuetze, platte, radierer, saugen, tuer |
+| 2 | Wüste: Lösch nicht die Glut, lösch den Boden neben ihr. Sie brennt dir das Loch nach unten, und dein Echo hält das Feuer von deinen Füßen fern. Das zweite fällt durch das Loch in den Sand. | 2 | 8 | glut, mehrfach, sand, spikes |
+| 3 | Origami: Der Frosch wirft weiter als du. Dein erstes Echo fliegt über ihn in den Schacht, landet auf der Platte und faltet den Boden darüber zu. Erst dann springst du selbst. | 2 | 6 | faltboden, frosch, mehrfach, platte |
+| 4 | Regen: Wirf vom trockenen Sims in den Regen und schieb das nasse Echo im Gehen bis auf das Löschblatt. Deine zweite Stufe bleibt nur unter der Finsternis trocken, und die kommt herunter. | 2 | 10 | dunkel, loeschblatt, mehrfach, regen |
+| 5 | Tusche: Ruhe am Ende. Die Brücke hat zwei Hälften: Die eine malst du, die andere wächst. Weck erst den Bambus in der Grube, dann wirf dein Echo auf den Pinselpunkt. | 1 | 13 | bambus, pinsel |
 
-Tropfen: Raum 1 (kostet 6 Aktionen mehr).
+Tropfen: Raum 5 (kostet 4 Aktionen mehr).
