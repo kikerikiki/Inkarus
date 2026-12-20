@@ -229,6 +229,10 @@ func _faecher_koi() -> void:
 	check(kois.size() > 0, "D3: Koi im Raum (%d)" % kois.size())
 	if kois.size() > 0:
 		var k = kois[0]
+		if k.pic != null:
+			# Lauf N14 A4: in Welt 5 ersetzt der neue Koi (KoiPic, acht Bilder) den Shader-Koi; geprüft in n14_a2_view_test
+			check(k.pic.position.y >= -3.01 and k.pic.position.y <= 3.01, "D3 (seit N14 A4): neuer Koi hebt und senkt sich höchstens 3 px")
+			return
 		var km: ShaderMaterial = k.art.material
 		check(km != null and km.shader.resource_path.ends_with("n12_koi.gdshader"), "D3: Koi schlängelt per Shader")
 		check(k.art.position == Vector2.ZERO, "D3: Regel-Position bleibt die Zelle (art.position = 0)")
