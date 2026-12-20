@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://4ir40b68v5qi"
-path="res://.godot/imported/pinselstrich_ende.png-e3db3847abc75ec8efeddfa92f323a9c.ctex"
+uid="uid://dviw4hbo6p4v5"
+path="res://.godot/imported/blatt.png-c58469436100dc0b3ad901401f1018df.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/n7/elemente/welt5/pinselstrich_ende.png"
-dest_files=["res://.godot/imported/pinselstrich_ende.png-e3db3847abc75ec8efeddfa92f323a9c.ctex"]
+source_file="res://textures/n7/elemente/welt5/blatt.png"
+dest_files=["res://.godot/imported/blatt.png-c58469436100dc0b3ad901401f1018df.ctex"]
 
 [params]
 

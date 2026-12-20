@@ -214,6 +214,7 @@ func setup(p_scene: PuzzleLevelScene, p_index: int, p_data: PuzzleLevelData,
 		stroke_layer.name = "Strokes"
 		stroke_layer.grid = grid
 		stroke_layer.data = data
+		stroke_layer.room = self
 		stroke_layer.set_process(false)
 		add_child(stroke_layer)
 	_floaters = Node2D.new()
