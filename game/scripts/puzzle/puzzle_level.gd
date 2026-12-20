@@ -1219,7 +1219,8 @@ func _play_end() -> void:
 
 func _end_done() -> void:
 	WorldMap.open_overview = true
-	SceneFade.change_scene(WorldMap.SCENE)
+	# Lauf N14: Der Film ist nach Schwarz ausgeblendet, die Karte blendet in 0,8 s auf.
+	SceneFade.change_scene_from_black(WorldMap.SCENE, 0.8)
 
 func _leave_to_map() -> void:
 	SceneFade.change_scene(WorldMap.SCENE)

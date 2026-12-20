@@ -17,7 +17,7 @@ run/main_scene="res://scenes/ui/title_screen.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
 boot_splash/bg_color=Color(0.957, 0.933, 0.867, 1)
 boot_splash/show_image=false
-config/icon="res://textures/icon/inkarus_icon_1024.png"
+config/icon="res://textures/icon/icon_1024.png"
 
 [audio]
 
