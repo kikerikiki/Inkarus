@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c1lkvoim14jpe"
-path="res://.godot/imported/inkarus_icon_1024.png-e3375d82bc2b26136c625ca9b7233114.ctex"
+uid="uid://dlpjw83io7pb2"
+path="res://.godot/imported/adaptiv_vordergrund_432.png-d306bdc6e1c54a8d700c9cee8b7ca69b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/icon/inkarus_icon_1024.png"
-dest_files=["res://.godot/imported/inkarus_icon_1024.png-e3375d82bc2b26136c625ca9b7233114.ctex"]
+source_file="res://textures/icon/adaptiv_vordergrund_432.png"
+dest_files=["res://.godot/imported/adaptiv_vordergrund_432.png-d306bdc6e1c54a8d700c9cee8b7ca69b.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
-compress/lossy_quality=0.85
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

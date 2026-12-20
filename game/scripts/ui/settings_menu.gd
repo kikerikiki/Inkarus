@@ -6,6 +6,8 @@ extends Control
 
 const COLOR_PAPER := Color(0.965, 0.945, 0.905)
 const COLOR_INK := Color(0.10, 0.09, 0.08)
+## Lauf N14: Aufblenden aus Schwarz nach dem Wiederansehen des Abspanns.
+const REVEAL_BLACK := 0.8
 
 ## Wohin "Zurück" führt (Titel oder Karte).
 static var return_scene := "res://scenes/ui/title_screen.tscn"
@@ -22,6 +24,9 @@ var stars_label: Label
 ## Lauf N13: „Abspann ansehen“, nur wenn er einmal ganz gesehen ist (sonst null).
 var credits_btn: Button
 var credits_film: AbspannFilm
+## Lauf N14: kleine Zeile „Lizenzen“ und das Textblatt dazu.
+var licenses_btn: Button
+var license_sheet: LicenseSheet
 ## Lauf N3: Beschriftungen, die beim Sprachwechsel neu gesetzt werden, und die beiden Knöpfe DE / EN.
 var title_label: Label
 var effects_label: Label
@@ -105,10 +110,11 @@ func _retranslate() -> void:
 		_refresh_test()
 	if credits_btn != null:
 		credits_btn.text = Lang.t("SET_WATCH_CREDITS")
+	licenses_btn.text = Lang.t("SET_LICENSES")
 	wipe_btn.text = Lang.t("SET_WIPE_CONFIRM") if _confirm_armed else Lang.t("BTN_WIPE")
 	if wipe_btn.disabled:
 		wipe_btn.text = Lang.t("SET_WIPE_DONE")
-	for b: Button in [haptics_btn, motion_btn, credits_btn, wipe_btn, back_btn, test_btn]:
+	for b: Button in [haptics_btn, motion_btn, credits_btn, licenses_btn, wipe_btn, back_btn, test_btn]:
 		if b != null:
 			var pill := b.get_node_or_null("Pill") as Control
 			if pill != null:
@@ -231,6 +237,12 @@ func _ready() -> void:
 		box.add_child(test_btn)
 		_refresh_test()
 
+	# Lauf N14: Lizenzen (Schrift des Abspanns), kleine Zeile, schlichtes Textblatt.
+	licenses_btn = UiKit.button("SET_LICENSES", Vector2(200, 52), 22, false, "PILL_LICENSES")
+	licenses_btn.name = "Licenses"
+	licenses_btn.pressed.connect(_on_licenses)
+	box.add_child(licenses_btn)
+
 	var back := UiKit.button("BTN_BACK", Vector2(360, 84), 30, true)
 	back_btn = back
 	back.pressed.connect(func() -> void:
@@ -239,14 +251,40 @@ func _ready() -> void:
 	SafeArea.watch(self, func() -> void:
 		SafeArea.fit([title, box], SafeArea.push(SafeArea.view_of(self), Vector4(120, 120, 60, 60))))
 
+func _on_licenses() -> void:
+	if license_sheet != null and is_instance_valid(license_sheet):
+		return
+	SoundBank.play("ui_tap")
+	license_sheet = LicenseSheet.new()
+	add_child(license_sheet)
+	license_sheet.closed.connect(func() -> void: license_sheet = null)
+
+## Wiederansehen: Die Zurück-Taste verlässt den Abspann (`back_allowed`). Ist er zu Ende, steht der
+## Schirm schwarz; die Einstellungen blenden in 0,8 s auf (wie die Weltkarte nach dem Spiel).
 func _on_watch_credits() -> void:
 	if credits_film != null and is_instance_valid(credits_film):
 		return
 	SoundBank.play("ui_tap")
-	credits_film = AbspannFilm.play(self, get_viewport_rect().size)
-	credits_film.finished.connect(func(_ok: bool) -> void:
+	credits_film = AbspannFilm.play(self, get_viewport_rect().size, true)
+	credits_film.finished.connect(func(ok: bool) -> void:
 		credits_film.queue_free()
-		credits_film = null)
+		credits_film = null
+		if ok:
+			_reveal_from_black())
+
+func _reveal_from_black() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "AufblendenSchwarz"
+	layer.layer = 41
+	var rect := ColorRect.new()
+	rect.color = Color.BLACK
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(rect)
+	add_child(layer)
+	var tw := create_tween()
+	tw.tween_property(rect, "modulate:a", 0.0, REVEAL_BLACK)
+	tw.tween_callback(layer.queue_free)
 
 func _on_wipe() -> void:
 	if not _confirm_armed:

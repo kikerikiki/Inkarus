@@ -15,9 +15,13 @@ extends CanvasLayer
 ##            Die Zeiten hängen an der Abspielzeit der MUSIK (`Music.story_time()`), nicht an
 ##            einer eigenen Uhr. Weicht der Film um mehr als MAX_DRIFT ab, wird er an die
 ##            Musik angeglichen.
-##   Ende     Film zu Ende: Spielstand merkt „ganz gesehen“ (Notiz `abspann:ganz`), dann
-##            `finished(true)`. Wer ihn schon ganz gesehen hat, bekommt nach 3 s einen
-##            Knopf „Überspringen“ (`finished(false)`); Tippen tut sonst nichts.
+##   Ende     Film zu Ende: er blendet in FADE_OUT (1,2 s) nach Schwarz aus, Spielstand merkt
+##            „ganz gesehen“ (Notiz `abspann:ganz`), dann `finished(true)`; der Schirm bleibt
+##            schwarz, bis der Aufrufer ihn aufblendet. Lauf N14: Der Abspann ist nie
+##            überspringbar, Tippen tut nichts. Einzige Ausnahme `back_allowed` (Wiederansehen
+##            aus den Einstellungen): Zurück-Taste des Handys (ui_cancel,
+##            NOTIFICATION_WM_GO_BACK_REQUEST) beendet ihn (`finished(false)`). Sonst tut sie
+##            nichts: solange der Film läuft, beendet sie auch die App nicht.
 ## „Bewegung reduzieren“: Der Film läuft trotzdem (er ist der Inhalt); die Texte
 ## blenden wie sonst, es kommt keine zusätzliche Bewegung dazu.
 ## Reine Darstellung.
@@ -36,12 +40,11 @@ const TEXT_COLOR := Color("fcf6e6")
 const GLOW_COLOR := Color(0.13, 0.13, 0.15)
 ## Weicher Schein: sechs Hüllen, groß und schwach bis klein und kräftiger (px bei 1320 Filmhöhe, Deckkraft).
 const GLOW := [[50.0, 0.05], [40.0, 0.06], [31.0, 0.07], [23.0, 0.08], [16.0, 0.09], [9.0, 0.10]]
-const SKIP_AFTER := 3.0
-const SKIP_FADE := 0.4
 const MAX_DRIFT := 0.10
 const RESEEK_GAP := 2.0
 const FIRST_FRAME_LIMIT := 4.0
-const END_HOLD := 1.0
+## Ausblenden nach Schwarz am Ende des Films.
+const FADE_OUT := 1.2
 
 var view := Vector2(720, 1280)
 var root_ctl: Control
@@ -49,12 +52,14 @@ var bg: ColorRect
 var clip: Control
 var player: VideoStreamPlayer
 var text_layer: Control
-var skip_btn: Button
+var black: ColorRect          ## Ausblenden am Ende (liegt über Film und Text)
+var black_alpha := 0.0
 var duration := 90.0
 var fade := 0.9
 var width_frac := 0.72
 var blocks: Array = []        ## je {von, bis, mid, node, text_box, lines}
-var skippable := false        ## beim Start: schon einmal ganz gesehen
+var back_allowed := false     ## Wiederansehen aus den Einstellungen: Zurück-Taste verlässt den Abspann
+var _quit_on_back := true
 var video_ok := false
 var video_failed := false
 var music_started := false
@@ -72,8 +77,9 @@ var _end_at := -1.0
 var _paused := false
 var _font: Font
 
-static func play(parent: Node, p_view: Vector2) -> AbspannFilm:
+static func play(parent: Node, p_view: Vector2, p_back_allowed := false) -> AbspannFilm:
 	var film := AbspannFilm.new()
+	film.back_allowed = p_back_allowed
 	parent.add_child(film)
 	film.start(p_view)
 	return film
@@ -84,7 +90,9 @@ func _init() -> void:
 
 func start(p_view: Vector2) -> void:
 	view = p_view
-	skippable = GameState.note_seen(SEEN_NOTE)
+	# Zurück-Taste des Handys beendet sonst die App: solange der Film läuft, nicht.
+	_quit_on_back = get_tree().quit_on_go_back
+	get_tree().quit_on_go_back = false
 	root_ctl = Control.new()
 	root_ctl.name = "Root"
 	root_ctl.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -127,7 +135,7 @@ func start(p_view: Vector2) -> void:
 		player.finished.connect(_on_video_finished)
 		clip.add_child(player)
 		player.play()
-	_build_skip()
+	_build_black()
 	_layout()
 	root_ctl.resized.connect(_layout)
 	set_process(true)
@@ -196,13 +204,14 @@ func _load_blocks() -> void:
 			"mid": float(entry.get("mitte_y", 0.5)), "node": node, "text_box": main_box,
 			"text": text})
 
-func _build_skip() -> void:
-	skip_btn = UiKit.button("BTN_SKIP", Vector2(210, 64), 26, false)
-	skip_btn.name = "Skip"
-	skip_btn.visible = false
-	skip_btn.modulate.a = 0.0
-	skip_btn.pressed.connect(skip)
-	root_ctl.add_child(skip_btn)
+func _build_black() -> void:
+	black = ColorRect.new()
+	black.name = "Schwarz"
+	black.color = Color.BLACK
+	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	black.modulate.a = 0.0
+	root_ctl.add_child(black)
 
 ## Film = Höhe des Schirms, Breite nach dem Seitenverhältnis des Films, mittig.
 func film_rect() -> Rect2:
@@ -240,11 +249,6 @@ func _layout() -> void:
 				label.add_theme_constant_override("outline_size", int(round(glow)))
 				if label.text == "":
 					label.text = " "   # Leerzeile hat die Höhe ihrer Schriftgröße
-	if skip_btn != null:
-		skip_btn.size = skip_btn.get_combined_minimum_size()
-		var inset := SafeArea.insets(view)
-		skip_btn.position = Vector2(view.x - skip_btn.size.x - maxf(24.0, inset.w + 16.0),
-			maxf(24.0, inset.x + 16.0))
 
 # ---------------------------------------------------------------- Zeit
 
@@ -281,9 +285,13 @@ func _process(delta: float) -> void:
 		elif _wait > FIRST_FRAME_LIMIT:
 			_fail_video()
 	var t := film_time()
+	if _end_at >= 0.0:
+		# Film und Musik sind zu Ende (die Musik meldet dann keine Zeit mehr): Die Texte bleiben,
+		# wie sie am Ende stehen, und blenden nicht noch einmal ein, während das Bild ausblendet.
+		t = duration
 	last_t = t
 	_update_blocks(t)
-	_update_skip(t)
+	_update_black()
 	_track(t)
 	if _end_at < 0.0 and t >= duration - 0.02 and (video_failed or player == null or not player.is_playing()):
 		_begin_end()
@@ -323,13 +331,12 @@ func block_alpha(i: int, t: float) -> float:
 	var b: Dictionary = blocks[i]
 	return clampf(minf((t - float(b["von"])) / fade, (float(b["bis"]) - t) / fade), 0.0, 1.0)
 
-func _update_skip(t: float) -> void:
-	if skip_btn == null or not skippable or _end_at >= 0.0:
+## Ausblenden nach Schwarz: läuft über die eigene Uhr ab dem Ende des Films.
+func _update_black() -> void:
+	if black == null or _end_at < 0.0:
 		return
-	if clock - running_since >= SKIP_AFTER and (video_ok or video_failed) and t >= 0.0:
-		if not skip_btn.visible:
-			skip_btn.visible = true
-			create_tween().tween_property(skip_btn, "modulate:a", 1.0, SKIP_FADE)
+	black_alpha = clampf(1.0 - (_end_at - clock) / FADE_OUT, 0.0, 1.0)
+	black.modulate.a = black_alpha
 
 ## Hält Film und Musik im Takt: weicht das Bild um mehr als MAX_DRIFT von der Musik ab, wird es
 ## nachgeführt (höchstens alle RESEEK_GAP Sekunden).
@@ -351,9 +358,7 @@ func _on_video_finished() -> void:
 		_begin_end()
 
 func _begin_end() -> void:
-	_end_at = clock + END_HOLD
-	if skip_btn != null:
-		skip_btn.visible = false
+	_end_at = clock + FADE_OUT
 
 func _fail_video() -> void:
 	video_failed = true
@@ -374,18 +379,24 @@ func _complete() -> void:
 	GameState.mark_note(SEEN_NOTE)
 	_close(true)
 
-## „Überspringen“ (nur nach ganz gesehenem Film).
-func skip() -> void:
-	if done or not skippable:
+## Zurück-Taste (nur beim Wiederansehen aus den Einstellungen).
+func leave() -> void:
+	if done or not back_allowed:
 		return
-	SoundBank.play("ui_tap")
 	_close(false)
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		if back_allowed:
+			leave()
+		get_viewport().set_input_as_handled()
 
 func _close(ok: bool) -> void:
 	if done:
 		return
 	done = true
 	set_process(false)
+	_restore_back()
 	if player != null and is_instance_valid(player):
 		player.stop()
 	Music.story_end(self, 0.8 if not ok else Music.STORY_OUT)
@@ -399,8 +410,14 @@ func jump_to(t: float) -> void:
 		Music.story_seek(self, t)
 	_last_seek = clock
 
+func _restore_back() -> void:
+	if is_inside_tree():
+		get_tree().quit_on_go_back = _quit_on_back
+
 func _notification(what: int) -> void:
 	match what:
+		NOTIFICATION_WM_GO_BACK_REQUEST:
+			leave()
 		NOTIFICATION_APPLICATION_PAUSED:
 			_set_paused(true)
 		NOTIFICATION_APPLICATION_RESUMED:
@@ -421,3 +438,5 @@ func _exit_tree() -> void:
 	# Fällt die Szene weg, bevor der Film zu Ende ist: Musik sauber zumachen.
 	if not done and Music != null:
 		Music.story_end(self, 0.8)
+	if not done and get_tree() != null:
+		get_tree().quit_on_go_back = _quit_on_back

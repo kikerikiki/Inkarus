@@ -26,6 +26,7 @@ SET_WIPE_DONE;Fortschritt gelöscht;Progress deleted;Einstellungen;
 SET_STARS;Gesammelte Sterne: %d;Stars collected: %d;Einstellungen;
 SET_TEST_ON;Testmodus: an;Test mode: on;Einstellungen;
 SET_TEST_OFF;Testmodus: aus;Test mode: off;Einstellungen;
+SET_LICENSES;Lizenzen;Licenses;Einstellungen (Zeile unten, öffnet das Lizenzblatt);
 HUD_GOAL;Ziel: %d;Goal: %d;Level-Anzeige (Kopfzeile, Pause, Abschluss-Bildschirm);
 HUD_PAUSE;Pause;Paused;Level-Anzeige (Kopfzeile, Pause, Abschluss-Bildschirm);
 RULE_RANGE;Wurfweite %d;Throw range %d;Raum (Hinweise, Regelzeile);

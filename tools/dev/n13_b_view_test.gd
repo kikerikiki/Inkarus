@@ -7,8 +7,7 @@ extends SceneTree
 ##   godot --path game --script res://../tools/dev/n13_b_view_test.gd
 ## Geprüft: Film und Musik starten zusammen, Musik ohne Schleife, Weltmusik aus, jeder Textblock zu seiner Zeit
 ## (Ein-/Ausblenden 0,9 s, Breite höchstens 72 % des Films, Lage mitte_y, Wortlaut), Deutsch und Englisch,
-## erster Durchlauf ohne Überspringen, nach ganzem Durchlauf im Spielstand gemerkt, zweiter Durchlauf mit Knopf nach
-## 3 s, Einstellungen-Zeile, alter Spielstand ohne das Feld, Bewegung reduzieren.
+## nie ein Überspringen-Knopf (N14), nach ganzem Durchlauf im Spielstand gemerkt, Einstellungen-Zeile, alter Spielstand ohne das Feld, Bewegung reduzieren.
 const SAVE := "user://n13-b-test.save"
 const TEXTS := "res://data/abspann_texte.json"
 
@@ -195,23 +194,22 @@ func _blocks() -> void:
 # ---------------------------------------------------------------- Durchläufe
 
 func _first_and_second_run() -> void:
-	print("-- erster Durchlauf: kein Überspringen --")
+	print("-- Durchläufe: nie überspringbar (N14) --")
 	gs.notes = {}
 	var film = _new_film()
 	var tap := {"done": false}
 	film.finished.connect(func(ok: bool) -> void: tap["done"] = true; tap["ok"] = ok)
 	await until(func() -> bool: return film.music_started, 8.0)
-	check(not film.skippable and not gs.note_seen(AF.SEEN_NOTE), "noch nie ganz gesehen: nicht überspringbar")
+	check(film.find_child("Skip", true, false) == null and not gs.note_seen(AF.SEEN_NOTE), "noch nie ganz gesehen: kein Überspringen-Knopf")
 	await wait(3.6)
-	check(not film.skip_btn.visible, "nach 3 s kein Überspringen-Knopf (erster Durchlauf)")
+	check(film.find_child("Skip", true, false) == null, "nach 3 s kein Überspringen-Knopf (erster Durchlauf)")
 	var ev := InputEventMouseButton.new()
 	ev.button_index = MOUSE_BUTTON_LEFT
 	ev.pressed = true
 	ev.position = film.view * 0.5
 	Input.parse_input_event(ev)
 	await wait(0.4)
-	film.skip()
-	check(not tap["done"] and not film.done, "Tippen und skip() tun nichts")
+	check(not tap["done"] and not film.done, "Tippen tut nichts")
 	film.jump_to(87.0)
 	var done := await until(func() -> bool: return tap["done"], 10.0)
 	check(done and tap.get("ok", false) == true and film.completed, "Film zu Ende: finished(true)")
@@ -220,21 +218,11 @@ func _first_and_second_run() -> void:
 	check(f != null and (JSON.parse_string(f.get_as_text()) as Dictionary)["notes"].has(AF.SEEN_NOTE), "… und in der Datei")
 	holder_free(film)
 	await wait(1.0)
-	print("-- zweiter Durchlauf: Knopf nach 3 s --")
+	print("-- zweiter Durchlauf: auch jetzt kein Knopf --")
 	var film2 = _new_film()
-	var r2 := {"done": false, "ok": true}
-	film2.finished.connect(func(ok: bool) -> void: r2["done"] = true; r2["ok"] = ok)
 	await until(func() -> bool: return film2.music_started, 8.0)
-	check(film2.skippable, "schon ganz gesehen: überspringbar")
-	await wait(2.0)
-	check(not film2.skip_btn.visible, "nach 2 s noch kein Knopf")
-	await wait(1.6)
-	check(film2.skip_btn.visible and film2.skip_btn.text == str(LANG.call("t", "BTN_SKIP")), "nach 3 s: Knopf „%s“" % film2.skip_btn.text)
-	await wait(0.6)
-	check(film2.skip_btn.modulate.a > 0.95, "Knopf ist da (Deckkraft %.2f)" % film2.skip_btn.modulate.a)
-	film2.skip_btn.pressed.emit()
-	await wait(0.2)
-	check(r2["done"] and r2["ok"] == false and film2.done, "Überspringen: finished(false), selbes Ziel wie am Ende")
+	await wait(3.8)
+	check(film2.find_child("Skip", true, false) == null, "schon ganz gesehen: nach 3 s trotzdem kein Knopf")
 	holder_free(film2)
 	await until(func() -> bool: return music.story_state() == 0, 4.0)
 
@@ -265,7 +253,7 @@ func _settings() -> void:
 	b.pressed.emit()
 	await wait(1.2)
 	var film = m.get("credits_film")
-	check(film != null and film.music_started and film.skippable, "Knopf startet den Film (mit Überspringen)")
+	check(film != null and film.music_started and film.back_allowed, "Knopf startet den Film (Zurück-Taste erlaubt)")
 	film.jump_to(86.5)
 	await until(func() -> bool: return m.get("credits_film") == null, 12.0)
 	check(m.get("credits_film") == null and is_instance_valid(m) and m.is_inside_tree(), "danach wieder in den Einstellungen")

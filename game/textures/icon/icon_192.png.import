@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bxubo586kkwmc"
-path="res://.godot/imported/android_adaptive_bg_432.png-4bfa71dec268e974f07856752dcecb88.ctex"
+uid="uid://bg3le8g0kjf3l"
+path="res://.godot/imported/icon_192.png-0dadf2b1cae90bd36e64f3b67d8b7df2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/icon/android_adaptive_bg_432.png"
-dest_files=["res://.godot/imported/android_adaptive_bg_432.png-4bfa71dec268e974f07856752dcecb88.ctex"]
+source_file="res://textures/icon/icon_192.png"
+dest_files=["res://.godot/imported/icon_192.png-0dadf2b1cae90bd36e64f3b67d8b7df2.ctex"]
 
 [params]
 

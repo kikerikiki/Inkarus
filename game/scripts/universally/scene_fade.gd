@@ -45,6 +45,9 @@ var last_world := 0
 ## Nur für Tests: so lange tut der Lader künstlich, als dauere das Laden.
 var test_delay := 0.0
 var _resume: Tween
+## Lauf N14: Wechsel aus Schwarz (Abspann -> Weltkarte): kein Fleck, kein Ladebild, die neue Szene blendet in `_black_in` s auf.
+var _from_black := false
+var _black_in := 0.8
 ## Die vorgeladenen Beigaben der neuen Szene: Sie bleiben bis zum nächsten
 ## Wechsel gehalten, damit `load()` sie aus dem Zwischenspeicher bekommt.
 var _held: Array = []
@@ -80,6 +83,15 @@ func _input(event: InputEvent) -> void:
 		if view.x > 0.0 and view.y > 0.0:
 			_origin = (at / view).clamp(Vector2(0.05, 0.05), Vector2(0.95, 0.95))
 
+## Wie `change_scene`, aber der Schirm ist schon schwarz (der Abspann blendet am Ende nach
+## Schwarz aus): Die neue Szene blendet in `seconds` aus Schwarz auf, ohne Tintenfleck.
+func change_scene_from_black(path: String, seconds := 0.8) -> void:
+	if _busy:
+		return
+	_from_black = true
+	_black_in = seconds
+	change_scene(path)
+
 ## Wechselt zur Szene `path`. Ein zweiter Aufruf während eines Wechsels
 ## zählt nicht.
 func change_scene(path: String) -> void:
@@ -95,7 +107,13 @@ func change_scene(path: String) -> void:
 	_block.mouse_filter = Control.MOUSE_FILTER_STOP
 	var wanted := _request(path, world)
 
-	await _cover()
+	if _from_black:
+		_rect.material = null
+		_rect.color = Color.BLACK
+		_rect.modulate.a = 1.0
+		_rect.visible = true
+	else:
+		await _cover()
 
 	# Warten, bis alles geladen ist; nach 0,25 s zeigt der Ladebildschirm.
 	var loaded := true
@@ -108,7 +126,7 @@ func change_scene(path: String) -> void:
 		if st == ResourceLoader.THREAD_LOAD_LOADED \
 				and float(Time.get_ticks_msec() - t_start) / 1000.0 >= test_delay:
 			break
-		if shown_at < 0 and float(Time.get_ticks_msec() - t_start) / 1000.0 > LOAD_AFTER:
+		if shown_at < 0 and not _from_black and float(Time.get_ticks_msec() - t_start) / 1000.0 > LOAD_AFTER:
 			shown_at = Time.get_ticks_msec()
 			loadings += 1
 			await _show_loading(world)
@@ -142,6 +160,7 @@ func change_scene(path: String) -> void:
 	if _loading != null:
 		await _hide_loading()
 	await _reveal()
+	_from_black = false
 	_rect.visible = false
 	_block.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_busy = false
@@ -218,6 +237,11 @@ func _cover() -> void:
 	await tw2.finished
 
 func _reveal() -> void:
+	if _from_black:
+		var tw0 := create_tween()
+		tw0.tween_property(_rect, "modulate:a", 0.0, _black_in)
+		await tw0.finished
+		return
 	if _reduced():
 		_rect.material = null
 		var tw := create_tween()

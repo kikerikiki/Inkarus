@@ -26,6 +26,7 @@ SET_WIPE_DONE,Fortschritt gelöscht,Progress deleted
 SET_STARS,Gesammelte Sterne: %d,Stars collected: %d
 SET_TEST_ON,Testmodus: an,Test mode: on
 SET_TEST_OFF,Testmodus: aus,Test mode: off
+SET_LICENSES,Lizenzen,Licenses
 HUD_GOAL,Ziel: %d,Goal: %d
 HUD_PAUSE,Pause,Paused
 RULE_RANGE,Wurfweite %d,Throw range %d
