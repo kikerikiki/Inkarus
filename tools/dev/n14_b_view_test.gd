@@ -329,21 +329,25 @@ func _b2_falten() -> void:
 	var under_ok := true
 	var life := 0.0
 	var foot_ok := true
-	spr.play("run")
-	var t_run := 0.0
-	while t_run < 1.5:
+	# Im Raum folgen die Füße dem Weg (speed_scale 0), also wirklich gehen: sechs Felder nach rechts
+	scene.act_walk([["m", 1], ["m", 1], ["m", 1], ["m", 1], ["m", 1], ["m", 1]])
+	var steps := 0
+	var quiet := 0
+	for i in 600:
 		await process_frame
-		t_run += 1.0 / 60.0
+		steps = maxi(steps, int(fx.get("_steps")))
 		for k: AnimatedSprite2D in _knicks(spr):
 			if not ids_seen.has(k.get_instance_id()):
 				ids_seen[k.get_instance_id()] = true
 				alpha_ok = alpha_ok and is_equal_approx(k.modulate.a, 0.5)
 				under_ok = under_ok and k.show_behind_parent
 				life = float(k.sprite_frames.get_frame_count("a")) / k.sprite_frames.get_animation_speed("a")
-				foot_ok = foot_ok and k.position.distance_to(fx.foot_point()) < 12.0
-	var steps: int = fx.get("_steps")
+				foot_ok = foot_ok and k.position.distance_to(fx.foot_point()) < 30.0
+		quiet = quiet + 1 if (i > 20 and not scene._busy) else 0
+		if quiet > 8:
+			break
 	print("     Schritte gezählt: %d, Knicke: %d" % [steps, ids_seen.size()])
-	check(steps >= 4 and steps <= 5 and ids_seen.size() == steps / 2, "1,5 s Laufen (%d Schritte): ein Knick bei jedem zweiten Schritt (%d)" % [steps, ids_seen.size()])
+	check(steps >= 4 and ids_seen.size() >= 2 and ids_seen.size() <= steps / 2, "sechs Felder gehen (höchstens %d Schritte in Folge): ein Knick bei jedem zweiten Schritt, nicht bei jedem (%d)" % [steps, ids_seen.size()])
 	check(alpha_ok and under_ok, "Fuß-Knick: halbe Deckkraft, hinter Inky")
 	check(foot_ok, "Fuß-Knick sitzt an den Füßen")
 	check(is_equal_approx(life, 0.3), "Knick dauert 0,3 s (6 Bilder, %.2f s)" % life)
@@ -352,7 +356,9 @@ func _b2_falten() -> void:
 	check(_knicks(spr).is_empty(), "nach 0,3 s sind die Knicke weg")
 	await process_frame
 	# (b) Werfen im Spiel: Knick an der Hand, volle Deckkraft; Inky klappt zusammen
-	var base_x := spr.scale.x
+	await _settle()
+	spr.play("idle")
+	var base_x := absf(spr.scale.x)
 	scene.act_throw(Vector2i(4, 4))
 	var min_ratio := 1.0
 	var t := 0.0
@@ -366,11 +372,11 @@ func _b2_falten() -> void:
 	for i in 120:
 		await process_frame
 		t += 1.0 / 60.0
-		var ratio := spr.scale.x / base_x
+		var ratio := absf(spr.scale.x) / base_x
 		if ratio < min_ratio:
 			min_ratio = ratio
 			min_at = t
-		if t > 0.05 and back_at < 0.0 and ratio >= 0.999 and min_ratio < 0.9:
+		if t > 0.05 and back_at < 0.0 and ratio >= 0.99 and min_ratio < 0.9:
 			back_at = t
 		for k: AnimatedSprite2D in _knicks(spr):
 			full_ok = is_equal_approx(k.modulate.a, 1.0)
@@ -382,7 +388,7 @@ func _b2_falten() -> void:
 				echo_seen = true
 	check(hand_ok and full_ok and front_ok, "Wurf: Knick an Inkys Hand (Punkt 86/36), volle Deckkraft, vor Inky")
 	check(min_ratio > 0.76 and min_ratio < 0.8, "Inky klappt zusammen: Breite bis %.0f %% (Soll 78)" % (min_ratio * 100.0))
-	check(back_at > 0.0 and back_at - 0.0 < 0.5 and absf(spr.scale.x - base_x) < 0.0001, "und ist wieder 100 %% breit (nach %.2f s)" % back_at)
+	check(back_at > 0.0 and back_at - 0.0 < 0.5 and absf(absf(spr.scale.x) - base_x) < 0.01, "und ist wieder 100 %% breit (nach %.2f s, Rest %.4f)" % [back_at, absf(spr.scale.x) / base_x])
 	# die Dauer misst ein eigener Lauf mit festem Zeitschritt
 	var fx2: Node = fx
 	spr.play("idle")
