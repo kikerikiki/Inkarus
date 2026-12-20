@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c7wf3noi2vqjv"
-path="res://.godot/imported/origami_flaechen.png-8cd33983d3da73d10d952fe901d475af.ctex"
+uid="uid://ds8uee656escy"
+path="res://.godot/imported/echo_dissolve.png-4682bae5b2ad8a9f29b6d55538696a7c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/player/skins/origami/origami_flaechen.png"
-dest_files=["res://.godot/imported/origami_flaechen.png-8cd33983d3da73d10d952fe901d475af.ctex"]
+source_file="res://textures/player/skins/origami/echo_dissolve.png"
+dest_files=["res://.godot/imported/echo_dissolve.png-4682bae5b2ad8a9f29b6d55538696a7c.ctex"]
 
 [params]
 

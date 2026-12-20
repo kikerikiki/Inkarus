@@ -81,6 +81,8 @@ SKIN_LOCKED_STARS;%s bis %s.;%s to unlock %s.;Skins (Auswahl);
 SKIN_CHOSEN;%s gewählt.;%s chosen.;Skins (Auswahl);
 SKIN_NEW;Neuer Skin: %s;New skin: %s;Skin-Freischaltung (Neuer Skin);
 SKIN_NEW_WRAPPED;Neuer Skin:\n%s;New skin:\n%s;Skin-Freischaltung (Neuer Skin);
+SKIN_SWITCH;Wechseln;Switch;Skin-Freischaltung (Neuer Skin, Knopf am Levelende);
+SKIN_KEEP;Behalten;Keep;Skin-Freischaltung (Neuer Skin, Knopf am Levelende);
 SKIN_SCHWARZ;Inky;Inky;Name des Skins (game/data/skins.json): Skin-Auswahl, Freischaltung;
 SKIN_BLEISTIFT;Erinnerung;Memory;Name des Skins (game/data/skins.json): Skin-Auswahl, Freischaltung;
 SKIN_RADIERT;Verblasst;Faded;Name des Skins (game/data/skins.json): Skin-Auswahl, Freischaltung;
@@ -92,7 +94,6 @@ SKIN_FROSCH;Alter Gefährte;Old Companion;Name des Skins (game/data/skins.json):
 SKIN_TUSCHE;Eigene Tinte;Ink of My Own;Name des Skins (game/data/skins.json): Skin-Auswahl, Freischaltung;
 SKIN_MORGENLICHT;Erstes Licht;First Light;Name des Skins (game/data/skins.json): Skin-Auswahl, Freischaltung;
 SKIN_ERSTE_SKIZZE;Neubeginn;New Beginning;Name des Skins (game/data/skins.json): Skin-Auswahl, Freischaltung;
-SKIN_BAMBUS;Bambus;Bamboo;Name des Skins (game/data/skins.json): Skin-Auswahl, Freischaltung;
 SKIN_KATZE;Neun Leben;Nine Lives;Name des Skins (game/data/skins.json): Skin-Auswahl, Freischaltung;
 NOTES_TITLE;Notizen;Notes;Notizen;
 NOTES_COUNT_CARDS;%d von %d entdeckt;%d of %d discovered;Notizen;

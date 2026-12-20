@@ -85,6 +85,8 @@ SKIN_NEW,Neuer Skin: %s,New skin: %s
 SKIN_NEW_WRAPPED,"Neuer Skin:
 %s","New skin:
 %s"
+SKIN_SWITCH,Wechseln,Switch
+SKIN_KEEP,Behalten,Keep
 SKIN_SCHWARZ,Inky,Inky
 SKIN_BLEISTIFT,Erinnerung,Memory
 SKIN_RADIERT,Verblasst,Faded
@@ -96,7 +98,6 @@ SKIN_FROSCH,Alter Gefährte,Old Companion
 SKIN_TUSCHE,Eigene Tinte,Ink of My Own
 SKIN_MORGENLICHT,Erstes Licht,First Light
 SKIN_ERSTE_SKIZZE,Neubeginn,New Beginning
-SKIN_BAMBUS,Bambus,Bamboo
 SKIN_KATZE,Neun Leben,Nine Lives
 NOTES_TITLE,Notizen,Notes
 NOTES_COUNT_CARDS,%d von %d entdeckt,%d of %d discovered

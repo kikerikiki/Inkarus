@@ -216,6 +216,7 @@ func _build() -> void:
 	_fit_wet()
 	fig.animation_finished.connect(_on_finished)
 	fig.frame_changed.connect(_apply_tint)
+	fig.frame_changed.connect(_on_unfold_frame)
 	_stand(false)
 
 func set_facing(dir: int) -> void:
@@ -302,7 +303,27 @@ func spawn(p_wet: bool, p_boost: float = 1.0) -> void:
 	_sync_gloss()
 	fig.play(A_SPAWN)
 	fig.set_frame_and_progress(0, 0.0)
+	_fold_wait = Skins.folds(Skins.current_id()) and not ObjectArt.reduced()
 	_run()
+
+## Lauf N14 (B2): Das Echo des Origami-Skins entfaltet sich beim Landen: Sobald die Figur aus der Lache
+## kommt (Bild 3), wächst ihre Breite in 0,2 s von 60 auf 100 %. „Bewegung reduzieren“: nichts.
+const UNFOLD_FROM := 0.6
+const UNFOLD_TIME := 0.2
+const UNFOLD_FRAME := 2
+var _fold_wait := false
+var _unfold: Tween
+
+func _on_unfold_frame() -> void:
+	if not _fold_wait or fig.animation != A_SPAWN or fig.frame < UNFOLD_FRAME:
+		return
+	_fold_wait = false
+	if _unfold != null and _unfold.is_valid():
+		_unfold.kill()
+	var sx := absf(fig.scale.x)
+	fig.scale.x = sx * UNFOLD_FROM * float(facing)
+	_unfold = create_tween()
+	_unfold.tween_property(fig, "scale:x", sx * float(facing), UNFOLD_TIME)
 
 ## Die Regeln sagen nass oder trocken. Ein stehendes nasses Echo trocknet
 ## sichtbar (Bild 8 bis 12); ohne `animate` steht es sofort richtig.
@@ -358,6 +379,10 @@ func set_drops(n: int) -> void:
 
 func _stand(p_wet: bool) -> void:
 	phase = "wet" if p_wet else "dry"
+	_fold_wait = false
+	if _unfold != null and _unfold.is_valid():
+		_unfold.kill()
+		fig.scale.x = absf(fig.scale.x) * float(facing)   # Lauf N14: das Entfalten ist zu Ende (auch abgebrochen)
 	fig.stop()
 	fig.speed_scale = 1.0
 	fig.animation = A_WET if p_wet else A_DRY

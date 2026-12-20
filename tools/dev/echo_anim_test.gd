@@ -556,7 +556,7 @@ func _check_styles() -> void:
 	var cell := Vector2i(6, 2)
 	var styles := 0
 	for skin: Dictionary in skins.all():
-		if str(skin["id"]) == "schwarz" or str(skin["id"]) == "katze":   # die Katze ist gezeichnet (kein Shader): katze_view_test
+		if str(skin["id"]) in ["schwarz", "katze", "origami"]:   # die Katze und (N14) Gefaltete Hoffnung sind gezeichnet (kein Shader): katze_view_test, n14_b_view_test
 			continue
 		styles += 1
 		var id := str(skin["id"])
@@ -601,7 +601,7 @@ func _check_styles() -> void:
 			check(seen.has(a), "Stil %s: %s kam vor" % [id, a])
 		check(wrong == 0, "Skin %s: Skin-Shader und Standardstreifen in jedem Bild richtig (%d falsch)" % [id, wrong])
 		check(ps.animation == &"idle" and style_look_ok(id, ps), "Skin %s: nach Undo wieder im Skin-Shader" % id)
-	check(styles == 11, "elf Skins mit Shader geladen (%d)" % styles)
+	check(styles == 9, "neun Skins mit Shader geladen (%d)" % styles)
 	# Abbruch mitten im Wurf: das Material bleibt das des Skins
 	var last_id := str(skins.current()["id"])
 	await load_room("stil_abbruch", FLAT)

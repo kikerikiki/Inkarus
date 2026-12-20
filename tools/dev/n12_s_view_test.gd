@@ -187,7 +187,7 @@ func _a5() -> void:
 	_fresh()
 	var Sk: GDScript = load("res://scripts/universally/skins.gd")
 	var ids: PackedStringArray = Sk.ids()
-	check(ids.has("bambus") and ids.size() == 13, "13 Skins in der Liste, Bambus ist dabei (%d)" % ids.size())
+	check(not ids.has("bambus") and ids.size() == 12, "12 Skins in der Liste, Bambus ist seit N14 entfernt (%d)" % ids.size())
 	var table: Array = []
 	var fresh_free: Array = []
 	for sid in ids:
@@ -236,7 +236,7 @@ func _a5() -> void:
 	var sd: Callable = func(i: String) -> Dictionary: return gs.skin_def(i)
 	check(sd.call("asche").get("tropfen_welt") == 2, "Nachglut (Glut): Welt 2")
 	check(sd.call("regen").get("tropfen_welt") == 4, "Die Wolke (Regen): Welt 4")
-	check(sd.call("bambus").get("tropfen_welt") == 5, "Bambus: Welt 5")
+	check(sd.call("bambus").is_empty() and not gs.skin_free("bambus"), "Bambus: kein Eintrag mehr, nie frei (N14)")
 	# alte Stände behalten, was sie hatten: die alte Sternschwelle (50 / 110) gilt weiter
 	_stars_to(49, false)
 	check(not gs.skin_free("asche"), "49 Sterne ohne Tropfen in Welt 2: Nachglut noch gesperrt")
@@ -251,20 +251,10 @@ func _a5() -> void:
 	gs.skins_shown = {"regen": true}
 	check(gs.skin_free("regen"), "wer die Wolke schon gezeigt bekommen hat, behält sie")
 	gs.skins_shown = {}
-	# Bambus: Shader, Effekt, Farbe, Name
-	check(ResourceLoader.exists("res://shaders/skins/bambus.gdshader") and ResourceLoader.exists("res://scripts/ui/skins/bambus_fx.gd"), "Bambus: Shader und Effekt da")
-	check(Sk.color_of("bambus").get_luminance() < 0.35, "Bambus: Farbe für schwarz (Echos) ist dunkel genug (Luminanz %.3f)" % Sk.color_of("bambus").get_luminance())
-	check(Sk.display_name("bambus") != "", "Bambus: Name %s" % Sk.display_name("bambus"))
-	var sp: AnimatedSprite2D = load("res://scripts/ui/inky_sprite.gd").build(160.0, "bambus")
-	root.add_child(sp)
-	await process_frame
-	check(sp.material is ShaderMaterial and sp.get_node_or_null("Effekt") != null, "Bambus: gebauter Inky trägt den Shader und den Effekt (Blatt)")
-	sp.queue_free()
-	# Gefaltete Hoffnung: Farben von Welt 3
-	var src := FileAccess.get_file_as_string("res://shaders/skins/origami.gdshader")
-	check(src.contains("0.965, 0.941, 0.980") and src.contains("0.627, 0.510, 0.722") and src.contains("0.118, 0.251, 0.314") and src.contains("0.220, 0.455, 0.494"),
-		"Gefaltete Hoffnung: Papier #f6f0fa, Schatten #a082b8, Linien #1e4050, Akzent #38747e im Shader")
-	check(Sk.color_of("origami").to_html(false) == "1e4050", "Gefaltete Hoffnung: Farbe der Echos #1e4050")
+	# Bambus: weg (Lauf N14, B1); Gefaltete Hoffnung: fertige Bilder statt Shader (Lauf N14, B2), Farbe der Echo-Tinte bleibt
+	check(not ResourceLoader.exists("res://shaders/skins/bambus.gdshader") and not ResourceLoader.exists("res://scripts/ui/skins/bambus_fx.gd"), "Bambus: Shader und Effekt sind aus dem Spiel")
+	check(not ResourceLoader.exists("res://shaders/skins/origami.gdshader") and Sk.strips_dir("origami") != "", "Gefaltete Hoffnung: kein Shader mehr, eigene Streifen")
+	check(Sk.color_of("origami").to_html(false) == "1e4050", "Gefaltete Hoffnung: Farbe der Tinten-Effekte #1e4050")
 	# Alter Gefährte: Maßstab
 	check(Sk.height_k("frosch") > 1.05 and Sk.height_k("schwarz") == 1.0, "Alter Gefährte: Maßstab %.2f, die anderen 1,0" % Sk.height_k("frosch"))
 	var a: AnimatedSprite2D = load("res://scripts/ui/inky_sprite.gd").build(160.0, "schwarz")

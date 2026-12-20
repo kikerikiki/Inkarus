@@ -8,15 +8,17 @@ extends SceneTree
 ##   godot --headless --path game --script res://../tools/dev/s1_view_test.gd
 
 const SAVE := "res://../build/s1/view_test.save"
-const NEW := ["bleistift", "radiert", "asche", "origami", "brief", "regen", "frosch", "tusche", "bambus", "morgenlicht", "erste_skizze"]
+## Skins mit eigenem Shader. Lauf N14: Bambus ist entfernt, Gefaltete Hoffnung (origami) hat fertige Bilder statt Shader (ORDER).
+const NEW := ["bleistift", "radiert", "asche", "brief", "regen", "frosch", "tusche", "morgenlicht", "erste_skizze"]
+## Alle Skins hinter Inky in der Reihenfolge der Regie (Katze zuletzt)
+const ORDER := ["bleistift", "radiert", "asche", "origami", "brief", "regen", "frosch", "tusche", "morgenlicht", "erste_skizze", "katze"]
 const OLD := ["nachtblau", "rot", "gruen", "violett", "petrol", "kuli", "aquarell", "pixel", "tippex", "stempel", "leuchtstift"]
-const WITH_FX := ["bleistift", "radiert", "asche", "origami", "brief", "regen", "frosch", "tusche", "bambus", "morgenlicht", "erste_skizze"]
+const WITH_FX := ["bleistift", "radiert", "asche", "origami", "brief", "regen", "frosch", "tusche", "morgenlicht", "erste_skizze"]
 ## Dateien der Regie (nach Skin geordnet) mit ihren Maßen.
 const FILES := {
 	"bleistift/schraffur_eng": [256, 256], "bleistift/schraffur_kreuz": [256, 256],
 	"radiert/radier_streifen": [256, 256], "radiert/radiert_kruemel": [240, 30],
 	"asche/glut_hitze": [256, 256], "asche/glut_risse": [256, 256], "asche/asche_rauch": [1280, 320],
-	"origami/origami_flaechen": [256, 256], "origami/origami_falz": [256, 256], "origami/origami_punkte": [256, 256],
 	"brief/brief_schrift": [256, 256], "brief/brief_marke": [140, 150],
 	"regen/regen_wolke": [1920, 400], "regen/regen_pfuetze": [1920, 40], "regen/regen_tropfen": [96, 48],
 	"frosch/frosch_kopf": [1024, 200],
@@ -76,11 +78,11 @@ func _run() -> void:
 func _data() -> void:
 	print("== Daten ==")
 	var all: Array = skins.all()
-	check(all.size() == 13 and all[0]["id"] == "schwarz" and all[0]["name"] == "Inky", "schwarz plus zwölf Skins (mit Katze N6 und Bambus N12), Standard heißt „Inky“")
+	check(all.size() == 12 and all[0]["id"] == "schwarz" and all[0]["name"] == "Inky", "schwarz plus elf Skins (mit Katze N6, ohne Bambus: N14), Standard heißt „Inky“")
 	var ids := PackedStringArray()
 	for s: Dictionary in all:
 		ids.append(str(s["id"]))
-	check(Array(ids).slice(1, 12) == NEW, "Reihenfolge der Regie (Katze steht zuletzt)")
+	check(Array(ids).slice(1, 12) == ORDER, "Reihenfolge der Regie (Katze steht zuletzt)")
 	var complete := true
 	for s: Dictionary in all:
 		complete = complete and s.has("name") and s.has("color") and (s.has("stars") or s.has("bildfolge") or s.has("tropfen_welt"))
@@ -135,7 +137,7 @@ func _shaders() -> void:
 			names.append(str(u["name"]))
 		for need: String in ["reduced", "soft", "rim", "rim_px"]:
 			names_ok = names_ok and names.has(need)
-	check(all_ok, "jeder der zehn Skins hat einen eigenen Shader, der die Basis einbindet")
+	check(all_ok, "jeder der neun Shader-Skins hat einen eigenen Shader, der die Basis einbindet (origami: fertige Bilder seit N14)")
 	check(names_ok, "jeder Skin-Shader hat die Uniforms reduced, soft, rim, rim_px")
 	check(skins.body_material("bleistift").get_shader_parameter("schraffur_eng") is Texture2D
 		and skins.body_material("asche").get_shader_parameter("glut_hitze") is Texture2D
@@ -225,14 +227,18 @@ func _build() -> void:
 	var fx_ok := true
 	var traits_ok := true
 	var tex_ok := true
-	for id: String in ["schwarz"] + NEW:
+	for id: String in ["schwarz"] + ORDER:
+		if id == "katze":
+			continue
 		var spr: AnimatedSprite2D = inky.build(120.0, id)
 		root.add_child(spr)
 		await process_frame
 		var tex: AtlasTexture = spr.sprite_frames.get_frame_texture("idle", 0)
-		strips_ok = strips_ok and tex.atlas.resource_path.begins_with(skins.DEFAULT_ANIM_DIR + "/")
+		strips_ok = strips_ok and tex.atlas.resource_path.begins_with((skins.strips_dir(id) if id == "origami" else skins.DEFAULT_ANIM_DIR) + "/")
 		if id == "schwarz":
 			shader_ok = shader_ok and spr.material == skins.material_for("schwarz")
+		elif id == "origami":
+			shader_ok = shader_ok and spr.material == null   # N14: fertige Bilder, kein Material
 		else:
 			shader_ok = shader_ok and spr.material is ShaderMaterial \
 				and (spr.material as ShaderMaterial).shader.resource_path.ends_with("shaders/skins/%s.gdshader" % id)
@@ -244,7 +250,7 @@ func _build() -> void:
 		spr.queue_free()
 	check(shader_ok, "Inky trägt in jedem Skin dessen Shader (Standard: ink_tint)")
 	check(strips_ok and tex_ok, "alle Skins zeichnen dieselben Strips (idle, run, jump, fall, land, death, throw, suck)")
-	check(fx_ok, "Effektklassen hängen nur an radiert, asche, origami, brief, regen, frosch, tusche (Lauf N5: das Blatt), morgenlicht (Datei <id>_fx.gd)")
+	check(fx_ok, "Effektklassen hängen nur an radiert, asche, origami (N14: Falt-Knick), brief, regen, frosch, tusche (Lauf N5: das Blatt), morgenlicht (Datei <id>_fx.gd)")
 	check(traits_ok, "Merkmale (InkyTraits) liegen über jedem Skin")
 	var big: AnimatedSprite2D = inky.build(120.0, "regen", "res://textures/title/inky")
 	check(big.get_node_or_null("Effekt") == null and big.get_node_or_null("Merkmale") == null,
@@ -456,13 +462,13 @@ func _select() -> void:
 	await process_frame
 	var sel: Node = current_scene
 	var cards: Array = sel.grid.get_children()
-	check(cards.size() == 13, "dreizehn Karten")
+	check(cards.size() == 12, "zwölf Karten")
 	var real := true
 	var dim_ok := true
 	for c: Node in cards:
 		var id: String = c.skin_id
 		real = real and c.inky is AnimatedSprite2D and c.inky.animation == &"idle" \
-			and (id == "schwarz" or id == "katze" or (c.inky.material is ShaderMaterial and (c.inky.material as ShaderMaterial).shader.resource_path.ends_with("%s.gdshader" % id)))
+			and (id == "schwarz" or id == "katze" or id == "origami" or (c.inky.material is ShaderMaterial and (c.inky.material as ShaderMaterial).shader.resource_path.ends_with("%s.gdshader" % id)))
 		dim_ok = dim_ok and (c.inky.modulate.a < 1.0) == not skins.is_unlocked(id)
 	check(real, "jede Karte zeigt einen echten Inky im Stand (InkySprite.build), keine Vorschaubilder")
 	check(dim_ok, "gesperrte Karten: Inky blass; freie: voll")

@@ -155,6 +155,15 @@ static func height_k(id: String) -> float:
 static func has_own_strips(id: String) -> bool:
 	return strips_dir(id) != ""
 
+## Lauf N14 (B2): Ein „farbiger“ Skin (Gefaltete Hoffnung) hat fertig gefärbte Bilder: Inky und seine Echos
+## tragen kein Material (kein Farbtausch, kein weicher Rand), nur die Tinten-Effekte nehmen `color`.
+static func is_plain(id: String) -> bool:
+	return bool(get_skin(id).get("farbig", false))
+
+## Lauf N14 (B2): Faltet der Skin beim Gehen und Werfen (Falt-Knick, Zusammenklappen, Echo entfaltet sich)?
+static func folds(id: String) -> bool:
+	return bool(get_skin(id).get("falten", false))
+
 static func uses_shader(id: String) -> bool:
 	return id != DEFAULT_ID and ResourceLoader.exists(SKIN_SHADER % id)
 
@@ -163,6 +172,8 @@ static func uses_shader(id: String) -> bool:
 ## von allen Sprites geteilt: Was pro Sprite abweicht, setzt SkinFx
 ## (`own_material`).
 static func body_material(id: String, soft := false) -> ShaderMaterial:
+	if is_plain(id):
+		return null
 	if not uses_shader(id):
 		return soft_ink_material(id) if soft else material_for(id)
 	var key := "%s|%d" % [id, int(soft)]
@@ -178,6 +189,8 @@ static func body_material(id: String, soft := false) -> ShaderMaterial:
 
 ## Skin-Material mit Papierrand (Titelbild, großer Inky): eine eigene Kopie.
 static func rim_material(id: String, rim_color: Color, rim_width_px: float) -> ShaderMaterial:
+	if body_material(id) == null:
+		return null
 	var m := body_material(id).duplicate() as ShaderMaterial
 	m.set_shader_parameter("rim", rim_color)
 	m.set_shader_parameter("rim_px", rim_width_px)
@@ -243,6 +256,8 @@ static func dry_color(id: String) -> Color:
 ## Material eines Echo-Bilds, das zu `wetness` (0..1) nass ist. Eines je Skin
 ## und Stufe, fest; das trockene Echo des Standard-Inky hat keines.
 static func echo_material(id: String, wetness: float) -> ShaderMaterial:
+	if is_plain(id):
+		return null   # Lauf N14: die Echo-Bilder des Skins sind fertig (nass in Farbe, trocken entsättigt)
 	if wetness >= 1.0:
 		return material_for(id)
 	var tone := dry_color(id)
