@@ -1,4 +1,4 @@
-extends "res://../tools/dev/n9_e_base.gd"
+extends "n9_e_base.gd"
 
 ## Lauf N14, Strang A1: Tropfen und Ranke (Welt 5). Lage senkrecht mittig, Zeiten von Entstehen und Zurückholen,
 ## Begehbarkeit ab demselben Moment wie bisher, Blätter bei 20 / 46 / 72 %, Bewegung reduzieren, senkrechter Strich.
@@ -16,6 +16,18 @@ var LC: GDScript
 
 func _init() -> void:
 	_run()
+
+## Wie `prepare` der Basis, aber ohne `res://../`-Pfade, damit es auch mit `--main-pack` und absolutem Skriptpfad läuft.
+func prepare(save_name: String) -> void:
+	gs = root.get_node("GameState")
+	gs.save_path = "user://%s.save" % save_name
+	gs.wipe()
+	gs.notes = {}
+	gs.settings["reduce_motion"] = false
+	cls = load("res://scripts/puzzle/puzzle_level.gd")
+	PR = load("res://scripts/puzzle/puzzle_rules.gd")
+	var f := FileAccess.open(get_script().resource_path.get_base_dir() + "/solutions.json", FileAccess.READ)
+	solutions = JSON.parse_string(f.get_as_text())
 
 func check(ok: bool, message: String) -> void:
 	checks += 1

@@ -1,4 +1,4 @@
-extends "res://../tools/dev/n9_e_base.gd"
+extends "n9_e_base.gd"
 
 ## Lauf N14, Strang A1: Belegbilder Tropfen und Ranke, 9:16 (1080 x 1920), JPG. Ganzes Level öffnen, zum Raum gehen.
 ##   godot --resolution 1080x1920 --fixed-fps 60 --path game --script res://../tools/dev/n14_a1_shot.gd -- --out=<ABSOLUTER Ordner>
@@ -10,6 +10,18 @@ var LC: GDScript
 
 func _init() -> void:
 	_run()
+
+## Wie `prepare` der Basis, aber ohne `res://../`-Pfade, damit es auch mit `--main-pack` und absolutem Skriptpfad läuft.
+func prepare(save_name: String) -> void:
+	gs = root.get_node("GameState")
+	gs.save_path = "user://%s.save" % save_name
+	gs.wipe()
+	gs.notes = {}
+	gs.settings["reduce_motion"] = false
+	cls = load("res://scripts/puzzle/puzzle_level.gd")
+	PR = load("res://scripts/puzzle/puzzle_rules.gd")
+	var f := FileAccess.open(get_script().resource_path.get_base_dir() + "/solutions.json", FileAccess.READ)
+	solutions = JSON.parse_string(f.get_as_text())
 
 func shot(name: String) -> Image:
 	await RenderingServer.frame_post_draw
@@ -106,13 +118,24 @@ func _run() -> void:
 	prepare("n14_a1_shot")
 	LC = load("res://scripts/puzzle/level_catalog.gd")
 	root.size = SIZE
+	var only_links := OS.get_cmdline_user_args().has("--nur-links")
 	# --- waagrecht (w05_01, Raum 1)
+	if not only_links:
+		await _haupt()
+	await _links()
+	quit()
+
+func _haupt() -> void:
+	var p: Dictionary
+	var owner: Vector2i
+	var cells: Array
+	var t0: int
 	await open_level("w05_01")
-	var p := await prepare_stroke("w05_01_01")
-	var owner: Vector2i = p["owner"]
-	var cells: Array = p["cells"]
+	p = await prepare_stroke("w05_01_01")
+	owner = p["owner"]
+	cells = p["cells"]
 	await shot("a1_00_vor_dem_wurf")
-	var t0 := await start_action(p["act"], owner)
+	t0 = await start_action(p["act"], owner)
 	await wait_until(t0, 0.25)
 	await shot("a1_01_echo_wird_tropfen")
 	await wait_until(t0, 0.80)
@@ -156,12 +179,13 @@ func _run() -> void:
 	var up := await shot("a1_11_senkrecht_fertig")
 	crop2(up, gp(owner) + Vector2(0.0, -CS * 1.5), Vector2(3.0, 5.0), "a1_12_senkrecht_2x", [
 		[gp(owner) + Vector2(0.0, CS * 0.5), gp(cells[cells.size() - 1]) + Vector2(0.0, -CS * 0.5), Color(1.0, 0.0, 1.0)]])
-	# --- nach links (w05_03, Raum 2)
-	await open_level("w05_03", 1)
-	p = await prepare_stroke("w05_03_02")
-	if not p.is_empty():
+
+func _links() -> void:
+	await open_level("w05_07", 2)
+	var p := await prepare_stroke("w05_07_03")
+	var t0: int
+	if not p.is_empty() and not (p["cells"] as Array).is_empty():
 		print("links?: ", p["owner"], " -> ", (p["cells"] as Array)[0])
 		t0 = await start_action(p["act"], p["owner"])
 		await wait_until(t0, 3.4)
-		await shot("a1_13_zweiter_raum_fertig")
-	quit()
+		await shot("a1_13_nach_links_fertig")
