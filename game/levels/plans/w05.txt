@@ -534,25 +534,25 @@ E...#####
 #*.e..###
 #~~#~C###
 #########
--- Das offene Blatt: Keine Wand, nur Pinselpunkte und mehr Tinte, als du brauchst. Mal, was du willst, vier Wege führen hinaus.
-! irrweg: Keiner, der bestraft. Der Spieler sucht das eine richtige Muster wie in jedem Raum davor und findet viele: zwei Leitern übereinander am rechten Rand, eine Leiter in der Mitte mit einer kurzen Brücke, ganz links hinauf und oben über das ganze Blatt, oder links nur ein Stück hinauf und unten hinüber. Der kürzeste Weg hat dreizehn Züge.
-! gedanke: Hier gibt es kein Rätsel mehr. Der Ausgang liegt hoch in der Wand, nur eigene Striche führen hin, und welche es sind, entscheidest du. Jeder Punkt unten gehört zu einem Weg, die zwei oben sind nur für den Himmel da.
-! strafe: Keine: Nichts kann töten, ein Sturz landet auf dem Boden, und das letzte Stück wirft Inky hier nicht.
+-- Das offene Blatt: Pinselpunkte über das ganze Blatt, ein Bambus in der Ecke und mehr Tinte, als du brauchst. Mal, was du willst: in der Mitte, am rechten Rand, links auf halber Höhe oder oben unter der Decke führt ein Weg hinaus.
+! irrweg: Keiner, der bestraft. Der Spieler sucht das eine richtige Muster wie in jedem Raum davor und findet viele: eine Leiter in der Mitte mit einer kurzen Ranke, zwei Leitern am rechten Rand, über den Bambus auf die Leiter links und auf halber Höhe hinüber, dasselbe mit einem Echo auf dem schlafenden Spross statt des Bambus, oder ganz hinauf und unter der Decke entlang. Der kürzeste Weg hat elf Züge.
+! gedanke: Hier gibt es kein Rätsel mehr. Der Ausgang liegt hoch in der Wand, nur eigene Ranken führen hin, und welche es sind, entscheidest du. Der Bambus in der Ecke wacht auf, wenn du von ihm heruntersteigst, und hebt dich eine Stufe; ein Echo auf dem Spross tut dasselbe, dann schläft er weiter. Ein Echo, das du über einem Punkt fallen lässt, bleibt an ihm hängen: So malst du die Leiter am Rand auch von oben und lässt dich in sie fallen. Was du nicht mehr brauchst, holst du zurück.
+! strafe: Keine: Nichts kann töten, ein Sturz landet auf dem Boden oder in einer Ranke, jedes Echo lässt sich zurückholen, und das letzte Stück wirft Inky hier nicht.
 ! art: umdeutung
-@ par 2 ink 3 free note offenes_blatt
+@ par 2 ink 3 bamboo 1 free note offenes_blatt
 ##########
 #........#
 #........#
-#.e.....w#
 #........#
 #........#
+#..e....n#
 #........E
-#..e..e..#
-#........#
-#.......n#
+#.....e..#
 #..e.....#
+#.......n#
+#.n......#
 #........#
-#Sn..n.n.#
+#Y#S.n.n.#
 ##########
 == w05_13 | Die leere Seite | bonus
 -- Hier ist die Falte umgekehrt: Was auf der Platte liegt, öffnet den Boden. Deine Stufe an der Wand liegt auf der Platte, also geh vorher vom Faltboden herunter.
