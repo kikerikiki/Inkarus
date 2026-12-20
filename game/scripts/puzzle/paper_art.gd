@@ -1048,6 +1048,7 @@ class SealCell:
 class BrushCell:
 	extends Cell
 	var _dim := false
+	var _gone := false
 	var _base: StripSprite
 
 	## Ab dieser Zeile (126 von 144) ist im Bild nur noch der Sockelstrich.
@@ -1078,9 +1079,12 @@ class BrushCell:
 
 	func refresh(s: PuzzleState, _snap: bool = false) -> void:
 		var dim := s.statues.has(cell) or s.wet.has(cell)
-		if dim != _dim:
+		# Lauf N14 A1: Zieht der Punkt eine Ranke, liegt dort der Tropfen; der Punkt mit Pfeil ist unsichtbar.
+		var gone := s.strokes.has(cell) and not (s.strokes[cell] as Array).is_empty()
+		if dim != _dim or gone != _gone:
 			_dim = dim
-			art.modulate.a = (0.4 if _base == null else 0.35) if dim else 1.0
+			_gone = gone
+			art.modulate.a = 0.0 if gone else ((0.4 if _base == null else 0.35) if dim else 1.0)
 
 ## Bambus 'Y': Spross und alles, was über ihm gewachsen ist. Schlafend (Regel
 ## Lauf B, 0.6) lehnt er blass und still zur Seite; wach steht er gerade. Wächst
