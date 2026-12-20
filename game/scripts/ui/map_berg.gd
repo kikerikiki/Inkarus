@@ -37,6 +37,28 @@ const DAWN_SIZE := 1700.0
 const SUN_Y := {8: 1750.0, 9: 1540.0, 10: 1330.0, 11: 1120.0, 12: 910.0, 13: 700.0}
 const MOMENT_SECONDS := 1.6
 
+## Lauf N14 A5: Weg zieht sich in 0,8 s, danach Siegel-Stempel in 0,25 s (140 % -> 100 %), Ruck 3 px.
+const WEG_SECONDS := 0.8
+const STAMP_SECONDS := 0.25
+const STAMP_FROM := 1.4
+const JOLT_PX := 3.0
+const JOLT_SECONDS := 0.12
+## Vögel (`voegel.json` der Regie): ab Stufe 11, Zyklus 13 s, Flug 9,5 s, 12 Bilder zu 240 x 160, 12 Bilder/s.
+const BIRDS_FROM := 11
+const BIRD_CYCLE := 13.0
+const BIRD_FLIGHT := 9.5
+const BIRD_FPS := 12.0
+const BIRD_FRAMES := 12
+const BIRD_CELL := Vector2(240.0, 160.0)
+const BIRD_FLAP := 2.2
+## dx, dy, Größe, Phase je Vogel (vogel_1 bis vogel_5).
+const BIRDS: Array = [
+	[0.0, 0.0, 1.0, 0.0], [105.0, -51.0, 0.85, 1.3], [96.0, 66.0, 0.8, 2.4],
+	[225.0, -90.0, 0.7, 3.6], [210.0, 126.0, 0.65, 4.9],
+]
+## Bei „Bewegung reduzieren“ stehen die Vögel still auf diesem Stand des Zyklus (Gleitbild).
+const BIRD_STILL_T := 3.0
+
 ## NUR für Werkzeuge und Tests: k setzen, ohne einen Spielstand zu fälschen (-1 = aus).
 static var test_k := -1
 ## Wie oft „der Moment“ gespielt wurde (Tests).
@@ -138,10 +160,23 @@ var _redo := false
 ## Dauer der letzten Zusammenlegung im Thread (ms; Tests und Bericht).
 var last_compose_ms := 0
 var _fresh_tex: ImageTexture
+var birds: BergBirds
+## Lauf N14 A5: Weg und Siegel des eben geschafften Levels erscheinen mit Animation.
+var reveal_id := ""
+var weg_p := 1.0
+var stamp_p := 1.0
+var _reveal_tween: Tween
+var _jolt_tween: Tween
+## Wie oft Weg und Siegel gespielt wurden (Tests).
+static var reveals_played := 0
 
 signal composed
 
 signal moment_done
+
+## Wahr, solange Weg und Siegel noch erscheinen.
+func reveal_running() -> bool:
+	return reveal_id != ""
 
 # ---------------------------------------------------------------- Rechnung (Formeln des Auftrags)
 
@@ -190,6 +225,25 @@ static func all_done() -> bool:
 		if not is_done(id):
 			return false
 	return not ids.is_empty()
+
+## Vogel `i` (0..4) zur Zeit `t` (Sekunden im Zyklus, 0..13) in Bildpunkten: x, y (Mitte), scale (auf das
+## 240 x 160-Bild bezogen), alpha, frame. Genau die Formeln aus `voegel.json`.
+static func bird_state(i: int, t: float) -> Dictionary:
+	var b: Array = BIRDS[i]
+	var bx: float = b[0]
+	var by: float = b[1]
+	var bz: float = b[2]
+	var bw: float = b[3]
+	var u := t / BIRD_FLIGHT
+	var v := clampf(u - bx / 3300.0, 0.0, 1.0)
+	var x := 1200.0 - 1350.0 * v + bx * (1.0 - 0.7 * v)
+	var y := 30.0 + 285.0 * v + 45.0 * sin(3.1 * v) + by * (1.0 - 0.7 * v) + 7.5 * sin(2.0 * t + bw)
+	var sc := bz * (1.38 - 1.17 * pow(v, 0.9))
+	var a := minf(1.0, 8.0 * v) * minf(1.0, 4.0 * (1.0 - v)) * (1.0 - 0.35 * v) * 0.92
+	var frame := 2
+	if not (0.5 + 0.5 * sin(1.1 * t + bw) <= 0.25):
+		frame = posmod(int(floor((BIRD_FLAP * t + bw) * BIRD_FPS)), BIRD_FRAMES)
+	return {"x": x, "y": y, "scale": sc, "alpha": maxf(a, 0.0), "frame": frame, "v": v}
 
 static func sun_y(k: int) -> float:
 	return float(SUN_Y.get(clampi(k, 8, 13), 1750.0))
@@ -409,10 +463,13 @@ func setup(p_width: float, p_height: float, p_hold := "") -> void:
 		add_child(rect)
 		rain = BergRain.new()
 		add_child(rain)
+		birds = BergBirds.new()
+		add_child(birds)
 	rect.position = Vector2.ZERO
 	rect.size = Vector2(width, quad_height)
 	(rect.material as ShaderMaterial).set_shader_parameter("ratio", quad_height / (IMG.y * sk))
 	rain.setup(width, IMG.y * sk, sk)
+	birds.setup(sk)
 	if not moment_running:
 		_show_state()
 
@@ -445,6 +502,7 @@ func _apply(kf: float) -> void:
 		mat.set_shader_parameter(key, float(params[key]))
 	mat.set_shader_parameter("sun_c", Vector2(SUN_X, float(params["sun_y"])))
 	rain.set_amount(float(params["rain_a"]))
+	birds.set_look(kf >= float(BIRDS_FROM) - 0.0001, float(params["sat"]), float(params["bright"]))
 
 ## Knoten der Level `n` (1..13) im Inhalt der Karte.
 func node_point(n: int) -> Vector2:
@@ -482,21 +540,68 @@ func play_moment() -> void:
 	_tween.finished.connect(_finish)
 	await moment_done
 
-## Springt ans Ende (der Spieler tippt weiter).
+## Springt ans Ende (der Spieler tippt weiter): Moment, Weg und Siegel stehen sofort da.
 func finish_moment() -> void:
+	if reveal_id != "":
+		if _reveal_tween != null:
+			_reveal_tween.kill()
+			_reveal_tween = null
+		_end_reveal()
+		return
 	if not moment_running:
 		return
 	if _tween != null:
 		_tween.kill()
 		_tween = null
-	_finish()
+	_finish(false)
 
-func _finish() -> void:
+func _finish(with_reveal := true) -> void:
 	moment_running = false
+	var done_id := hold_id
 	hold_id = ""
 	if rect != null:
 		_show_state()
+	if with_reveal and done_id != "" and rect != null and not ObjectArt.reduced():
+		_start_reveal(done_id)
+		return
 	moment_done.emit()
+
+## Weg (0,8 s, vom alten zum neuen Knoten), danach Siegel-Stempel (0,25 s) und Ruck (3 px).
+func _start_reveal(id: String) -> void:
+	reveals_played += 1
+	reveal_id = id
+	weg_p = 0.0
+	stamp_p = 0.0
+	_redraw_canvas()
+	_reveal_tween = create_tween()
+	_reveal_tween.tween_method(func(p: float) -> void:
+		weg_p = p
+		_redraw_canvas(), 0.0, 1.0, WEG_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_reveal_tween.tween_method(func(p: float) -> void:
+		stamp_p = p
+		_redraw_canvas(), 0.0, 1.0, STAMP_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_reveal_tween.tween_callback(_jolt)
+	_reveal_tween.tween_callback(_end_reveal)
+
+func _end_reveal() -> void:
+	reveal_id = ""
+	weg_p = 1.0
+	stamp_p = 1.0
+	_redraw_canvas()
+	moment_done.emit()
+
+## Der Ruck beim Aufsetzen des Siegels: das Bild springt 3 px nach unten und zurück.
+func _jolt() -> void:
+	if _jolt_tween != null:
+		_jolt_tween.kill()
+	position = Vector2(0.0, JOLT_PX)
+	_jolt_tween = create_tween()
+	_jolt_tween.tween_property(self, "position", Vector2.ZERO, JOLT_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+func _redraw_canvas() -> void:
+	var c := get_parent() as CanvasItem
+	if c != null:
+		c.queue_redraw()
 
 
 # ---------------------------------------------------------------- Zeichnen (Knoten, Weg) für MapCanvas
@@ -509,6 +614,12 @@ func _shown_done(id: String) -> bool:
 
 ## "siegel" (geschafft), "aktuell" (das nächste Level; auch das, dessen Ebene noch eingemalt wird) oder "leer".
 func node_state(id: String, cur := "") -> String:
+	if reveal_id != "":
+		# Weg und Siegel erscheinen noch: der neue Knoten ist bis zum Stempel ein leerer Ring, der nächste wartet.
+		if id == reveal_id:
+			return "leer" if stamp_p < 1.0 else "siegel"
+		if id == (cur if cur != "" else current_id()):
+			return "leer"
 	if _shown_done(id):
 		return "siegel"
 	if hold_id != "":
@@ -528,7 +639,9 @@ func paint(ci: Control) -> void:
 		var b_id := ids[i]
 		var a: Vector2 = pts[a_id]
 		var b: Vector2 = pts[b_id]
-		if _shown_done(a_id) and _shown_done(b_id):
+		if b_id == reveal_id and weg_p < 1.0:
+			_paint_growing(ci, a, b, weg_p, dark, brush)
+		elif _shown_done(a_id) and _shown_done(b_id):
 			var d := b - a
 			ci.draw_set_transform(a, d.angle())
 			ci.draw_texture_rect(brush, Rect2(0.0, -7.0 * sk, d.length(), 14.0 * sk), false, dark)
@@ -550,10 +663,137 @@ func paint(ci: Control) -> void:
 			var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			ci.draw_string(font, p + Vector2(-w * 0.5, (font.get_ascent(fs) - font.get_descent(fs)) * 0.5), label,
 				HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiKit.COLOR_PAPER)
+		if id == reveal_id and weg_p >= 1.0 and stamp_p > 0.0 and stamp_p < 1.0:
+			_paint_stamp(ci, id, p, stamp_p)
 		if LevelCatalog.is_unlocked(id) or test_k >= 0 and (done or id == cur):
 			var flags: Array = ci.star_override.get(id, GameState.star_flags(id))
 			for s in ci.star_slots(id):
 				WorldMap.draw_star(ci, ci.star_point(id, s), 36.0 * sk, s, bool(flags[s]))
+
+## Der Wegabschnitt von `a` nach `b` wie ein Pinselstrich, der sich bis `p` (0..1) zieht: weiche Kante (das Pinselbild),
+## vorn etwas dicker, am Ende wieder so breit wie der fertige Weg. Der Rest bleibt die dünne helle Linie.
+func _paint_growing(ci: Control, a: Vector2, b: Vector2, p: float, dark: Color, brush: Texture2D) -> void:
+	var d := b - a
+	var head := a + d * p
+	if p < 1.0:
+		ci.draw_line(head, b, Color(1, 1, 1, 0.42), maxf(2.0, 4.0 * sk), true)
+	if p <= 0.001:
+		return
+	var n := maxi(2, int(ceil(p * 14.0)))
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var cols := PackedColorArray()
+	var dir := d.normalized()
+	var nrm := Vector2(-dir.y, dir.x)
+	var top := PackedVector2Array()
+	var bot := PackedVector2Array()
+	var bulge := 0.45 * (1.0 - p * p)
+	for i in n + 1:
+		var f := float(i) / float(n)          # Anteil des gezogenen Stücks
+		var c := a + d * (p * f)
+		var hw := 7.0 * sk * (1.0 + bulge * smoothstep(0.55, 1.0, f))
+		var col := dark
+		if i == n and p < 1.0:
+			col.a *= 0.55                     # vorn ein weicher Auslauf
+		top.append(c - nrm * hw)
+		bot.append(c + nrm * hw)
+		var u := p * f
+		pts.append(top[i]); uvs.append(Vector2(u, 0.0)); cols.append(col)
+	for i in range(n, -1, -1):
+		var f2 := float(i) / float(n)
+		var col2 := dark
+		if i == n and p < 1.0:
+			col2.a *= 0.55
+		pts.append(bot[i]); uvs.append(Vector2(p * f2, 1.0)); cols.append(col2)
+	ci.draw_polygon(pts, cols, uvs, brush)
+
+## Siegel-Stempel: 140 % -> 100 %, durchsichtig -> deckend.
+func _paint_stamp(ci: Control, id: String, p: Vector2, q: float) -> void:
+	var scale_f := lerpf(STAMP_FROM, 1.0, q)
+	var px := 96.0 * sk * scale_f
+	var a := clampf(q * 1.25, 0.0, 1.0)
+	ci.draw_texture_rect(tex("knoten_siegel"), Rect2(p - Vector2(px, px) * 0.5, Vector2(px, px)), false, Color(1, 1, 1, a))
+	var font := load(UiKit.BUTTON_FONT) as Font
+	var fs := maxi(16, int(round(34.0 * sk * scale_f)))
+	var label := str(LevelCatalog.number_of(id))
+	var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var col := UiKit.COLOR_PAPER
+	col.a *= a
+	ci.draw_string(font, p + Vector2(-w * 0.5, (font.get_ascent(fs) - font.get_descent(fs)) * 0.5), label,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+
+
+## Vögel (Lauf N14 A5): ab Stufe 11 fliegen fünf Vögel von rechts oben nach links unten durchs Bild, werden kleiner
+## und verschwinden. Sie hängen am Bild (scrollen mit) und bekommen Sättigung und Helligkeit der Stufe.
+class BergBirds:
+	extends Node2D
+
+	const SHADER := "
+shader_type canvas_item;
+uniform float sat = 1.0;
+uniform float bright = 1.0;
+void fragment() {
+	float lum = dot(COLOR.rgb, vec3(0.299, 0.587, 0.114));
+	COLOR.rgb = mix(vec3(lum), COLOR.rgb, sat) * bright;
+}
+"
+	static var _mat_shader: Shader
+	var sk := 1.0
+	var clock := 0.0
+	var on := false
+	var strips: Array[Texture2D] = []
+
+	func setup(p_sk: float) -> void:
+		name = "Voegel"
+		sk = p_sk
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		if strips.is_empty():
+			for i in 5:
+				strips.append(load(MapBerg.DIR + "vogel_%d.png" % (i + 1)) as Texture2D)
+			if _mat_shader == null:
+				_mat_shader = Shader.new()
+				_mat_shader.code = SHADER
+			var m := ShaderMaterial.new()
+			m.shader = _mat_shader
+			material = m
+		queue_redraw()
+
+	func set_look(p_on: bool, sat: float, bright: float) -> void:
+		on = p_on
+		visible = p_on
+		set_process(p_on)
+		var m := material as ShaderMaterial
+		if m != null:
+			m.set_shader_parameter("sat", sat)
+			m.set_shader_parameter("bright", bright)
+		queue_redraw()
+
+	## Zeit im Zyklus (Sekunden); bei „Bewegung reduzieren“ steht sie fest.
+	func cycle_t() -> float:
+		if ObjectArt.reduced():
+			return MapBerg.BIRD_STILL_T
+		return fposmod(clock, MapBerg.BIRD_CYCLE)
+
+	func _process(delta: float) -> void:
+		if ObjectArt.reduced():
+			return
+		clock += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		if not on or strips.is_empty():
+			return
+		var t := cycle_t()
+		for i in 5:
+			var st := MapBerg.bird_state(i, t)
+			var a: float = st["alpha"]
+			if a <= 0.003:
+				continue
+			var sz: Vector2 = MapBerg.BIRD_CELL * float(st["scale"]) * sk
+			var c := Vector2(float(st["x"]), float(st["y"])) * sk
+			var frame: int = st["frame"]
+			draw_texture_rect_region(strips[i], Rect2(c - sz * 0.5, sz),
+				Rect2(float(frame) * MapBerg.BIRD_CELL.x, 0.0, MapBerg.BIRD_CELL.x, MapBerg.BIRD_CELL.y), Color(1, 1, 1, a))
 
 
 ## Regen wie in Welt 4 (Streifen `regen`, Farbe und Deckkraft von `RainLayer`), nur bei k < 4 und mit k
