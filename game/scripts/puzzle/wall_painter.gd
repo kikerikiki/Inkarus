@@ -808,6 +808,34 @@ class RolleNode:
 		draw_texture_rect_region(tex, Rect2(rr.position + Vector2(0, rr.size.y - band), Vector2(rr.size.x, band)),
 			Rect2(0, ts.y - src_band, ts.x, src_band))
 
+## Lauf N14 (C): Ein Holzstab der Rolle samt Papierstreifen daneben (`ROLLE_FIXED`), gezeichnet wie `RolleNode`
+## und mit demselben Material (Brandloch-Schnitt, Tönung). `ScrollWipe` schiebt diese Knoten beim Raumwechsel
+## als Stäbe; sie liegen in Raumpunkten genau da, wo der Stab im ruhenden Raum liegt, und werden nur verschoben.
+## So bleibt jede Farbe wie im Raum (vorher kam der Stab unbetönt und mit anderer Filterung aus dem Rollenbild).
+class BandNode:
+	extends Node2D
+	var p: WallPainter
+	var top := true
+	var tint := false
+	func _ready() -> void:
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		material = p._soft_material(true, tint)
+	func _draw() -> void:
+		var tex := p._tex_rolle
+		if tex == null:
+			return
+		var rr := p.rolle_rect()
+		var ts := tex.get_size()
+		var sx := rr.size.x / ts.x
+		var band := minf(WallPainter.ROLLE_FIXED * sx, rr.size.y * 0.5)
+		var src_band := band / sx
+		if top:
+			draw_texture_rect_region(tex, Rect2(rr.position, Vector2(rr.size.x, band)),
+				Rect2(0, 0, ts.x, src_band))
+		else:
+			draw_texture_rect_region(tex, Rect2(rr.position + Vector2(0, rr.size.y - band), Vector2(rr.size.x, band)),
+				Rect2(0, ts.y - src_band, ts.x, src_band))
+
 ## Lauf N10: Der Ruß der Rand-Bilder wird an der Papiermaske der Rolle abgeschnitten: Alpha der Rolle an
 ## derselben Stelle (gleiche Abbildung auf das Rollenbild wie `RolleNode`) mal Alpha des Rand-Bilds. Über den
 ## Holzstäben (oben und unten `rod` Raumpunkte) bleibt nichts stehen.
