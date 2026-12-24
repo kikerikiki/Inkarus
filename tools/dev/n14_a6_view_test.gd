@@ -315,10 +315,11 @@ func _licenses() -> void:
 	await wait(0.5)
 	var sheet = m.get("license_sheet")
 	check(sheet != null and sheet is Control, "Textblatt geöffnet")
-	var body: Label = sheet.body
+	var body: Control = sheet.body
 	check(sheet.get_global_rect().size.is_equal_approx(view), "Blatt füllt den Schirm (%s von %s)" % [str(sheet.get_global_rect().size), str(view)])
 	check(body.size.x > view.x * 0.75 and absf(sheet.title_label.get_global_rect().get_center().x - view.x * 0.5) < 2.0, "Text so breit wie der Schirm (%.0f), Titel mittig" % body.size.x)
-	check(body.text.strip_edges() == want.replace("\r\n", "\n").strip_edges(), "Text ist die Datei, wörtlich")
+	# Lauf N15, A10: mehrere Texte in Stücken; die Datei steht wörtlich darin
+	check(want.replace("\r\n", "\n").strip_edges() in str(sheet.call("read_text")), "die Datei steht wörtlich im Text")
 	check(sheet.scroll is ScrollContainer and sheet.scroll.get_v_scroll_bar().max_value > sheet.scroll.size.y, "Blatt ist länger als der Schirm: scrollt")
 	check(sheet.title_label.text == str(LANG.call("t", "SET_LICENSES")), "Titel „%s“" % sheet.title_label.text)
 	check(sheet.back_btn.get_global_rect().end.y <= view.y, "Zurück-Knopf auf dem Blatt auf dem Schirm")

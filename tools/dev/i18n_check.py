@@ -38,7 +38,8 @@ PASS2_KEYS: set = set()
 FALLBACKS = {('scripts/universally/notes.gd', s) for s in ('Seidenpapier', 'Fächer', 'Frische Tusche',
                                                            'Papierlaterne', 'Siegel')}
 # Umgebungsvariable, Spielstandfeld: keine Texte.
-NOT_TEXT = {'INKARUS_LANG'}
+# Lauf N15: dazu die Eigennamen über den Texten im Lizenzblatt (in beiden Sprachen gleich).
+NOT_TEXT = {'INKARUS_LANG', 'Godot Engine', 'Caveat Brush', 'Reenie Beanie'}
 PASS2_LITERALS: dict = {}
 TEXT_SINK = re.compile(r'\.text\s*=|\btext\s*=|\.text\s*\+=|message\(|tooltip_text|placeholder_text|set_text\(|title\s*=|draw_string')
 SAFE_CALL = re.compile(r'(Lang\.(?:t|n|has|t_or)|\btr|UiKit\.button|_slider_label|push_error|push_warning|print|printerr|assert)\(\s*$')

@@ -847,9 +847,13 @@ func undo() -> void:
 
 # ---------------------------------------------------------------- Lösung zeigen (Lauf N5, Teil 3)
 
-## Tempo des Vorspielens (die normale Animation, schneller) und die Pause vor jedem Wurf.
-const DEMO_TEMPO := 1.5
-const DEMO_PAUSE := 0.45
+## Lauf N15, C: Die Züge laufen mit den normalen Animationen im Tempo des Spiels. Ruhe vor dem ersten Zug,
+## Pause nach jedem Zug, vor Wurf und Einsaugen zusätzlich eine Pause mit Ring auf dem Ziel; am Ende steht
+## der gelöste Raum noch kurz.
+const DEMO_REST := 1.0
+const DEMO_PAUSE := 0.6
+const DEMO_CAST := 0.4
+const DEMO_END := 0.9
 var demo_active := false
 var _demo_id := 0
 
@@ -873,33 +877,33 @@ func _run_demo(acts: Array) -> void:
 	hud.set_demo(true)
 	input.clear()
 	_undo.clear()
-	anim.base_speed = DEMO_TEMPO
 	_reset_room()
 	_busy = true
 	anim.relax()
-	await _demo_wait(0.6, my)
+	await _demo_wait(DEMO_REST, my)
 	var i := 0
 	var ok := true
 	while ok and i < acts.size() and my == _demo_id:
-		var kind := str((acts[i] as Array)[0])
-		if kind == "m" or kind == "c":
-			var group: Array = []
-			while i < acts.size() and ["m", "c"].has(str((acts[i] as Array)[0])):
-				group.append(acts[i])
-				i += 1
-			ok = await _demo_walk(group, my)
-		else:
+		if i > 0:
 			await _demo_wait(DEMO_PAUSE, my)
+		if my != _demo_id:
+			return
+		var action: Array = acts[i]
+		if str(action[0]) == "m" or str(action[0]) == "c":
+			ok = await _demo_step(action, my)
+		else:
+			_demo_ring(Vector2i(int(action[1][0]), int(action[1][1])))
+			await _demo_wait(DEMO_CAST, my)
 			if my != _demo_id:
 				return
-			ok = await _demo_cast(acts[i], my)
-			i += 1
+			ok = await _demo_cast(action, my)
+		i += 1
 		if my == _demo_id and (state.won or state.dead):
 			break
 	if my != _demo_id:
 		return
 	if state.won:
-		await _demo_wait(0.9, my)
+		await _demo_wait(DEMO_END, my)
 	if my == _demo_id:
 		end_solution()
 
@@ -908,26 +912,32 @@ func _demo_wait(seconds: float, my: int) -> void:
 		return
 	await get_tree().create_timer(seconds).timeout
 
-## Laufen und Steigen: eine Folge wie ein Tipp auf das Ziel (die Schrittfolge bleibt flüssig).
-func _demo_walk(moves: Array, my: int) -> bool:
-	for action: Array in moves:
-		var before := state.clone()
-		var ev: Array
-		if str(action[0]) == "m":
-			ev = PuzzleRules.apply_move(data, state, int(action[1]))
-			if not ev.is_empty():
-				set_facing(int(action[1]))
-		else:
-			ev = PuzzleRules.apply_climb(data, state, int(action[1]))
-		if ev.is_empty():
-			return false
-		arcs.mark()
-		anim.before_state = before
-		await anim.play(ev)
-		if my != _demo_id:
-			return false
-		if state.dead or state.won:
-			break
+## Das Ziel des nächsten Wurfs (oder Einsaugens) leuchtet kurz auf. Liegt bei den Effekten: Abbrechen
+## (`anim.cancel`) räumt ihn mit weg.
+func _demo_ring(cell: Vector2i) -> void:
+	var ring := DemoRing.new()
+	ring.name = "DemoRing"
+	ring.time = DEMO_CAST
+	ring.position = current_room().cell_center(cell)
+	effects.add_child(ring)
+
+## Ein Schritt oder eine Sprosse, wie ein Tipp auf das Nachbarfeld.
+func _demo_step(action: Array, my: int) -> bool:
+	var before := state.clone()
+	var ev: Array
+	if str(action[0]) == "m":
+		ev = PuzzleRules.apply_move(data, state, int(action[1]))
+		if not ev.is_empty():
+			set_facing(int(action[1]))
+	else:
+		ev = PuzzleRules.apply_climb(data, state, int(action[1]))
+	if ev.is_empty():
+		return false
+	arcs.mark()
+	anim.before_state = before
+	await anim.play(ev)
+	if my != _demo_id:
+		return false
 	if not state.dead:
 		play_anim("idle")
 	sync_board()
@@ -964,7 +974,6 @@ func end_solution() -> void:
 		return
 	demo_active = false
 	_demo_id += 1
-	anim.base_speed = 1.0
 	hud.set_demo(false)
 	_undo.clear()
 	_reset_room()

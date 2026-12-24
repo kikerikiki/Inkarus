@@ -119,7 +119,7 @@ func cancel() -> void:
 	for room in scene.rooms:
 		room.release_holds()
 
-## Lauf N5, Teil 3: Grundtempo. 1,0 im Spiel, 1,5 beim Vorspielen der Lösung.
+## Grundtempo der Animationen (1,0). Seit Lauf N15 spielt auch „Lösung zeigen“ in diesem Tempo.
 var base_speed := 1.0
 
 ## Eine Eingabe wartet: den Rest zügig zu Ende spielen.

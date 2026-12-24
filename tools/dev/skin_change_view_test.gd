@@ -454,11 +454,18 @@ func _reveal() -> void:
 	var card: Node = root.get_node_or_null("SkinReveal")
 	check(card != null and card.find_child("Hero", true, false) != null, "Karte nach der Bildfolge welt3 zeigt den Frosch")
 	check(card.find_child("Wear", true, false) == null, "Frosch-Karte: kein Knopf „Anziehen“")
-	check(str(gs.setting("skin")) == "frosch" and gs.skin_shown("frosch"),
-		"Frosch ist mit dem Öffnen der Karte angezogen und gezeigt (auch wenn die App jetzt schließt)")
+	# Lauf N15, A9: dieselbe Frage wie am Levelende; bis zur Antwort bleibt der bisherige Skin.
+	var rvc: Node = card.find_child("Hero", true, false).get_parent()
+	check(str(gs.setting("skin")) != "frosch" and gs.skin_shown("frosch") and skins.is_unlocked("frosch"),
+		"beim Öffnen der Karte: Frosch frei und gemerkt, noch nicht angezogen (auch wenn die App jetzt schließt)")
+	check(not card.find_child("Continue", true, false).visible, "„Weiter“ ist erst nach der Antwort da")
+	await _wait_question(rvc)
+	check(rvc.switch_button.text == "Wechseln" and rvc.keep_button.text == "Behalten", "Karte fragt Wechseln / Behalten")
+	rvc.switch_button.emit_signal("pressed")
+	await process_frame
 	gs._load()
 	check(str(gs.setting("skin")) == "frosch" and gs.skin_shown("frosch") and SR.pending_for_win().is_empty(),
-		"Frosch-Karte: nach Neuladen trägt Inky den Frosch")
+		"Frosch-Karte, Wechseln: nach Neuladen trägt Inky den Frosch")
 	card.find_child("Continue", true, false).emit_signal("pressed")
 	await process_frame
 	check(gs.skin_shown("frosch") and root.get_node_or_null("SkinReveal") == null and str(gs.setting("skin")) == "frosch",
