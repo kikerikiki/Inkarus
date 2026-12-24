@@ -599,7 +599,7 @@ E...#####
 -- Regen: Wirf vom trockenen Sims in den Regen und schieb das nasse Echo im Gehen bis auf das Löschblatt. Deine zweite Stufe bleibt nur unter der Finsternis trocken, und die kommt herunter.
 ! irrweg: Der Spieler springt zuerst vom Sims in den Regen und wirft von unten. Der Wurf kostet einen Zug im Regen: Auf der Stufe, einen Schritt vor dem Dach, zerfließt er. Oder er nimmt den nahen Ring: Das Echo fällt an den Fuß des Sims, er steigt darüber hinweg und hat es im Rücken statt vor sich.
 ! gedanke: Direkt aufs Löschblatt kannst du nicht werfen, dort ist kein Ring. Aber im Regen bleibt ein Echo nass, und ein nasses lässt sich schieben. Wirf es vom Sims auf den fernen Ring, geh hinunter und schieb es mit jedem Schritt vor dir her, bis es auf dem Löschblatt liegt: Dort ist es trocken und trägt dich auf die Mauer. Drüben regnet es überall, außer unter der Finsternis. Leg die zweite Stufe in ihren Schacht und steig hinauf, bevor sie dich erreicht.
-! strafe: Fast jeder Fehler lässt sich zurückholen: Ein nasses Echo zerfließt, und die Tinte ist wieder da, und auf dem Sims wirst du trocken. Wer aber mitten im Regen umkehrt oder dort noch einmal wirft, zerfließt nach fünf Zügen. Wer sehr lange trödelt, findet die Finsternis über der Stufe: Sie schluckt den Weg zum Ausgang.
+! strafe: Fast jeder Fehler lässt sich zurückholen: Ein nasses Echo zerfließt, und die Tinte ist wieder da, und auf dem Sims wirst du trocken. Wer aber kurz vor dem Löschblatt umkehrt oder dort noch einmal wirft, zerfließt nach fünf Zügen. Wer sehr lange trödelt, findet die Finsternis über der Stufe: Sie schluckt den Weg zum Ausgang.
 ! art: zeit
 @ par 2 ink 3 rain 5 dark 4 skin 4
 ##....#.d#

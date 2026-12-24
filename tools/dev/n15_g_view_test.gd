@@ -11,7 +11,7 @@ extends SceneTree
 const FOLGEN := {"intro": 3, "welt1": 3, "welt2": 3, "welt3": 3, "welt4": 3, "finale": 3}  # Zahl der neuen Bilder
 const EXTRA := {"intro": 4}   # intro hat 4 neue (finale/04 bleibt alt)
 ## Je Folge das Bild für den Beleg.
-const BELEG := {"intro": 1, "welt1": 3, "welt2": 1, "welt3": 2, "welt4": 2, "finale": 2}
+const BELEG := {"intro": 1, "welt1": 3, "welt2": 1, "welt3": 2, "welt4": 3, "finale": 2}
 const BLUR_W := 54
 
 var failures := 0
@@ -112,6 +112,8 @@ func _dateien() -> void:
 	var n := 0
 	for seq: String in FOLGEN:
 		for i in range(1, count_of(seq) + 1):
+			if seq == "welt4" and i == 2:
+				continue  # bleibt der 15-s-Film aus N5 (Kikis Entscheidung in N15)
 			n += 1
 			var base := "res://textures/geschichte/%s/%02d" % [seq, i]
 			var id := "%s/%02d" % [seq, i]
@@ -140,7 +142,7 @@ func _dateien() -> void:
 			if auftrag != "":
 				var a := FileAccess.get_md5(auftrag + "/geschichte/%s/%02d.ogv" % [seq, i])
 				check(a != "" and a == FileAccess.get_md5(base + ".ogv"), id + ": Video byte-gleich mit der Lieferung")
-	check(n == 19, "19 neue Bilder geprüft (%d)" % n)
+	check(n == 18, "18 neue Bilder geprüft (%d)" % n)
 
 # ---------------------------------------------------------------- Abspielen
 

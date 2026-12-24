@@ -682,7 +682,7 @@ Tropfen: Raum 4 (kostet 1 Echo mehr).
 | 1 | Notizbuch: Zwei Echos, drei Aufgaben. Eins füllt das Wasser unter der Falltür, das andere hält die Platte und wird danach deine Stufe. Zurück holst du es durch den Radiergummi hindurch. | 2 | 14 | mehrfach, pfuetze, platte, radierer, saugen, tuer |
 | 2 | Wüste: Lösch nicht die Glut, lösch den Boden neben ihr. Sie brennt dir das Loch nach unten, und dein Echo hält das Feuer von deinen Füßen fern. Das zweite fällt durch das Loch in den Sand. | 2 | 8 | glut, mehrfach, sand, spikes |
 | 3 | Origami: Der Frosch wirft weiter als du. Dein erstes Echo fliegt über ihn in den Schacht, landet auf der Platte und faltet den Boden darüber zu. Erst dann springst du selbst. | 2 | 6 | faltboden, frosch, mehrfach, platte |
-| 4 | Regen: Wirf vom trockenen Sims in den Regen und schieb das nasse Echo im Gehen bis auf das Löschblatt. Deine zweite Stufe bleibt nur unter der Finsternis trocken, und die kommt herunter. | 2 | 10 | dunkel, loeschblatt, mehrfach, regen |
+| 4 | Regen: Wirf vom trockenen Sims in den Regen und schieb das nasse Echo im Gehen bis auf das Löschblatt. Deine zweite Stufe bleibt nur unter der Finsternis trocken, und die kommt herunter. | 2 | 9 | dunkel, loeschblatt, mehrfach, punkte, regen |
 | 5 | Tusche: Ruhe am Ende. Die Brücke hat zwei Hälften: Die eine malst du, die andere wächst. Weck erst den Bambus in der Grube, dann wirf dein Echo auf den Pinselpunkt. | 1 | 13 | bambus, pinsel |
 
 Tropfen: Raum 5 (kostet 4 Aktionen mehr).
