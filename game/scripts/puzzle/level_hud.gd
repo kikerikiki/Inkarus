@@ -43,6 +43,8 @@ const TAPE_IN := 0.05
 const TAPE_WIDTH := 0.4
 ## Unterkante, über den Knöpfen (Abstand zum unteren Rand).
 const CARD_BOTTOM := 208.0
+## Oberkante von Rückgängig und Neustart (Abstand zum unteren Rand).
+const BUTTONS_TOP := 152.0
 
 var title: Label
 var head_paper: HeadPaper
@@ -234,7 +236,7 @@ func _bottom_button(glyph: String, left: float) -> UiKit.IconButton:
 	b.anchor_bottom = 1.0
 	b.offset_left = left
 	b.offset_right = left + 104.0
-	b.offset_top = -152
+	b.offset_top = -BUTTONS_TOP
 	b.offset_bottom = -48
 	add_child(b)
 	return b
@@ -282,6 +284,16 @@ func set_tip(text: String) -> void:
 
 func tip_text() -> String:
 	return _tip
+
+## Lauf N15: Unterkante, bis zu der ein Tipp mit diesem Satz reicht (für die Lage des Raums).
+func tip_bottom(view: Vector2, text: String) -> float:
+	tip_slip.set_text(text)
+	tip_slip.fit(SafeArea.rect(view).size.x - 2.0 * TipSlip.MARGIN)
+	var bottom := card_top(view) + TipSlip.GAP + tip_slip.size.y
+	if _tip != "":
+		tip_slip.set_text(_tip)
+		_place_tip()
+	return bottom
 
 ## Steht der Tipp gerade sichtbar da (keine Karte liegt darüber)?
 func tip_visible() -> bool:
@@ -814,13 +826,17 @@ class HeadPaper:
 		return l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
 			l.get_theme_font_size("font_size")).x
 
-	func _draw() -> void:
+	## Die gezeichnete Kopfkarte, in Koordinaten dieses Controls (auch für den Prüfer, Lauf N15).
+	func card_rect() -> Rect2:
 		var w := maxf(_width_of(hud.title), _width_of(hud.rules_label))
 		w = maxf(w, (float(budget) * InkDrops.STEP + 26.0) * InkRow.SCALE)
 		w = maxf(w, float(hud.dots.room_count) * 30.0 + 40.0)
 		# zwischen die beiden runden Knöpfe
 		w = clampf(w + 56.0, 260.0, size.x - 236.0)
-		draw_style_box(style(), Rect2((size.x - w) * 0.5, 54.0, w, LevelHud.HEAD_BOTTOM - 54.0))
+		return Rect2((size.x - w) * 0.5, 54.0, w, LevelHud.HEAD_BOTTOM - 54.0)
+
+	func _draw() -> void:
+		draw_style_box(style(), card_rect())
 
 	## Lauf N7, Teil 5: Fläche, Rahmen und Ecken laut stil.json, Rahmen in ui_tinte der Welt.
 	func style() -> StyleBoxFlat:

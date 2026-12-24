@@ -26,7 +26,7 @@ const PLAYER_TEX := "res://textures/player/inky_idle.png"
 const ANIM_DIR := "res://textures/player/anim"
 ## Abstand der Räume zusätzlich zur Bildschirmbreite: Nachbarräume samt
 ## Papierrand sind nie gleichzeitig sichtbar, außer während der Kamerafahrt.
-const ROOM_GAP := 96.0
+const ROOM_GAP := 240.0   # Lauf N15: auch bei kleinem Maßstab bleibt der Nachbarraum außer Sicht
 
 ## Wird von der Karte gesetzt, bevor die Szene gewechselt wird: ein
 ## `.level`-Manifest oder (Testlevel) eine einzelne Raumdatei.
@@ -181,19 +181,36 @@ func _process(_delta: float) -> void:
 ## zurückgerechnet, Raumkoordinaten bleiben, wie sie waren.
 var zoom := 1.0
 
-## Der Raum sitzt mittig zwischen Kopfzeile und Knöpfen (sicherer Bereich).
+## Der Raum sitzt mittig zwischen Kopfzeile und Knöpfen (sicherer Bereich). Lauf N15: je Raum
+## (RoomView.frame), damit keine Zelle unter der Oberfläche liegt.
+var _shift := 0.0
+
 func _room_shift() -> Vector2:
-	return Vector2(0.0, SafeArea.room_shift(get_viewport_rect().size))
+	return Vector2(0.0, _shift)
 
 func camera_pos(index: int) -> Vector2:
 	var z := rooms[index].zoom
 	var center := get_viewport_rect().size * 0.5
-	return center * (1.0 - z) - rooms[index].position * z + _room_shift()
+	return center * (1.0 - z) - rooms[index].position * z + Vector2(0.0, rooms[index].shift)
 
 func apply_camera(index: int) -> void:
+	_frame_room(rooms[index])
 	zoom = rooms[index].zoom
+	_shift = rooms[index].shift
 	world.scale = Vector2(zoom, zoom)
 	world.position = camera_pos(index)
+
+## Lauf N15: Maßstab und Lage des Raums, mit Platz für den Tipp, den er zeigen kann. Der Platz bleibt
+## auch, wenn der Tipp schon gesehen ist: Ein Raum liegt immer gleich.
+func _frame_room(room: RoomView) -> void:
+	var view := get_viewport_rect().size
+	var ids := PackedStringArray(room.data.notes)
+	ids.append_array(rule_notes(room.data))
+	var tip_bottom := 0.0
+	for id in ids:
+		if Notes.tip(id) != "":
+			tip_bottom = maxf(tip_bottom, hud.tip_bottom(view, Notes.tip(id)))
+	room.frame(view, tip_bottom)
 
 ## Bildschirmposition -> Feldkoordinate (die Koordinaten von `grid`).
 func to_field(screen: Vector2) -> Vector2:
