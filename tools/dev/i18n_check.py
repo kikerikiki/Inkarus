@@ -39,7 +39,9 @@ FALLBACKS = {('scripts/universally/notes.gd', s) for s in ('Seidenpapier', 'Fäc
                                                            'Papierlaterne', 'Siegel')}
 # Umgebungsvariable, Spielstandfeld: keine Texte.
 # Lauf N15: dazu die Eigennamen über den Texten im Lizenzblatt (in beiden Sprachen gleich).
-NOT_TEXT = {'INKARUS_LANG', 'Godot Engine', 'Caveat Brush', 'Reenie Beanie'}
+# Lauf N16: weitere Schriften und die Zeile vor dem Lizenztext von Chewy (Rechtstext, nicht übersetzt).
+NOT_TEXT = {'INKARUS_LANG', 'Godot Engine', 'Caveat Brush', 'Reenie Beanie', 'Chewy', 'Quicksand',
+            'Chewy, Copyright Sideshow. Licensed under the Apache License, Version 2.0.'}
 PASS2_LITERALS: dict = {}
 TEXT_SINK = re.compile(r'\.text\s*=|\btext\s*=|\.text\s*\+=|message\(|tooltip_text|placeholder_text|set_text\(|title\s*=|draw_string')
 SAFE_CALL = re.compile(r'(Lang\.(?:t|n|has|t_or)|\btr|UiKit\.button|_slider_label|push_error|push_warning|print|printerr|assert)\(\s*$')

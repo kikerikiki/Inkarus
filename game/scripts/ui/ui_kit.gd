@@ -11,7 +11,7 @@ const COLOR_ACCENT := Color(0.16, 0.30, 0.62)
 
 const MENU_TEX := "res://textures/menu/"
 const EFFECT_TEX := "res://textures/effects/"
-const BUTTON_FONT := "res://addons/coldrock-theme/assets/fonts/clean-bold.ttf"
+const BUTTON_FONT := "res://fonts/Quicksand-Bold.ttf"
 
 ## Die Pille im Bild (ohne Tropfen und Spritzer), gemessen. Alle Formen einer
 ## Größe haben dieselbe Pille; gedrückt ist sie flacher und ihre Mitte liegt um

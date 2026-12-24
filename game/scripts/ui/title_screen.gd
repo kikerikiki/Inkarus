@@ -21,7 +21,7 @@ const LOOP := DIR + "titel_schleife.ogv"
 const STILL := DIR + "titel_standbild.webp"
 const MUSIC_NAME := "titel"
 const FONT_PATH := "res://fonts/ReenieBeanie-Regular.ttf"
-const FONT_FALLBACK := "res://addons/coldrock-theme/assets/fonts/playful.ttf"
+const FONT_FALLBACK := "res://fonts/Chewy-Regular.ttf"
 
 const EDGE := Color("7d849c")
 const TEXT_COLOR := Color("ececf0")
@@ -39,7 +39,7 @@ const TEXT_MIN := 0.5
 const TEXT_MAX := 0.75
 const TEXT_PERIOD := 4.0
 const TEXT_SIZE := 0.07         ## Schrifthöhe in Anteilen der Breite des sicheren Bereichs (Reenie Beanie, dünn)
-const TEXT_SIZE_FALLBACK := 0.06  ## nur die Ersatzschrift (playful.ttf) ist dicker und kleiner gesetzt
+const TEXT_SIZE_FALLBACK := 0.06  ## nur die Ersatzschrift (Chewy) ist dicker und kleiner gesetzt
 const TEXT_Y := 0.935           ## Mitte des Textes in Anteilen der Höhe des sicheren Bereichs
 const LEAVE_FADE := 0.8
 const PREWARM := 1.2            ## so früh vor dem Ende wartet die Schleife angehalten

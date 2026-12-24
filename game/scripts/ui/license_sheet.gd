@@ -2,17 +2,22 @@ class_name LicenseSheet
 extends Control
 
 ## Lauf N14, A6 / N15, A10: Textblatt „Lizenzen“ (aus den Einstellungen). Schlichtes Papier, die Lizenztexte
-## zum Scrollen, unten „Zurück“. Reihenfolge: Godot, Caveat Brush, Reenie Beanie (die Dateien, wie geliefert,
+## zum Scrollen, unten „Zurück“. Reihenfolge: Godot, die Schriften nach Alphabet (die Dateien, wie geliefert,
 ## nicht übersetzt), dann die mit Godot gebauten Bibliotheken, wie die Engine sie liefert
 ## (`Engine.get_copyright_info`, `Engine.get_license_info`). Der Text ist sehr lang: Er steht in Stücken
-## (ein Label je Stück), das erste Bild zeigt den Anfang, der Rest kommt in den nächsten Bildern. Reine Darstellung.
+## (ein Label je Stück), das erste Bild zeigt den Anfang, der Rest kommt in den nächsten Bildern. Lauf N16: Beim
+## Anzeigen werden die festen Zeilenumbrüche eines Absatzes zusammengezogen (`flow`), damit der Text fließt.
+## Reine Darstellung.
 
 signal closed
 
-## [Überschrift (Eigenname), Datei]
+## [Überschrift (Eigenname), Datei, Zeile vor dem Text (nur wo die Datei sie nicht selbst enthält)]
 const FILES := [
 	["Godot Engine", "res://fonts/Godot_LICENSE.txt"],
 	["Caveat Brush", "res://fonts/OFL_Caveat_Brush.txt"],
+	["Chewy", "res://fonts/Apache_Chewy.txt",
+		"Chewy, Copyright Sideshow. Licensed under the Apache License, Version 2.0."],
+	["Quicksand", "res://fonts/OFL_Quicksand.txt"],
 	["Reenie Beanie", "res://fonts/OFL_Reenie_Beanie.txt"],
 ]
 ## Ungefähre Größe eines Stücks (Zeichen), Stücke beim Öffnen und Zeit je folgendem Bild.
@@ -39,6 +44,8 @@ static func read_text() -> String:
 	for entry: Array in FILES:
 		if FileAccess.file_exists(str(entry[1])):
 			var t := FileAccess.get_file_as_string(str(entry[1])).replace("\r\n", "\n").strip_edges()
+			if entry.size() > 2:
+				t = "%s\n\n%s" % [entry[2], t]
 			parts.append("%s\n\n%s" % [entry[0], t])
 	parts.append_array(_libraries())
 	_text = "\n\n\n".join(parts)
@@ -58,6 +65,44 @@ static func _libraries() -> PackedStringArray:
 	for key: String in licenses:
 		out.append("%s\n\n%s" % [key, str(licenses[key]).strip_edges()])
 	return out
+
+## Ab so vielen Zeichen gilt eine Zeile als hart umbrochen; kürzere Zeilen sind gewollte Umbrüche.
+const WRAPPED := 45
+## Zeilen, die nie an die vorige angehängt werden: Aufzählungen und Listen, Trennlinien, Copyright-Zeilen, Adressen.
+const OWN_LINE := "^([*•#+-]|©|Copyright\\s*(\\(c\\)|\\(C\\)|©|[0-9]{4}|\\[)|\\(?([0-9]{1,2}(\\.[0-9]{1,2})*|[a-z]|[ivx]+)[.)]\\s|[-=_~]{3,}|<?https?://)"
+## Zeilen, nach denen immer umbrochen wird: Trennlinien, Zeilen der Bibliotheken („© …“) und reine Adressen.
+const ENDS_LINE := "^(©.*|[-=_~*]{3,}|<?https?://\\S+)$"
+
+## Zieht die Zeilen eines Absatzes (Absatz = Leerzeile dazwischen) zum Fließtext zusammen. Einrückungen fallen
+## weg, weil die Folgezeilen auf dem schmalen Blatt ohnehin links beginnen. Nur für die Anzeige.
+static func flow(text: String) -> String:
+	var own := RegEx.create_from_string(OWN_LINE)
+	var ends := RegEx.create_from_string(ENDS_LINE)
+	var out := PackedStringArray()
+	var cur := ""
+	var last := ""
+	for raw: String in text.split("\n"):
+		var line := raw.strip_edges()
+		var join := cur != "" and line != "" and own.search(line) == null and ends.search(last) == null \
+			and (last.length() >= WRAPPED or _continues(last, line))
+		if join:
+			cur += " " + line
+		else:
+			if last != "":
+				out.append(cur)
+			cur = line
+			if line == "":
+				out.append("")
+		last = line
+	if last != "":
+		out.append(cur)
+	return "\n".join(out)
+
+## Auch eine kurze Zeile geht weiter, wenn der Satz offen ist: die nächste beginnt klein, die vorige endet ohne
+## Punkt und ohne Doppelpunkt (schmal gesetzte Listeneinträge, etwa in CC BY).
+static func _continues(last: String, line: String) -> bool:
+	var first := line.substr(0, 1)
+	return first != first.to_upper() and not last.ends_with(".") and not last.ends_with(":")
 
 ## Teilt an Leerzeilen (notfalls an Zeilenenden) in Stücke von etwa CHUNK Zeichen; zusammengesetzt mit
 ## Zeilenumbruch ergibt sich wieder der ganze Text.
@@ -130,7 +175,7 @@ func _ready() -> void:
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 0)
 	scroll.add_child(body)
-	_chunks = split_text(read_text())
+	_chunks = split_text(flow(read_text()))
 	for i in mini(FIRST_CHUNKS, _chunks.size()):
 		_add_chunk()
 	back_btn = UiKit.button("BTN_BACK", Vector2(360, 84), 30, true)

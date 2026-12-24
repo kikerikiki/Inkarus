@@ -133,7 +133,7 @@ func _licenses() -> void:
 	var joined := PackedStringArray()
 	for l: Label in sheet.body.get_children():
 		joined.append(l.text)
-	check("\n".join(joined) == text, "die Stücke ergeben den ganzen Text (%d Zeichen, %d Stücke)" % [text.length(), joined.size()])
+	check("\n".join(joined) == str(cls.flow(text)), "die Stücke ergeben den ganzen Text (%d Zeichen, %d Stücke)" % [text.length(), joined.size()])
 	await frames(5)
 	var bar: VScrollBar = sheet.scroll.get_v_scroll_bar()
 	print("  Höhe des Texts: %.0f px (Fenster %.0f)" % [bar.max_value, sheet.scroll.size.y])

@@ -185,7 +185,7 @@ func run_surfaces(size_name: String, win: Vector2i) -> void:
 			if not bool(c.call("name_fits", 26)):
 				overflow.append("%s Skins: Name „%s“ passt nicht in die Karte" % [tag, SkinsC.display_name(str(c.get("skin_id")))])
 			var cost: String = SkinsC.condition_text(str(c.get("skin_id")))
-			var cf: Font = load("res://addons/coldrock-theme/assets/fonts/clean-bold.ttf")
+			var cf: Font = load("res://fonts/Quicksand-Bold.ttf")
 			if cf.get_string_size(cost, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x > c.custom_minimum_size.x - 12.0 - 38.0:
 				overflow.append("%s Skins: Bedingung „%s“ passt nicht in die Karte" % [tag, cost])
 	check(cards == 12, "%s: zwölf Skin-Karten (mit Neun Leben N6, ohne Bambus N14) geprüft (%d)" % [tag, cards])
@@ -304,8 +304,8 @@ func run_surfaces(size_name: String, win: Vector2i) -> void:
 
 ## Texte, die keine eigene Oberfläche haben (Kopfzeile des Levels, Abschluss-Bildschirm, Notizen-Reiter).
 func static_widths() -> void:
-	var probe_font: Font = load("res://addons/coldrock-theme/assets/fonts/clean.ttf")
-	var bold: Font = load("res://addons/coldrock-theme/assets/fonts/clean-bold.ttf")
+	var probe_font: Font = load("res://fonts/Quicksand-Medium.ttf")
+	var bold: Font = load("res://fonts/Quicksand-Bold.ttf")
 	var view_w := 720.0
 	# Kopfzeile: Titel (34) muss zwischen die runden Knöpfe passen (Zettel höchstens Bildbreite - 236)
 	var worst := 0.0
