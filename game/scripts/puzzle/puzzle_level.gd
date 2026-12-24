@@ -1235,6 +1235,9 @@ func _finish_level() -> void:
 var end_scroll: AbspannFilm
 
 func _play_end() -> void:
+	# Lauf N15, B: Die Levelauswahl von Welt 5 malt ihr Bild beim nächsten Öffnen fertig (einmal).
+	if not _stars_before.is_empty() and not bool(_stars_before[0]) and LevelCatalog.world_of(manifest.id) == MapBerg.WORLD:
+		GameState.mark_note(MapBerg.NOTE_OPEN)
 	# Lauf T6, B6: Beim ersten Mal kommt vorher die Bildfolge `finale` (Ende von
 	# Welt 5).
 	if not Story.seen("finale") and not Story.frames("finale").is_empty():

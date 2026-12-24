@@ -106,9 +106,11 @@ func _run() -> void:
 		while cv.berg.is_composing():
 			await create_timer(0.02).timeout
 		compose_ms.append(cv.berg.last_compose_ms)
-		var want := range_to(k)
-		check(cv.berg.shown_levels == want, "k=%d: sichtbar sind genau die Ebenen 1..%d" % [k, k])
-		var pr: Dictionary = MB.params_int(k)
+		# Lauf N15, B: Ab Level 12 ist das Bild fertig (13 Ebenen); die Knoten zählen weiter wie bisher.
+		var ks: int = 13 if k >= 12 else k
+		var want := range_to(ks)
+		check(cv.berg.shown_levels == want, "k=%d: sichtbar sind genau die Ebenen 1..%d" % [k, ks])
+		var pr: Dictionary = MB.params_int(ks)
 		var ok := true
 		for key in ["sat", "bright", "shake", "scratch_a", "grain", "fog_a", "dawn_a", "sun_a"]:
 			ok = ok and near(float(mat.get_shader_parameter(key)), float(pr[key]))

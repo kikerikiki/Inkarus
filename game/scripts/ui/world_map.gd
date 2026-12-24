@@ -412,6 +412,28 @@ func _show_world(w: int) -> void:
 	if canvas.berg != null and MapBerg.all_done() and current_id == MapBerg.stand_id():
 		InkySprite.face(inky, -1)       # Lauf N12 E: auf dem Gipfel, Blick zur Sonne (links)
 	_center_on.call_deferred(current_id, false)
+	if canvas.berg != null and pending_result.is_empty() and canvas.berg.hold_id != "":
+		_play_berg_pending.call_deferred()
+
+## Lauf N15, B: Nach dem Finale (Bildfolge, Abspann, Weltkarte) wird das Bild beim ersten Öffnen der Levelauswahl
+## von Welt 5 fertig gemalt, mit Weg und Siegel des letzten Levels.
+func _play_berg_pending() -> void:
+	if canvas == null or canvas.berg == null or canvas.berg.hold_id == "":
+		return
+	var berg := canvas.berg
+	_busy_intro = true
+	# Verlässt man die Karte mittendrin, endet das Warten nie: den Sperrmerker dann freigeben.
+	berg.tree_exiting.connect(func() -> void: _busy_intro = false, CONNECT_ONE_SHOT)
+	await get_tree().create_timer(0.3).timeout
+	if not is_inside_tree() or not is_instance_valid(berg) or not berg.is_inside_tree():
+		return
+	GameState.mark_note(MapBerg.NOTE_DONE)
+	await berg.play_moment()
+	if not is_inside_tree() or not is_instance_valid(berg):
+		return
+	_busy_intro = false
+	if canvas != null:
+		canvas.queue_redraw()
 
 func _center_on(id: String, animate: bool) -> void:
 	if scroll == null or canvas == null or not canvas.points.has(id):
@@ -1013,8 +1035,13 @@ class MapCanvas:
 	## Ein eben zum ersten Mal geschafftes Level von Welt 5, dessen Ebene noch eingemalt wird.
 	static func _hold_id() -> String:
 		var r := WorldMap.pending_result
-		if MapBerg.test_k >= 0 or r.is_empty():
+		if MapBerg.test_k >= 0:
 			return ""
+		if r.is_empty():
+			# Lauf N15, B: Der Übergang nach dem Finale steht noch aus (einmal).
+			var last := LevelCatalog.boss_of(MapBerg.WORLD)
+			var open := GameState.note_seen(MapBerg.NOTE_OPEN) and not GameState.note_seen(MapBerg.NOTE_DONE)
+			return last if open and GameState.is_solved(last) else ""
 		var id := str(r["id"])
 		var before: Array = r.get("before", [false, false, false])
 		if LevelCatalog.world_of(id) == MapBerg.WORLD and not bool(before[0]) and GameState.is_solved(id):

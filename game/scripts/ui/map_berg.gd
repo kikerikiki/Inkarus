@@ -6,17 +6,25 @@ extends Node2D
 ## farbig und klar; Inky steigt den Berg hinauf, oben geht die Sonne auf.
 ##
 ## Bild 1080 x 3400 (`textures/map/w5_berg/`): `ebene_00` Himmel, `daemmerung` und `sonne`
-## dazwischen, `ebene_01..13` je Level. Ein Durchgang auf einer Fläche (Shader `SHADER`): Himmel,
+## dazwischen, `ebene_01..13` je Level (12 und 13 gehören seit Lauf N15 beide zu Level 12). Ein Durchgang auf einer Fläche (Shader `SHADER`): Himmel,
 ## Dämmerung, Sonne, die Ebenen der geschafften Level (vorab zu EINEM Bild zusammengelegt, nicht
 ## 13 Texturen im Speicher) und die gerade einzumalende Ebene, danach Verwacklung, Sättigung,
 ## Helligkeit, Kratzer, Papierkorn und Nebel. Knoten, Weg und Inky zeichnet `MapCanvas` darüber
 ## (nicht unter dem Shader). Regen (k < 4) mit dem Streifen `regen` aus Welt 4 (`BergRain`).
-## k = Zahl der geschafften Level der Welt (0 bis 13). Reine Darstellung, keine Regel.
+## k = Zahl der sichtbaren Ebenen (0 bis 13, nach Level 12 immer 13). Reine Darstellung, keine Regel.
 
 const WORLD := 5
 const DIR := "res://textures/map/w5_berg/"
 const IMG := Vector2(1080.0, 3400.0)
 const LAYERS := 13
+## Lauf N15, B: Das letzte Level der Geschichte. Ist es geschafft, ist das Bild fertig (alle 13 Ebenen, f = 1); seine
+## Ebene und die 13. werden in EINEM Übergang gemalt. Das Bonuslevel (13) ändert am Bild nichts.
+const STORY_LAST := 12
+## Lauf N15, B: Merker im Spielstand (`GameState.notes`). Nach dem Finale führt der Weg über Bildfolge und Abspann,
+## nicht über `pending_result`: `NOTE_OPEN` setzt das Level, wenn `w05_12` zum ersten Mal geschafft ist; die
+## Levelauswahl holt den Übergang dann einmal nach und setzt `NOTE_DONE`. Ältere Spielstände haben keinen von beiden.
+const NOTE_OPEN := "berg:offen"
+const NOTE_DONE := "berg:gemalt"
 ## Knoten der Level 1 bis 13 in Bildpunkten (`layout.json` der Regie).
 const NODES: Array[Vector2] = [
 	Vector2(880, 2880), Vector2(700, 2790), Vector2(500, 2700), Vector2(330, 2520),
@@ -56,6 +64,8 @@ const BIRDS: Array = [
 	[0.0, 0.0, 1.0, 0.0], [105.0, -51.0, 0.85, 1.3], [96.0, 66.0, 0.8, 2.4],
 	[225.0, -90.0, 0.7, 3.6], [210.0, 126.0, 0.65, 4.9],
 ]
+## Lauf N15, A4: Die Vögel liegen über dem Titelfeld der Karte (z 5), unter Startfeld und Leiste (z 6, später im Baum).
+const BIRD_Z := 6
 ## Bei „Bewegung reduzieren“ stehen die Vögel still auf diesem Stand des Zyklus (Gleitbild).
 const BIRD_STILL_T := 3.0
 
@@ -145,7 +155,6 @@ var params: Dictionary = {}
 var hold_id := ""
 var moment_running := false
 var _tween: Tween
-var _fresh_level := 0
 ## Hintergrund-Aufgabe, die die Ebenen zusammenlegt (reine Image-Arbeit; Texturen entstehen im Hauptthread).
 var _job := -1
 var _job_steps: Array = []
@@ -153,7 +162,7 @@ var _box: _Box
 var _todo: Array = []
 var _plan: Array = []
 var _base: Image
-var _fresh_n := -1
+var _fresh_list: Array = []
 var _loaded: Dictionary = {}
 var _loading := false
 var _redo := false
@@ -192,6 +201,24 @@ static func solved_levels() -> Array[int]:
 
 static func solved_count() -> int:
 	return solved_levels().size()
+
+## Die Ebenen, die zum Spielstand gehören: je geschafftem Level der Geschichte eine; nach `STORY_LAST` alle 13.
+static func picture_levels() -> Array[int]:
+	var levels := solved_levels()
+	if levels.has(STORY_LAST):
+		levels.assign(range(1, LAYERS + 1))
+	else:
+		levels.erase(LAYERS)
+	return levels
+
+## Die Ebenen, die der Übergang nach dem Level `n` einmalt (leer beim Bonuslevel).
+static func fresh_layers(n: int) -> Array[int]:
+	var out: Array[int] = []
+	if n == STORY_LAST:
+		out.assign([STORY_LAST, LAYERS])
+	elif n < STORY_LAST and n > 0:
+		out.assign([n])
+	return out
 
 static func is_done(id: String) -> bool:
 	if test_k >= 0:
@@ -318,6 +345,7 @@ class _Box:
 	extends RefCounted
 	var out: Array = []
 	var fresh_img: Image
+	var fresh_has: Array = []
 	var ms := 0
 	var done := false
 
@@ -325,7 +353,7 @@ class _Box:
 ## übereinander und hängt jedes Bild an `box.out`. Reine Image-Arbeit, kein Aufruf an den RenderingServer: Die Bilder
 ## hat der Hauptthread geladen (`imgs`). Der Thread wartet nie auf ihn, darum darf der Szenenwechsel ihn abwarten
 ## (ein `get_image()` im Thread würde auf den Hauptthread warten und beim Abwarten festhängen).
-static func _run_job(plan: Array, base: Image, fresh_n: int, box: _Box, imgs: Dictionary) -> void:
+static func _run_job(plan: Array, base: Image, fresh: Array, box: _Box, imgs: Dictionary) -> void:
 	var t0 := Time.get_ticks_msec()
 	var img := base
 	for item: Dictionary in plan:
@@ -335,8 +363,12 @@ static func _run_job(plan: Array, base: Image, fresh_n: int, box: _Box, imgs: Di
 			var im: Image = imgs.get(n)
 			if im == null:
 				continue
-			if n == fresh_n:
-				box.fresh_img = im.duplicate()
+			if fresh.has(n) and not box.fresh_has.has(n):
+				if box.fresh_img == null:
+					box.fresh_img = im.duplicate()
+				else:
+					box.fresh_img.blend_rect(im, Rect2i(0, 0, im.get_width(), im.get_height()), Vector2i.ZERO)
+				box.fresh_has.append(n)
 			img.blend_rect(im, Rect2i(0, 0, im.get_width(), im.get_height()), Vector2i.ZERO)
 		box.out.append(img.duplicate())
 	box.ms = Time.get_ticks_msec() - t0
@@ -364,7 +396,7 @@ func _request(steps: Array) -> void:
 	var base: Image = _overlay_img.duplicate() if _overlay_img != null else null
 	var have: Array = _overlay_levels.duplicate() if base != null else []
 	var plan: Array = []
-	var fresh_n := LevelCatalog.number_of(hold_id) if hold_id != "" else -1
+	var fresh: Array = fresh_layers(LevelCatalog.number_of(hold_id)) if hold_id != "" else []
 	for st: Array in steps:
 		var reset := base == null and plan.is_empty() or st.size() < have.size() or st.slice(0, have.size()) != have
 		if reset:
@@ -377,7 +409,7 @@ func _request(steps: Array) -> void:
 		have = st.duplicate()
 	_plan = plan
 	_base = base
-	_fresh_n = fresh_n
+	_fresh_list = fresh
 	_loaded = {}
 	_loading = true      # `_process` lädt die Ebenen eine je Bild, dann legt der Thread sie zusammen
 
@@ -388,7 +420,7 @@ func _process(_delta: float) -> void:
 	if _loading:
 		if _todo.is_empty():
 			_loading = false
-			_job = WorkerThreadPool.add_task(_run_job.bind(_plan, _base, _fresh_n, _box, _loaded))
+			_job = WorkerThreadPool.add_task(_run_job.bind(_plan, _base, _fresh_list, _box, _loaded))
 			_base = null
 		else:
 			var n: int = _todo.pop_front()
@@ -409,7 +441,7 @@ func _collect() -> void:
 	for i in _job_steps.size():
 		_cache[_key(_job_steps[i])] = ImageTexture.create_from_image(out[i])
 	_overlay_img = out[out.size() - 1]
-	if _box.fresh_img != null:
+	if _box.fresh_img != null and _box.fresh_has.size() == _fresh_list.size():
 		_fresh_tex = ImageTexture.create_from_image(_box.fresh_img)
 	_overlay_levels.assign(_job_steps[_job_steps.size() - 1])
 	_box = null
@@ -475,17 +507,16 @@ func setup(p_width: float, p_height: float, p_hold := "") -> void:
 
 ## Was ohne laufenden Moment zu sehen ist: alle geschafften Ebenen, bis auf die des wartenden Levels.
 func _show_state() -> void:
-	var levels := solved_levels()
-	var kf := float(levels.size())
+	var levels := picture_levels()
 	if hold_id != "":
-		var hn := LevelCatalog.number_of(hold_id)
-		levels.erase(hn)
-		kf = float(levels.size())
+		for n in fresh_layers(LevelCatalog.number_of(hold_id)):
+			levels.erase(n)
+	var kf := float(levels.size())
 	shown_levels = levels
 	var steps: Array = [levels]
 	if hold_id != "":
 		# Das Bild MIT der neuen Ebene wird mit vorbereitet, damit der Moment nicht ruckelt.
-		steps.append(solved_levels())
+		steps.append(picture_levels())
 	_request(steps)
 	_display_overlay()
 	var mat := rect.material as ShaderMaterial
@@ -516,8 +547,14 @@ func node_point(n: int) -> Vector2:
 func play_moment() -> void:
 	if hold_id == "" or moment_running:
 		return
+	var layers := fresh_layers(LevelCatalog.number_of(hold_id))
+	if layers.is_empty():
+		# Lauf N15, B: Das Bonuslevel malt nichts; nur Weg und Siegel erscheinen.
+		_finish()
+		if reveal_running():
+			await moment_done
+		return
 	moments_played += 1
-	var n := LevelCatalog.number_of(hold_id)
 	var mat := rect.material as ShaderMaterial
 	# Erst starten, wenn der alte und der neue Stand als Bild bereitliegen.
 	while is_composing():
@@ -525,20 +562,31 @@ func play_moment() -> void:
 	if ObjectArt.reduced():
 		_finish()
 		return
-	_fresh_level = n
 	var fresh: Texture2D = _fresh_tex
 	if fresh == null:
-		fresh = load(layer_path(n)) as Texture2D
+		fresh = _stacked(layers)
 	mat.set_shader_parameter("fresh", fresh)
 	moment_running = true
 	var from := k_shown
-	var to := float(solved_levels().size())
+	var to := float(picture_levels().size())
 	_tween = create_tween()
 	_tween.tween_method(func(p: float) -> void:
 		mat.set_shader_parameter("fresh_p", p)
 		_apply(lerpf(from, to, p)), 0.0, 1.0, MOMENT_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_tween.finished.connect(_finish)
 	await moment_done
+
+## Die Ebenen `layers` übereinander als ein Bild (nur, wenn der Thread keins mitgebracht hat).
+func _stacked(layers: Array[int]) -> Texture2D:
+	if layers.size() == 1:
+		return load(layer_path(layers[0])) as Texture2D
+	var img := Image.create(int(IMG.x), int(IMG.y), false, Image.FORMAT_RGBA8)
+	for n in layers:
+		var im := (load(layer_path(n)) as Texture2D).get_image()
+		if im.get_format() != Image.FORMAT_RGBA8:
+			im.convert(Image.FORMAT_RGBA8)
+		img.blend_rect(im, Rect2i(0, 0, im.get_width(), im.get_height()), Vector2i.ZERO)
+	return ImageTexture.create_from_image(img)
 
 ## Springt ans Ende (der Spieler tippt weiter): Moment, Weg und Siegel stehen sofort da.
 func finish_moment() -> void:
@@ -746,6 +794,7 @@ void fragment() {
 	func setup(p_sk: float) -> void:
 		name = "Voegel"
 		sk = p_sk
+		z_index = MapBerg.BIRD_Z
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		if strips.is_empty():
 			for i in 5:
