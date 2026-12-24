@@ -22,6 +22,8 @@ func _run() -> void:
 	out = get_script().resource_path.get_base_dir().get_base_dir().get_base_dir() + "/docs/screenshots/n15/u/"
 	DirAccess.make_dir_recursive_absolute(out)
 	await process_frame
+	# Das Fenster ist auf dem Bildschirm niedriger als 1920: Größe hier setzen.
+	root.size = Vector2i(1080, 1920)
 	gs = root.get_node("GameState")
 	gs.save_path = "user://n15_u_shot.save"
 	var catalog: GDScript = load("res://scripts/puzzle/level_catalog.gd")
