@@ -143,6 +143,9 @@ import rooms_lib  # noqa: E402
 import solver  # noqa: E402
 
 ROOM_COUNT = {"normal": 3, "boss": 5, "bonus": 3}
+# Lauf N15 E: Das Bonuslevel von Welt 5 hat fuenf Raeume, Welt 5 damit 43.
+BONUS_ROOMS_BY_WORLD = {5: 5}
+WORLD_ROOMS_BY_WORLD = {5: 43}
 # Lauf T4 B, L3: Zellen eines nachgefalteten Raums, die sich ausser zu Faltboden,
 # Platte, Tuer, Start, Ausgang, Tropfen aendern duerfen (Echo-Ausstattung,
 # kleine Umbauten), und die Zeichen, die frei wechseln.
@@ -630,8 +633,11 @@ def main() -> int:
         if m.error:
             fail(f"{m.id}: Manifest: {m.error}")
             continue
-        if len(m.room_ids) != ROOM_COUNT[m.type]:
-            fail(f"{m.id}: L1 {len(m.room_ids)} Raeume, Typ {m.type} braucht {ROOM_COUNT[m.type]}")
+        need_rooms = ROOM_COUNT[m.type]
+        if m.type == "bonus":
+            need_rooms = BONUS_ROOMS_BY_WORLD.get(m.world, need_rooms)
+        if len(m.room_ids) != need_rooms:
+            fail(f"{m.id}: L1 {len(m.room_ids)} Raeume, Typ {m.type} braucht {need_rooms}")
         drops = []
         for i, path in enumerate(m.room_paths()):
             rid = m.room_ids[i]
@@ -758,8 +764,9 @@ def main() -> int:
             if (kinds["normal"], kinds["boss"], kinds["bonus"]) != (11, 1, 1):
                 fail(f"Welt {w}: W1 {kinds['normal']} normale, {kinds['boss']} Abschluss-, "
                      f"{kinds['bonus']} Bonuslevel (verlangt 11, 1, 1)")
-            if len([x for x in rooms if x[0].world == w]) != 41:
-                fail(f"Welt {w}: W1 {len([x for x in rooms if x[0].world == w])} Raeume (verlangt 41)")
+            need_world = WORLD_ROOMS_BY_WORLD.get(w, 41)
+            if len([x for x in rooms if x[0].world == w]) != need_world:
+                fail(f"Welt {w}: W1 {len([x for x in rooms if x[0].world == w])} Raeume (verlangt {need_world})")
         secrets = [x for x in wr if x[4]["has_secret"]]
         if len(secrets) > 1 or (len(secrets) != 1 and not partial and w not in building):
             fail(f"Welt {w}: W2 {len(secrets)} geheime Ausgaenge (genau einer verlangt)")
