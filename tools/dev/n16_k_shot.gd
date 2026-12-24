@@ -42,6 +42,7 @@ func open_map(level: String) -> void:
 
 func _run() -> void:
 	await process_frame
+	root.size = Vector2i(1080, 1920)  # auch auf kleinen Monitoren 9:16
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out = a.substr(6)
