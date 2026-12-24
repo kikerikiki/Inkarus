@@ -524,7 +524,18 @@ func _ring() -> void:
 		return
 	await open_room("w05_06_01")
 	gs.settings["reduce_motion"] = true
-	var cell: Vector2i = scene.state.player + Vector2i(1, -1)
+	# eine freie Zelle auf hellem Papier: rundum Luft
+	var data = room().data
+	var cell := Vector2i(-1, -1)
+	for y in range(1, data.rows - 1):
+		for x in range(1, data.cols - 1):
+			var c := Vector2i(x, y)
+			if cell.x >= 0:
+				break
+			if c != scene.state.player and [c, c + Vector2i.LEFT, c + Vector2i.RIGHT, c + Vector2i.UP].all(
+					func(n: Vector2i) -> bool: return data.at(n) == "." and PR.obj_at(scene.state, n) == "" and n != scene.state.player):
+				cell = c
+	check(cell.x >= 0, "freie Zelle auf hellem Papier: %s" % cell)
 	scene._demo_ring(cell)
 	await wait(0.15)
 	var img := await grab()
