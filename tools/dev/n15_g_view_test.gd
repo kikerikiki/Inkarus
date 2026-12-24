@@ -113,7 +113,7 @@ func _dateien() -> void:
 	for seq: String in FOLGEN:
 		for i in range(1, count_of(seq) + 1):
 			if seq == "welt4" and i == 2:
-				continue  # bleibt der 15-s-Film aus N5 (Kikis Entscheidung in N15)
+				continue  # seit N16 umgemalt (acryl_umfaerben.py): 640×1110, nicht aus der N15-Lieferung
 			n += 1
 			var base := "res://textures/geschichte/%s/%02d" % [seq, i]
 			var id := "%s/%02d" % [seq, i]

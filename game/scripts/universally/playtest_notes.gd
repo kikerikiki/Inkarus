@@ -179,7 +179,7 @@ static func share() -> Dictionary:
 	DisplayServer.clipboard_set(content)
 	return {"ok": true, "how": "clipboard", "error": ""}
 
-const AUTHORITY := "dev.kiki.inkarus.fileprovider"
+const AUTHORITY := "at.kiki.inkarus.fileprovider"
 const ACTION_SEND := "android.intent.action.SEND"
 const EXTRA_STREAM := "android.intent.extra.STREAM"
 const EXTRA_TEXT := "android.intent.extra.TEXT"

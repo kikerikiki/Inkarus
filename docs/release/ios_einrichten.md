@@ -9,11 +9,11 @@ deinem Passwort-Manager.
 
 Die Menünamen bei Apple und Codemagic sind aus dem Gedächtnis notiert und können heute etwas anders heißen.
 
-## 1. Vorher entscheiden: die Kennung
+## 1. Die Kennung
 
-Die App heißt bei Apple `at.kiki.inkarus`, bei Android `dev.kiki.inkarus`. **Nach dem ersten Hochladen lässt sich die
-Kennung nie mehr ändern.** Willst du auf beiden Seiten dieselbe, ändere sie jetzt. iOS an zwei Stellen: in
-`game/export_presets.ci.cfg` (`application/bundle_identifier`) und in `codemagic.yaml` (`BUNDLE_ID`).
+Die App heißt bei Apple und bei Google gleich: `at.kiki.inkarus` (seit Lauf N16). **Nach dem ersten Hochladen lässt sie
+sich nie mehr ändern.** Bei iOS steht sie in `game/export_presets.ci.cfg` (`application/bundle_identifier`) und in
+`codemagic.yaml` (`BUNDLE_ID`), bei Android in `package/unique_name` und als `AUTHORITY` in `playtest_notes.gd`.
 
 ## 2. Apple Developer Program
 
@@ -92,7 +92,7 @@ eine Version im Store erschienen, muss die nächste eine höhere Version haben.
   die Antwort „keine“ („None of the algorithms mentioned above“).
 - **Datenschutz und Altersfreigabe:** Antworten in `docs/release/store_angaben.md`.
 - **Datenschutzerklärung:** Apple verlangt eine Internetadresse. `docs/release/datenschutz.md` muss also irgendwo
-  öffentlich stehen, mit deiner E-Mail-Adresse statt der Platzhalter.
+  öffentlich stehen.
 - **Händlerstatus (EU, Digital Services Act):** Apple fragt, ob du als Händler („trader“) auftrittst. Dann stehen
   Anschrift, Telefon und E-Mail öffentlich im Store. Das musst du selbst entscheiden, im Zweifel mit Beratung.
 - **Bilder:** Screenshots für iPhone, und für iPad ebenfalls, weil die App auch auf dem iPad läuft.

@@ -20,6 +20,12 @@ Altersstufe rechnen die Stores aus den Antworten selbst aus.
   Spielstand im Dokumente-Ordner der App und wandert in die iCloud- oder Computer-Sicherung, wenn jemand sie
   eingeschaltet hat. Das ist die Sicherung der Nutzerin selbst, du bekommst davon nichts.
 
+## Kontaktadresse
+
+Überall, wo ein Store nach einer Kontakt-, Support- oder Datenschutz-Adresse fragt: **Killian.Gipfler@gmail.com**
+(Google: Store-Eintrag und Fragebogen zur Altersfreigabe; Apple: Kontakt für die App-Prüfung). Bei Google steht die
+Adresse im Store-Eintrag öffentlich. Dieselbe Adresse steht in `datenschutz.md`.
+
 ## Google Play: Datensicherheit
 
 | Frage | Antwort | Begründung |
@@ -107,7 +113,7 @@ willst, entscheidest du. Die Kategorie „Kinder“ (Kids) passt nicht.
 
 ## Vor dem Absenden
 
-- [ ] E-Mail-Adresse in `datenschutz.md` eintragen (deutsch und englisch) und die Seite veröffentlichen.
+- [ ] `datenschutz.md` unter einer öffentlichen Internetadresse veröffentlichen (Kontakt ist eingetragen).
 - [ ] Zielgruppe bei Google festlegen.
 - [ ] Händlerstatus in der EU angeben (beide Stores).
 - [ ] Ändert sich etwas am Spiel (Netz, Käufe, neue Inhalte), diese Angaben neu prüfen.

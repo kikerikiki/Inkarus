@@ -11,13 +11,14 @@ config_version=5
 [application]
 
 config/name="Inkarus - Tales of Ink"
-config/version="0.1.0"
+config/version="1.0.0"
 config/tags=PackedStringArray("game")
 run/main_scene="res://scenes/ui/title_screen.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
 boot_splash/bg_color=Color(0.957, 0.933, 0.867, 1)
 boot_splash/show_image=false
 config/icon="res://textures/icon/icon_1024.png"
+config/name.ios="Inkarus"
 boot_splash/bg_color.ios=Color(0.23, 0.25, 0.36, 1)
 
 [audio]

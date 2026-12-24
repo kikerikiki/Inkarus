@@ -49,7 +49,7 @@ eingespeister Fingertipp auf den sichtbaren Spielen-Button öffnet die Weltauswa
 Screenshots liegen in `build/samsung-title.png` und `build/samsung-worlds.png`.
 
 Bereits installiert war `com.kiki.inkarus`; der Projekt-Preset erzeugt
-`dev.kiki.inkarus`. Der neue Build liegt deshalb parallel zur alten App,
+`at.kiki.inkarus`. Der neue Build liegt deshalb parallel zur alten App,
 deren Daten nicht überschrieben wurden. Die weitere Gerätebedienung war
 nicht exklusiv; die systematische Navigation wurde im Testfenster geprüft.
 

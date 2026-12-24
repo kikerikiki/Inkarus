@@ -52,7 +52,7 @@ wurden entsprechend eingerückt. Bei 1440 Pixel Breite entspricht das
 ## Gerätebuild und nächster Prüfpunkt
 
 `build/inkarus-gesture-test.apk`, Android arm64, Debug-Signatur,
-Paket `dev.kiki.inkarus`. Eine vorhandene `com.kiki.inkarus` ist eine andere
+Paket `at.kiki.inkarus`. Eine vorhandene `com.kiki.inkarus` ist eine andere
 Installation; sie wird nicht ersetzt.
 
 Jetzt zehn Level am Handy spielen, insbesondere direkt neben den Ritter

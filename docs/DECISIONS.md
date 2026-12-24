@@ -2551,7 +2551,7 @@ Der Auftrag sagt nur „zug-stand“. Ausgelegt als:
   Tastatur beim Fokus ausdrücklich (`virtual_keyboard_show`), und zwar über
   `OS.has_feature("mobile")`, nicht über `has_feature(FEATURE_VIRTUAL_KEYBOARD)`.
 - Teilen auf Android: ACTION_SEND, `text/plain`, content-URI über
-  `androidx.core.content.FileProvider` (Authority `dev.kiki.inkarus.fileprovider`),
+  `androidx.core.content.FileProvider` (Authority `at.kiki.inkarus.fileprovider`),
   FLAG_GRANT_READ_URI_PERMISSION, `Intent.createChooser`, alles über `JavaClassWrapper`.
   Scheitert die URI, geht der Inhalt als EXTRA_TEXT; scheitert auch das, in die
   Zwischenablage. Am PC: Ordner zeigen, sonst Zwischenablage. „Teilen“ speichert vorher
