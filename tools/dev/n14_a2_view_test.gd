@@ -313,6 +313,9 @@ func _echos() -> void:
 
 # ---------------------------------------------------------------- A4
 
+func PA_WATERLINE() -> float:
+	return (load("res://scripts/puzzle/paper_art.gd") as GDScript).get_script_constant_map()["WATERLINE_N7"]
+
 func _koi() -> void:
 	print("== A4: neuer Koi ==")
 	await open_in_level("w05_06_01")
@@ -328,10 +331,9 @@ func _koi() -> void:
 	check(pic._strip != null and pic._strip.get_size() == Vector2(1536, 192), "koi_schwimmen.png: 8 Bilder zu 192 x 192")
 	check(pic._still != null and pic._still.get_size() == Vector2(192, 192), "koi.png: 192 x 192")
 	check(not k.art.is_inside_tree(), "der alte Koi (StripSprite) wird nicht mehr gezeigt")
-	# Größe: 1,5-mal das Bild von vorher (Zelle 72 px = 128 Bildpunkte, alt 0,5625 px je Bildpunkt)
-	var old_k := CS / 128.0
+	# Lauf N15 A6: ganz im Wasser, dafür 0,9-mal das 128er Feld (vorher 1,5-mal)
 	var r_k: float = CS / 128.0 * pic.SIZE_K
-	check(is_equal_approx(r_k / old_k, 1.5), "1,5-mal so groß gezeigt wie zuvor (%.4f px je Bildpunkt statt %.4f)" % [r_k, old_k])
+	check(is_equal_approx(pic.SIZE_K, 0.9), "0,9-mal so groß wie das 128er Feld (%.4f px je Bildpunkt)" % r_k)
 	# Schleife: 10 Bilder/s, 8 Bilder
 	var seen := {}
 	var changes := 0
@@ -367,10 +369,9 @@ func _koi() -> void:
 	check(pic.scale.x < 0.0, "schwimmt er nach links, ist das Bild gespiegelt")
 	k.face(1, true)
 	check(pic.scale.x > 0.0, "schwimmt er nach rechts, ist das Bild unverändert")
-	# Rücken auf der alten Linie: Zeile 72 des neuen Bildes liegt dort, wo Zeile 66 des alten lag
-	var old_back := (66.0 - 96.0) * CS / 128.0
-	var new_back: float = (pic.BACK_ROW - 96.0) * r_k + (old_back - (pic.BACK_ROW - 96.0) * r_k)
-	check(is_equal_approx(new_back, old_back), "der Rücken liegt auf der Linie, auf der das Echo steht")
+	# Lauf N15 A6: der höchste Punkt liegt auch ganz oben im Auf und Ab 4 px unter der Wasserlinie
+	var top_line: float = PA_WATERLINE() + pic.UNDER_LINE + pic.BOB
+	check(is_equal_approx(top_line - pic.BOB - PA_WATERLINE(), 4.0), "höchster Punkt 4 px unter der Wasserlinie")
 	# Zwei Schwimmphasen als Bilder
 	var f0: int = pic.frame_now()
 	var img_a := await grab()

@@ -307,10 +307,14 @@ func _old() -> void:
 	await load_room("alt", text, 1)
 	var old := 0
 	for s in strips(room()):
-		if s.strip == "sand" or s.strip == "presse_ruhe":
+		if s.strip == "presse_ruhe":
 			old += 1
 			check(s.n7_tex() == null and s.material == null, "%s bleibt der alte Streifen, ohne Kontur" % s.strip)
-	check(old >= 2, "Sand und Presse stehen in Welt 1 ohne Bild (%d)" % old)
+		elif s.strip == "sand":
+			old += 1
+			# Lauf N15 A5: loser Sand zeigt in jeder Welt das gemalte Bild aus Welt 2
+			check(s.n7_tex() != null and s.n7_tex().resource_path.ends_with("welt2/sand.png") and s.material == null, "Sand: gemaltes Bild aus Welt 2, ohne Kontur")
+	check(old >= 2, "Sand und Presse stehen in Welt 1 (%d)" % old)
 	check(N7.KONTUR == ["sperrzone", "klebestreifen"], "Kontur (Lauf N8): nur Sperrzone und Klebestreifen")
 	N7.kontur_extra.append("sand")
 	await load_room("alt2", text, 1)
