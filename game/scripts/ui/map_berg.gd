@@ -45,6 +45,11 @@ const DAWN_SIZE := 1700.0
 const SUN_Y := {8: 1750.0, 9: 1540.0, 10: 1330.0, 11: 1120.0, 12: 910.0, 13: 700.0}
 const MOMENT_SECONDS := 1.6
 
+## Lauf N16, D5: Solange Inky auf einem Knoten steht, rückt dessen Nummer nach oben rechts (Bildpunkte ab der
+## Knotenmitte), neben das Siegel und neben die Figur; verlässt Inky den Knoten, rückt sie zurück.
+const NUMBER_SHIFT := Vector2(76.0, -66.0)
+const NUMBER_SECONDS := 0.15
+
 ## Lauf N14 A5: Weg zieht sich in 0,8 s, danach Siegel-Stempel in 0,25 s (140 % -> 100 %), Ruck 3 px.
 const WEG_SECONDS := 0.8
 const STAMP_SECONDS := 0.25
@@ -178,6 +183,9 @@ var _reveal_tween: Tween
 var _jolt_tween: Tween
 ## Wie oft Weg und Siegel gespielt wurden (Tests).
 static var reveals_played := 0
+
+## Lauf N16, D5: je Knoten 0 (Nummer in der Mitte) bis 1 (Nummer oben rechts).
+var number_shift: Dictionary = {}
 
 signal composed
 
@@ -416,7 +424,8 @@ func _request(steps: Array) -> void:
 func is_composing() -> bool:
 	return _job >= 0 or _loading or _redo
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_move_numbers(delta)
 	if _loading:
 		if _todo.is_empty():
 			_loading = false
@@ -652,6 +661,52 @@ func _redraw_canvas() -> void:
 		c.queue_redraw()
 
 
+# ---------------------------------------------------------------- Nummern (Lauf N16, D5)
+
+## Der Knoten, auf dem Inky gerade steht (während Inky läuft: keiner).
+func standing_id() -> String:
+	var c = get_parent()
+	if c == null or c.map == null or c.map.inky == null or not is_instance_valid(c.map.inky) or c.map.is_walking():
+		return ""
+	var id: String = c.map.current_id
+	if not c.points.has(id) or c.map.inky.position.distance_to(c.stand_point(id)) > 1.0:
+		return ""
+	return id
+
+## Beim ersten Mal steht die Nummer sofort am Platz, ebenso bei „Bewegung reduzieren“.
+func _move_numbers(delta: float) -> void:
+	var c = get_parent()
+	if c == null or c.map == null or c.map.inky == null:
+		return
+	var on := standing_id()
+	var moved := false
+	for id: String in c.points:
+		var to := 1.0 if id == on else 0.0
+		var at: float = number_shift.get(id, -1.0)
+		var next := to if at < 0.0 or ObjectArt.reduced() else move_toward(at, to, delta / NUMBER_SECONDS)
+		if next != at:
+			number_shift[id] = next
+			moved = true
+	if moved:
+		_redraw_canvas()
+
+## Wo die Nummer von `id` steht (Mitte, im Inhalt der Karte).
+func number_point(id: String, p: Vector2) -> Vector2:
+	return p + NUMBER_SHIFT * sk * float(number_shift.get(id, 0.0))
+
+## Die Nummer: in der Mitte hell auf dem Siegel, daneben als Tinte mit Papierrand (über jedem Grund lesbar).
+func _paint_number(ci: Control, id: String, p: Vector2, fs: int, alpha := 1.0) -> void:
+	var t: float = number_shift.get(id, 0.0)
+	var font := load(UiKit.BUTTON_FONT) as Font
+	var label := str(LevelCatalog.number_of(id))
+	var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var at := number_point(id, p) + Vector2(-w * 0.5, (font.get_ascent(fs) - font.get_descent(fs)) * 0.5)
+	if t > 0.0:
+		ci.draw_string_outline(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 8, Color(UiKit.COLOR_PAPER, t * alpha))
+	var col := UiKit.COLOR_PAPER.lerp(UiKit.COLOR_INK, t)
+	col.a *= alpha
+	ci.draw_string(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+
 # ---------------------------------------------------------------- Zeichnen (Knoten, Weg) für MapCanvas
 
 static func tex(name: String) -> Texture2D:
@@ -705,12 +760,7 @@ func paint(ci: Control) -> void:
 		var px := (128.0 if state == "aktuell" else 96.0) * sk
 		ci.draw_texture_rect(tex(file), Rect2(p - Vector2(px, px) * 0.5, Vector2(px, px)), false)
 		if done:
-			var font := load(UiKit.BUTTON_FONT) as Font
-			var fs := maxi(16, int(round(34.0 * sk)))
-			var label := str(LevelCatalog.number_of(id))
-			var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-			ci.draw_string(font, p + Vector2(-w * 0.5, (font.get_ascent(fs) - font.get_descent(fs)) * 0.5), label,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiKit.COLOR_PAPER)
+			_paint_number(ci, id, p, maxi(16, int(round(34.0 * sk))))
 		if id == reveal_id and weg_p >= 1.0 and stamp_p > 0.0 and stamp_p < 1.0:
 			_paint_stamp(ci, id, p, stamp_p)
 		if LevelCatalog.is_unlocked(id) or test_k >= 0 and (done or id == cur):
@@ -761,14 +811,7 @@ func _paint_stamp(ci: Control, id: String, p: Vector2, q: float) -> void:
 	var px := 96.0 * sk * scale_f
 	var a := clampf(q * 1.25, 0.0, 1.0)
 	ci.draw_texture_rect(tex("knoten_siegel"), Rect2(p - Vector2(px, px) * 0.5, Vector2(px, px)), false, Color(1, 1, 1, a))
-	var font := load(UiKit.BUTTON_FONT) as Font
-	var fs := maxi(16, int(round(34.0 * sk * scale_f)))
-	var label := str(LevelCatalog.number_of(id))
-	var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	var col := UiKit.COLOR_PAPER
-	col.a *= a
-	ci.draw_string(font, p + Vector2(-w * 0.5, (font.get_ascent(fs) - font.get_descent(fs)) * 0.5), label,
-		HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+	_paint_number(ci, id, p, maxi(16, int(round(34.0 * sk * scale_f))), a)
 
 
 ## Vögel (Lauf N14 A5): ab Stufe 11 fliegen fünf Vögel von rechts oben nach links unten durchs Bild, werden kleiner
