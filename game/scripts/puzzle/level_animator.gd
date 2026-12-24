@@ -1137,6 +1137,14 @@ func _throw(events: Array, index: int, owned: Dictionary) -> void:
 		fx.rest_drop = PaperArt.koi_drop(room.n7_welt)
 		fx.catches = true
 		_catch_fx = fx
+	elif fx.outcome == "statue":
+		# Lauf N15 A3: Landet das Echo auf einer Ranke (oder auf etwas, das darauf steht), kommt das Geschoss
+		# dort an, wo es gezeichnet wird.
+		var at: Vector2i = fx.rest
+		while PuzzleRules.obj_at(scene.state, at + Vector2i.DOWN) != "":
+			at += Vector2i.DOWN
+		if PuzzleRules.stroke_at(scene.data, scene.state, at + Vector2i.DOWN) == 1:
+			fx.rest_drop = PaperArt.STROKE_DROP
 	if fx.outcome == "statue":
 		# Landet das Echo auf einem Koi, trägt er es in derselben Aktion weiter:
 		# Das Geschoss kommt dort an, wo das Echo danach steht.

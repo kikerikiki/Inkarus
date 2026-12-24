@@ -12,7 +12,7 @@ wenn die Origami-Blätter andere nichtleere Zellen haben.
 Echo-Streifen (echo_spawn, echo_dry, echo_dissolve; meta.json, Schlüssel `echo`): wie bei der Katze ist die Figur das
 erste Bild von IDLE. Die Lachen (Entstehen Bild 1 und 2, Zerfließen Bild 5 bis 8) sind die der Echo-Streifen von Inky,
 in die Skin-Farbe getönt (wie echo_tint.gdshader die nasse Tinte färbt); dazwischen wächst und schrumpft das IDLE-Bild
-vom Boden her. Nass ist das Echo in vollen Farben, trocken ist dieselbe Figur entsättigt und etwas aufgehellt (das
+vom Boden her. Nass ist das Echo in vollen Farben, trocken ist dieselbe Figur mit 70 % Sättigung (das
 Trocknen sind die letzten vier Bilder von echo_spawn). Der Skin hat dafür kein Material (skins.json `farbig`).
 Das Spiel braucht JUMP2 und FLIP nicht; sie werden nicht gebaut. falt_knick.png wird unverändert übernommen.
 
@@ -77,13 +77,15 @@ def squash(cell: Image.Image, sx: float, sy: float) -> Image.Image:
     return out
 
 
+DRY_SAT = 0.7
+
+
 def dried(img: Image.Image) -> Image.Image:
-    """Das trockene Echo: dieselbe Figur, entsättigt (Rest 22 %) und um etwa ein Fünftel zum Papier aufgehellt."""
+    """Das trockene Echo (Lauf N15 A7): dieselbe Figur, nur etwas blasser, Sättigung 70 % (HSV), sonst unverändert."""
     a = np.array(img.convert("RGBA")).astype(float)
-    lum = (a[..., :3] @ np.array([0.299, 0.587, 0.114]))[..., None]
-    rgb = lum + (a[..., :3] - lum) * 0.22
-    rgb = rgb + (np.array([236.0, 232.0, 226.0]) - rgb) * 0.18
-    a[..., :3] = np.clip(rgb, 0, 255)
+    # HSV-Sättigung mal 0,7: jeder Kanal rückt um 30 % an den hellsten heran (Farbton und Helligkeit V bleiben).
+    top = a[..., :3].max(axis=-1, keepdims=True)
+    a[..., :3] = np.clip(top - (top - a[..., :3]) * DRY_SAT, 0, 255)
     return Image.fromarray(a.astype("uint8"), "RGBA")
 
 
