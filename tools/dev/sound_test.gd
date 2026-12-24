@@ -15,8 +15,9 @@ extends SceneTree
 const NEW_SLOTS := ["plate", "door", "press", "frog", "frog_bonk", "scissors", "fold",
 	"ship", "paper_rip", "brush", "koi", "bamboo", "dissolve"]
 const WORLD_SLOTS := ["room_clear", "level_clear", "star", "world_done"]
-## Welten mit eigener Musik und eigenen Welt-Klängen, und die eine ohne.
+## Welten mit eigener Musik (seit N15 alle), Welten mit eigenen Welt-Klängen, und die eine ohne.
 const MUSIC_WORLDS := [1, 2, 3, 4, 5]
+const SFX_WORLDS := [1, 2, 3, 5]
 const SILENT_WORLD := 4
 const DIR := "res://../build/sound_rooms/"
 
@@ -124,7 +125,7 @@ func _files() -> void:
 			"Welt %d: %s wie im allgemeinen Ordner" % [SILENT_WORLD, slot])
 	check(bank.path_for("step", SILENT_WORLD) == "res://audio/sfx/step.ogg",
 		"Welt %d: step aus dem allgemeinen Ordner" % SILENT_WORLD)
-	for w in MUSIC_WORLDS:
+	for w in SFX_WORLDS:
 		for slot: String in WORLD_SLOTS:
 			check(bank.path_for(slot, w) == "res://audio/sfx/w%d/%s.ogg" % [w, slot],
 				"Welt %d: %s aus dem Welt-Ordner" % [w, slot])
@@ -266,9 +267,9 @@ func _silent_world() -> void:
 	current_scene._show_overview(false)
 	await frames(2)
 	check(music.world == 4 and music.is_quiet(), "Weltkarte danach: Welt 4, leiser")
-	# Neuer Spielstand, Kartenposition in Welt 4: Menümusik Welt 1
+	# Ohne zuletzt gespielte Welt gilt die Kartenposition
 	music.last_world = 0
-	check(music.menu_world() == 1, "ohne zuletzt gespielte Welt, Karte in Welt 4: Menümusik Welt 1")
+	check(music.menu_world() == 4, "ohne zuletzt gespielte Welt, Karte in Welt 4: Menümusik Welt 4")
 	music.last_world = 3
 	gs.progress = saved
 	gs.map_pos = {}
