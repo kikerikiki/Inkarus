@@ -48,6 +48,8 @@ const MOMENT_SECONDS := 1.6
 ## Lauf N16, D5: Solange Inky auf einem Knoten steht, rückt dessen Nummer nach oben rechts (Bildpunkte ab der
 ## Knotenmitte), neben das Siegel und neben die Figur; verlässt Inky den Knoten, rückt sie zurück.
 const NUMBER_SHIFT := Vector2(76.0, -66.0)
+## Knoten, bei denen der Weg dort hindurchläuft: etwas weiter rechts oder höher.
+const NUMBER_SHIFT_AT := {4: Vector2(96.0, -44.0), 5: Vector2(64.0, -86.0), 11: Vector2(78.0, -44.0)}
 const NUMBER_SECONDS := 0.15
 
 ## Lauf N14 A5: Weg zieht sich in 0,8 s, danach Siegel-Stempel in 0,25 s (140 % -> 100 %), Ruck 3 px.
@@ -692,7 +694,8 @@ func _move_numbers(delta: float) -> void:
 
 ## Wo die Nummer von `id` steht (Mitte, im Inhalt der Karte).
 func number_point(id: String, p: Vector2) -> Vector2:
-	return p + NUMBER_SHIFT * sk * float(number_shift.get(id, 0.0))
+	var to: Vector2 = NUMBER_SHIFT_AT.get(LevelCatalog.number_of(id), NUMBER_SHIFT)
+	return p + to * sk * float(number_shift.get(id, 0.0))
 
 ## Die Nummer: in der Mitte hell auf dem Siegel, daneben als Tinte mit Papierrand (über jedem Grund lesbar).
 func _paint_number(ci: Control, id: String, p: Vector2, fs: int, alpha := 1.0) -> void:
