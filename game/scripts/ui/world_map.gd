@@ -58,6 +58,9 @@ var bar: HBoxContainer
 var _walk: Tween
 var _walk_target := ""
 var _busy_intro := false
+## Lauf N16, D6: zählt mit jedem Ansichtswechsel hoch. Ein Übergang, der noch auf etwas wartet, hört damit auf,
+## statt an der abgebauten (oder einer neuen) Ansicht weiterzumachen.
+var _view_gen := 0
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -315,6 +318,9 @@ func _compact_bar(on: bool) -> void:
 		(b as Control).custom_minimum_size.y = 58.0 if on else 96.0
 
 func _clear_views() -> void:
+	# Lauf N16, D6: Verlässt man die Karte mitten in einem Übergang, endet er hier und sperrt nichts mehr.
+	_view_gen += 1
+	_busy_intro = false
 	if _walk != null:
 		_walk.kill()
 	for n in [scroll, world_canvas]:
@@ -530,11 +536,13 @@ func _paint_pending() -> void:
 	if canvas == null or canvas.sheet == null or GameState.unpainted_pieces().is_empty():
 		return
 	_busy_intro = true
+	var gen := _view_gen
 	await get_tree().create_timer(0.3).timeout
-	if not is_inside_tree():
+	if not is_inside_tree() or gen != _view_gen:
 		return
 	await _paint_world5(canvas.sheet.hold_lights.duplicate())
-	_busy_intro = false
+	if gen == _view_gen:
+		_busy_intro = false
 
 ## Nach einem geschafften Level: Die neuen Sterne fliegen an ihren Knoten,
 ## der Pfad zum nächsten Level zeichnet sich nach, Inky geht einen Schritt
@@ -546,6 +554,7 @@ func _play_result() -> void:
 	if canvas == null or not canvas.points.has(id):
 		return
 	_busy_intro = true
+	var gen := _view_gen
 	var before: Array = result.get("before", [false, false, false])
 	var now := GameState.star_flags(id)
 	canvas.star_override[id] = before
@@ -556,7 +565,7 @@ func _play_result() -> void:
 	if newly_open:
 		canvas.ink_hold = nxt
 	await get_tree().create_timer(0.3).timeout
-	if not is_inside_tree():
+	if not is_inside_tree() or gen != _view_gen:
 		return
 	# Lauf N5, M: Die Schriftrolle von Welt 2 brennt ein Stück weiter (weich übergeblendet).
 	if canvas != null and canvas.burn != null:
@@ -565,7 +574,7 @@ func _play_result() -> void:
 	# Lauf N12 E: Welt 5 malt die Ebene des neuen Levels ein (der Moment, 1,6 s).
 	if canvas != null and canvas.berg != null and canvas.berg.hold_id == id:
 		await canvas.berg.play_moment()
-		if not is_inside_tree() or canvas == null:
+		if not is_inside_tree() or gen != _view_gen:
 			return
 		canvas.queue_redraw()
 	# Lauf R1, Teil C: Die neuen Stücke des Bildes werden eingemalt; ist die Träne
@@ -574,12 +583,12 @@ func _play_result() -> void:
 		# Alle Lichter, die auf das Einmalen warten (neue Träne dieses Levels, oder
 		# eine ältere, deren Stücke jetzt erst da sind).
 		await _paint_world5(canvas.sheet.hold_lights.duplicate())
-		if not is_inside_tree() or canvas == null:
+		if not is_inside_tree() or gen != _view_gen:
 			return
 	for i in 3:
 		if now[i] and not bool(before[i]):
 			await _fly_star(id, i)
-			if canvas == null:
+			if gen != _view_gen:
 				return
 			var shown: Array = canvas.star_override[id].duplicate()
 			shown[i] = true
@@ -591,9 +600,13 @@ func _play_result() -> void:
 	if newly_open:
 		var tw := create_tween()
 		tw.tween_method(func(v: float) -> void:
+			if gen != _view_gen:
+				return
 			canvas.ink_progress = v
 			canvas.queue_redraw(), 0.0, 1.0, 0.5)
 		await tw.finished
+		if gen != _view_gen:
+			return
 		canvas.ink_hold = ""
 		canvas.ink_progress = 1.0
 		canvas.queue_redraw()
@@ -603,9 +616,13 @@ func _play_result() -> void:
 		_center_on(canvas.bonus_from, true)
 		var tb := create_tween()
 		tb.tween_method(func(v: float) -> void:
+			if gen != _view_gen:
+				return
 			canvas.bonus_progress = v
 			canvas.queue_redraw(), 0.0, 1.0, 0.9)
 		await tb.finished
+		if gen != _view_gen:
+			return
 		SoundBank.play("secret")
 		canvas.bonus_progress = 1.0
 		canvas.queue_redraw()
@@ -737,6 +754,8 @@ func _fly_star(id: String, slot: int) -> void:
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_property(star, "scale", Vector2.ONE, 0.42)
 	await tw.finished
+	if not is_instance_valid(star):
+		return          # Lauf N16, D6: Karte verlassen, der Stern ist mit ihr weg
 	SoundBank.play("star")
 	star.queue_free()
 
