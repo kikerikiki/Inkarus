@@ -421,7 +421,7 @@ func _run() -> void:
 	var cfg := FileAccess.get_file_as_string("res://export_presets.example.cfg")
 	for old in ["textures/n7/striche/standflaeche.png", "textures/n7/striche/rand_trocken.png",
 			"textures/n7/welt2_rolle/brandloch_rand.png", "textures/n7/welt2_rolle/brandloch_maske.png"]:
-		check(cfg.count(old) == 2, "exclude_filter (beide Android-Presets) enthält %s" % old)
+		check(cfg.count(old) == 3, "exclude_filter (alle drei Android-Presets) enthält %s" % old)
 
 	print("Ergebnis: ", "OK" if failures == 0 else "%d FAIL" % failures)
 	quit(1 if failures > 0 else 0)

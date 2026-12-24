@@ -395,8 +395,8 @@ func _brush() -> void:
 	check(strokes_match() and (scene.state.strokes[v(2, 3)] as Array).size() == 4, "der Strich steht, wie der Zustand ihn nennt")
 	await tap(v(5, 2))
 	await settle()
-	check(scene.state.player == v(5, 2) and inky_at_state() and is_zero_approx(scene.stand_drop()),
-		"Inky steht auf dem Strich, bündig mit der Zelle")
+	check(scene.state.player == v(5, 2) and inky_at_state() and scene.stand_drop() > 0.0,
+		"Inky steht auf dem Strich, Füße auf der Ranke (seit N15 tiefer)")
 	await tap(v(3, 2))
 	await settle()
 	await drag(v(2, 3), scene.state.player)

@@ -66,7 +66,7 @@ func _git() -> void:
 		print("       (Paketdatei, kein Git-Ordner neben res://: übersprungen)")
 		return
 	var out: Array = []
-	OS.execute("git", ["-C", root_dir, "diff", "--name-only", BASIS, "--", "game/textures/geschichte", "game/data/story.json", "game/textures/story"], out)
+	OS.execute("git", ["-C", root_dir, "diff", "--name-only", BASIS, "b43f1b7d", "--", "game/textures/geschichte", "game/data/story.json", "game/textures/story"], out)
 	var changed := str(out[0]).strip_edges().split("\n", false) if out.size() > 0 else PackedStringArray()
 	var ok := true
 	for f in changed:

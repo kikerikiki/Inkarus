@@ -1,0 +1,7 @@
+     w04_01: Welt 4, Datei musik_w4.ogg, Spieler 0.0 dB, Stelle 3.03 s, still=false, Bus „Musik“ Spitze -19.6 dB
+     w04_06: Welt 4, Datei musik_w4.ogg, Spieler 0.0 dB, Stelle 7.47 s, still=false, Bus „Musik“ Spitze -19.4 dB
+     w04_12: Welt 4, Datei musik_w4.ogg, Spieler 0.0 dB, Stelle 11.98 s, still=false, Bus „Musik“ Spitze -20.6 dB
+     Levelauswahl Welt 4: Welt 4, Datei musik_w4.ogg, Spieler 0.0 dB, Stelle 35.13 s, still=false, Bus „Musik“ Spitze -18.0 dB
+     w05_13_04: Welt 4, Datei musik_w4.ogg, Spieler 0.0 dB, Stelle 1.92 s, still=false, Bus „Musik“ Spitze -19.6 dB
+OK   w04_12 letzter Raum (end: dark): bleibt still
+OK   w04_12 letzter Raum: Bus „Musik“ still (Spitze -79.4 dB)
