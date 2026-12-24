@@ -1096,13 +1096,17 @@ func compute_holes(count: int) -> Array:
 	if count <= 0:
 		return out
 	var cs := PuzzleGrid.CELL_SIZE
+	# Lauf N15: Die Löcher liegen weiter im bildschirmbreiten Teil der Rolle (innerhalb der breiteren
+	# Rolle eines verkleinerten Raums): kein Loch wandert, weil der Raum anders im Bild sitzt.
 	var rr := rolle_rect()
+	rr.position.x = 0.0
+	rr.size.x = view.x
 	var open: Array[Rect2] = []
 	for r in data.rows:
 		for c in data.cols:
 			if data.at(Vector2i(c, r)) != "#":   # auch Glut und rissige Wand: sie werden offen
 				open.append(grid.cell_rect(Vector2i(c, r)))
-	var rod := ROLLE_ROD * _span / 1080.0
+	var rod := ROLLE_ROD * view.x / 1080.0
 	var paper := paper_limits(rr, cs * HOLE_SIDE_GAP)
 	var rods: Array[Rect2] = [Rect2(rr.position.x, rr.position.y, rr.size.x, rod), Rect2(rr.position.x, rr.end.y - rod, rr.size.x, rod)]
 	var cands: Array = []
