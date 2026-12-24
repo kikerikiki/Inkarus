@@ -1344,7 +1344,12 @@ class ShotFx:
 
 	## Wo das Geschoss auf einer Zelle liegen bleibt (auf dem Koi tiefer, wie das Echo dort steht).
 	func _rest_point(cell: Vector2i) -> Vector2:
-		return _floor_point(cell) + Vector2(0, rest_drop if cell == rest or cell == carry_to else 0.0)
+		var ride := 0.0
+		if catches:
+			for koi in room.koi_nodes():
+				if koi.cell == cell + Vector2i.DOWN:
+					ride = koi.rise()
+		return _floor_point(cell) + Vector2(0, rest_drop + ride if cell == rest or cell == carry_to else 0.0)
 
 	func _process(delta: float) -> void:
 		var speed := anim.tail_speed(seq)

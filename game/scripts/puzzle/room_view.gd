@@ -1153,6 +1153,7 @@ func spawn_echo(cell: Vector2i, state: PuzzleState, facing: int, boost: float = 
 		return
 	var n := _add_echo(cell)
 	_sink_object(n, scene.cargo_drop(cell), false)
+	_update_rides(0.0)
 	var frog := _papers.get(cell + Vector2i.DOWN) as PaperArt.FrogCell
 	if frog != null:
 		frog.duck()   # gelandet und liegen geblieben: sein Bogen ist blockiert
@@ -1271,6 +1272,7 @@ func sync_objects(state: PuzzleState, animate: bool = true) -> void:
 		var oc: Vector2i = on.get_meta("cell")
 		_sink_object(on, scene.cargo_drop(shown_at.get(oc, oc)), animate)
 	_sync_floaters(state, animate)
+	_update_rides(0.0 if animate else -1.0)
 	# Ink Eater aus dem Zustand
 	while _eater_nodes.size() < state.eaters.size():
 		var en := _make_object_node("k")
@@ -1416,12 +1418,62 @@ func _sync_floaters(state: PuzzleState, animate: bool) -> void:
 		_koi_nodes.append(node)
 	while _koi_nodes.size() > state.koi.size():
 		(_koi_nodes.pop_back() as Node).queue_free()
+	for i in state.koi.size():
+		_koi_nodes[i].pool = _koi_pool(state, state.koi[i][0])
 	if animate and _koi_wait:
 		return
 	for i in state.koi.size():
 		var k: Array = state.koi[i]
 		_koi_nodes[i].swim_to(grid.cell_center(k[0]), k[0], not animate)
 		_koi_nodes[i].face(int(k[1]), not animate)
+
+## Lauf N16 E: linke und rechte Wand des offenen Wassers, in dem `cell` liegt (x im Raum).
+func _koi_pool(state: PuzzleState, cell: Vector2i) -> Vector2:
+	var ends: Array[Vector2i] = [cell, cell]
+	for i in 2:
+		var step := Vector2i.LEFT if i == 0 else Vector2i.RIGHT
+		var next := ends[i] + step
+		while data.in_bounds(next) and PuzzleRules.cell_at(data, state, next) == "~" and not state.filled.has(next):
+			ends[i] = next
+			next += step
+	var cs := PuzzleGrid.CELL_SIZE
+	return Vector2(grid.cell_top_left(ends[0]).x, grid.cell_top_left(ends[1]).x + cs)
+
+## Lauf N16 E: Was auf einem Koi steht (auch ein ganzer Stapel), hebt und senkt sich mit seinem Rücken.
+## `delta` < 0: ohne Übergang.
+func _update_rides(delta: float) -> void:
+	if _koi_nodes.is_empty():
+		return
+	var at: Dictionary = {}
+	for key: String in _obj_nodes:
+		at[(_obj_nodes[key] as Node2D).get_meta("cell")] = true
+	for key: String in _obj_nodes:
+		var n: Node2D = _obj_nodes[key]
+		var top: Vector2i = n.get_meta("cell")
+		var below := top + Vector2i.DOWN
+		var brush := PuzzleRules.is_brush(data.at(top))
+		while at.has(below):
+			brush = brush or PuzzleRules.is_brush(data.at(below))
+			below += Vector2i.DOWN
+		if brush:
+			below = Vector2i(-1, -1)   # im Pinselpunkt steht es auf dessen Sockel, nicht auf dem Koi
+		var goal := 0.0
+		for koi in _koi_nodes:
+			if koi.cell == below:
+				goal = koi.rise()
+		var old := float(n.get_meta("ride", 0.0))
+		# Neu entstanden: gleich auf dem Rücken; sonst gleitet es hinauf oder herunter.
+		var v := goal if delta < 0.0 or not n.has_meta("ride") else move_toward(old, goal, KOI_RIDE_RATE * delta)
+		n.set_meta("ride", v)
+		if v != old:
+			for c in n.get_children():
+				if c is Node2D:
+					(c as Node2D).position.y += v - old
+
+const KOI_RIDE_RATE := 40.0
+
+func _process(delta: float) -> void:
+	_update_rides(delta)
 
 ## Eine Schiffsfahrt beginnt: Das Schiff auf `from` gehört bis zum Ende der
 ## Fahrt dem Animator und steht danach auf `to`. Rückgabe: sein Node.

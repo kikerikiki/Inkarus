@@ -33,8 +33,22 @@ const WATERLINE_N7 := 36.0 / 128.0 * CS - CS * 0.5
 static func n7_koi(welt: int) -> bool:
 	return N7Stil.hat_element(welt, "koi")
 
+## Lauf N16 E: Der große Koi der Welt 5 (KoiPic). 1,6-mal so groß wie in N15; die Wasserlinie schneidet
+## ihn bei einem Drittel des Körpers von oben (Zeile KOI_LINE_ROW des 192er Bildes), Fracht steht auf seinem
+## Rücken (Zeile KOI_FEET_ROW), also über Wasser.
+const KOI_SIZE_K := 0.9 * 1.6
+const KOI_PX := CS / 128.0 * KOI_SIZE_K   ## Bühnenpixel je Bildpunkt
+const KOI_LINE_ROW := 88.0
+const KOI_FEET_ROW := 81.0
+const KOI_DROP_BIG := WATERLINE_N7 + CS * 0.5 - (KOI_LINE_ROW - KOI_FEET_ROW) * KOI_PX
+
+static func big_koi(welt: int) -> bool:
+	return welt == 5 and N7Stil.hat_element(5, "koi_schwimmen") and N7Stil.hat_element(5, "koi")
+
 ## Versatz von Fracht auf dem Koi in der Welt `welt` (0 = alte Bilder).
 static func koi_drop(welt: int = 0) -> float:
+	if big_koi(welt):
+		return KOI_DROP_BIG
 	return KOI_DROP_N7 if n7_koi(welt) else KOI_DROP
 
 static func koi_sink(welt: int = 0) -> float:
@@ -1381,10 +1395,16 @@ class KoiNode:
 	var _turn: Tween
 	## Lauf N14 A4: der neue Koi der Welt 5 (null = alter Koi)
 	var pic: KoiPic
+	## Lauf N16 E: das offene Wasser, in dem er schwimmt, als x-Bereich im Raum (linke, rechte Beckenwand).
+	var pool := Vector2(-1.0e6, 1.0e6)
+
+	## Um so viel heben (negativ) oder senken sich die Figuren auf seinem Rücken gegen `koi_drop`.
+	func rise() -> float:
+		return pic.rise() if pic != null else 0.0
 
 	func _ready() -> void:
 		var start := ObjectArt.start_of("koi", cell)
-		if n7_welt == 5 and N7Stil.hat_element(5, "koi_schwimmen") and N7Stil.hat_element(5, "koi"):
+		if PaperArt.big_koi(n7_welt):
 			pic = KoiPic.new()
 			pic.phase = float(posmod(cell.x * 7 + cell.y * 13, 10)) / 10.0
 			pic.scale.x = _face
@@ -1453,31 +1473,46 @@ class KoiNode:
 			pic.scale.x = art.scale.x
 
 ## Lauf N14 A4: Der Koi der Welt 5. Acht Bilder `koi_schwimmen` in einer Schleife (10 Bilder/s), dazu hebt und
-## senkt er sich um 3 px (2,4 s je Schwingung). Lauf N15 A6: Er liegt ganz im Wasser, auch die Schwanzflosse in
-## ihrem höchsten Bild bleibt 4 px unter der Wasserlinie, und unten ragt er nicht aus seinem Feld; dafür ist er
-## 0,9-mal so groß wie das 128er Feld (N14: 1,5 passte nicht in das eine Feld Wassertiefe). Mit „Bewegung reduzieren“ steht das Bild `koi` still. Das Bild ist 192 x 192,
-## sein Kopf schaut nach rechts; nach links schwimmt er gespiegelt (scale.x des Nodes).
+## senkt er sich um 3 px (2,4 s je Schwingung). Mit „Bewegung reduzieren“ steht das Bild `koi` still. Das Bild
+## ist 192 x 192, sein Kopf schaut nach rechts; nach links schwimmt er gespiegelt (scale.x des Nodes).
+## Lauf N16 E: Er ist groß (etwa anderthalb Zellen Umriss) und liegt so, dass Rücken und Rückenflosse aus dem
+## Wasser schauen; unter der Wasserlinie ist er leicht blau, um den Rücken läuft eine helle Wellenkante
+## (shaders/n16_koi.gdshader). Nie über die Beckenwände: Das Bild rückt am Rand zur Beckenmitte, aber nur so
+## weit, dass unter den Füßen (Knotenmitte) Rücken bleibt; was dann noch übersteht (meist die Schwanzspitze),
+## schneidet der Shader an der Wand ab. Die Figuren darauf folgen dem Rücken (`rise`).
 class KoiPic:
 	extends Node2D
 	const FRAMES := 8
 	const FPS := 10.0
 	const BOB := 3.0
 	const BOB_PERIOD := 2.4
-	const SIZE_K := 0.9
-	## Oberste und unterste bemalte Zeile über alle Bilder (192er Bild; gemessen an koi und koi_schwimmen).
-	const TOP_ROW := 54.0
-	const BOTTOM_ROW := 137.0
-	## So weit bleibt der höchste Punkt unter der Wasserlinie (px), auch ganz oben im Auf und Ab.
-	const UNDER_LINE := 4.0
+	const SIZE_K := PaperArt.KOI_SIZE_K
+	const SHADER := preload("res://shaders/n16_koi.gdshader")
+	## Linkeste und rechteste bemalte Spalte über alle Bilder (192er Bild).
+	const LEFT_COL := 25.0
+	const RIGHT_COL := 156.0
+	## So weit darf die Spalte unter den Füßen wandern: hier ist überall Rücken.
+	const FEET_MIN := 82.0
+	const FEET_MAX := 124.0
+	## Ohne Wand: diese Spalte unter den Füßen.
+	const FEET_IDEAL := 104.0
+	## Rücken (Zeile) je Spalte, auf der die Füße stehen. Etwa 3 Zeilen unter der Umrisslinie: Die gemalten
+	## Füße enden knapp über dem Zellboden, so sitzen sie sichtbar auf.
+	const BACK := [[82.0, 86.0], [90.0, 84.0], [96.0, 82.5], [104.0, 80.0], [124.0, 80.0]]
 	var phase := 0.0
 	var _frame := -1
 	var _strip: Texture2D
 	var _still: Texture2D
+	var _mat: ShaderMaterial
 
 	func _ready() -> void:
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_strip = N7Stil.element_tex(5, "koi_schwimmen")
 		_still = N7Stil.element_tex(5, "koi")
+		_mat = ShaderMaterial.new()
+		_mat.shader = SHADER
+		material = _mat
+		refresh()
 
 	## Bildnummer jetzt (Tests): 0 bei „Bewegung reduzieren“.
 	func frame_now() -> int:
@@ -1486,18 +1521,61 @@ class KoiPic:
 	func bob_now() -> float:
 		return 0.0 if ObjectArt.reduced() else BOB * sin((Time.get_ticks_msec() / 1000.0 / BOB_PERIOD + phase) * TAU)
 
-	func _process(_delta: float) -> void:
-		position.y = bob_now()
+	func _pool() -> Vector2:
+		var k := get_parent() as KoiNode
+		return Vector2(-1.0e6, 1.0e6) if k == null else k.pool - Vector2(k.position.x, k.position.x)
+
+	## Seitlicher Versatz des Bildes gegen die Knotenmitte.
+	func shift_now() -> float:
+		var f := scale.x * PaperArt.KOI_PX
+		var lo := minf(f * (96.0 - FEET_MIN), f * (96.0 - FEET_MAX))
+		var hi := maxf(f * (96.0 - FEET_MIN), f * (96.0 - FEET_MAX))
+		var left := minf(f * (LEFT_COL - 96.0), f * (RIGHT_COL - 96.0))
+		var right := maxf(f * (LEFT_COL - 96.0), f * (RIGHT_COL - 96.0))
+		var wall := _pool()
+		var need_lo := wall.x - left
+		var need_hi := wall.y - right
+		var s := f * (96.0 - FEET_IDEAL)
+		s = clampf(s, need_lo, need_hi) if need_lo <= need_hi else (need_lo + need_hi) * 0.5
+		return clampf(s, lo, hi)
+
+	## Spalte des 192er Bildes, die unter den Füßen (Knotenmitte) liegt.
+	func feet_column() -> float:
+		return 96.0 - shift_now() / (scale.x * PaperArt.KOI_PX)
+
+	static func back_row(column: float) -> float:
+		for i in range(1, BACK.size()):
+			if column <= BACK[i][0]:
+				return lerpf(BACK[i - 1][1], BACK[i][1],
+						clampf((column - BACK[i - 1][0]) / (BACK[i][0] - BACK[i - 1][0]), 0.0, 1.0))
+		return BACK[BACK.size() - 1][1]
+
+	## Heben und Senken samt Rückenlinie: um so viel stehen die Figuren anders als `koi_drop`.
+	func rise() -> float:
+		return bob_now() + (back_row(feet_column()) - PaperArt.KOI_FEET_ROW) * PaperArt.KOI_PX
+
+	func refresh() -> void:
+		position = Vector2(shift_now(), bob_now())
+		var wall := _pool()
+		_mat.set_shader_parameter("ox", position.x)
+		_mat.set_shader_parameter("sx", scale.x)
+		_mat.set_shader_parameter("clip_left", wall.x)
+		_mat.set_shader_parameter("clip_right", wall.y)
+		_mat.set_shader_parameter("line_y", PaperArt.WATERLINE_N7 - position.y)
+		_mat.set_shader_parameter("still_wave", 1.0 if ObjectArt.reduced() else 0.0)
 		var f := frame_now()
 		if f != _frame:
 			_frame = f
 			queue_redraw()
 
+	func _process(_delta: float) -> void:
+		refresh()
+
 	func _draw() -> void:
-		var k := PuzzleGrid.CELL_SIZE / N7Stil.ELEMENT_ZELLE * SIZE_K
+		var k := PaperArt.KOI_PX
 		var s := N7Stil.ELEMENT_BILD
-		var top := PaperArt.WATERLINE_N7 + UNDER_LINE + BOB   # Ruhelage; position.y schwingt um ±BOB
-		var r := Rect2(-s * 0.5 * k, top - TOP_ROW * k, s * k, s * k)
+		# Ruhelage der Wasserlinie; position.y schwingt um ±BOB.
+		var r := Rect2(-s * 0.5 * k, PaperArt.WATERLINE_N7 - PaperArt.KOI_LINE_ROW * k, s * k, s * k)
 		if ObjectArt.reduced() or _strip == null:
 			draw_texture_rect(_still, r, false)
 		else:
