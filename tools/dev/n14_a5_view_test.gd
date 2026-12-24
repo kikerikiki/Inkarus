@@ -116,7 +116,7 @@ func _run() -> void:
 		var cv = scene.canvas
 		var bd = cv.berg.birds
 		var mat: ShaderMaterial = bd.material
-		var pr: Dictionary = MB.params_int(k)
+		var pr: Dictionary = MB.params_int(13 if k >= 12 else k)   # Lauf N15, B
 		check(bd.visible == (k >= 11), "k=%d: Vögel %s" % [k, "da" if k >= 11 else "nicht da"])
 		check(near(float(mat.get_shader_parameter("sat")), pr["sat"]) and near(float(mat.get_shader_parameter("bright")), pr["bright"]),
 			"k=%d: Vögel haben Sättigung %.3f und Helligkeit %.3f der Stufe" % [k, pr["sat"], pr["bright"]])
