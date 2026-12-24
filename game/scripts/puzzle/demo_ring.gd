@@ -10,32 +10,13 @@ const TIME := 0.4
 const FROM := 26.0      ## Durchmesser am Anfang (Pixel der Bühne)
 const TO := 58.0
 const STILL := 50.0     ## Durchmesser bei „Bewegung reduzieren“
-const LIGHT := Color(1.0, 0.98, 0.925)
-const RIM := Color(0.227, 0.227, 0.29, 0.5)   ## #3a3a4a, halbe Deckkraft
-
 var time := TIME
 var _t := 0.0
 
-static var _tex: Texture2D
-
-## Heller Ring mit weichen Kanten, außen der dünne dunkle Saum; aus einem Verlauf, kein Vektorstrich.
+## Lauf N16 D4: dasselbe Bild wie der Ring am Tropfen (PaperArt.ring_tex): heller Ring mit weichen Kanten,
+## außen der dunkle Saum `#3a3a4a` in halber Deckkraft, gleich breit.
 static func ring_tex() -> Texture2D:
-	if _tex == null:
-		var n := 128
-		var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
-		for y in n:
-			for x in n:
-				var d := Vector2(float(x) + 0.5 - n * 0.5, float(y) + 0.5 - n * 0.5).length() / (n * 0.5)
-				var a := _soft(1.0 - clampf(absf(d - 0.80) / 0.13, 0.0, 1.0))
-				var rim := _soft(1.0 - clampf(absf(d - 0.91) / 0.08, 0.0, 1.0)) * RIM.a
-				# Der Saum liegt unter dem hellen Ring.
-				var out := a + rim * (1.0 - a)
-				var col := LIGHT
-				if out > 0.0:
-					col = Color(RIM, 1.0).lerp(LIGHT, a / out)
-				img.set_pixel(x, y, Color(col.r, col.g, col.b, out))
-		_tex = ImageTexture.create_from_image(img)
-	return _tex
+	return PaperArt.ring_tex()
 
 static func _soft(v: float) -> float:
 	return v * v * (3.0 - 2.0 * v)

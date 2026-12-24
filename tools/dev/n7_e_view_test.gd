@@ -156,7 +156,7 @@ func _koi() -> void:
 	check(not koi[0].under.visible and absf(koi[0].pic.position.y) <= 3.01, "Koi liegt an der Oberfläche (nicht abgesenkt)")
 	var wa := with_n7("wasser")
 	check(wa.size() == 5, "Wasser unter dem Koi (fünf Zellen, die Koi-Zelle ist Wasser)")
-	check(is_equal_approx(PA.koi_drop(5), PA.KOI_DROP_N7) and PA.koi_drop(0) == PA.KOI_DROP,
+	check(is_equal_approx(PA.koi_drop(5), PA.KOI_DROP_BIG) and PA.koi_drop(0) == PA.KOI_DROP,   # seit N16 der große Koi
 		"Fracht auf dem Koi: gemalt %.1f px, alt %.1f px" % [PA.koi_drop(5), PA.KOI_DROP])
 	# Inky steht auf dem Koi, wie die Regeln es wollen
 	scene.act_step(1)

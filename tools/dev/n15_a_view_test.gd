@@ -1,7 +1,7 @@
 extends SceneTree
 
 ## Lauf N15, Strang a (Teil A, Punkte 2, 3, 5, 6, 7): Bambus (gezeigte Höhe = echte Höhe, Knospe), Inky und
-## Echos auf waagerechten Ranken, Saum des Rings, loser Sand in Welt 3, Koi ganz im Wasser, trockenes
+## Echos auf waagerechten Ranken, Saum des Rings, loser Sand in Welt 3, Koi (seit N16 groß, Rücken aus dem Wasser), trockenes
 ## Origami-Echo. Läuft aus dem Projekt und im Export (--main-pack mit absolutem Skriptpfad).
 ##   export APPDATA="C:\dev\Inkarus\build\n15\a\appdata" INKARUS_LANG=de
 ##   godot --resolution 1080x1920 --fixed-fps 60 --path game --script res://../tools/dev/n15_a_view_test.gd
@@ -217,31 +217,15 @@ func _sand() -> void:
 				print("   ", c, " ", p)
 	check(cells > 0 and bad == 0, "%d lose Sandzellen zeigen welt2/sand.png" % cells)
 
+## Lauf N16 E: Der Koi ist jetzt groß und liegt mit dem Rücken über Wasser (Maße: n16_i_view_test).
 func _koi() -> void:
-	print("== A6 Koi ganz im Wasser ==")
+	print("== A6 Koi (seit N16: Ruecken aus dem Wasser) ==")
 	await open_room("w05_07_01")
 	var kois: Array = room().koi_nodes()
 	check(not kois.is_empty() and kois[0].pic != null, "Welt 5: Koi da")
 	if kois.is_empty():
 		return
 	var pic = kois[0].pic
-	var hi := 1.0e9
-	var lo := -1.0e9
-	var k: float = PA.CS / 128.0 * pic.SIZE_K
-	var top: float = PA.WATERLINE_N7 + pic.UNDER_LINE + pic.BOB
-	for tex: Texture2D in [pic._still, pic._strip]:
-		var img := tex.get_image()
-		for f in img.get_width() / 192:
-			var r := img.get_region(Rect2i(f * 192, 0, 192, 192))
-			for y in 192:
-				for x in 192:
-					if r.get_pixel(x, y).a > 0.05:
-						var py: float = top + (y - pic.TOP_ROW) * k
-						hi = minf(hi, py)
-						lo = maxf(lo, py + k)
-	var line: float = PA.WATERLINE_N7
-	check(hi - pic.BOB >= line + 4.0 - 0.6, "höchster Punkt im höchsten Stand %.1f px unter der Wasserlinie (Soll 4)" % (hi - pic.BOB - line))
-	check(lo + pic.BOB <= PA.CS * 0.5 + 0.6, "tiefster Punkt im tiefsten Stand %.1f px über der Feldunterkante" % (PA.CS * 0.5 - lo - pic.BOB))
 	var mx := 0.0
 	for i in 90:
 		await process_frame

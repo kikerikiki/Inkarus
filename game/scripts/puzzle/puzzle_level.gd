@@ -256,7 +256,7 @@ func figure_at(field: Vector2) -> Dictionary:
 	for n: EchoSprite in room.echo_sprites():
 		if not room.holds_echo(n):
 			continue  # zerfließt gerade
-		var off := field - n.position - Vector2(0, float(n.get_meta("sink", 0.0)))
+		var off := field - n.position - Vector2(0, float(n.get_meta("sink", 0.0)) + float(n.get_meta("ride", 0.0)))
 		var d := maxf(absf(off.x), absf(off.y))
 		if d < best:
 			best = d
@@ -1465,6 +1465,9 @@ const SINK_RATE := 400.0
 
 var _sprite_rest := Vector2.ZERO
 var _sink := 0.0
+## Lauf N16 E: Heben, Senken und Rückenlinie des Koi, auf dem Inky (oder sein Stapel) steht.
+var _ride := 0.0
+const RIDE_RATE := 40.0
 
 ## Versatz, mit dem Inky gerade gezeichnet ist.
 func stand_drop() -> float:
@@ -1472,7 +1475,7 @@ func stand_drop() -> float:
 
 ## Wo Inky gezeichnet ist (seine Zellmitte samt Versatz).
 func player_drawn() -> Vector2:
-	return player_node.position + Vector2(0, _sink)
+	return player_node.position + Vector2(0, _sink + _ride)
 
 ## Oberkante von Brocken und Schiebeblock unter der Zelloberkante (gemessen an
 ## den Streifen: Zeile 17 (tools/dev/make_boulder.py) und 12 von 144).
@@ -1580,20 +1583,43 @@ func follow_stand(delta: float = 0.0) -> void:
 
 func _snap_stand() -> void:
 	_set_sink(_sink_goal(0.0))
+	follow_ride(-1.0)
+
+func _ride_goal() -> float:
+	if state == null or rooms.is_empty() or state.koi.is_empty():
+		return 0.0
+	var below := state.player + Vector2i.DOWN
+	while PuzzleRules.obj_at(state, below) != "":
+		if PuzzleRules.is_brush(data.at(below)):
+			return 0.0   # der Stapel steht auf dem Sockel eines Pinselpunkts
+		below += Vector2i.DOWN
+	for koi in current_room().koi_nodes():
+		if koi.cell == below:
+			return koi.rise()
+	return 0.0
+
+## `delta` < 0: ohne Übergang.
+func follow_ride(delta: float) -> void:
+	var goal := _ride_goal()
+	var v := goal if delta < 0.0 else move_toward(_ride, goal, RIDE_RATE * delta)
+	if v == _ride:
+		return
+	_ride = v
+	player_sprite.position = _sprite_rest + Vector2(0, _sink + _ride) + _slip
 
 ## Versatz des Sprites beim Abrutschen; der Node bleibt stehen.
 var _slip := Vector2.ZERO
 
 func set_slip(off: Vector2, tilt: float) -> void:
 	_slip = off
-	player_sprite.position = _sprite_rest + Vector2(0, _sink) + off
+	player_sprite.position = _sprite_rest + Vector2(0, _sink + _ride) + off
 	player_sprite.rotation = tilt
 
 func _set_sink(v: float) -> void:
 	if v == _sink:
 		return
 	_sink = v
-	player_sprite.position = _sprite_rest + Vector2(0, v) + _slip
+	player_sprite.position = _sprite_rest + Vector2(0, v + _ride) + _slip
 
 ## Inkys Node. Meldet jede Bewegung sofort, noch im selben Bild (auch vom Tween),
 ## damit der Versatz nie ein Bild nachhängt.
@@ -1613,6 +1639,7 @@ class PlayerBody:
 	func _process(delta: float) -> void:
 		if scene != null:
 			scene.follow_stand(delta)
+		scene.follow_ride(delta)
 
 ## Tintentropfen-Form (Raum, HUD, Level-Ende): Spitze oben, runder Bauch.
 static func draw_drop(ci: CanvasItem, center: Vector2, r: float, color: Color,
