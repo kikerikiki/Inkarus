@@ -493,3 +493,16 @@ einige stumme Töne.
 8. Levelauswahl Welt 5: Weg, Siegel und Vögel nach einem geschafften Level; verdeckt das Titelfeld die Vögel?
 9. Skins: Origami im Raum (Falt-Knick, Echos), und am Levelende „Wechseln“ oder „Behalten“.
 10. Abspann: nicht überspringbar, Zurück-Taste beim Wiederansehen, Übergang zur Weltkarte; neues Icon am Handy.
+
+## Bildrand, Bonusraum 4, Acryl-Bildfolgen, Musik Welt 4 (neu in Lauf N15)
+
+1. `w05_13` Raum 4: Verstehst du ohne Karte, dass du hier nur auf die Ringe werfen kannst, und kommst du aufs Schieben?
+2. `w05_13` Raum 4: Mach absichtlich einen Fehler. Merkst du, dass du auf dem Sims trocknest und es neu versuchen kannst?
+3. `w05_12` Raum 5: Ist alles gut zu sehen und zu treffen, obwohl der Raum kleiner ist? Hilft die Knospe?
+4. Koi: Ist der kleinere Fisch gut zu erkennen, und stört die Lücke unter Inky?
+5. Welt 5 nach der Schluss-Bildfolge öffnen: Malt sich das Bild einmal fertig, und passt der Moment?
+6. Vögel über dem Titelfeld: Stören sie beim Lesen?
+7. „Lösung zeigen“: Kommst du mit? Ist ein langer Raum jetzt zu langsam?
+8. Nach Welt 3 und Welt 4: „Wechseln“ und „Behalten“ direkt nach der Bildfolge.
+9. Bildfolgen im neuen Stil: Laufen sie auf dem Handy flüssig? Fällt Bild 2 nach Welt 4 heraus?
+10. Musik in Welt 4: Lautstärke gegen Welt 1 und 3, auch in Bonusraum 4.
