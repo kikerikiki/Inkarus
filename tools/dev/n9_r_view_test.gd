@@ -269,8 +269,8 @@ func paper_clearance(w, zone: PackedVector2Array, gap: float) -> float:
 		var r0: int = clampi(int(w._rolle_row(pt.y - gap, rr, ts)), 0, 1599)
 		var r1: int = clampi(int(w._rolle_row(pt.y + gap, rr, ts)), 0, 1599)
 		for row in range(mini(r0, r1), maxi(r0, r1) + 1):
-			best = minf(best, pt.x - _pl[row] * sx)
-			best = minf(best, _pr[row] * sx - pt.x)
+			best = minf(best, pt.x - rr.position.x - _pl[row] * sx)
+			best = minf(best, _pr[row] * sx - (pt.x - rr.position.x))
 	return best
 
 func lum(c: Color) -> float:
