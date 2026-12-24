@@ -1,2 +1,6 @@
 # Normalize EOL for all files that Git considers text files.
 * text=auto eol=lf
+
+# Lauf N15, A10: Lizenztexte byte-gleich wie geliefert (CRLF bleibt).
+fonts/OFL_Reenie_Beanie.txt -text
+fonts/Godot_LICENSE.txt -text
