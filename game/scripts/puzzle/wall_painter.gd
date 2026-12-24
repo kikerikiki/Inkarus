@@ -26,6 +26,9 @@ var grid: PuzzleGrid
 var theme_res: WorldTheme
 ## Größe des Bildschirms in Raumpunkten: Boden und Rolle richten sich nach ihm (cover, mittig).
 var view := Vector2(720, 1280)
+## Lauf N15: Breite der Rolle in Raumpunkten. Ein verkleinerter Raum zeigt mehr als `view`, die Rolle
+## reicht dann trotzdem von Bildrand zu Bildrand.
+var _span := 720.0
 ## Welt (1 bis 5), deren Bilder der Raum zeigt.
 var welt := 1
 ## Schlüssel des Raums (Level-ID + Raumnummer): legt die Lage der Brandlöcher fest.
@@ -116,6 +119,8 @@ func setup(p_data: PuzzleLevelData, p_grid: PuzzleGrid, p_theme: WorldTheme,
 	grid = p_grid
 	theme_res = p_theme
 	view = p_view
+	var par := get_parent()
+	_span = view.x / minf(1.0, float(par.zoom)) if par != null and "zoom" in par else view.x
 	room_key = p_key
 	level_id = p_level_id
 	welt = N7Stil.welt_of(theme_res)
@@ -784,7 +789,7 @@ class MaskNode:
 func rolle_rect() -> Rect2:
 	var gr := grid_rect()
 	var over := PuzzleGrid.CELL_SIZE * ROLLE_OVER
-	return Rect2(0.0, gr.position.y - over, view.x, gr.size.y + over * 2.0)
+	return Rect2((view.x - _span) * 0.5, gr.position.y - over, _span, gr.size.y + over * 2.0)
 
 class RolleNode:
 	extends Node2D
@@ -886,7 +891,7 @@ func _hole_rim_material() -> ShaderMaterial:
 	m.set_shader_parameter("rolle", _tex_rolle)
 	m.set_shader_parameter("rrect", Vector4(rr.position.x, rr.position.y, rr.size.x, rr.size.y))
 	m.set_shader_parameter("band", Vector4(b, b / sx, ts.y, 1.0 / sx))
-	m.set_shader_parameter("rod", ROLLE_ROD * view.x / 1080.0)
+	m.set_shader_parameter("rod", ROLLE_ROD * _span / 1080.0)
 	return m
 
 class HoleRims:
@@ -1097,15 +1102,15 @@ func compute_holes(count: int) -> Array:
 		for c in data.cols:
 			if data.at(Vector2i(c, r)) != "#":   # auch Glut und rissige Wand: sie werden offen
 				open.append(grid.cell_rect(Vector2i(c, r)))
-	var rod := ROLLE_ROD * view.x / 1080.0
+	var rod := ROLLE_ROD * _span / 1080.0
 	var paper := paper_limits(rr, cs * HOLE_SIDE_GAP)
-	var rods: Array[Rect2] = [Rect2(0.0, rr.position.y, view.x, rod), Rect2(0.0, rr.end.y - rod, view.x, rod)]
+	var rods: Array[Rect2] = [Rect2(rr.position.x, rr.position.y, rr.size.x, rod), Rect2(rr.position.x, rr.end.y - rod, rr.size.x, rod)]
 	var cands: Array = []
 	for i in 900:
 		var size := cs * lerpf(HOLE_MIN, HOLE_MAX, _h01(_seed, i, 3))
-		var x := lerpf(0.0, view.x, _h01(_seed, i, 1))
+		var x := lerpf(rr.position.x, rr.end.x, _h01(_seed, i, 1))
 		var y := lerpf(rr.position.y, rr.end.y, _h01(_seed, i, 2))
-		var side := minf(x, view.x - x)
+		var side := minf(x - rr.position.x, rr.end.x - x)
 		cands.append({"c": Vector2(x, y), "size": size, "shape": mini(int(_h01(_seed, i, 5) * HOLE_SHAPES), HOLE_SHAPES - 1),
 			"rot": _h01(_seed, i, 6) * TAU, "score": side + _h01(_seed, i, 4) * cs * 1.2})
 	cands.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["score"] < b["score"])
@@ -1123,8 +1128,8 @@ func compute_holes(count: int) -> Array:
 		var j := 0
 		var y := rr.position.y + rod
 		while y < rr.end.y - rod:
-			var x := step * 0.5
-			while x < view.x:
+			var x := rr.position.x + step * 0.5
+			while x < rr.end.x:
 				var blocked := false
 				for o in open:
 					if _rect_dist(Vector2(x, y), o) < thr:
@@ -1132,7 +1137,7 @@ func compute_holes(count: int) -> Array:
 						break
 				if not blocked:
 					var size := cs * lerpf(HOLE_MIN, HOLE_MAX, _h01(_seed, 1000 + j, 3) * 0.5)
-					var side := minf(x, view.x - x)
+					var side := minf(x - rr.position.x, rr.end.x - x)
 					grid_cands.append({"c": Vector2(x, y), "size": size,
 						"shape": mini(int(_h01(_seed, 1000 + j, 5) * HOLE_SHAPES), HOLE_SHAPES - 1),
 						"rot": _h01(_seed, 1000 + j, 6) * TAU, "score": side + _h01(_seed, 1000 + j, 4) * cs * 1.2})

@@ -13,6 +13,7 @@ extends SceneTree
 ##
 ## Geprüft je Raum:
 ##   angeschnitten  das Raster (alle Zellen) reicht über den Bildschirm (sicheren Bereich) hinaus
+##   Rolle          (Welt 2) die Schriftrolle reicht bis an beide Bildränder (zählt zu „angeschnitten“)
 ##   Rand           eine Zelle, die keine Wand ist (auch der Ausgang), hat weniger als MARGIN zum Bildrand
 ##   verdeckt       Kopfkarte, Pause-, Hilfe-, Rückgängig-, Neustart-Knopf oder ein Tipp des Raums
 ##                  liegt über einer Zelle
@@ -246,6 +247,15 @@ func _room(scene: Node, lid: String, idx: int) -> void:
 	if off > 0:
 		counts["treffen"] += 1
 		found.append("Treffen: %d Zellen falsch" % off)
+
+	# Welt 2: Die Schriftrolle reicht (wie bisher) bis an beide Bildränder, keine Lücke daneben.
+	var wp: Node2D = room.wall_painter
+	if wp.welt == 2:
+		var roll: Rect2 = wp.get_global_transform_with_canvas() * wp.rolle_rect()
+		var gap := maxf(roll.position.x, view.x - roll.end.x)
+		if gap > 0.5:
+			counts["angeschnitten"] += 1
+			found.append("Rolle endet %d px vor dem Bildrand" % roundi(gap * k))
 
 	# 3. Oberfläche über Zellen.
 	var covered: PackedStringArray = []
