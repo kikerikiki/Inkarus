@@ -32,10 +32,6 @@ SceneFade="*res://scripts/universally/scene_fade.gd"
 SoundBank="*res://scripts/universally/sound_bank.gd"
 Music="*res://scripts/universally/music_player.gd"
 
-[coldrock]
-
-theme/use_coldrock_default_theme=false
-
 [display]
 
 window/size/viewport_width=720
@@ -50,14 +46,10 @@ window/handheld/orientation=1
 
 project/assembly_name="Inkarus"
 
-[editor_plugins]
-
-enabled=PackedStringArray("res://addons/coldrock-theme/plugin.cfg", "res://addons/coldrock-toolbox/plugin.cfg")
-
 [gui]
 
 theme/custom="res://game_theme.tres"
-theme/custom_font="res://addons/coldrock-theme/assets/fonts/clean.ttf"
+theme/custom_font="res://fonts/Quicksand-Medium.ttf"
 
 [input]
 
@@ -78,7 +70,7 @@ pointing/emulate_touch_from_mouse=true
 
 [internationalization]
 
-locale/translations=["res://i18n/texte.de.translation", "res://i18n/texte.en.translation", "res://addons/coldrock-toolbox/translations/common_words.de.translation", "res://addons/coldrock-toolbox/translations/common_words.en.translation"]
+locale/translations=["res://i18n/texte.de.translation", "res://i18n/texte.en.translation"]
 
 [layer_names]
 

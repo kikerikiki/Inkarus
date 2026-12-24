@@ -4,3 +4,7 @@
 # Lauf N15, A10: Lizenztexte byte-gleich wie geliefert (CRLF bleibt).
 fonts/OFL_Reenie_Beanie.txt -text
 fonts/Godot_LICENSE.txt -text
+
+# Lauf N16, A3: ebenso byte-gleich.
+fonts/OFL_Quicksand.txt -text
+fonts/Apache_Chewy.txt -text

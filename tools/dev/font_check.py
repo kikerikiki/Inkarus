@@ -2,16 +2,16 @@
 """Prüft, ob die Schriften des Spiels alle Zeichen der Texte haben (Lauf N3).
   python tools/dev/font_check.py
 Zeichen: alle Zeichen aus game/i18n/texte.csv, den Fetzen (de/en), den Karten, dazu ä ö ü ß Ä Ö Ü ’ ' „ “ ” — – · …
-Schriften: Reenie Beanie (Titel), clean-bold (Knöpfe), die Schrift des Standard-Themes (Labels)."""
+Schriften: Reenie Beanie (Titel), Quicksand Bold (Knöpfe), die Schrift des Standard-Themes (Labels)."""
 import csv, json, os, sys
 from fontTools.ttLib import TTFont
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', '..'))
 G = os.path.join(ROOT, 'game')
 FONTS = {
     'Titel (Reenie Beanie)': 'fonts/ReenieBeanie-Regular.ttf',
-    'Knöpfe (clean-bold)': 'addons/coldrock-theme/assets/fonts/clean-bold.ttf',
-    'Labels (clean, Standard-Theme)': 'addons/coldrock-theme/assets/fonts/clean.ttf',
-    'Titel-Ersatz (playful)': 'addons/coldrock-theme/assets/fonts/playful.ttf',
+    'Knöpfe (Quicksand Bold)': 'fonts/Quicksand-Bold.ttf',
+    'Labels (Quicksand Medium, Standard-Theme)': 'fonts/Quicksand-Medium.ttf',
+    'Titel-Ersatz (Chewy)': 'fonts/Chewy-Regular.ttf',
 }
 extra = sys.argv[1:]
 for f in extra:
