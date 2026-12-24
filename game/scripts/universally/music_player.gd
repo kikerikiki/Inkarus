@@ -16,9 +16,9 @@ extends Node
 ##   Stille (Lauf T6, B8)         -> silence(true/false)     (SilenceSpots:
 ##                                   0,5 s aus, nach dem Ereignis 0,5 s ein)
 ## Weltwechsel: 0,8 s überblenden. Dieselbe Welt: läuft durch, kein Neustart.
-## Eine Welt ohne eigene Datei (T1.0: Welt 4 „Regen“, bis die Regie Musik
-## liefert) ist still: In ihren Räumen und ihrer Levelkarte blendet die Musik
-## aus. Die Menüs spielen weiter die zuletzt gespielte Welt MIT Musik.
+## Eine Welt ohne eigene Datei ist still: In ihren Räumen und ihrer Levelkarte
+## blendet die Musik aus. Die Menüs spielen weiter die zuletzt gespielte Welt MIT
+## Musik. Seit Lauf N15 haben alle fünf Welten eine Datei (Welt 4: musik_w4.ogg).
 ## App im Hintergrund: pausiert.
 ##
 ## Bildfolgen (Lauf T8, Teil A): Jede Folge hat ihr Stück

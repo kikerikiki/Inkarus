@@ -444,7 +444,7 @@ func _skins() -> void:
 			check(int(room.exit_node.n7_welt) == world, "%s: Ausgang zeigt Welt %d" % [rid, world])
 		check(sw.wipe_for(sw.look_of(room)).get_script().get_global_name() == expect[world], "%s: Wischer des Raums ist der von Welt %d" % [rid, world])
 		var mus: Node = root.get_node("Music")
-		var want_mus := world if mus.has_world(world) else 0   # Welt 4 hat keine Musik: still
+		var want_mus := world if mus.has_world(world) else 0   # ohne Datei still (seit N15 haben alle Welten eine)
 		check(mus.world == want_mus, "%s: Musik läuft von Welt %d (ist %d, erwartet %d)" % [rid, world, mus.world, want_mus])
 		check(root.get_node("SoundBank").world == world, "%s: Klänge von Welt %d (ist %d)" % [rid, world, root.get_node("SoundBank").world])
 		check(scene.hud.world == world if "world" in scene.hud else true, "%s: Kopfzeile in den Farben von Welt %d" % [rid, world])
