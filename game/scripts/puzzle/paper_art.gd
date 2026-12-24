@@ -185,6 +185,10 @@ const R_FLIGHT := 0.65
 const R_ARC := 70.0
 const R_INKY_PULSE := 0.10
 const R_INKY_TIME := 0.35
+## Lauf N15 A3: Die Ranke liegt senkrecht mittig im Feld, ihre Oberkante (Zeile 86,5 von 192 im Bild `ranke`,
+## Feld 128 px) also 54,5/128 unter der Feldoberkante. Um so viel tiefer ist gezeichnet, was auf einem
+## waagerechten Strich steht (PuzzleLevelScene._carrier_drop). Nur Bild, die Regeln rechnen in Feldern.
+const STROKE_DROP := 54.5 / 128.0 * CS
 ## Das Bild des Blatts: Stielansatz (Bildpunkt im 192er Bild).
 const R_LEAF_PIVOT := Vector2(98.0, 106.0)
 ## Ende der Entstehens-Animation (die späteste Blattspitze ist dann voll da).
@@ -304,6 +308,8 @@ static func draw_drop(ci: CanvasItem, grid: PuzzleGrid, owner: Vector2i, cells: 
 	ci.draw_set_transform(Vector2.ZERO)
 
 static var _ring_tex: Texture2D
+## Lauf N15 A3: Saum des Rings, damit man ihn auf hellem Papier sieht.
+const RING_SEAM := Color(0.227, 0.227, 0.29, 0.5)
 
 ## Weicher Ring (`#fffaec`), mit weichen Kanten aus einem Verlauf gezeichnet, kein Vektorstrich.
 static func ring_tex() -> Texture2D:
@@ -313,8 +319,14 @@ static func ring_tex() -> Texture2D:
 		for y in n:
 			for x in n:
 				var d := Vector2(float(x) + 0.5 - n * 0.5, float(y) + 0.5 - n * 0.5).length() / (n * 0.5)
-				var a := 1.0 - clampf(absf(d - 0.84) / 0.13, 0.0, 1.0)
-				img.set_pixel(x, y, Color(1.0, 0.98, 0.925, a * a * (3.0 - 2.0 * a)))
+				# Lauf N15 A3: heller Ring innen, außen ein dünner dunkler Saum (`#3a3a4a`, halbe Deckkraft).
+				var a := _sm(1.0 - clampf(absf(d - 0.80) / 0.12, 0.0, 1.0))
+				var e := clampf((0.075 - absf(d - 0.915)) / 0.035, 0.0, 1.0) * RING_SEAM.a
+				var out := a + e * (1.0 - a)
+				var col := Color(1.0, 0.98, 0.925)
+				if out > 0.0:
+					col = col.lerp(RING_SEAM, e * (1.0 - a) / out)
+				img.set_pixel(x, y, Color(col.r, col.g, col.b, out))
 		_ring_tex = ImageTexture.create_from_image(img)
 	return _ring_tex
 
@@ -1277,7 +1289,28 @@ class BambooCell:
 		draw_set_transform(foot - foot.rotated(tilt()), tilt(), Vector2.ONE)
 		var wob := -cs * 0.05 if _next and _frame == 1 else 0.0
 		draw_texture_rect(spitze, Rect2(-pad, -cs * _shown - pad + wob, side, side), false, tone)
+		if bud_shown():
+			# Lauf N15 A2: kleine, blasse Knospe (die Triebspitze aus `bambus_spitze`) dort, wo das nächste Glied
+			# hinkommt: im Feld über der Spitze.
+			draw_texture_rect_region(spitze, bud_rect(), BUD_REGION, BUD_TONE)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	## Die Triebspitze im Bild `bambus_spitze` (192er), ihr Ton und ihre Breite als Anteil des Felds.
+	const BUD_REGION := Rect2(70, 20, 60, 62)
+	const BUD_TONE := Color(1.25, 1.3, 1.15, 0.6)
+	const BUD_WIDTH := 0.27
+
+	## Zeigt die Knospe: nur, wenn er beim nächsten Zug wächst (PuzzleRules.bamboo_grows_next) und gerade nicht wächst.
+	func bud_shown() -> bool:
+		return _next and is_equal_approx(_shown, float(_height))
+
+	## Wo die Knospe liegt (in der Zelle des Sprosses), Unterkante kurz über der Spitze.
+	func bud_rect() -> Rect2:
+		var cs := PaperArt.CS
+		var w := cs * BUD_WIDTH
+		var h := w * BUD_REGION.size.y / BUD_REGION.size.x
+		var bottom := -cs * _shown - cs * 0.08
+		return Rect2((cs - w) * 0.5, bottom - h, w, h)
 
 	func _draw() -> void:
 		var cs := PaperArt.CS
@@ -1420,8 +1453,9 @@ class KoiNode:
 			pic.scale.x = art.scale.x
 
 ## Lauf N14 A4: Der Koi der Welt 5. Acht Bilder `koi_schwimmen` in einer Schleife (10 Bilder/s), dazu hebt und
-## senkt er sich um 3 px (2,4 s je Schwingung). 1,5-mal so groß wie das Bild zuvor, der Rücken bleibt auf der
-## Linie, auf der das Echo steht. Mit „Bewegung reduzieren“ steht das Bild `koi` still. Das Bild ist 192 x 192,
+## senkt er sich um 3 px (2,4 s je Schwingung). Lauf N15 A6: Er liegt ganz im Wasser, auch die Schwanzflosse in
+## ihrem höchsten Bild bleibt 4 px unter der Wasserlinie, und unten ragt er nicht aus seinem Feld; dafür ist er
+## 0,9-mal so groß wie das 128er Feld (N14: 1,5 passte nicht in das eine Feld Wassertiefe). Mit „Bewegung reduzieren“ steht das Bild `koi` still. Das Bild ist 192 x 192,
 ## sein Kopf schaut nach rechts; nach links schwimmt er gespiegelt (scale.x des Nodes).
 class KoiPic:
 	extends Node2D
@@ -1429,10 +1463,12 @@ class KoiPic:
 	const FPS := 10.0
 	const BOB := 3.0
 	const BOB_PERIOD := 2.4
-	const SIZE_K := 1.5
-	## Zeile im Bild, auf der der Rücken liegt; Ziel ist die Zeile 66 des alten Bildes (KOI_DROP_N7).
-	const BACK_ROW := 72.0
-	const OLD_BACK_ROW := 66.0
+	const SIZE_K := 0.9
+	## Oberste und unterste bemalte Zeile über alle Bilder (192er Bild; gemessen an koi und koi_schwimmen).
+	const TOP_ROW := 54.0
+	const BOTTOM_ROW := 137.0
+	## So weit bleibt der höchste Punkt unter der Wasserlinie (px), auch ganz oben im Auf und Ab.
+	const UNDER_LINE := 4.0
 	var phase := 0.0
 	var _frame := -1
 	var _strip: Texture2D
@@ -1460,8 +1496,8 @@ class KoiPic:
 	func _draw() -> void:
 		var k := PuzzleGrid.CELL_SIZE / N7Stil.ELEMENT_ZELLE * SIZE_K
 		var s := N7Stil.ELEMENT_BILD
-		var back := (OLD_BACK_ROW - s * 0.5) * PuzzleGrid.CELL_SIZE / N7Stil.ELEMENT_ZELLE
-		var r := Rect2(-s * 0.5 * k, back - BACK_ROW * k, s * k, s * k)
+		var top := PaperArt.WATERLINE_N7 + UNDER_LINE + BOB   # Ruhelage; position.y schwingt um ±BOB
+		var r := Rect2(-s * 0.5 * k, top - TOP_ROW * k, s * k, s * k)
 		if ObjectArt.reduced() or _strip == null:
 			draw_texture_rect(_still, r, false)
 		else:

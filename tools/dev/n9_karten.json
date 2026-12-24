@@ -57,7 +57,7 @@
 {"id":"bambus","raum":"w05_08_01","welt":5,"fokus":[5.2,3.6],"w":4,"vor":[["m",-1],["m",-1],["m",-1],["m",1],["m",1]],"mech":[3.5,0.5,7.5,4.5],"pfeile":[]},
 {"id":"presse","raum":"w05_09_01","welt":5,"fokus":[3.9,2.6],"w":3.2,"mech":[3.5,1.5,4.5,3.5],"pfeile":[]},
 {"id":"altes_echo","raum":"w05_02_02","welt":5,"fokus":[4.2,3.6],"w":3.2,"mech":[3.5,2.5,4.5,4.5],"pfeile":[]},
-{"id":"offenes_blatt","raum":"w05_12_05","welt":5,"fokus":[2.5,11.4],"w":4,"mech":[0.5,10.5,4.5,12.5],"pfeile":[]},
+{"id":"offenes_blatt","raum":"w05_12_05","welt":5,"fokus":[5.9,10.6],"w":4.5,"mech":[3.65,10.0,8.15,12.0],"pfeile":[]},
 {"id":"kaffee","raum":"fix:fixtures_n9/kaffee","welt":5,"fokus":[5.0,2.1],"w":3.2,"vor":[["m",1],["m",1],["m",1],["t",[6,1]]],"mech":[4.5,1.5,6.5,2.5],"pfeile":[{"b":"bogen","z":[5.05,1.467],"g":0.9}]},
 {"id":"zahnluecke","raum":"fix:fixtures_n9/zahnluecke","welt":5,"fokus":[4.5,1.8],"w":2.6,"vor":[["m",1],["m",1],["m",1]],"mech":[3.5,1.5,5.5,2.5],"pfeile":[{"b":"bogen","z":[4.3,1.3],"g":0.9}]},
 {"id":"dauernass","raum":"w05_12_02","welt":5,"fokus":[3,2.0],"w":3.0,"mech":[2.5,0.5,3.5,2.5],"pfeile":[]},

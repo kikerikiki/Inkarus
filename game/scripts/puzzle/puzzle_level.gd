@@ -1511,6 +1511,9 @@ func _carrier_drop(cell: Vector2i, as_state: PuzzleState = null) -> float:
 	# (gemessen an den Streifen, PaperArt). Faltboden, Strich und Bambus
 	# sind oben bündig mit der Zelle.
 	if data.has_new:
+		# Lauf N15 A3: Auf einer waagerechten Ranke steht man auf ihrer Oberkante, nicht auf der Feldoberkante.
+		if not state.strokes.is_empty() and PuzzleRules.stroke_at(data, state, cell) == 1:
+			return PaperArt.STROKE_DROP
 		if state.ships.has(cell):
 			return PaperArt.SHIP_DROP
 		if not state.koi.is_empty() and PuzzleRules.koi_at(state, cell):

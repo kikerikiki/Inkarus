@@ -485,7 +485,7 @@ func _b2_echo() -> void:
 			if absf(idle.get_pixel(x, y).a - dry.get_pixel(x, y).a) > 0.01 or absf(idle.get_pixel(x, y).r - wet.get_pixel(x, y).r) > 0.01:
 				same = false
 	check(same, "nasses Echo = IDLE Bild 1 in vollen Farben, trockenes Echo hat dieselbe Form")
-	check(_sat(wet) > 0.12 and _sat(dry) < _sat(wet) * 0.5, "nass bunt (Sättigung %.2f), trocken entsättigt (%.2f)" % [_sat(wet), _sat(dry)])
+	check(_sat(wet) > 0.12 and absf(_sat(dry) / _sat(wet) - 0.7) < 0.05, "nass bunt (Sättigung %.2f), trocken blasser, 70 %% davon (%.2f, Lauf N15)" % [_sat(wet), _sat(dry)])
 	e.settle(true)
 	check(e.fig.animation == ES.A_WET and e.fig.material == null, "frisch (nass): ohne Material, Figur in Farbe")
 	e.settle(false)
