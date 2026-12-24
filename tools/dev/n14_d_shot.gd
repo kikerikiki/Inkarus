@@ -112,7 +112,7 @@ const BONUS := {
 	1: "R T1,2 L T3,2 R R R R R S3,3 R T8,1 R R",
 	2: "R T4,1 R T5,1 R R R R",
 	3: "T3,2 T3,2 R R R R",
-	4: "T3,3 R R R R R T7,2 R R R",
+	4: "T3,7 R R R R R T7,6 R R",
 	5: "R R R R L L L T4,2 R R R R R",
 }
 
