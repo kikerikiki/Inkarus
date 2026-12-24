@@ -16,7 +16,7 @@ const NEW_SLOTS := ["plate", "door", "press", "frog", "frog_bonk", "scissors", "
 	"ship", "paper_rip", "brush", "koi", "bamboo", "dissolve"]
 const WORLD_SLOTS := ["room_clear", "level_clear", "star", "world_done"]
 ## Welten mit eigener Musik und eigenen Welt-Klängen, und die eine ohne.
-const MUSIC_WORLDS := [1, 2, 3, 5]
+const MUSIC_WORLDS := [1, 2, 3, 4, 5]
 const SILENT_WORLD := 4
 const DIR := "res://../build/sound_rooms/"
 
@@ -116,11 +116,9 @@ func _files() -> void:
 		var s: AudioStream = load(path) if path != "" else null
 		check(s is AudioStreamOggVorbis and (s as AudioStreamOggVorbis).loop,
 			"Welt %d: als Schleife importiert (loop = true)" % w)
-	# Welt 4 (Regen, T1.0): noch keine Musik, Welt-Klänge aus dem allgemeinen
+	# Welt 4 (Regen): eigene Musik seit Lauf N15, Welt-Klänge noch aus dem allgemeinen
 	# Ordner (dort liegen room_clear, level_clear, star, world_done nicht:
 	# stumm, bis die Regie liefert).
-	check(not music.has_world(SILENT_WORLD) and music.stream_path(SILENT_WORLD) == "",
-		"Welt %d: keine Musik" % SILENT_WORLD)
 	for slot: String in WORLD_SLOTS:
 		check(bank.path_for(slot, SILENT_WORLD) == bank.path_for(slot, 0),
 			"Welt %d: %s wie im allgemeinen Ordner" % [SILENT_WORLD, slot])
@@ -210,10 +208,10 @@ func _music_world() -> void:
 
 # ---------------------------------------------------------------- Welt ohne Musik
 
-## Welt 4 (Regen) hat noch keine Musik: In ihren Räumen und ihrer Levelkarte
-## ist es still, die Menüs spielen die zuletzt gespielte Welt mit Musik.
+## Welt 4 (Regen) hat seit Lauf N15 Musik (ihre Klänge sind noch die allgemeinen):
+## Sie läuft in ihren Räumen und ihrer Levelkarte, die Menüs behalten sie.
 func _silent_world() -> void:
-	print("Welt ohne Musik (4)")
+	print("Welt 4: Musik, allgemeine Klänge")
 	music.play_world(3)
 	await wait(1.0)
 	var p3: AudioStreamPlayer = music.active_player()
@@ -224,25 +222,25 @@ func _silent_world() -> void:
 	level_cls.theme_override_world = SILENT_WORLD
 	await load_room("regen", "#########\n#S.....E#\n#########", 0)
 	check(bank.world == SILENT_WORLD, "Raum in Welt 4: Welt-Klänge von Welt 4 (allgemeiner Ordner)")
-	check(music.world == 0 and music.active_player() == null and music.starts == starts,
-		"Raum in Welt 4: keine Welt läuft, nichts startet")
+	var p4: AudioStreamPlayer = music.active_player()
+	check(music.world == 4 and p4 != null and p4.playing and music.starts == starts + 1
+		and p4.stream.resource_path == music.stream_path(4), "Raum in Welt 4: Musik von Welt 4 startet")
 	await wait(1.0)
-	check(not p3.playing and not music.players()[0].playing and not music.players()[1].playing,
-		"Raum in Welt 4: nach dem Ausblenden ist es still")
-	check(music.last_world == 3 and music.menu_world() == 3, "zuletzt gespielte Welt mit Musik bleibt Welt 3")
+	check(not p3.playing and p4.playing and p4.volume_db > -1.0, "Raum in Welt 4: Welt 3 ist aus, Welt 4 in voller Lautstärke")
+	check(music.last_world == 4 and music.menu_world() == 4, "zuletzt gespielte Welt ist Welt 4")
 	bank.set_world(SILENT_WORLD)
 	bank.play("room_clear")
 	bank.play("level_clear")
 	await frames(2)
-	check(true, "room_clear und level_clear in Welt 4: stumm, kein Fehler")
+	check(true, "room_clear und level_clear in Welt 4: ohne eigene Datei, kein Fehler")
 	level_cls.theme_override_world = 0
-	# Menü danach: Welt 3, leiser
+	# Menü danach
 	change_scene_to_file("res://scenes/ui/title_screen.tscn")
 	await frames(3)
 	# Lauf N1: der Titel spielt seine eigene Musik (titel.ogg) über den Bildfolgen-Spieler.
 	check(music.story_state() == music.StoryState.PLAYING or music.story_state() == music.StoryState.LOADING,
 		"Titel nach Welt 4: Titelmusik (eigenes Stück)")
-	# Levelkarte der Welt 4: still. Hat die Welt noch keine Level, bekommt sie
+	# Levelkarte der Welt 4: ihre Musik. Hat die Welt noch keine Level, bekommt sie
 	# für diesen Test welche (nur im Speicher).
 	var cat: GDScript = load("res://scripts/puzzle/level_catalog.gd")
 	var real: PackedStringArray = PackedStringArray(cat.all_ids())
@@ -262,12 +260,12 @@ func _silent_world() -> void:
 	change_scene_to_file("res://scenes/ui/world_map.tscn")
 	await frames(3)
 	check(current_scene.world == SILENT_WORLD and not current_scene.overview, "Levelkarte Welt 4 öffnet")
-	check(music.world == 0 and music.active_player() == null, "Levelkarte Welt 4: keine Musik")
 	await wait(1.0)
-	check(not music.players()[0].playing and not music.players()[1].playing, "Levelkarte Welt 4: still")
+	check(music.world == 4 and music.active_player() != null and music.active_player().playing
+		and not music.is_quiet(), "Levelkarte Welt 4: Musik der Welt 4")
 	current_scene._show_overview(false)
 	await frames(2)
-	check(music.world == 3 and music.is_quiet(), "Weltkarte danach: Welt 3, leiser")
+	check(music.world == 4 and music.is_quiet(), "Weltkarte danach: Welt 4, leiser")
 	# Neuer Spielstand, Kartenposition in Welt 4: Menümusik Welt 1
 	music.last_world = 0
 	check(music.menu_world() == 1, "ohne zuletzt gespielte Welt, Karte in Welt 4: Menümusik Welt 1")

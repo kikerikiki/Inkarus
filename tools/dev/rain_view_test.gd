@@ -976,7 +976,7 @@ func _sound() -> void:
 		silent = silent and not ["wash_out", "soft_tear", "blot", "dark_step"].has(p["slot"])
 	check(silent, "keiner der vier hat einen Klang gespielt")
 	var music: Node = root.get_node("Music")
-	check(not music.has_world(4), "Welt 4 bleibt ohne Musik")
+	check(music.has_world(4), "Welt 4 hat Musik (Lauf N15)")
 	bank.log_enabled = false
 
 func _notes_story() -> void:
