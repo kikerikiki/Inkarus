@@ -506,3 +506,16 @@ einige stumme Töne.
 8. Nach Welt 3 und Welt 4: „Wechseln“ und „Behalten“ direkt nach der Bildfolge.
 9. Bildfolgen im neuen Stil: Laufen sie auf dem Handy flüssig? Fällt Bild 2 nach Welt 4 heraus?
 10. Musik in Welt 4: Lautstärke gegen Welt 1 und 3, auch in Bonusraum 4.
+
+## Koi, Sonne, Kennung, Lizenzblatt (neu in Lauf N16)
+
+1. Android: Die neue App steht neben der alten und beginnt mit leerem Spielstand. Lösche die alte erst, wenn du ihn nicht mehr brauchst.
+2. Koi in `w05_06` und `w05_07`: Ist die Größe richtig? Stehen Inky und Echos glaubhaft auf dem Rücken?
+3. `w05_06` Raum 2: Stört die abgeschnittene Schwanzspitze am Beckenrand?
+4. Koi antippen und auf ihn werfen: Triffst du ihn so gut wie vorher?
+5. Levelauswahl Welt 5: Gefällt dir die Sonne als ganze Scheibe?
+6. Levelauswahl Welt 5: Gehört die Nummer neben Inky für dich noch zum Knoten?
+7. Level schaffen und sofort „Welten“ antippen, dann zurück: Knoten und „Start“ müssen gehen.
+8. „Lösung zeigen“: Ist der Ring auf hellem Papier gut zu sehen?
+9. Bildfolge nach Welt 4: Passt Bild 2 jetzt zu den Nachbarn, und stimmt die Musik dazu?
+10. Lizenzblatt am Handy: Lässt es sich flüssig scrollen und lesen? Steht unter dem Icon „Inkarus“?

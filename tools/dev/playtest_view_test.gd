@@ -447,7 +447,7 @@ func _notes_file() -> void:
 	check(e1.contains("=== ") and e1.contains("Raum:       note") and e1.contains("1 Zug seit Raumbeginn")
 		and e1.contains("Zugfolge:   R") and e1.contains("Tinte:      0 von 2 benutzt")
 		and e1.contains("Zelle 2,1, lebend") and e1.contains("Test-Modus: ja")
-		and e1.contains("Build:      0.1.0 (debug)") and e1.contains("Text:       Pfütze unklar"),
+		and e1.contains("Build:      1.0.0 (debug)") and e1.contains("Text:       Pfütze unklar"),
 		"Eintrag enthält Raum, Zeit, Zug-Stand, Tinte, Zelle, Test-Modus, Build, Text")
 	var e2 = PN.format_entry(snap, "", false)
 	check(e2.contains("Test-Modus: nein") and e2.contains("(ohne Text)"), "leerer Text und Test-Modus nein")
