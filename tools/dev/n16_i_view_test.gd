@@ -100,8 +100,14 @@ func open_room(rid: String) -> void:
 
 ## Steht das, was auf `cell` ist, (über einen Stapel) auf einem Koi?
 func on_koi(s, cell: Vector2i) -> bool:
+	# Im Pinselpunkt steht eine Figur auf dessen Sockel, nicht auf dem Koi darunter.
+	var data = room().data
+	if PR.is_brush(data.at(cell)):
+		return false
 	var below := cell + Vector2i.DOWN
 	while PR.obj_at(s, below) != "":
+		if PR.is_brush(data.at(below)):
+			return false
 		below += Vector2i.DOWN
 	return PR.koi_at(s, below)
 
