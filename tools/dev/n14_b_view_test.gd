@@ -687,13 +687,13 @@ func _b3() -> void:
 	check(fig.sprite_frames.get_frame_texture("idle", 0).get_size() == Vector2(96, 96) and (fig.sprite_frames.get_frame_texture("idle", 0) as AtlasTexture).atlas.resource_path.contains("/origami/"),
 		"die Zeichnung am Levelende (SkinChange, InkySprite.build) zeigt die Origami-Figur")
 	fig.free()
-	# 7. Karte (Frosch nach der Bildfolge): bleibt, wie sie war (claim trägt sofort)
+	# 7. claim mit und ohne Anlegen
 	var typed: Array[String] = ["frosch"]
 	gs.skins_shown = {}
 	gs.settings["skin"] = "schwarz"
 	SK.set("all_free", true)
 	var from: String = SR.call("claim", typed)
-	check(from == "schwarz" and str(gs.setting("skin")) == "frosch", "Weltkarte (Bildfolge): bleibt wie vorher, der Frosch wird angelegt")
+	check(from == "schwarz" and str(gs.setting("skin")) == "frosch", "claim mit Anlegen: der Frosch wird angelegt (die Karte nutzt seit N15 claim ohne Anlegen)")
 	gs.settings["skin"] = "schwarz"
 	var from2: String = SR.call("claim", typed, false)
 	check(from2 == "schwarz" and str(gs.setting("skin")) == "schwarz", "claim ohne Anlegen: nichts wird angezogen")

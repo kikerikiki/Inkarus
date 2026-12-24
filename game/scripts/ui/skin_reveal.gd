@@ -5,24 +5,21 @@ extends VBoxContainer
 ## getragenen Inky, der zum neu freigeschalteten Skin wechselt (SkinChange), und
 ## dem Namen. Mehrere neue Skins laufen nacheinander.
 ##
-## Der Skin ist schon vor der Vorführung angezogen: `claim(ids)` merkt alle als
-## gezeigt, trägt den letzten und speichert sofort. Die Vorführung beginnt beim
-## bisherigen Skin (`setup(ids, from)`) und ist nur Anschauung. So geht nichts
-## verloren, egal wie der Spieler den Siegbildschirm verlässt (Tipp, „Weiter“,
-## „Nochmal“, Karte, Zurück, App schließen).
+## `claim(ids, false)` merkt alle vor der Vorführung als gezeigt und speichert sofort; angezogen wird erst auf
+## „Wechseln“. Die Vorführung beginnt beim bisherigen Skin (`setup(ids, from)`). So geht nichts verloren, egal
+## wie der Spieler den Bildschirm verlässt (Zurück, App schließen): Der Skin ist frei und in der Auswahl.
 ##
 ## Zwei Orte:
 ##   Siegbildschirm   LevelHud.show_level_end ruft `claim` beim Aufbau und hängt den
 ##                    Block unter die Sterne (`pending_for_win`).
-##   Weltkarte        `show_pending(parent, sequence)` als eigene Karte, zum Beispiel nach
-##                    der Bildfolge am Ende von Welt 3 (der Frosch).
-## Der Block hält nichts auf: Knöpfe darunter gelten sofort, ein Tipp
-## irgendwo überspringt den laufenden Wechsel (und blättert zum nächsten).
+##   Weltkarte        `show_pending(parent, sequence)` als eigene Karte, direkt nach der
+##                    Bildfolge am Ende von Welt 3 (der Frosch) und Welt 4 (Erstes Licht).
+## Ein Tipp irgendwo überspringt den laufenden Wechsel (und blättert zum nächsten).
 ##
-## Lauf N14, B3: Am Siegbildschirm (`ask`) trägt `claim` nichts mehr von selbst: Ist ein Skin gezeichnet, fragen
-## „Wechseln“ (sofort anlegen) und „Behalten“ (der bisherige bleibt) darunter, und erst danach (`finished`)
-## erscheinen die Knöpfe des Siegbildschirms. Mehrere neue Skins: die Frage für jeden nacheinander. Verlässt der
-## Spieler den Bildschirm vorher (App zu), gilt „Behalten“; der Skin ist gezeigt und in der Skin-Auswahl frei.
+## Lauf N14, B3 / N15, A9: An beiden Orten (`ask`) trägt `claim` nichts von selbst: Ist ein Skin gezeichnet,
+## fragen „Wechseln“ (sofort anlegen) und „Behalten“ (der bisherige bleibt) darunter, und erst danach (`finished`)
+## erscheinen die Knöpfe des Siegbildschirms bzw. „Weiter“ der Karte. Mehrere neue Skins: die Frage für jeden
+## nacheinander. Verlässt der Spieler den Bildschirm vorher (App zu), gilt „Behalten“; der Skin ist gezeigt und in der Skin-Auswahl frei.
 
 signal finished
 ## Ein Wechsel ist zu Ende (auch übersprungen): der Skin, der jetzt zu sehen ist.
@@ -230,9 +227,10 @@ func _input(event: InputEvent) -> void:
 # ---------------------------------------------------------------- Karte
 
 ## Zeigt die noch nicht gezeigten freien Skins, die an einer Bildfolge hängen
-## (Weltkarte, nach der Bildfolge `sequence` am Ende von Welt 3: der Frosch, Welt 4: Erstes Licht, Lauf N5), als eigene Karte über `parent` und wartet auf
-## „Weiter“. Ohne solche Skins kehrt es sofort zurück. Die Skins gelten schon beim
-## Öffnen als gezeigt, der letzte ist angezogen.
+## (Weltkarte, nach der Bildfolge `sequence` am Ende von Welt 3: der Frosch, Welt 4: Erstes Licht, Lauf N5), als eigene Karte über `parent`. Lauf N15, A9: Dieselbe Frage wie am Levelende
+## („Wechseln“ / „Behalten“); erst danach erscheint „Weiter“, und darauf wartet die Funktion. Ohne solche Skins
+## kehrt sie sofort zurück. Die Skins gelten schon beim Öffnen als gezeigt (nichts geht verloren, wenn die App
+## bei der Frage geschlossen wird), angezogen wird erst auf „Wechseln“.
 static func show_pending(parent: Node, sequence: String) -> void:
 	var list: Array[String] = []
 	for id: String in Skins.newly_unlocked():
@@ -240,8 +238,8 @@ static func show_pending(parent: Node, sequence: String) -> void:
 			list.append(id)
 	if list.is_empty():
 		return
-	# Sofort tragen und merken: schließt der Spieler die App vor „Weiter“, bleibt es so.
-	var from := claim(list)
+	# Sofort merken: schließt der Spieler die App bei der Frage, gilt „Behalten“.
+	var from := claim(list, false)
 	var layer := Overlay.new()
 	layer.name = "SkinReveal"
 	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -267,6 +265,7 @@ static func show_pending(parent: Node, sequence: String) -> void:
 	panel.add_child(box)
 	var reveal := SkinReveal.new()
 	reveal.hero_height = 190.0
+	reveal.ask = true
 	reveal.setup(list, from)
 	box.add_child(reveal)
 	var next := UiKit.button("BTN_CONTINUE", Vector2(290, 92), 36, true)
@@ -276,6 +275,8 @@ static func show_pending(parent: Node, sequence: String) -> void:
 		layer.closed.emit()
 		layer.queue_free())
 	box.add_child(next)
+	next.visible = false   # Lauf N15, A9: erst nach der Antwort, wie am Siegbildschirm
+	reveal.finished.connect(func() -> void: next.visible = true)
 	reveal.run(0.5)
 	await layer.closed
 
