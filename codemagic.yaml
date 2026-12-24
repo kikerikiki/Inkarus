@@ -1,6 +1,11 @@
-# Codemagic: unsignierte iOS-IPA für Sideloadly.
-# Kein Apple-Entwicklerkonto, keine Zertifikate, keine Geheimnisse.
-# Ablauf und Bedienung: docs/IOS_BUILD.md
+# Codemagic, zwei Abläufe:
+#   ios-unsigned    unsignierte IPA für Sideloadly, ohne Apple-Entwicklerkonto (docs/IOS_BUILD.md)
+#   ios-testflight  App-Store-Signatur und Upload zu TestFlight (docs/release/ios_einrichten.md)
+# Hier stehen keine Geheimnisse. ios-testflight liest sie aus der Codemagic-Umgebungsgruppe
+# "app_store_connect".
+#
+# Xcode: Der App Store verlangt Xcode 26 mit dem iOS-26-SDK. 26.1 ist auch das SDK, mit dem die
+# Godot-4.6.1-Templates gebaut sind. Bietet Codemagic 26.1 nicht an, ein neueres 26.x eintragen.
 
 workflows:
   ios-unsigned:
@@ -8,16 +13,29 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 45
     environment:
-      xcode: latest
+      xcode: "26.1"
       vars:
         GODOT_VERSION: "4.6.1"
         GODOT_RELEASE: "4.6.1-stable"
         APP_NAME: "Inkarus"
-        # Muss zu application/min_ios_version im CI-Preset passen. Das aktuelle
-        # Xcode baut erst ab iOS 15.
+        # Muss zu application/min_ios_version im CI-Preset passen. Godot 4.6.1 kann
+        # iOS 14, Xcode 26 baut erst ab iOS 15.
         IOS_MIN: "15.0"
     scripts:
-      - name: Godot und Export-Templates laden
+      - &xcode_pruefen
+        name: Xcode und SDK prüfen
+        script: |
+          set -euo pipefail
+          xcodebuild -version
+          SDK="$(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "iOS-SDK ${SDK}"
+          if [ "${SDK%%.*}" -lt 26 ]; then
+            echo "Zu alt: Der App Store verlangt das iOS-26-SDK (xcode in codemagic.yaml)." >&2
+            exit 1
+          fi
+
+      - &godot_laden
+        name: Godot und Export-Templates laden
         script: |
           set -euo pipefail
           BASE="https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}"
@@ -83,3 +101,121 @@ workflows:
 
     artifacts:
       - build/ios/*-unsigned.ipa
+
+  ios-testflight:
+    name: Inkarus iOS (App Store, TestFlight)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: "26.1"
+      # Umgebungsgruppe in Codemagic, alle Werte als "Secret":
+      #   APPLE_TEAM_ID                     Team-ID (10 Zeichen)
+      #   APP_STORE_APPLE_ID                Apple-ID der App (nur Ziffern)
+      #   APP_STORE_CONNECT_ISSUER_ID       Aussteller-ID (Issuer ID) der API-Schlüssel
+      #   APP_STORE_CONNECT_KEY_IDENTIFIER  Schlüssel-ID (Key ID)
+      #   APP_STORE_CONNECT_PRIVATE_KEY     Inhalt der .p8-Datei
+      #   CERTIFICATE_PRIVATE_KEY           privater RSA-Schlüssel für das Verteilungszertifikat
+      groups:
+        - app_store_connect
+      vars:
+        GODOT_VERSION: "4.6.1"
+        GODOT_RELEASE: "4.6.1-stable"
+        APP_NAME: "Inkarus"
+        # Muss zu application/bundle_identifier im CI-Preset passen.
+        BUNDLE_ID: "at.kiki.inkarus"
+    scripts:
+      - name: Zugangsdaten vollständig?
+        script: |
+          set -euo pipefail
+          FEHLT=0
+          for V in APPLE_TEAM_ID APP_STORE_APPLE_ID APP_STORE_CONNECT_ISSUER_ID \
+                   APP_STORE_CONNECT_KEY_IDENTIFIER APP_STORE_CONNECT_PRIVATE_KEY CERTIFICATE_PRIVATE_KEY; do
+            # Nur den Namen ausgeben, nie den Wert.
+            if [ -z "$(printenv "$V" || true)" ]; then echo "Es fehlt: $V" >&2; FEHLT=1; fi
+          done
+          if ! grep -q "application/bundle_identifier=\"${BUNDLE_ID}\"" game/export_presets.ci.cfg; then
+            echo "BUNDLE_ID passt nicht zum CI-Preset." >&2; FEHLT=1
+          fi
+          exit "$FEHLT"
+
+      - *xcode_pruefen
+
+      - *godot_laden
+
+      - name: Build-Nummer bestimmen
+        script: |
+          set -euo pipefail
+          # Höchste Nummer bei TestFlight plus eins. Gibt es noch keinen Build, zählt Codemagic.
+          LETZTE="$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || true)"
+          if [[ "$LETZTE" =~ ^[0-9]+$ ]]; then
+            NUMMER=$((LETZTE + 1))
+          else
+            echo "Keine Build-Nummer von TestFlight, nehme den Zähler von Codemagic."
+            NUMMER="${PROJECT_BUILD_NUMBER:-1}"
+          fi
+          echo "Build-Nummer ${NUMMER}"
+          echo "INKARUS_BUILD=${NUMMER}" >> "$CM_ENV"
+
+      - name: Preset ausfüllen und Projekt importieren
+        script: |
+          set -euo pipefail
+          cp game/export_presets.ci.cfg game/export_presets.cfg
+          python3 - <<'PY'
+          import os, re
+          p = "game/export_presets.cfg"
+          t = open(p, encoding="utf-8").read()
+          werte = {
+              "application/app_store_team_id": '"%s"' % os.environ["APPLE_TEAM_ID"].strip(),
+              "application/version": '"%s"' % os.environ["INKARUS_BUILD"].strip(),
+              "application/export_method_release": "0",  # App Store
+          }
+          for k, v in werte.items():
+              t, n = re.subn(r"(?m)^%s=.*$" % re.escape(k), lambda m: k + "=" + v, t)
+              assert n == 1, k
+          open(p, "w", encoding="utf-8").write(t)
+          PY
+          "$GODOT" --headless --path game --import
+
+      - name: Xcode-Projekt exportieren
+        script: |
+          set -euo pipefail
+          mkdir -p build/ios
+          "$GODOT" --headless --path game --export-release "iOS" "../build/ios/${APP_NAME}.ipa"
+          test -d "build/ios/${APP_NAME}.xcodeproj"
+          # Godot schreibt leere Begründungen für Kamera und Fotos ins Projekt. Die Engine enthält
+          # beides nicht, also weg damit.
+          PLIST="build/ios/${APP_NAME}/${APP_NAME}-Info.plist"
+          for K in NSCameraUsageDescription NSPhotoLibraryUsageDescription; do
+            /usr/libexec/PlistBuddy -c "Delete :$K" "$PLIST" || true
+            find "build/ios/${APP_NAME}" -name InfoPlist.strings -exec sed -i '' "/^$K = /d" {} +
+          done
+          plutil -lint "$PLIST"
+
+      - name: Zertifikat und Profil holen
+        script: |
+          set -euo pipefail
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+          keychain add-certificates
+          xcode-project use-profiles --project "build/ios/${APP_NAME}.xcodeproj"
+
+      - name: Signierte IPA bauen
+        script: |
+          set -euo pipefail
+          xcode-project build-ipa \
+            --project "build/ios/${APP_NAME}.xcodeproj" \
+            --scheme "${APP_NAME}" \
+            --config Release
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+
+    publishing:
+      app_store_connect:
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
+        # Nur hochladen. Interne Tester sehen den Build nach der Verarbeitung von selbst; für
+        # externe Tester oder den Store reicht Kiki selbst in App Store Connect ein.
+        submit_to_testflight: false
+        submit_to_app_store: false
