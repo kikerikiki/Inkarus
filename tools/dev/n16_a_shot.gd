@@ -145,8 +145,8 @@ func _run() -> void:
 			var page: float = sheet.scroll.size.y - 40.0
 			var y := page
 			var i := 2
-			# Nur die Schriften (bis zu den Bibliotheken) und das Ende.
-			while y < bar.max_value and i <= 40:
+			# Das ganze Blatt, Seite für Seite.
+			while y < bar.max_value - sheet.scroll.size.y and i <= 200:
 				sheet.scroll.scroll_vertical = int(y)
 				await frames(4)
 				await shot("lizenzen_%s_%02d" % [lang, i])
