@@ -161,6 +161,19 @@ func setup(p_data: PuzzleLevelData, p_grid: PuzzleGrid, p_theme: WorldTheme,
 	_build_rim()
 	_rebuild_rim()
 
+## Lauf N15: Der Maßstab des Raums steht erst mit dem Tipp fest (PuzzleLevelScene._frame_room).
+## Wird der Raum dabei kleiner, wird die Rolle breiter gezeichnet; die Brandlöcher bleiben liegen.
+func refit(zoom: float) -> void:
+	var span := view.x / minf(1.0, zoom)
+	if is_equal_approx(span, _span):
+		return
+	_span = span
+	if _rolle_node == null:
+		return
+	_rolle_node.queue_redraw()
+	_rolle_tint.queue_redraw()
+	_hole_rims.material = _hole_rim_material()
+
 func _is_wall(cell: Vector2i) -> bool:
 	if not data.in_bounds(cell):
 		return false

@@ -96,6 +96,8 @@ func frame(view: Vector2, tip_bottom: float = 0.0) -> void:
 	elif mid + half > bottom:
 		mid = maxf(floorf(bottom - half), top + half)
 	shift = mid - view.y * 0.5
+	if wall_painter != null:
+		wall_painter.refit(zoom)
 
 ## Steht in der linken oder rechten Spalte etwas anderes als Wand?
 func _open_at_side() -> bool:
