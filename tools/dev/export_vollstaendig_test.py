@@ -8,7 +8,7 @@ Drei Pruefungen gegen die gebaute APK:
   3. Keine ausgeschlossene Datei wird geladen: ihr voller Pfad, bei gebauten Namen (`%s`, `%02d`) ihr Ordnerpfad
      mit Dateiname, kommt in keiner mitgepackten Quelle vor. Ausnahme: der alte Teil `sequences` in story.json
      (wird nicht mehr gespielt) und Werkzeuge unter tools/.
-Aufruf: python tools/dev/export_vollstaendig_test.py <apk> [presets.cfg]   (Standard: game/export_presets.example.cfg)
+Aufruf: python tools/dev/export_vollstaendig_test.py <apk|aab> [presets.cfg]   (Standard: game/export_presets.example.cfg)
 Exit 0 = alles gut."""
 import fnmatch, json, os, re, sys, zipfile
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -18,6 +18,8 @@ cfg = sys.argv[2] if len(sys.argv) > 2 else os.path.join(G, "export_presets.exam
 # Bewusst ausgeschlossen, im Code nur als Editor-Rueckfall genannt (puzzle_level.gd: fallback_level_path)
 ERLAUBT = {"levels/test_basic.txt", "levels/LEGEND.md"}
 names = set(zipfile.ZipFile(apk).namelist())
+# AAB (Lauf N15): die Spieldateien liegen in einem Asset-Paket, `assetPackInstallTime/assets/...`
+names |= {n[n.index("/assets/") + 1:] for n in names if n.split("/", 1)[0] in ("base", "assetPackInstallTime") and "/assets/" in n}
 
 def filt(key):
     m = re.search(r'^%s="([^"]*)"' % key, open(cfg, encoding="utf-8").read(), re.M)
@@ -31,7 +33,7 @@ SKIP_SUFFIX = (".import", ".uid", ".md", ".aseprite")
 SKIP_NAMES = {"project.godot", "plugin.cfg", "patchnotes.ini", ".gitattributes", ".gitignore", "export_presets.cfg", "export_presets.ci.cfg", "export_presets.example.cfg", "kiki_Feedback.txt"}
 files, ignored_dirs = [], []
 for d, ds, fs in os.walk(G):
-    ds[:] = [x for x in ds if x != ".godot"]
+    ds[:] = [x for x in ds if x != ".godot" and not (d == G and x == "android")]   # android/: Gradle-Bauordner
     if ".gdignore" in fs:
         ds[:] = []
         continue

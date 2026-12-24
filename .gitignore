@@ -25,3 +25,10 @@ handoff/
 # Claude Code: lokale Einstellungen und Agenten-Worktrees
 .claude/settings.local.json
 .claude/worktrees/
+
+# Signierschlüssel gehören nie ins Repo (Lauf N15)
+*.jks
+*.keystore
+
+# Gradle-Bauordner für das AAB, erzeugt von tools/release/aab_bauen.ps1
+game/android/

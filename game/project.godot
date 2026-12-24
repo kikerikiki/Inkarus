@@ -18,6 +18,7 @@ config/features=PackedStringArray("4.6", "Forward Plus")
 boot_splash/bg_color=Color(0.957, 0.933, 0.867, 1)
 boot_splash/show_image=false
 config/icon="res://textures/icon/icon_1024.png"
+boot_splash/bg_color.ios=Color(0.23, 0.25, 0.36, 1)
 
 [audio]
 
