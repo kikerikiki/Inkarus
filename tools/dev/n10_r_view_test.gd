@@ -59,8 +59,8 @@ func paper_clearance(w, zone: PackedVector2Array, gap: float) -> float:
 		var r0: int = clampi(int(w._rolle_row(pt.y - gap, rr, ts)), 0, 1599)
 		var r1: int = clampi(int(w._rolle_row(pt.y + gap, rr, ts)), 0, 1599)
 		for row in range(mini(r0, r1), maxi(r0, r1) + 1):
-			best = minf(best, pt.x - _pl[row] * sx)
-			best = minf(best, _pr[row] * sx - pt.x)
+			best = minf(best, pt.x - rr.position.x - _pl[row] * sx)
+			best = minf(best, _pr[row] * sx - (pt.x - rr.position.x))
 	return best
 
 ## Papier-Alpha (Rollenbild) an einem Raumpunkt des Painters.
@@ -68,7 +68,7 @@ func paper_alpha(w, p: Vector2) -> float:
 	var rr: Rect2 = w.rolle_rect()
 	var ts := Vector2(1080.0, 1600.0)
 	var row: int = clampi(int(w._rolle_row(p.y, rr, ts)), 0, 1599)
-	var col: int = clampi(int(p.x / rr.size.x * ts.x), 0, 1079)
+	var col: int = clampi(int((p.x - rr.position.x) / rr.size.x * ts.x), 0, 1079)
 	return rolle_img.get_pixel(col, row).a
 
 ## Größtes Papier-Alpha in 6 Bildpunkten Umkreis (Filterung am Rand): "sicher außerhalb des Papiers", wenn klein.

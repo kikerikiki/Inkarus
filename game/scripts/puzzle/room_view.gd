@@ -54,6 +54,13 @@ var _snap := true
 ## Vergrößerung, mit der die Kamera diesen Raum zeigt (Runde 5, F4): kleine
 ## Räume füllen den Bildschirm, statt winzig in der Seite zu sitzen.
 var zoom := 1.0
+## Lauf N15: So weit liegt die Raummitte unter (+) oder über (-) der Schirmmitte (siehe `frame`).
+var shift := 0.0
+
+## Lauf N15: kleiner Rand links und rechts, wo in der äußersten Spalte keine Wand steht (auch der
+## Ausgang), und Abstand zwischen Raum und Oberfläche (Kopfkarte, Tipp, untere Knöpfe).
+const EDGE_MARGIN := 12.0
+const UI_GAP := 6.0
 
 const ZOOM_MAX := 1.7
 const SIDE_MARGIN := 22.0     # fester Mindestrand links und rechts
@@ -66,6 +73,41 @@ static func fit_zoom(cols: int, rows: int, view: Vector2) -> float:
 	var push := SafeArea.level_push(view)
 	var by_h := (view.y - TOP_RESERVED - BOTTOM_RESERVED - push.x - push.y) / (float(rows) * cs)
 	return clampf(minf(by_w, by_h), 1.0, ZOOM_MAX)
+
+## Lauf N15: Maßstab und Lage, mit denen alle Zellen zu sehen sind und nichts der Oberfläche über
+## ihnen liegt. Wie bisher (`fit_zoom`, Mitte zwischen Kopfzeile und Knöpfen); nur wenn der Raum so
+## unter die Kopfkarte, den Tipp (`tip_bottom`, 0 = keiner) oder die Knöpfe reichte, rückt er, und nur
+## wenn auch das nicht reicht (oder eine Randspalte ohne Wand am Bildrand klebte), wird er kleiner.
+func frame(view: Vector2, tip_bottom: float = 0.0) -> void:
+	var cs := PuzzleGrid.CELL_SIZE
+	var push := SafeArea.level_push(view)
+	var top := maxf(LevelHud.HEAD_BOTTOM + push.x, tip_bottom) + UI_GAP
+	var bottom := view.y - push.y - LevelHud.BUTTONS_TOP - UI_GAP
+	var insets := SafeArea.insets(view)
+	var wide := view.x - 2.0 * maxf(insets.z, insets.w)
+	if _open_at_side():
+		wide -= 2.0 * EDGE_MARGIN
+	zoom = minf(fit_zoom(data.cols, data.rows, view),
+		minf(wide / (float(data.cols) * cs), (bottom - top) / (float(data.rows) * cs)))
+	var half := float(data.rows) * cs * zoom * 0.5
+	var mid := view.y * 0.5 + SafeArea.room_shift(view)
+	if mid - half < top:
+		mid = minf(ceilf(top + half), bottom - half)
+	elif mid + half > bottom:
+		mid = maxf(floorf(bottom - half), top + half)
+	shift = mid - view.y * 0.5
+	if wall_painter != null:
+		wall_painter.refit(zoom)
+
+## Steht in der linken oder rechten Spalte etwas anderes als Wand?
+func _open_at_side() -> bool:
+	for y in data.rows:
+		for x: int in [0, data.cols - 1]:
+			var c := Vector2i(x, y)
+			if data.at(c) != "#" or c == data.exit_cell:
+				return true
+	return false
+
 var _puddles: Dictionary = {}   # Vector2i -> PuddleCell
 var _doors: Dictionary = {}     # Vector2i -> DoorCell
 var _plates: Dictionary = {}    # Vector2i -> PlateCell
@@ -163,7 +205,7 @@ func setup(p_scene: PuzzleLevelScene, p_index: int, p_data: PuzzleLevelData,
 		scene.manifest.type if scene != null and scene.manifest != null else "normal",
 		data.appearance(), own_look)
 	grid = PuzzleGrid.new(data.cols, data.rows, viewport_size)
-	zoom = fit_zoom(data.cols, data.rows, viewport_size)
+	frame(viewport_size)
 	strip_player.room = self
 	add_child(strip_player)
 	_build_paper()
