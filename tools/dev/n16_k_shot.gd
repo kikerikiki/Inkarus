@@ -68,6 +68,7 @@ func _run() -> void:
 	await open_map("w05_05")
 	scene.scroll.glide_to(0.0, 0.0)
 	scene.canvas.berg.birds.visible = false
+	scene.start_panel.visible = false
 	await wait(0.3)
 	var img := await grab()
 	save(img, "c1_auswahl_oben_%s" % tag)
@@ -75,6 +76,27 @@ func _run() -> void:
 	var sk: float = scene.canvas.berg.sk
 	var c: Vector2 = scene.canvas.global_position + Vector2(250, 700) * sk
 	save(img.get_region(Rect2i(Rect2(f * (c - Vector2(230, 230) * sk), f.get_scale() * Vector2(460, 460) * sk))), "c1_sonne_ausschnitt_%s" % tag)
+
+	# C1: die ganze Auswahl (ohne Kopfzeile und Leisten), aus Ausschnitten zusammengesetzt, halbe Größe
+	scene.head.visible = false
+	scene.bar.visible = false
+	scene.inky.visible = false
+	scene.current_id = ""        # ohne Inky stehen alle Nummern auf ihren Siegeln
+	var full_h: int = int(round(3400.0 * scene.canvas.berg.sk * f.get_scale().y))
+	var all := Image.create(1080, full_h, false, Image.FORMAT_RGB8)
+	var view_h: float = root.get_visible_rect().size.y
+	var y := 0.0
+	while true:
+		scene.scroll.glide_to(y, 0.0)
+		await wait(0.3)
+		var part := await grab()
+		var at := int(round(scene.scroll.scroll_vertical * f.get_scale().y))
+		all.blit_rect(part, Rect2i(0, 0, 1080, mini(part.get_height(), full_h - at)), Vector2i(0, at))
+		if y >= scene.scroll.limit():
+			break
+		y = minf(y + view_h, scene.scroll.limit())
+	all.resize(540, full_h / 2, Image.INTERPOLATE_LANCZOS)
+	save(all, "c1_auswahl_ganz_%s" % tag)
 
 	# D5: jeder Knoten mit Inky darauf
 	var sheet: Image = null
@@ -86,7 +108,7 @@ func _run() -> void:
 		await wait(0.2)
 		img = await grab()
 		var p: Vector2 = scene.canvas.global_position + scene.canvas.points[ids[n]]
-		var crop := img.get_region(Rect2i(Rect2(f * (p - Vector2(90, 120)), f.get_scale() * Vector2(180, 200))))
+		var crop := img.get_region(Rect2i(Rect2(f * (p - Vector2(65, 110)), f.get_scale() * Vector2(190, 170))))
 		if sheet == null:
 			sheet = Image.create(crop.get_width() * 5, crop.get_height() * 3, false, Image.FORMAT_RGB8)
 			sheet.fill(Color.WHITE)

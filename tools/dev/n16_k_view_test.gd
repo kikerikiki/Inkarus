@@ -158,6 +158,14 @@ func clashes(id: String) -> Array:
 			var sp: Vector2 = cv.star_point(other, s)
 			if r.intersects(Rect2(sp - Vector2(18, 18) * sk, Vector2(36, 36) * sk)):
 				out.append("Stern " + other)
+	var ids: PackedStringArray = LC.ids_for_world(5)
+	for i in range(1, ids.size()):
+		var p0: Vector2 = cv.points[ids[i - 1]]
+		var p1: Vector2 = cv.points[ids[i]]
+		for k in 201:
+			if r.grow(7.0 * sk).has_point(p0.lerp(p1, k / 200.0)):      # der Weg ist 14 Bildpunkte breit
+				out.append("Weg %d-%d" % [i, i + 1])
+				break
 	var g := Rect2(cv.global_position + r.position, r.size)
 	for panel: Control in [scene.head_paper, scene.start_panel]:
 		if panel.visible and g.intersects(panel.get_global_rect()):
@@ -217,7 +225,7 @@ func number_test() -> void:
 		load("res://scripts/ui/inky_sprite.gd").face(scene.inky, -load("res://scripts/ui/inky_sprite.gd").facing_of(scene.inky))
 		pl = await inky_pixels(id)
 		check(shifted and cl.is_empty() and pr == 0 and pl == 0,
-			"Knoten %d: nur seine Nummer oben rechts; frei von Siegel/Stern/Titelfeld %s; Inky im Nummernfeld %d / gespiegelt %d px" % [n + 1, "ja" if cl.is_empty() else str(cl), pr, pl])
+			"Knoten %d: nur seine Nummer oben rechts; frei von Siegel/Stern/Titelfeld/Weg %s; Inky im Nummernfeld %d / gespiegelt %d px" % [n + 1, "ja" if cl.is_empty() else str(cl), pr, pl])
 	# alle Skins auf einem Knoten, beide Blickrichtungen
 	var skin_bad: Array = []
 	SK = load("res://scripts/universally/skins.gd")
