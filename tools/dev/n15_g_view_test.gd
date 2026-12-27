@@ -134,7 +134,7 @@ func _dateien() -> void:
 			check(good, "%s: 900×1560, klein und Rand gehören zum neuen Standbild (klein %.2f, Rand %.2f)" % [id, dk, dr])
 			var frames: Array = STORY.frames(seq)
 			if str(frames[i - 1]["art"]) == "einmal":
-				var ende := _img(base + "_ende.png")
+				var ende := _img(base + ("_ende.png" if ResourceLoader.exists(base + "_ende.png") else ".png"))
 				check(ende != null and ende.get_size() == stand.get_size() and _diff(ende, stand) < 1.0,
 					id + ": _ende ist das neue Endbild")
 			var v := load(base + ".ogv")

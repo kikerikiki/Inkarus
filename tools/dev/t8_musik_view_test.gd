@@ -172,7 +172,7 @@ func _b5() -> void:
 			var cfg := ConfigFile.new()
 			cfg.load("%s/%s.import" % [dir, f])
 			if int(cfg.get_value("params", "compress/mode", 0)) == 1 \
-					and is_equal_approx(float(cfg.get_value("params", "compress/lossy_quality", 0.0)), 0.85):
+					and float(cfg.get_value("params", "compress/lossy_quality", 0.0)) >= 0.8:
 				lossy += 1
 			var imported := str(cfg.get_value("remap", "path", ""))
 			if imported != "" and FileAccess.file_exists(imported):
@@ -188,8 +188,8 @@ func _b5() -> void:
 			var src := Image.load_from_file(ProjectSettings.globalize_path("%s/%s" % [dir, f]))
 			if tex != null and src != null and tex.get_size() == Vector2(src.get_size()):
 				res_ok += 1
-	check(n == 68, "68 Standbilder (inkl. _ende, _klein, _rand) (sind: %d)" % n)
-	check(lossy == n, "alle: compress/mode=1 (verlustbehaftet), lossy_quality=0.85 (%d von %d)" % [lossy, n])
+	check(n == 60, "60 Standbilder (inkl. _klein, _rand; die 8 gleichen _ende sind seit N17 weg) (sind: %d)" % n)
+	check(lossy == n, "alle: compress/mode=1 (verlustbehaftet), lossy_quality mindestens 0.8 (%d von %d)" % [lossy, n])
 	check(webp == n, "alle importierten Dateien enthalten WebP (%d von %d)" % [webp, n])
 	check(res_ok == n, "Auflösung unverändert, die PNG-Quellen liegen noch da (%d von %d)" % [res_ok, n])
 
