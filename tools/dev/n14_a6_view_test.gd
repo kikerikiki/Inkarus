@@ -347,7 +347,7 @@ func _icon() -> void:
 		var p := "res://textures/icon/%s.png" % n
 		if FileAccess.file_exists("res://export_presets.example.cfg"):   # nur im Projekt; im Paket sind die Icons ausgenommen
 			check(FileAccess.file_exists(p), "%s vorhanden" % p)
-	check(str(ProjectSettings.get_setting("application/config/icon")) == "res://textures/icon/icon_1024.png", "Projekt-Icon: icon_1024.png")
+	check(str(ProjectSettings.get_setting("application/config/icon")) == "res://textures/icon/icon_192.png", "Projekt-Icon: icon_192.png (Lauf N17: roh im Paket, das Symbol der App kommt aus dem Preset)")
 	check(not FileAccess.file_exists("res://icon.svg") and not FileAccess.file_exists("res://icon.svg.import"), "altes icon.svg ist weg")
 	for old in ["android_main_192", "android_adaptive_fg_432", "android_adaptive_bg_432", "android_adaptive_mono_432", "inkarus_icon_1024"]:
 		check(not FileAccess.file_exists("res://textures/icon/%s.png" % old), "alt: %s.png ist weg" % old)
