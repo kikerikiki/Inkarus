@@ -128,7 +128,7 @@ func _daten() -> void:
 				good = good and ResourceLoader.exists(str(f[key]))
 			good = good and ResourceLoader.exists(str(f["image"]).replace(".png", "_klein.png"))
 			if f["art"] == "einmal":
-				good = good and ResourceLoader.exists(str(f["end"]))
+				good = good and str(f["end"]).ends_with("_ende.png")   # seit N17 ohne eigene Datei: gleich dem Standbild
 			else:
 				good = good and str(f["end"]) == ""
 			if not good:

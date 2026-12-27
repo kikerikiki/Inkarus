@@ -305,11 +305,11 @@ func _geschichte() -> void:
 	check(fr[2]["art"] == "einmal" and fr[2]["dauer"] == 10.0, "Bild 16: einmal, 10 s (unverändert)")
 	check(STORY.call("music_offset", "welt4", 3) == 23.0, "Bild 16 beginnt in der Galerie bei 23 s der Musik (8 + 15)")
 	var files_ok := true
-	for k in ["image", "video", "end"]:
+	for k in ["image", "video"]:   # "end" seit N17 ohne eigene Datei (gleich dem Standbild)
 		files_ok = files_ok and ResourceLoader.exists(str(fr[1][k]))
 	for suffix in ["_klein.png", "_rand.png"]:
 		files_ok = files_ok and ResourceLoader.exists("res://textures/geschichte/welt4/02" + suffix)
-	check(files_ok, "Bild 15: Video, Standbild, Endbild, klein und Rand sind da")
+	check(files_ok, "Bild 15: Video, Standbild, klein und Rand sind da")
 	var vsize := FileAccess.get_file_as_bytes("res://textures/geschichte/welt4/02.ogv").size()
 	check(vsize == 652849, "Bild 15: das gelieferte kleine Video aus N6 (%d Byte)" % vsize)
 	var tex := load("res://textures/geschichte/welt4/02.png") as Texture2D
