@@ -22,6 +22,8 @@ import sys
 BLEIBT = None
 
 TABELLE = [
+    ('textures/menu/icons/*', BLEIBT, 'angesehen: helle Zeichen werden lossy fleckig, Gewinn nur ~20 KB'),
+    ('textures/map/knoten_gesperrt_*', BLEIBT, 'angesehen: das helle Schloss wird lossy leicht fleckig'),
     ('textures/bild/*', BLEIBT, 'nicht im Paket (Haupt-Agent)'),
     ('textures/icon/*', BLEIBT, 'nicht im Paket (Haupt-Agent)'),
     ('textures/quirks/circle_01*', BLEIBT, 'nicht im Paket (Haupt-Agent)'),
