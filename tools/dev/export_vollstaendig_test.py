@@ -16,7 +16,10 @@ G = os.path.join(REPO, "game")
 apk = sys.argv[1]
 cfg = sys.argv[2] if len(sys.argv) > 2 else os.path.join(G, "export_presets.example.cfg")
 # Bewusst ausgeschlossen, im Code nur als Editor-Rueckfall genannt (puzzle_level.gd: fallback_level_path)
-ERLAUBT = {"levels/test_basic.txt", "levels/LEGEND.md"}
+ERLAUBT = {"levels/test_basic.txt", "levels/LEGEND.md",
+           # Lauf N17: Vorzeichnung nur in PictureSheet, das seit N13 nichts mehr zeichnet
+           "textures/bild/vorzeichnung.png"}
+ERLAUBTE_ORDNER = {"textures/bild"}
 names = set(zipfile.ZipFile(apk).namelist())
 # AAB (Lauf N15): die Spieldateien liegen in einem Asset-Paket, `assetPackInstallTime/assets/...`
 names |= {n[n.index("/assets/") + 1:] for n in names if n.split("/", 1)[0] in ("base", "assetPackInstallTime") and "/assets/" in n}
@@ -118,7 +121,7 @@ ganz = [d for d in sorted(set(exc_dirs)) if not any((not excluded(r)) and r.star
         and not any(o == d or d.startswith(o + "/") for o in [])]
 top = [d for d in ganz if not any(d.startswith(o + "/") for o in ganz)]
 for d in top:
-    if (d + "/") in blob:
+    if (d + "/") in blob and d not in ERLAUBTE_ORDNER:
         fails.append("Ordner ausgeschlossen, aber im Code genannt: " + d + "/"); hits += 1
 print("3. Ausgeschlossene Dateien: %d in %d Ordnern, Treffer im Code: %d" % (len(exc_files), len(top), hits))
 print("   Ausgeschlossene Ordner:", ", ".join(top))
