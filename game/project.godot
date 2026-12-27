@@ -90,6 +90,8 @@ locale/translations=["res://i18n/texte.de.translation", "res://i18n/texte.en.tra
 
 [rendering]
 
+textures/webp_compression/lossless_compression_factor=80
+textures/webp_compression/compression_method=6
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0.957, 0.933, 0.867, 1)
