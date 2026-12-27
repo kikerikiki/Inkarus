@@ -50,7 +50,7 @@ func _dateien() -> void:
 	check(rand != null and rand.get_size() == Vector2(54, 94), "04_rand.png ist 54×94")
 	check(ResourceLoader.exists(D + "04.ogv"), "04.ogv liegt im Spiel")
 	var fa := FileAccess.open(D + "04.ogv", FileAccess.READ)
-	check(fa != null and fa.get_length() > 3_000_000 and fa.get_length() < 5_000_000, "04.ogv hat die Größe des neuen Films (%d Bytes)" % (fa.get_length() if fa else 0))
+	check(fa != null and fa.get_length() > 1_200_000 and fa.get_length() < 5_000_000, "04.ogv hat die Größe des neuen Films (seit N17 kleiner kodiert) (%d Bytes)" % (fa.get_length() if fa else 0))
 	check(not FileAccess.file_exists(D + "04_alt.ogv"), "keine alte Fassung daneben")
 	var story: GDScript = load("res://scripts/universally/story.gd")
 	var fr: Array = story.frames("finale")
