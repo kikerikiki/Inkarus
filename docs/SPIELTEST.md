@@ -519,3 +519,16 @@ einige stumme Töne.
 8. „Lösung zeigen“: Ist der Ring auf hellem Papier gut zu sehen?
 9. Bildfolge nach Welt 4: Passt Bild 2 jetzt zu den Nachbarn, und stimmt die Musik dazu?
 10. Lizenzblatt am Handy: Lässt es sich flüssig scrollen und lesen? Steht unter dem Icon „Inkarus“?
+
+## Kleinere App (neu in Lauf N17)
+
+1. Titel ansehen: Intro und Schleife sauber, kein Flackern beim Übergang?
+2. Eine Bildfolge aus Welt 3 ansehen, vor allem Bild 2 (größter Film).
+3. Bildfolge nach Welt 4, Bild 2: Dunkelheit ohne Flecken oder Streifen?
+4. Finale bis zum Standbild am Ende: Bleibt das letzte Bild ruhig stehen, ohne Sprung?
+5. Abspann bei etwa 41 s: Farbe der leuchtenden Träne.
+6. Levelauswahl Welt 5 langsam ganz durchscrollen: Bild scharf, keine Flecken im Himmel?
+7. Welt 4, ein Raum mit Regen und Löschblatt: Wolken und Regen wie vorher?
+8. Sterne am Levelende: Kanten der Sterne sauber?
+9. Alle Erklärkarten in den Notizen kurz durchblättern: Pfeile und Linien scharf?
+10. App-Symbol auf dem Startbildschirm und App-Größe in den Einstellungen.
