@@ -17,7 +17,7 @@ dest_files=["res://.godot/imported/loeschblatt.png-f7eb00aad3ea9559378c9c05c0727
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.82
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

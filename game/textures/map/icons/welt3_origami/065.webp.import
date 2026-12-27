@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/065.webp-7a6336caf5de8a87831e59e3fe02a6be.cte
 
 [params]
 
-compress/mode=1
+compress/mode=4
 compress/high_quality=true
-compress/lossy_quality=0.82
+compress/lossy_quality=0.7
 compress/uastc_level=2
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

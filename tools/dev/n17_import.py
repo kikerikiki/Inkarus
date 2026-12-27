@@ -4,8 +4,8 @@
 Aufruf aus dem Repo-Wurzelordner: python tools/dev/n17_import.py [--pruefen]
 Danach: Godot mit --import.
 
-Tabelle: (Muster, Qualitaet oder BLEIBT, Grund). Die erste passende Zeile gilt, Muster wie
-fnmatch ueber den Pfad unter game/. Eine Qualitaet heisst compress/mode=1 (lossy WebP) mit
+Tabelle: (Muster, Qualitaet oder BLEIBT, Grund). Die erste passende Zeile gilt, Muster
+ueber den Pfad unter game/ (* bleibt im Ordner, ** geht auch tiefer). Eine Qualitaet heisst compress/mode=1 (lossy WebP) mit
 dieser Qualitaet. BLEIBT heisst: die .import-Datei wird nicht angefasst. Mipmaps und
 size_limit bleiben ueberall wie sie sind (Begruendung im Bericht): die Sprites rechnen mit
 den Pixelmassen, und die Mipmaps werden beim Verkleinern gebraucht.
@@ -14,7 +14,6 @@ Gemessen wurde je Bild gegen die Quelle, auf hellem und dunklem Grund (PSNR, SSI
 
 Zusaetzlich zwei Projekteinstellungen fuer den WebP-Packer (gleiche Bilder, kleinere Dateien).
 """
-import fnmatch
 import pathlib
 import re
 import sys
@@ -22,10 +21,19 @@ import sys
 BLEIBT = None
 
 TABELLE = [
+    ('textures/menu/hintergrund_menue.jpg', BLEIBT, 'steht im Export-Ausschluss'),
+    ('textures/worlds/w1_raum_abschluss.webp', BLEIBT, 'steht im Export-Ausschluss'),
+    ('textures/worlds/w1_raum_hintergrund.png', BLEIBT, 'steht im Export-Ausschluss'),
+    ('textures/worlds/w4_dunkel_rand_hintergrund.png', BLEIBT, 'steht im Export-Ausschluss'),
+    ('textures/worlds/w2_3_vorne.png', BLEIBT, 'steht im Export-Ausschluss'),
+    ('textures/worlds/w3_3_vorne.png', BLEIBT, 'steht im Export-Ausschluss'),
+    ('textures/worlds/w4_3_vorne.png', BLEIBT, 'steht im Export-Ausschluss'),
+    ('textures/worlds/w5_3_vorne.png', BLEIBT, 'steht im Export-Ausschluss'),
     ('textures/menu/icons/*', BLEIBT, 'angesehen: helle Zeichen werden lossy fleckig, Gewinn nur ~20 KB'),
     ('textures/map/knoten_gesperrt_*', BLEIBT, 'angesehen: das helle Schloss wird lossy leicht fleckig'),
-    ('textures/bild/*', BLEIBT, 'nicht im Paket (Haupt-Agent)'),
-    ('textures/icon/*', BLEIBT, 'nicht im Paket (Haupt-Agent)'),
+    ('textures/map/icons/**', BLEIBT, 'Basis Universal bleibt: als WebP ~4x mehr Grafikspeicher (N2)'),
+    ('textures/bild/**', BLEIBT, 'nicht im Paket (Haupt-Agent)'),
+    ('textures/icon/**', BLEIBT, 'nicht im Paket (Haupt-Agent)'),
     ('textures/quirks/circle_01*', BLEIBT, 'nicht im Paket (Haupt-Agent)'),
     ('textures/player/HalfEcho*', BLEIBT, 'nicht im Paket (Haupt-Agent)'),
     ('textures/player/inky_dry*', BLEIBT, 'nicht im Paket (Haupt-Agent)'),
@@ -45,7 +53,7 @@ TABELLE = [
     ('textures/player/skins/asche/asche_rauch.png', 0.82, 'Effekt neben Inky, weich, Messung bestanden'),
     ('textures/player/skins/regen/regen_wolke.png', 0.82, 'Effekt neben Inky, weich, Messung bestanden'),
     ('textures/player/skins/regen/regen_pfuetze.png', 0.82, 'Effekt neben Inky, weich, Messung bestanden'),
-    ('textures/player/*', BLEIBT, 'Inky und Skins: im Zweifel lossless'),
+    ('textures/player/**', BLEIBT, 'Inky und Skins: im Zweifel lossless'),
     ('textures/effects/funkeln.png', BLEIBT, 'unveraendert: Verlust messbar oder kaum Gewinn'),
     ('textures/effects/spritzer_landung.png', 0.85, 'lossless -> lossy, Messung bestanden'),
     ('textures/effects/spritzer_wurf.png', 0.88, 'lossless -> lossy, Messung bestanden'),
@@ -236,9 +244,15 @@ PROJEKT = {
 GAME = pathlib.Path(__file__).resolve().parents[2] / "game"
 
 
+def passt(pfad, muster):
+    """ * bleibt innerhalb eines Ordners, ** geht auch tiefer."""
+    ausdruck = re.escape(muster).replace(r"\*\*", ".*").replace(r"\*", "[^/]*")
+    return re.fullmatch(ausdruck, pfad) is not None
+
+
 def regel(pfad):
     for muster, q, _grund in TABELLE:
-        if fnmatch.fnmatchcase(pfad, muster):
+        if passt(pfad, muster):
             return q
     return BLEIBT
 

@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/seidenpapier.png-cd5e5fa21cc4ebeb0552ae0cec53
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
-compress/lossy_quality=0.88
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

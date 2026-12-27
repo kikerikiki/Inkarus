@@ -17,7 +17,7 @@ dest_files=["res://.godot/imported/karte_levelende.png-c6cf2d75fbc04f5e47f68d6e5
 
 compress/mode=1
 compress/high_quality=true
-compress/lossy_quality=0.82
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
