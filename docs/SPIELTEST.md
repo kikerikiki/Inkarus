@@ -532,3 +532,12 @@ einige stumme Töne.
 8. Sterne am Levelende: Kanten der Sterne sauber?
 9. Alle Erklärkarten in den Notizen kurz durchblättern: Pfeile und Linien scharf?
 10. App-Symbol auf dem Startbildschirm und App-Größe in den Einstellungen.
+
+## Start ohne Aufblitzen (neu in Lauf N18)
+
+1. App ganz schließen und neu starten: schwarz, dann blendet das Papier auf, kein Titelbild davor?
+2. Dasselbe direkt nach dem Update über TestFlight. Falls das alte Bild noch kommt: iPhone neu starten, noch einmal.
+3. Vorspann bis zum Ende laufen lassen: kein Flackern, wenn „berühre das Blatt“ erscheint?
+4. Bildfolge nach Welt 4, Bild 2: Anfang aus dem Schwarz ohne grüne Balken?
+5. Startet der Bau mit Xcode 27 auf einem iPhone mit iOS 27 überhaupt?
+6. App in den Hintergrund legen und zurückholen: Läuft die Musik richtig weiter?
