@@ -10,7 +10,7 @@ Ablauf, `ios-testflight`. Er steht in `docs/release/ios_einrichten.md`.
 ## Was im Repository liegt
 
 - `codemagic.yaml`: der Workflow `ios-unsigned` (diese Anleitung) und
-  `ios-testflight`. Beide bauen mit Xcode 26.1 und dem iOS-26-SDK.
+  `ios-testflight`. Beide bauen mit Xcode 27.2 und dem iOS-27-SDK (seit Lauf N18, noch kein Bau damit gelaufen).
 - `game/export_presets.ci.cfg`: das Godot-Preset „iOS“ (Bundle-ID
   `at.kiki.inkarus`, Platzhalter-Team-ID, nur Projekt exportieren). Die CI
   kopiert es nach `game/export_presets.cfg`; deine lokale Datei bleibt
@@ -55,22 +55,22 @@ Ablauf, `ios-testflight`. Er steht in `docs/release/ios_einrichten.md`.
 | Verlangt | Stand |
 |---|---|
 | App-Icons in allen Größen | Godot erzeugt sie aus `game/textures/icon/icon_1024.png` (1024×1024, RGB ohne Alphakanal, wie Apple es verlangt). |
-| Launch Screen | Storyboard mit dem Standbild des Titels (`game/textures/titel/titel_standbild.webp`), füllend und unverzerrt. iPhones schneiden links und rechts etwas ab, iPads oben und unten; Schriftzug und Inky bleiben ganz. Danach zeigt die Engine kurz dieselbe Randfarbe (`boot_splash/bg_color.ios` in `project.godot`). |
+| Launch Screen | Storyboard mit einer schwarzen Fläche (`game/textures/titel/startbild_schwarz.png`), dazu Schwarz als Hintergrund und als Farbe der Engine (`boot_splash/bg_color` in `project.godot`). Der Vorspann beginnt selbst bei Schwarz. Bis Lauf N17 stand hier das fertige Titelbild, das blitzte vor dem Vorspann auf. Nicht leer lassen: Ohne eigenes Bild nimmt Godot sein Logo. |
 | Version | `application/short_version` und `application/version` im CI-Preset. `ios-testflight` zählt die Build-Nummer selbst hoch. |
 | Datenschutz-Manifest | `PrivacyInfo.xcprivacy`, von Godot erzeugt: kein Tracking, keine erhobenen Daten. |
 | Orientierung | Nur Hochformat, aus `project.godot` (`window/handheld/orientation=1`), für iPhone und iPad. |
 | Texturformat | ETC2/ASTC ist in `project.godot` schon an (auch Android braucht es). |
 | Team-ID | Platzhalter `ABCDE12345`. Godot verlangt eine, der unsignierte Build benutzt sie nicht, `ios-testflight` ersetzt sie. |
-| Mindestversion | iOS 15.0. Godot 4.6.1 kann iOS 14, Xcode 26 baut nichts unter iOS 15. Wegen des Renderers „mobile“ verlangt Godot außerdem einen A12-Chip (iPhone XS/XR von 2018 oder neuer). Steht im Preset und als `IOS_MIN` in `codemagic.yaml`. |
+| Mindestversion | iOS 15.0. Godot 4.6.1 kann iOS 14, Xcode 26 und 27 bauen nichts unter iOS 15. Wegen des Renderers „mobile“ verlangt Godot außerdem einen A12-Chip (iPhone XS/XR von 2018 oder neuer). Steht im Preset und als `IOS_MIN` in `codemagic.yaml`. |
 
 ## Geprüft und nicht geprüft
 
 - **Geprüft (lokal unter Windows):** Der Godot-Export mit dem CI-Preset läuft
   durch und erzeugt das Xcode-Projekt mit Schema `Inkarus`, Icons ohne Alpha,
-  Launch Screen mit Titelbild, Hochformat, Version 1.0.0, Bundle-ID
+  schwarzer Launch Screen, Hochformat, Version 1.0.0, Bundle-ID
   `at.kiki.inkarus` und Datenschutz-Manifest.
-- **Nicht geprüft:** alles ab `xcodebuild`, auch der Wechsel auf Xcode 26.1
-  (Lauf N15). Das geht nur auf einem Mac. Der erste Lauf in Codemagic ist der
+- **Nicht geprüft:** alles ab `xcodebuild`, auch der Wechsel auf Xcode 27.2
+  (Lauf N18). Das geht nur auf einem Mac. Der erste Lauf in Codemagic ist der
   Test. Scheitert er, brauche ich das Log des
   roten Schritts.
 - **Nicht geprüft:** das Spiel auf einem iPhone. Touch, Ränder (Notch) und

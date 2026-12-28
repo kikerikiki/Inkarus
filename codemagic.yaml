@@ -4,8 +4,12 @@
 # Hier stehen keine Geheimnisse. ios-testflight liest sie aus der Codemagic-Umgebungsgruppe
 # "app_store_connect".
 #
-# Xcode: Der App Store verlangt Xcode 26 mit dem iOS-26-SDK. 26.1 ist auch das SDK, mit dem die
-# Godot-4.6.1-Templates gebaut sind. Bietet Codemagic 26.1 nicht an, ein neueres 26.x eintragen.
+# Xcode: Ab April 2027 verlangt der App Store das iOS-27-SDK. 27.2 ist bei Codemagic der Standard
+# (Stand Dezember 2026). Bietet Codemagic 27.2 nicht mehr an, ein neueres 27.x eintragen.
+# Achtung: Apps mit dem iOS-27-SDK müssen den Szenen-Ablauf (UIScene) benutzen, sonst starten sie
+# nicht. Die Godot-4.6.1-Templates sind mit dem iOS-26-SDK gebaut; ob sie das erfüllen, ist nicht
+# belegt. Startet der Build auf einem Gerät mit iOS 27 nicht: an beiden Stellen zurück auf "26.1"
+# und in "Xcode und SDK prüfen" 27 wieder auf 26 (bis April 2027 erlaubt).
 
 workflows:
   ios-unsigned:
@@ -13,13 +17,13 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 45
     environment:
-      xcode: "26.1"
+      xcode: "27.2"
       vars:
         GODOT_VERSION: "4.6.1"
         GODOT_RELEASE: "4.6.1-stable"
         APP_NAME: "Inkarus"
         # Muss zu application/min_ios_version im CI-Preset passen. Godot 4.6.1 kann
-        # iOS 14, Xcode 26 baut erst ab iOS 15.
+        # iOS 14, Xcode 26 und 27 bauen erst ab iOS 15.
         IOS_MIN: "15.0"
     scripts:
       - &xcode_pruefen
@@ -29,8 +33,8 @@ workflows:
           xcodebuild -version
           SDK="$(xcrun --sdk iphoneos --show-sdk-version)"
           echo "iOS-SDK ${SDK}"
-          if [ "${SDK%%.*}" -lt 26 ]; then
-            echo "Zu alt: Der App Store verlangt das iOS-26-SDK (xcode in codemagic.yaml)." >&2
+          if [ "${SDK%%.*}" -lt 27 ]; then
+            echo "Zu alt: Der App Store verlangt ab April 2027 das iOS-27-SDK (xcode in codemagic.yaml)." >&2
             exit 1
           fi
 
@@ -107,7 +111,7 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 60
     environment:
-      xcode: "26.1"
+      xcode: "27.2"
       # Umgebungsgruppe in Codemagic, alle Werte als "Secret":
       #   APPLE_TEAM_ID                     Team-ID (10 Zeichen)
       #   APP_STORE_APPLE_ID                Apple-ID der App (nur Ziffern)

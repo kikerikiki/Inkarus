@@ -301,6 +301,7 @@ func _process_intro(delta: float) -> void:
 		loop_player.play()
 		loop_player.paused = true
 		_loop_armed = true
+		still.visible = true   # liegt unter beiden Filmen: kein leeres Bild beim Wechsel (Lauf N18)
 	if mt >= LOOP_AT:
 		_switch_to_loop(0.0)
 

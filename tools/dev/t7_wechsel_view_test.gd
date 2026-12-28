@@ -80,8 +80,8 @@ func _run() -> void:
 	check(world_ink.target_world(title_path) == 0, "Ziel Titel: Menüfarbe")
 
 	# ------------------------------------------------------------ Start
-	check(ProjectSettings.get_setting("application/boot_splash/bg_color") == Color(0.957, 0.933, 0.867, 1.0),
-		"Startbild (boot_splash) hat die Papierfarbe")
+	check(ProjectSettings.get_setting("application/boot_splash/bg_color") == Color.BLACK,
+		"Startbild (boot_splash) ist schwarz wie der Anfang des Vorspanns (Lauf N18)")
 	check(not bool(ProjectSettings.get_setting("application/boot_splash/show_image", true)),
 		"Startbild zeigt kein Godot-Logo")
 	var clear: Color = ProjectSettings.get_setting("rendering/environment/defaults/default_clear_color")

@@ -101,7 +101,8 @@ eine Version im Store erschienen, muss die nächste eine höhere Version haben.
 
 | Schritt | Wahrscheinliche Ursache |
 |---|---|
-| Xcode und SDK prüfen, oder der Lauf startet gar nicht | Codemagic bietet Xcode 26.1 nicht mehr an. In `codemagic.yaml` an beiden Stellen `xcode:` ein neueres 26.x eintragen. |
+| Xcode und SDK prüfen, oder der Lauf startet gar nicht | Codemagic bietet Xcode 27.2 nicht mehr an. In `codemagic.yaml` an beiden Stellen `xcode:` ein neueres 27.x eintragen. |
+| Die App startet auf einem iPhone mit iOS 27 nicht (schließt sich sofort) | Wahrscheinlich der Szenen-Ablauf, den das iOS-27-SDK verlangt. In `codemagic.yaml` steht oben, wie es zurück auf Xcode 26.1 geht. |
 | Zertifikat und Profil holen | Rolle des API-Schlüssels zu klein, Bundle ID bei Apple nicht angelegt, oder zu viele Verteilungszertifikate. |
 | Signierte IPA bauen | Team-ID falsch, oder das Profil passt nicht zur Bundle ID. |
 | Hochladen | Build-Nummer schon vergeben, oder die App ist in App Store Connect nicht angelegt. |
