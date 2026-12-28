@@ -547,8 +547,21 @@ einige stumme Töne.
 1. Skin Neun Leben, Echo werfen: Holt die Katze aus, und schwingt der Schwanz mit?
 2. Neun Leben, Echo einsaugen: Verschwindet die Tinte in der Brust, ohne Zucken am Ende?
 3. Skin Gefaltete Hoffnung, werfen: Bleibt die Figur scharf, und fliegt ein Papiertropfen?
-4. Gefaltete Hoffnung, werfen: Stören sich Papierdreieck und Tropfen?
+4. Gefaltete Hoffnung, werfen: Das Papierdreieck ist seit Lauf N19 weg, nur der Tropfen wächst.
 5. Gefaltete Hoffnung, einsaugen: Fliegt Papier zurück und nicht schwarze Tinte?
 6. Beide Skins nach links werfen: Sieht es gespiegelt genauso aus?
 7. Beide Skins in einer dunklen Welt (Welt 4): Ist der Tropfen gut zu sehen?
 8. Zweimal schnell hintereinander werfen und einsaugen: Bleibt die Figur ruhig stehen?
+
+## Bildfolgen flüssig und durchgehend (neu in Lauf N19)
+
+1. Intro ansehen, ohne zu tippen: Es läuft durch bis zur Weltkarte, ohne Pause zwischen den Filmen.
+2. Dabei auf langsame Kamerafahrten achten: gleichmäßig oder ruckelt es noch? Bitte das iPhone-Modell dazuschreiben.
+3. Folge nach Welt 4: Wolke, Dunkelheit, Morgenrot. Der Rand oben und unten soll mit dunkel werden.
+4. Übergänge auf dem hohen Schirm: weich, kein harter Schnitt.
+5. Mitten im Film tippen: kurz das Endbild, dann von selbst weiter.
+6. Schnell oft tippen: kein Film wird ausgelassen.
+7. „Überspringen“ während einer Blende.
+8. Finale bis zum Abspann: Musik ohne Knacken, danach die Weltenübersicht.
+9. App während eines Films in den Hintergrund legen und zurückkommen.
+10. Skin Gefaltete Hoffnung: Echo werfen. Kein Dreieck, Spritzer in Lila und Blau.
