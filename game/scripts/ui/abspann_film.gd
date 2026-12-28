@@ -13,8 +13,8 @@ extends CanvasLayer
 ##            einmal (loop=false), danach gilt wieder, was am Zielort üblich ist.
 ##   Text     data/abspann_texte.json (Kikis Wortlaut, unverändert), Deutsch oder Englisch.
 ##            Die Zeiten hängen an der Abspielzeit der MUSIK (`Music.story_time()`), nicht an
-##            einer eigenen Uhr. Weicht der Film um mehr als MAX_DRIFT ab, wird er an die
-##            Musik angeglichen.
+##            einer eigenen Uhr. Lauf N19: FilmTakt führt den Film im Bildtakt an der Musik
+##            entlang, ohne im Film zu springen.
 ##   Ende     Film zu Ende: er blendet in FADE_OUT (1,2 s) nach Schwarz aus, Spielstand merkt
 ##            „ganz gesehen“ (Notiz `abspann:ganz`), dann `finished(true)`; der Schirm bleibt
 ##            schwarz, bis der Aufrufer ihn aufblendet. Lauf N14: Der Abspann ist nie
@@ -40,11 +40,12 @@ const TEXT_COLOR := Color("fcf6e6")
 const GLOW_COLOR := Color(0.13, 0.13, 0.15)
 ## Weicher Schein: sechs Hüllen, groß und schwach bis klein und kräftiger (px bei 1320 Filmhöhe, Deckkraft).
 const GLOW := [[50.0, 0.05], [40.0, 0.06], [31.0, 0.07], [23.0, 0.08], [16.0, 0.09], [9.0, 0.10]]
-const MAX_DRIFT := 0.10
-const RESEEK_GAP := 2.0
+const FILM_FPS := 24.0
 const FIRST_FRAME_LIMIT := 4.0
 ## Ausblenden nach Schwarz am Ende des Films.
 const FADE_OUT := 1.2
+## So lange (µs) rastert der Abspann je Bild Schrift voraus, mindestens ein Zeichen.
+const VORRAT_US := 1500
 
 var view := Vector2(720, 1280)
 var root_ctl: Control
@@ -72,10 +73,12 @@ var track_enabled := true
 var done := false
 var completed := false
 var _wait := 0.0
-var _last_seek := -10.0
+var _takt := FilmTakt.new(FILM_FPS)
 var _end_at := -1.0
 var _paused := false
 var _font: Font
+var _vorrat: Array = []        ## noch zu rasternde Zeichen: [Schrift, Größe, Hülle, Zeichen]
+var _vorrat_ci := RID()       ## unsichtbares Ziel dafür
 
 static func play(parent: Node, p_view: Vector2, p_back_allowed := false) -> AbspannFilm:
 	var film := AbspannFilm.new()
@@ -137,7 +140,10 @@ func start(p_view: Vector2) -> void:
 		player.play()
 	_build_black()
 	_layout()
-	root_ctl.resized.connect(_layout)
+	_vorrat_planen()
+	root_ctl.resized.connect(func() -> void:
+		_layout()
+		_vorrat_planen())
 	set_process(true)
 
 # ---------------------------------------------------------------- Aufbau
@@ -250,6 +256,51 @@ func _layout() -> void:
 				if label.text == "":
 					label.text = " "   # Leerzeile hat die Höhe ihrer Schriftgröße
 
+## Lauf N19: Godot rastert jedes Zeichen beim ersten Zeichnen. Mit den sechs Hüllen des Scheins waren das bis zu 180 ms auf
+## einmal, genau wenn ein Text erschien, und der Film stand so lange. Deshalb liegen die Zeichen schon vorher bereit:
+## je Bild ein paar, in der Reihenfolge, in der die Texte kommen.
+func _vorrat_planen() -> void:
+	_vorrat.clear()
+	var ts := TextServerManager.get_primary_interface()
+	var schon := {}
+	for b: Dictionary in blocks:
+		for box: VBoxContainer in (b["node"] as Control).get_children():
+			for label: Label in box.get_children():
+				var px := label.get_theme_font_size("font_size")
+				var hof := label.get_theme_constant("outline_size")
+				var zeile := TextLine.new()
+				zeile.add_string(label.text, _font, px)
+				for g: Dictionary in ts.shaped_text_get_glyphs(zeile.get_rid()):
+					var key := [g["font_rid"], px, hof, g["index"]]
+					if int(g["index"]) != 0 and (g["font_rid"] as RID).is_valid() and not schon.has(key):
+						schon[key] = true
+						_vorrat.append(key)
+	_vorrat.reverse()   # genommen wird von hinten
+
+func _vorrat_schritt() -> void:
+	if _vorrat.is_empty():
+		return
+	var ts := TextServerManager.get_primary_interface()
+	if not _vorrat_ci.is_valid():
+		_vorrat_ci = RenderingServer.canvas_item_create()
+	var os := root_ctl.get_viewport().get_oversampling()
+	var ende := Time.get_ticks_usec() + VORRAT_US
+	while not _vorrat.is_empty():
+		var z: Array = _vorrat.pop_back()
+		if int(z[2]) > 0:
+			ts.font_draw_glyph_outline(z[0], _vorrat_ci, z[1], z[2], Vector2.ZERO, z[3], Color.WHITE, os)
+		else:
+			ts.font_draw_glyph(z[0], _vorrat_ci, z[1], Vector2.ZERO, z[3], Color.WHITE, os)
+		if Time.get_ticks_usec() >= ende:
+			break
+	if _vorrat.is_empty():
+		_vorrat_weg()
+
+func _vorrat_weg() -> void:
+	if _vorrat_ci.is_valid():
+		RenderingServer.free_rid(_vorrat_ci)
+	_vorrat_ci = RID()
+
 # ---------------------------------------------------------------- Zeit
 
 ## Filmzeit in Sekunden: die Musik, wie sie jetzt zu hören ist; ohne Musik der Film, sonst die
@@ -281,6 +332,7 @@ func _process(delta: float) -> void:
 		if _ready_frame(player):
 			video_ok = true
 			running_since = clock
+			_takt.beginnen(player.stream_position)
 			_start_music(maxf(0.0, player.stream_position))
 		elif _wait > FIRST_FRAME_LIMIT:
 			_fail_video()
@@ -290,9 +342,11 @@ func _process(delta: float) -> void:
 		# wie sie am Ende stehen, und blenden nicht noch einmal ein, während das Bild ausblendet.
 		t = duration
 	last_t = t
+	if not _paused:
+		_vorrat_schritt()
 	_update_blocks(t)
 	_update_black()
-	_track(t)
+	_track(delta)
 	if _end_at < 0.0 and t >= duration - 0.02 and (video_failed or player == null or not player.is_playing()):
 		_begin_end()
 	elif _end_at < 0.0 and t >= duration + 1.0:
@@ -338,20 +392,18 @@ func _update_black() -> void:
 	black_alpha = clampf(1.0 - (_end_at - clock) / FADE_OUT, 0.0, 1.0)
 	black.modulate.a = black_alpha
 
-## Hält Film und Musik im Takt: weicht das Bild um mehr als MAX_DRIFT von der Musik ab, wird es
-## nachgeführt (höchstens alle RESEEK_GAP Sekunden).
-func _track(t: float) -> void:
+## Hält Film und Musik im Takt. In der letzten Sekunde (und ohne Musik) läuft der Film nach der Uhr bis an sein Ende.
+func _track(delta: float) -> void:
 	if player == null or not video_ok or not player.is_playing() or _paused:
 		return
 	var mt := Music.story_time()
 	if mt < 0.0 or _end_at >= 0.0 or mt > duration - 1.0:
+		_takt.schritt(player, delta)
 		return
 	var diff := player.stream_position - mt
 	max_drift = maxf(max_drift, absf(diff))
-	if track_enabled and absf(diff) > MAX_DRIFT and clock - _last_seek > RESEEK_GAP:
-		_last_seek = clock
-		reseeks += 1
-		player.stream_position = mt
+	_takt.schritt(player, delta, mt if track_enabled else -1.0)
+	reseeks = _takt.spruenge
 
 func _on_video_finished() -> void:
 	if _end_at < 0.0 and not done:
@@ -408,7 +460,7 @@ func jump_to(t: float) -> void:
 		player.stream_position = t
 	if music_started:
 		Music.story_seek(self, t)
-	_last_seek = clock
+	_takt.beginnen(t)
 
 func _restore_back() -> void:
 	if is_inside_tree():
@@ -435,6 +487,7 @@ func _set_paused(on: bool) -> void:
 		player.paused = on
 
 func _exit_tree() -> void:
+	_vorrat_weg()
 	# Fällt die Szene weg, bevor der Film zu Ende ist: Musik sauber zumachen.
 	if not done and Music != null:
 		Music.story_end(self, 0.8)

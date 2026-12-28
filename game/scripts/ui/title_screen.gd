@@ -43,8 +43,6 @@ const TEXT_SIZE_FALLBACK := 0.06  ## nur die Ersatzschrift (Chewy) ist dicker un
 const TEXT_Y := 0.935           ## Mitte des Textes in Anteilen der Höhe des sicheren Bereichs
 const LEAVE_FADE := 0.8
 const PREWARM := 1.2            ## so früh vor dem Ende wartet die Schleife angehalten
-const MAX_DRIFT := 0.06         ## ab so viel Abweichung wird nachgeführt
-const RESEEK_GAP := 1.5
 const FIRST_FRAME_LIMIT := 4.0
 const TAP_GUARD := 0.3          ## nach dem Sprung in die Schleife kein Start
 
@@ -77,7 +75,7 @@ var gear: UiKit.IconButton
 var _intro_ok := false
 var _loop_ok := false
 var _loop_armed := false        ## Schleife angelegt und angehalten (vorgewärmt)
-var _last_seek := -10.0
+var _takt := FilmTakt.new()     ## Lauf N19: führt den laufenden Film im Bildtakt an der Musik entlang
 var _wait := 0.0
 var _jump_tween: Tween
 var _guard_until := 0.0
@@ -284,6 +282,8 @@ func _process_intro(delta: float) -> void:
 		_wait += delta
 		if _ready_frame(intro_player):
 			_intro_ok = true
+			_takt.beginnen(intro_player.stream_position)
+			_takt.laenge = intro_player.get_stream_length()
 			_start_music(maxf(0.0, intro_player.stream_position))
 		elif _wait > FIRST_FRAME_LIMIT:
 			_fail_video()
@@ -291,7 +291,7 @@ func _process_intro(delta: float) -> void:
 	var mt := _music_time()
 	if mt < 0.0:
 		return
-	_track(intro_player, mt, "intro", mt)
+	_track(intro_player, mt, "intro", delta)
 	# Schleife vorwärmen, solange das Intro ausläuft
 	if not _loop_armed and mt >= LOOP_AT - PREWARM:
 		loop_player = _make_player(LOOP, true)
@@ -310,6 +310,7 @@ func _process_loop(_delta: float) -> void:
 		_wait += _delta
 		if _ready_frame(loop_player):
 			_loop_ok = true
+			_takt_schleife(loop_player.stream_position)
 			still.visible = false
 			_start_music(LOOP_MUSIC)
 		elif _wait > FIRST_FRAME_LIMIT:
@@ -317,23 +318,27 @@ func _process_loop(_delta: float) -> void:
 		return
 	var mt := _music_time()
 	if mt < 0.0 or mt < LOOP_AT - 0.5:
+		_takt.schritt(loop_player, _delta)   # Musik noch nicht dort (oder keine): der Film läuft nach der Uhr
 		return
 	var expect := fposmod(mt - LOOP_AT, LOOP_LEN)
-	_track(loop_player, expect, "loop", mt)
+	_track(loop_player, expect, "loop", _delta)
 
-## Hält Bild und Ton im Takt: weicht das Bild um mehr als MAX_DRIFT von der
-## Sollzeit ab, wird es nachgeführt (höchstens alle RESEEK_GAP Sekunden).
-func _track(p: VideoStreamPlayer, expect: float, kind: String, _mt: float) -> void:
-	if p == null or not p.is_playing() or p.paused:
+func _takt_schleife(ab: float) -> void:
+	_takt.laenge = LOOP_LEN
+	_takt.schleife = true
+	_takt.beginnen(ab)
+
+## Hält Bild und Ton im Takt (Lauf N19: FilmTakt führt den Film sanft, Bild für Bild, an der Musik entlang;
+## im Film gesprungen wird nur noch bei großer Abweichung, das kostete jedes Mal einen Hänger).
+func _track(p: VideoStreamPlayer, expect: float, kind: String, delta: float) -> void:
+	if p == null or not p.is_playing():
 		return
 	var diff := p.stream_position - expect
 	if kind == "loop":
 		diff = fposmod(diff + LOOP_LEN * 0.5, LOOP_LEN) - LOOP_LEN * 0.5
 	max_drift[kind] = maxf(float(max_drift[kind]), absf(diff))
-	if track_enabled and absf(diff) > MAX_DRIFT and clock - _last_seek > RESEEK_GAP:
-		_last_seek = clock
-		reseeks += 1
-		p.stream_position = expect
+	_takt.schritt(p, delta, expect if track_enabled else -1.0)
+	reseeks = _takt.spruenge
 
 ## Das Video fehlt oder startet nicht: Standbild, Musik trotzdem.
 func _fail_video() -> void:
@@ -377,11 +382,11 @@ func _switch_to_loop(blend: float) -> void:
 		_jump_tween.tween_callback(_drop_intro)
 	else:
 		_drop_intro()
-	_last_seek = clock + 0.5     # kurz nach dem Umschalten nicht nachführen
+	_takt_schleife(0.0)
 
 func _drop_intro() -> void:
 	if intro_player != null:
-		intro_player.stop()
+		intro_player.paused = true   # nicht stop(): das spult zurück und kostet Zeit
 		intro_player.queue_free()
 		intro_player = null
 

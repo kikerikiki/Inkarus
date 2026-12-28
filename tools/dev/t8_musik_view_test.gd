@@ -25,7 +25,7 @@ const FOLGEN := {
 	"welt2": {"loop": 32.0, "laenge": 48.0, "dauer": [8, 8, 8]},
 	"welt3": {"loop": 32.0, "laenge": 48.0, "dauer": [8, 8, 8]},
 	"welt4": {"loop": 45.0, "laenge": 61.0, "dauer": [8, 15, 10]},
-	"finale": {"loop": 50.0, "laenge": 66.0, "dauer": [8, 8, 10, 14]},
+	"finale": {"loop": 50.0, "laenge": 66.0, "dauer": [8, 8, 10, 12]},
 }
 const SAVE := "user://t8_musik_view_test.save"
 const SOLUTIONS := "res://../tools/dev/solutions.json"

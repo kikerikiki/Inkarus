@@ -109,14 +109,13 @@ func _lauf() -> void:
 			last = p
 			maxpos = maxf(maxpos, p)
 	var dauer := (Time.get_ticks_msec() - t0) / 1000.0
-	check(s.held and not s.has_video(), "Am Ende ist der Film festgehalten (nach %.1f s Wanduhr, letzte Position %.2f s)" % [dauer, maxpos])
+	check(s.held and s.has_video(), "Am Ende ist der Film festgehalten (nach %.1f s Wanduhr, letzte Position %.2f s)" % [dauer, maxpos])
 	check(dauer > 10.0 and dauer < 14.5, "Länge etwa 12 s (gemessen %.1f s)" % dauer)
 	check(maxpos > 11.0 and maxpos < 12.3, "Position erreicht das Ende des Films (%.2f s)" % maxpos)
 	check(not restarted, "kein Neustart auf dem Weg")
 	await create_timer(2.0).timeout
-	check(s.held and not s.has_video(), "Zwei Sekunden später steht er immer noch (kein Neustart)")
-	var tex: Texture2D = s._end.texture
-	check(s._end.visible and tex != null and tex.get_size() == Vector2(900, 1560), "Danach steht das Endbild (04_ende.png, 900×1560)")
+	# Lauf N19: Der Film hält auf seinem eigenen letzten Bild an, es wird nichts mehr von der Grafikkarte zurückgelesen.
+	check(s.held and s._player.paused and s._player.stream_position > 11.9, "Zwei Sekunden später steht er immer noch auf seinem letzten Bild (kein Neustart)")
 	host.queue_free()
 	await process_frame
 

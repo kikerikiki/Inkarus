@@ -27,7 +27,7 @@ const ABLAUF := {
 	"welt2": [["schleife", 8], ["schleife", 8], ["schleife", 8]],
 	"welt3": [["schleife", 8], ["schleife", 8], ["schleife", 8]],
 	"welt4": [["schleife", 8], ["einmal", 15], ["einmal", 10]],
-	"finale": [["schleife", 8], ["schleife", 8], ["einmal", 10], ["einmal", 14]],
+	"finale": [["schleife", 8], ["schleife", 8], ["einmal", 10], ["einmal", 12]],
 }
 const SKIN_NAMES := {
 	"schwarz": "Inky", "bleistift": "Erinnerung", "radiert": "Verblasst", "asche": "Nachglut",
@@ -191,11 +191,11 @@ func _ablauf() -> void:
 		check(seq.index == 0, "Ein zweiter Tipp gleich danach blättert nicht weiter")
 		await wait(0.5)
 		check(s0.held and not s0.has_video() and s0._end.visible and s0._end.texture != null
-			and s0._end.modulate.a > 0.99, "Am Ende steht das Endbild, der Player ist freigegeben")
+			and s0._end.modulate.a > 0.99, "Am Ende steht das Endbild, der Player ist freigegeben (danach geht es von selbst weiter, Lauf N19)")
 		await wait(0.2)
 	else:
 		check(headless or not s0.video_ok or not s0.is_einmal(), "(ohne Videobild, z. B. ohne Fenster: nur Standbild, der Tipp blättert direkt)")
-	if seq.index == 0:
+	if seq.index == 0 and not could_jump:
 		await wait(1.2)   # Mindestdauer des Bildes
 		seq._last_tap = -100.0
 		seq.tap_screen()
@@ -223,16 +223,17 @@ func _ablauf() -> void:
 	# nächstes Bild vorgeladen
 	await until(func() -> bool: return seq._next != null, 3.0)
 	check(seq._next != null and seq._next.seq_index == 2, "Das nächste Bild ist schon geladen, während das aktuelle läuft")
-	check(seq._next != null and not seq._next.has_video(), "Sein Player startet erst beim Übergang (kein dritter Dekoder vorher)")
+	await wait(0.5)
+	check(headless or seq._next != null and seq._next.bereit and seq._next._player.paused, "Es wartet fertig vorbereitet: Bild 0 dekodiert, Player angehalten (Lauf N19)")
 	if not headless and seq.current_slot().has_video():
 		# Einmal-Video bis zum Ende laufen lassen: festhalten.
 		var s1 = seq.current_slot()
 		var ended := await until(func() -> bool: return s1.held, 20.0)
 		print("       Bild 2: held=%s has_video=%s ok=%s failed=%s pos=%s playing=%s jumping=%s einmal=%s" % [s1.held, s1.has_video(), s1.video_ok, s1.failed,
 			s1._player.stream_position if s1._player != null else "-", s1._player.is_playing() if s1._player != null else "-", s1.jumping, s1.is_einmal()])
-		check(ended and not s1.has_video() and s1._end.visible, "Bild 2 läuft durch und bleibt auf dem letzten Bild stehen")
-		var tex: Texture2D = s1._end.texture
-		check(tex != null and tex.get_size() == Vector2(900, 1560), "Das gehaltene Bild ist das volle Videobild (900×1560)")
+		check(ended and s1.has_video(), "Bild 2 läuft bis auf sein letztes Bild durch")
+		check(await until(func() -> bool: return seq.index == 2, 1.0), "und Bild 3 beginnt von selbst (Lauf N19)")
+		check(s1.has_video() and s1._player.stream_position > 9.9, "unter der Blende steht noch sein letztes Bild")
 		check(s1.picture_ready and not s1.failed, "Das Video wurde nicht als gescheitert gewertet")
 	# Schleife: letztes Bild von intro
 	await until(func() -> bool: return seq.current_slot().held or headless or true, 0.1)
