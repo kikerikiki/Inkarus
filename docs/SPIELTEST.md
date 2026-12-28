@@ -541,3 +541,14 @@ einige stumme Töne.
 4. Bildfolge nach Welt 4, Bild 2: Anfang aus dem Schwarz ohne grüne Balken?
 5. Startet der Bau mit Xcode 27 auf einem iPhone mit iOS 27 überhaupt?
 6. App in den Hintergrund legen und zurückholen: Läuft die Musik richtig weiter?
+
+## Wurf und Einsaugen der Skins (neu in Lauf N18b)
+
+1. Skin Neun Leben, Echo werfen: Holt die Katze aus, und schwingt der Schwanz mit?
+2. Neun Leben, Echo einsaugen: Verschwindet die Tinte in der Brust, ohne Zucken am Ende?
+3. Skin Gefaltete Hoffnung, werfen: Bleibt die Figur scharf, und fliegt ein Papiertropfen?
+4. Gefaltete Hoffnung, werfen: Stören sich Papierdreieck und Tropfen?
+5. Gefaltete Hoffnung, einsaugen: Fliegt Papier zurück und nicht schwarze Tinte?
+6. Beide Skins nach links werfen: Sieht es gespiegelt genauso aus?
+7. Beide Skins in einer dunklen Welt (Welt 4): Ist der Tropfen gut zu sehen?
+8. Zweimal schnell hintereinander werfen und einsaugen: Bleibt die Figur ruhig stehen?
