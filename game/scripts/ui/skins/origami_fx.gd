@@ -4,8 +4,8 @@ extends SkinFx
 ## Farbtausch-Effekte mehr), dazu faltet er:
 ##   a) beim Gehen bei jedem zweiten Schritt ein kleines Papierdreieck an den Füßen (falt_knick.png, 6 Bilder in
 ##      0,3 s, halbe Deckkraft, hinter Inky);
-##   b) beim Werfen eines Echos dasselbe an Inkys Hand (volle Deckkraft, vor Inky), und Inky klappt einmal kurz
-##      zusammen: Breite 100 % -> 78 % -> 100 % in 0,18 s.
+##   b) beim Werfen eines Echos klappt Inky einmal kurz zusammen: Breite 100 % -> 78 % -> 100 % in 0,18 s. (Das
+##      Dreieck an der Hand ist seit Lauf N19 weg: dort wächst der Papiertropfen der Wurf-Animation.)
 ## (Das Echo entfaltet sich beim Landen: EchoSprite, Breite 60 -> 100 % in 0,2 s.)
 ## „Bewegung reduzieren“: nichts davon, Inky geht und wirft ohne Falten.
 ## Die Dreiecke sind Kinder von Inkys Sprite (so folgen sie Lage, Spiegelung und Ausblenden), hinter dem Körper
@@ -42,7 +42,6 @@ func _on_frame(anim_name: StringName, src_frame: int) -> void:
 	else:
 		_steps = 0
 		if anim_name == &"throw" and src_frame == 0:
-			puff(at96(LevelAnimator.THROW_POINT), 1.0, false)
 			fold_shut()
 
 ## Ein Papierdreieck, das umklappt, an `at` (Raum des Sprites). `under`: hinter Inky.

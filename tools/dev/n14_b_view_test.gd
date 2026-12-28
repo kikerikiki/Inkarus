@@ -4,7 +4,7 @@ extends SceneTree
 ##   B1  Bambus ist weg (Liste, Freischaltung, Texte, Shader, Effekt); ein Stand mit gewähltem Bambus fällt auf Inky zurück,
 ##       ein Stand mit freigeschaltetem (gezeigtem, behaltenem) Bambus lädt ohne Fehler; der Welt-5-Stern zählt, schaltet nichts frei
 ##   B2  Gefaltete Hoffnung (origami): fertige Bilder statt Shader. Größe und Fußlinie gegen Inky gemessen (Streifen und im Spiel),
-##       Falt-Knick beim Gehen (jeder zweite Schritt, 0,3 s, halbe Deckkraft) und beim Werfen (volle Deckkraft), Inky klappt
+##       Falt-Knick beim Gehen (jeder zweite Schritt, 0,3 s, halbe Deckkraft) (beim Werfen seit Lauf N19 nicht mehr), Inky klappt
 ##       zusammen (100 -> 78 -> 100 % in 0,18 s), das Echo entfaltet sich beim Landen (60 -> 100 % in 0,2 s), „Bewegung
 ##       reduzieren“ lässt alles weg; Echos zeigen die Origami-Figur
 ##   B3  Am Levelende „Wechseln“ / „Behalten“ (englisch „Switch“ / „Keep“), beide Wege, mehrere Skins nacheinander,
@@ -360,16 +360,14 @@ func _b2_falten() -> void:
 	await create_timer(0.5).timeout
 	check(_knicks(spr).is_empty(), "nach 0,3 s sind die Knicke weg")
 	await process_frame
-	# (b) Werfen im Spiel: Knick an der Hand, volle Deckkraft; Inky klappt zusammen
+	# (b) Werfen im Spiel: Inky klappt zusammen
 	await _settle()
 	spr.play("idle")
 	var base_x := absf(spr.scale.x)
 	scene.act_throw(Vector2i(4, 4))
 	var min_ratio := 1.0
 	var t := 0.0
-	var hand_ok := false
-	var full_ok := false
-	var front_ok := false
+	var knicke := 0
 	var back_at := -1.0
 	var min_at := 0.0
 	var landing_scale := 1.0
@@ -383,15 +381,13 @@ func _b2_falten() -> void:
 			min_at = t
 		if t > 0.05 and back_at < 0.0 and ratio >= 0.99 and min_ratio < 0.9:
 			back_at = t
-		for k: AnimatedSprite2D in _knicks(spr):
-			full_ok = is_equal_approx(k.modulate.a, 1.0)
-			front_ok = not k.show_behind_parent
-			var hand: Vector2 = fx.at96(Vector2(86, 36))
-			hand_ok = k.position.distance_to(hand) < 0.5
+		knicke += _knicks(spr).size()
 		for c: Node in scene.effects.get_children():
 			if c.get_script() == ES and not echo_seen:
 				echo_seen = true
-	check(hand_ok and full_ok and front_ok, "Wurf: Knick an Inkys Hand (Punkt 86/36), volle Deckkraft, vor Inky")
+	# Lauf N19: Das Papierdreieck an der Hand ist weg (dort wächst der Papiertropfen), der Spritzer ist aus Papier.
+	check(knicke == 0, "Wurf: kein Papierdreieck an Inkys Hand (Lauf N19)")
+	check(load("res://scripts/universally/skins.gd").throw_splash_material().shader.resource_path.ends_with("origami_spritzer.gdshader"), "Wurf: der Farbspritzer ist aus Papier (Lila und Blau)")
 	check(min_ratio > 0.76 and min_ratio < 0.8, "Inky klappt zusammen: Breite bis %.0f %% (Soll 78)" % (min_ratio * 100.0))
 	check(back_at > 0.0 and back_at - 0.0 < 0.5 and absf(absf(spr.scale.x) - base_x) < 0.01, "und ist wieder 100 %% breit (nach %.2f s, Rest %.4f)" % [back_at, absf(spr.scale.x) / base_x])
 	# die Dauer misst ein eigener Lauf mit festem Zeitschritt

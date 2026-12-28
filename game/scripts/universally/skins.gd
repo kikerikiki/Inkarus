@@ -320,5 +320,16 @@ static func hood_tip(anim: String, frame: int) -> Vector2:
 static func ink_material() -> ShaderMaterial:
 	return material()
 
+## Der Farbspritzer beim Wurf: die Tinte des Skins. Gefaltete Hoffnung wirft einen Tropfen aus Papier, also spritzt
+## Papier (Lauf N19).
+static func throw_splash_material() -> ShaderMaterial:
+	if current_id() != "origami":
+		return ink_material()
+	if not _materials.has("origami|spritzer"):
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/origami_spritzer.gdshader")
+		_materials["origami|spritzer"] = m
+	return _materials["origami|spritzer"]
+
 static func material() -> ShaderMaterial:
 	return material_for(current_id())

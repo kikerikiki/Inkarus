@@ -110,7 +110,7 @@ func _on_shot_shown(shot: LevelAnimator.ShotFx) -> void:
 	s.rotation = shot.rotation
 	if cos(shot.rotation) < 0.0:
 		s.scale.y = -s.scale.y
-	s.material = Skins.ink_material()
+	s.material = Skins.throw_splash_material()
 
 func death(cause: String, at: Vector2) -> void:
 	if ObjectArt.reduced():
