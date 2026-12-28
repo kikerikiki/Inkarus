@@ -15,7 +15,9 @@ keine Figur); dazwischen wächst und schrumpft das IDLE-Bild vom Boden her (Stau
 das IDLE-Bild; das Trocknen färbt das Spiel (echo_tint). Nichts ist neu gezeichnet.
 
 Quelle der Auswahl: die Archiv-Blätter (Standard ../Inkarus_archiv/game/textures/sprites), Katze:
-build/n6/auftrag/skin_katze. Aufruf:
+build/n6/auftrag/skin_katze.
+Wurf und Einsaugen (throw, suck) zeichnet danach n18b_wurf_anim.py (Lauf N18b); dieses Werkzeug schreibt meta.json ohne sie.
+Aufruf:
   python tools/dev/make_katze_anim.py [archiv_sprites] [katze_blaetter]
 """
 import json

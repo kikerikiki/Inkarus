@@ -16,6 +16,8 @@ vom Boden her. Nass ist das Echo in vollen Farben, trocken ist dieselbe Figur mi
 Trocknen sind die letzten vier Bilder von echo_spawn). Der Skin hat dafür kein Material (skins.json `farbig`).
 Das Spiel braucht JUMP2 und FLIP nicht; sie werden nicht gebaut. falt_knick.png wird unverändert übernommen.
 
+Wurf und Einsaugen (throw, suck) zeichnet danach n18b_wurf_anim.py (Lauf N18b); dieses Werkzeug schreibt meta.json ohne sie.
+
 Aufruf (aus dem Repo-Wurzelordner):
   python tools/dev/n14_b_origami_anim.py [archiv_sprites] [skin_origami]
 """

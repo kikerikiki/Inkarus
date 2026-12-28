@@ -32,6 +32,16 @@
    "frames": 8,
    "fps": 16,
    "loop": false
+  },
+  "throw": {
+   "frames": 10,
+   "fps": 20,
+   "loop": false
+  },
+  "suck": {
+   "frames": 8,
+   "fps": 18,
+   "loop": false
   }
  },
  "echo": {
@@ -49,6 +59,11 @@
    "frames": 8,
    "fps": 16,
    "loop": false
+  },
+  "ink_shot": {
+   "frames": 6,
+   "fps": 14,
+   "loop": true
   }
  }
 }

@@ -238,8 +238,13 @@ func _b2_sprite() -> void:
 	for a: String in ["idle", "run", "jump", "fall", "land", "death", "throw", "suck"]:
 		ok = ok and ori.sprite_frames.has_animation(a) and ori.sprite_frames.get_frame_count(a) == plain.sprite_frames.get_frame_count(a) \
 			and is_equal_approx(ori.sprite_frames.get_animation_speed(a), plain.sprite_frames.get_animation_speed(a))
-	check(ok, "Animationen wie Inky in Bildzahl und Tempo (Wurf und Einsaugen: geliehen, IDLE Bild 1)")
-	check(ori.sprite_frames.get_frame_texture("throw", 3) == ori.sprite_frames.get_frame_texture("idle", 0), "Wurf zeigt IDLE Bild 1 der Origami-Figur")
+	check(ok, "Animationen wie Inky in Bildzahl und Tempo (auch Wurf und Einsaugen)")
+	# Lauf N18b: Wurf und Einsaugen sind gezeichnet (n18b_wurf_anim.py), vorher zeigten sie IDLE Bild 1.
+	var ruhe: PackedByteArray = ori.sprite_frames.get_frame_texture("idle", 0).get_image().get_data()
+	var bild := func(a: String, i: int) -> PackedByteArray: return ori.sprite_frames.get_frame_texture(a, i).get_image().get_data()
+	check(bild.call("throw", 0) == ruhe and bild.call("throw", 9) == ruhe and bild.call("suck", 0) == ruhe and bild.call("suck", 7) == ruhe,
+		"Wurf und Einsaugen beginnen und enden in IDLE Bild 1 der Origami-Figur")
+	check(bild.call("throw", 3) != ruhe and bild.call("suck", 3) != ruhe, "dazwischen bewegt sich die Figur")
 	check(int(ori.get_meta("pad", 0)) == 0, "kein Rand (pad 0)")
 	var fx: Node = load("res://scripts/ui/skin_fx.gd").call("of", ori)
 	check(fx != null and fx.get_script().resource_path.ends_with("origami_fx.gd"), "Effekt: origami_fx.gd (Falt-Knick)")

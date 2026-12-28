@@ -105,7 +105,18 @@ func _daten() -> void:
 		var img := Image.load_from_file(ProjectSettings.globalize_path("%s/%s.png" % [KATZE, a]))
 		counts = counts and img != null and img.get_width() == 120 * int(kd["frames"]) and img.get_height() == 120
 	check(counts, "sechs Animationen (idle, run, jump, fall, land, death): Bildzahl, Tempo, Schleife wie das Original, Streifen so breit wie Bilder * 120")
-	check(not km["anims"].has("throw") and not km["anims"].has("suck"), "Wurf und Einsaugen: kein Katzenblatt (siehe 1.3)")
+	# Lauf N18b: Wurf und Einsaugen sind gezeichnet (n18b_wurf_anim.py), vorher zeigten sie IDLE Bild 1.
+	var own := true
+	for a: String in ["throw", "suck"]:
+		var od: Dictionary = om["anims"][a]
+		var kd: Dictionary = km["anims"].get(a, {})
+		own = own and int(kd.get("frames", 0)) == int(od["frames"]) and float(kd.get("fps", 0)) == float(od["fps"]) and bool(kd.get("loop", true)) == bool(od["loop"])
+		var img := Image.load_from_file(ProjectSettings.globalize_path("%s/%s.png" % [KATZE, a]))
+		own = own and img != null and img.get_width() == 120 * int(od["frames"]) and img.get_height() == 120
+	check(own, "Wurf und Einsaugen: eigene Katzenblätter, Bildzahl, Tempo und Schleife wie das Original")
+
+func _same(a: Texture2D, b: Texture2D) -> bool:
+	return a.get_image().get_data() == b.get_image().get_data()
 
 # ---------------------------------------------------------------- 1.2 Deckung
 
@@ -203,12 +214,14 @@ func _sprite() -> void:
 			ok = ok and cat.sprite_frames.get_frame_count(a) == plain.sprite_frames.get_frame_count(a) \
 				and is_equal_approx(cat.sprite_frames.get_animation_speed(a), plain.sprite_frames.get_animation_speed(a)) \
 				and cat.sprite_frames.get_animation_loop(a) == plain.sprite_frames.get_animation_loop(a)
-	check(ok, "Animationen wie Inky in Bildzahl, Tempo und Schleife (idle ... death, Wurf und Einsaugen geliehen); nichts Fremdes dabei")
+	check(ok, "Animationen wie Inky in Bildzahl, Tempo und Schleife (idle ... death, Wurf und Einsaugen); nichts Fremdes dabei")
 	var t0 := cat.sprite_frames.get_frame_texture("throw", 0)
 	var t9 := cat.sprite_frames.get_frame_texture("throw", 9)
 	var s0 := cat.sprite_frames.get_frame_texture("suck", 3)
 	var i0 := cat.sprite_frames.get_frame_texture("idle", 0)
-	check(t0 == i0 and t9 == i0 and s0 == i0, "Wurf und Einsaugen zeigen IDLE Bild 1 (Katze) in der Länge des Originals")
+	check(t0 != i0 and s0 != i0, "Wurf und Einsaugen sind eigene Bilder, nicht IDLE Bild 1")
+	check(_same(t0, i0) and _same(t9, i0) and _same(cat.sprite_frames.get_frame_texture("suck", 7), i0), "ihr erstes und letztes Bild gleicht IDLE Bild 1 Pixel für Pixel (kein Sprung)")
+	check(not _same(cat.sprite_frames.get_frame_texture("throw", 4), i0) and not _same(s0, i0), "dazwischen bewegt sich die Katze")
 	check(int(cat.get_meta("pad", 0)) == PAD and int(plain.get_meta("pad", 0)) == 0, "Rand (pad) am Sprite gesetzt, bei Inky 0")
 	check(cat.material is ShaderMaterial and (cat.material as ShaderMaterial).shader.resource_path.ends_with("ink_tint.gdshader"),
 		"gezeichnet mit dem Tinten-Shader in der Skin-Farbe (kein Skin-Shader)")
